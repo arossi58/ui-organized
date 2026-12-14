@@ -4,6 +4,107 @@
   "components": [
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "CallToAction",
+      "codeName": "CallToAction",
+      "codePath": "packages/svelte-blocks/src/lib/components/CallToAction/CallToAction.svelte",
+      "framework": "svelte",
+      "importStatement": "import { CallToAction } from '@ui-organized/svelte-blocks';",
+      "reactName": "CallToAction",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "The buttons or links that do it, such as \"Start for free\": usually one primary, and at most one more beside it."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "`center` stacks the heading over the actions on the column's axis.",
+          "defaultValue": "center"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "form",
+          "type": "Snippet",
+          "required": false,
+          "description": "A form in place of the actions, or above them: usually an email field and a button."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "media",
+          "type": "Snippet",
+          "required": false,
+          "description": "An image, video or component under the heading and the actions."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the reader is asked to do, as a heading at `headingLevel`."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockCallToActionVariant",
+          "required": false,
+          "description": "`plain` sets the content on the section; `card` puts it in a tinted, rounded panel on it.",
+          "defaultValue": "plain"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<CallToAction title={/* string */} />",
+      "propSignatureHash": "sha256:c46e9c71200c2176",
+      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Container",
       "codeName": "Container",
       "codePath": "packages/svelte-blocks/src/lib/components/Container/Container.svelte",
@@ -40,6 +141,249 @@
       "propSignatureHash": "sha256:9fd08c154b15c8d0",
       "lastSyncedAt": "2026-12-13T01:52:20.009Z",
       "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "FeatureGrid",
+      "codeName": "FeatureGrid",
+      "codePath": "packages/svelte-blocks/src/lib/components/FeatureGrid/FeatureGrid.svelte",
+      "framework": "svelte",
+      "importStatement": "import { FeatureGrid } from '@ui-organized/svelte-blocks';",
+      "reactName": "FeatureGrid",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading and the features centre or start at the edge.",
+          "defaultValue": "start"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "columns",
+          "type": "2 | 3 | 4",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The columns at the grid's widest; it steps down as the section narrows."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "Snippet",
+          "required": false,
+          "description": "Content under the grid, usually a SectionFooter with a link to more."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "itemMedia",
+          "type": "Snippet<[Item, number]>",
+          "required": false,
+          "description": "An item's media, drawn from its `media` field: called with the item and its index, only for items whose `media` is set."
+        },
+        {
+          "name": "items",
+          "type": "Item[]",
+          "required": true,
+          "description": "The features, in reading order."
+        },
+        {
+          "name": "link",
+          "type": "BlockLinkSnippet",
+          "required": false,
+          "description": "Renders every item's action your own way, such as a router link."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockFeatureVariant",
+          "required": false,
+          "description": "`plain` sets each feature on the section, `cards` puts each in a Card, and `bento` puts them in Cards that can span columns and rows.",
+          "defaultValue": "plain"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<FeatureGrid items={/* Item[] */} />",
+      "propSignatureHash": "sha256:ff47e98428b9ddd5",
+      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Footer",
+      "codeName": "Footer",
+      "codePath": "packages/svelte-blocks/src/lib/components/Footer/Footer.svelte",
+      "framework": "svelte",
+      "importStatement": "import { Footer } from '@ui-organized/svelte-blocks';",
+      "reactName": "Footer",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<footer>`.",
+          "defaultValue": "footer"
+        },
+        {
+          "name": "brand",
+          "type": "Snippet",
+          "required": false,
+          "description": "The logo, the site's name, or both."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "columns",
+          "type": "FooterColumn[]",
+          "required": false,
+          "description": "The `columns` variant's links, each column under a heading."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The level of each column's heading."
+        },
+        {
+          "name": "legal",
+          "type": "string",
+          "required": false,
+          "description": "The copyright line, at the start of the legal row."
+        },
+        {
+          "name": "legalLinks",
+          "type": "BlockLink[]",
+          "required": false,
+          "description": "Links beside the copyright line, such as \"Privacy\" and \"Terms\"."
+        },
+        {
+          "name": "link",
+          "type": "BlockLinkSnippet",
+          "required": false,
+          "description": "Renders every link your own way, such as a router link."
+        },
+        {
+          "name": "links",
+          "type": "BlockLink[]",
+          "required": false,
+          "description": "The `simple` and `inline` variants' links, in one row."
+        },
+        {
+          "name": "navLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Footer",
+          "description": "The nav's accessible name."
+        },
+        {
+          "name": "newsletter",
+          "type": "Snippet",
+          "required": false,
+          "description": "A sign-up form under the tagline, such as a Field, an Input and a Button."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "social",
+          "type": "Snippet",
+          "required": false,
+          "description": "Links to the site elsewhere, such as icon buttons, at the end of the legal row."
+        },
+        {
+          "name": "tagline",
+          "type": "string",
+          "required": false,
+          "description": "A sentence under the brand on what the site is."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockFooterVariant",
+          "required": false,
+          "description": "How the links are laid out: `columns` of links under headings beside the brand, one row of `links` above the legal row (`simple`), or the brand, `links` and legal row all on one row that wraps (`inline`)."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Footer />",
+      "propSignatureHash": "sha256:2174efc649dd4633",
+      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft",
+      "referencedTypes": {
+        "FooterColumn": "Omit<BlockFooterColumnData, \"links\"> & { links: BlockLink[] }",
+        "BlockLink": "BlockLinkData & { onClick?: (event: MouseEvent) => void }"
+      }
     },
     {
       "figmaComponentKey": "",
@@ -85,6 +429,249 @@
       "usageSnippet": "<Grid>…</Grid>",
       "propSignatureHash": "sha256:e43b782308fec303",
       "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Hero",
+      "codeName": "Hero",
+      "codePath": "packages/svelte-blocks/src/lib/components/Hero/Hero.svelte",
+      "framework": "svelte",
+      "importStatement": "import { Hero } from '@ui-organized/svelte-blocks';",
+      "reactName": "Hero",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons or links in a row under the description, such as \"Get started\"."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "`center` centres the text and puts the media under it at every width.",
+          "defaultValue": "center"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`, such as `\"header\"`."
+        },
+        {
+          "name": "badge",
+          "type": "Snippet",
+          "required": false,
+          "description": "A short label above the title, usually a `TagGroup` (\"New\", and a line on what's new) or a `Tag`."
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false,
+          "description": "Content under the actions, such as a line of proof: logos, avatars or a rating."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "media",
+          "type": "Snippet",
+          "required": false,
+          "description": "An image, video or component: under the text, or beside it for `align=\"start\"`."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider.",
+          "defaultValue": "lg"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The page's title, an `<h1>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Hero title={/* string */}>…</Hero>",
+      "propSignatureHash": "sha256:de500a0fbc376ce3",
+      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Metrics",
+      "codeName": "Metrics",
+      "codePath": "packages/svelte-blocks/src/lib/components/Metrics/Metrics.svelte",
+      "framework": "svelte",
+      "importStatement": "import { Metrics } from '@ui-organized/svelte-blocks';",
+      "reactName": "Metrics",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading and the numbers centre or start at the edge.",
+          "defaultValue": "start"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "columns",
+          "type": "2 | 3 | 4",
+          "required": false,
+          "defaultValue": "one",
+          "description": "The columns at the section's widest: two side by side from sm, all of them from md."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "footer",
+          "type": "Snippet",
+          "required": false,
+          "description": "Content under the numbers, such as a SectionFooter with a source or a link."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "items",
+          "type": "MetricItem[]",
+          "required": true,
+          "description": "The numbers, in reading order."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockMetricsVariant",
+          "required": false,
+          "description": "`plain` sets each number on the section, `cards` puts each in a Card.",
+          "defaultValue": "plain"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Metrics items={/* MetricItem[] */} />",
+      "propSignatureHash": "sha256:a8d296df975c1f23",
+      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Prose",
+      "codeName": "Prose",
+      "codePath": "packages/svelte-blocks/src/lib/components/Prose/Prose.svelte",
+      "framework": "svelte",
+      "importStatement": "import { Prose } from '@ui-organized/svelte-blocks';",
+      "reactName": "Prose",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<div>`, such as `\"article\"`.",
+          "defaultValue": "div"
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false,
+          "description": "The article: its elements, or a CMS's sanitised HTML through `{@html}`."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "BlockProseSize",
+          "required": false,
+          "description": "The text size: body-medium (`md`, the default) for text beside other content, or body-large (`lg`) for an article the page is about.",
+          "defaultValue": "md"
+        }
+      ],
+      "usageSnippet": "<Prose>…</Prose>",
+      "propSignatureHash": "sha256:e16deadcf72fa8e5",
+      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
       "status": "draft"
     },
     {
@@ -138,6 +725,106 @@
       "usageSnippet": "<Section>…</Section>",
       "propSignatureHash": "sha256:51c38599c43e8fb3",
       "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "SplitSection",
+      "codeName": "SplitSection",
+      "codePath": "packages/svelte-blocks/src/lib/components/SplitSection/SplitSection.svelte",
+      "framework": "svelte",
+      "importStatement": "import { SplitSection } from '@ui-organized/svelte-blocks';",
+      "reactName": "SplitSection",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons or links in a row under the description, such as \"Get started\"."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "How the text and the media line up side by side: on their centres (`center`) or their top edges (`start`).",
+          "defaultValue": "center"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`, such as `\"article\"`."
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": false,
+          "description": "Content under the heading and actions, such as a checklist, an Accordion or a form."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "media",
+          "type": "Snippet",
+          "required": true,
+          "description": "The image, video, illustration or component beside the text."
+        },
+        {
+          "name": "mediaPosition",
+          "type": "BlockMediaPosition",
+          "required": false,
+          "description": "Where the media sits: after the text (`end`) or before it (`start`) once the section is 45rem wide, or above it at every width (`top`).",
+          "defaultValue": "end"
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The section's title, an `<h2>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<SplitSection media={/* Snippet */} title={/* string */}>…</SplitSection>",
+      "propSignatureHash": "sha256:7fae547eef870f39",
+      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
       "status": "draft"
     },
     {

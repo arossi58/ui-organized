@@ -360,7 +360,7 @@ export const neutralPresets: NeutralPresetLibrary = {
   },
 };
 
-export const NEUTRAL_PRESET_NAMES = Object.keys(neutralPresets) as NeutralPresetName[];
+export const NEUTRAL_PRESET_NAMES = /* @__PURE__ */ Object.keys(neutralPresets) as NeutralPresetName[];
 
 /**
  * Retrieve a neutral preset ramp by name.

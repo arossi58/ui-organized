@@ -55,7 +55,7 @@ export const TYPE_SCALE_STEPS_MOBILE: Record<string, number> = {
 };
 
 /** Canonical step names (ordered large → small) */
-export const TYPE_SCALE_STEP_NAMES = Object.keys(TYPE_SCALE_STEPS_DESKTOP);
+export const TYPE_SCALE_STEP_NAMES = /* @__PURE__ */ Object.keys(TYPE_SCALE_STEPS_DESKTOP);
 
 export type TypeScaleStepName = keyof typeof TYPE_SCALE_STEPS_DESKTOP;
 

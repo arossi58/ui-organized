@@ -3,4 +3,11 @@
 export { Section } from "./components/Section/index.js";
 export { Container } from "./components/Container/index.js";
 export { Grid } from "./components/Grid/index.js";
+export { SplitSection } from "./components/SplitSection/index.js";
+export { Hero } from "./components/Hero/index.js";
+export { FeatureGrid } from "./components/FeatureGrid/index.js";
+export { Metrics } from "./components/Metrics/index.js";
+export { CallToAction } from "./components/CallToAction/index.js";
+export { Prose } from "./components/Prose/index.js";
+export { Footer } from "./components/Footer/index.js";
 export type * from "./types.js";

@@ -46,12 +46,15 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * brought Marquee's, so it went to 117; and at 111 KB when Testimonials
  * brought Carousel's, so it went to 128.
  *
- * The ports' were measured with Section, Container and Grid, which use none of
- * the library's components, so each is little more than its framework's
- * runtime: Svelte 18, Vue 26 and Angular 37 KB, so their budgets are 21, 30
- * and 43 KB. A port's first block that brings a library component (Hero's
- * SectionHeader and Buttons) re-measures its budget and says why here, as
- * React's did.
+ * The ports' were first measured with Section, Container and Grid, which use
+ * none of the library's components: Svelte 18, Vue 26 and Angular 37 KB. The
+ * next seven blocks (P1: SplitSection through Footer) brought the library's
+ * Button, Card, FeaturedIcon, Icon, Stat and Tag. Measured with them after
+ * utils' palette was marked pure (it had shipped every hex and its OKLCH maths
+ * to any app that drew an icon, which took React from 115 to 109 KB): Svelte
+ * 29, Vue 35 and Angular 64 KB, so their budgets are 33, 40 and 74 KB.
+ * Angular's runtime and its icon code (core, then utils' stroke maths) are most
+ * of its lead. A block that brings a zag machine re-measures here and says why.
  *
  * `markup` is the set of rendering checks for that app, below.
  */
@@ -67,14 +70,14 @@ const FRAMEWORKS = {
     example: "svelte-blocks-smoke",
     pkg: "packages/svelte-blocks",
     adapterDist: "dist/index.js",
-    budgetKb: 21,
+    budgetKb: 33,
     markup: portMarkup,
   },
   vue: {
     example: "vue-blocks-smoke",
     pkg: "packages/vue-blocks",
     adapterDist: "dist/index.js",
-    budgetKb: 30,
+    budgetKb: 40,
     markup: portMarkup,
   },
   angular: {
@@ -85,7 +88,7 @@ const FRAMEWORKS = {
     // <outputPath>/browser and keeps its JS and CSS beside index.html.
     dist: "dist/angular-blocks-smoke/browser",
     assets: ".",
-    budgetKb: 43,
+    budgetKb: 74,
     markup: portMarkup,
   },
 };

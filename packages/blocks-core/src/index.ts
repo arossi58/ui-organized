@@ -95,3 +95,10 @@ export {
 } from "./styles.js";
 
 export { resolveTierPrice, type BlockPriceShape } from "./pricing.js";
+
+export type {
+  BlockFeatureItemData,
+  BlockFooterColumnData,
+  BlockLinkData,
+  BlockMetricItemData,
+} from "./data.js";

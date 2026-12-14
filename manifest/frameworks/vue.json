@@ -4,6 +4,85 @@
   "components": [
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "CallToAction",
+      "codeName": "CallToAction",
+      "codePath": "packages/vue-blocks/src/components/CallToAction/CallToAction.vue",
+      "framework": "vue",
+      "importStatement": "import { CallToAction } from '@ui-organized/vue-blocks';",
+      "reactName": "CallToAction",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "`center` stacks the heading over the actions on the column's axis.",
+          "defaultValue": "center"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the reader is asked to do, as a heading at `headingLevel`."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockCallToActionVariant",
+          "required": false,
+          "description": "`plain` sets the content on the section; `card` puts it in a tinted, rounded panel on it.",
+          "defaultValue": "plain"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<CallToAction :title=\"/* string */\">…</CallToAction>",
+      "propSignatureHash": "sha256:2173c1996006fe05",
+      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Container",
       "codeName": "Container",
       "codePath": "packages/vue-blocks/src/components/Container/Container.vue",
@@ -30,6 +109,208 @@
       "propSignatureHash": "sha256:2adf80d58bd42322",
       "lastSyncedAt": "2026-12-13T01:52:20.009Z",
       "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "FeatureGrid",
+      "codeName": "FeatureGrid",
+      "codePath": "packages/vue-blocks/src/components/FeatureGrid/FeatureGrid.vue",
+      "framework": "vue",
+      "importStatement": "import { FeatureGrid } from '@ui-organized/vue-blocks';",
+      "reactName": "FeatureGrid",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading and the features centre or start at the edge.",
+          "defaultValue": "start"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "columns",
+          "type": "2 | 3 | 4",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The columns at the grid's widest; it steps down as the section narrows."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "items",
+          "type": "FeatureItem[]",
+          "required": true,
+          "description": "The features, in reading order."
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for item actions that have a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockFeatureVariant",
+          "required": false,
+          "description": "`plain` sets each feature on the section, `cards` puts each in a Card, and `bento` puts them in Cards that can span columns and rows.",
+          "defaultValue": "plain"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<FeatureGrid :items=\"/* FeatureItem[] */\">…</FeatureGrid>",
+      "propSignatureHash": "sha256:197a69361deae2bd",
+      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft",
+      "referencedTypes": {
+        "FeatureItem": "Omit<BlockFeatureItemData, \"icon\" | \"action\"> & { icon?: IconName | IconComponent; media?: unknown; action?: BlockLink }",
+        "BlockLink": "BlockLinkData & { to?: string | object; onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Footer",
+      "codeName": "Footer",
+      "codePath": "packages/vue-blocks/src/components/Footer/Footer.vue",
+      "framework": "vue",
+      "importStatement": "import { Footer } from '@ui-organized/vue-blocks';",
+      "reactName": "Footer",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<footer>`.",
+          "defaultValue": "footer"
+        },
+        {
+          "name": "columns",
+          "type": "FooterColumn[]",
+          "required": false,
+          "description": "The `columns` variant's links, each column under a heading."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The level of each column's heading."
+        },
+        {
+          "name": "legal",
+          "type": "string",
+          "required": false,
+          "description": "The copyright line, at the start of the legal row."
+        },
+        {
+          "name": "legalLinks",
+          "type": "BlockLink[]",
+          "required": false,
+          "description": "Links beside the copyright line, such as \"Privacy\" and \"Terms\"."
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for links that have a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "links",
+          "type": "BlockLink[]",
+          "required": false,
+          "description": "The `simple` and `inline` variants' links, in one row."
+        },
+        {
+          "name": "navLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Footer",
+          "description": "The nav's accessible name."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "tagline",
+          "type": "string",
+          "required": false,
+          "description": "A sentence under the brand on what the site is."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockFooterVariant",
+          "required": false,
+          "description": "How the links are laid out: `columns` of links under headings beside the brand, one row of `links` above the legal row (`simple`), or the brand, `links` and legal row all on one row that wraps (`inline`)."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Footer>…</Footer>",
+      "propSignatureHash": "sha256:76b18c66eb70a371",
+      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft",
+      "referencedTypes": {
+        "FooterColumn": "BlockFooterColumnData & { links: BlockLink[] }",
+        "BlockLink": "BlockLinkData & { to?: string | object; onClick?: (event: MouseEvent) => void }"
+      }
     },
     {
       "figmaComponentKey": "",
@@ -65,6 +346,194 @@
       "usageSnippet": "<Grid>…</Grid>",
       "propSignatureHash": "sha256:4c7019f87762efbc",
       "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Hero",
+      "codeName": "Hero",
+      "codePath": "packages/vue-blocks/src/components/Hero/Hero.vue",
+      "framework": "vue",
+      "importStatement": "import { Hero } from '@ui-organized/vue-blocks';",
+      "reactName": "Hero",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "`center` centres the text and puts the media under it at every width.",
+          "defaultValue": "center"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider.",
+          "defaultValue": "lg"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The page's title, an `<h1>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Hero :title=\"/* string */\">…</Hero>",
+      "propSignatureHash": "sha256:a9a2ba69b706e4f2",
+      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Metrics",
+      "codeName": "Metrics",
+      "codePath": "packages/vue-blocks/src/components/Metrics/Metrics.vue",
+      "framework": "vue",
+      "importStatement": "import { Metrics } from '@ui-organized/vue-blocks';",
+      "reactName": "Metrics",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading and the numbers centre or start at the edge.",
+          "defaultValue": "start"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "columns",
+          "type": "2 | 3 | 4",
+          "required": false,
+          "defaultValue": "one",
+          "description": "The columns at the section's widest: two side by side from sm, all of them from md."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "items",
+          "type": "MetricItem[]",
+          "required": true,
+          "description": "The numbers, in reading order."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockMetricsVariant",
+          "required": false,
+          "description": "`plain` sets each number on the section, `cards` puts each in a Card.",
+          "defaultValue": "plain"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Metrics :items=\"/* MetricItem[] */\">…</Metrics>",
+      "propSignatureHash": "sha256:f0f585a1059a3f71",
+      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Prose",
+      "codeName": "Prose",
+      "codePath": "packages/vue-blocks/src/components/Prose/Prose.vue",
+      "framework": "vue",
+      "importStatement": "import { Prose } from '@ui-organized/vue-blocks';",
+      "reactName": "Prose",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<div>`, such as `\"article\"`.",
+          "defaultValue": "div"
+        },
+        {
+          "name": "size",
+          "type": "BlockProseSize",
+          "required": false,
+          "description": "The text size: body-medium (`md`, the default) for text beside other content, or body-large (`lg`) for an article the page is about.",
+          "defaultValue": "md"
+        }
+      ],
+      "usageSnippet": "<Prose>…</Prose>",
+      "propSignatureHash": "sha256:42bd5d67162cb479",
+      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
       "status": "draft"
     },
     {
@@ -108,6 +577,84 @@
       "usageSnippet": "<Section>…</Section>",
       "propSignatureHash": "sha256:ebd069d02cb1c595",
       "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "SplitSection",
+      "codeName": "SplitSection",
+      "codePath": "packages/vue-blocks/src/components/SplitSection/SplitSection.vue",
+      "framework": "vue",
+      "importStatement": "import { SplitSection } from '@ui-organized/vue-blocks';",
+      "reactName": "SplitSection",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "How the text and the media line up side by side: on their centres (`center`) or their top edges (`start`).",
+          "defaultValue": "center"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "mediaPosition",
+          "type": "BlockMediaPosition",
+          "required": false,
+          "description": "Where the media sits: after the text (`end`) or before it (`start`) once the section is 45rem wide, or above it at every width (`top`).",
+          "defaultValue": "end"
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The section's title, an `<h2>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<SplitSection :title=\"/* string */\">…</SplitSection>",
+      "propSignatureHash": "sha256:1355075d3e67386b",
+      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
       "status": "draft"
     },
     {

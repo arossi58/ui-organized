@@ -5,6 +5,7 @@ import { clsx } from "clsx";
 import { CONTROL_ICON_SIZE, CONTROL_TEXT_CLASS, buttonStyles } from "@ui-organized/core";
 import Icon from "../Icon/Icon.vue";
 import Spinner from "../Spinner/Spinner.vue";
+import { definedOnly } from "../../props.js";
 import type { ButtonProps } from "./Button.types.js";
 import "@ui-organized/core/components/Button/Button.css";
 
@@ -15,6 +16,10 @@ const props = withDefaults(defineProps<ButtonProps>(), {
   iconPosition: "left",
   type: "button",
   loading: false,
+  // `boolean | string` makes Vue cast an absent prop to `false`, and an anchor
+  // renders `download="false"`: any `download` attribute saves the page rather
+  // than following the link. A default keeps it absent.
+  download: undefined,
 });
 
 const attrs = useAttrs();
@@ -90,7 +95,14 @@ const rootAttrs = computed(() => {
     type: props.asChild ? undefined : props.type,
     disabled,
     ...(props.asChild
-      ? { href: props.href, target: props.target, rel: props.rel, download: props.download }
+      ? // Only what was given: a child such as RouterLink applies these after its
+        // own attributes, so an `href: undefined` wipes the href it built from `to`.
+        definedOnly({
+          href: props.href,
+          target: props.target,
+          rel: props.rel,
+          download: props.download,
+        })
       : {}),
     ...busy,
   };

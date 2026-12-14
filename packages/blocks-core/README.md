@@ -25,6 +25,10 @@ What it holds:
   maths.
 - **`BLOCK_BREAKPOINTS` and `BLOCK_WIDTHS`**, the values the stylesheet uses,
   and the shared types (`BlockTone`, `BlockWidth`, `BlockPadding` and the rest).
+- **The data shapes** every adapter takes, with text as strings:
+  `BlockLinkData`, `BlockFeatureItemData`, `BlockMetricItemData` and
+  `BlockFooterColumnData`. Each adapter extends them with its own slot fields;
+  React's types widen the text to `ReactNode`.
 
 It uses only tokens in `@ui-organized/core`'s contract, so every theme that
 styles the components styles the blocks too.
