@@ -100,6 +100,11 @@ describe("uiorg theme merge", () => {
       "theme.css",
       "theme.json",
     ]);
+    // The fixture's React-typed icons.ts comes out import-free, as \`uiorg theme\`
+    // would write it, so the merged folder works in every library as it stands.
+    const icons = readFileSync(join(dir, "icons.ts"), "utf8");
+    expect(icons).not.toMatch(/^import\b/m);
+    expect(icons).toContain("export const iconConfig: ThemeIconConfig = {");
     const doc = JSON.parse(readFileSync(join(dir, "theme.json"), "utf8"));
     const expected = mergeThemeDocuments(
       [

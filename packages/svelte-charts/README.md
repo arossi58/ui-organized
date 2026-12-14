@@ -13,7 +13,7 @@ markup as [`@ui-organized/react-charts`](../react-charts).
 ## Install
 
 ```bash
-pnpm add @ui-organized/svelte-charts
+pnpm add @ui-organized/svelte-charts @ui-organized/svelte @ui-organized/tokens
 ```
 
 `@ui-organized/svelte` is a **peer**, as with the data table.

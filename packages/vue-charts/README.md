@@ -13,7 +13,7 @@ markup as [`@ui-organized/react-charts`](../react-charts).
 ## Install
 
 ```bash
-pnpm add @ui-organized/vue-charts
+pnpm add @ui-organized/vue-charts @ui-organized/vue @ui-organized/tokens
 ```
 
 `@ui-organized/vue` is a **peer**, as with the data table.

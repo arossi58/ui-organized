@@ -172,7 +172,8 @@ export function projectRules(
   const specPath = aiSpecPath(framework, "<Component>");
   const index = aiIndexPath(framework);
   return [
-    `Build UI from \`${packageName}\`, importing only from that package. Never from a ` +
+    `Build UI from \`${packageName}\` and, where installed, its opt-in packages ` +
+      `\`${packageName}-blocks\`, \`${packageName}-charts\` and \`${packageName}-table\`. Never from a ` +
       "relative path, `shadcn/ui`, `@/components/ui/*`, or any other component library. " +
       "Never re-declare, wrap or fork a component to add a variant.",
     "Before using a component, read its spec: the `get_component` MCP tool, or " +
