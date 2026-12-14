@@ -34,7 +34,7 @@ export interface StepsInput {
    * unreadable header most likely meant.
    */
   defaultMode?: DefaultMode;
-  /** Where icons.ts was written. React only. */
+  /** Where icons.ts was written, when the bundle has one. */
   iconsTsPath?: string;
   icons?: IconSettings;
   fonts: BundleFont[];
@@ -179,18 +179,26 @@ function pageFile(project: Project, framework: Framework): string {
   return found ?? candidates[0]!;
 }
 
-/** The theme's icon settings, as this library's provider takes them. */
+/**
+ * The theme's icon settings, as this library's provider takes them.
+ *
+ * With an `icons.ts` written, every library imports its `iconConfig`, so a
+ * re-exported theme changes the settings without touching the provider. Only a
+ * bundle without one gets the values spelled out as props.
+ */
 function providerStep(
   { project, framework, iconsTsPath }: StepsInput,
   icons: IconSettings,
 ): string {
+  const from = (file?: string): string =>
+    iconsTsPath ? moduleSpecifier(project, file ?? project.entry, iconsTsPath) : "";
   switch (framework) {
     case "react":
       return iconsTsPath
         ? `Wrap your app in IconProvider, with the settings icons.ts exports:\n` +
             code([
               `import { IconProvider } from '@ui-organized/react'`,
-              `import { iconConfig } from '${importSpecifier(project, iconsTsPath).replace(/\.ts$/, "")}'`,
+              `import { iconConfig } from '${from()}'`,
               "",
               "<IconProvider {...iconConfig}>",
               "  <App />",
@@ -203,30 +211,51 @@ function providerStep(
               ...jsxProvider(icons, "<App />"),
             ]);
     case "svelte":
-      return (
-        `Wrap your app in IconProvider, with the theme's icon settings:\n` +
-        code([
-          `<script lang="ts">`,
-          `  import { IconProvider } from '@ui-organized/svelte'`,
-          `</script>`,
-          "",
-          ...jsxProvider(icons, "<!-- the rest of your app -->"),
-        ])
-      );
+      return iconsTsPath
+        ? `Wrap your app in IconProvider, with the settings icons.ts exports:\n` +
+            code([
+              `<script lang="ts">`,
+              `  import { IconProvider } from '@ui-organized/svelte'`,
+              `  import { iconConfig } from '${from()}'`,
+              `</script>`,
+              "",
+              "<IconProvider {...iconConfig}>",
+              "  <!-- the rest of your app -->",
+              "</IconProvider>",
+            ])
+        : `Wrap your app in IconProvider, with the theme's icon settings:\n` +
+            code([
+              `<script lang="ts">`,
+              `  import { IconProvider } from '@ui-organized/svelte'`,
+              `</script>`,
+              "",
+              ...jsxProvider(icons, "<!-- the rest of your app -->"),
+            ]);
     case "vue": {
-      // icon-style, not style: Vue reserves `style` for inline CSS.
-      const props = [
-        `library="${icons.library}"`,
-        ...(icons.style !== undefined ? [`icon-style="${icons.style}"`] : []),
-        ...(icons.strokeAdjustment ? ["stroke-adjustment"] : []),
-        ...(icons.baseSize !== undefined ? [`:base-size="${icons.baseSize}"`] : []),
-        ...(icons.baseStroke !== undefined ? [`:base-stroke="${icons.baseStroke}"`] : []),
-      ];
+      // icon-style, not style: Vue reserves `style` for inline CSS, so the
+      // config can't be spread with v-bind; each field is bound by name.
+      const props = iconsTsPath
+        ? [
+            `:library="iconConfig.library"`,
+            `:icon-style="iconConfig.style"`,
+            `:stroke-adjustment="iconConfig.strokeAdjustment"`,
+            `:base-size="iconConfig.baseSize"`,
+            `:base-stroke="iconConfig.baseStroke"`,
+          ]
+        : [
+            `library="${icons.library}"`,
+            ...(icons.style !== undefined ? [`icon-style="${icons.style}"`] : []),
+            ...(icons.strokeAdjustment ? ["stroke-adjustment"] : []),
+            ...(icons.baseSize !== undefined ? [`:base-size="${icons.baseSize}"`] : []),
+            ...(icons.baseStroke !== undefined ? [`:base-stroke="${icons.baseStroke}"`] : []),
+          ];
       return (
-        `Wrap your app in IconProvider, with the theme's icon settings:\n` +
+        `Wrap your app in IconProvider, with the ${iconsTsPath ? "settings icons.ts exports" : "theme's icon settings"}.\n` +
+        `    Vue reserves \`style\`, so the prop is icon-style:\n` +
         code([
           `<script setup lang="ts">`,
           `import { IconProvider } from '@ui-organized/vue'`,
+          ...(iconsTsPath ? [`import { iconConfig } from '${from()}'`] : []),
           `</script>`,
           "",
           "<template>",
@@ -241,9 +270,21 @@ function providerStep(
     }
     case "angular": {
       const config = join(project.root, "src", "app", "app.config.ts");
+      const hasConfig = project.angularJson !== undefined && existsSync(config);
       const where = project.angularJson
-        ? `the providers in ${existsSync(config) ? display(project, config) : "your app config"}`
+        ? `the providers in ${hasConfig ? display(project, config) : "your app config"}`
         : "bootstrapApplication's providers";
+      if (iconsTsPath) {
+        return (
+          `Provide the settings icons.ts exports, in ${where}:\n` +
+          code([
+            `import { provideIconConfig } from '@ui-organized/angular'`,
+            `import { iconConfig } from '${from(hasConfig ? config : undefined)}'`,
+            "",
+            "provideIconConfig(iconConfig),",
+          ])
+        );
+      }
       return (
         `Provide the theme's icon settings, in ${where}:\n` +
         code([
@@ -324,8 +365,17 @@ function code(lines: string[]): string {
 
 /** How the entry module would import a file we just wrote. */
 function importSpecifier(project: Project, path: string): string {
-  if (!project.entry) return `./${display(project, path)}`;
-  const rel = relative(project.entry.replace(/[^/\\]+$/, ""), path)
+  return specifierFrom(project, project.entry, path);
+}
+
+/** How `from` would import the TypeScript module at `path`: no extension. */
+function moduleSpecifier(project: Project, from: string | undefined, path: string): string {
+  return specifierFrom(project, from, path).replace(/\.ts$/, "");
+}
+
+function specifierFrom(project: Project, from: string | undefined, path: string): string {
+  if (!from) return `./${display(project, path)}`;
+  const rel = relative(from.replace(/[^/\\]+$/, ""), path)
     .split(/[\\/]/)
     .join("/");
   return rel.startsWith(".") ? rel : `./${rel}`;
