@@ -135,6 +135,11 @@ import { iconConfig } from './icons'
 Both lines are required. Without the subpath import `<Icon>` renders nothing and
 logs how to fix it; without the package installed the import itself fails.
 
+`icons.ts` imports nothing, so Svelte, Vue and Angular take the same file: spread
+it into Svelte's `<IconProvider>`, bind its fields on Vue's (`style` is
+`icon-style` there), or pass it to Angular's `provideIconConfig(iconConfig)`. Each
+library has its own icon package; `npx @ui-organized/cli theme` names yours.
+
 ## Use in Figma
 
 Import **theme.json** with the **UI Organized - Theme Import** plugin. It creates

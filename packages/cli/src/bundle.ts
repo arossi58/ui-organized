@@ -154,13 +154,12 @@ export function readDefaultMode(themeCss: string | undefined): "light" | "dark" 
 }
 
 /**
- * The bundle's icon settings, for printing as another library's provider.
+ * The bundle's icon settings: which set to install and register, and the
+ * provider's values when there is no `icons.ts` to import.
  *
- * `icons.ts` is React's, so for Svelte, Vue and Angular its values are what
- * matter, not the file. theme.json carries them as data under
+ * theme.json carries them as data under
  * `$extensions["com.ui-organized.theme-builder"].icons`, so that is read first;
- * an older bundle without it falls back to `icons.ts`, read without executing
- * it, as `parseFonts` reads `fonts.ts`.
+ * an older bundle without it falls back to `icons.ts`.
  */
 export function readIconSettings(files: Map<string, string>): IconSettings | undefined {
   const json = files.get(THEME_JSON);
@@ -177,7 +176,14 @@ export function readIconSettings(files: Map<string, string>): IconSettings | und
   }
 
   const source = files.get(ICONS_TS);
-  if (!source) return undefined;
+  return source === undefined ? undefined : parseIconsModule(source);
+}
+
+/**
+ * The settings an `icons.ts` exports, read without executing it, as
+ * `parseFonts` reads `fonts.ts`. Undefined when it names no library.
+ */
+export function parseIconsModule(source: string): IconSettings | undefined {
   // Only the exported literal: the header comment quotes code of its own.
   const literal = source.slice(Math.max(0, source.indexOf("export const iconConfig")));
   const field = (name: string): unknown => {

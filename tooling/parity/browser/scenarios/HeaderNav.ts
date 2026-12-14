@@ -69,8 +69,18 @@ const scenarios: BrowserScenario[] = [
     component: "HeaderNav",
     name: "a panel opened at a wide width",
     props: propsOf(HEADER_NAV_CASES, "default"),
+    /**
+     * Opened from the keyboard, not with a click. HeaderNav doesn't expose
+     * NavigationMenu's `openDelay`, so this can't push zag's hover timer out the
+     * way NavigationMenu's click scenarios do, and a click is a pointerenter
+     * first. On a loaded CI runner the hover timer opened the panel before the
+     * click landed, and the click then closed it: Svelte failed this in three
+     * PRs' runs and never locally. Enter on the trigger runs the same toggle
+     * with no pointer involved, so the panel compared is the same.
+     */
     steps: [
-      { do: "click", target: TRIGGER },
+      { do: "focus", target: TRIGGER },
+      { do: "press", key: "Enter" },
       { do: "wait", target: `${PANEL}[data-state="open"]` },
     ],
     regions: ["#mount"],
