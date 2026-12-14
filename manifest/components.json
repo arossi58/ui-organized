@@ -1,7 +1,20 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-13T21:13:34.689Z",
+  "generatedAt": "2026-12-14T02:31:03.233Z",
   "components": [
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "ActivityFeed",
+      "codeName": "ActivityFeed",
+      "codePath": "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts",
+      "framework": "react",
+      "importStatement": "import { ActivityFeed } from '@ui-organized/react-blocks';",
+      "props": [],
+      "usageSnippet": "<ActivityFeed />",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T01:36:51.398Z",
+      "status": "draft"
+    },
     {
       "figmaComponentKey": "",
       "figmaComponentName": "AuthForm",
@@ -971,6 +984,248 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "ChatPanel",
+      "codeName": "ChatPanel",
+      "codePath": "packages/react-blocks/src/components/ChatPanel/ChatPanel.types.ts",
+      "framework": "react",
+      "importStatement": "import { ChatPanel } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "aside",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A details column at the far end, from the wide step."
+        },
+        {
+          "name": "backLabel",
+          "type": "string",
+          "required": false,
+          "description": "The narrow step's back button's accessible name, from the thread to the list."
+        },
+        {
+          "name": "composer",
+          "type": "ChatPanelComposer",
+          "required": true,
+          "description": "// ── The composer ─────────────────────────────────────────────────────── The composer's words."
+        },
+        {
+          "name": "composerTools",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Beside the send button, at the start: attach, saved replies."
+        },
+        {
+          "name": "conversationId",
+          "type": "string | null",
+          "required": false,
+          "description": "The open conversation, when you hold it."
+        },
+        {
+          "name": "conversations",
+          "type": "ChatPanelConversation[]",
+          "required": false,
+          "description": "// ── The list (split only) ────────────────────────────────────────────── The conversations, newest first."
+        },
+        {
+          "name": "defaultConversationId",
+          "type": "string | null",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The conversation open at first, when the panel holds it."
+        },
+        {
+          "name": "defaultDraft",
+          "type": "string",
+          "required": false,
+          "description": "The text to start with, when the panel holds it."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Turns the composer and suggestions off."
+        },
+        {
+          "name": "disabledNote",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Shown under a disabled composer, saying why."
+        },
+        {
+          "name": "draft",
+          "type": "string",
+          "required": false,
+          "description": "The text being written, when you hold it."
+        },
+        {
+          "name": "emptyConversations",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Shown in place of the list when there are no conversations."
+        },
+        {
+          "name": "emptyMessages",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Shown in the thread while it has no messages."
+        },
+        {
+          "name": "errorMessage",
+          "type": "string",
+          "required": false,
+          "description": "Shown under the composer while `status` is `error`."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The panel's heading level."
+        },
+        {
+          "name": "layout",
+          "type": "BlockChatLayout",
+          "required": false,
+          "description": "A conversation list beside the thread (`split`), or the thread alone (`single`)."
+        },
+        {
+          "name": "listActions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons beside the list's heading, such as New."
+        },
+        {
+          "name": "listHeader",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Over the list, such as a search field or filters."
+        },
+        {
+          "name": "listTitle",
+          "type": "string",
+          "required": false,
+          "description": "The list's heading, such as \"Inbox\"."
+        },
+        {
+          "name": "logLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Messages",
+          "description": "The message log's accessible name; `{title}` is the thread's title."
+        },
+        {
+          "name": "messageActions",
+          "type": "(message: ChatPanelMessage) => ReactNode",
+          "required": false,
+          "description": "Under a message, beside its time: copy, retry, a reaction."
+        },
+        {
+          "name": "messageContent",
+          "type": "(message: ChatPanelMessage) => ReactNode",
+          "required": false,
+          "description": "Rich content for a message, in place of its text in a bubble: Markdown, a Trace, attachments."
+        },
+        {
+          "name": "messages",
+          "type": "ChatPanelMessage[]",
+          "required": true,
+          "description": "The open conversation's messages, oldest first."
+        },
+        {
+          "name": "onConversationChange",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Runs with a conversation's id when the reader opens it."
+        },
+        {
+          "name": "onDraftChange",
+          "type": "(draft: string) => void",
+          "required": false,
+          "description": "Runs on every change to the text, and with \"\" once it is sent."
+        },
+        {
+          "name": "onMessageSend",
+          "type": "(text: string) => void",
+          "required": false,
+          "description": "Runs with the text when the reader sends it, by Enter, the send button or a suggestion."
+        },
+        {
+          "name": "onStop",
+          "type": "() => void",
+          "required": false,
+          "description": "Runs when Stop is pressed while a reply is on its way."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "status",
+          "type": "BlockChatStatus",
+          "required": false,
+          "description": "Where the reply is: `idle`, `sending`, `streaming` (Send is Stop, and the thread is busy) or `error`."
+        },
+        {
+          "name": "suggestions",
+          "type": "ChatPanelSuggestion[]",
+          "required": false,
+          "description": "Replies the reader can send with one press, over the composer."
+        },
+        {
+          "name": "suggestionsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Suggested",
+          "description": "The suggestions' accessible name."
+        },
+        {
+          "name": "threadActions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons at the end of the thread's header, such as Close or Assign."
+        },
+        {
+          "name": "threadDescription",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A line under the thread's heading, such as who it is with."
+        },
+        {
+          "name": "threadTitle",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "// ── The thread ───────────────────────────────────────────────────────── The thread's heading."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The panel's name, which names the section: a hidden heading in a `split` panel, whose list and thread have headings of their own, and the thread's heading in a `single` one unless `threadTitle` says otherwise."
+        },
+        {
+          "name": "typing",
+          "type": "{ label: string }",
+          "required": false,
+          "description": "The other side is writing: a row with the typing indicator and this label, said once."
+        },
+        {
+          "name": "unreadCountLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Unread",
+          "description": "A conversation's unread count in words, with `{count}` in it."
+        }
+      ],
+      "usageSnippet": "<ChatPanel composer={/* ChatPanelComposer */} messages={/* ChatPanelMessage[] */} title={/* string */} />",
+      "propSignatureHash": "sha256:9cad65d024328afd",
+      "lastSyncedAt": "2026-12-14T02:20:19.729Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Checkout",
       "codeName": "Checkout",
       "codePath": "packages/react-blocks/src/components/Checkout/Checkout.types.ts",
@@ -1185,6 +1440,151 @@
       "usageSnippet": "<CollectionHeader />",
       "propSignatureHash": "sha256:4f53cda18c2baa0c",
       "lastSyncedAt": "2026-12-13T15:52:24.241Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "CommentThread",
+      "codeName": "CommentThread",
+      "codePath": "packages/react-blocks/src/components/CommentThread/CommentThread.types.ts",
+      "framework": "react",
+      "importStatement": "import { CommentThread } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "allowReplies",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Draws a reply button on each comment."
+        },
+        {
+          "name": "comments",
+          "type": "CommentThreadComment[]",
+          "required": true,
+          "description": "The comments, oldest first, each with its replies."
+        },
+        {
+          "name": "composer",
+          "type": "CommentComposer",
+          "required": true,
+          "description": "The new-comment composer's words."
+        },
+        {
+          "name": "countLabel",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Beside the title, your own words for how many there are, such as \"12 comments\"."
+        },
+        {
+          "name": "currentUser",
+          "type": "BlockPersonData",
+          "required": false,
+          "description": "Who is writing, for the composer's avatar."
+        },
+        {
+          "name": "deleteItemLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Delete",
+          "description": "A delete button's accessible name, with `{name}` in it."
+        },
+        {
+          "name": "deleteLabel",
+          "type": "string",
+          "required": false,
+          "description": "The delete button's text, drawn on each comment marked `deletable`."
+        },
+        {
+          "name": "empty",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Shown in place of the list when there are no comments yet."
+        },
+        {
+          "name": "errorMessage",
+          "type": "string",
+          "required": false,
+          "description": "Shown under the composer that sent, while `status` is `error`."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "maxLength",
+          "type": "number",
+          "required": false,
+          "description": "The most characters a comment may have."
+        },
+        {
+          "name": "onCommentDelete",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Runs with a comment's id when its delete button is pressed."
+        },
+        {
+          "name": "onCommentSubmit",
+          "type": "(submission: CommentThreadSubmission) => void",
+          "required": false,
+          "description": "Runs with the trimmed text, and the comment it replies to, when a composer is sent."
+        },
+        {
+          "name": "remainingLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Characters",
+          "description": "The characters left, with `{count}` in it, shown and said near the limit."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "repliesLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Replies",
+          "description": "The name of a comment's list of replies, with `{name}` in it."
+        },
+        {
+          "name": "replyComposer",
+          "type": "CommentComposer",
+          "required": false,
+          "description": "A reply composer's words."
+        },
+        {
+          "name": "replyLabel",
+          "type": "string",
+          "required": false,
+          "description": "The reply button's text, such as \"Reply\"."
+        },
+        {
+          "name": "signedOut",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Shown in place of the composer, such as a sign-in link."
+        },
+        {
+          "name": "status",
+          "type": "CommentThreadStatus",
+          "required": false,
+          "description": "Where the last send is."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "What the thread is, such as \"Comments\"."
+        }
+      ],
+      "usageSnippet": "<CommentThread comments={/* CommentThreadComment[] */} composer={/* CommentComposer */} title={/* ReactNode */} />",
+      "propSignatureHash": "sha256:29cf76d8008742de",
+      "lastSyncedAt": "2026-12-14T02:31:03.233Z",
       "status": "draft"
     },
     {
@@ -2131,6 +2531,19 @@
         "DetailHeaderMetaItem": "Omit<BlockMetaItemData, \"label\" | \"value\"> & { label: ReactNode; value: ReactNode; href?: string; render?: ReactElement; onClick?: MouseEventHandler<HTMLElement> }",
         "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
       }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "EventCalendar",
+      "codeName": "EventCalendar",
+      "codePath": "packages/react-blocks/src/components/EventCalendar/EventCalendar.types.ts",
+      "framework": "react",
+      "importStatement": "import { EventCalendar } from '@ui-organized/react-blocks';",
+      "props": [],
+      "usageSnippet": "<EventCalendar />",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T01:36:51.398Z",
+      "status": "draft"
     },
     {
       "figmaComponentKey": "",
@@ -3107,6 +3520,166 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "KanbanBoard",
+      "codeName": "KanbanBoard",
+      "codePath": "packages/react-blocks/src/components/KanbanBoard/KanbanBoard.types.ts",
+      "framework": "react",
+      "importStatement": "import { KanbanBoard } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons at the end of the header, such as a filter or \"New card\"."
+        },
+        {
+          "name": "cardContent",
+          "type": "(card: KanbanBoardCard, column: KanbanBoardColumn) => ReactNode",
+          "required": false,
+          "description": "Extra content inside a card, under its tags: a checklist's progress, an image."
+        },
+        {
+          "name": "cardCountLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Cards",
+          "description": "A column's count in words, read with its title."
+        },
+        {
+          "name": "columnActions",
+          "type": "(column: KanbanBoardColumn) => ReactNode",
+          "required": false,
+          "description": "Buttons at the end of a column's header, such as \"Add a card\"."
+        },
+        {
+          "name": "columnFooter",
+          "type": "(column: KanbanBoardColumn) => ReactNode",
+          "required": false,
+          "description": "Under a column's cards, such as an \"Add a card\" button."
+        },
+        {
+          "name": "columns",
+          "type": "KanbanBoardColumn[]",
+          "required": true,
+          "description": "The columns and their cards, in order."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A line under the title."
+        },
+        {
+          "name": "draggable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Lets cards be dragged with a mouse."
+        },
+        {
+          "name": "dragLabel",
+          "type": "string",
+          "required": false,
+          "description": "Describes each Move button while cards can be dragged, such as \"Or drag the card to another column\"."
+        },
+        {
+          "name": "emptyColumn",
+          "type": "ReactNode",
+          "required": false,
+          "description": "What a column with no cards shows."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "limitLabel",
+          "type": "string",
+          "required": false,
+          "description": "A column's count when it has a `limit`, as drawn."
+        },
+        {
+          "name": "movedLabel",
+          "type": "string",
+          "required": false,
+          "description": "Announced once a moved card is where the columns say."
+        },
+        {
+          "name": "moveDownLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Move",
+          "description": "Defaults to \"Move down\"."
+        },
+        {
+          "name": "moveLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Move",
+          "description": "Names a card's Move menu button."
+        },
+        {
+          "name": "moveToLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Move",
+          "description": "A Move menu item for another column."
+        },
+        {
+          "name": "moveUpLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Move",
+          "description": "Defaults to \"Move up\"."
+        },
+        {
+          "name": "onCardActivate",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Makes a card's title a button that reports the card's id."
+        },
+        {
+          "name": "onCardMove",
+          "type": "(move: KanbanBoardMove) => void",
+          "required": false,
+          "description": "Runs when the reader moves a card, from its Move menu or by dragging it."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Draws no Move menus, and nothing can be dragged."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "How a card's `href` is rendered: your router's link."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The board's name, as a heading at `headingLevel`."
+        }
+      ],
+      "usageSnippet": "<KanbanBoard columns={/* KanbanBoardColumn[] */} title={/* ReactNode */} />",
+      "propSignatureHash": "sha256:fbaabaaf128bc200",
+      "lastSyncedAt": "2026-12-14T01:36:51.398Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "LinkPage",
       "codeName": "LinkPage",
       "codePath": "packages/react-blocks/src/components/LinkPage/LinkPage.types.ts",
@@ -3544,6 +4117,156 @@
       "status": "active",
       "referencedTypes": {
         "MetricItem": "{ id?: string; label: ReactNode; value: ReactNode; delta?: ReactNode; trend?: \"up\" | \"down\" | \"flat\"; sentiment?: \"positive\" | \"negative\" | \"neutral\"; trendLabel?: string; description?: ReactNode }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "OnboardingChecklist",
+      "codeName": "OnboardingChecklist",
+      "codePath": "packages/react-blocks/src/components/OnboardingChecklist/OnboardingChecklist.types.ts",
+      "framework": "react",
+      "importStatement": "import { OnboardingChecklist } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "collapsible",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether the header folds the steps away."
+        },
+        {
+          "name": "complete",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Shown in place of the steps once every task is done."
+        },
+        {
+          "name": "completedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Completed",
+          "description": "A finished task's state in words, beside its check."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether the steps show at first, when the checklist holds it."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A line under the title."
+        },
+        {
+          "name": "dismissLabel",
+          "type": "string",
+          "required": false,
+          "description": "The close button's accessible name."
+        },
+        {
+          "name": "expandFirstIncomplete",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Shows the description and action of the first unfinished task alone, and only the titles of the rest, which open one at a time when pressed."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Under the steps, such as a link to the full guide."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "incompleteLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Not",
+          "description": "An unfinished task's state in words, beside its empty marker."
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "required": false,
+          "description": "Runs when the close button is pressed."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Runs with whether the steps show, after the reader presses the header."
+        },
+        {
+          "name": "onTaskAction",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Runs with a task's id when its action, a button, is pressed."
+        },
+        {
+          "name": "onTaskCheckedChange",
+          "type": "(id: string, completed: boolean) => void",
+          "required": false,
+          "description": "Runs with a `checkable` task's id and its next state when the reader ticks it."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the steps show, when the page holds it."
+        },
+        {
+          "name": "progressLabel",
+          "type": "string",
+          "required": true,
+          "description": "The progress line over the bar: every `{completed}`, `{total}` and `{percent}` is filled in, such as \"{completed} of {total} done\"."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "Renders a task's link through your router: return an element, or `undefined` for a plain `<a href>`."
+        },
+        {
+          "name": "tasks",
+          "type": "OnboardingChecklistTask[]",
+          "required": true,
+          "description": "The steps, in order."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The checklist's name, as a heading at `headingLevel`."
+        },
+        {
+          "name": "toggleLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Show",
+          "description": "Said after the title on the header's toggle."
+        }
+      ],
+      "usageSnippet": "<OnboardingChecklist progressLabel={/* string */} tasks={/* OnboardingChecklistTask[] */} title={/* ReactNode */} />",
+      "propSignatureHash": "sha256:132965af6a7c7ed1",
+      "lastSyncedAt": "2026-12-14T01:36:51.398Z",
+      "status": "draft",
+      "referencedTypes": {
+        "OnboardingChecklistTask": "Omit<BlockOnboardingTaskData, \"description\"> & { description?: ReactNode }"
       }
     },
     {
@@ -5278,6 +6001,155 @@
       "referencedTypes": {
         "TimelineItem": "Omit< BlockTimelineItemData, \"date\" | \"title\" | \"description\" | \"icon\" > & { id?: string; date: ReactNode; dateTime?: string; title: ReactNode; description?: ReactNode; icon?: IconName | IconComponent; media?: ReactNode }"
       }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "TodoList",
+      "codeName": "TodoList",
+      "codePath": "packages/react-blocks/src/components/TodoList/TodoList.types.ts",
+      "framework": "react",
+      "importStatement": "import { TodoList } from '@ui-organized/react-blocks';",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons at the end of the header."
+        },
+        {
+          "name": "add",
+          "type": "TodoListAdd",
+          "required": false,
+          "description": "Draws a field to add a task."
+        },
+        {
+          "name": "clearCompletedLabel",
+          "type": "string",
+          "required": false,
+          "description": "Draws a button that reports `onClearCompleted`, while any task is done."
+        },
+        {
+          "name": "defaultFilter",
+          "type": "TodoListFilter",
+          "required": false,
+          "description": "The tasks shown at first, when the list holds it."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A line under the title."
+        },
+        {
+          "name": "empty",
+          "type": "ReactNode",
+          "required": false,
+          "description": "What shows when there are no tasks at all."
+        },
+        {
+          "name": "emptyFiltered",
+          "type": "ReactNode",
+          "required": false,
+          "description": "What shows when there are tasks, but none under the filter."
+        },
+        {
+          "name": "filter",
+          "type": "TodoListFilter",
+          "required": false,
+          "description": "The tasks shown, when the page holds it."
+        },
+        {
+          "name": "filterLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Show",
+          "description": "Names the filter."
+        },
+        {
+          "name": "filterLabels",
+          "type": "Record<TodoListFilter, string>",
+          "required": false,
+          "description": "The filter's three choices."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "items",
+          "type": "TodoListItem[]",
+          "required": true,
+          "description": "The tasks, in order."
+        },
+        {
+          "name": "onClearCompleted",
+          "type": "() => void",
+          "required": false,
+          "description": "Runs when \"Clear completed\" is pressed."
+        },
+        {
+          "name": "onFilterChange",
+          "type": "(filter: TodoListFilter) => void",
+          "required": false,
+          "description": "Runs with the filter the reader picks."
+        },
+        {
+          "name": "onItemAdd",
+          "type": "(label: string) => void",
+          "required": false,
+          "description": "Runs with a new task's label, trimmed."
+        },
+        {
+          "name": "onItemCheckedChange",
+          "type": "(id: string, completed: boolean) => void",
+          "required": false,
+          "description": "Runs when a task is ticked or unticked."
+        },
+        {
+          "name": "onItemRemove",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Draws a remove button on each task, and runs with its id."
+        },
+        {
+          "name": "remainingLabel",
+          "type": "string",
+          "required": false,
+          "description": "A line under the list, such as \"Tasks left: {count}\": `{count}` is how many are not done."
+        },
+        {
+          "name": "removeLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Remove",
+          "description": "Names a task's remove button."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "statusLabel",
+          "type": "string",
+          "required": false,
+          "description": "Said by a polite live region when it changes, such as \"Task added\"."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The list's name, as a heading at `headingLevel`."
+        }
+      ],
+      "usageSnippet": "<TodoList items={/* TodoListItem[] */} title={/* ReactNode */} />",
+      "propSignatureHash": "sha256:9230b81e0d95d8bf",
+      "lastSyncedAt": "2026-12-14T01:36:51.398Z",
+      "status": "draft"
     },
     {
       "figmaComponentKey": "",

@@ -506,3 +506,96 @@ export type {
   ProductHeaderPrice,
   ProductHeaderSelection,
 } from "./lib/types";
+
+// Wave 6: the collaboration and productivity app blocks.
+export {
+  UioActivityFeed,
+  UioActivityFeedActions,
+  UioActivityFeedEmpty,
+  UioActivityFeedFooter,
+} from "./lib/activity-feed";
+export {
+  UioOnboardingChecklist,
+  UioOnboardingChecklistComplete,
+  UioOnboardingChecklistFooter,
+} from "./lib/onboarding-checklist";
+export type {
+  ActivityFeedGroup,
+  ActivityFeedItem,
+  BlockActivityFeedVariant,
+  BlockActivityGroupData,
+  BlockActivityItemData,
+  BlockOnboardingTaskData,
+  BlockPersonData,
+  OnboardingChecklistTask,
+  OnboardingChecklistTaskCheckedChange,
+} from "./lib/types";
+export {
+  UioCommentThread,
+  UioCommentThreadEmpty,
+  UioCommentThreadSignedOut,
+} from "./lib/comment-thread";
+export type {
+  CommentComposer,
+  CommentThreadComment,
+  CommentThreadPerson,
+  CommentThreadStatus,
+  CommentThreadSubmission,
+} from "./lib/types";
+export {
+  UioTodoList,
+  UioTodoListActions,
+  UioTodoListEmpty,
+  UioTodoListEmptyFiltered,
+} from "./lib/todo-list";
+export type { TodoListAdd, TodoListCheckedChange, TodoListFilter, TodoListItem } from "./lib/types";
+export {
+  UioChatPanel,
+  UioChatPanelAside,
+  UioChatPanelComposerTools,
+  UioChatPanelEmptyConversations,
+  UioChatPanelEmptyMessages,
+  UioChatPanelListActions,
+  UioChatPanelListHeader,
+  UioChatPanelMessageActions,
+  UioChatPanelMessageContent,
+  UioChatPanelThreadActions,
+} from "./lib/chat-panel";
+export type {
+  ChatPanelComposer,
+  ChatPanelConversation,
+  ChatPanelLayout,
+  ChatPanelMessage,
+  ChatPanelMessageContext,
+  ChatPanelStatus,
+  ChatPanelSuggestion,
+  ChatPanelTyping,
+} from "./lib/types";
+export {
+  UioKanbanBoard,
+  UioKanbanBoardActions,
+  UioKanbanBoardCardContent,
+  UioKanbanBoardColumnActions,
+  UioKanbanBoardColumnFooter,
+  UioKanbanBoardEmptyColumn,
+} from "./lib/kanban-board";
+export type {
+  KanbanBoardCard,
+  KanbanBoardCardContext,
+  KanbanBoardColumn,
+  KanbanBoardColumnContext,
+  KanbanBoardMove,
+  KanbanBoardTag,
+} from "./lib/types";
+export {
+  UioEventCalendar,
+  UioEventCalendarActions,
+  UioEventCalendarEventContent,
+} from "./lib/event-calendar";
+export type {
+  EventCalendarEvent,
+  EventCalendarEventContext,
+  EventCalendarRange,
+  EventCalendarView,
+  EventCalendarWeekday,
+} from "./lib/types";

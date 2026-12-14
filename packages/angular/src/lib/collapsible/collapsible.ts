@@ -144,7 +144,8 @@ export class UioCollapsible extends UioPart implements OnInit {
   standalone: true,
   template: `<ng-content />`,
   host: {
-    class: "collapsible__trigger text-emphasis-body-large",
+    "[class.collapsible__trigger]": "!bare()",
+    "[class.text-emphasis-body-large]": "!bare()",
     type: "button",
     "[id]": "ctx.partId('trigger')",
     "[attr.aria-controls]": "ctx.partId('content')",
@@ -156,6 +157,15 @@ export class UioCollapsible extends UioPart implements OnInit {
 export class UioCollapsibleTrigger extends UioPart {
   readonly scope = "collapsible";
   readonly part = "trigger";
+
+  /**
+   * Leave the trigger's look to the caller: no `collapsible__trigger` (which
+   * strips a background and padding) and no text style. React's
+   * `<CollapsibleTrigger render={<button className="…" />}>` drops both the
+   * same way, so a trigger styled as something else, such as a heading's
+   * toggle, keeps only its own classes.
+   */
+  readonly bare = input(false, { transform: booleanAttribute });
 
   protected readonly ctx = inject(UioCollapsibleContext);
   override readonly state: Signal<"open" | "closed"> = this.ctx.state;

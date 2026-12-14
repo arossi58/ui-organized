@@ -14,6 +14,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { BlockCartLineData, BlockCartVariant } from "./commerce.js";
 import { PRODUCT_LABELS } from "./product.js";
+import { blockLabel, blockNextFocus } from "./shared.js";
 
 /** A Cart's root: the Sheet's popup (`drawer`), or the section (`page`). */
 export const blockCartStyles = cva("block-cart", {
@@ -59,15 +60,14 @@ export const CART_LABELS = {
 
 /**
  * A label with its values in: every `{name}` in `template` that `values` has
- * is replaced, and any other is left as written.
+ * is replaced, and any other is left as written. The shared `blockLabel`,
+ * under the name the commerce blocks know it by.
  */
 export function formatCartLabel(
   template: string,
   values: Readonly<Record<string, string | number>>,
 ): string {
-  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
-    Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : match,
-  );
+  return blockLabel(template, values);
 }
 
 /**
@@ -109,7 +109,5 @@ export function nextCartFocus(
   lines: readonly Pick<BlockCartLineData, "id">[],
   removedId: string,
 ): string | null {
-  const index = lines.findIndex((line) => line.id === removedId);
-  if (index === -1) return lines[0]?.id ?? null;
-  return lines[index + 1]?.id ?? lines[index - 1]?.id ?? null;
+  return blockNextFocus(lines, removedId);
 }

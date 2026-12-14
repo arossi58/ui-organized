@@ -435,37 +435,26 @@
 .chatBody {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-space-03);
   padding: 0;
   overflow: hidden;
 }
 
-.chatAgent {
-  padding: var(--spacing-space-03);
-  border-bottom: 1px solid var(--color-border-secondary);
-}
-
-.chatLog {
-  --message-scroller-padding: 0 var(--spacing-space-03);
-  flex: 1 1 auto;
+/* The block is the whole body: no frame of its own inside the floating panel,
+   and the body's height, not its own 36rem. */
+.chat {
+  --block-chat-panel-height: auto;
+  flex: 1 1 0;
   min-height: 0;
+  border: 0;
+  border-radius: 0;
 }
 
-.quickReplies {
+.chatTools {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-space-02);
-  padding: 0 var(--spacing-space-03);
-}
-
-.quickReplies:empty {
-  display: none;
-}
-
-.composer {
-  flex: none;
-  inline-size: auto;
-  margin: 0 var(--spacing-space-03) var(--spacing-space-03);
+  align-items: center;
+  gap: var(--spacing-space-01);
+  min-width: 0;
 }
 
 /* ── Reflow ────────────────────────────────────────────────────────────── */

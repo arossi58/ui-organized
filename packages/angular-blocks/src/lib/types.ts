@@ -6,6 +6,34 @@
  * `media` or a logo's `logo`.
  */
 import type {
+  BlockActivityGroupData,
+  BlockActivityItemData,
+  BlockCalendarEventData,
+  BlockCalendarRange,
+  BlockCalendarView,
+  BlockCalendarWeekday,
+  BlockChatComposerData,
+  BlockChatLayout,
+  BlockChatMessageData,
+  BlockChatStatus,
+  BlockChatSuggestionData,
+  BlockChatTypingData,
+  BlockCommentComposerData,
+  BlockCommentData,
+  BlockCommentSubmission,
+  BlockCommentThreadStatus,
+  BlockConversationData,
+  BlockKanbanCardData,
+  BlockKanbanColumnData,
+  BlockKanbanMove,
+  BlockKanbanTagData,
+  BlockOnboardingTaskData,
+  BlockPersonData,
+  BlockTodoAddData,
+  BlockTodoFilter,
+  BlockTodoItemData,
+} from "@ui-organized/blocks-core";
+import type {
   BlockActionData,
   BlockAddToCartData,
   BlockAwardItemData,
@@ -1065,4 +1093,140 @@ export interface ServiceStatusOverall {
   updated?: string;
   /** The same moment, machine-readable, for the `<time>`. */
   updatedDateTime?: string;
+}
+
+// ── ActivityFeed and OnboardingChecklist: the contract's shapes ─────────────
+
+export type {
+  BlockActivityFeedVariant,
+  BlockActivityGroupData,
+  BlockActivityItemData,
+  BlockOnboardingTaskData,
+  BlockPersonData,
+} from "@ui-organized/blocks-core";
+
+// ── ActivityFeed ────────────────────────────────────────────────────────────
+
+/** One thing that happened, in an ActivityFeed. `icon` is a registered icon's name. */
+export type ActivityFeedItem = BlockActivityItemData;
+
+/** A titled run of an ActivityFeed's items, such as a day's. */
+export type ActivityFeedGroup = BlockActivityGroupData;
+
+// ── OnboardingChecklist ─────────────────────────────────────────────────────
+
+/** One step of an OnboardingChecklist. */
+export type OnboardingChecklistTask = BlockOnboardingTaskData;
+
+/** What `(taskCheckedChange)` reports: the task, and whether it is now done. */
+export interface OnboardingChecklistTaskCheckedChange {
+  id: string;
+  completed: boolean;
+}
+
+// ── CommentThread ───────────────────────────────────────────────────────────
+
+/** A comment, with one level of replies, as blocks-core has it. */
+export type CommentThreadComment = BlockCommentData;
+
+/** A composer's words: its field's label and placeholder, and its buttons' text. */
+export type CommentComposer = BlockCommentComposerData;
+
+/** What `(commentSubmit)` hands you: the trimmed text, and the comment it replies to. */
+export type CommentThreadSubmission = BlockCommentSubmission;
+
+/** Where the last send is: `idle`, `submitting` or `error`. */
+export type CommentThreadStatus = BlockCommentThreadStatus;
+
+/** The reader, beside the thread's composer: a name and an optional avatar. */
+export type CommentThreadPerson = Pick<BlockPersonData, "name" | "avatar">;
+
+// ── TodoList ────────────────────────────────────────────────────────────────
+
+/** A task, as blocks-core has it. */
+export type TodoListItem = BlockTodoItemData;
+
+/** Which tasks a TodoList shows: `all`, `active` or `completed`. */
+export type TodoListFilter = BlockTodoFilter;
+
+/** The add form's words: the field's name and placeholder, and the button's text. */
+export type TodoListAdd = BlockTodoAddData;
+
+/** What `(itemCheckedChange)` hands you: the task's id, and whether it is now done. */
+export interface TodoListCheckedChange {
+  id: string;
+  completed: boolean;
+}
+
+// ── ChatPanel ───────────────────────────────────────────────────────────────
+
+/** `split`: the conversation list beside the thread; `single`: the thread alone. */
+export type ChatPanelLayout = BlockChatLayout;
+
+/** Where a ChatPanel's reply is: `idle`, `sending`, `streaming` or `error`. */
+export type ChatPanelStatus = BlockChatStatus;
+
+/** A conversation in a ChatPanel's list. */
+export type ChatPanelConversation = BlockConversationData;
+
+/** A message in a ChatPanel's thread. */
+export type ChatPanelMessage = BlockChatMessageData;
+
+/** A reply the reader can send with one press. */
+export type ChatPanelSuggestion = BlockChatSuggestionData;
+
+/** A ChatPanel composer's words: its field's label and placeholder, Send's and Stop's names. */
+export type ChatPanelComposer = BlockChatComposerData;
+
+/** A ChatPanel's typing indicator: `{ label: "Rowan is typing" }`. */
+export type ChatPanelTyping = BlockChatTypingData;
+
+/** What a ChatPanel's per-message templates get: the message, and its place. */
+export interface ChatPanelMessageContext {
+  $implicit: ChatPanelMessage;
+  index: number;
+}
+
+// ── KanbanBoard ─────────────────────────────────────────────────────────────
+
+/** One card on a board. */
+export type KanbanBoardCard = BlockKanbanCardData;
+
+/** A short label on a card, such as "Bug". */
+export type KanbanBoardTag = BlockKanbanTagData;
+
+/** One column of a board, with its cards in order. */
+export type KanbanBoardColumn = BlockKanbanColumnData;
+
+/** What a KanbanBoard reports when a card is moved. */
+export type KanbanBoardMove = BlockKanbanMove;
+
+/** What `ng-template[uioKanbanBoardCardContent]` gets: the card, and its column. */
+export interface KanbanBoardCardContext {
+  $implicit: KanbanBoardCard;
+  column: KanbanBoardColumn;
+}
+
+/** What a KanbanBoard's per-column templates get: the column. */
+export interface KanbanBoardColumnContext {
+  $implicit: KanbanBoardColumn;
+}
+
+// ── EventCalendar ───────────────────────────────────────────────────────────
+
+/** One event: an all-day one by date, a timed one by local date and time. */
+export type EventCalendarEvent = BlockCalendarEventData;
+
+/** The days an EventCalendar shows, reported when the reader moves. */
+export type EventCalendarRange = BlockCalendarRange;
+
+/** How an EventCalendar shows its time: `month`, `week`, `day` or `agenda`. */
+export type EventCalendarView = BlockCalendarView;
+
+/** The first day of a week: 0 is Sunday, 1 Monday, and so on to 6. */
+export type EventCalendarWeekday = BlockCalendarWeekday;
+
+/** What `ng-template[uioEventCalendarEventContent]` is given: the event as `let-event`. */
+export interface EventCalendarEventContext {
+  $implicit: EventCalendarEvent;
 }

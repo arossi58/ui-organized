@@ -1,19 +1,11 @@
-import {
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type KeyboardEvent,
-  type RefObject,
-} from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import {
   Attachment,
   Avatar,
+  Bubble,
   Button,
   Chip,
+  ChipSegment,
   Combobox,
   ContextMenu,
   ContextMenuContent,
@@ -23,19 +15,10 @@ import {
   ContextMenuRadioItem,
   ContextMenuSeparator,
   ContextMenuTrigger,
-  ChipSegment,
   DescriptionList,
-  Divider,
   Editable,
   EmptyState,
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
   Icon,
-  Item,
-  ItemGroup,
-  Kbd,
-  Marker,
   Menu,
   MenuCheckboxItem,
   MenuContent,
@@ -46,25 +29,25 @@ import {
   MenuRadioItem,
   MenuSeparator,
   MenuTrigger,
-  MessageScroller,
   PageHeader,
   Popover,
   PopoverContent,
   PopoverTitle,
   PopoverTrigger,
-  ScrollArea,
   SearchInput,
   Select,
-  Spinner,
-  Splitter,
   Tag,
   TagsInput,
-  TextArea,
   Toggle,
-  ToggleGroup,
-  Toolbar,
   useToastManager,
 } from "@ui-organized/react";
+import {
+  ChatPanel,
+  type ChatPanelConversation,
+  type ChatPanelMessage,
+  type ChatPanelProps,
+  type ChatPanelSuggestion,
+} from "@ui-organized/react-blocks";
 import { useBuilderStore } from "../../../state/themeState";
 import { useAppIcon } from "../icons";
 import { ME, TEAM, customerById, type Customer } from "../data";
@@ -85,7 +68,19 @@ import {
 } from "./InboxPage.data";
 import styles from "./InboxPage.module.css";
 
+/**
+ * Mossway's helpdesk, on the ChatPanel block: the ticket list beside the
+ * open ticket's thread, the customer's details in the panel's aside once it
+ * is wide enough, and one list or thread at a time once it is narrow, with a
+ * way back. The block holds nothing: the page keeps the tickets, each
+ * ticket's draft, and the reply in flight. A reply "sends", the customer is
+ * shown typing, and their answer streams in until it is done or Stop is
+ * pressed.
+ */
+
 const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
+
+type ChatStatus = NonNullable<ChatPanelProps["status"]>;
 
 // ─── Dates ────────────────────────────────────────────────────────────────────
 // Ticket times are local wall-clock strings (`2026-11-30T10:18`), read as
@@ -236,62 +231,120 @@ function matchesQuery(ticket: Ticket, query: string): boolean {
   );
 }
 
-// ─── Layout ───────────────────────────────────────────────────────────────────
-
-/** Below this width the two panes take turns: the list, then a thread with a way back. */
-const SPLIT_FROM = 860;
-const PANE_SIZES = [38, 62];
-
-function useWidth(ref: RefObject<HTMLElement | null>): number | null {
-  const [width, setWidth] = useState<number | null>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    setWidth(el.getBoundingClientRect().width);
-    const observer = new ResizeObserver(([entry]) =>
-      setWidth(entry?.borderBoxSize?.[0]?.inlineSize ?? el.getBoundingClientRect().width),
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [ref]);
-  return width;
-}
-
+/** The priorities worth a tag in the list. */
 const PRIORITY_TAG: Partial<Record<TicketPriority, "error" | "caution">> = {
   urgent: "error",
   high: "caution",
 };
 
-function PriorityTag({ priority }: { priority: TicketPriority }) {
-  const variant = PRIORITY_TAG[priority];
-  if (!variant) return null;
-  return (
-    <Tag size="sm" variant={variant} appearance="subtle">
-      {PRIORITY_LABELS[priority]}
-    </Tag>
-  );
+// ─── The other side ───────────────────────────────────────────────────────────
+
+/** What each customer writes back to the team's first reply. */
+const CUSTOMER_REPLIES: Record<string, string> = {
+  "MW-2291":
+    "Thank you, that was quick! I'll keep an eye out for the parcel. Is there anything I should do with the old arm, or can it go in the recycling?",
+  "MW-2296":
+    "That did it. The sensor showed up as soon as I allowed Nearby devices, and the readings are coming in now.",
+};
+
+/** What they write after that, in turn. */
+const FOLLOW_UPS = [
+  "Perfect, thanks for explaining it so clearly. I'll let you know if anything else comes up with the garden.",
+  "Thanks again. The basil looks happier already, and so am I.",
+];
+
+function customerReply(ticket: Ticket, customer: Customer, answered: number): string {
+  const first =
+    CUSTOMER_REPLIES[ticket.id] ??
+    `Thanks, that helps a lot. I'll try it tonight and let you know how it goes. ${customer.name.split(" ")[0]}`;
+  return answered === 0 ? first : FOLLOW_UPS[(answered - 1) % FOLLOW_UPS.length]!;
+}
+
+/** A reply's first moment on the wire, how long the customer "types", and the pace of their answer. */
+const SEND_MS = 600;
+const TYPING_MS = 1400;
+const STREAM_STEP_MS = 90;
+const STREAM_WORDS = 1;
+
+const SUGGESTIONS: ChatPanelSuggestion[] = [
+  { id: "looking", label: "Thanks, I'm looking into it now." },
+  { id: "serial", label: "Could you send the serial number from under the base?" },
+];
+
+/** Unread customer messages: those since the team last wrote back. */
+function unreadCount(ticket: Ticket): number {
+  if (!ticket.unread) return 0;
+  let count = 0;
+  for (let i = ticket.entries.length - 1; i >= 0; i--) {
+    const entry = ticket.entries[i]!;
+    if (entry.type !== "message") continue;
+    if (entry.author !== "customer") {
+      if (!entry.internal) break;
+      continue;
+    }
+    count += 1;
+  }
+  return Math.max(count, 1);
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 const FIRST_TICKET = "MW-2291";
 
+interface DraftFile extends TicketAttachment {
+  id: string;
+  progress: number;
+}
+
+/** The reply in flight: which ticket it belongs to, and where it is. */
+interface Flight {
+  ticketId: string;
+  status: ChatStatus;
+  typing: boolean;
+  /** The customer's answer as it streams in. */
+  messageId?: string;
+}
+
 export function InboxPage() {
   const icon = useAppIcon();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const width = useWidth(rootRef);
-  const split = width === null || width >= SPLIT_FROM;
+  const toast = useToastManager();
 
   const [tickets, setTickets] = useState<Ticket[]>(() =>
     TICKETS.map((t) => (t.id === FIRST_TICKET ? { ...t, unread: false } : t)),
   );
-  const [selectedId, setSelectedId] = useState<string | null>(FIRST_TICKET);
-  // On a narrow page the list and the thread take turns.
-  const [showThread, setShowThread] = useState(false);
+  const [selectedId, setSelectedId] = useState<string>(FIRST_TICKET);
   const [view, setView] = useState<View>("open");
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Filter[]>(INITIAL_FILTERS);
   const [openFilter, setOpenFilter] = useState<string | null>(null);
+
+  // Each ticket keeps its own unsent reply, as a helpdesk does.
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [internal, setInternal] = useState(false);
+  const [files, setFiles] = useState<DraftFile[]>([]);
+  const [flight, setFlight] = useState<Flight | null>(null);
+  const sent = useRef(0);
+  // How many answers each ticket has had, so the next one says something new.
+  const answered = useRef<Record<string, number>>({});
+  const fileRef = useRef<HTMLInputElement>(null);
+  const timers = useRef(new Set<number>());
+
+  useEffect(() => {
+    const live = timers.current;
+    return () => live.forEach((t) => window.clearTimeout(t));
+  }, []);
+
+  const later = (fn: () => void, ms: number) => {
+    const id = window.setTimeout(() => {
+      timers.current.delete(id);
+      fn();
+    }, ms);
+    timers.current.add(id);
+  };
+  const stopTimers = () => {
+    timers.current.forEach((t) => window.clearTimeout(t));
+    timers.current.clear();
+  };
 
   const inView = useMemo(() => tickets.filter(VIEWS[view].test), [tickets, view]);
   const visible = useMemo(
@@ -302,15 +355,17 @@ export function InboxPage() {
     [inView, filters, query],
   );
   const selected = tickets.find((t) => t.id === selectedId) ?? null;
-
-  const select = (id: string) => {
-    setSelectedId(id);
-    setShowThread(true);
-    setTickets((ts) => ts.map((t) => (t.id === id && t.unread ? { ...t, unread: false } : t)));
-  };
+  // The panel opens the first ticket shown when the chosen one is filtered out.
+  const openTicket = visible.find((t) => t.id === selectedId) ?? visible[0] ?? null;
 
   const updateTicket = (id: string, change: (t: Ticket) => Ticket) =>
     setTickets((ts) => ts.map((t) => (t.id === id ? change(t) : t)));
+
+  const select = (id: string) => {
+    setSelectedId(id);
+    setFiles([]);
+    setTickets((ts) => ts.map((t) => (t.id === id && t.unread ? { ...t, unread: false } : t)));
+  };
 
   const addFilter = (field: FilterField) => {
     const id = `f-${field}`;
@@ -342,213 +397,749 @@ export function InboxPage() {
     [tickets],
   );
 
-  // ── The list pane ──────────────────────────────────────────────────────────
+  // ── Sending ────────────────────────────────────────────────────────────────
 
-  const listPane = (
-    <section className={styles.listPane} aria-labelledby="inbox-tickets-heading">
-      <h2 id="inbox-tickets-heading" className={styles.srOnly}>
-        Tickets
-      </h2>
-      <div className={styles.listHeader}>
-        <div className={styles.listHeaderRow}>
-          <Select
-            variant="ghost"
-            size="sm"
-            label="View"
-            value={view}
-            onValueChange={(v) => setView(v as View)}
-            options={VIEW_ORDER.map((v) => ({
-              value: v,
-              label: `${VIEWS[v].label} (${counts[v]})`,
-            }))}
-          />
-          <Menu>
-            <MenuTrigger
-              render={
-                <Button intent="ghost" size="sm" icon={icon("filter")}>
-                  Filter
-                </Button>
-              }
-            />
-            <MenuContent align="end">
-              <MenuGroup>
-                <MenuGroupLabel>Add a filter</MenuGroupLabel>
-                {(Object.keys(FIELD_LABELS) as FilterField[]).map((field) => (
-                  <MenuItem
-                    key={field}
-                    disabled={filters.some((f) => f.field === field)}
-                    onSelect={() => addFilter(field)}
-                  >
-                    {FIELD_LABELS[field]}
-                  </MenuItem>
-                ))}
-              </MenuGroup>
-            </MenuContent>
-          </Menu>
-        </div>
-        <SearchInput
-          size="sm"
-          aria-label="Search tickets"
-          placeholder="Search by customer, subject or ID"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onClear={() => setQuery("")}
-        />
-        {filters.length > 0 && (
-          <div className={styles.chips} role="group" aria-label="Active filters">
-            {filters.map((filter) => {
-              const options = fieldOptions(filter.field, tickets);
-              const chosen = options.filter((o) => filter.values.includes(o.value));
-              const label = FIELD_LABELS[filter.field];
-              return (
-                <Chip
-                  key={filter.id}
-                  label={label}
-                  operator={chosen.length > 1 ? "is any of" : "is"}
-                  selected={openFilter === filter.id}
-                  incomplete={chosen.length === 0}
-                  onRemove={() => setFilters((fs) => fs.filter((f) => f.id !== filter.id))}
-                  removeLabel={`Remove the ${label.toLowerCase()} filter`}
+  const ticket = openTicket;
+  const customer = ticket ? customerById(ticket.customerId) : null;
+  const inFlight = flight && ticket && flight.ticketId === ticket.id ? flight : null;
+  const uploading = files.some((f) => f.progress < 100);
+
+  const streamAnswer = (ticketId: string, messageId: string, words: string[], shown: number) => {
+    const next = Math.min(words.length, shown + STREAM_WORDS);
+    updateTicket(ticketId, (t) => ({
+      ...t,
+      entries: t.entries.map((e) =>
+        e.id === messageId && e.type === "message"
+          ? { ...e, body: [words.slice(0, next).join(" ")] }
+          : e,
+      ),
+    }));
+    if (next < words.length)
+      later(() => streamAnswer(ticketId, messageId, words, next), STREAM_STEP_MS);
+    else setFlight(null);
+  };
+
+  const send = (text: string) => {
+    if (!ticket || !customer) return;
+    const body = text.trim();
+    if (!body || uploading) return;
+    const ticketId = ticket.id;
+    const note = internal;
+    sent.current += 1;
+    const message: TicketMessage = {
+      type: "message",
+      id: `sent-${sent.current}`,
+      author: ME.id,
+      at: nowStamp(sent.current),
+      body: body
+        .split(/\n{2,}/)
+        .map((l) => l.trim())
+        .filter(Boolean),
+      internal: note,
+      attachments: files.length ? files.map(({ name, size }) => ({ name, size })) : undefined,
+    };
+    updateTicket(ticketId, (t) => ({ ...t, entries: [...t.entries, message] }));
+    setDrafts((d) => ({ ...d, [ticketId]: "" }));
+    setFiles([]);
+    setFlight({ ticketId, status: "sending", typing: false });
+
+    later(() => {
+      // A note stays with the team: nobody answers it.
+      if (note) {
+        setFlight(null);
+        return;
+      }
+      setFlight({ ticketId, status: "sending", typing: true });
+      later(() => {
+        const messageId = `reply-${sent.current}`;
+        updateTicket(ticketId, (t) => ({
+          ...t,
+          entries: [
+            ...t.entries,
+            {
+              type: "message",
+              id: messageId,
+              author: "customer",
+              at: nowStamp(sent.current + 1),
+              body: [""],
+            },
+          ],
+        }));
+        setFlight({ ticketId, status: "streaming", typing: false, messageId });
+        const count = answered.current[ticketId] ?? 0;
+        answered.current[ticketId] = count + 1;
+        streamAnswer(ticketId, messageId, customerReply(ticket, customer, count).split(" "), 0);
+      }, TYPING_MS);
+    }, SEND_MS);
+  };
+
+  // Stop keeps what has arrived, and drops an answer that hadn't started.
+  const stop = () => {
+    if (!flight) return;
+    stopTimers();
+    const { ticketId, messageId } = flight;
+    if (messageId) {
+      updateTicket(ticketId, (t) => ({
+        ...t,
+        entries: t.entries.filter(
+          (e) => !(e.id === messageId && e.type === "message" && !e.body.join("").trim()),
+        ),
+      }));
+    }
+    setFlight(null);
+  };
+
+  const attach = (event: ChangeEvent<HTMLInputElement>) => {
+    const picked = [...(event.target.files ?? [])];
+    event.target.value = "";
+    for (const file of picked) {
+      const id = `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      setFiles((fs) => [...fs, { id, name: file.name, size: file.size, progress: 0 }]);
+      // Nothing leaves the page: the upload is acted out, a few steps a second.
+      for (let step = 1; step <= 5; step++) {
+        later(
+          () => setFiles((fs) => fs.map((f) => (f.id === id ? { ...f, progress: step * 20 } : f))),
+          220 * step,
+        );
+      }
+    }
+  };
+
+  // ── The ticket's actions ───────────────────────────────────────────────────
+
+  const note = (id: string, text: string) =>
+    updateTicket(id, (t) => ({
+      ...t,
+      entries: [
+        ...t.entries,
+        { type: "event", id: `ev-${Date.now()}`, at: nowStamp(sent.current), text },
+      ],
+    }));
+
+  const setPriority = (t: Ticket, priority: TicketPriority) => {
+    if (priority === t.priority) return;
+    updateTicket(t.id, (x) => ({ ...x, priority }));
+    note(t.id, `${ME.name} set priority to ${PRIORITY_LABELS[priority]}`);
+  };
+
+  const setStatus = (t: Ticket, status: TicketStatus) => {
+    updateTicket(t.id, (x) => ({ ...x, status }));
+    note(t.id, `${ME.name} set status to ${STATUS_LABELS[status]}`);
+    if (status === "solved") {
+      toast.add({
+        title: `${t.id} solved`,
+        description: `${customerById(t.customerId).name.split(" ")[0]} gets a short satisfaction survey tomorrow morning.`,
+        type: "success",
+      });
+    }
+  };
+
+  const setAssignee = (t: Ticket, id: string) => {
+    const member = teammate(id || null);
+    updateTicket(t.id, (x) => ({ ...x, assignee: member?.id ?? null }));
+    if (!member) note(t.id, `${ME.name} unassigned this ticket`);
+    else if (member.id === ME.id) note(t.id, `${ME.name} took this ticket`);
+    else note(t.id, `${ME.name} assigned this to ${member.name}`);
+  };
+
+  const copy = async (message: TicketMessage) => {
+    try {
+      await navigator.clipboard.writeText(message.body.join("\n\n"));
+      toast.add({
+        title: "Copied",
+        description: "The message is on your clipboard.",
+        type: "success",
+      });
+    } catch {
+      toast.add({
+        title: "Couldn't copy",
+        description: "This browser blocked access to the clipboard.",
+        type: "error",
+      });
+    }
+  };
+
+  const quote = (t: Ticket, message: TicketMessage) => {
+    const first = message.body.find((line) => line.length > 24) ?? message.body[0] ?? "";
+    setInternal(false);
+    setDrafts((d) => ({ ...d, [t.id]: `> ${first}\n\n${d[t.id] ?? ""}` }));
+    focusComposer();
+  };
+
+  const focusComposer = () =>
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLTextAreaElement>(`.${styles.panel} .block-chat-panel__prompt textarea`)
+        ?.focus(),
+    );
+
+  // ── What the panel shows ───────────────────────────────────────────────────
+
+  const conversations: ChatPanelConversation[] = visible.map((t) => {
+    const who = customerById(t.customerId);
+    const variant = PRIORITY_TAG[t.priority];
+    return {
+      id: t.id,
+      title: who.name,
+      preview: `${t.subject}: ${previewOf(t, who)}`,
+      date: listTime(lastActivity(t)),
+      dateTime: lastActivity(t),
+      person: { name: who.name, avatar: personPhoto(who.name) },
+      unread: unreadCount(t),
+      badge: variant ? PRIORITY_LABELS[t.priority] : undefined,
+      badgeTone: variant,
+    };
+  });
+
+  const entries = ticket?.entries ?? [];
+  const messages: ChatPanelMessage[] = entries.map((entry) => {
+    if (entry.type === "event") {
+      return { id: entry.id, role: "system", text: `${entry.text}, ${threadTime(entry.at)}` };
+    }
+    const fromCustomer = entry.author === "customer";
+    const author = authorOf(entry, customer!);
+    const own = entry.author === ME.id;
+    return {
+      id: entry.id,
+      role: fromCustomer ? "assistant" : "user",
+      text: entry.body.join("\n\n"),
+      author: fromCustomer ? { name: author.name, avatar: personPhoto(author.name) } : undefined,
+      // The panel names only the other side's messages, and the whole team
+      // writes from this side, so a teammate's name goes beside the time.
+      date: fromCustomer
+        ? threadTime(entry.at)
+        : `${own ? "You" : author.name.split(" ")[0]}, ${threadTime(entry.at)}`,
+      dateTime: entry.at,
+    };
+  });
+
+  const byId = new Map(entries.map((e) => [e.id, e]));
+
+  const listHeader = (
+    <div className={styles.listTools}>
+      <Select
+        variant="ghost"
+        size="sm"
+        label="View"
+        value={view}
+        onValueChange={(v) => setView(v as View)}
+        options={VIEW_ORDER.map((v) => ({ value: v, label: `${VIEWS[v].label} (${counts[v]})` }))}
+      />
+      <SearchInput
+        size="sm"
+        aria-label="Search tickets"
+        placeholder="Search by customer, subject or ID"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        onClear={() => setQuery("")}
+      />
+      {filters.length > 0 && (
+        <div className={styles.chips} role="group" aria-label="Active filters">
+          {filters.map((filter) => {
+            const options = fieldOptions(filter.field, tickets);
+            const chosen = options.filter((o) => filter.values.includes(o.value));
+            const label = FIELD_LABELS[filter.field];
+            return (
+              <Chip
+                key={filter.id}
+                label={label}
+                operator={chosen.length > 1 ? "is any of" : "is"}
+                selected={openFilter === filter.id}
+                incomplete={chosen.length === 0}
+                onRemove={() => setFilters((fs) => fs.filter((f) => f.id !== filter.id))}
+                removeLabel={`Remove the ${label.toLowerCase()} filter`}
+              >
+                <Menu
+                  open={openFilter === filter.id}
+                  onOpenChange={(open) => setOpenFilter(open ? filter.id : null)}
                 >
-                  <Menu
-                    open={openFilter === filter.id}
-                    onOpenChange={(open) => setOpenFilter(open ? filter.id : null)}
-                  >
-                    <MenuTrigger
-                      render={
-                        <ChipSegment
-                          part="value"
-                          aria-label={`${label}: ${chosen.map((o) => o.label).join(", ") || "choose a value"}`}
+                  <MenuTrigger
+                    render={
+                      <ChipSegment
+                        part="value"
+                        aria-label={`${label}: ${chosen.map((o) => o.label).join(", ") || "choose a value"}`}
+                      >
+                        {chosen.length ? chosen.map((o) => o.label).join(", ") : "Choose a value"}
+                      </ChipSegment>
+                    }
+                  />
+                  <MenuContent>
+                    <MenuGroup>
+                      <MenuGroupLabel>{label}</MenuGroupLabel>
+                      {options.map((o) => (
+                        <MenuCheckboxItem
+                          key={o.value}
+                          value={o.value}
+                          checked={filter.values.includes(o.value)}
+                          onCheckedChange={(on) => toggleFilterValue(filter.id, o.value, on)}
                         >
-                          {chosen.length ? chosen.map((o) => o.label).join(", ") : "Choose a value"}
-                        </ChipSegment>
-                      }
-                    />
-                    <MenuContent>
-                      <MenuGroup>
-                        <MenuGroupLabel>{label}</MenuGroupLabel>
-                        {options.map((o) => (
-                          <MenuCheckboxItem
-                            key={o.value}
-                            value={o.value}
-                            checked={filter.values.includes(o.value)}
-                            onCheckedChange={(on) => toggleFilterValue(filter.id, o.value, on)}
-                          >
-                            {o.label}
-                          </MenuCheckboxItem>
-                        ))}
-                      </MenuGroup>
-                    </MenuContent>
-                  </Menu>
-                </Chip>
-              );
-            })}
-          </div>
-        )}
-      </div>
+                          {o.label}
+                        </MenuCheckboxItem>
+                      ))}
+                    </MenuGroup>
+                  </MenuContent>
+                </Menu>
+              </Chip>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
 
-      {visible.length > 0 ? (
-        <ScrollArea className={styles.listScroll}>
-          <ItemGroup divided>
-            {visible.map((t) => {
-              const customer = customerById(t.customerId);
-              const preview = previewOf(t, customer);
-              const isSelected = t.id === selectedId;
-              return (
-                <Item
-                  key={t.id}
-                  size="sm"
-                  className={cx(
-                    styles.ticket,
-                    isSelected && styles.ticketSelected,
-                    t.unread && styles.ticketUnread,
-                  )}
-                  media={<Avatar name={customer.name} src={personPhoto(customer.name)} size="sm" />}
-                  title={
-                    <>
-                      <span className={styles.ticketCustomer}>{customer.name}</span>
-                      <span className={styles.ticketSubject}>{t.subject}</span>
-                    </>
-                  }
-                  linkRender={
-                    <button
-                      type="button"
-                      className={styles.ticketButton}
-                      aria-current={isSelected ? "true" : undefined}
-                      aria-label={`${t.unread ? "Unread. " : ""}${customer.name}: ${t.subject}`}
-                      onClick={() => select(t.id)}
-                    />
-                  }
-                  description={<span className={styles.ticketPreview}>{preview}</span>}
-                  actions={
-                    <span className={styles.ticketMeta}>
-                      <time dateTime={lastActivity(t)} className={styles.ticketTime}>
-                        {listTime(lastActivity(t))}
-                      </time>
-                      {t.unread ? (
-                        <span className={styles.unreadDot} aria-hidden="true" />
-                      ) : (
-                        <PriorityTag priority={t.priority} />
-                      )}
-                    </span>
-                  }
-                />
-              );
-            })}
-          </ItemGroup>
-        </ScrollArea>
-      ) : (
-        <div className={styles.listEmpty}>
+  const filterMenu = (
+    <Menu>
+      <MenuTrigger
+        render={
+          <Button intent="ghost" size="sm" icon={icon("filter")}>
+            Filter
+          </Button>
+        }
+      />
+      <MenuContent align="end">
+        <MenuGroup>
+          <MenuGroupLabel>Add a filter</MenuGroupLabel>
+          {(Object.keys(FIELD_LABELS) as FilterField[]).map((field) => (
+            <MenuItem
+              key={field}
+              disabled={filters.some((f) => f.field === field)}
+              onSelect={() => addFilter(field)}
+            >
+              {FIELD_LABELS[field]}
+            </MenuItem>
+          ))}
+        </MenuGroup>
+      </MenuContent>
+    </Menu>
+  );
+
+  const first = customer?.name.split(" ")[0] ?? "";
+
+  return (
+    <div className={styles.root}>
+      <PageHeader title="Inbox" />
+      <ChatPanel
+        className={styles.panel}
+        title="Support tickets"
+        listTitle="Tickets"
+        listActions={filterMenu}
+        listHeader={listHeader}
+        conversations={conversations}
+        conversationId={ticket?.id ?? null}
+        onConversationChange={select}
+        unreadCountLabel="Unread: {count}"
+        emptyConversations={
           <ListEmpty
             view={view}
             narrowed={inView.length > 0}
             onClear={clearFilters}
             onView={setView}
           />
-        </div>
-      )}
-    </section>
-  );
-
-  // ── The thread pane ────────────────────────────────────────────────────────
-
-  const threadPane = selected ? (
-    <Thread
-      key={selected.id}
-      ticket={selected}
-      update={(change) => updateTicket(selected.id, change)}
-      onBack={split ? undefined : () => setShowThread(false)}
-    />
-  ) : (
-    <div className={styles.threadEmpty}>
-      <EmptyState
-        size="md"
-        icon={icon("inbox")}
-        title="No ticket open"
-        description="Choose a ticket from the list to read the conversation."
+        }
+        backLabel="All tickets"
+        threadTitle={ticket?.subject}
+        threadDescription={
+          ticket ? (
+            <>
+              {ticket.id} · {customer!.name} · {ticket.channel} · Opened{" "}
+              {threadTime(ticket.entries[0]?.at ?? NOW)}
+            </>
+          ) : undefined
+        }
+        threadActions={
+          ticket && (
+            <TicketActions
+              key={ticket.id}
+              ticket={ticket}
+              onStatus={(s) => setStatus(ticket, s)}
+              onAssignee={(id) => setAssignee(ticket, id)}
+              onLabels={(labels) => updateTicket(ticket.id, (t) => ({ ...t, labels }))}
+              onSubject={(subject) => updateTicket(ticket.id, (t) => ({ ...t, subject }))}
+            />
+          )
+        }
+        messages={messages}
+        messageContent={(m) => {
+          const entry = byId.get(m.id);
+          if (!entry || entry.type !== "message" || !ticket) return null;
+          // An answer still arriving keeps the panel's own bubble.
+          if (inFlight?.messageId === m.id) return null;
+          return (
+            <MessageEntry
+              message={entry}
+              onCopy={() => copy(entry)}
+              onQuote={() => quote(ticket, entry)}
+              priority={ticket.priority}
+              onPriority={(p) => setPriority(ticket, p)}
+            />
+          );
+        }}
+        messageActions={(m) => {
+          const entry = byId.get(m.id);
+          if (!entry || entry.type !== "message" || !ticket || inFlight?.messageId === m.id)
+            return null;
+          return (
+            <MessageMenu
+              label={`Actions for ${authorOf(entry, customer!).name}'s message, ${threadTime(entry.at)}`}
+              internal={!!entry.internal}
+              onCopy={() => copy(entry)}
+              onQuote={() => quote(ticket, entry)}
+              priority={ticket.priority}
+              onPriority={(p) => setPriority(ticket, p)}
+            />
+          );
+        }}
+        emptyMessages={<p className={styles.noMessages}>No messages on this ticket yet.</p>}
+        typing={inFlight?.typing ? { label: `${first} is typing` } : undefined}
+        composer={{
+          label: internal ? "Internal note" : `Reply to ${customer?.name ?? "the customer"}`,
+          placeholder: internal ? "Add a note only the team can see" : `Reply to ${first}`,
+          submitLabel: internal ? "Add note" : "Send reply",
+          stopLabel: `Stop ${first}'s reply`,
+        }}
+        draft={ticket ? (drafts[ticket.id] ?? "") : ""}
+        onDraftChange={(text) => ticket && setDrafts((d) => ({ ...d, [ticket.id]: text }))}
+        onMessageSend={send}
+        status={inFlight?.status ?? "idle"}
+        onStop={stop}
+        suggestions={internal ? undefined : SUGGESTIONS}
+        suggestionsLabel="Quick replies"
+        logLabel="Conversation: {title}"
+        composerTools={
+          <div className={styles.tools}>
+            <Menu>
+              <MenuTrigger
+                render={
+                  <Button
+                    intent="ghost"
+                    size="sm"
+                    icon={icon("bookmark")}
+                    aria-label="Saved replies"
+                  />
+                }
+              />
+              <MenuContent>
+                <MenuGroup>
+                  <MenuGroupLabel>Saved replies</MenuGroupLabel>
+                  {SAVED_REPLIES.map((r) => (
+                    <MenuItem
+                      key={r.id}
+                      onSelect={() => {
+                        if (!ticket) return;
+                        setDrafts((d) => {
+                          const now = d[ticket.id] ?? "";
+                          return {
+                            ...d,
+                            [ticket.id]: now.trim() ? `${now.trimEnd()}\n\n${r.text}` : r.text,
+                          };
+                        });
+                        focusComposer();
+                      }}
+                    >
+                      {r.label}
+                    </MenuItem>
+                  ))}
+                </MenuGroup>
+              </MenuContent>
+            </Menu>
+            <Button
+              intent="ghost"
+              size="sm"
+              icon={icon("paperclip")}
+              aria-label="Attach files"
+              onClick={() => fileRef.current?.click()}
+            />
+            <input
+              ref={fileRef}
+              type="file"
+              multiple
+              hidden
+              aria-label="Attach files"
+              onChange={attach}
+            />
+            <Toggle size="sm" icon={icon("lock")} pressed={internal} onPressedChange={setInternal}>
+              Internal
+            </Toggle>
+            {files.map((f) => (
+              <Attachment
+                key={f.id}
+                variant="chip"
+                name={f.name}
+                size={f.size}
+                status={f.progress < 100 ? "uploading" : "done"}
+                progress={f.progress}
+                onRemove={() => setFiles((fs) => fs.filter((x) => x.id !== f.id))}
+              />
+            ))}
+          </div>
+        }
+        disabled={selected?.status === "solved" && ticket?.id === selected.id}
+        disabledNote="This ticket is solved. Reopen it from its status to reply."
+        aside={customer && <CustomerCard customer={customer} orderId={ticket?.orderId} />}
       />
     </div>
   );
+}
 
+// ─── Beside the thread ────────────────────────────────────────────────────────
+
+const STATUS_OPTIONS = (Object.keys(STATUS_LABELS) as TicketStatus[]).map((s) => ({
+  value: s,
+  label: STATUS_LABELS[s],
+}));
+const TEAM_OPTIONS = TEAM.map((m) => ({ value: m.id, label: m.name }));
+
+/** The status, and the rest of the ticket's details a click away. */
+function TicketActions({
+  ticket,
+  onStatus,
+  onAssignee,
+  onLabels,
+  onSubject,
+}: {
+  ticket: Ticket;
+  onStatus: (s: TicketStatus) => void;
+  onAssignee: (id: string) => void;
+  onLabels: (labels: string[]) => void;
+  onSubject: (subject: string) => void;
+}) {
+  const icon = useAppIcon();
+  const assignee = teammate(ticket.assignee);
+  // The assignee list opens inside the popover. Portalled beside it instead,
+  // it would sit on the same tier and under it, behind the Labels field.
+  const [detailsEl, setDetailsEl] = useState<HTMLDivElement | null>(null);
   return (
-    <div ref={rootRef} className={styles.root}>
-      <PageHeader title="Inbox" />
-      <div className={styles.desk}>
-        {split ? (
-          <Splitter
-            panels={[
-              { id: "tickets", label: "ticket list", content: listPane, minSize: 32, maxSize: 50 },
-              { id: "thread", label: "conversation", content: threadPane, minSize: 50 },
-            ]}
-            defaultSize={PANE_SIZES}
-          />
-        ) : showThread && selected ? (
-          threadPane
-        ) : (
-          listPane
-        )}
-      </div>
+    <div className={styles.threadActions}>
+      <Select
+        className={styles.statusField}
+        variant="ghost"
+        size="sm"
+        label="Status"
+        options={STATUS_OPTIONS}
+        value={ticket.status}
+        onValueChange={(v) => onStatus(v as TicketStatus)}
+      />
+      <Popover>
+        <PopoverTrigger
+          className={styles.detailsTrigger}
+          aria-label={`Ticket details. Assigned to ${assignee?.name ?? "nobody"}`}
+          render={<Button intent="secondary" size="sm" />}
+        >
+          {assignee ? (
+            <Avatar name={assignee.name} src={personPhoto(assignee.id)} alt="" size="xs" />
+          ) : (
+            <Icon name={icon("user")} size={16} />
+          )}
+          {assignee ? assignee.name.split(" ")[0] : "Unassigned"}
+        </PopoverTrigger>
+        <PopoverContent align="end">
+          <div ref={setDetailsEl} className={styles.details}>
+            <PopoverTitle className={styles.detailsTitle}>Ticket details</PopoverTitle>
+            <Editable
+              label="Subject"
+              defaultValue={ticket.subject}
+              placeholder="Add a subject"
+              submitMode="both"
+              maxLength={90}
+              onValueCommit={(value) => {
+                const subject = value.trim();
+                if (subject && subject !== ticket.subject) onSubject(subject);
+              }}
+            />
+            <Combobox
+              portalContainer={detailsEl}
+              size="sm"
+              label="Assignee"
+              options={TEAM_OPTIONS}
+              defaultValue={ticket.assignee ?? undefined}
+              placeholder="Unassigned"
+              emptyMessage="Nobody on the team by that name."
+              onValueChange={onAssignee}
+            />
+            <TagsInput
+              size="sm"
+              label="Labels"
+              defaultValue={ticket.labels}
+              placeholder="Add a label"
+              max={5}
+              onValueChange={onLabels}
+            />
+          </div>
+        </PopoverContent>
+      </Popover>
     </div>
+  );
+}
+
+/** Who the ticket is with, in the panel's aside. */
+function CustomerCard({ customer, orderId }: { customer: Customer; orderId?: string }) {
+  const go = useBuilderStore((s) => s.setActiveExample);
+  return (
+    <div className={styles.customer}>
+      <div className={styles.customerHead}>
+        <Avatar name={customer.name} src={personPhoto(customer.name)} size="md" />
+        <div className={styles.customerName}>
+          <span className="text-strong-body-medium">{customer.name}</span>
+          <span className={styles.customerEmail}>{customer.email}</span>
+        </div>
+      </div>
+      <DescriptionList
+        size="sm"
+        items={[
+          { term: "Location", details: `${customer.city}, ${customer.country}` },
+          { term: "Orders", details: String(customer.orders) },
+          { term: "Customer since", details: monthYear(customer.since) },
+        ]}
+      />
+      {orderId && (
+        <Button intent="link" size="sm" onClick={() => go("orders")}>
+          Order {orderId}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+// ─── Messages ─────────────────────────────────────────────────────────────────
+
+function MessageBody({ message }: { message: TicketMessage }) {
+  const className = cx(
+    styles.messageText,
+    message.format?.bold && styles.textBold,
+    message.format?.italic && styles.textItalic,
+  );
+  if (message.format?.list) {
+    return (
+      <ul className={cx(className, styles.messageList)}>
+        {message.body.map((line, i) => (
+          <li key={i}>{line}</li>
+        ))}
+      </ul>
+    );
+  }
+  return (
+    <div className={className}>
+      {message.body.map((line, i) =>
+        line.startsWith("> ") ? (
+          <blockquote key={i} className={styles.quote}>
+            {line.slice(2)}
+          </blockquote>
+        ) : (
+          <p key={i}>{line}</p>
+        ),
+      )}
+    </div>
+  );
+}
+
+/**
+ * A message's bubble, which the panel takes in place of its own so it can
+ * carry paragraphs, quotes, attachments and the internal-note mark.
+ * Right-click opens its context menu; the same actions sit behind the visible
+ * "more" button under it, for keyboards and touch.
+ */
+function MessageEntry({
+  message,
+  onCopy,
+  onQuote,
+  priority,
+  onPriority,
+}: {
+  message: TicketMessage;
+  onCopy: () => void;
+  onQuote: () => void;
+  priority: TicketPriority;
+  onPriority: (p: TicketPriority) => void;
+}) {
+  const icon = useAppIcon();
+  const fromCustomer = message.author === "customer";
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger className={styles.entry}>
+        {message.internal && (
+          <Tag size="sm" variant="caution" appearance="subtle" icon={icon("lock")}>
+            Internal note
+          </Tag>
+        )}
+        <Bubble variant={message.internal ? "outline" : fromCustomer ? "neutral" : "brand"}>
+          <MessageBody message={message} />
+        </Bubble>
+        {message.attachments && (
+          <div className={styles.attachments}>
+            {message.attachments.map((a) => (
+              <Attachment key={a.name} variant="chip" name={a.name} size={a.size} />
+            ))}
+          </div>
+        )}
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem icon={icon("copy")} onSelect={onCopy}>
+          Copy text
+        </ContextMenuItem>
+        {!message.internal && (
+          <ContextMenuItem icon={icon("undo")} onSelect={onQuote}>
+            Reply with quote
+          </ContextMenuItem>
+        )}
+        <ContextMenuSeparator />
+        {/* The radio group is the labelled group itself, so it is not wrapped in another. */}
+        <ContextMenuRadioGroup
+          value={priority}
+          onValueChange={(v) => onPriority(v as TicketPriority)}
+        >
+          <ContextMenuGroupLabel>Ticket priority</ContextMenuGroupLabel>
+          {PRIORITIES.map((p) => (
+            <ContextMenuRadioItem key={p} value={p}>
+              {PRIORITY_LABELS[p]}
+            </ContextMenuRadioItem>
+          ))}
+        </ContextMenuRadioGroup>
+      </ContextMenuContent>
+    </ContextMenu>
+  );
+}
+
+function MessageMenu({
+  label,
+  internal,
+  onCopy,
+  onQuote,
+  priority,
+  onPriority,
+}: {
+  label: string;
+  internal: boolean;
+  onCopy: () => void;
+  onQuote: () => void;
+  priority: TicketPriority;
+  onPriority: (p: TicketPriority) => void;
+}) {
+  const icon = useAppIcon();
+  return (
+    <Menu>
+      <MenuTrigger
+        render={<Button intent="ghost" size="sm" icon={icon("more")} aria-label={label} />}
+      />
+      <MenuContent align="end">
+        <MenuItem icon={icon("copy")} onSelect={onCopy}>
+          Copy text
+        </MenuItem>
+        {!internal && (
+          <MenuItem icon={icon("undo")} onSelect={onQuote}>
+            Reply with quote
+          </MenuItem>
+        )}
+        <MenuSeparator />
+        <MenuRadioGroup value={priority} onValueChange={(v) => onPriority(v as TicketPriority)}>
+          <MenuGroupLabel>Ticket priority</MenuGroupLabel>
+          {PRIORITIES.map((p) => (
+            <MenuRadioItem key={p} value={p}>
+              {PRIORITY_LABELS[p]}
+            </MenuRadioItem>
+          ))}
+        </MenuRadioGroup>
+      </MenuContent>
+    </Menu>
   );
 }
 
@@ -615,619 +1206,5 @@ function ListEmpty({
         )
       }
     />
-  );
-}
-
-// ─── Thread ───────────────────────────────────────────────────────────────────
-
-const STATUS_OPTIONS = (Object.keys(STATUS_LABELS) as TicketStatus[]).map((s) => ({
-  value: s,
-  label: STATUS_LABELS[s],
-}));
-const TEAM_OPTIONS = TEAM.map((m) => ({ value: m.id, label: m.name }));
-
-interface DraftFile extends TicketAttachment {
-  id: string;
-  progress: number;
-}
-
-function Thread({
-  ticket,
-  update,
-  onBack,
-}: {
-  ticket: Ticket;
-  update: (change: (t: Ticket) => Ticket) => void;
-  onBack?: () => void;
-}) {
-  const icon = useAppIcon();
-  const toast = useToastManager();
-  const go = useBuilderStore((s) => s.setActiveExample);
-  const customer = customerById(ticket.customerId);
-  const headingId = useId();
-
-  const [draft, setDraft] = useState("");
-  const [formats, setFormats] = useState<string[]>([]);
-  const [internal, setInternal] = useState(false);
-  const [sending, setSending] = useState<TicketMessage | null>(null);
-  const [files, setFiles] = useState<DraftFile[]>([]);
-  const sent = useRef(0);
-  const composerRef = useRef<HTMLDivElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const timers = useRef(new Set<number>());
-
-  useEffect(() => {
-    const live = timers.current;
-    return () => live.forEach((t) => window.clearInterval(t));
-  }, []);
-
-  // TextArea is a function component without a forwarded ref, so the field is
-  // found inside the composer instead.
-  const replyField = () => composerRef.current?.querySelector("textarea") ?? null;
-
-  const note = (text: string) =>
-    update((t) => ({
-      ...t,
-      entries: [
-        ...t.entries,
-        { type: "event", id: `ev-${Date.now()}`, at: nowStamp(sent.current), text },
-      ],
-    }));
-
-  const setPriority = (priority: TicketPriority) => {
-    if (priority === ticket.priority) return;
-    update((t) => ({ ...t, priority }));
-    note(`${ME.name} set priority to ${PRIORITY_LABELS[priority]}`);
-  };
-
-  const setStatus = (status: TicketStatus) => {
-    update((t) => ({ ...t, status }));
-    note(`${ME.name} set status to ${STATUS_LABELS[status]}`);
-    if (status === "solved") {
-      toast.add({
-        title: `${ticket.id} solved`,
-        description: `${customer.name.split(" ")[0]} gets a short satisfaction survey tomorrow morning.`,
-        type: "success",
-      });
-    }
-  };
-
-  const setAssignee = (id: string) => {
-    const member = teammate(id || null);
-    update((t) => ({ ...t, assignee: member?.id ?? null }));
-    if (!member) note(`${ME.name} unassigned this ticket`);
-    else if (member.id === ME.id) note(`${ME.name} took this ticket`);
-    else note(`${ME.name} assigned this to ${member.name}`);
-  };
-
-  const copy = async (message: TicketMessage) => {
-    try {
-      await navigator.clipboard.writeText(message.body.join("\n\n"));
-      toast.add({
-        title: "Copied",
-        description: "The message is on your clipboard.",
-        type: "success",
-      });
-    } catch {
-      toast.add({
-        title: "Couldn't copy",
-        description: "This browser blocked access to the clipboard.",
-        type: "error",
-      });
-    }
-  };
-
-  const reply = (message: TicketMessage) => {
-    const first = message.body.find((line) => line.length > 24) ?? message.body[0] ?? "";
-    setInternal(false);
-    setDraft((d) => `> ${first}\n\n${d}`);
-    requestAnimationFrame(() => {
-      const el = replyField();
-      if (!el) return;
-      el.focus();
-      el.setSelectionRange(el.value.length, el.value.length);
-    });
-  };
-
-  const attach = (event: ChangeEvent<HTMLInputElement>) => {
-    const picked = [...(event.target.files ?? [])];
-    event.target.value = "";
-    for (const file of picked) {
-      const id = `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      setFiles((fs) => [...fs, { id, name: file.name, size: file.size, progress: 0 }]);
-      // Nothing leaves the page: the upload is acted out, a few steps a second.
-      const timer = window.setInterval(() => {
-        setFiles((fs) =>
-          fs.map((f) => (f.id === id ? { ...f, progress: Math.min(100, f.progress + 20) } : f)),
-        );
-      }, 220);
-      timers.current.add(timer);
-      window.setTimeout(() => {
-        window.clearInterval(timer);
-        timers.current.delete(timer);
-      }, 220 * 6);
-    }
-  };
-
-  const uploading = files.some((f) => f.progress < 100);
-  const canSend = draft.trim().length > 0 && !sending && !uploading;
-
-  const send = () => {
-    if (!canSend) return;
-    const text = draft.trim();
-    // Paragraphs split on blank lines; a list takes one point per line.
-    const body = formats.includes("list")
-      ? text
-          .split("\n")
-          .map((l) => l.replace(/^[-•*]\s*/, "").trim())
-          .filter(Boolean)
-      : text
-          .split(/\n{2,}/)
-          .map((l) => l.trim())
-          .filter(Boolean);
-    sent.current += 1;
-    const message: TicketMessage = {
-      type: "message",
-      id: `sent-${sent.current}`,
-      author: ME.id,
-      at: nowStamp(sent.current),
-      body,
-      internal,
-      attachments: files.length ? files.map(({ name, size }) => ({ name, size })) : undefined,
-      format: {
-        bold: formats.includes("bold"),
-        italic: formats.includes("italic"),
-        list: formats.includes("list"),
-      },
-    };
-    setSending(message);
-    window.setTimeout(() => {
-      update((t) => ({ ...t, entries: [...t.entries, message] }));
-      setSending(null);
-      setDraft("");
-      setFiles([]);
-    }, 900);
-  };
-
-  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-      event.preventDefault();
-      send();
-    }
-  };
-
-  const order = ticket.orderId;
-  const opened = ticket.entries[0]?.at ?? NOW;
-  const assignee = teammate(ticket.assignee);
-  // The assignee list opens inside the popover. Portalled beside it instead,
-  // it would sit on the same tier and under it, behind the Labels field.
-  const [detailsEl, setDetailsEl] = useState<HTMLDivElement | null>(null);
-
-  return (
-    <section className={styles.thread} aria-labelledby={headingId}>
-      <header className={styles.threadHeader}>
-        {onBack && (
-          <Button
-            intent="ghost"
-            size="sm"
-            icon={icon("arrowLeft")}
-            onClick={onBack}
-            className={styles.back}
-          >
-            All tickets
-          </Button>
-        )}
-        <h2 id={headingId} className={styles.srOnly}>
-          {ticket.id}: {ticket.subject}
-        </h2>
-        {/* Two lines: what the ticket is, with what you change most beside it,
-            then where it came from. Assignee and labels sit in a popover, one
-            click away, instead of a third row of fields. */}
-        <div className={styles.titleRow}>
-          <Editable
-            className={styles.subject}
-            label="Subject"
-            defaultValue={ticket.subject}
-            placeholder="Add a subject"
-            submitMode="both"
-            maxLength={90}
-            onValueCommit={(value) => {
-              const subject = value.trim();
-              if (subject && subject !== ticket.subject) update((t) => ({ ...t, subject }));
-            }}
-          />
-          <div className={styles.titleActions}>
-            <Select
-              className={styles.statusField}
-              variant="ghost"
-              size="sm"
-              label="Status"
-              options={STATUS_OPTIONS}
-              defaultValue={ticket.status}
-              onValueChange={(v) => setStatus(v as TicketStatus)}
-            />
-            <Popover>
-              <PopoverTrigger
-                className={styles.detailsTrigger}
-                aria-label={`Ticket details. Assigned to ${assignee?.name ?? "nobody"}`}
-                render={<Button intent="secondary" size="sm" />}
-              >
-                {assignee ? (
-                  <Avatar name={assignee.name} src={personPhoto(assignee.id)} alt="" size="xs" />
-                ) : (
-                  <Icon name={icon("user")} size={16} />
-                )}
-                {assignee ? assignee.name.split(" ")[0] : "Unassigned"}
-              </PopoverTrigger>
-              <PopoverContent align="end">
-                <div ref={setDetailsEl} className={styles.details}>
-                  <PopoverTitle className={styles.detailsTitle}>Ticket details</PopoverTitle>
-                  <Combobox
-                    portalContainer={detailsEl}
-                    size="sm"
-                    label="Assignee"
-                    options={TEAM_OPTIONS}
-                    defaultValue={ticket.assignee ?? undefined}
-                    placeholder="Unassigned"
-                    emptyMessage="Nobody on the team by that name."
-                    onValueChange={setAssignee}
-                  />
-                  <TagsInput
-                    size="sm"
-                    label="Labels"
-                    defaultValue={ticket.labels}
-                    placeholder="Add a label"
-                    max={5}
-                    onValueChange={(labels) => update((t) => ({ ...t, labels }))}
-                  />
-                </div>
-              </PopoverContent>
-            </Popover>
-          </div>
-        </div>
-        {/* A div, not a paragraph: the customer's hover card is a block. */}
-        <div className={styles.threadMeta}>
-          <span className={styles.ticketId}>{ticket.id}</span>
-          <HoverCard openDelay={300}>
-            <HoverCardTrigger className={styles.customerTrigger}>{customer.name}</HoverCardTrigger>
-            <HoverCardContent align="start" className={styles.customerCard}>
-              <div className={styles.customerCardHead}>
-                <Avatar name={customer.name} src={personPhoto(customer.name)} size="md" />
-                <div className={styles.customerCardName}>
-                  <span className="text-strong-body-medium">{customer.name}</span>
-                  <span className={styles.customerCardEmail}>{customer.email}</span>
-                </div>
-              </div>
-              <DescriptionList
-                size="sm"
-                items={[
-                  { term: "Location", details: `${customer.city}, ${customer.country}` },
-                  { term: "Orders", details: String(customer.orders) },
-                  { term: "Customer since", details: monthYear(customer.since) },
-                ]}
-              />
-            </HoverCardContent>
-          </HoverCard>
-          <span className={styles.metaPart}>
-            <Icon name={icon(ticket.channel === "Email" ? "mail" : "chat")} size={16} />
-            {ticket.channel}
-          </span>
-          {order && (
-            <Button intent="link" size="sm" onClick={() => go("orders")}>
-              Order {order}
-            </Button>
-          )}
-          <span className={styles.metaPart}>Opened {threadTime(opened)}</span>
-          <PriorityTag priority={ticket.priority} />
-        </div>
-      </header>
-
-      <MessageScroller className={styles.messages} label={`Conversation with ${customer.name}`}>
-        <ol className={styles.entries}>
-          {ticket.entries.map((entry) =>
-            entry.type === "event" ? (
-              <li key={entry.id}>
-                <Marker>
-                  {entry.text} · <time dateTime={entry.at}>{threadTime(entry.at)}</time>
-                </Marker>
-              </li>
-            ) : (
-              <MessageEntry
-                key={entry.id}
-                message={entry}
-                customer={customer}
-                priority={ticket.priority}
-                onCopy={() => copy(entry)}
-                onReply={() => reply(entry)}
-                onPriority={setPriority}
-              />
-            ),
-          )}
-          {sending && (
-            <li className={styles.entry}>
-              <div
-                className={cx(
-                  styles.message,
-                  styles.messageSending,
-                  sending.internal && styles.messageInternal,
-                )}
-              >
-                <Avatar name={ME.name} src={personPhoto(ME.name)} size="sm" />
-                <div className={styles.messageMain}>
-                  <div className={styles.messageHead}>
-                    <span className={styles.author}>{ME.name}</span>
-                    <span className={styles.sendingLabel}>
-                      <Spinner
-                        size="sm"
-                        label={sending.internal ? "Adding note" : "Sending reply"}
-                      />
-                      <span aria-hidden="true">{sending.internal ? "Adding note" : "Sending"}</span>
-                    </span>
-                  </div>
-                  <MessageBody message={sending} />
-                </div>
-              </div>
-            </li>
-          )}
-        </ol>
-      </MessageScroller>
-
-      <div ref={composerRef} className={cx(styles.composer, internal && styles.composerInternal)}>
-        <TextArea
-          className={cx(
-            styles.reply,
-            formats.includes("bold") && styles.replyBold,
-            formats.includes("italic") && styles.replyItalic,
-          )}
-          aria-label={internal ? "Internal note" : `Reply to ${customer.name}`}
-          placeholder={
-            internal
-              ? "Add a note only the team can see"
-              : `Reply to ${customer.name.split(" ")[0]}${formats.includes("list") ? ", one point per line" : ""}`
-          }
-          rows={2}
-          resize="vertical"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={onKeyDown}
-        />
-
-        {files.length > 0 && (
-          <div className={styles.draftFiles}>
-            {files.map((f) => (
-              <Attachment
-                key={f.id}
-                variant="chip"
-                name={f.name}
-                size={f.size}
-                status={f.progress < 100 ? "uploading" : "done"}
-                progress={f.progress}
-                onRemove={() => setFiles((fs) => fs.filter((x) => x.id !== f.id))}
-              />
-            ))}
-          </div>
-        )}
-
-        <div className={styles.composerFooter}>
-          <Toolbar aria-label="Reply tools" className={styles.toolbar}>
-            <ToggleGroup
-              multiple
-              value={formats}
-              onValueChange={setFormats}
-              aria-label="Text style"
-            >
-              <Toggle value="bold" size="sm" icon={icon("bold")} aria-label="Bold" />
-              <Toggle value="italic" size="sm" icon={icon("italic")} aria-label="Italic" />
-              <Toggle value="list" size="sm" icon={icon("list")} aria-label="Bulleted list" />
-            </ToggleGroup>
-            <Divider orientation="vertical" className={styles.toolbarRule} />
-            <Menu>
-              <MenuTrigger
-                render={
-                  <Button intent="ghost" size="sm" icon={icon("bookmark")}>
-                    Saved replies
-                  </Button>
-                }
-              />
-              <MenuContent>
-                {SAVED_REPLIES.map((r) => (
-                  <MenuItem
-                    key={r.id}
-                    onSelect={() => {
-                      setDraft((d) => (d.trim() ? `${d.trimEnd()}\n\n${r.text}` : r.text));
-                      requestAnimationFrame(() => replyField()?.focus());
-                    }}
-                  >
-                    {r.label}
-                  </MenuItem>
-                ))}
-              </MenuContent>
-            </Menu>
-            <Button
-              intent="ghost"
-              size="sm"
-              icon={icon("paperclip")}
-              aria-label="Attach files"
-              onClick={() => fileRef.current?.click()}
-            />
-            <input
-              ref={fileRef}
-              type="file"
-              multiple
-              hidden
-              aria-label="Attach files"
-              onChange={attach}
-            />
-            <Toggle size="sm" icon={icon("lock")} pressed={internal} onPressedChange={setInternal}>
-              Internal note
-            </Toggle>
-          </Toolbar>
-          <span className={styles.hint}>
-            <Kbd keys={["mod", "enter"]} size="sm" /> to send
-          </span>
-          <Button
-            size="sm"
-            icon={icon("send")}
-            loading={sending !== null}
-            disabled={!canSend && !sending}
-            onClick={send}
-          >
-            {internal ? "Add note" : "Send"}
-          </Button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Messages ─────────────────────────────────────────────────────────────────
-
-function MessageBody({ message }: { message: TicketMessage }) {
-  const className = cx(
-    styles.messageText,
-    message.format?.bold && styles.textBold,
-    message.format?.italic && styles.textItalic,
-  );
-  if (message.format?.list) {
-    return (
-      <ul className={cx(className, styles.messageList)}>
-        {message.body.map((line, i) => (
-          <li key={i}>{line}</li>
-        ))}
-      </ul>
-    );
-  }
-  return (
-    <div className={className}>
-      {message.body.map((line, i) =>
-        line.startsWith("> ") ? (
-          <blockquote key={i} className={styles.quote}>
-            {line.slice(2)}
-          </blockquote>
-        ) : (
-          <p key={i}>{line}</p>
-        ),
-      )}
-    </div>
-  );
-}
-
-/**
- * One message. Right-click opens its context menu; the same actions sit behind
- * the visible "more" button, for keyboards and touch. The button is a sibling
- * of the context menu, not inside it, so the two menus never nest.
- */
-function MessageEntry({
-  message,
-  customer,
-  priority,
-  onCopy,
-  onReply,
-  onPriority,
-}: {
-  message: TicketMessage;
-  customer: Customer;
-  priority: TicketPriority;
-  onCopy: () => void;
-  onReply: () => void;
-  onPriority: (p: TicketPriority) => void;
-}) {
-  const icon = useAppIcon();
-  const author = authorOf(message, customer);
-  const fromCustomer = message.author === "customer";
-
-  return (
-    <li className={styles.entry}>
-      <ContextMenu>
-        <ContextMenuTrigger
-          className={cx(
-            styles.message,
-            fromCustomer && styles.messageCustomer,
-            message.internal && styles.messageInternal,
-          )}
-        >
-          <Avatar name={author.name} src={personPhoto(author.name)} size="sm" />
-          <div className={styles.messageMain}>
-            <div className={styles.messageHead}>
-              <span className={styles.author}>{author.name}</span>
-              <span className={styles.role}>{author.role}</span>
-              {message.internal && (
-                <Tag size="sm" variant="caution" appearance="subtle" icon={icon("lock")}>
-                  Internal note
-                </Tag>
-              )}
-              <time dateTime={message.at} className={styles.time}>
-                {threadTime(message.at)}
-              </time>
-            </div>
-            <MessageBody message={message} />
-            {message.attachments && (
-              <div className={styles.attachments}>
-                {message.attachments.map((a) => (
-                  <Attachment key={a.name} variant="chip" name={a.name} size={a.size} />
-                ))}
-              </div>
-            )}
-          </div>
-        </ContextMenuTrigger>
-        <ContextMenuContent>
-          <ContextMenuItem icon={icon("copy")} onSelect={onCopy}>
-            Copy text
-          </ContextMenuItem>
-          {!message.internal && (
-            <ContextMenuItem icon={icon("undo")} onSelect={onReply}>
-              Reply with quote
-            </ContextMenuItem>
-          )}
-          <ContextMenuSeparator />
-          {/* The radio group is the labelled group itself, so it is not wrapped in another. */}
-          <ContextMenuRadioGroup
-            value={priority}
-            onValueChange={(v) => onPriority(v as TicketPriority)}
-          >
-            <ContextMenuGroupLabel>Ticket priority</ContextMenuGroupLabel>
-            {PRIORITIES.map((p) => (
-              <ContextMenuRadioItem key={p} value={p}>
-                {PRIORITY_LABELS[p]}
-              </ContextMenuRadioItem>
-            ))}
-          </ContextMenuRadioGroup>
-        </ContextMenuContent>
-      </ContextMenu>
-
-      <div className={styles.messageActions}>
-        <Menu>
-          <MenuTrigger
-            render={
-              <Button
-                intent="ghost"
-                size="sm"
-                icon={icon("more")}
-                aria-label={`Actions for ${author.name}'s message, ${threadTime(message.at)}`}
-              />
-            }
-          />
-          <MenuContent align="end">
-            <MenuItem icon={icon("copy")} onSelect={onCopy}>
-              Copy text
-            </MenuItem>
-            {!message.internal && (
-              <MenuItem icon={icon("undo")} onSelect={onReply}>
-                Reply with quote
-              </MenuItem>
-            )}
-            <MenuSeparator />
-            <MenuRadioGroup value={priority} onValueChange={(v) => onPriority(v as TicketPriority)}>
-              <MenuGroupLabel>Ticket priority</MenuGroupLabel>
-              {PRIORITIES.map((p) => (
-                <MenuRadioItem key={p} value={p}>
-                  {PRIORITY_LABELS[p]}
-                </MenuRadioItem>
-              ))}
-            </MenuRadioGroup>
-          </MenuContent>
-        </Menu>
-      </div>
-    </li>
   );
 }

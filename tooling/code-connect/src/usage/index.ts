@@ -188,6 +188,13 @@ import { profileHeaderUsage } from "./guides/profile-header.js";
 import { dashboardPanelUsage } from "./guides/dashboard-panel.js";
 import { resourcePageUsage } from "./guides/resource-page.js";
 import { serviceStatusUsage } from "./guides/service-status.js";
+import { kanbanBoardUsage } from "./guides/kanban-board.js";
+import { todoListUsage } from "./guides/todo-list.js";
+import { eventCalendarUsage } from "./guides/event-calendar.js";
+import { onboardingChecklistUsage } from "./guides/onboarding-checklist.js";
+import { activityFeedUsage } from "./guides/activity-feed.js";
+import { commentThreadUsage } from "./guides/comment-thread.js";
+import { chatPanelUsage } from "./guides/chat-panel.js";
 
 /**
  * Keyed on `WrittenUsageSlug`, not `ComponentSlug` — every component that has a
@@ -364,6 +371,13 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "settings-section": settingsSectionUsage,
   "resource-page": resourcePageUsage,
   "service-status": serviceStatusUsage,
+  "kanban-board": kanbanBoardUsage,
+  "todo-list": todoListUsage,
+  "event-calendar": eventCalendarUsage,
+  "onboarding-checklist": onboardingChecklistUsage,
+  "activity-feed": activityFeedUsage,
+  "comment-thread": commentThreadUsage,
+  "chat-panel": chatPanelUsage,
 };
 
 export function getUsageGuide(slug: string | undefined): UsageGuide | undefined {

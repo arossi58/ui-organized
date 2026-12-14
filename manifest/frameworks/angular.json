@@ -4,6 +4,142 @@
   "components": [
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "UioActivityFeed",
+      "codeName": "UioActivityFeed",
+      "codePath": "packages/angular-blocks/src/lib/activity-feed.ts",
+      "framework": "angular",
+      "importStatement": "import { UioActivityFeed } from '@ui-organized/angular-blocks';",
+      "selector": "[uioActivityFeed]",
+      "reactName": "ActivityFeed",
+      "props": [
+        {
+          "name": "activatable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether an item without an `href` is a button that reports `(itemActivate)`."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title."
+        },
+        {
+          "name": "groups",
+          "type": "readonly BlockActivityGroupData[]",
+          "required": false,
+          "description": "The items in titled groups, such as days."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level; a group's heading is one below it."
+        },
+        {
+          "name": "items",
+          "type": "readonly BlockActivityItemData[]",
+          "required": false,
+          "description": "The items as one list, without headings."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Draws three placeholder rows after the items and marks the body busy."
+        },
+        {
+          "name": "markAllReadLabel",
+          "type": "string",
+          "required": false,
+          "description": "Mark all read's text: the button shows with it while anything is unread."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The feed's title, an `<h2>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "unreadCount",
+          "type": "number",
+          "required": false,
+          "description": "How many are unread, for the count beside the title (shown only above 0)."
+        },
+        {
+          "name": "unreadCountLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "ACTIVITY_FEED_LABELS.unreadCount",
+          "description": "The count's words, `{count}` standing for the number."
+        },
+        {
+          "name": "unreadLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "ACTIVITY_FEED_LABELS.unread",
+          "description": "The hidden word said for an unread item."
+        },
+        {
+          "name": "variant",
+          "type": "\"feed\" | \"timeline\"",
+          "required": false,
+          "defaultValue": "feed",
+          "description": "`feed` sets each item beside its actor's avatar or its icon; `timeline` strings them along a line of dots and icons."
+        }
+      ],
+      "usageSnippet": "<!-- [uioActivityFeed] -->",
+      "propSignatureHash": "sha256:267f5b314f635bb8",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioActivityFeedActions",
+      "codeName": "UioActivityFeedActions",
+      "codePath": "packages/angular-blocks/src/lib/activity-feed.ts",
+      "framework": "angular",
+      "importStatement": "import { UioActivityFeedActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioActivityFeedActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioActivityFeedActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioActivityFeedEmpty",
+      "codeName": "UioActivityFeedEmpty",
+      "codePath": "packages/angular-blocks/src/lib/activity-feed.ts",
+      "framework": "angular",
+      "importStatement": "import { UioActivityFeedEmpty } from '@ui-organized/angular-blocks';",
+      "selector": "[uioActivityFeedEmpty]",
+      "props": [],
+      "usageSnippet": "<!-- [uioActivityFeedEmpty] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioActivityFeedFooter",
+      "codeName": "UioActivityFeedFooter",
+      "codePath": "packages/angular-blocks/src/lib/activity-feed.ts",
+      "framework": "angular",
+      "importStatement": "import { UioActivityFeedFooter } from '@ui-organized/angular-blocks';",
+      "selector": "[uioActivityFeedFooter]",
+      "props": [],
+      "usageSnippet": "<!-- [uioActivityFeedFooter] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "UioAuthForm",
       "codeName": "UioAuthForm",
       "codePath": "packages/angular-blocks/src/lib/auth-form.ts",
@@ -1692,6 +1828,315 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "UioChatPanel",
+      "codeName": "UioChatPanel",
+      "codePath": "packages/angular-blocks/src/lib/chat-panel.ts",
+      "framework": "angular",
+      "importStatement": "import { UioChatPanel } from '@ui-organized/angular-blocks';",
+      "selector": "[uioChatPanel]",
+      "reactName": "ChatPanel",
+      "props": [
+        {
+          "name": "backLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Back button's name on the narrow step of a `split` panel."
+        },
+        {
+          "name": "composer",
+          "type": "BlockChatComposerData",
+          "required": true,
+          "description": "The composer's words: its field's label and placeholder, Send's and Stop's names."
+        },
+        {
+          "name": "conversationId",
+          "type": "null | string",
+          "required": false,
+          "description": "The open conversation's id."
+        },
+        {
+          "name": "conversations",
+          "type": "readonly BlockConversationData[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The conversations a `split` panel lists."
+        },
+        {
+          "name": "defaultConversationId",
+          "type": "null | string",
+          "required": false,
+          "description": "The conversation open at first while `conversationId` is unset."
+        },
+        {
+          "name": "defaultDraft",
+          "type": "string",
+          "required": false,
+          "defaultValue": "",
+          "description": "The composer's text at first while `draft` is unset."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Turns the composer and the suggestions off."
+        },
+        {
+          "name": "disabledNote",
+          "type": "string",
+          "required": false,
+          "description": "Why the composer is off, under it while `disabled`."
+        },
+        {
+          "name": "draft",
+          "type": "string",
+          "required": false,
+          "description": "The composer's text."
+        },
+        {
+          "name": "errorMessage",
+          "type": "string",
+          "required": false,
+          "description": "Said in the alert under the composer while `status` is `error`."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level; the list's and the thread's headings are one below."
+        },
+        {
+          "name": "layout",
+          "type": "\"split\" | \"single\"",
+          "required": false,
+          "defaultValue": "split",
+          "description": "`split`: the conversation list beside the thread; `single`: the thread alone."
+        },
+        {
+          "name": "listTitle",
+          "type": "string",
+          "required": false,
+          "description": "The list's heading."
+        },
+        {
+          "name": "logLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHAT_PANEL_LABELS.log",
+          "description": "The log's name, `{title}` standing for the thread's heading."
+        },
+        {
+          "name": "messages",
+          "type": "readonly BlockChatMessageData[]",
+          "required": true,
+          "description": "The thread's messages, oldest first."
+        },
+        {
+          "name": "status",
+          "type": "\"idle\" | \"error\" | \"sending\" | \"streaming\"",
+          "required": false,
+          "defaultValue": "idle",
+          "description": "Where the reply is: `idle`, `sending`, `streaming` or `error`."
+        },
+        {
+          "name": "suggestions",
+          "type": "readonly BlockChatSuggestionData[]",
+          "required": false,
+          "description": "Replies the reader can send with one press, above the composer."
+        },
+        {
+          "name": "suggestionsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHAT_PANEL_LABELS.suggestions",
+          "description": "The suggestions' group name."
+        },
+        {
+          "name": "threadDescription",
+          "type": "string",
+          "required": false,
+          "description": "A line under the thread's heading."
+        },
+        {
+          "name": "threadTitle",
+          "type": "string",
+          "required": false,
+          "description": "The thread's heading."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The panel's name: a visually hidden heading in a `split` panel, the thread's heading in a `single` one, and the log's name when the thread has no title of its own."
+        },
+        {
+          "name": "typing",
+          "type": "BlockChatTypingData",
+          "required": false,
+          "description": "A typing indicator at the end of the thread: `{ label: \"Rowan is typing\" }`."
+        },
+        {
+          "name": "unreadCountLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHAT_PANEL_LABELS.unread",
+          "description": "A conversation's unread count in words, `{count}` standing for the number."
+        }
+      ],
+      "usageSnippet": "<!-- [uioChatPanel] -->",
+      "propSignatureHash": "sha256:5dc690b3b26a2950",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioChatPanelAside",
+      "codeName": "UioChatPanelAside",
+      "codePath": "packages/angular-blocks/src/lib/chat-panel.ts",
+      "framework": "angular",
+      "importStatement": "import { UioChatPanelAside } from '@ui-organized/angular-blocks';",
+      "selector": "[uioChatPanelAside]",
+      "props": [],
+      "usageSnippet": "<!-- [uioChatPanelAside] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioChatPanelComposerTools",
+      "codeName": "UioChatPanelComposerTools",
+      "codePath": "packages/angular-blocks/src/lib/chat-panel.ts",
+      "framework": "angular",
+      "importStatement": "import { UioChatPanelComposerTools } from '@ui-organized/angular-blocks';",
+      "selector": "[uioChatPanelComposerTools]",
+      "props": [],
+      "usageSnippet": "<!-- [uioChatPanelComposerTools] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioChatPanelEmptyConversations",
+      "codeName": "UioChatPanelEmptyConversations",
+      "codePath": "packages/angular-blocks/src/lib/chat-panel.ts",
+      "framework": "angular",
+      "importStatement": "import { UioChatPanelEmptyConversations } from '@ui-organized/angular-blocks';",
+      "selector": "[uioChatPanelEmptyConversations]",
+      "props": [],
+      "usageSnippet": "<!-- [uioChatPanelEmptyConversations] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioChatPanelEmptyMessages",
+      "codeName": "UioChatPanelEmptyMessages",
+      "codePath": "packages/angular-blocks/src/lib/chat-panel.ts",
+      "framework": "angular",
+      "importStatement": "import { UioChatPanelEmptyMessages } from '@ui-organized/angular-blocks';",
+      "selector": "[uioChatPanelEmptyMessages]",
+      "props": [],
+      "usageSnippet": "<!-- [uioChatPanelEmptyMessages] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioChatPanelListActions",
+      "codeName": "UioChatPanelListActions",
+      "codePath": "packages/angular-blocks/src/lib/chat-panel.ts",
+      "framework": "angular",
+      "importStatement": "import { UioChatPanelListActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioChatPanelListActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioChatPanelListActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioChatPanelListHeader",
+      "codeName": "UioChatPanelListHeader",
+      "codePath": "packages/angular-blocks/src/lib/chat-panel.ts",
+      "framework": "angular",
+      "importStatement": "import { UioChatPanelListHeader } from '@ui-organized/angular-blocks';",
+      "selector": "[uioChatPanelListHeader]",
+      "props": [],
+      "usageSnippet": "<!-- [uioChatPanelListHeader] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioChatPanelMessageActions",
+      "codeName": "UioChatPanelMessageActions",
+      "codePath": "packages/angular-blocks/src/lib/chat-panel.ts",
+      "framework": "angular",
+      "importStatement": "import { UioChatPanelMessageActions } from '@ui-organized/angular-blocks';",
+      "selector": "ng-template[uioChatPanelMessageActions]",
+      "props": [
+        {
+          "name": "uioChatPanelMessageActions",
+          "type": "\"\" | MessagePredicate",
+          "required": false,
+          "description": "The messages it draws."
+        }
+      ],
+      "usageSnippet": "<!-- ng-template[uioChatPanelMessageActions] -->",
+      "propSignatureHash": "sha256:962226382eb376ea",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft",
+      "referencedTypes": {
+        "MessagePredicate": "(message: BlockChatMessageData) => boolean"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioChatPanelMessageContent",
+      "codeName": "UioChatPanelMessageContent",
+      "codePath": "packages/angular-blocks/src/lib/chat-panel.ts",
+      "framework": "angular",
+      "importStatement": "import { UioChatPanelMessageContent } from '@ui-organized/angular-blocks';",
+      "selector": "ng-template[uioChatPanelMessageContent]",
+      "props": [
+        {
+          "name": "uioChatPanelMessageContent",
+          "type": "\"\" | MessagePredicate",
+          "required": false,
+          "description": "The messages it draws."
+        }
+      ],
+      "usageSnippet": "<!-- ng-template[uioChatPanelMessageContent] -->",
+      "propSignatureHash": "sha256:b1615744d6e38f53",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft",
+      "referencedTypes": {
+        "MessagePredicate": "(message: BlockChatMessageData) => boolean"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioChatPanelThreadActions",
+      "codeName": "UioChatPanelThreadActions",
+      "codePath": "packages/angular-blocks/src/lib/chat-panel.ts",
+      "framework": "angular",
+      "importStatement": "import { UioChatPanelThreadActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioChatPanelThreadActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioChatPanelThreadActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "UioCheckout",
       "codeName": "UioCheckout",
       "codePath": "packages/angular-blocks/src/lib/checkout.ts",
@@ -2078,6 +2523,157 @@
       "usageSnippet": "<!-- [uioCollectionHeaderFeatured] -->",
       "propSignatureHash": "sha256:4f53cda18c2baa0c",
       "lastSyncedAt": "2026-12-13T18:52:49.756Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioCommentThread",
+      "codeName": "UioCommentThread",
+      "codePath": "packages/angular-blocks/src/lib/comment-thread.ts",
+      "framework": "angular",
+      "importStatement": "import { UioCommentThread } from '@ui-organized/angular-blocks';",
+      "selector": "[uioCommentThread]",
+      "reactName": "CommentThread",
+      "props": [
+        {
+          "name": "allowReplies",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether a comment can be replied to."
+        },
+        {
+          "name": "comments",
+          "type": "readonly BlockCommentData[]",
+          "required": true,
+          "description": "The comments, oldest first, each with one level of replies."
+        },
+        {
+          "name": "composer",
+          "type": "BlockCommentComposerData",
+          "required": true,
+          "description": "The thread's composer: its field's label and placeholder, and its button's text."
+        },
+        {
+          "name": "countLabel",
+          "type": "string",
+          "required": false,
+          "description": "A line beside the title, such as \"4 comments\"."
+        },
+        {
+          "name": "currentUser",
+          "type": "CommentThreadPerson",
+          "required": false,
+          "description": "The reader, whose avatar sits beside the thread's composer."
+        },
+        {
+          "name": "deleteItemLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "COMMENT_THREAD_LABELS.deleteItem",
+          "description": "Delete's accessible name."
+        },
+        {
+          "name": "deleteLabel",
+          "type": "string",
+          "required": false,
+          "description": "Delete's text, on a `deletable` comment."
+        },
+        {
+          "name": "errorMessage",
+          "type": "string",
+          "required": false,
+          "description": "What went wrong, under the field of the composer that sent, while `status` is `error`."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "maxLength",
+          "type": "number",
+          "required": false,
+          "description": "The most characters a comment takes."
+        },
+        {
+          "name": "remainingLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "COMMENT_THREAD_LABELS.remaining",
+          "description": "The characters-left words."
+        },
+        {
+          "name": "repliesLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "COMMENT_THREAD_LABELS.replies",
+          "description": "The name of a comment's replies list."
+        },
+        {
+          "name": "replyComposer",
+          "type": "BlockCommentComposerData",
+          "required": false,
+          "description": "A reply composer's words."
+        },
+        {
+          "name": "replyLabel",
+          "type": "string",
+          "required": false,
+          "description": "Reply's text."
+        },
+        {
+          "name": "status",
+          "type": "\"idle\" | \"submitting\" | \"error\"",
+          "required": false,
+          "defaultValue": "idle",
+          "description": "Where the last send is: `idle`, `submitting` or `error`."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The thread's title."
+        }
+      ],
+      "usageSnippet": "<!-- [uioCommentThread] -->",
+      "propSignatureHash": "sha256:9167b39ed6c4d4ed",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft",
+      "referencedTypes": {
+        "CommentThreadPerson": "Pick<BlockPersonData, \"name\" | \"avatar\">",
+        "BlockPersonData": "BlockTestimonialAuthorData",
+        "BlockTestimonialAuthorData": "{ name: string; description?: string; avatar?: string }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioCommentThreadEmpty",
+      "codeName": "UioCommentThreadEmpty",
+      "codePath": "packages/angular-blocks/src/lib/comment-thread.ts",
+      "framework": "angular",
+      "importStatement": "import { UioCommentThreadEmpty } from '@ui-organized/angular-blocks';",
+      "selector": "[uioCommentThreadEmpty]",
+      "props": [],
+      "usageSnippet": "<!-- [uioCommentThreadEmpty] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioCommentThreadSignedOut",
+      "codeName": "UioCommentThreadSignedOut",
+      "codePath": "packages/angular-blocks/src/lib/comment-thread.ts",
+      "framework": "angular",
+      "importStatement": "import { UioCommentThreadSignedOut } from '@ui-organized/angular-blocks';",
+      "selector": "[uioCommentThreadSignedOut]",
+      "props": [],
+      "usageSnippet": "<!-- [uioCommentThreadSignedOut] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
       "status": "draft"
     },
     {
@@ -3093,6 +3689,257 @@
       "usageSnippet": "<!-- [uioDetailHeaderMedia] -->",
       "propSignatureHash": "sha256:4f53cda18c2baa0c",
       "lastSyncedAt": "2026-12-13T18:52:49.756Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioEventCalendar",
+      "codeName": "UioEventCalendar",
+      "codePath": "packages/angular-blocks/src/lib/event-calendar.ts",
+      "framework": "angular",
+      "importStatement": "import { UioEventCalendar } from '@ui-organized/angular-blocks';",
+      "selector": "[uioEventCalendar]",
+      "reactName": "EventCalendar",
+      "props": [
+        {
+          "name": "activatable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Events are buttons, emitting `(eventActivate)`."
+        },
+        {
+          "name": "allDayLabel",
+          "type": "string",
+          "required": false,
+          "description": "The words for an all-day event, said and drawn."
+        },
+        {
+          "name": "continuedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "EVENT_CALENDAR_LABELS.continued",
+          "description": "Said for the days after an event's first."
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "required": false,
+          "description": "The day the view is anchored on, `YYYY-MM-DD`."
+        },
+        {
+          "name": "dayEndHour",
+          "type": "number",
+          "required": false,
+          "defaultValue": "EVENT_CALENDAR_DEFAULTS.dayEndHour",
+          "description": "The hour the week and day views end at."
+        },
+        {
+          "name": "dayStartHour",
+          "type": "number",
+          "required": false,
+          "defaultValue": "EVENT_CALENDAR_DEFAULTS.dayStartHour",
+          "description": "The first hour the week and day views draw."
+        },
+        {
+          "name": "defaultDate",
+          "type": "string",
+          "required": false,
+          "description": "The day shown at first while `date` is unset."
+        },
+        {
+          "name": "defaultView",
+          "type": "\"day\" | \"month\" | \"week\" | \"agenda\"",
+          "required": false,
+          "defaultValue": "month",
+          "description": "The view shown at first while `view` is unset."
+        },
+        {
+          "name": "eventLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "EVENT_CALENDAR_LABELS.event",
+          "description": "An event's name, `{title}`, `{start}` and `{end}`."
+        },
+        {
+          "name": "events",
+          "type": "readonly BlockCalendarEventData[]",
+          "required": true,
+          "description": "The events."
+        },
+        {
+          "name": "formatDay",
+          "type": "(date: string) => string",
+          "required": true,
+          "description": "A day's full name, said wherever a day is named."
+        },
+        {
+          "name": "formatDayNumber",
+          "type": "(date: string) => string",
+          "required": false,
+          "defaultValue": "calendarDayNumber",
+          "description": "A day's number, drawn."
+        },
+        {
+          "name": "formatTime",
+          "type": "(time: string) => string",
+          "required": true,
+          "description": "A time, given as `HH:mm`."
+        },
+        {
+          "name": "formatTitle",
+          "type": "(range: BlockCalendarRange) => string",
+          "required": true,
+          "description": "The range's heading, and what the live region says after a move."
+        },
+        {
+          "name": "formatWeekday",
+          "type": "(date: string, style: \"short\" | \"long\") => string",
+          "required": true,
+          "description": "A weekday's name, short (the month's columns) or long (said)."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level; the agenda's dates are one below."
+        },
+        {
+          "name": "maxEventsPerDay",
+          "type": "number",
+          "required": false,
+          "defaultValue": "EVENT_CALENDAR_DEFAULTS.maxEventsPerDay",
+          "description": "The most events a month cell draws before folding the rest into \"more\"."
+        },
+        {
+          "name": "moreLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "EVENT_CALENDAR_LABELS.more",
+          "description": "The \"more\" button's text, `{count}` standing for the number folded."
+        },
+        {
+          "name": "moreOpensDay",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether a day's \"more\" opens that day in the day view (when it is offered), moving focus to the range heading."
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "required": true,
+          "description": "The Next button's accessible name."
+        },
+        {
+          "name": "noEventsLabel",
+          "type": "string",
+          "required": false,
+          "description": "Said for a day with no events, and drawn in an empty day or agenda."
+        },
+        {
+          "name": "now",
+          "type": "string",
+          "required": false,
+          "description": "The time now, `HH:mm`: a line across today in the week and day views."
+        },
+        {
+          "name": "previousLabel",
+          "type": "string",
+          "required": true,
+          "description": "The Previous button's accessible name."
+        },
+        {
+          "name": "slotsActivatable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "A month's day numbers and the week and day views' hours are buttons, emitting `(slotActivate)`."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The calendar's name, an `<h2>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "today",
+          "type": "string",
+          "required": false,
+          "description": "Today, `YYYY-MM-DD`: marked in every view, and where the Today button goes."
+        },
+        {
+          "name": "todayLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Today button's text."
+        },
+        {
+          "name": "view",
+          "type": "\"day\" | \"month\" | \"week\" | \"agenda\"",
+          "required": false,
+          "description": "The view shown."
+        },
+        {
+          "name": "viewLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "EVENT_CALENDAR_LABELS.view",
+          "description": "The switch's accessible name."
+        },
+        {
+          "name": "viewLabels",
+          "type": "Record<BlockCalendarView, string>",
+          "required": true,
+          "description": "Each view's name in the switch."
+        },
+        {
+          "name": "views",
+          "type": "readonly BlockCalendarView[]",
+          "required": false,
+          "defaultValue": "EVENT_CALENDAR_VIEWS",
+          "description": "The views the switch offers, in order."
+        },
+        {
+          "name": "weekStartsOn",
+          "type": "0 | 1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "EVENT_CALENDAR_DEFAULTS.weekStartsOn",
+          "description": "The first day of the week: 0 is Sunday."
+        }
+      ],
+      "usageSnippet": "<!-- [uioEventCalendar] -->",
+      "propSignatureHash": "sha256:61ca61bfe3b59583",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioEventCalendarActions",
+      "codeName": "UioEventCalendarActions",
+      "codePath": "packages/angular-blocks/src/lib/event-calendar.ts",
+      "framework": "angular",
+      "importStatement": "import { UioEventCalendarActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioEventCalendarActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioEventCalendarActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioEventCalendarEventContent",
+      "codeName": "UioEventCalendarEventContent",
+      "codePath": "packages/angular-blocks/src/lib/event-calendar.ts",
+      "framework": "angular",
+      "importStatement": "import { UioEventCalendarEventContent } from '@ui-organized/angular-blocks';",
+      "selector": "ng-template[uioEventCalendarEventContent]",
+      "props": [],
+      "usageSnippet": "<!-- ng-template[uioEventCalendarEventContent] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
       "status": "draft"
     },
     {
@@ -4411,6 +5258,193 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "UioKanbanBoard",
+      "codeName": "UioKanbanBoard",
+      "codePath": "packages/angular-blocks/src/lib/kanban-board.ts",
+      "framework": "angular",
+      "importStatement": "import { UioKanbanBoard } from '@ui-organized/angular-blocks';",
+      "selector": "[uioKanbanBoard]",
+      "reactName": "KanbanBoard",
+      "props": [
+        {
+          "name": "activatable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether a card without an `href` has a button for a title, which emits `(cardActivate)`."
+        },
+        {
+          "name": "cardCountLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "KANBAN_BOARD_LABELS.cardCount",
+          "description": "A column's count in words, read with its title."
+        },
+        {
+          "name": "columns",
+          "type": "readonly BlockKanbanColumnData[]",
+          "required": true,
+          "description": "The columns, each with its cards in order."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title."
+        },
+        {
+          "name": "draggable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether a card can be dragged with a mouse."
+        },
+        {
+          "name": "dragLabel",
+          "type": "string",
+          "required": false,
+          "description": "Words that describe each Move button while cards can be dragged, such as \"Or drag the card\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level; each column's title is one below it, each card's one below that."
+        },
+        {
+          "name": "limitLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "KANBAN_BOARD_LABELS.limit",
+          "description": "A column's count with a limit, as drawn."
+        },
+        {
+          "name": "movedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "KANBAN_BOARD_LABELS.moved",
+          "description": "Said once a move has landed in your columns: `{title}`, `{column}`, `{position}` and `{count}`."
+        },
+        {
+          "name": "moveDownLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "KANBAN_BOARD_LABELS.moveDown",
+          "description": "The Move menu item one place down."
+        },
+        {
+          "name": "moveLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "KANBAN_BOARD_LABELS.move",
+          "description": "Names a card's Move button."
+        },
+        {
+          "name": "moveToLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "KANBAN_BOARD_LABELS.moveTo",
+          "description": "A Move menu item for another column."
+        },
+        {
+          "name": "moveUpLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "KANBAN_BOARD_LABELS.moveUp",
+          "description": "The Move menu item one place up."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "No Move menus and nothing draggable."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The board's title, an `<h2>` unless `headingLevel` says otherwise."
+        }
+      ],
+      "usageSnippet": "<!-- [uioKanbanBoard] -->",
+      "propSignatureHash": "sha256:8417fac9de093185",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioKanbanBoardActions",
+      "codeName": "UioKanbanBoardActions",
+      "codePath": "packages/angular-blocks/src/lib/kanban-board.ts",
+      "framework": "angular",
+      "importStatement": "import { UioKanbanBoardActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioKanbanBoardActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioKanbanBoardActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioKanbanBoardCardContent",
+      "codeName": "UioKanbanBoardCardContent",
+      "codePath": "packages/angular-blocks/src/lib/kanban-board.ts",
+      "framework": "angular",
+      "importStatement": "import { UioKanbanBoardCardContent } from '@ui-organized/angular-blocks';",
+      "selector": "ng-template[uioKanbanBoardCardContent]",
+      "props": [],
+      "usageSnippet": "<!-- ng-template[uioKanbanBoardCardContent] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioKanbanBoardColumnActions",
+      "codeName": "UioKanbanBoardColumnActions",
+      "codePath": "packages/angular-blocks/src/lib/kanban-board.ts",
+      "framework": "angular",
+      "importStatement": "import { UioKanbanBoardColumnActions } from '@ui-organized/angular-blocks';",
+      "selector": "ng-template[uioKanbanBoardColumnActions]",
+      "props": [],
+      "usageSnippet": "<!-- ng-template[uioKanbanBoardColumnActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioKanbanBoardColumnFooter",
+      "codeName": "UioKanbanBoardColumnFooter",
+      "codePath": "packages/angular-blocks/src/lib/kanban-board.ts",
+      "framework": "angular",
+      "importStatement": "import { UioKanbanBoardColumnFooter } from '@ui-organized/angular-blocks';",
+      "selector": "ng-template[uioKanbanBoardColumnFooter]",
+      "props": [],
+      "usageSnippet": "<!-- ng-template[uioKanbanBoardColumnFooter] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioKanbanBoardEmptyColumn",
+      "codeName": "UioKanbanBoardEmptyColumn",
+      "codePath": "packages/angular-blocks/src/lib/kanban-board.ts",
+      "framework": "angular",
+      "importStatement": "import { UioKanbanBoardEmptyColumn } from '@ui-organized/angular-blocks';",
+      "selector": "ng-template[uioKanbanBoardEmptyColumn]",
+      "props": [],
+      "usageSnippet": "<!-- ng-template[uioKanbanBoardEmptyColumn] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "UioLinkPage",
       "codeName": "UioLinkPage",
       "codePath": "packages/angular-blocks/src/lib/link-page.ts",
@@ -4873,6 +5907,135 @@
       "usageSnippet": "<!-- [uioMetricsFooter] -->",
       "propSignatureHash": "sha256:4f53cda18c2baa0c",
       "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioOnboardingChecklist",
+      "codeName": "UioOnboardingChecklist",
+      "codePath": "packages/angular-blocks/src/lib/onboarding-checklist.ts",
+      "framework": "angular",
+      "importStatement": "import { UioOnboardingChecklist } from '@ui-organized/angular-blocks';",
+      "selector": "[uioOnboardingChecklist]",
+      "reactName": "OnboardingChecklist",
+      "props": [
+        {
+          "name": "collapsible",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether the header folds the tasks away."
+        },
+        {
+          "name": "completedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "ONBOARDING_CHECKLIST_LABELS.completed",
+          "description": "The hidden words for a done task."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether the tasks show at first while `open` is unset."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title."
+        },
+        {
+          "name": "dismissLabel",
+          "type": "string",
+          "required": false,
+          "description": "The close button's accessible name: the button shows only with it."
+        },
+        {
+          "name": "expandFirstIncomplete",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether one task at a time shows its description and action, starting with the first one not done."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The title's heading level; a task's title is one below it."
+        },
+        {
+          "name": "incompleteLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "ONBOARDING_CHECKLIST_LABELS.incomplete",
+          "description": "The hidden words for a task still to do."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the tasks show."
+        },
+        {
+          "name": "progressLabel",
+          "type": "string",
+          "required": true,
+          "description": "The line over the bar: `{completed}`, `{total}` and `{percent}` stand for the numbers."
+        },
+        {
+          "name": "tasks",
+          "type": "readonly BlockOnboardingTaskData[]",
+          "required": true,
+          "description": "The steps, in order."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The checklist's title, an `<h3>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "toggleLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "ONBOARDING_CHECKLIST_LABELS.toggle",
+          "description": "The hidden words in the header's toggle."
+        }
+      ],
+      "usageSnippet": "<!-- [uioOnboardingChecklist] -->",
+      "propSignatureHash": "sha256:596846fe4d38437d",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioOnboardingChecklistComplete",
+      "codeName": "UioOnboardingChecklistComplete",
+      "codePath": "packages/angular-blocks/src/lib/onboarding-checklist.ts",
+      "framework": "angular",
+      "importStatement": "import { UioOnboardingChecklistComplete } from '@ui-organized/angular-blocks';",
+      "selector": "[uioOnboardingChecklistComplete]",
+      "props": [],
+      "usageSnippet": "<!-- [uioOnboardingChecklistComplete] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioOnboardingChecklistFooter",
+      "codeName": "UioOnboardingChecklistFooter",
+      "codePath": "packages/angular-blocks/src/lib/onboarding-checklist.ts",
+      "framework": "angular",
+      "importStatement": "import { UioOnboardingChecklistFooter } from '@ui-organized/angular-blocks';",
+      "selector": "[uioOnboardingChecklistFooter]",
+      "props": [],
+      "usageSnippet": "<!-- [uioOnboardingChecklistFooter] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
       "status": "draft"
     },
     {
@@ -7513,6 +8676,153 @@
       "usageSnippet": "<!-- ng-template[uioTimelineItemMedia] -->",
       "propSignatureHash": "sha256:4f53cda18c2baa0c",
       "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTodoList",
+      "codeName": "UioTodoList",
+      "codePath": "packages/angular-blocks/src/lib/todo-list.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTodoList } from '@ui-organized/angular-blocks';",
+      "selector": "[uioTodoList]",
+      "reactName": "TodoList",
+      "props": [
+        {
+          "name": "add",
+          "type": "BlockTodoAddData",
+          "required": false,
+          "description": "The add form's words: the field's name and placeholder, the button's text."
+        },
+        {
+          "name": "clearCompletedLabel",
+          "type": "string",
+          "required": false,
+          "description": "The clear button's text, shown while a task is done."
+        },
+        {
+          "name": "defaultFilter",
+          "type": "\"all\" | \"active\" | \"completed\"",
+          "required": false,
+          "defaultValue": "all",
+          "description": "The filter chosen at first while `filter` is unset."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title."
+        },
+        {
+          "name": "filter",
+          "type": "\"all\" | \"active\" | \"completed\"",
+          "required": false,
+          "description": "The filter chosen."
+        },
+        {
+          "name": "filterLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "TODO_LIST_LABELS.filter",
+          "description": "The filter's accessible name."
+        },
+        {
+          "name": "filterLabels",
+          "type": "Record<BlockTodoFilter, string>",
+          "required": false,
+          "description": "The filter's words for all, active and completed."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "items",
+          "type": "readonly BlockTodoItemData[]",
+          "required": true,
+          "description": "The tasks, in order."
+        },
+        {
+          "name": "remainingLabel",
+          "type": "string",
+          "required": false,
+          "description": "How many are left, under the list."
+        },
+        {
+          "name": "removable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether each task has a remove button, which `(itemRemove)` answers."
+        },
+        {
+          "name": "removeLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "TODO_LIST_LABELS.remove",
+          "description": "A remove button's name."
+        },
+        {
+          "name": "statusLabel",
+          "type": "string",
+          "required": false,
+          "description": "What just changed, in your words, such as \"Book the room added\"."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The list's title."
+        }
+      ],
+      "usageSnippet": "<!-- [uioTodoList] -->",
+      "propSignatureHash": "sha256:de4f2687a84315fb",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTodoListActions",
+      "codeName": "UioTodoListActions",
+      "codePath": "packages/angular-blocks/src/lib/todo-list.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTodoListActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioTodoListActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioTodoListActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTodoListEmpty",
+      "codeName": "UioTodoListEmpty",
+      "codePath": "packages/angular-blocks/src/lib/todo-list.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTodoListEmpty } from '@ui-organized/angular-blocks';",
+      "selector": "[uioTodoListEmpty]",
+      "props": [],
+      "usageSnippet": "<!-- [uioTodoListEmpty] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTodoListEmptyFiltered",
+      "codeName": "UioTodoListEmptyFiltered",
+      "codePath": "packages/angular-blocks/src/lib/todo-list.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTodoListEmptyFiltered } from '@ui-organized/angular-blocks';",
+      "selector": "[uioTodoListEmptyFiltered]",
+      "props": [],
+      "usageSnippet": "<!-- [uioTodoListEmptyFiltered] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
       "status": "draft"
     },
     {
@@ -15248,10 +16558,18 @@
       "importStatement": "import { UioCollapsibleTrigger } from '@ui-organized/angular';",
       "selector": "button[uioCollapsibleTrigger]",
       "reactName": "CollapsibleTrigger",
-      "props": [],
+      "props": [
+        {
+          "name": "bare",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Leave the trigger's look to the caller: no `collapsible__trigger` (which strips a background and padding) and no text style."
+        }
+      ],
       "usageSnippet": "<!-- button[uioCollapsibleTrigger] -->",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:0acc81d0606061cf",
+      "lastSyncedAt": "2026-12-14T03:30:14.630Z",
       "status": "draft"
     },
     {
@@ -17982,6 +19300,13 @@
           "description": "Extra classes for the popup surface."
         },
         {
+          "name": "lazy",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Put the surface in the document only while the menu is open, as React's `{open && <MenuContent>}` does (and Ark's `lazyMount` with `unmountOnExit`)."
+        },
+        {
           "name": "open",
           "type": "boolean",
           "required": false,
@@ -18002,8 +19327,8 @@
         }
       ],
       "usageSnippet": "<!-- uio-menu -->",
-      "propSignatureHash": "sha256:7d48a6846cf3d70c",
-      "lastSyncedAt": "2026-11-25T21:19:16.621Z",
+      "propSignatureHash": "sha256:e1a4cbc7f1957406",
+      "lastSyncedAt": "2026-12-14T03:30:14.630Z",
       "status": "draft"
     },
     {
@@ -21153,6 +22478,12 @@
           "required": false
         },
         {
+          "name": "maxLength",
+          "type": "number",
+          "required": false,
+          "description": "The most characters the control takes, as the native `maxlength`."
+        },
+        {
           "name": "name",
           "type": "string",
           "required": false
@@ -21191,11 +22522,18 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md"
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "defaultValue": "",
+          "description": "Two-way: bind with [(value)]. The control's text, two-way: `[(value)]`."
         }
       ],
       "usageSnippet": "<!-- div[uioTextArea] -->",
-      "propSignatureHash": "sha256:1f18d72dea5fd176",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:c149a28ee2b28bb4",
+      "lastSyncedAt": "2026-12-14T03:30:14.630Z",
       "status": "draft"
     },
     {

@@ -3,17 +3,21 @@
   "tokens": [
     "--border-radius-01",
     "--border-radius-02",
+    "--border-radius-03",
     "--border-radius-04",
     "--border-radius-05",
     "--border-radius-06",
     "--border-radius-full",
     "--color-border-primary",
     "--color-border-secondary",
+    "--color-content-inverse",
     "--color-content-primary",
     "--color-content-secondary",
     "--color-content-tertiary",
     "--color-interactive-contents",
     "--color-interactive-focus",
+    "--color-interactive-ghost-active",
+    "--color-interactive-ghost-hover",
     "--color-interactive-inactive-02",
     "--color-interactive-primary-default",
     "--color-interactive-tertiary-default",
@@ -55,6 +59,7 @@
     "--type-leading-body-large",
     "--type-leading-body-medium",
     "--type-leading-body-small",
+    "--type-leading-caption",
     "--type-leading-display-large",
     "--type-leading-display-medium",
     "--type-leading-display-xlarge",
@@ -64,6 +69,7 @@
     "--type-size-body-large",
     "--type-size-body-medium",
     "--type-size-body-small",
+    "--type-size-caption",
     "--type-size-display-large",
     "--type-size-display-medium",
     "--type-size-display-xlarge",
@@ -71,6 +77,7 @@
     "--type-size-heading-medium",
     "--type-size-heading-small",
     "--type-weight-body-default",
+    "--type-weight-body-emphasis",
     "--type-weight-body-strong",
     "--type-weight-heading-strong",
     "--z-index-dialog"
@@ -85,5 +92,15 @@
     "--block-width-sm",
     "--section-header-title-font-size",
     "--section-header-title-line-height"
-  ]
+  ],
+  "optional": {
+    "--color-chart-1": "--color-interactive-primary-default",
+    "--color-chart-2": "--color-interactive-primary-default",
+    "--color-chart-3": "--color-interactive-primary-default",
+    "--color-chart-4": "--color-interactive-primary-default",
+    "--color-chart-5": "--color-interactive-primary-default",
+    "--color-chart-6": "--color-interactive-primary-default",
+    "--color-chart-7": "--color-interactive-primary-default",
+    "--color-chart-8": "--color-interactive-primary-default"
+  }
 }

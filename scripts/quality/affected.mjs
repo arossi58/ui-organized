@@ -252,6 +252,13 @@ const BLOCK_SLUGS = [
   "resource-page",
   "dashboard-panel",
   "service-status",
+  "activity-feed",
+  "comment-thread",
+  "chat-panel",
+  "kanban-board",
+  "todo-list",
+  "event-calendar",
+  "onboarding-checklist",
 ];
 
 /**

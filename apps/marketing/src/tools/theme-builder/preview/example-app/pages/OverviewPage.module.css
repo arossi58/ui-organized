@@ -92,11 +92,18 @@
   align-self: stretch;
 }
 
-/* The two cards that load by themselves share the last row. */
+/* The feed takes most of the last row, and the two cards that load by
+   themselves stack beside it. */
+.activity {
+  grid-column: span 4;
+  align-self: stretch;
+}
+
 .side {
   display: grid;
-  grid-column: span 6;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-column: span 2;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: var(--spacing-space-04);
 }
 
@@ -145,8 +152,14 @@
 @container page (max-width: 1120px) {
   .sessions,
   .revenue,
-  .returns {
+  .returns,
+  .activity,
+  .side {
     grid-column: span 6;
+  }
+
+  .side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .channels,

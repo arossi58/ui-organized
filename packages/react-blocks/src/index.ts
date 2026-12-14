@@ -270,3 +270,55 @@ export {
   type ServiceStatusState,
   type ServiceStatusTick,
 } from "./components/ServiceStatus/index.js";
+export {
+  ActivityFeed,
+  type ActivityFeedContent,
+  type ActivityFeedGroup,
+  type ActivityFeedItem,
+  type ActivityFeedProps,
+} from "./components/ActivityFeed/index.js";
+export {
+  CommentThread,
+  type CommentComposer,
+  type CommentThreadComment,
+  type CommentThreadProps,
+  type CommentThreadStatus,
+  type CommentThreadSubmission,
+} from "./components/CommentThread/index.js";
+export {
+  ChatPanel,
+  type ChatPanelComposer,
+  type ChatPanelConversation,
+  type ChatPanelMessage,
+  type ChatPanelProps,
+  type ChatPanelSuggestion,
+} from "./components/ChatPanel/index.js";
+export {
+  KanbanBoard,
+  kanbanMove,
+  type KanbanBoardCard,
+  type KanbanBoardColumn,
+  type KanbanBoardMove,
+  type KanbanBoardProps,
+} from "./components/KanbanBoard/index.js";
+export {
+  TodoList,
+  type TodoListAdd,
+  type TodoListFilter,
+  type TodoListItem,
+  type TodoListProps,
+} from "./components/TodoList/index.js";
+export {
+  EventCalendar,
+  type EventCalendarBaseProps,
+  type EventCalendarDateProps,
+  type EventCalendarEvent,
+  type EventCalendarProps,
+  type EventCalendarRange,
+  type EventCalendarView,
+} from "./components/EventCalendar/index.js";
+export {
+  OnboardingChecklist,
+  type OnboardingChecklistProps,
+  type OnboardingChecklistTask,
+} from "./components/OnboardingChecklist/index.js";

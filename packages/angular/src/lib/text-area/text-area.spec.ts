@@ -1,4 +1,4 @@
-import { Component, provideZonelessChangeDetection } from "@angular/core";
+import { Component, ViewChild, provideZonelessChangeDetection, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
@@ -15,6 +15,15 @@ import { UioTextArea } from "./text-area.js";
 })
 class Host {
   readonly control = new FormControl("");
+}
+
+@Component({
+  standalone: true,
+  imports: [UioTextArea],
+  template: `<div uioTextArea></div>`,
+})
+class Plain {
+  @ViewChild(UioTextArea, { static: true }) area!: UioTextArea;
 }
 
 describe("UioTextArea as a form control", () => {
@@ -58,5 +67,38 @@ describe("UioTextArea as a form control", () => {
     textarea.dispatchEvent(new Event("blur"));
     fixture.detectChanges();
     expect(fixture.componentInstance.control.touched).toBe(true);
+  });
+});
+
+describe("UioTextArea's value and maxLength", () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+  });
+  afterEach(() => TestBed.resetTestingModule());
+
+  it("writes maxlength onto the control only when given", () => {
+    const plain = TestBed.createComponent(Plain);
+    plain.detectChanges();
+    expect(plain.nativeElement.querySelector("textarea").hasAttribute("maxlength")).toBe(false);
+
+    const fixture = TestBed.createComponent(Plain);
+    const instance = fixture.componentInstance.area as unknown as Record<string, unknown>;
+    instance["maxLength"] = signal(280);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector("textarea").getAttribute("maxlength")).toBe("280");
+  });
+
+  it("takes a value from code and reports typing through it", () => {
+    const fixture = TestBed.createComponent(Plain);
+    fixture.detectChanges();
+    const area = fixture.componentInstance.area;
+    const textarea = fixture.nativeElement.querySelector("textarea") as HTMLTextAreaElement;
+    area.value.set("draft");
+    fixture.detectChanges();
+    expect(textarea.value).toBe("draft");
+
+    textarea.value = "draft two";
+    textarea.dispatchEvent(new Event("input"));
+    expect(area.value()).toBe("draft two");
   });
 });

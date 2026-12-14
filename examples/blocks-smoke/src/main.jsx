@@ -52,6 +52,13 @@ import {
   ResourcePage,
   ServiceStatus,
   SettingsSection,
+  ActivityFeed,
+  ChatPanel,
+  CommentThread,
+  EventCalendar,
+  KanbanBoard,
+  OnboardingChecklist,
+  TodoList,
 } from "@ui-organized/react-blocks";
 // The documented import order: tokens, the component library's styles, then
 // the blocks'. The third resolves through @ui-organized/react-blocks' `exports`
@@ -63,6 +70,19 @@ import "@ui-organized/react-blocks/styles";
 import "@ui-organized/react/icons/lucide";
 
 const FEATURES = ["Tokens", "Components", "Themes"];
+
+// EventCalendar formats nothing itself: the app does, here without a library.
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July"];
+const dayParts = (date) => date.split("-").map(Number);
+const weekday = (date) => {
+  const [year, month, day] = dayParts(date);
+  return WEEKDAYS[new Date(year, month - 1, day).getDay()];
+};
+const formatDay = (date) => {
+  const [, month, day] = dayParts(date);
+  return `${weekday(date)} ${day} ${MONTHS[month - 1]}`;
+};
 
 createRoot(document.getElementById("root")).render(
   <>
@@ -677,6 +697,186 @@ createRoot(document.getElementById("root")).render(
             ],
           },
           { id: "web", name: "Website", state: "operational" },
+        ]}
+      />
+      <ActivityFeed
+        title="Activity"
+        unreadCount={2}
+        markAllReadLabel="Mark all as read"
+        groups={[
+          {
+            title: "Today",
+            items: [
+              {
+                id: "a1",
+                actor: { name: "Rowan Hale" },
+                text: "Rowan Hale closed order 1042",
+                date: "2 hours ago",
+                dateTime: "2026-03-02T10:00",
+                href: "/orders/1042",
+                unread: true,
+              },
+              {
+                id: "a2",
+                actor: { name: "Ada Lin" },
+                text: "Ada Lin commented on order 1041",
+                detail: "Can we ship it on Friday?",
+                date: "3 hours ago",
+                unread: true,
+              },
+            ],
+          },
+          {
+            title: "Yesterday",
+            items: [
+              { id: "a3", actor: { name: "Sam Ortiz" }, text: "Sam Ortiz joined", date: "1 March" },
+            ],
+          },
+        ]}
+      />
+      <CommentThread
+        title="Comments"
+        countLabel="2 comments"
+        comments={[
+          {
+            id: "c1",
+            author: { name: "Rowan Hale" },
+            body: "Looks good.\nShip it on Friday.",
+            date: "2 hours ago",
+            replies: [
+              {
+                id: "c2",
+                author: { name: "Ada Lin" },
+                body: "Agreed.",
+                date: "1 hour ago",
+                deletable: true,
+              },
+            ],
+          },
+        ]}
+        composer={{
+          label: "Add a comment",
+          placeholder: "Write a comment",
+          submitLabel: "Post comment",
+        }}
+        replyLabel="Reply"
+        deleteLabel="Delete"
+        maxLength={500}
+      />
+      <ChatPanel
+        title="Support"
+        listTitle="Inbox"
+        backLabel="Back to inbox"
+        conversations={[
+          {
+            id: "t1",
+            title: "Order 1042",
+            preview: "Where is my parcel?",
+            date: "10:02",
+            unread: 2,
+            person: { name: "Rowan Hale" },
+          },
+          { id: "t2", title: "Refund", preview: "Thanks!", date: "Yesterday" },
+        ]}
+        messages={[
+          { id: "m1", role: "user", text: "Where is my parcel?", date: "10:02" },
+          {
+            id: "m2",
+            role: "assistant",
+            text: "It ships today.",
+            author: { name: "Ada Lin" },
+            date: "10:03",
+          },
+        ]}
+        composer={{ label: "Message", placeholder: "Write a reply", submitLabel: "Send message" }}
+        suggestions={[{ id: "s1", label: "Thanks!" }]}
+      />
+      <KanbanBoard
+        title="Roadmap"
+        dragLabel="Or drag the card to another column"
+        emptyColumn="Nothing here yet"
+        columns={[
+          {
+            id: "todo",
+            title: "To do",
+            cards: [
+              {
+                id: "k1",
+                title: "Write the docs",
+                tags: [{ label: "Docs" }],
+                assignees: [{ name: "Rowan Hale" }],
+              },
+              { id: "k2", title: "Fix the build" },
+            ],
+          },
+          {
+            id: "doing",
+            title: "Doing",
+            limit: 1,
+            cards: [
+              { id: "k3", title: "Ship the board", meta: "Due Friday" },
+              { id: "k4", title: "Review the copy" },
+            ],
+          },
+          { id: "done", title: "Done", cards: [] },
+        ]}
+      />
+      <TodoList
+        title="Tasks"
+        items={[
+          { id: "t1", label: "Invite the team", completed: true },
+          { id: "t2", label: "Set up billing", description: "Due Friday" },
+          { id: "t3", label: "Write the brief" },
+        ]}
+        add={{ label: "New task", placeholder: "Add a task", submitLabel: "Add" }}
+        onItemRemove={() => {}}
+        filterLabels={{ all: "All", active: "Active", completed: "Done" }}
+        remainingLabel="Tasks left: {count}"
+        clearCompletedLabel="Clear completed"
+      />
+      <EventCalendar
+        title="Schedule"
+        defaultDate="2026-03-02"
+        today="2026-03-02"
+        events={[
+          { id: "e1", title: "Standup", start: "2026-03-02T09:00", end: "2026-03-02T09:30" },
+          { id: "e2", title: "Offsite", start: "2026-03-04", end: "2026-03-05", allDay: true },
+        ]}
+        onEventActivate={() => {}}
+        viewLabels={{ month: "Month", week: "Week", day: "Day", agenda: "Agenda" }}
+        previousLabel="Previous"
+        nextLabel="Next"
+        todayLabel="Today"
+        allDayLabel="All day"
+        formatTitle={(range) => {
+          const [year, month] = dayParts(range.date);
+          return `${MONTHS[month - 1]} ${year}`;
+        }}
+        formatWeekday={(date, style) =>
+          style === "short" ? weekday(date).slice(0, 3) : weekday(date)
+        }
+        formatDay={formatDay}
+        formatTime={(time) => time}
+      />
+      <OnboardingChecklist
+        title="Get started"
+        progressLabel="{completed} of {total} done"
+        dismissLabel="Dismiss"
+        tasks={[
+          { id: "o1", title: "Create a project", completed: true },
+          {
+            id: "o2",
+            title: "Invite teammates",
+            description: "Work on it together.",
+            actionLabel: "Invite people",
+            href: "/invite",
+          },
+          {
+            id: "o3",
+            title: "Connect billing",
+            description: "Add a card.",
+            actionLabel: "Add billing",
+          },
         ]}
       />
       <Section width="sm">

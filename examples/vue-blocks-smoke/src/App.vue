@@ -1,6 +1,22 @@
 <script setup lang="ts">
 import { Button, Tag } from "@ui-organized/vue";
 import {
+  ActivityFeed,
+  ChatPanel,
+  CommentThread,
+  EventCalendar,
+  KanbanBoard,
+  OnboardingChecklist,
+  TodoList,
+  type ActivityFeedGroup,
+  type ChatPanelConversation,
+  type ChatPanelMessage,
+  type CommentThreadComment,
+  type EventCalendarEvent,
+  type EventCalendarRange,
+  type KanbanBoardColumn,
+  type OnboardingChecklistTask,
+  type TodoListItem,
   AuthForm,
   BillingOverview,
   DashboardPanel,
@@ -89,6 +105,139 @@ import {
   type ProductGridProduct,
   type ProductHeaderOption,
 } from "@ui-organized/vue-blocks";
+
+// Wave 6: the app blocks. EventCalendar formats nothing itself: the app does,
+// here without a library.
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July"];
+const dayParts = (date: string) => date.split("-").map(Number) as [number, number, number];
+const weekday = (date: string) => {
+  const [year, month, day] = dayParts(date);
+  return WEEKDAYS[new Date(year, month - 1, day).getDay()]!;
+};
+const formatDay = (date: string) => {
+  const [, month, day] = dayParts(date);
+  return `${weekday(date)} ${day} ${MONTHS[month - 1]}`;
+};
+const formatTitle = (range: EventCalendarRange) => {
+  const [year, month] = dayParts(range.date);
+  return `${MONTHS[month - 1]} ${year}`;
+};
+const formatWeekday = (date: string, style: string) =>
+  style === "short" ? weekday(date).slice(0, 3) : weekday(date);
+const formatTime = (time: string) => time;
+const noop = () => {};
+const FEED: ActivityFeedGroup[] = [
+  {
+    title: "Today",
+    items: [
+      {
+        id: "a1",
+        actor: { name: "Rowan Hale" },
+        text: "Rowan Hale closed order 1042",
+        date: "2 hours ago",
+        dateTime: "2026-03-02T10:00",
+        href: "/orders/1042",
+        unread: true,
+      },
+      {
+        id: "a2",
+        actor: { name: "Ada Lin" },
+        text: "Ada Lin commented on order 1041",
+        detail: "Can we ship it on Friday?",
+        date: "3 hours ago",
+        unread: true,
+      },
+    ],
+  },
+  {
+    title: "Yesterday",
+    items: [{ id: "a3", actor: { name: "Sam Ortiz" }, text: "Sam Ortiz joined", date: "1 March" }],
+  },
+];
+const COMMENTS: CommentThreadComment[] = [
+  {
+    id: "c1",
+    author: { name: "Rowan Hale" },
+    body: "Looks good.\nShip it on Friday.",
+    date: "2 hours ago",
+    replies: [
+      {
+        id: "c2",
+        author: { name: "Ada Lin" },
+        body: "Agreed.",
+        date: "1 hour ago",
+        deletable: true,
+      },
+    ],
+  },
+];
+const CONVERSATIONS: ChatPanelConversation[] = [
+  {
+    id: "t1",
+    title: "Order 1042",
+    preview: "Where is my parcel?",
+    date: "10:02",
+    unread: 2,
+    person: { name: "Rowan Hale" },
+  },
+  { id: "t2", title: "Refund", preview: "Thanks!", date: "Yesterday" },
+];
+const MESSAGES: ChatPanelMessage[] = [
+  { id: "m1", role: "user", text: "Where is my parcel?", date: "10:02" },
+  {
+    id: "m2",
+    role: "assistant",
+    text: "It ships today.",
+    author: { name: "Ada Lin" },
+    date: "10:03",
+  },
+];
+const BOARD: KanbanBoardColumn[] = [
+  {
+    id: "todo",
+    title: "To do",
+    cards: [
+      {
+        id: "k1",
+        title: "Write the docs",
+        tags: [{ label: "Docs" }],
+        assignees: [{ name: "Rowan Hale" }],
+      },
+      { id: "k2", title: "Fix the build" },
+    ],
+  },
+  {
+    id: "doing",
+    title: "Doing",
+    limit: 1,
+    cards: [
+      { id: "k3", title: "Ship the board", meta: "Due Friday" },
+      { id: "k4", title: "Review the copy" },
+    ],
+  },
+  { id: "done", title: "Done", cards: [] },
+];
+const TASKS: TodoListItem[] = [
+  { id: "t1", label: "Invite the team", completed: true },
+  { id: "t2", label: "Set up billing", description: "Due Friday" },
+  { id: "t3", label: "Write the brief" },
+];
+const CALENDAR_EVENTS: EventCalendarEvent[] = [
+  { id: "e1", title: "Standup", start: "2026-03-02T09:00", end: "2026-03-02T09:30" },
+  { id: "e2", title: "Offsite", start: "2026-03-04", end: "2026-03-05", allDay: true },
+];
+const ONBOARDING: OnboardingChecklistTask[] = [
+  { id: "o1", title: "Create a project", completed: true },
+  {
+    id: "o2",
+    title: "Invite teammates",
+    description: "Work on it together.",
+    actionLabel: "Invite people",
+    href: "/invite",
+  },
+  { id: "o3", title: "Connect billing", description: "Add a card.", actionLabel: "Add billing" },
+];
 
 // Wave 4: the commerce blocks. Every amount is text; the blocks do no sums.
 const SHOP_PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
@@ -922,6 +1071,68 @@ const REVIEWS: Review[] = [
       :overall="{ state: 'degraded', title: 'Some systems are degraded' }"
       :state-labels="STATE_LABELS"
       :services="SERVICES"
+    />
+    <ActivityFeed
+      title="Activity"
+      :unread-count="2"
+      mark-all-read-label="Mark all as read"
+      :groups="FEED"
+    />
+    <CommentThread
+      title="Comments"
+      count-label="2 comments"
+      :comments="COMMENTS"
+      :composer="{
+        label: 'Add a comment',
+        placeholder: 'Write a comment',
+        submitLabel: 'Post comment',
+      }"
+      reply-label="Reply"
+      delete-label="Delete"
+      :max-length="500"
+    />
+    <ChatPanel
+      title="Support"
+      list-title="Inbox"
+      back-label="Back to inbox"
+      :conversations="CONVERSATIONS"
+      :messages="MESSAGES"
+      :composer="{ label: 'Message', placeholder: 'Write a reply', submitLabel: 'Send message' }"
+      :suggestions="[{ id: 's1', label: 'Thanks!' }]"
+    />
+    <KanbanBoard title="Roadmap" drag-label="Or drag the card to another column" :columns="BOARD">
+      <template #empty-column>Nothing here yet</template>
+    </KanbanBoard>
+    <TodoList
+      title="Tasks"
+      :items="TASKS"
+      :add="{ label: 'New task', placeholder: 'Add a task', submitLabel: 'Add' }"
+      :filter-labels="{ all: 'All', active: 'Active', completed: 'Done' }"
+      remaining-label="Tasks left: {count}"
+      clear-completed-label="Clear completed"
+      @item-remove="noop"
+    />
+    <EventCalendar
+      title="Schedule"
+      default-date="2026-03-02"
+      today="2026-03-02"
+      :events="CALENDAR_EVENTS"
+      :view-labels="{ month: 'Month', week: 'Week', day: 'Day', agenda: 'Agenda' }"
+      previous-label="Previous"
+      next-label="Next"
+      today-label="Today"
+      all-day-label="All day"
+      :format-title="formatTitle"
+      :format-weekday="formatWeekday"
+      :format-day="formatDay"
+      :format-time="formatTime"
+      @event-activate="noop"
+    />
+    <OnboardingChecklist
+      title="Get started"
+      progress-label="{completed} of {total} done"
+      dismiss-label="Dismiss"
+      :tasks="ONBOARDING"
     />
     <Section width="sm">
       <Prose>

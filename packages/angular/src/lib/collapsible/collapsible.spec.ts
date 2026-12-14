@@ -1,11 +1,14 @@
-import { Component, ViewChild, provideZonelessChangeDetection, signal } from "@angular/core";
+import {
+  Component,
+  Input,
+  ViewChild,
+  booleanAttribute,
+  provideZonelessChangeDetection,
+  signal,
+} from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import {
-  UioCollapsible,
-  UioCollapsibleContent,
-  UioCollapsibleTrigger,
-} from "./collapsible.js";
+import { UioCollapsible, UioCollapsibleContent, UioCollapsibleTrigger } from "./collapsible.js";
 
 /**
  * The three-state machine behind a two-state control.
@@ -148,4 +151,38 @@ describe("UioCollapsible", () => {
     expect(trigger.getAttribute("aria-controls")).toBe(panel.id);
     expect(panel.id).toBeTruthy();
   });
+
+  it("styles its trigger unless it is bare, which leaves only the caller's classes", () => {
+    // React's `render={<button className="…" />}` drops both classes too.
+    const styled = render();
+    expect(styled.trigger.className).toBe("collapsible__trigger text-emphasis-body-large");
+    styled.fixture.destroy();
+
+    const fixture = TestBed.createComponent(BareHost);
+    fixture.detectChanges();
+    const trigger = (fixture.nativeElement as HTMLElement).querySelector("button")!;
+    expect(trigger.className).toBe("toggle");
+    expect(trigger.getAttribute("data-part")).toBe("trigger");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    fixture.destroy();
+  });
 });
+
+// JIT has no compiler transform for signal inputs, so one bound from a static
+// template attribute is declared by hand (see app-shell.spec.ts).
+Input({ isSignal: true, alias: "bare", transform: booleanAttribute } as Input)(
+  UioCollapsibleTrigger.prototype,
+  "bare",
+);
+
+@Component({
+  standalone: true,
+  imports: [UioCollapsible, UioCollapsibleTrigger, UioCollapsibleContent],
+  template: `
+    <div uioCollapsible>
+      <button uioCollapsibleTrigger bare class="toggle">Details</button>
+      <div uioCollapsibleContent>Panel body</div>
+    </div>
+  `,
+})
+class BareHost {}
