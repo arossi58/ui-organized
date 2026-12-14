@@ -58,9 +58,9 @@ export interface ChatPanelProps extends Omit<HTMLAttributes<HTMLElement>, "title
   /** Over the list, such as a search field or filters. */
   listHeader?: ReactNode;
   /** Shown in place of the list when there are no conversations. */
-  noConversations?: ReactNode;
+  emptyConversations?: ReactNode;
   /** A conversation's unread count in words, with `{count}` in it. Defaults to "Unread: {count}". */
-  unreadLabel?: string;
+  unreadCountLabel?: string;
 
   // ── The thread ─────────────────────────────────────────────────────────
   /** The thread's heading. Defaults to the open conversation's title, or the panel's `title`. */
@@ -79,7 +79,7 @@ export interface ChatPanelProps extends Omit<HTMLAttributes<HTMLElement>, "title
   /** Under a message, beside its time: copy, retry, a reaction. */
   messageActions?: (message: ChatPanelMessage) => ReactNode;
   /** Shown in the thread while it has no messages. */
-  noMessages?: ReactNode;
+  emptyMessages?: ReactNode;
   /** The other side is writing: a row with the typing indicator and this label, said once. */
   typing?: { label: string };
 

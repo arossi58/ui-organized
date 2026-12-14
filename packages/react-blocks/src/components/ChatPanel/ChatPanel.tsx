@@ -65,15 +65,15 @@ export const ChatPanel = forwardRef<HTMLElement, ChatPanelProps>(function ChatPa
     listTitle,
     listActions,
     listHeader,
-    noConversations,
-    unreadLabel = CHAT_PANEL_LABELS.unread,
+    emptyConversations,
+    unreadCountLabel = CHAT_PANEL_LABELS.unread,
     threadTitle,
     threadDescription,
     threadActions,
     messages,
     messageContent,
     messageActions,
-    noMessages,
+    emptyMessages,
     typing,
     composer,
     draft,
@@ -201,8 +201,8 @@ export const ChatPanel = forwardRef<HTMLElement, ChatPanelProps>(function ChatPa
         label={chatLogLabel(logLabel, threadHeading)}
         streaming={status === "streaming"}
       >
-        {messages.length === 0 && noMessages != null && (
-          <div className="block-chat-panel__no-messages">{noMessages}</div>
+        {messages.length === 0 && emptyMessages != null && (
+          <div className="block-chat-panel__no-messages">{emptyMessages}</div>
         )}
         {messages.map((message) => (
           <ChatMessage
@@ -239,7 +239,7 @@ export const ChatPanel = forwardRef<HTMLElement, ChatPanelProps>(function ChatPa
           className="block-chat-panel__prompt"
           label={composer.label}
           placeholder={composer.placeholder}
-          submitLabel={composer.sendLabel}
+          submitLabel={composer.submitLabel}
           stopLabel={composer.stopLabel}
           status={chatPromptStatus(status)}
           disabled={disabled}
@@ -298,14 +298,14 @@ export const ChatPanel = forwardRef<HTMLElement, ChatPanelProps>(function ChatPa
                   key={conversation.id}
                   conversation={conversation}
                   current={conversation.id === openId}
-                  unreadLabel={unreadLabel}
+                  unreadCountLabel={unreadCountLabel}
                   onOpen={() => choose(conversation.id)}
                 />
               ))}
             </ul>
           ) : (
-            noConversations != null && (
-              <div className="block-chat-panel__no-conversations">{noConversations}</div>
+            emptyConversations != null && (
+              <div className="block-chat-panel__no-conversations">{emptyConversations}</div>
             )
           )}
         </div>
@@ -322,15 +322,15 @@ export const ChatPanel = forwardRef<HTMLElement, ChatPanelProps>(function ChatPa
 function Conversation({
   conversation,
   current,
-  unreadLabel,
+  unreadCountLabel,
   onOpen,
 }: {
   conversation: ChatPanelConversation;
   current: boolean;
-  unreadLabel: string;
+  unreadCountLabel: string;
   onOpen: () => void;
 }) {
-  const unread = conversationUnreadLabel(unreadLabel, conversation.unread);
+  const unread = conversationUnreadLabel(unreadCountLabel, conversation.unread);
   return (
     <li
       className={cx(

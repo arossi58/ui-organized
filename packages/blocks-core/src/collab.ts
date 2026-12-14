@@ -123,7 +123,7 @@ export type BlockChatStatus = "idle" | "sending" | "streaming" | "error";
 /** A ChatPanel composer's words: its field's, and its send button's names. */
 export interface BlockChatComposerData extends BlockComposerData {
   /** The send button's accessible name, such as "Send message". */
-  sendLabel: string;
+  submitLabel: string;
   /** The send button's name while a reply is on its way and it stops it. Defaults to PromptInput's, "Stop". */
   stopLabel?: string;
 }

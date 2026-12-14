@@ -518,7 +518,7 @@ describe("EventCalendar", () => {
     const { el } = await render(
       cal({
         defaultView: "agenda",
-        renderEvent: (event) => (event.color ? <b>{`Slot ${event.color}`}</b> : null),
+        eventContent: (event) => (event.color ? <b>{`Slot ${event.color}`}</b> : null),
       }),
     );
     const extras = [...el.querySelectorAll(".block-event-calendar__event-extra")];
@@ -601,7 +601,7 @@ describe("EventCalendar", () => {
           onEventActivate: () => {},
           onSlotActivate: () => {},
           actions: <button type="button">New event</button>,
-          renderEvent: () => <i>extra</i>,
+          eventContent: () => <i>extra</i>,
         }),
         view,
       );

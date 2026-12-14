@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-14T02:16:01.749Z",
+  "generatedAt": "2026-12-14T02:20:19.729Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1058,6 +1058,18 @@
           "description": "The text being written, when you hold it."
         },
         {
+          "name": "emptyConversations",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Shown in place of the list when there are no conversations."
+        },
+        {
+          "name": "emptyMessages",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Shown in the thread while it has no messages."
+        },
+        {
           "name": "errorMessage",
           "type": "string",
           "required": false,
@@ -1118,18 +1130,6 @@
           "type": "ChatPanelMessage[]",
           "required": true,
           "description": "The open conversation's messages, oldest first."
-        },
-        {
-          "name": "noConversations",
-          "type": "ReactNode",
-          "required": false,
-          "description": "Shown in place of the list when there are no conversations."
-        },
-        {
-          "name": "noMessages",
-          "type": "ReactNode",
-          "required": false,
-          "description": "Shown in the thread while it has no messages."
         },
         {
           "name": "onConversationChange",
@@ -1212,7 +1212,7 @@
           "description": "The other side is writing: a row with the typing indicator and this label, said once."
         },
         {
-          "name": "unreadLabel",
+          "name": "unreadCountLabel",
           "type": "string",
           "required": false,
           "defaultValue": "Unread",
@@ -1220,8 +1220,8 @@
         }
       ],
       "usageSnippet": "<ChatPanel composer={/* ChatPanelComposer */} messages={/* ChatPanelMessage[] */} title={/* string */} />",
-      "propSignatureHash": "sha256:5c86174835a65ebe",
-      "lastSyncedAt": "2026-12-14T02:16:01.749Z",
+      "propSignatureHash": "sha256:9cad65d024328afd",
+      "lastSyncedAt": "2026-12-14T02:20:19.729Z",
       "status": "draft"
     },
     {

@@ -59,7 +59,7 @@ interface Shared {
   today?: string;
   onEventActivate?: (id: string) => void;
   onSlotActivate?: (start: string) => void;
-  renderEvent?: (event: EventCalendarEvent) => ReactNode;
+  eventContent?: (event: EventCalendarEvent) => ReactNode;
 }
 
 /**
@@ -113,7 +113,7 @@ export const EventCalendar = forwardRef<HTMLElement, EventCalendarProps>(functio
     allDayLabel,
     noEventsLabel,
     continuedLabel = EVENT_CALENDAR_LABELS.continued,
-    renderEvent,
+    eventContent,
     render,
     className,
     ...props
@@ -192,7 +192,7 @@ export const EventCalendar = forwardRef<HTMLElement, EventCalendarProps>(functio
     today,
     onEventActivate,
     onSlotActivate,
-    renderEvent,
+    eventContent,
   };
   const subLevel = blockHeadingLevelBelow(headingLevel);
 
@@ -325,7 +325,7 @@ function CalendarEvent({
   style?: CSSProperties;
 }) {
   const { event } = entry;
-  const extra = shared.renderEvent?.(event);
+  const extra = shared.eventContent?.(event);
   const name = calendarEventName(entry, {
     eventLabel: shared.eventLabel,
     allDayLabel: shared.allDayLabel,

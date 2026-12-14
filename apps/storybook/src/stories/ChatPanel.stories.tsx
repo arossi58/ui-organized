@@ -104,7 +104,7 @@ const THREADS: Record<string, ChatPanelMessage[]> = {
   ],
 };
 
-const composer = { label: "Reply", placeholder: "Write a reply", sendLabel: "Send reply" };
+const composer = { label: "Reply", placeholder: "Write a reply", submitLabel: "Send reply" };
 
 /** A frame the size an app gives its inbox. */
 const frame = { padding: 32 };
@@ -182,7 +182,7 @@ function Assistant(props: Partial<ChatPanelProps>) {
       composer={{
         ...composer,
         label: "Message",
-        sendLabel: "Send message",
+        submitLabel: "Send message",
         stopLabel: "Stop reply",
       }}
       suggestions={suggestions}
@@ -338,8 +338,8 @@ export const Empty: Story = {
         composer={composer}
         disabled
         disabledNote="Choose a conversation to reply."
-        noConversations={<p className="text-default-body-medium">No conversations yet.</p>}
-        noMessages={
+        emptyConversations={<p className="text-default-body-medium">No conversations yet.</p>}
+        emptyMessages={
           <EmptyState
             size="sm"
             headingLevel={4}

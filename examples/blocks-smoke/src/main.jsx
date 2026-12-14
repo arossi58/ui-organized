@@ -788,7 +788,7 @@ createRoot(document.getElementById("root")).render(
             date: "10:03",
           },
         ]}
-        composer={{ label: "Message", placeholder: "Write a reply", sendLabel: "Send message" }}
+        composer={{ label: "Message", placeholder: "Write a reply", submitLabel: "Send message" }}
         suggestions={[{ id: "s1", label: "Thanks!" }]}
       />
       <KanbanBoard

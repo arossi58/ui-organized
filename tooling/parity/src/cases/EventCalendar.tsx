@@ -17,7 +17,7 @@ const ignore = () => {};
  * A calendar of events. The formatters are blockEventCalendar.ts's, passed by
  * every fixture; `activatable` and `slotsActivatable` pass a callback that
  * does nothing. `slots` (`actions`, `event`): `event` stands for
- * `renderEvent`, drawn the same for every event. `as` is React's `render`.
+ * `eventContent`, drawn the same for every event. `as` is React's `render`.
  */
 const spec: ParitySpec = {
   component: "EventCalendar",
@@ -29,7 +29,7 @@ const spec: ParitySpec = {
         {...EVENT_CALENDAR_FORMATS}
         onEventActivate={activatable ? ignore : undefined}
         onSlotActivate={slotsActivatable ? ignore : undefined}
-        renderEvent={event !== undefined ? () => paritySlot("event", event) : undefined}
+        eventContent={event !== undefined ? () => paritySlot("event", event) : undefined}
         render={hostElement(as)}
         {...slotProps(rest)}
       />

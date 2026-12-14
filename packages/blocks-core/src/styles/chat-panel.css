@@ -20,7 +20,7 @@
  *           div.block-chat-panel__conversation-end              (if a badge or unread)
  *             span.tag                                          (the badge)
  *             span.tag.block-chat-panel__unread > span[aria-hidden] (count) + span.block-chat-panel__sr ("Unread: 2")
- *       div.block-chat-panel__no-conversations                  (none, a noConversations slot)
+ *       div.block-chat-panel__no-conversations                  (none, a emptyConversations slot)
  *     div.block-chat-panel__thread                              (below)
  *     div.block-chat-panel__aside                               (if aside; from 60rem)
  *
@@ -34,7 +34,7 @@
  *         p.block-chat-panel__thread-description                (if any)
  *       div.block-chat-panel__thread-actions                    (if threadActions)
  *     div.message-scroller.block-chat-panel__log                (MessageScroller: region named "Messages: <thread title>", role=log)
- *       div.block-chat-panel__no-messages                       (no messages, a noMessages slot)
+ *       div.block-chat-panel__no-messages                       (no messages, a emptyMessages slot)
  *       div.marker.block-chat-panel__system[data-message-id]    (a system message)
  *       div.message.block-chat-panel__message[data-message-id]  (Message: avatar + author for the other side)
  *         (messageContent's node, or div.bubble)
