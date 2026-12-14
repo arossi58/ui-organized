@@ -417,6 +417,278 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "Contact",
+      "codeName": "Contact",
+      "codePath": "packages/vue-blocks/src/components/Contact/Contact.vue",
+      "framework": "vue",
+      "importStatement": "import { Contact } from '@ui-organized/vue-blocks';",
+      "reactName": "Contact",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading centres or starts at the edge."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "defaultTopic",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The topic chosen at first."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "errors",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "Errors from the caller, such as a server's, by field name."
+        },
+        {
+          "name": "errorTitle",
+          "type": "string",
+          "required": false,
+          "description": "The error Alert's title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "fields",
+          "type": "ContactField[]",
+          "required": true,
+          "description": "The form's fields."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "honeypot",
+          "type": "string",
+          "required": false,
+          "description": "A field name."
+        },
+        {
+          "name": "layout",
+          "type": "BlockContactLayout",
+          "required": false,
+          "description": "`split` sets the heading, the methods and the media beside the form from the `md` breakpoint.",
+          "defaultValue": "split"
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for method actions that have a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "messages",
+          "type": "BlockContactMessagesData",
+          "required": false,
+          "defaultValue": "This",
+          "description": "The block's own validation messages."
+        },
+        {
+          "name": "methods",
+          "type": "ContactMethod[]",
+          "required": false,
+          "description": "The other ways to get in touch."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "status",
+          "type": "BlockContactStatus",
+          "required": false,
+          "description": "Where the form is in sending, which the caller sets.",
+          "defaultValue": "idle"
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "required": false,
+          "description": "The submit button's text."
+        },
+        {
+          "name": "successTitle",
+          "type": "string",
+          "required": false,
+          "description": "The success Alert's title."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "topic",
+          "type": "string",
+          "required": false,
+          "description": "The chosen topic's value, controlled."
+        },
+        {
+          "name": "topics",
+          "type": "ContactTopics",
+          "required": false,
+          "description": "A question above the fields that sorts the message, such as \"What is this about?\"."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Contact :fields=\"/* ContactField[] */\">…</Contact>",
+      "propSignatureHash": "sha256:26c30fc37b6a191f",
+      "lastSyncedAt": "2026-12-13T15:19:25.954Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ContactMethod": "Omit<BlockContactMethodData, \"icon\" | \"action\"> & { icon?: IconName | IconComponent; action?: BlockLink }",
+        "BlockLink": "BlockLinkData & { to?: string | object; onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "ContactDialog",
+      "codeName": "ContactDialog",
+      "codePath": "packages/vue-blocks/src/components/Contact/ContactDialog.vue",
+      "framework": "vue",
+      "importStatement": "import { ContactDialog } from '@ui-organized/vue-blocks';",
+      "reactName": "ContactDialog",
+      "props": [
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether it starts open."
+        },
+        {
+          "name": "defaultTopic",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The topic chosen at first."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence under the title."
+        },
+        {
+          "name": "errors",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "Errors from the caller, such as a server's, by field name."
+        },
+        {
+          "name": "errorTitle",
+          "type": "string",
+          "required": false,
+          "description": "The error Alert's title."
+        },
+        {
+          "name": "fields",
+          "type": "ContactField[]",
+          "required": true,
+          "description": "The form's fields, in order."
+        },
+        {
+          "name": "honeypot",
+          "type": "string",
+          "required": false,
+          "description": "A field name."
+        },
+        {
+          "name": "messages",
+          "type": "BlockContactMessagesData",
+          "required": false,
+          "defaultValue": "This",
+          "description": "The block's own validation messages."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the dialog is open, controlled."
+        },
+        {
+          "name": "status",
+          "type": "BlockContactStatus",
+          "required": false,
+          "description": "Where the form is in sending, which the caller sets.",
+          "defaultValue": "idle"
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "required": true,
+          "description": "The submit button's text."
+        },
+        {
+          "name": "successTitle",
+          "type": "string",
+          "required": false,
+          "description": "The success Alert's title."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The dialog's heading, and its accessible name."
+        },
+        {
+          "name": "topic",
+          "type": "string",
+          "required": false,
+          "description": "The chosen topic's value, controlled."
+        },
+        {
+          "name": "topics",
+          "type": "ContactTopics",
+          "required": false,
+          "description": "A question above the fields that sorts the message, such as \"What is this about?\"."
+        }
+      ],
+      "usageSnippet": "<ContactDialog :fields=\"/* ContactField[] */\" :submitLabel=\"/* string */\" :title=\"/* string */\">…</ContactDialog>",
+      "propSignatureHash": "sha256:a85c97c684847e99",
+      "lastSyncedAt": "2026-12-13T15:19:25.954Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Container",
       "codeName": "Container",
       "codePath": "packages/vue-blocks/src/components/Container/Container.vue",
@@ -442,6 +714,110 @@
       "usageSnippet": "<Container>…</Container>",
       "propSignatureHash": "sha256:2adf80d58bd42322",
       "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "CookieConsent",
+      "codeName": "CookieConsent",
+      "codePath": "packages/vue-blocks/src/components/CookieConsent/CookieConsent.vue",
+      "framework": "vue",
+      "importStatement": "import { CookieConsent } from '@ui-organized/vue-blocks';",
+      "reactName": "CookieConsent",
+      "props": [
+        {
+          "name": "acceptLabel",
+          "type": "string",
+          "required": true,
+          "description": "The accept button's text, such as \"Accept all\"."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of the block's own `<div>`: the banner's region, or the `dialog` variant's body.",
+          "defaultValue": "div"
+        },
+        {
+          "name": "categories",
+          "type": "ConsentCategory[]",
+          "required": true,
+          "description": "The kinds of cookie, each with a switch."
+        },
+        {
+          "name": "consent",
+          "type": "Consent",
+          "required": false,
+          "description": "The switches' state, controlled."
+        },
+        {
+          "name": "customizeLabel",
+          "type": "string",
+          "required": false,
+          "description": "`banner` only: the text of the button that opens the switches, such as \"Customize\"."
+        },
+        {
+          "name": "defaultConsent",
+          "type": "Consent",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The switches' state to start from."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether it starts out showing."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether it is showing, controlled."
+        },
+        {
+          "name": "preferencesTitle",
+          "type": "string",
+          "required": false,
+          "description": "`banner` only: the heading of the dialog its customize button opens, and that dialog's name."
+        },
+        {
+          "name": "regionLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Cookie",
+          "description": "The name of the banner's region, unless `aria-label` or `aria-labelledby` names it, and of a dialog with no heading."
+        },
+        {
+          "name": "rejectLabel",
+          "type": "string",
+          "required": true,
+          "description": "The reject button's text, such as \"Reject all\"."
+        },
+        {
+          "name": "saveLabel",
+          "type": "string",
+          "required": false,
+          "description": "The text of the button that saves the switches as set, such as \"Save choices\"."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "A few words over the message."
+        },
+        {
+          "name": "variant",
+          "type": "BlockCookieConsentVariant",
+          "required": false,
+          "description": "`banner` is a strip that doesn't block the page, with the switches behind its customize button.",
+          "defaultValue": "banner"
+        }
+      ],
+      "usageSnippet": "<CookieConsent :acceptLabel=\"/* string */\" :categories=\"/* ConsentCategory[] */\" :rejectLabel=\"/* string */\">…</CookieConsent>",
+      "propSignatureHash": "sha256:bf8c31e5cf5df440",
+      "lastSyncedAt": "2026-12-13T15:19:25.954Z",
       "status": "draft"
     },
     {
@@ -1345,6 +1721,135 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "Locations",
+      "codeName": "Locations",
+      "codePath": "packages/vue-blocks/src/components/Locations/Locations.vue",
+      "framework": "vue",
+      "importStatement": "import { Locations } from '@ui-organized/vue-blocks';",
+      "reactName": "Locations",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading centres or starts at the edge.",
+          "defaultValue": "start"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "defaultSelected",
+          "type": "string | null",
+          "required": false,
+          "description": "The place selected at first, when uncontrolled.",
+          "defaultValue": "null"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "layout",
+          "type": "BlockLocationsLayout",
+          "required": false,
+          "description": "`split` sets the list beside the map from the md breakpoint, and stacks them below it.",
+          "defaultValue": "split"
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for the places' actions that have a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "locations",
+          "type": "Location[]",
+          "required": true,
+          "description": "The places, in reading order."
+        },
+        {
+          "name": "mapLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Map",
+          "description": "The accessible name of the map's frame."
+        },
+        {
+          "name": "mapPosition",
+          "type": "BlockLocationsMapPosition",
+          "required": false,
+          "description": "`split` only: the side the map is on.",
+          "defaultValue": "end"
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "selectable",
+          "type": "boolean",
+          "required": false,
+          "description": "Makes each place's name a button that says which place the map should show.",
+          "defaultValue": "false"
+        },
+        {
+          "name": "selected",
+          "type": "string | null",
+          "required": false,
+          "description": "The selected place's id (or its name, when it has no id), or `null` for none."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Locations :locations=\"/* Location[] */\">…</Locations>",
+      "propSignatureHash": "sha256:6731e504a70b6588",
+      "lastSyncedAt": "2026-12-13T15:19:25.954Z",
+      "status": "draft",
+      "referencedTypes": {
+        "Location": "Omit<BlockLocationData, \"action\"> & { action?: BlockLink }",
+        "BlockLink": "BlockLinkData & { to?: string | object; onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "LogoCloud",
       "codeName": "LogoCloud",
       "codePath": "packages/vue-blocks/src/components/LogoCloud/LogoCloud.vue",
@@ -1677,6 +2182,124 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "Reviews",
+      "codeName": "Reviews",
+      "codePath": "packages/vue-blocks/src/components/Reviews/Reviews.vue",
+      "framework": "vue",
+      "importStatement": "import { Reviews } from '@ui-organized/vue-blocks';",
+      "reactName": "Reviews",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading centres or starts at the edge.",
+          "defaultValue": "center"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "distributionLabel",
+          "type": "string",
+          "required": false,
+          "description": "A distribution row's label, with `{stars}` replaced: shown before the bar, and the bar's accessible name.",
+          "defaultValue": "{stars}-star"
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "layout",
+          "type": "BlockReviewsLayout",
+          "required": false,
+          "description": "`stacked` puts the summary above the list, in a reading column.",
+          "defaultValue": "stacked"
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "defaultValue": "5",
+          "description": "The scale the ratings are out of."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "ratingLabel",
+          "type": "string",
+          "required": false,
+          "description": "Each rating in words, for a screen reader, with `{rating}` and `{max}` replaced.",
+          "defaultValue": "{rating} out of {max} stars"
+        },
+        {
+          "name": "reviews",
+          "type": "Review[]",
+          "required": true,
+          "description": "The reviews, in reading order."
+        },
+        {
+          "name": "summary",
+          "type": "ReviewSummary",
+          "required": false,
+          "description": "The average, the number of ratings and how the scores are spread."
+        },
+        {
+          "name": "summaryLabel",
+          "type": "string",
+          "required": false,
+          "description": "The line under the average, such as \"Based on 128 reviews\"."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Reviews :reviews=\"/* Review[] */\">…</Reviews>",
+      "propSignatureHash": "sha256:4b335777c4ec9bc1",
+      "lastSyncedAt": "2026-12-13T15:19:25.954Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Section",
       "codeName": "Section",
       "codePath": "packages/vue-blocks/src/components/Section/Section.vue",
@@ -1795,6 +2418,119 @@
       "propSignatureHash": "sha256:1355075d3e67386b",
       "lastSyncedAt": "2026-12-13T02:51:57.763Z",
       "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "StatusPage",
+      "codeName": "StatusPage",
+      "codePath": "packages/vue-blocks/src/components/StatusPage/StatusPage.vue",
+      "framework": "vue",
+      "importStatement": "import { StatusPage } from '@ui-organized/vue-blocks';",
+      "reactName": "StatusPage",
+      "props": [
+        {
+          "name": "actions",
+          "type": "StatusPageAction[]",
+          "required": false,
+          "description": "The ways out, as buttons under the text, such as \"Back to home\"."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Where the text sits in its column: on its axis (`center`) or at its start edge (`start`)."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "required": false,
+          "description": "A large, quiet figure above the title, such as \"404\"."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "icon",
+          "type": "IconName | IconComponent",
+          "required": false,
+          "description": "An icon in place of the status's own."
+        },
+        {
+          "name": "layout",
+          "type": "BlockStatusPageLayout",
+          "required": false,
+          "description": "`centered` is one column, at most 40rem wide.",
+          "defaultValue": "centered"
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for actions that have a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider.",
+          "defaultValue": "lg"
+        },
+        {
+          "name": "status",
+          "type": "BlockStatusPageStatus",
+          "required": false,
+          "description": "What the page reports: a page that wasn't found (`not-found`), something that failed (`error`), something that worked (`success`) or a planned outage (`maintenance`).",
+          "defaultValue": "not-found"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What happened, as a heading at `headingLevel`."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<StatusPage :title=\"/* string */\">…</StatusPage>",
+      "propSignatureHash": "sha256:dbd1fcc2112d512e",
+      "lastSyncedAt": "2026-12-13T15:19:25.954Z",
+      "status": "draft",
+      "referencedTypes": {
+        "StatusPageAction": "BlockLinkData & { to?: string | object; onClick?: (event: MouseEvent) => void; intent?: BlockButtonIntent }"
+      }
     },
     {
       "figmaComponentKey": "",
@@ -2150,6 +2886,156 @@
       "referencedTypes": {
         "TimelineItem": "Omit<BlockTimelineItemData, \"icon\"> & { icon?: IconName | IconComponent; media?: unknown }"
       }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Wizard",
+      "codeName": "Wizard",
+      "codePath": "packages/vue-blocks/src/components/Wizard/Wizard.vue",
+      "framework": "vue",
+      "importStatement": "import { Wizard } from '@ui-organized/vue-blocks';",
+      "reactName": "Wizard",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading and the steps centre or start at the edge.",
+          "defaultValue": "start"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "backLabel",
+          "type": "string",
+          "required": true,
+          "description": "The back button's text, such as \"Back\"."
+        },
+        {
+          "name": "completeLabel",
+          "type": "string",
+          "required": true,
+          "description": "The forward button's text on the last step, such as \"Create account\"."
+        },
+        {
+          "name": "completing",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Shows the forward button loading, and holds the wizard still, while the caller submits."
+        },
+        {
+          "name": "defaultStep",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The step shown at first."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "layout",
+          "type": "BlockWizardLayout",
+          "required": false,
+          "description": "`stacked` puts the step indicator across the top; `sidebar` puts it down the side from 45rem, and across the top below that.",
+          "defaultValue": "stacked"
+        },
+        {
+          "name": "linear",
+          "type": "boolean",
+          "required": false,
+          "description": "When true, the indicator's earlier steps go back and the later ones can't be jumped to.",
+          "defaultValue": "true"
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "required": true,
+          "description": "The forward button's text on every step but the last, such as \"Continue\"."
+        },
+        {
+          "name": "optionalLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Optional",
+          "description": "Shown under an optional step's title in the indicator."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "step",
+          "type": "string",
+          "required": false,
+          "description": "The current step's id, controlled."
+        },
+        {
+          "name": "stepLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader hears after each step change, before the step's title, with `{current}` and `{total}` in place of the numbers.",
+          "defaultValue": "Step {current} of {total}"
+        },
+        {
+          "name": "steps",
+          "type": "WizardStep[]",
+          "required": true,
+          "description": "The steps, in order."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "validateStep",
+          "type": "(step: string, direction: BlockWizardDirection) => boolean | Promise<boolean>",
+          "required": false,
+          "description": "Asked before the wizard leaves a step forwards: `next`, or `complete` on the last step."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Wizard :backLabel=\"/* string */\" :completeLabel=\"/* string */\" :nextLabel=\"/* string */\" :steps=\"/* WizardStep[] */\">…</Wizard>",
+      "propSignatureHash": "sha256:75d019f59144eb96",
+      "lastSyncedAt": "2026-12-13T15:19:25.954Z",
+      "status": "draft"
     },
     {
       "figmaComponentKey": "",

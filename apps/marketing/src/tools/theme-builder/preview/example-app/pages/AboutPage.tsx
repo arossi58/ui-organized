@@ -249,6 +249,7 @@ export function AboutPage() {
     { label: "Product", onClick: () => go("landing") },
     { label: "Shop", onClick: () => go("store") },
     { label: "About", current: true },
+    { label: "Contact", onClick: () => go("contact") },
     { label: "Blog", onClick: () => go("blog") },
     { label: "Docs", onClick: () => go("docs") },
   ];
@@ -273,6 +274,7 @@ export function AboutPage() {
       title: "Company",
       links: [
         { label: "About", current: true },
+        { label: "Contact", onClick: () => go("contact") },
         { label: "Journal", onClick: () => go("blog") },
         { label: "Brand and press", onClick: () => go("style-guide") },
       ],

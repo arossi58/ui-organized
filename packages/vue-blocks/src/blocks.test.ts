@@ -17,19 +17,27 @@ import { registerIconSet, SectionHeader, type IconComponent } from "@ui-organize
 import {
   blockAwardsStyles,
   blockBannerStyles,
+  blockContactStyles,
   blockFeatureTabsStyles,
   blockGalleryListStyles,
   blockGalleryStyles,
   blockIntegrationsStyles,
+  blockLocationsStyles,
+  blockReviewsStyles,
+  blockStatusPageStyles,
   blockTeamStyles,
   blockTimelineStyles,
+  blockWizardStyles,
 } from "@ui-organized/blocks-core";
 import {
   Awards,
   Banner,
   CallToAction,
   ComparisonTable,
+  Contact,
+  ContactDialog,
   Container,
+  CookieConsent,
   FAQ,
   FeatureGrid,
   FeatureTabs,
@@ -39,16 +47,27 @@ import {
   HeaderNav,
   Hero,
   Integrations,
+  Locations,
   LogoCloud,
   Metrics,
   Pricing,
   Prose,
+  Reviews,
   Section,
   SplitSection,
+  StatusPage,
   Team,
   Testimonials,
   Timeline,
+  Wizard,
   type AwardItem,
+  type BlockContactSubmission,
+  type ConsentCategory,
+  type ContactField,
+  type ContactMethod,
+  type Location,
+  type Review,
+  type WizardStep,
   type BlockLink,
   type FeatureTabsItem,
   type GalleryImage,
@@ -1493,6 +1512,118 @@ describe.each([
       filterLabel: "Kind",
     },
   ],
+  [
+    "Contact",
+    Contact,
+    "section",
+    {
+      title: "T",
+      layout: "cards",
+      align: "start",
+      fields: [
+        { name: "name", label: "Name", required: true },
+        { name: "message", label: "Message", type: "textarea" },
+      ],
+      topics: { label: "About", options: [{ value: "a", label: "A" }] },
+      defaultTopic: "a",
+      methods: [{ title: "Email", action: { label: "Write", href: "#a" } }],
+      submitLabel: "Send",
+      status: "error",
+      successTitle: "Sent",
+      errorTitle: "Failed",
+      errors: { name: "Taken" },
+      messages: { required: "Needed" },
+      honeypot: "website",
+    },
+  ],
+  [
+    "Locations",
+    Locations,
+    "section",
+    {
+      title: "T",
+      locations: [{ name: "A", address: ["1 Road"], action: { label: "Go", href: "#a" } }],
+      layout: "stacked",
+      mapPosition: "start",
+      selectable: true,
+      defaultSelected: "A",
+      mapLabel: "Where",
+      align: "center",
+    },
+  ],
+  [
+    "Wizard",
+    Wizard,
+    "section",
+    {
+      title: "T",
+      steps: [
+        { id: "a", title: "A" },
+        { id: "b", title: "B", optional: true },
+      ],
+      layout: "sidebar",
+      align: "center",
+      defaultStep: "a",
+      completing: false,
+      backLabel: "Back",
+      nextLabel: "Next",
+      completeLabel: "Done",
+      // Not linear: a linear wizard marks the steps ahead once mounted, as it should.
+      linear: false,
+      stepLabel: "{current}/{total}",
+      optionalLabel: "Skippable",
+    },
+  ],
+  [
+    "StatusPage",
+    StatusPage,
+    "section",
+    {
+      title: "T",
+      status: "success",
+      layout: "split",
+      align: "center",
+      code: "200",
+      actions: [{ label: "Home", href: "#a" }],
+      headingLevel: 2,
+    },
+  ],
+  [
+    "Reviews",
+    Reviews,
+    "section",
+    {
+      title: "T",
+      summary: { average: 4.5, count: 2, distribution: [1, 1] },
+      reviews: [{ author: { name: "A B" }, rating: 4, body: "Good." }],
+      layout: "split",
+      max: 5,
+      summaryLabel: "Two reviews",
+      ratingLabel: "{rating}/{max}",
+      distributionLabel: "{stars}",
+      align: "start",
+    },
+  ],
+  [
+    "CookieConsent",
+    CookieConsent,
+    "div",
+    {
+      title: "T",
+      categories: [
+        { id: "n", label: "Necessary", required: true },
+        { id: "a", label: "Analytics" },
+      ],
+      defaultOpen: true,
+      defaultConsent: { a: true },
+      acceptLabel: "Accept",
+      rejectLabel: "Reject",
+      customizeLabel: "Customize",
+      saveLabel: "Save",
+      preferencesTitle: "Preferences",
+      regionLabel: "Cookies",
+    },
+  ],
 ] as const)("%s attributes", (_name, component, tag, ownProps) => {
   it("appends the caller's class and passes other attributes through", () => {
     const onClick = vi.fn();
@@ -1539,6 +1670,15 @@ describe.each([
       "no-results": () => h("p", "None"),
       "item-media": () => h("p", "Item media"),
       "item-logo": () => h("p", "Item logo"),
+      map: () => h("p", "Map"),
+      captcha: () => h("p", "Captcha"),
+      note: () => h("p", "Note"),
+      "success-message": () => h("p", "Sent"),
+      "error-message": () => h("p", "Failed"),
+      "step-content": () => h("p", "Step"),
+      message: () => h("p", "Message"),
+      action: () => h("p", "Action"),
+      "no-reviews": () => h("p", "No reviews"),
     };
     const props = { ...ownProps, class: "extra" };
     const block = component as Component;
@@ -4578,5 +4718,2386 @@ describe("Integrations", () => {
     app!.unmount();
     const cards = render(Integrations, { variant: "cards", items: routed, linkAs: RouterLink });
     expect(find(cards, ".block-integration__action > a")!.getAttribute("href")).toBe("/app/email");
+  });
+});
+
+// ── Wave 2: forms and pages ─────────────────────────────────────────────────
+//
+// Contact (and ContactDialog), Locations, Wizard, CookieConsent, StatusPage and
+// Reviews. The parity gate compares their markup with React's and the browser
+// scenarios drive their state in a real browser; these cover each prop, slot,
+// emit and default one at a time, the link override, and what a mount changes.
+
+/** The props handed to the first component `match` accepts, under their declared names. */
+function handedWhere(match: (props: Record<string, any>) => boolean): Record<string, any> {
+  const walk = (vnode: any): Record<string, any> | undefined => {
+    if (!vnode || typeof vnode !== "object") return undefined;
+    if (vnode.component && vnode.props && match(camelKeys(vnode.props))) return vnode.props;
+    if (vnode.component) return walk(vnode.component.subTree);
+    if (Array.isArray(vnode.children)) {
+      for (const child of vnode.children) {
+        const found = walk(child);
+        if (found) return found;
+      }
+    }
+    return undefined;
+  };
+  const found = walk(app!._instance!.subTree);
+  if (!found) throw new Error("no component was handed those props");
+  return camelKeys(found);
+}
+
+/** A block under a caller that holds some of its props in refs. */
+function renderWith(view: () => unknown) {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  app = createApp({ render: view as () => ReturnType<typeof h> });
+  app.mount(host);
+  return host;
+}
+
+const type = async (input: Element, text: string) => {
+  (input as HTMLInputElement).value = text;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await settle();
+};
+const submit = async (el: Element) => {
+  const event = new Event("submit", { bubbles: true, cancelable: true });
+  (el.matches("form") ? el : el.querySelector("form")!).dispatchEvent(event);
+  await settle();
+  return event;
+};
+/** Mount over a server render, and report what Vue said about it. */
+async function hydrate(view: () => App) {
+  const html = await renderToString(view());
+  host = document.createElement("div");
+  host.innerHTML = html;
+  document.body.appendChild(host);
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  app = view();
+  app.mount(host);
+  await settle();
+  return { html, warn, error, host };
+}
+
+describe("Contact", () => {
+  const FIELDS: ContactField[] = [
+    { name: "name", label: "Name", required: true, width: "half", autoComplete: "name" },
+    { name: "email", label: "Email", type: "email", required: true, width: "half" },
+    { name: "message", label: "Message", type: "textarea", description: "A line or two." },
+  ];
+  const TOPICS = {
+    label: "What is this about?",
+    options: [
+      { value: "sales", label: "Sales" },
+      { value: "support", label: "Support" },
+    ],
+  };
+  const METHODS: ContactMethod[] = [
+    {
+      id: "email",
+      icon: StubIcon,
+      title: "Email",
+      description: "Within a day.",
+      action: { label: "hello@example.com", href: "mailto:hello@example.com" },
+    },
+    { title: "Post" },
+  ];
+  const control = (el: Element, name: string) =>
+    el.querySelector<HTMLInputElement>(
+      `[data-contact-field="${name}"] .field__control, [data-contact-field="${name}"] .select-field__trigger`,
+    )!;
+  const errorOf = (el: Element, name: string) =>
+    find(el, `[data-contact-field="${name}"] .field-error`)?.textContent?.trim();
+  const topics = () =>
+    handedWhere((props) => Array.isArray(props.items) && "onValueChange" in props);
+  const fill = async (el: Element) => {
+    await type(control(el, "name"), "  Rowan  ");
+    await type(control(el, "email"), "rowan@example.com");
+  };
+
+  it("defaults: split and start-aligned, the heading and the methods beside the form", () => {
+    const el = render(Contact, {
+      eyebrow: "Contact",
+      title: "Talk to us",
+      description: "We answer.",
+      fields: FIELDS,
+      methods: METHODS,
+      submitLabel: "Send",
+    });
+    expect(el.tagName).toBe("SECTION");
+    expect(el.className).toBe(
+      `${SECTION} ${blockContactStyles({ layout: "split", align: "start" })}`,
+    );
+    expect(el.className).toContain("block-contact--split block-contact--align-start");
+    expect(labelOf(el)!.textContent).toBe("Talk to us");
+    expect(classesOf(find(el, ".block-contact__layout"))).toEqual([
+      "block-contact__intro",
+      "block-contact__panel",
+    ]);
+    expect(classesOf(find(el, ".block-contact__intro"))).toEqual([
+      "section-header section-header--lg",
+      "block-contact__methods",
+    ]);
+    expect(find(el, ".section-header__title")!.tagName).toBe("H2");
+    const [first, second] = [...el.querySelectorAll<HTMLElement>(".block-contact__method")];
+    expect(classesOf(first)[0]).toContain("featured-icon--md block-contact__method-icon");
+    expect(classesOf(first)[1]).toBe("block-contact__method-text");
+    const title = find(first!, ".block-contact__method-title")!;
+    expect(title.tagName).toBe("H3");
+    expect(title.className).toBe("block-contact__method-title text-strong-body-large");
+    expect(find(first!, ".block-contact__method-description")!.textContent!.trim()).toBe(
+      "Within a day.",
+    );
+    const link = find(first!, ".block-contact__method-action > a")!;
+    expect(link.getAttribute("href")).toBe("mailto:hello@example.com");
+    expect(link.classList.contains("btn--link")).toBe(true);
+    expect(link.hasAttribute("data-block-link")).toBe(true);
+    expect(classesOf(second)).toEqual(["block-contact__method-text"]);
+    expect(classesOf(find(second!, ".block-contact__method-text"))).toEqual([
+      "block-contact__method-title text-strong-body-large",
+    ]);
+
+    const form = find(el, ".block-contact__panel > form.block-contact__form")!;
+    expect(form.hasAttribute("novalidate")).toBe(true);
+    expect(classesOf(form)).toEqual(["block-contact__fields", "block-contact__submit"]);
+    expect(classesOf(find(form, ".block-contact__fields"))).toEqual([
+      "block-contact__field block-contact__field--half",
+      "block-contact__field block-contact__field--half",
+      "block-contact__field block-contact__field--full",
+    ]);
+    const name = control(el, "name");
+    expect(name.tagName).toBe("INPUT");
+    expect(name.getAttribute("type")).toBe("text");
+    expect(name.getAttribute("name")).toBe("name");
+    expect(name.getAttribute("autocomplete")).toBe("name");
+    expect(name.required).toBe(true);
+    expect(name.disabled).toBe(false);
+    expect(control(el, "email").getAttribute("type")).toBe("email");
+    const message = control(el, "message");
+    expect(message.tagName).toBe("TEXTAREA");
+    expect(message.getAttribute("data-resize")).toBe("vertical");
+    expect(
+      find(el, '[data-contact-field="message"] .field__description')!.textContent!.trim(),
+    ).toBe("A line or two.");
+    expect(find(el, '[data-contact-field="name"] .field__label')!.textContent!.trim()).toBe("Name");
+    const button = find(form, ".block-contact__submit > button")!;
+    expect(button.getAttribute("type")).toBe("submit");
+    expect(button.textContent).toBe("Send");
+    expect(button.hasAttribute("aria-busy")).toBe(false);
+    expect(find(el, ".block-contact__alert")).toBeNull();
+    expect(find(el, ".block-contact__trap")).toBeNull();
+  });
+
+  it.each([
+    ["split", "start"],
+    ["stacked", "center"],
+    ["cards", "center"],
+  ] as const)("layout %s aligns %s unless told", (layout, align) => {
+    const el = render(Contact, { title: "T", layout, fields: FIELDS, methods: METHODS });
+    expect(el.className).toContain(`block-contact--${layout} block-contact--align-${align}`);
+    expect(find(el, ".section-header")!.classList.contains("section-header--center")).toBe(
+      align === "center",
+    );
+    app!.unmount();
+    const other = align === "center" ? "start" : "center";
+    const told = render(Contact, { title: "T", layout, align: other, fields: FIELDS });
+    expect(told.className).toContain(`block-contact--align-${other}`);
+  });
+
+  it("stacked puts the methods after the form; cards puts them, as Cards, before it", () => {
+    const stacked = render(Contact, {
+      title: "T",
+      layout: "stacked",
+      fields: FIELDS,
+      methods: METHODS,
+    });
+    expect(classesOf(find(stacked, ".block-contact__layout"))).toEqual([
+      "block-contact__intro",
+      "block-contact__panel",
+      "block-contact__methods",
+    ]);
+    expect(classesOf(find(stacked, ".block-contact__intro"))).toEqual([
+      "section-header section-header--lg section-header--center",
+    ]);
+    app!.unmount();
+    const cards = render(Contact, {
+      title: "T",
+      layout: "cards",
+      fields: FIELDS,
+      methods: METHODS,
+    });
+    expect(classesOf(find(cards, ".block-contact__layout"))).toEqual([
+      "block-contact__intro",
+      "block-contact__methods",
+      "block-contact__panel",
+    ]);
+    const card = find(cards, ".block-contact__method > .card")!;
+    expect(card.className).toContain("card--padding-none");
+    expect(card.className).toContain("block-contact__card");
+    expect(classesOf(card)[0]).toContain("featured-icon--lg");
+    expect(classesOf(card)[1]).toBe("block-contact__method-text");
+  });
+
+  it("no fields: no panel and no form; no methods: no list", () => {
+    const el = render(Contact, { title: "T", layout: "cards", fields: [], methods: METHODS });
+    expect(find(el, ".block-contact__panel")).toBeNull();
+    expect(find(el, "form")).toBeNull();
+    app!.unmount();
+    const bare = render(Contact, { title: "T", fields: FIELDS, methods: [] });
+    expect(find(bare, ".block-contact__methods")).toBeNull();
+  });
+
+  it("without a title: no intro unless split has methods or media, and methods at the section's level", () => {
+    const el = render(Contact, { fields: FIELDS, headingLevel: 3, methods: METHODS });
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(classesOf(find(el, ".block-contact__intro"))).toEqual(["block-contact__methods"]);
+    expect(find(el, ".block-contact__method-title")!.tagName).toBe("H3");
+    app!.unmount();
+    const none = render(Contact, { fields: FIELDS });
+    expect(find(none, ".block-contact__intro")).toBeNull();
+    app!.unmount();
+    const media = render(Contact, { fields: FIELDS }, { media: slot("media") });
+    expect(classesOf(find(media, ".block-contact__intro"))).toEqual(["block-contact__media"]);
+    app!.unmount();
+    const stacked = render(Contact, { layout: "stacked", fields: FIELDS, methods: METHODS });
+    expect(find(stacked, ".block-contact__intro")).toBeNull();
+  });
+
+  it("headingLevel sets the title, and the methods one below it, never past h6", () => {
+    const el = render(Contact, { title: "T", headingLevel: 4, fields: [], methods: METHODS });
+    expect(find(el, ".section-header__title")!.tagName).toBe("H4");
+    expect(find(el, ".block-contact__method-title")!.tagName).toBe("H5");
+    app!.unmount();
+    const last = render(Contact, { title: "T", headingLevel: 6, fields: [], methods: METHODS });
+    expect(find(last, ".block-contact__method-title")!.tagName).toBe("H6");
+  });
+
+  it("a caller's aria-label names the section in the title's place", () => {
+    const el = render(Contact, { title: "T", fields: FIELDS, "aria-label": "Get in touch" });
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(el.getAttribute("aria-label")).toBe("Get in touch");
+  });
+
+  it("slots: actions in the heading, media in split only, captcha and note in the form", () => {
+    const all = {
+      actions: slot("actions"),
+      media: slot("media"),
+      captcha: slot("captcha"),
+      note: slot("note"),
+    };
+    const el = render(Contact, { title: "T", fields: FIELDS, submitLabel: "Send" }, all);
+    expect(find(el, ".section-header__actions > .slot")!.dataset.slot).toBe("actions");
+    expect(find(el, ".block-contact__intro > .block-contact__media > .slot")!.dataset.slot).toBe(
+      "media",
+    );
+    expect(classesOf(find(el, "form"))).toEqual([
+      "block-contact__fields",
+      "block-contact__captcha",
+      "block-contact__submit",
+      "block-contact__note text-default-body-small",
+    ]);
+    expect(find(el, ".block-contact__captcha > .slot")!.dataset.slot).toBe("captcha");
+    expect(find(el, ".block-contact__note > .slot")!.dataset.slot).toBe("note");
+    app!.unmount();
+    const stacked = render(Contact, { title: "T", layout: "stacked", fields: FIELDS }, all);
+    expect(find(stacked, ".block-contact__media")).toBeNull();
+    app!.unmount();
+    const none = render(Contact, { title: "T", fields: FIELDS });
+    for (const name of ["section-header__actions", "media", "captcha", "note"]) {
+      expect(find(none, `[class*="${name}"]`), name).toBeNull();
+    }
+  });
+
+  it("renders a method's action with a `to` through linkAs", () => {
+    const el = render(Contact, {
+      fields: [],
+      linkAs: RouterLink,
+      methods: [{ title: "Sales", action: { label: "Book a call", to: "/sales" } }],
+    });
+    const link = find(el, ".block-contact__method-action > a")!;
+    expect(link.getAttribute("href")).toBe("/app/sales");
+    expect(link.classList.contains("router-link")).toBe(true);
+    expect(link.classList.contains("btn--link")).toBe(true);
+  });
+
+  it("draws each name once, and never a field named as the topics are", () => {
+    const el = render(Contact, {
+      fields: [...FIELDS, { name: "name", label: "Again" }, { name: "topic", label: "Topic" }],
+      topics: TOPICS,
+    });
+    expect(
+      [...el.querySelectorAll<HTMLElement>("[data-contact-field]")].map(
+        (cell) => cell.dataset.contactField,
+      ),
+    ).toEqual(["name", "email", "message"]);
+  });
+
+  it("a select field is the library Select, with its options and placeholder", async () => {
+    const onSubmit = vi.fn();
+    const el = render(Contact, {
+      fields: [
+        {
+          name: "size",
+          label: "Team size",
+          type: "select",
+          required: true,
+          placeholder: "Choose a size",
+          options: [
+            { value: "small", label: "1 to 20" },
+            { value: "large", label: "More than 20" },
+          ],
+        },
+      ],
+      submitLabel: "Send",
+      onContactSubmit: onSubmit,
+    });
+    const trigger = control(el, "size");
+    expect(trigger.classList.contains("select-field__trigger")).toBe(true);
+    expect(trigger.textContent).toContain("Choose a size");
+    // Empty and required: its error, and focus on its trigger.
+    await submit(el);
+    expect(errorOf(el, "size")).toBe("This field is required.");
+    expect(document.activeElement).toBe(trigger);
+    const select = handedWhere((props) => Array.isArray(props.options));
+    expect(select.modelValue).toBe("");
+    select.onValueChange("large");
+    await settle();
+    expect(errorOf(el, "size")).toBeUndefined();
+    expect(handedWhere((props) => Array.isArray(props.options)).modelValue).toBe("large");
+    await submit(el);
+    expect(onSubmit.mock.calls[0]![0].values).toEqual({ size: "large" });
+  });
+
+  it("topics: a SegmentedControl by position, named by the label, starting on the first", async () => {
+    const onTopic = vi.fn();
+    const onUpdate = vi.fn();
+    const onSubmit = vi.fn();
+    const el = render(Contact, {
+      fields: [{ name: "name", label: "Name" }],
+      topics: TOPICS,
+      onTopicChange: onTopic,
+      "onUpdate:topic": onUpdate,
+      onContactSubmit: onSubmit,
+    });
+    expect(classesOf(find(el, "form"))).toEqual([
+      "block-contact__topics",
+      "block-contact__fields",
+      "block-contact__submit",
+    ]);
+    expect(topics()["aria-label"] ?? topics().ariaLabel).toBe("What is this about?");
+    expect(topics().items).toEqual([
+      { value: "0", label: "Sales" },
+      { value: "1", label: "Support" },
+    ]);
+    expect(topics().modelValue).toBe("0");
+    // The chosen one again is not a change.
+    topics().onValueChange("0");
+    expect(onTopic).not.toHaveBeenCalled();
+    topics().onValueChange("1");
+    await settle();
+    expect(onTopic.mock.calls).toEqual([["support"]]);
+    expect(onUpdate.mock.calls).toEqual([["support"]]);
+    expect(topics().modelValue).toBe("1");
+    await submit(el);
+    expect(onSubmit.mock.calls[0]![0].values).toEqual({ name: "", topic: "support" });
+  });
+
+  it("defaultTopic starts it, an unknown one falls back to the first, and no options draws none", () => {
+    render(Contact, { fields: FIELDS, topics: TOPICS, defaultTopic: "support" });
+    expect(topics().modelValue).toBe("1");
+    app!.unmount();
+    render(Contact, { fields: FIELDS, topics: TOPICS, defaultTopic: "billing" });
+    expect(topics().modelValue).toBe("0");
+    app!.unmount();
+    const el = render(Contact, { fields: FIELDS, topics: { label: "About", options: [] } });
+    expect(find(el, ".block-contact__topics")).toBeNull();
+  });
+
+  it("controlled: `topic` holds until the caller moves it, under the topics' own name", async () => {
+    const topic = ref("sales");
+    const onSubmit = vi.fn();
+    const el = renderWith(() =>
+      h(Contact, {
+        fields: [],
+        topics: { ...TOPICS, name: "about" },
+        topic: topic.value,
+        onContactSubmit: onSubmit,
+      }),
+    );
+    expect(find(el, "form")).toBeNull();
+    app!.unmount();
+    const onTopic = vi.fn();
+    const held = renderWith(() =>
+      h(Contact, {
+        fields: [{ name: "name", label: "Name" }],
+        topics: { ...TOPICS, name: "about" },
+        topic: topic.value,
+        onTopicChange: onTopic,
+        onContactSubmit: onSubmit,
+      }),
+    );
+    topics().onValueChange("1");
+    await settle();
+    expect(onTopic.mock.calls).toEqual([["support"]]);
+    expect(topics().modelValue).toBe("0");
+    topic.value = "support";
+    await settle();
+    expect(topics().modelValue).toBe("1");
+    await submit(held);
+    expect(onSubmit.mock.calls[0]![0].values).toEqual({ name: "", about: "support" });
+  });
+
+  it("submitted empty: each error under its field, focus on the first, and no submission", async () => {
+    const onSubmit = vi.fn();
+    const el = render(Contact, { fields: FIELDS, submitLabel: "Send", onContactSubmit: onSubmit });
+    const event = await submit(el);
+    expect(event.defaultPrevented).toBe(true);
+    expect(errorOf(el, "name")).toBe("This field is required.");
+    expect(errorOf(el, "email")).toBe("This field is required.");
+    expect(errorOf(el, "message")).toBeUndefined();
+    expect(control(el, "name").getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(control(el, "name"));
+    expect(onSubmit).not.toHaveBeenCalled();
+    // The error takes the help text's place, and leaves when the field changes.
+    await type(control(el, "name"), "Rowan");
+    expect(errorOf(el, "name")).toBeUndefined();
+    expect(errorOf(el, "email")).toBe("This field is required.");
+    await type(control(el, "email"), "rowan");
+    await submit(el);
+    expect(errorOf(el, "email")).toBe("Enter a valid email address.");
+    expect(document.activeElement).toBe(control(el, "email"));
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("messages replace the block's own words", async () => {
+    const el = render(Contact, {
+      fields: FIELDS,
+      messages: { required: "Needed", email: "Not an address" },
+    });
+    await type(control(el, "email"), "x");
+    await submit(el);
+    expect(errorOf(el, "name")).toBe("Needed");
+    expect(errorOf(el, "email")).toBe("Not an address");
+  });
+
+  it("submitted valid: the trimmed values, not trapped, and the time since it mounted", async () => {
+    const onSubmit = vi.fn<(submission: BlockContactSubmission) => void>();
+    const el = render(Contact, {
+      fields: [...FIELDS, { name: "plan", label: "Plan", defaultValue: "Team" }],
+      onContactSubmit: onSubmit,
+    });
+    expect(control(el, "plan").value).toBe("Team");
+    await fill(el);
+    await submit(el);
+    expect(onSubmit).toHaveBeenCalledOnce();
+    const sent = onSubmit.mock.calls[0]![0];
+    expect(sent.values).toEqual({
+      name: "Rowan",
+      email: "rowan@example.com",
+      message: "",
+      plan: "Team",
+    });
+    expect(sent.trapped).toBe(false);
+    expect(Number.isInteger(sent.elapsedMs) && sent.elapsedMs >= 0).toBe(true);
+    expect(find(el, ".field-error")).toBeNull();
+  });
+
+  it("honeypot: a hidden field no person reaches, reported as `trapped` when filled", async () => {
+    const onSubmit = vi.fn<(submission: BlockContactSubmission) => void>();
+    const el = render(Contact, { fields: FIELDS, honeypot: "website", onContactSubmit: onSubmit });
+    const trap = find(el, ".block-contact__trap")!;
+    expect(trap.getAttribute("aria-hidden")).toBe("true");
+    const input = find(trap, "input")! as HTMLInputElement;
+    expect(input.getAttribute("name")).toBe("website");
+    expect(input.getAttribute("tabindex")).toBe("-1");
+    expect(input.getAttribute("autocomplete")).toBe("off");
+    expect(input.getAttribute("type")).toBe("text");
+    await fill(el);
+    await submit(el);
+    expect(onSubmit.mock.calls[0]![0].trapped).toBe(false);
+    expect("website" in onSubmit.mock.calls[0]![0].values).toBe(false);
+    input.value = "spam";
+    await submit(el);
+    expect(onSubmit.mock.calls[1]![0].trapped).toBe(true);
+  });
+
+  it("the caller's errors show until their field changes, and never block a submit", async () => {
+    const errors = ref<Record<string, string>>({ email: "Already registered" });
+    const onSubmit = vi.fn();
+    const el = renderWith(() =>
+      h(Contact, { fields: FIELDS, errors: errors.value, onContactSubmit: onSubmit }),
+    );
+    expect(errorOf(el, "email")).toBe("Already registered");
+    await type(control(el, "name"), "Rowan");
+    await type(control(el, "email"), "rowan@example.com");
+    expect(errorOf(el, "email")).toBeUndefined();
+    // The same errors in a new object are not news.
+    errors.value = { email: "Already registered" };
+    await settle();
+    expect(errorOf(el, "email")).toBeUndefined();
+    // Different ones are.
+    errors.value = { email: "Blocked", name: "Too short" };
+    await settle();
+    expect(errorOf(el, "email")).toBe("Blocked");
+    expect(errorOf(el, "name")).toBe("Too short");
+    await submit(el);
+    expect(onSubmit).toHaveBeenCalledOnce();
+  });
+
+  it("submitting: every control disabled, the button loading, and a submit ignored", async () => {
+    const onSubmit = vi.fn();
+    const el = render(Contact, {
+      fields: [
+        ...FIELDS,
+        { name: "size", label: "Size", type: "select", options: [{ value: "s", label: "S" }] },
+      ],
+      topics: TOPICS,
+      status: "submitting",
+      submitLabel: "Send",
+      onContactSubmit: onSubmit,
+    });
+    for (const name of ["name", "email", "message", "size"]) {
+      expect(control(el, name).disabled, name).toBe(true);
+    }
+    expect(topics().disabled).toBe(true);
+    const button = find(el, ".block-contact__submit > button")!;
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    await submit(el);
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(find(el, ".field-error")).toBeNull();
+  });
+
+  it("becoming `success`: the Alert, the form reset, and focus on the message", async () => {
+    const status = ref<"idle" | "success">("idle");
+    const el = renderWith(() =>
+      h(
+        Contact,
+        {
+          fields: [...FIELDS, { name: "plan", label: "Plan", defaultValue: "Team" }],
+          topics: TOPICS,
+          defaultTopic: "support",
+          honeypot: "website",
+          status: status.value,
+          successTitle: "Sent",
+        },
+        { "success-message": slot("sent") },
+      ),
+    );
+    await fill(el);
+    await type(control(el, "plan"), "Solo");
+    topics().onValueChange("0");
+    (find(el, ".block-contact__trap input") as HTMLInputElement).value = "x";
+    await settle();
+    status.value = "success";
+    await settle();
+    const alert = find(el, "form > .block-contact__alert")!;
+    expect(el.querySelector("form")!.firstElementChild).toBe(alert);
+    expect(alert.getAttribute("role")).toBe("status");
+    expect(alert.getAttribute("tabindex")).toBe("-1");
+    const inner = find(alert, ".alert")!;
+    expect(inner.className).toContain("alert--success");
+    expect(find(inner, ".alert__title")!.textContent).toBe("Sent");
+    expect(find(inner, ".alert__message > .slot")!.dataset.slot).toBe("sent");
+    expect(document.activeElement).toBe(alert);
+    expect(control(el, "name").value).toBe("");
+    expect(control(el, "email").value).toBe("");
+    expect(control(el, "plan").value).toBe("Team");
+    expect(topics().modelValue).toBe("1");
+    expect((find(el, ".block-contact__trap input") as HTMLInputElement).value).toBe("");
+  });
+
+  it("mounted at `success`: the Alert, and focus left alone", () => {
+    const el = render(Contact, { fields: FIELDS, status: "success", successTitle: "Sent" });
+    expect(find(el, ".block-contact__alert .alert__title")!.textContent).toBe("Sent");
+    expect(el.contains(document.activeElement)).toBe(false);
+  });
+
+  it("becoming `error`: the Alert with no role of its wrapper's, and what was typed kept", async () => {
+    const status = ref<"idle" | "error">("idle");
+    const el = renderWith(() =>
+      h(
+        Contact,
+        { fields: FIELDS, status: status.value },
+        { "error-message": slot("failed"), "success-message": slot("sent") },
+      ),
+    );
+    await fill(el);
+    const before = document.activeElement;
+    status.value = "error";
+    await settle();
+    const alert = find(el, ".block-contact__alert")!;
+    expect(alert.hasAttribute("role")).toBe(false);
+    expect(find(alert, ".alert")!.className).toContain("alert--error");
+    expect(find(alert, ".alert__title")).toBeNull();
+    expect(find(alert, ".alert__message > .slot")!.dataset.slot).toBe("failed");
+    expect(control(el, "name").value).toBe("  Rowan  ");
+    expect(document.activeElement).toBe(before);
+  });
+
+  it("a status with neither a title nor a message shows no Alert", () => {
+    const el = render(Contact, { fields: FIELDS, status: "success", errorTitle: "Failed" });
+    expect(find(el, ".block-contact__alert")).toBeNull();
+    app!.unmount();
+    const error = render(
+      Contact,
+      { fields: FIELDS, status: "error", successTitle: "Sent" },
+      { "success-message": slot("sent") },
+    );
+    expect(find(error, ".block-contact__alert")).toBeNull();
+  });
+
+  it("hydrates with a select, an Alert and every slot without a mismatch", async () => {
+    const view = () =>
+      createSSRApp({
+        render: () =>
+          h(
+            Contact,
+            {
+              title: "T",
+              fields: FIELDS,
+              topics: TOPICS,
+              methods: METHODS,
+              status: "error",
+              errorTitle: "Failed",
+              honeypot: "website",
+              submitLabel: "Send",
+            },
+            { media: slot("media"), note: slot("note"), "error-message": slot("failed") },
+          ),
+      });
+    const { warn, error, html } = await hydrate(view);
+    expect(html).toContain("block-contact__alert");
+    expect(warn).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+  });
+});
+
+describe("ContactDialog", () => {
+  const FIELDS: ContactField[] = [{ name: "name", label: "Name", required: true }];
+  const popup = () => document.querySelector<HTMLElement>(".block-contact-dialog");
+  const trigger = () => h("button", { type: "button", class: "opener" }, "Contact us");
+  const base = { title: "Contact us", submitLabel: "Send", fields: FIELDS };
+
+  it("closed: the trigger and nothing else, on the server too", async () => {
+    const el = renderWith(() => h(ContactDialog, base, { trigger }));
+    expect(el.querySelectorAll("*")).toHaveLength(1);
+    const button = find(el, "button.opener")!;
+    expect(button.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(popup()).toBeNull();
+    expect(document.querySelector("form")).toBeNull();
+    const html = await renderToString(
+      createSSRApp({ render: () => h(ContactDialog, base, { trigger }) }),
+    );
+    expect(html).toContain("opener");
+    expect(html).not.toContain("block-contact");
+    expect(html).not.toContain('role="dialog"');
+  });
+
+  it("without a trigger it renders nothing until the caller opens it", async () => {
+    const open = ref(false);
+    const el = renderWith(() => h(ContactDialog, { ...base, open: open.value }));
+    expect(el.querySelectorAll("*")).toHaveLength(0);
+    open.value = true;
+    await settle();
+    expect(popup()).not.toBeNull();
+  });
+
+  it("the trigger opens it: a dialog named by its title, holding the form", async () => {
+    const onOpen = vi.fn();
+    const onUpdate = vi.fn();
+    const el = renderWith(() =>
+      h(
+        ContactDialog,
+        {
+          ...base,
+          description: "We answer within a day.",
+          class: "mine",
+          onOpenChange: onOpen,
+          "onUpdate:open": onUpdate,
+        },
+        { trigger, note: slot("note"), captcha: slot("captcha") },
+      ),
+    );
+    find(el, "button.opener")!.click();
+    await settle();
+    expect(onOpen.mock.calls).toEqual([[true]]);
+    expect(onUpdate.mock.calls).toEqual([[true]]);
+    const dialog = popup()!;
+    expect(dialog.getAttribute("role")).toBe("dialog");
+    expect(dialog.className).toContain("dialog__popup--md");
+    expect(dialog.className.split(" ").slice(-2)).toEqual(["block-contact-dialog", "mine"]);
+    const heading = find(dialog, ".dialog__title")!;
+    expect(heading.textContent).toBe("Contact us");
+    expect(dialog.getAttribute("aria-labelledby")).toBe(heading.id);
+    const header = find(dialog, ".block-contact-dialog__header")!;
+    expect(classesOf(header)).toEqual([
+      "dialog__title text-strong-heading-small",
+      "dialog__description text-default-body-medium",
+    ]);
+    expect(find(header, ".dialog__description")!.textContent).toBe("We answer within a day.");
+    expect(find(dialog, ".dialog__close")).not.toBeNull();
+    const form = find(dialog, "form.block-contact__form")!;
+    expect(header.nextElementSibling).toBe(form);
+    expect(classesOf(form)).toEqual([
+      "block-contact__fields",
+      "block-contact__captcha",
+      "block-contact__submit",
+      "block-contact__note text-default-body-small",
+    ]);
+    expect(find(form, ".block-contact__submit > button")!.textContent).toBe("Send");
+  });
+
+  it("no description: the title alone", async () => {
+    renderWith(() => h(ContactDialog, { ...base, defaultOpen: true }));
+    await settle();
+    expect(classesOf(find(popup()!, ".block-contact-dialog__header"))).toEqual([
+      "dialog__title text-strong-heading-small",
+    ]);
+  });
+
+  it("validates and submits as Contact does, and never closes itself", async () => {
+    const onSubmit = vi.fn<(submission: BlockContactSubmission) => void>();
+    const onOpen = vi.fn();
+    const status = ref<"idle" | "success">("idle");
+    renderWith(() =>
+      h(ContactDialog, {
+        ...base,
+        defaultOpen: true,
+        status: status.value,
+        successTitle: "Sent",
+        onContactSubmit: onSubmit,
+        onOpenChange: onOpen,
+      }),
+    );
+    await settle();
+    const form = find(popup()!, "form")!;
+    await submit(form);
+    expect(find(form, ".field-error")!.textContent!.trim()).toBe("This field is required.");
+    expect(onSubmit).not.toHaveBeenCalled();
+    await type(find(form, "input.field__control")!, "Rowan");
+    await submit(form);
+    expect(onSubmit.mock.calls[0]![0].values).toEqual({ name: "Rowan" });
+    status.value = "success";
+    await settle();
+    expect(popup()).not.toBeNull();
+    expect(find(popup()!, ".block-contact__alert")!.getAttribute("role")).toBe("status");
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it("controlled: `open` holds until the caller moves it, and every opening is a fresh form", async () => {
+    const open = ref(true);
+    const onOpen = vi.fn();
+    const el = renderWith(() =>
+      h(ContactDialog, { ...base, open: open.value, onOpenChange: onOpen }, { trigger }),
+    );
+    await settle();
+    await type(find(popup()!, "input.field__control")!, "Rowan");
+    // Asked to close, and nothing answers.
+    handedWhere((props) => "onOpenChange" in props && "open" in props).onOpenChange(false);
+    await settle();
+    expect(onOpen.mock.calls).toEqual([[false]]);
+    expect(popup()).not.toBeNull();
+    open.value = false;
+    await settle();
+    expect(popup()).toBeNull();
+    expect(el.querySelectorAll("*")).toHaveLength(1);
+    open.value = true;
+    await settle();
+    expect((find(popup()!, "input.field__control") as HTMLInputElement).value).toBe("");
+  });
+
+  it("topics emit from the dialog too", async () => {
+    const onTopic = vi.fn();
+    renderWith(() =>
+      h(ContactDialog, {
+        ...base,
+        defaultOpen: true,
+        topics: {
+          label: "About",
+          options: [
+            { value: "a", label: "A" },
+            { value: "b", label: "B" },
+          ],
+        },
+        onTopicChange: onTopic,
+      }),
+    );
+    await settle();
+    handedWhere((props) => Array.isArray(props.items) && "onValueChange" in props).onValueChange(
+      "1",
+    );
+    expect(onTopic.mock.calls).toEqual([["b"]]);
+  });
+});
+
+describe("Locations", () => {
+  const LOCATIONS: Location[] = [
+    {
+      id: "harbour",
+      name: "Harbour office",
+      address: ["12 Quay Street", "Lisbon"],
+      details: [
+        { label: "Hours", value: "9 to 5" },
+        { label: "Phone", value: "+351 555 0100", href: "tel:+3515550100" },
+      ],
+      action: { label: "Get directions", href: "#harbour" },
+    },
+    { name: "Old town" },
+    { id: "hill", name: "Hillside", address: [], details: [] },
+  ];
+  const places = (el: Element) => [...el.querySelectorAll<HTMLElement>(".block-location")];
+  const buttons = (el: Element) => [
+    ...el.querySelectorAll<HTMLButtonElement>(".block-location__select"),
+  ];
+
+  it("defaults: no map, so a grid of cards, each named by a heading under the title", () => {
+    const el = render(Locations, { title: "Find us", locations: LOCATIONS });
+    expect(el.className).toBe(
+      `${SECTION} ${blockLocationsStyles({ layout: "split", mapPosition: "end", align: "start", map: false })}`,
+    );
+    expect(el.className).toContain(
+      "block-locations--split block-locations--map-end block-locations--align-start block-locations--no-map",
+    );
+    expect(labelOf(el)!.textContent).toBe("Find us");
+    expect(classesOf(find(el, ".block-locations__layout"))).toEqual([
+      "section-header section-header--lg",
+      "block-locations__body",
+    ]);
+    const list = find(el, ".block-locations__body > ul")!;
+    expect(list.className).toMatch(/^block-grid .*block-grid--cols-3.* block-locations__list$/);
+    expect(classesOf(find(el, ".block-locations__body"))).toHaveLength(1);
+    const [first, second, third] = places(el);
+    const card = find(first!, ":scope > .card")!;
+    expect(card.className).toContain("card--padding-none");
+    expect(card.className).toContain("block-location__card");
+    expect(classesOf(find(card, ":scope > .block-location__body"))).toEqual([
+      "block-location__name text-strong-heading-small",
+      "block-location__address text-default-body-medium",
+      expect.stringContaining("block-location__details"),
+      "block-location__action",
+    ]);
+    const name = find(first!, ".block-location__name")!;
+    expect(name.tagName).toBe("H3");
+    expect(name.textContent).toBe("Harbour office");
+    expect(find(name, "button")).toBeNull();
+    const address = find(first!, "address")!;
+    expect([...address.children].map((line) => [line.className, line.textContent])).toEqual([
+      ["block-location__line", "12 Quay Street"],
+      ["block-location__line", "Lisbon"],
+    ]);
+    const details = find(first!, "dl.block-location__details")!;
+    expect(details.className).toContain("description-list--sm");
+    expect([...details.querySelectorAll("dt")].map((term) => term.textContent)).toEqual([
+      "Hours",
+      "Phone",
+    ]);
+    const [hours, phone] = [...details.querySelectorAll("dd")];
+    expect(hours!.innerHTML).toBe("9 to 5");
+    const link = find(phone!, "a.block-location__detail-link")!;
+    expect(link.getAttribute("href")).toBe("tel:+3515550100");
+    expect(link.textContent).toBe("+351 555 0100");
+    const action = find(first!, ".block-location__action > a")!;
+    expect(action.getAttribute("href")).toBe("#harbour");
+    expect(action.classList.contains("btn--link")).toBe(true);
+    // Nothing but a name; and empty lists draw nothing.
+    for (const bare of [second!, third!]) {
+      expect(classesOf(find(bare, ".block-location__body"))).toEqual([
+        "block-location__name text-strong-heading-small",
+      ]);
+    }
+    expect(el.querySelector(".block-location--selected")).toBeNull();
+  });
+
+  it.each([
+    [1, 2],
+    [2, 2],
+    [3, 3],
+    [4, 2],
+    [5, 3],
+  ])("%i places lay out in %i columns", (count, columns) => {
+    const el = render(Locations, {
+      locations: Array.from({ length: count }, (_, i) => ({ name: `Place ${i}` })),
+    });
+    expect(find(el, "ul")!.className).toContain(`block-grid--cols-${columns}`);
+  });
+
+  it("a map: its frame after a list that is one column, named by mapLabel", () => {
+    const el = render(Locations, { locations: LOCATIONS }, { map: slot("map") });
+    expect(el.className).toContain("block-locations--with-map");
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(classesOf(find(el, ".block-locations__body"))).toEqual([
+      "block-locations__list",
+      "block-locations__map",
+    ]);
+    const frame = find(el, ".block-locations__map")!;
+    expect(frame.getAttribute("role")).toBe("group");
+    expect(frame.getAttribute("aria-label")).toBe("Map");
+    expect(find(frame, ":scope > .slot")!.dataset.slot).toBe("map");
+    expect(find(el, ".block-location__name")!.tagName).toBe("H2");
+    app!.unmount();
+    const named = render(
+      Locations,
+      { locations: LOCATIONS, mapLabel: "Our offices" },
+      { map: slot("map") },
+    );
+    expect(find(named, ".block-locations__map")!.getAttribute("aria-label")).toBe("Our offices");
+  });
+
+  it("the frame comes first when stacked, or with mapPosition start", () => {
+    const stacked = render(
+      Locations,
+      { locations: LOCATIONS, layout: "stacked" },
+      { map: slot("map") },
+    );
+    expect(stacked.className).toContain("block-locations--stacked block-locations--map-end");
+    expect(classesOf(find(stacked, ".block-locations__body"))).toEqual([
+      "block-locations__map",
+      expect.stringMatching(/^block-grid .* block-locations__list$/),
+    ]);
+    app!.unmount();
+    const start = render(
+      Locations,
+      { locations: LOCATIONS, mapPosition: "start" },
+      { map: slot("map") },
+    );
+    expect(start.className).toContain("block-locations--map-start");
+    expect(classesOf(find(start, ".block-locations__body"))).toEqual([
+      "block-locations__map",
+      "block-locations__list",
+    ]);
+  });
+
+  it("align, headingLevel, the actions slot and a caller's aria-label", () => {
+    const el = render(
+      Locations,
+      {
+        title: "T",
+        locations: LOCATIONS,
+        align: "center",
+        headingLevel: 6,
+        "aria-label": "Offices",
+      },
+      { actions: slot("actions") },
+    );
+    expect(el.className).toContain("block-locations--align-center");
+    expect(find(el, ".section-header")!.classList.contains("section-header--center")).toBe(true);
+    expect(find(el, ".section-header__title")!.tagName).toBe("H6");
+    expect(find(el, ".block-location__name")!.tagName).toBe("H6");
+    expect(find(el, ".section-header__actions > .slot")!.dataset.slot).toBe("actions");
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    app!.unmount();
+    const bare = render(Locations, { title: "T", locations: LOCATIONS });
+    expect(find(bare, ".section-header__actions")).toBeNull();
+  });
+
+  it("selectable: each name a toggle button, and a press selects it and says so every time", async () => {
+    const onActivate = vi.fn();
+    const onUpdate = vi.fn();
+    const el = render(Locations, {
+      title: "T",
+      locations: LOCATIONS,
+      selectable: true,
+      onLocationActivate: onActivate,
+      "onUpdate:selected": onUpdate,
+    });
+    const all = buttons(el);
+    expect(all).toHaveLength(3);
+    for (const button of all) {
+      expect(button.getAttribute("type")).toBe("button");
+      expect(button.getAttribute("aria-pressed")).toBe("false");
+      expect(button.parentElement!.tagName).toBe("H3");
+    }
+    expect(all[0]!.textContent!.trim()).toBe("Harbour office");
+    all[1]!.click();
+    await settle();
+    // A place without an id goes by its name.
+    expect(onActivate.mock.calls).toEqual([["Old town"]]);
+    expect(onUpdate.mock.calls).toEqual([["Old town"]]);
+    expect(buttons(el).map((button) => button.getAttribute("aria-pressed"))).toEqual([
+      "false",
+      "true",
+      "false",
+    ]);
+    expect(places(el).map((place) => place.classList.contains("block-location--selected"))).toEqual(
+      [false, true, false],
+    );
+    // No toggling off: pressed again it stays, and still says so.
+    buttons(el)[1]!.click();
+    await settle();
+    expect(onActivate.mock.calls).toEqual([["Old town"], ["Old town"]]);
+    expect(buttons(el)[1]!.getAttribute("aria-pressed")).toBe("true");
+    buttons(el)[0]!.click();
+    await settle();
+    expect(onActivate.mock.calls.at(-1)).toEqual(["harbour"]);
+    expect(places(el)[0]!.classList.contains("block-location--selected")).toBe(true);
+  });
+
+  it("defaultSelected starts it; a key no place has selects nothing", () => {
+    const el = render(Locations, {
+      locations: LOCATIONS,
+      selectable: true,
+      defaultSelected: "hill",
+    });
+    expect(buttons(el).map((button) => button.getAttribute("aria-pressed"))).toEqual([
+      "false",
+      "false",
+      "true",
+    ]);
+    app!.unmount();
+    const unknown = render(Locations, {
+      locations: LOCATIONS,
+      selectable: true,
+      defaultSelected: "nowhere",
+    });
+    expect(unknown.querySelector(".block-location--selected")).toBeNull();
+    expect(unknown.querySelector('[aria-pressed="true"]')).toBeNull();
+  });
+
+  it("controlled: `selected` holds until the caller moves it, and null selects nothing", async () => {
+    const selected = ref<string | null>("harbour");
+    const onActivate = vi.fn();
+    const el = renderWith(() =>
+      h(Locations, {
+        locations: LOCATIONS,
+        selectable: true,
+        selected: selected.value,
+        defaultSelected: "hill",
+        onLocationActivate: onActivate,
+      }),
+    );
+    const pressed = () => buttons(el).map((button) => button.getAttribute("aria-pressed"));
+    expect(pressed()).toEqual(["true", "false", "false"]);
+    buttons(el)[2]!.click();
+    await settle();
+    expect(onActivate.mock.calls).toEqual([["hill"]]);
+    expect(pressed()).toEqual(["true", "false", "false"]);
+    selected.value = "hill";
+    await settle();
+    expect(pressed()).toEqual(["false", "false", "true"]);
+    selected.value = null;
+    await settle();
+    expect(pressed()).toEqual(["false", "false", "false"]);
+  });
+
+  it("not selectable: no buttons, and `selected` marks nothing", () => {
+    const el = render(Locations, {
+      locations: LOCATIONS,
+      selected: "harbour",
+      defaultSelected: "hill",
+    });
+    expect(buttons(el)).toHaveLength(0);
+    expect(el.querySelector(".block-location--selected")).toBeNull();
+  });
+
+  it("renders a place's action with a `to` through linkAs; a detail's link stays a plain anchor", () => {
+    const el = render(Locations, {
+      linkAs: RouterLink,
+      locations: [
+        {
+          name: "Harbour",
+          details: [{ label: "Phone", value: "0100", href: "tel:0100" }],
+          action: { label: "Directions", to: "/harbour" },
+        },
+      ],
+    });
+    const link = find(el, ".block-location__action > a")!;
+    expect(link.getAttribute("href")).toBe("/app/harbour");
+    expect(link.classList.contains("router-link")).toBe(true);
+    expect(find(el, "a.block-location__detail-link")!.className).toBe(
+      "block-location__detail-link",
+    );
+  });
+});
+
+describe("Wizard", () => {
+  const STEPS: WizardStep[] = [
+    { id: "account", title: "Account", description: "Who you are." },
+    { id: "profile", title: "Profile", optional: true },
+    { id: "review", title: "Review" },
+  ];
+  const LABELS = { backLabel: "Back", nextLabel: "Continue", completeLabel: "Create account" };
+  const content = ({ step, index }: { step: WizardStep; index: number }) =>
+    h("div", { class: "slot", "data-slot": step.id, "data-index": index }, step.title);
+  const triggers = (el: Element) => [...el.querySelectorAll<HTMLElement>(".steps__trigger")];
+  const disabled = (el: Element) =>
+    triggers(el).map((trigger) => trigger.getAttribute("aria-disabled"));
+  const buttons = (el: Element) => [
+    ...el.querySelectorAll<HTMLButtonElement>(".block-wizard__buttons > button"),
+  ];
+  const stepTitle = (el: Element) => find(el, ".block-wizard__step-title")!;
+  const status = (el: Element) => find(el, ".block-wizard__status")!;
+  const indicator = () => handedWhere((props) => Array.isArray(props.steps) && "step" in props);
+
+  it("defaults: stacked, linear, on the first step, with the steps ahead marked once mounted", async () => {
+    const el = render(
+      Wizard,
+      { title: "Sign up", steps: STEPS, ...LABELS },
+      { "step-content": content },
+    );
+    await settle();
+    expect(el.className).toBe(
+      `${SECTION} ${blockWizardStyles({ layout: "stacked", align: "start", linear: true })}`,
+    );
+    expect(el.className).toContain(
+      "block-wizard--stacked block-wizard--align-start block-wizard--linear",
+    );
+    expect(labelOf(el)!.textContent).toBe("Sign up");
+    expect(classesOf(find(el, ".block-wizard__layout"))).toEqual([
+      "section-header section-header--lg",
+      "block-wizard__body",
+    ]);
+    expect(classesOf(find(el, ".block-wizard__body"))).toEqual([
+      "block-wizard__steps",
+      "block-wizard__form",
+      "block-wizard__status",
+    ]);
+    // The library Steps, controlled, with no panels and never its own `linear`.
+    expect(indicator().steps).toEqual([
+      { title: "Account", description: undefined },
+      { title: "Profile", description: "Optional" },
+      { title: "Review", description: undefined },
+    ]);
+    expect(indicator().step).toBe(0);
+    expect(indicator().showContent).toBe(false);
+    expect(indicator().linear).toBeUndefined();
+    expect(indicator().orientation).toBeUndefined();
+    expect(find(el, ".block-wizard__steps > .steps")!.className).toContain("steps--horizontal");
+    expect(find(el, ".steps__content")).toBeNull();
+    expect([...el.querySelectorAll(".steps__description")].map((d) => d.textContent)).toEqual([
+      "Optional",
+    ]);
+    expect(disabled(el)).toEqual([null, "true", "true"]);
+
+    const form = find(el, "form.block-wizard__form")!;
+    expect(form.hasAttribute("novalidate")).toBe(true);
+    expect(classesOf(form)).toEqual([
+      "block-wizard__step",
+      "block-wizard__content",
+      "block-wizard__footer",
+    ]);
+    const title = stepTitle(el);
+    expect(title.tagName).toBe("H3");
+    expect(title.className).toBe("block-wizard__step-title text-strong-heading-small");
+    expect(title.getAttribute("tabindex")).toBe("-1");
+    expect(title.textContent).toBe("Account");
+    expect(find(el, ".block-wizard__step-description")!.textContent!.trim()).toBe("Who you are.");
+    const shown = find(el, ".block-wizard__content > .slot")!;
+    expect(shown.dataset.slot).toBe("account");
+    expect(shown.dataset.index).toBe("0");
+    expect(el.querySelectorAll(".block-wizard__content .slot")).toHaveLength(1);
+    expect(classesOf(find(el, ".block-wizard__footer"))).toEqual(["block-wizard__buttons"]);
+    const [forward, ...rest] = buttons(el);
+    expect(rest).toHaveLength(0);
+    expect(forward!.getAttribute("type")).toBe("submit");
+    expect(forward!.className).toContain("btn--primary");
+    expect(forward!.className).toContain("btn--md");
+    expect(forward!.textContent).toBe("Continue");
+    expect(status(el).getAttribute("role")).toBe("status");
+    expect(status(el).textContent).toBe("");
+    expect(el.contains(document.activeElement)).toBe(false);
+  });
+
+  it("forwards and back: the step, its announcement, focus on its title, and the marks", async () => {
+    const onStep = vi.fn();
+    const onUpdate = vi.fn();
+    const onComplete = vi.fn();
+    const el = render(
+      Wizard,
+      {
+        title: "T",
+        steps: STEPS,
+        ...LABELS,
+        onStepChange: onStep,
+        "onUpdate:step": onUpdate,
+        onWizardComplete: onComplete,
+      },
+      { "step-content": content },
+    );
+    const first = find(el, ".block-wizard__content")!;
+    const heading = stepTitle(el);
+    const event = await submit(el);
+    expect(event.defaultPrevented).toBe(true);
+    expect(onStep.mock.calls).toEqual([["profile"]]);
+    expect(onUpdate.mock.calls).toEqual([["profile"]]);
+    expect(stepTitle(el).textContent).toBe("Profile");
+    // The same heading, refocused; the content, a new element.
+    expect(stepTitle(el)).toBe(heading);
+    expect(document.activeElement).toBe(heading);
+    expect(find(el, ".block-wizard__content")).not.toBe(first);
+    expect(find(el, ".block-wizard__content > .slot")!.dataset.slot).toBe("profile");
+    expect(find(el, ".block-wizard__content > .slot")!.dataset.index).toBe("1");
+    expect(find(el, ".block-wizard__step-description")).toBeNull();
+    expect(status(el).textContent).toBe("Step 2 of 3: Profile");
+    expect(indicator().step).toBe(1);
+    expect(disabled(el)).toEqual([null, null, "true"]);
+    const [back, forward] = buttons(el);
+    expect(back!.getAttribute("type")).toBe("button");
+    expect(back!.className).toContain("btn--secondary");
+    expect(back!.textContent).toBe("Back");
+    expect(back!.disabled).toBe(false);
+    expect(forward!.textContent).toBe("Continue");
+
+    await submit(el);
+    expect(buttons(el)[1]!.textContent).toBe("Create account");
+    expect(status(el).textContent).toBe("Step 3 of 3: Review");
+    expect(disabled(el)).toEqual([null, null, null]);
+    // The last step completes, and never moves.
+    await submit(el);
+    expect(onComplete).toHaveBeenCalledOnce();
+    expect(onStep.mock.calls).toEqual([["profile"], ["review"]]);
+    expect(stepTitle(el).textContent).toBe("Review");
+
+    buttons(el)[0]!.click();
+    await settle();
+    expect(onStep.mock.calls.at(-1)).toEqual(["profile"]);
+    expect(status(el).textContent).toBe("Step 2 of 3: Profile");
+    expect(disabled(el)).toEqual([null, null, "true"]);
+  });
+
+  it("a linear wizard's indicator goes back, and a press on a step ahead does nothing", async () => {
+    const onStep = vi.fn();
+    const validateStep = vi.fn(() => true);
+    const el = render(Wizard, {
+      steps: STEPS,
+      ...LABELS,
+      defaultStep: "profile",
+      validateStep,
+      onStepChange: onStep,
+    });
+    await settle();
+    expect(stepTitle(el).textContent).toBe("Profile");
+    expect(disabled(el)).toEqual([null, null, "true"]);
+    triggers(el)[2]!.click();
+    indicator().onStepChange(2);
+    indicator().onStepChange(1);
+    indicator().onStepChange(7);
+    await settle();
+    expect(onStep).not.toHaveBeenCalled();
+    expect(validateStep).not.toHaveBeenCalled();
+    expect(stepTitle(el).textContent).toBe("Profile");
+    // Back at once, without asking.
+    indicator().onStepChange(0);
+    await settle();
+    expect(onStep.mock.calls).toEqual([["account"]]);
+    expect(validateStep).not.toHaveBeenCalled();
+    expect(stepTitle(el).textContent).toBe("Account");
+  });
+
+  it("linear false: no class, no marks, and a jump ahead asks about the current step first", async () => {
+    const answers = { value: false };
+    const validateStep = vi.fn(() => answers.value);
+    const el = render(Wizard, { steps: STEPS, ...LABELS, linear: false, validateStep });
+    await settle();
+    expect(el.className).not.toContain("block-wizard--linear");
+    expect(disabled(el)).toEqual([null, null, null]);
+    indicator().onStepChange(2);
+    await settle();
+    expect(validateStep.mock.calls).toEqual([["account", "next"]]);
+    expect(stepTitle(el).textContent).toBe("Account");
+    answers.value = true;
+    indicator().onStepChange(2);
+    await settle();
+    expect(stepTitle(el).textContent).toBe("Review");
+    expect(disabled(el)).toEqual([null, null, null]);
+  });
+
+  it("validateStep: false stays, and it is asked `next`, then `complete` on the last step", async () => {
+    const answers = { value: false };
+    const validateStep = vi.fn(() => answers.value);
+    const onStep = vi.fn();
+    const onComplete = vi.fn();
+    const el = render(Wizard, {
+      steps: STEPS.slice(0, 2),
+      ...LABELS,
+      validateStep,
+      onStepChange: onStep,
+      onWizardComplete: onComplete,
+    });
+    await submit(el);
+    expect(validateStep.mock.calls).toEqual([["account", "next"]]);
+    expect(onStep).not.toHaveBeenCalled();
+    expect(status(el).textContent).toBe("");
+    answers.value = true;
+    await submit(el);
+    expect(stepTitle(el).textContent).toBe("Profile");
+    answers.value = false;
+    await submit(el);
+    expect(validateStep.mock.calls.at(-1)).toEqual(["profile", "complete"]);
+    expect(onComplete).not.toHaveBeenCalled();
+    // Going back never asks.
+    const asked = validateStep.mock.calls.length;
+    buttons(el)[0]!.click();
+    await settle();
+    expect(validateStep).toHaveBeenCalledTimes(asked);
+    expect(stepTitle(el).textContent).toBe("Account");
+  });
+
+  it("a pending answer: the forward button loading, Back disabled, and everything held", async () => {
+    let answer!: (ok: boolean) => void;
+    const validateStep = vi.fn(() => new Promise<boolean>((resolve) => (answer = resolve)));
+    const onStep = vi.fn();
+    const el = render(Wizard, {
+      steps: STEPS,
+      ...LABELS,
+      defaultStep: "profile",
+      validateStep,
+      onStepChange: onStep,
+    });
+    await submit(el);
+    const [back, forward] = buttons(el);
+    expect(forward!.getAttribute("aria-busy")).toBe("true");
+    expect(forward!.getAttribute("aria-disabled")).toBe("true");
+    expect(back!.disabled).toBe(true);
+    await submit(el);
+    indicator().onStepChange(0);
+    back!.click();
+    await settle();
+    expect(validateStep).toHaveBeenCalledOnce();
+    expect(onStep).not.toHaveBeenCalled();
+    answer(true);
+    await settle();
+    expect(onStep.mock.calls).toEqual([["review"]]);
+    expect(buttons(el)[1]!.hasAttribute("aria-busy")).toBe(false);
+    expect(buttons(el)[0]!.disabled).toBe(false);
+  });
+
+  it("a promise that rejects, or answers false, stays", async () => {
+    const answers: Promise<boolean>[] = [
+      Promise.reject(new Error("offline")),
+      Promise.resolve(false),
+    ];
+    const onStep = vi.fn();
+    const el = render(Wizard, {
+      steps: STEPS,
+      ...LABELS,
+      validateStep: () => answers.shift()!,
+      onStepChange: onStep,
+    });
+    await submit(el);
+    await submit(el);
+    expect(onStep).not.toHaveBeenCalled();
+    expect(buttons(el)[0]!.hasAttribute("aria-busy")).toBe(false);
+  });
+
+  it("a late answer about a step the caller has since left moves nothing", async () => {
+    let answer!: (ok: boolean) => void;
+    const step = ref("account");
+    const onStep = vi.fn();
+    const el = renderWith(() =>
+      h(Wizard, {
+        steps: STEPS,
+        ...LABELS,
+        step: step.value,
+        validateStep: () => new Promise<boolean>((resolve) => (answer = resolve)),
+        onStepChange: onStep,
+      }),
+    );
+    await submit(el);
+    step.value = "review";
+    await settle();
+    answer(true);
+    await settle();
+    expect(onStep).not.toHaveBeenCalled();
+    expect(stepTitle(el).textContent).toBe("Review");
+    // Unmounted before it answers: nothing to do, and nothing thrown.
+    await submit(el);
+    app!.unmount();
+    app = undefined;
+    answer(true);
+    await settle();
+  });
+
+  it("controlled: `step` holds until the caller moves it, which is announced too", async () => {
+    const step = ref("account");
+    const onStep = vi.fn();
+    const el = renderWith(() =>
+      h(Wizard, {
+        steps: STEPS,
+        ...LABELS,
+        step: step.value,
+        defaultStep: "review",
+        onStepChange: onStep,
+      }),
+    );
+    await submit(el);
+    expect(onStep.mock.calls).toEqual([["profile"]]);
+    expect(stepTitle(el).textContent).toBe("Account");
+    expect(status(el).textContent).toBe("");
+    step.value = "review";
+    await settle();
+    expect(stepTitle(el).textContent).toBe("Review");
+    expect(status(el).textContent).toBe("Step 3 of 3: Review");
+    expect(document.activeElement).toBe(stepTitle(el));
+    expect(disabled(el)).toEqual([null, null, null]);
+  });
+
+  it("completing: the forward button loading, and the wizard held still", async () => {
+    const onComplete = vi.fn();
+    const onStep = vi.fn();
+    const el = render(Wizard, {
+      steps: STEPS,
+      ...LABELS,
+      defaultStep: "review",
+      completing: true,
+      onWizardComplete: onComplete,
+      onStepChange: onStep,
+    });
+    const [back, forward] = buttons(el);
+    expect(forward!.getAttribute("aria-busy")).toBe("true");
+    expect(back!.disabled).toBe(true);
+    await submit(el);
+    indicator().onStepChange(0);
+    await settle();
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(onStep).not.toHaveBeenCalled();
+  });
+
+  it("defaultStep starts it; an id it doesn't have shows the first step; no steps, no body", () => {
+    const el = render(Wizard, { steps: STEPS, ...LABELS, defaultStep: "review" });
+    expect(stepTitle(el).textContent).toBe("Review");
+    expect(buttons(el).map((button) => button.textContent)).toEqual(["Back", "Create account"]);
+    app!.unmount();
+    const unknown = render(Wizard, { steps: STEPS, ...LABELS, step: "billing" });
+    expect(stepTitle(unknown).textContent).toBe("Account");
+    app!.unmount();
+    const empty = render(Wizard, { title: "T", steps: [], ...LABELS });
+    expect(classesOf(find(empty, ".block-wizard__layout"))).toEqual([
+      "section-header section-header--lg",
+    ]);
+    app!.unmount();
+    const single = render(Wizard, { steps: STEPS.slice(0, 1), ...LABELS });
+    expect(buttons(single).map((button) => button.textContent)).toEqual(["Create account"]);
+  });
+
+  it("layout, align, headingLevel, and the labels", async () => {
+    const el = render(Wizard, {
+      title: "T",
+      steps: STEPS,
+      ...LABELS,
+      layout: "sidebar",
+      align: "center",
+      headingLevel: 6,
+      stepLabel: "{current}/{total}",
+      optionalLabel: "If you like",
+    });
+    expect(el.className).toContain("block-wizard--sidebar block-wizard--align-center");
+    expect(find(el, ".section-header")!.classList.contains("section-header--center")).toBe(true);
+    expect(stepTitle(el).tagName).toBe("H6");
+    expect(find(el, ".steps__description")!.textContent).toBe("If you like");
+    // The stylesheet turns the list; the indicator stays horizontal.
+    expect(find(el, ".steps")!.className).toContain("steps--horizontal");
+    await submit(el);
+    expect(status(el).textContent).toBe("2/3: Profile");
+  });
+
+  it("without a title the step's heading is at the section's level, and nothing names the section", () => {
+    const el = render(Wizard, { steps: STEPS, ...LABELS, headingLevel: 3 });
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(find(el, ".section-header")).toBeNull();
+    expect(stepTitle(el).tagName).toBe("H3");
+    app!.unmount();
+    const named = render(Wizard, {
+      title: "T",
+      steps: STEPS,
+      ...LABELS,
+      "aria-labelledby": "mine",
+    });
+    expect(named.getAttribute("aria-labelledby")).toBe("mine");
+  });
+
+  it("slots: actions in the heading and footer beside the buttons, or neither", () => {
+    const el = render(
+      Wizard,
+      { title: "T", steps: STEPS, ...LABELS },
+      { actions: slot("actions"), footer: slot("footer") },
+    );
+    expect(find(el, ".section-header__actions > .slot")!.dataset.slot).toBe("actions");
+    expect(classesOf(find(el, ".block-wizard__footer"))).toEqual([
+      "block-wizard__extra",
+      "block-wizard__buttons",
+    ]);
+    expect(find(el, ".block-wizard__extra > .slot")!.dataset.slot).toBe("footer");
+    app!.unmount();
+    const bare = render(Wizard, { title: "T", steps: STEPS, ...LABELS });
+    expect(find(bare, ".section-header__actions")).toBeNull();
+    expect(find(bare, ".block-wizard__extra")).toBeNull();
+    expect(find(bare, ".block-wizard__content")!.innerHTML).toBe("");
+  });
+
+  it("the server renders no marks and an empty live region, and hydrates without a mismatch", async () => {
+    const view = () =>
+      createSSRApp({
+        render: () =>
+          h(
+            Wizard,
+            { title: "T", steps: STEPS, ...LABELS },
+            { "step-content": content, footer: slot("footer") },
+          ),
+      });
+    const { html, warn, error, host: root } = await hydrate(view);
+    expect(html).not.toContain("aria-disabled");
+    expect(html).toContain('<p class="block-wizard__status" role="status"></p>');
+    expect(warn).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+    expect(disabled(root)).toEqual([null, "true", "true"]);
+    expect(root.contains(document.activeElement)).toBe(false);
+  });
+});
+
+describe("CookieConsent", () => {
+  const CATEGORIES: ConsentCategory[] = [
+    { id: "necessary", label: "Necessary", description: "The site needs them.", required: true },
+    { id: "analytics", label: "Analytics", description: "How the site is used." },
+    { id: "marketing", label: "Marketing" },
+  ];
+  const LABELS = {
+    acceptLabel: "Accept all",
+    rejectLabel: "Reject all",
+    customizeLabel: "Customize",
+    saveLabel: "Save choices",
+    preferencesTitle: "Cookie preferences",
+  };
+  const message = slot("message");
+  const block = (el: Element) => find(el, ".block-cookie-consent");
+  const choices = (root: Element) => [
+    ...root.querySelectorAll<HTMLButtonElement>(".block-cookie-consent__choices > button"),
+  ];
+  const more = (root: Element) => find(root, ".block-cookie-consent__more");
+  const preferences = () =>
+    document.querySelector<HTMLElement>(".block-cookie-consent__preferences");
+  const dialog = () => document.querySelector<HTMLElement>(".block-cookie-consent__dialog");
+  const toggles = () => handedAll((props) => "onCheckedChange" in props && "label" in props);
+  /** Every component handed props `match` accepts, in document order. */
+  function handedAll(match: (props: Record<string, any>) => boolean): Record<string, any>[] {
+    const out: Record<string, any>[] = [];
+    const walk = (vnode: any) => {
+      if (!vnode || typeof vnode !== "object") return;
+      if (vnode.component && vnode.props && match(camelKeys(vnode.props))) {
+        out.push(camelKeys(vnode.props));
+        return;
+      }
+      if (vnode.component) return walk(vnode.component.subTree);
+      if (Array.isArray(vnode.children)) vnode.children.forEach(walk);
+    };
+    walk(app!._instance!.subTree);
+    return out;
+  }
+  const spies = () => ({
+    onConsentSave: vi.fn(),
+    onConsentChange: vi.fn(),
+    "onUpdate:consent": vi.fn(),
+    onOpenChange: vi.fn(),
+    "onUpdate:open": vi.fn(),
+  });
+
+  it("defaults: a banner, a region named Cookie consent, reject and accept the same Button", () => {
+    const root = renderWith(() =>
+      h(CookieConsent, { title: "Cookies", categories: CATEGORIES, ...LABELS }, { message }),
+    );
+    const el = block(root)!;
+    expect(root.firstElementChild).toBe(el);
+    expect(el.tagName).toBe("DIV");
+    expect(el.className).toBe("block-cookie-consent block-cookie-consent--banner");
+    expect(el.getAttribute("role")).toBe("region");
+    expect(el.getAttribute("aria-label")).toBe("Cookie consent");
+    expect(classesOf(el)).toEqual(["block-cookie-consent__panel"]);
+    expect(classesOf(find(el, ".block-cookie-consent__layout"))).toEqual([
+      "block-cookie-consent__text",
+      "block-cookie-consent__actions",
+    ]);
+    const title = find(el, ".block-cookie-consent__title")!;
+    expect(title.tagName).toBe("P");
+    expect(title.className).toBe("block-cookie-consent__title text-strong-body-large");
+    expect(title.textContent!.trim()).toBe("Cookies");
+    const text = find(el, "div.block-cookie-consent__message")!;
+    expect(text.className).toBe("block-cookie-consent__message text-default-body-medium");
+    expect(find(text, ":scope > .slot")!.dataset.slot).toBe("message");
+    const customize = more(el)!;
+    expect(customize.tagName).toBe("BUTTON");
+    expect(customize.className).toContain("btn--tertiary");
+    expect(customize.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(customize.textContent).toBe("Customize");
+    expect(customize.nextElementSibling!.className).toBe("block-cookie-consent__choices");
+    const [reject, accept] = choices(el);
+    expect(reject!.textContent).toBe("Reject all");
+    expect(accept!.textContent).toBe("Accept all");
+    expect(reject!.className).toBe(accept!.className);
+    expect(reject!.className).toContain("btn--primary");
+    expect(reject!.className).toContain("btn--md");
+    expect(preferences()).toBeNull();
+    expect(el.querySelector(".switch")).toBeNull();
+  });
+
+  it("no title, no customize label, or nothing optional: no title, no customize button", () => {
+    const root = renderWith(() =>
+      h(
+        CookieConsent,
+        { categories: CATEGORIES, ...LABELS, customizeLabel: undefined },
+        { message },
+      ),
+    );
+    expect(find(root, ".block-cookie-consent__title")).toBeNull();
+    expect(more(root)).toBeNull();
+    app!.unmount();
+    const required = renderWith(() =>
+      h(CookieConsent, { categories: CATEGORIES.slice(0, 1), ...LABELS }, { message }),
+    );
+    expect(more(required)).toBeNull();
+    expect(choices(required)).toHaveLength(2);
+    app!.unmount();
+    const none = renderWith(() => h(CookieConsent, { categories: [], ...LABELS }, { message }));
+    expect(more(none)).toBeNull();
+  });
+
+  it("regionLabel names the region, unless the caller does; `as`, class and attributes land on it", () => {
+    const root = renderWith(() =>
+      h(CookieConsent, { categories: [], ...LABELS, regionLabel: "Cookies" }, { message }),
+    );
+    expect(block(root)!.getAttribute("aria-label")).toBe("Cookies");
+    app!.unmount();
+    const named = renderWith(() =>
+      h(
+        CookieConsent,
+        {
+          categories: [],
+          ...LABELS,
+          as: "aside",
+          class: "mine",
+          id: "consent",
+          role: "note",
+          "aria-label": "Your privacy",
+        },
+        { message },
+      ),
+    );
+    const el = block(named)!;
+    expect(el.tagName).toBe("ASIDE");
+    expect(el.className).toBe("block-cookie-consent block-cookie-consent--banner mine");
+    expect(el.id).toBe("consent");
+    expect(el.getAttribute("aria-label")).toBe("Your privacy");
+    // The block's own role wins.
+    expect(el.getAttribute("role")).toBe("region");
+    app!.unmount();
+    const labelled = renderWith(() =>
+      h(CookieConsent, { categories: [], ...LABELS, "aria-labelledby": "heading" }, { message }),
+    );
+    expect(block(labelled)!.hasAttribute("aria-label")).toBe(false);
+  });
+
+  it("accept: every category on, the switches moved, and the block closed", async () => {
+    const on = spies();
+    const root = renderWith(() =>
+      h(CookieConsent, { categories: CATEGORIES, ...LABELS, ...on }, { message }),
+    );
+    choices(root)[1]!.click();
+    await settle();
+    const all = { necessary: true, analytics: true, marketing: true };
+    expect(on.onConsentSave.mock.calls).toEqual([[all, "accept"]]);
+    expect(on.onConsentChange.mock.calls).toEqual([[all]]);
+    expect(on["onUpdate:consent"].mock.calls).toEqual([[all]]);
+    expect(on.onOpenChange.mock.calls).toEqual([[false]]);
+    expect(on["onUpdate:open"].mock.calls).toEqual([[false]]);
+    expect(root.querySelectorAll("*")).toHaveLength(0);
+  });
+
+  it("reject: the required on and the rest off, which is no change from where a visitor starts", async () => {
+    const on = spies();
+    const root = renderWith(() =>
+      h(CookieConsent, { categories: CATEGORIES, ...LABELS, ...on }, { message }),
+    );
+    choices(root)[0]!.click();
+    await settle();
+    expect(on.onConsentSave.mock.calls).toEqual([
+      [{ necessary: true, analytics: false, marketing: false }, "reject"],
+    ]);
+    expect(on.onConsentChange).not.toHaveBeenCalled();
+    expect(on.onOpenChange.mock.calls).toEqual([[false]]);
+    expect(block(root)).toBeNull();
+  });
+
+  it("customize opens the switches: required ones on and disabled, each with what it is for", async () => {
+    const on = spies();
+    const root = renderWith(() =>
+      h(
+        CookieConsent,
+        {
+          categories: CATEGORIES,
+          ...LABELS,
+          defaultConsent: { marketing: true, other: true },
+          ...on,
+        },
+        { message },
+      ),
+    );
+    more(root)!.click();
+    await settle();
+    const popup = preferences()!;
+    expect(popup.getAttribute("role")).toBe("dialog");
+    expect(popup.className).toContain("block-cookie-consent__dialog");
+    expect(popup.hasAttribute("aria-label")).toBe(false);
+    const heading = find(popup, ".dialog__title")!;
+    expect(heading.textContent).toBe("Cookie preferences");
+    expect(popup.getAttribute("aria-labelledby")).toBe(heading.id);
+    expect(find(popup, ".dialog__close")).not.toBeNull();
+    expect(classesOf(popup).slice(1)).toEqual([
+      "dialog__title text-strong-heading-small",
+      "block-cookie-consent__categories",
+      expect.stringContaining("block-cookie-consent__actions"),
+    ]);
+    const rows = [...popup.querySelectorAll<HTMLElement>(".block-cookie-consent__category")];
+    expect(rows).toHaveLength(3);
+    expect(find(rows[0]!, ".switch__label")!.textContent!.trim()).toBe("Necessary");
+    const about = find(rows[0]!, "p")!;
+    expect(about.className).toBe(
+      "block-cookie-consent__category-description text-default-body-small",
+    );
+    expect(about.textContent!.trim()).toBe("The site needs them.");
+    expect(find(rows[2]!, "p")).toBeNull();
+    expect(toggles().map((props) => [props.label, props.checked, props.disabled])).toEqual([
+      ["Necessary", true, true],
+      ["Analytics", false, false],
+      ["Marketing", true, false],
+    ]);
+    const footer = find(popup, ".dialog__footer.block-cookie-consent__actions")!;
+    const save = find(footer, "button")!;
+    expect(save.textContent).toBe("Save choices");
+    expect(save.className).toContain("btn--primary");
+
+    // A switch: every category's choice, required ones true, unknown ids dropped.
+    toggles()[1]!.onCheckedChange(true);
+    await settle();
+    const flipped = { necessary: true, analytics: true, marketing: true };
+    expect(on.onConsentChange.mock.calls).toEqual([[flipped]]);
+    expect(toggles()[1]!.checked).toBe(true);
+    // A required one can't be turned off.
+    toggles()[0]!.onCheckedChange(false);
+    await settle();
+    expect(on.onConsentChange.mock.calls.at(-1)).toEqual([flipped]);
+    toggles()[2]!.onCheckedChange(false);
+    await settle();
+    save.click();
+    await settle();
+    const saved = { necessary: true, analytics: true, marketing: false };
+    expect(on.onConsentSave.mock.calls).toEqual([[saved, "save"]]);
+    // Nothing changed by saving, so no further change is reported.
+    expect(on.onConsentChange).toHaveBeenCalledTimes(3);
+    expect(on.onOpenChange.mock.calls).toEqual([[false]]);
+    expect(preferences()).toBeNull();
+    expect(block(root)).toBeNull();
+  });
+
+  it("the preferences closed without saving: the banner stays, what was flipped is kept, focus returns", async () => {
+    const on = spies();
+    const root = renderWith(() =>
+      h(
+        CookieConsent,
+        { categories: CATEGORIES, ...LABELS, preferencesTitle: undefined, ...on },
+        { message },
+      ),
+    );
+    const customize = more(root)!;
+    customize.focus();
+    customize.click();
+    await settle();
+    // No heading: named by regionLabel.
+    expect(preferences()!.getAttribute("aria-label")).toBe("Cookie consent");
+    expect(find(preferences()!, ".dialog__title")).toBeNull();
+    toggles()[1]!.onCheckedChange(true);
+    await settle();
+    (document.activeElement as HTMLElement | null)?.blur();
+    handedWhere((props) => props.open === true && "onOpenChange" in props).onOpenChange(false);
+    await settle();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(preferences()).toBeNull();
+    expect(block(root)).not.toBeNull();
+    expect(on.onConsentSave).not.toHaveBeenCalled();
+    expect(on.onOpenChange).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(customize);
+    customize.click();
+    await settle();
+    expect(toggles().map((props) => props.checked)).toEqual([true, true, false]);
+  });
+
+  it("controlled: `open` and `consent` hold until the caller moves them", async () => {
+    const open = ref(true);
+    const consent = ref<Record<string, boolean>>({ analytics: true });
+    const on = spies();
+    const root = renderWith(() =>
+      h(
+        CookieConsent,
+        { categories: CATEGORIES, ...LABELS, open: open.value, consent: consent.value, ...on },
+        { message },
+      ),
+    );
+    more(root)!.click();
+    await settle();
+    expect(toggles().map((props) => props.checked)).toEqual([true, true, false]);
+    toggles()[2]!.onCheckedChange(true);
+    await settle();
+    expect(on.onConsentChange.mock.calls).toEqual([
+      [{ necessary: true, analytics: true, marketing: true }],
+    ]);
+    expect(toggles().map((props) => props.checked)).toEqual([true, true, false]);
+    find(preferences()!, ".dialog__footer button")!.click();
+    await settle();
+    expect(on.onConsentSave.mock.calls).toEqual([
+      [{ necessary: true, analytics: true, marketing: false }, "save"],
+    ]);
+    expect(on.onOpenChange.mock.calls).toEqual([[false]]);
+    // Nobody answered: still showing, with the preferences closed.
+    expect(block(root)).not.toBeNull();
+    expect(preferences()).toBeNull();
+    open.value = false;
+    await settle();
+    expect(root.querySelectorAll("*")).toHaveLength(0);
+  });
+
+  it("closed, it renders nothing at all", () => {
+    const root = renderWith(() =>
+      h(CookieConsent, { categories: CATEGORIES, ...LABELS, defaultOpen: false }, { message }),
+    );
+    expect(root.querySelectorAll("*")).toHaveLength(0);
+    app!.unmount();
+    const controlled = renderWith(() =>
+      h(
+        CookieConsent,
+        { categories: CATEGORIES, ...LABELS, open: false, variant: "dialog" },
+        { message },
+      ),
+    );
+    expect(controlled.querySelectorAll("*")).toHaveLength(0);
+    expect(dialog()).toBeNull();
+  });
+
+  describe("dialog", () => {
+    it("renders nothing on the server, and a modal dialog of the switches once mounted", async () => {
+      const view = () =>
+        createSSRApp({
+          render: () =>
+            h(
+              CookieConsent,
+              {
+                variant: "dialog",
+                title: "Cookies",
+                categories: CATEGORIES,
+                ...LABELS,
+                class: "mine",
+                id: "consent",
+              },
+              { message },
+            ),
+        });
+      const { html, warn, error, host: root } = await hydrate(view);
+      expect(html.replace(/<!--.*?-->/g, "")).toBe("");
+      expect(warn).not.toHaveBeenCalled();
+      expect(error).not.toHaveBeenCalled();
+      expect(root.querySelectorAll("*")).toHaveLength(0);
+      const popup = dialog()!;
+      expect(popup.getAttribute("role")).toBe("dialog");
+      expect(popup.hasAttribute("aria-label")).toBe(false);
+      expect(find(popup, ".dialog__close")).toBeNull();
+      expect(popup.classList.contains("block-cookie-consent__preferences")).toBe(false);
+      const body = find(popup, ":scope > .block-cookie-consent")!;
+      expect(body.tagName).toBe("DIV");
+      expect(body.className).toBe("block-cookie-consent block-cookie-consent--dialog mine");
+      expect(body.id).toBe("consent");
+      expect(body.hasAttribute("role")).toBe(false);
+      expect(body.hasAttribute("aria-label")).toBe(false);
+      expect(classesOf(body)).toEqual([
+        "block-cookie-consent__text",
+        "block-cookie-consent__categories",
+        expect.stringContaining("block-cookie-consent__actions"),
+      ]);
+      const title = find(body, ".block-cookie-consent__title")!;
+      expect(title.classList.contains("dialog__title")).toBe(true);
+      expect(popup.getAttribute("aria-labelledby")).toBe(title.id);
+      const text = find(body, ".block-cookie-consent__message")!;
+      expect(text.classList.contains("dialog__description")).toBe(true);
+      expect(text.tagName).toBe("DIV");
+      expect(find(text, ":scope > .slot")!.dataset.slot).toBe("message");
+      expect(body.querySelectorAll(".block-cookie-consent__category")).toHaveLength(3);
+      const footer = find(body, ".dialog__footer")!;
+      expect(classesOf(footer)[1]).toBe("block-cookie-consent__choices");
+      const save = more(footer)!;
+      expect(save.className).toContain("btn--tertiary");
+      expect(save.textContent).toBe("Save choices");
+      expect(save.hasAttribute("aria-haspopup")).toBe(false);
+      expect(choices(footer).map((button) => button.textContent)).toEqual([
+        "Reject all",
+        "Accept all",
+      ]);
+    });
+
+    it("no title: named by regionLabel; no save label, or nothing optional: no save button", async () => {
+      renderWith(() =>
+        h(
+          CookieConsent,
+          {
+            variant: "dialog",
+            categories: CATEGORIES,
+            ...LABELS,
+            saveLabel: undefined,
+            regionLabel: "Cookies",
+          },
+          { message },
+        ),
+      );
+      await settle();
+      expect(dialog()!.getAttribute("aria-label")).toBe("Cookies");
+      expect(find(dialog()!, ".dialog__title")).toBeNull();
+      expect(more(dialog()!)).toBeNull();
+      app!.unmount();
+      renderWith(() =>
+        h(CookieConsent, { variant: "dialog", categories: [], ...LABELS }, { message }),
+      );
+      await settle();
+      expect(more(dialog()!)).toBeNull();
+      expect(find(dialog()!, ".block-cookie-consent__categories")).toBeNull();
+    });
+
+    it("only a choice closes it: nothing listens for the dialog asking to close", async () => {
+      const on = spies();
+      const root = renderWith(() =>
+        h(
+          CookieConsent,
+          { variant: "dialog", categories: CATEGORIES, ...LABELS, ...on },
+          { message },
+        ),
+      );
+      await settle();
+      const handed = handedWhere((props) => props.open === true || props.open === "");
+      expect(handed.onOpenChange).toBeUndefined();
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await settle();
+      expect(dialog()).not.toBeNull();
+      toggles()[1]!.onCheckedChange(true);
+      await settle();
+      more(dialog()!)!.click();
+      await settle();
+      expect(on.onConsentSave.mock.calls).toEqual([
+        [{ necessary: true, analytics: true, marketing: false }, "save"],
+      ]);
+      expect(on.onOpenChange.mock.calls).toEqual([[false]]);
+      expect(dialog()).toBeNull();
+      expect(root.querySelectorAll("*")).toHaveLength(0);
+    });
+  });
+});
+
+describe("StatusPage", () => {
+  const LG = "block-section block-section--default block-section--padding-lg";
+
+  it("defaults: not found, centred, an h1 that names the section, and no role", () => {
+    const el = render(StatusPage, { title: "Page not found" });
+    expect(el.tagName).toBe("SECTION");
+    expect(el.className).toBe(
+      `${LG} ${blockStatusPageStyles({ layout: "centered", status: "not-found", align: "center" })}`,
+    );
+    expect(el.className).toContain(
+      "block-status-page--centered block-status-page--not-found block-status-page--align-center",
+    );
+    expect(el.hasAttribute("role")).toBe(false);
+    const label = labelOf(el)!;
+    expect(label.tagName).toBe("SPAN");
+    expect(label.textContent).toBe("Page not found");
+    expect(label.parentElement!.tagName).toBe("H1");
+    expect(classesOf(find(el, ".block-status-page__layout"))).toEqual(["block-status-page__body"]);
+    expect(classesOf(find(el, ".block-status-page__body"))).toEqual([
+      "block-status-page__icon",
+      "section-header section-header--lg section-header--center",
+    ]);
+    const icon = find(el, ".block-status-page__icon > .featured-icon")!;
+    expect(icon.className).toContain("featured-icon--neutral");
+    expect(icon.className).toContain("featured-icon--xl");
+    expect(icon.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it.each([
+    ["not-found", "neutral", null],
+    ["error", "error", "alert"],
+    ["success", "success", "status"],
+    ["maintenance", "caution", null],
+  ] as const)("status %s: a %s icon and role %s", (status, color, role) => {
+    const el = render(StatusPage, { title: "T", status });
+    expect(el.className).toContain(`block-status-page--${status}`);
+    expect(find(el, ".featured-icon")!.className).toContain(`featured-icon--${color}`);
+    expect(el.getAttribute("role")).toBe(role);
+    app!.unmount();
+    // A caller's role is for the statuses that have none of their own.
+    const told = render(StatusPage, { title: "T", status, role: "main" });
+    expect(told.getAttribute("role")).toBe(role ?? "main");
+  });
+
+  it("an icon of the caller's keeps the status's colour", () => {
+    const el = render(StatusPage, { title: "T", status: "error", icon: StubIcon });
+    const icon = find(el, ".featured-icon")!;
+    expect(icon.className).toContain("featured-icon--error");
+    expect(find(icon, "svg")).not.toBeNull();
+  });
+
+  it("code, eyebrow, description and headingLevel", () => {
+    const el = render(StatusPage, {
+      title: "Not found",
+      code: "404",
+      eyebrow: "Error",
+      description: "It may have moved.",
+      headingLevel: 2,
+    });
+    const code = find(el, ".block-status-page__icon + p")!;
+    expect(code.className).toBe("block-status-page__code text-strong-display-large");
+    expect(code.getAttribute("aria-hidden")).toBe("true");
+    expect(code.textContent!.trim()).toBe("404");
+    expect(code.nextElementSibling!.classList.contains("section-header")).toBe(true);
+    expect(find(el, ".section-header__eyebrow")!.textContent).toBe("Error");
+    expect(find(el, ".section-header__description")!.textContent!.trim()).toBe(
+      "It may have moved.",
+    );
+    expect(find(el, ".section-header__title")!.tagName).toBe("H2");
+    expect(find(el, ".section-header__actions")).toBeNull();
+  });
+
+  it("split starts at the edge and puts media beside the text; centred ignores it", () => {
+    const el = render(StatusPage, { title: "T", layout: "split" }, { media: slot("media") });
+    expect(el.className).toContain("block-status-page--split");
+    expect(el.className).toContain("block-status-page--align-start");
+    expect(find(el, ".section-header")!.classList.contains("section-header--center")).toBe(false);
+    expect(classesOf(find(el, ".block-status-page__layout"))).toEqual([
+      "block-status-page__body",
+      "block-status-page__media",
+    ]);
+    expect(find(el, ".block-status-page__media > .slot")!.dataset.slot).toBe("media");
+    app!.unmount();
+    const centred = render(StatusPage, { title: "T" }, { media: slot("media") });
+    expect(find(centred, ".block-status-page__media")).toBeNull();
+    app!.unmount();
+    const bare = render(StatusPage, { title: "T", layout: "split", align: "center" });
+    expect(find(bare, ".block-status-page__media")).toBeNull();
+    expect(bare.className).toContain("block-status-page--align-center");
+    app!.unmount();
+    const start = render(StatusPage, { title: "T", align: "start" });
+    expect(start.className).toContain("block-status-page--centered block-status-page--not-found");
+    expect(start.className).toContain("block-status-page--align-start");
+  });
+
+  it("actions: large buttons, the first primary and the rest secondary unless they say", () => {
+    const el = render(StatusPage, {
+      title: "T",
+      actions: [
+        { label: "Home", href: "#home" },
+        { label: "Status", href: "#status" },
+        { label: "Report it", href: "#report", intent: "ghost" },
+      ],
+    });
+    const actions = find(el, ".section-header + .block-status-page__actions")!;
+    const links = [...actions.querySelectorAll<HTMLAnchorElement>(":scope > a")];
+    expect(links.map((link) => link.textContent)).toEqual(["Home", "Status", "Report it"]);
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(["#home", "#status", "#report"]);
+    for (const [at, intent] of ["primary", "secondary", "ghost"].entries()) {
+      expect(links[at]!.classList.contains(`btn--${intent}`), intent).toBe(true);
+      expect(links[at]!.classList.contains("btn--lg")).toBe(true);
+      expect(links[at]!.hasAttribute("data-block-link")).toBe(true);
+    }
+    app!.unmount();
+    const none = render(StatusPage, { title: "T", actions: [] });
+    expect(find(none, ".block-status-page__actions")).toBeNull();
+  });
+
+  it("renders an action with a `to` through linkAs", () => {
+    const el = render(StatusPage, {
+      title: "T",
+      linkAs: RouterLink,
+      actions: [{ label: "Home", to: "/" }],
+    });
+    const link = find(el, ".block-status-page__actions > a")!;
+    expect(link.getAttribute("href")).toBe("/app/");
+    expect(link.classList.contains("router-link")).toBe(true);
+    expect(link.classList.contains("btn--primary")).toBe(true);
+  });
+
+  it("the default slot goes under the actions, or nowhere", () => {
+    const el = render(
+      StatusPage,
+      { title: "T", actions: [{ label: "Home", href: "#" }] },
+      { default: slot("children") },
+    );
+    const content = find(el, ".block-status-page__actions + .block-status-page__content")!;
+    expect(find(content, ":scope > .slot")!.dataset.slot).toBe("children");
+    app!.unmount();
+    const bare = render(StatusPage, { title: "T" });
+    expect(find(bare, ".block-status-page__content")).toBeNull();
+  });
+
+  it("a caller's name, another host, and section props", () => {
+    const el = render(StatusPage, {
+      title: "T",
+      as: "main",
+      tone: "inverse",
+      padding: "sm",
+      width: "sm",
+      "aria-label": "Not found",
+    });
+    expect(el.tagName).toBe("MAIN");
+    expect(el.hasAttribute("aria-labelledby")).toBe(false);
+    expect(el.getAttribute("aria-label")).toBe("Not found");
+    // The title keeps its id either way.
+    expect(find(el, ".section-header__title > span")!.id).not.toBe("");
+    expect(el.className).toContain("block-section--inverse block-section--padding-sm");
+    expect(el.getAttribute("data-tone")).toBe("inverse");
+    expect(find(el, ".block-section__inner")!.className).toContain("block-container--sm");
+  });
+});
+
+describe("Reviews", () => {
+  const REVIEWS: Review[] = [
+    {
+      id: "r1",
+      author: { name: "Rowan Hale", description: "Verified buyer" },
+      rating: 5,
+      title: "Does what it says",
+      body: "Set up in an afternoon.",
+      date: "3 March 2026",
+      dateTime: "2026-03-03",
+      badge: "Verified",
+    },
+    { author: { name: "Iris Vane" }, rating: 3.4, body: "Fine." },
+  ];
+  const SUMMARY = { average: 4.56, count: 128, distribution: [80, 30, 10, 5, 3] };
+  const ratings = (el: Element) => [...el.querySelectorAll<HTMLElement>(".block-reviews__rating")];
+  const stars = () => handedAllStars();
+  /** What each RatingGroup was handed, in document order. */
+  function handedAllStars(): Record<string, any>[] {
+    const out: Record<string, any>[] = [];
+    const walk = (vnode: any) => {
+      if (!vnode || typeof vnode !== "object") return;
+      if (vnode.component && vnode.props && "allow-half" in vnode.props) {
+        out.push(camelKeys(vnode.props));
+        return;
+      }
+      if (vnode.component) return walk(vnode.component.subTree);
+      if (Array.isArray(vnode.children)) vnode.children.forEach(walk);
+    };
+    walk(app!._instance!.subTree);
+    return out;
+  }
+
+  it("defaults: stacked and centred, the summary over a list of articles", () => {
+    const el = render(Reviews, { title: "Reviews", summary: SUMMARY, reviews: REVIEWS });
+    expect(el.className).toBe(
+      `${SECTION} ${blockReviewsStyles({ layout: "stacked", align: "center" })}`,
+    );
+    expect(el.className).toContain("block-reviews--stacked block-reviews--align-center");
+    expect(labelOf(el)!.textContent).toBe("Reviews");
+    expect(find(el, ".section-header")!.classList.contains("section-header--center")).toBe(true);
+    expect(classesOf(find(el, ".block-reviews__layout"))).toEqual([
+      "section-header section-header--lg section-header--center",
+      "block-reviews__body",
+    ]);
+    expect(classesOf(find(el, ".block-reviews__body"))).toEqual([
+      "block-reviews__summary",
+      "block-reviews__main",
+    ]);
+    expect(classesOf(find(el, ".block-reviews__summary"))).toEqual([
+      "block-reviews__score",
+      "block-reviews__distribution",
+    ]);
+    // The average, to one decimal, hidden beside the words that say it.
+    const score = find(el, ".block-reviews__score")!;
+    expect(classesOf(score)).toEqual(["block-reviews__average", "block-reviews__rating"]);
+    const average = find(score, ".block-reviews__average")!;
+    expect(average.textContent).toBe("4.6");
+    expect(average.getAttribute("aria-hidden")).toBe("true");
+    const [summary, first, second] = ratings(el);
+    expect(classesOf(summary)).toEqual(["block-reviews__stars", "block-reviews__sr"]);
+    expect(find(summary!, ".block-reviews__sr")!.textContent).toBe("4.6 out of 5 stars");
+    expect(find(first!, ".block-reviews__sr")!.textContent).toBe("5 out of 5 stars");
+    expect(find(second!, ".block-reviews__sr")!.textContent).toBe("3.5 out of 5 stars");
+    // The stars are a picture: out of the tree, and out of the tab order.
+    for (const rating of ratings(el)) {
+      const picture = find(rating, ".block-reviews__stars")!;
+      expect(picture.tagName).toBe("SPAN");
+      expect(picture.getAttribute("aria-hidden")).toBe("true");
+      expect(picture.getAttribute("inert")).toBe("");
+    }
+    expect(
+      stars().map((props) => [
+        props.modelValue,
+        props.count,
+        props.size,
+        props.readOnly,
+        props.allowHalf,
+      ]),
+    ).toEqual([
+      [4.5, 5, "lg", "", ""],
+      [5, 5, "sm", "", ""],
+      [3.5, 5, "sm", "", ""],
+    ]);
+
+    // Five rows, the highest score first, each a meter named for its score.
+    const rows = [...el.querySelectorAll<HTMLElement>(".block-reviews__row")];
+    expect(rows).toHaveLength(5);
+    expect(classesOf(rows[0])).toEqual([
+      "block-reviews__row-label text-default-body-small",
+      expect.stringContaining("block-reviews__bar"),
+      "block-reviews__row-count text-default-body-small",
+    ]);
+    const label = find(rows[0]!, ".block-reviews__row-label")!;
+    expect(label.textContent).toBe("5-star");
+    expect(label.getAttribute("aria-hidden")).toBe("true");
+    const meter = find(rows[0]!, '[role="meter"]')!;
+    expect(meter.className).toContain("meter--sm");
+    expect(meter.getAttribute("aria-label")).toBe("5-star");
+    expect(meter.getAttribute("aria-valuenow")).toBe("63");
+    const count = find(rows[0]!, ".block-reviews__row-count")!;
+    expect(count.textContent).toBe("80");
+    expect(count.hasAttribute("aria-hidden")).toBe(false);
+    expect(rows.map((row) => find(row, ".block-reviews__row-label")!.textContent)).toEqual([
+      "5-star",
+      "4-star",
+      "3-star",
+      "2-star",
+      "1-star",
+    ]);
+
+    const items = [...el.querySelectorAll<HTMLElement>(".block-reviews__list > li.block-review")];
+    expect(items).toHaveLength(2);
+    const article = find(items[0]!, ":scope > article.block-review__article")!;
+    expect(classesOf(article)).toEqual([
+      "block-review__header",
+      "block-review__meta",
+      "block-review__title text-strong-body-large",
+      "block-review__body text-default-body-medium",
+    ]);
+    const author = find(article, ".block-review__header > .block-review__author")!;
+    expect(author.textContent).toContain("Rowan Hale");
+    expect(author.textContent).toContain("Verified buyer");
+    const badge = find(article, ".block-review__header > .block-review__badge")!;
+    expect(badge.className).toContain("tag--sm");
+    expect(badge.textContent!.trim()).toBe("Verified");
+    expect(classesOf(find(article, ".block-review__meta"))).toEqual([
+      "block-reviews__rating",
+      "block-review__date text-default-body-small",
+    ]);
+    const time = find(article, "time")!;
+    expect(time.getAttribute("datetime")).toBe("2026-03-03");
+    expect(time.textContent).toBe("3 March 2026");
+    expect(find(article, ".block-review__title")!.tagName).toBe("H3");
+    expect(find(article, ".block-review__body")!.innerHTML).toBe("<p>Set up in an afternoon.</p>");
+    // No badge, date or title: none of their elements.
+    const plain = find(items[1]!, "article")!;
+    expect(classesOf(plain)).toEqual([
+      "block-review__header",
+      "block-review__meta",
+      "block-review__body text-default-body-medium",
+    ]);
+    expect(classesOf(find(plain, ".block-review__header"))).toHaveLength(1);
+    expect(classesOf(find(plain, ".block-review__meta"))).toEqual(["block-reviews__rating"]);
+  });
+
+  it("layout, align, and a review's heading one below the title, or at its level without one", () => {
+    const el = render(Reviews, {
+      title: "T",
+      layout: "split",
+      align: "start",
+      headingLevel: 6,
+      reviews: REVIEWS,
+    });
+    expect(el.className).toContain("block-reviews--split block-reviews--align-start");
+    expect(find(el, ".section-header")!.classList.contains("section-header--center")).toBe(false);
+    expect(find(el, ".block-review__title")!.tagName).toBe("H6");
+    app!.unmount();
+    const bare = render(Reviews, { reviews: REVIEWS, headingLevel: 4 });
+    expect(bare.hasAttribute("aria-labelledby")).toBe(false);
+    expect(find(bare, ".section-header")).toBeNull();
+    expect(find(bare, ".block-review__title")!.tagName).toBe("H4");
+    expect(classesOf(find(bare, ".block-reviews__body"))).toEqual(["block-reviews__main"]);
+    app!.unmount();
+    const named = render(Reviews, {
+      title: "T",
+      reviews: REVIEWS,
+      "aria-label": "What people say",
+    });
+    expect(named.hasAttribute("aria-labelledby")).toBe(false);
+  });
+
+  it("max and the label templates", () => {
+    const el = render(Reviews, {
+      summary: { average: 8, count: 3, distribution: [1, 0, 1] },
+      reviews: [{ author: { name: "A B" }, rating: 12, body: "Good." }],
+      max: 10,
+      ratingLabel: "Rated {rating} of {max}",
+      distributionLabel: "{stars} points",
+      summaryLabel: "Based on 3 reviews",
+    });
+    const [summary, review] = ratings(el);
+    expect(find(summary!, ".block-reviews__sr")!.textContent).toBe("Rated 8.0 of 10");
+    // A rating past the scale is held to it.
+    expect(find(review!, ".block-reviews__sr")!.textContent).toBe("Rated 10 of 10");
+    expect(stars().map((props) => [props.modelValue, props.count])).toEqual([
+      [8, 10],
+      [10, 10],
+    ]);
+    const count = find(el, ".block-reviews__score > .block-reviews__count")!;
+    expect(count.className).toBe("block-reviews__count text-default-body-medium");
+    expect(count.textContent!.trim()).toBe("Based on 3 reviews");
+    const rows = [...el.querySelectorAll<HTMLElement>(".block-reviews__row")];
+    expect(rows).toHaveLength(10);
+    expect(find(rows[0]!, '[role="meter"]')!.getAttribute("aria-label")).toBe("10 points");
+    // The bars share the distribution's own total, whatever `count` says.
+    expect(rows.map((row) => find(row, '[role="meter"]')!.getAttribute("aria-valuenow"))).toEqual([
+      "50",
+      "0",
+      "50",
+      ...Array(7).fill("0"),
+    ]);
+  });
+
+  it("a summary without a distribution draws no rows; no summary, no summary column or action", () => {
+    const el = render(
+      Reviews,
+      { summary: { average: 4, count: 2 }, reviews: REVIEWS },
+      { action: slot("action") },
+    );
+    expect(classesOf(find(el, ".block-reviews__summary"))).toEqual([
+      "block-reviews__score",
+      "block-reviews__action",
+    ]);
+    expect(find(el, ".block-reviews__average")!.textContent).toBe("4.0");
+    expect(find(el, ".block-reviews__action > .slot")!.dataset.slot).toBe("action");
+    expect(find(el, ".block-reviews__count")).toBeNull();
+    app!.unmount();
+    const none = render(Reviews, { reviews: REVIEWS }, { action: slot("action") });
+    expect(find(none, ".block-reviews__summary")).toBeNull();
+    expect(find(none, ".block-reviews__action")).toBeNull();
+  });
+
+  it("slots: actions, footer under the list, and no-reviews only in an empty list's place", () => {
+    const slots = { actions: slot("actions"), footer: slot("footer"), "no-reviews": slot("none") };
+    const el = render(Reviews, { title: "T", reviews: REVIEWS }, slots);
+    expect(find(el, ".section-header__actions > .slot")!.dataset.slot).toBe("actions");
+    expect(classesOf(find(el, ".block-reviews__main"))).toEqual([
+      "block-reviews__list",
+      "block-reviews__footer",
+    ]);
+    expect(find(el, ".block-reviews__footer > .slot")!.dataset.slot).toBe("footer");
+    expect(find(el, ".block-reviews__empty")).toBeNull();
+    app!.unmount();
+    const empty = render(Reviews, { title: "T", reviews: [] }, slots);
+    expect(classesOf(find(empty, ".block-reviews__main"))).toEqual([
+      "block-reviews__empty",
+      "block-reviews__footer",
+    ]);
+    expect(find(empty, ".block-reviews__empty > .slot")!.dataset.slot).toBe("none");
+    app!.unmount();
+    // Nothing to put in the list's column: no column.
+    const nothing = render(Reviews, { title: "T", summary: SUMMARY, reviews: [] });
+    expect(classesOf(find(nothing, ".block-reviews__body"))).toEqual(["block-reviews__summary"]);
+    app!.unmount();
+    const bare = render(Reviews, { title: "T", reviews: REVIEWS });
+    expect(find(bare, ".section-header__actions")).toBeNull();
+    expect(find(bare, ".block-reviews__footer")).toBeNull();
   });
 });

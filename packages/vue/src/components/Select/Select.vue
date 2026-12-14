@@ -67,7 +67,9 @@ const rootProps = computed(() =>
     modelValue: props.multiple
       ? props.values
       : props.modelValue != null
-        ? [props.modelValue]
+        ? props.modelValue === ""
+          ? []
+          : [props.modelValue]
         : undefined,
     defaultValue: props.multiple
       ? props.defaultValues

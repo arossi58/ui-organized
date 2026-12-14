@@ -9,9 +9,16 @@ import type {
   BlockActionData,
   BlockAwardItemData,
   BlockBannerCountdownData,
+  BlockButtonIntent,
   BlockComparisonFeatureData,
   BlockComparisonGroupData,
   BlockComparisonPlanData,
+  BlockConsentCategoryData,
+  BlockConsentData,
+  BlockConsentSource,
+  BlockContactFieldData,
+  BlockContactMethodData,
+  BlockContactTopicsData,
   BlockFaqItemData,
   BlockFeatureItemData,
   BlockFeatureTabsItemData,
@@ -23,16 +30,49 @@ import type {
   BlockIntegrationCategoryData,
   BlockIntegrationItemData,
   BlockLinkData,
+  BlockLocationData,
+  BlockLocationDetailData,
   BlockLogoCloudItemData,
   BlockMetricItemData,
   BlockPriceData,
   BlockPricingPeriodData,
   BlockPricingTierData,
+  BlockReviewItemData,
+  BlockReviewSummaryData,
   BlockTeamMemberData,
   BlockTestimonialAuthorData,
   BlockTestimonialItemData,
   BlockTimelineItemData,
   BlockTone,
+  BlockWizardStepData,
+} from "@ui-organized/blocks-core";
+
+export type {
+  BlockConsentCategoryData,
+  BlockConsentData,
+  BlockConsentSource,
+  BlockContactFieldData,
+  BlockContactFieldType,
+  BlockContactLayout,
+  BlockContactMessagesData,
+  BlockContactMethodData,
+  BlockContactOptionData,
+  BlockContactStatus,
+  BlockContactSubmission,
+  BlockContactTopicsData,
+  BlockCookieConsentVariant,
+  BlockLocationData,
+  BlockLocationDetailData,
+  BlockLocationsLayout,
+  BlockLocationsMapPosition,
+  BlockReviewItemData,
+  BlockReviewSummaryData,
+  BlockReviewsLayout,
+  BlockStatusPageLayout,
+  BlockStatusPageStatus,
+  BlockWizardDirection,
+  BlockWizardLayout,
+  BlockWizardStepData,
 } from "@ui-organized/blocks-core";
 
 export type {
@@ -433,3 +473,78 @@ export interface IntegrationsSearch {
   /** The box's accessible name. Defaults to "Search". */
   label?: string;
 }
+
+// ── Contact ─────────────────────────────────────────────────────────────────
+
+/** One field of a Contact form. The block holds its value and validates it. */
+export type ContactField = BlockContactFieldData;
+
+/** The question above the fields that sorts the message, answered with a SegmentedControl. */
+export type ContactTopics = BlockContactTopicsData;
+
+/** A way to get in touch beside or above the form: an address, a number, an office. */
+export interface ContactMethod extends Omit<BlockContactMethodData, "action"> {
+  /** The address or number itself, as a link (`mailto:`, `tel:`). */
+  action?: BlockLink;
+}
+
+// ── Locations ───────────────────────────────────────────────────────────────
+
+/** A line of a place's details, such as its hours or its phone number. */
+export type LocationDetail = BlockLocationDetailData;
+
+/** One place in a Locations block. */
+export interface Location extends Omit<BlockLocationData, "action"> {
+  /** A link at the foot of the place, such as "Get directions". */
+  action?: BlockLink;
+}
+
+// ── Wizard ──────────────────────────────────────────────────────────────────
+
+/**
+ * One step of a Wizard. Its content is the block's
+ * `ng-template[uioWizardStepContent]`, drawn for the current step.
+ */
+export type WizardStep = BlockWizardStepData;
+
+/**
+ * What an `ng-template[uioWizardStepContent]` gets: the current step, as
+ * `let-step`, and its place in the list, as `let-index="index"`.
+ */
+export interface WizardStepContext {
+  $implicit: WizardStep;
+  index: number;
+}
+
+// ── CookieConsent ───────────────────────────────────────────────────────────
+
+/** One kind of cookie a visitor can allow. A `required` one is always on. */
+export type ConsentCategory = BlockConsentCategoryData;
+
+/** Each category's choice, by its id. */
+export type Consent = BlockConsentData;
+
+/** Which button saved the choices. */
+export type ConsentSource = BlockConsentSource;
+
+/** What `(consentSave)` carries: every category's choice, and the button that saved it. */
+export interface ConsentSave {
+  consent: Consent;
+  source: ConsentSource;
+}
+
+// ── StatusPage ──────────────────────────────────────────────────────────────
+
+/** A way out of a StatusPage. The first is `primary` and the rest `secondary`, unless it says. */
+export type StatusPageAction = BlockLink & {
+  /** The Button's intent. */
+  intent?: BlockButtonIntent;
+};
+
+// ── Reviews ─────────────────────────────────────────────────────────────────
+
+/** The numbers over a Reviews block: the average, how many, and how they spread. */
+export type ReviewSummary = BlockReviewSummaryData;
+
+/** One review. */
+export type Review = BlockReviewItemData;

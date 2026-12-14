@@ -13,6 +13,7 @@ import {
   Banner,
   CallToAction,
   ComparisonTable,
+  CookieConsent,
   FAQ,
   FeatureGrid,
   FeatureTabs,
@@ -26,6 +27,7 @@ import {
   SplitSection,
   Testimonials,
   type ComparisonGroup,
+  type ConsentCategory,
   type FAQItem,
   type FeatureTabsItem,
   type FooterColumn,
@@ -50,8 +52,9 @@ import styles from "./LandingPage.module.css";
  * Built from the design system's blocks, the way a team would build it: a
  * Banner over a HeaderNav, a Hero, a LogoCloud, a SplitSection, Metrics, a
  * FeatureGrid, FeatureTabs for the tour, Integrations, Pricing and a
- * ComparisonTable, Testimonials, an FAQ, a CallToAction and a Footer. What is
- * left in the CSS module is Mossway's own: its wordmark, the hero art, the
+ * ComparisonTable, Testimonials, an FAQ, a CallToAction and a Footer, with a
+ * CookieConsent banner riding the foot of the page until it is answered. What
+ * is left in the CSS module is Mossway's own: its wordmark, the hero art, the
  * tour's app screens.
  */
 
@@ -547,6 +550,31 @@ function TourVisual({ step }: { step: "grow" | "monitor" | "harvest" }) {
   );
 }
 
+/** What the site would set, one switch each. Only the first is needed to shop. */
+const COOKIES: ConsentCategory[] = [
+  {
+    id: "necessary",
+    label: "Strictly necessary",
+    description: "Your cart, your sign-in and this choice. The shop can't run without them.",
+    required: true,
+  },
+  {
+    id: "preferences",
+    label: "Preferences",
+    description: "Your currency, your units and the garden you last looked at.",
+  },
+  {
+    id: "analytics",
+    label: "Analytics",
+    description: "Which pages get read and where people give up, counted without names.",
+  },
+  {
+    id: "marketing",
+    label: "Marketing",
+    description: "Lets us show Mossway ads on other sites to people who have visited.",
+  },
+];
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export function LandingPage() {
@@ -561,6 +589,9 @@ export function LandingPage() {
   const [period, setPeriod] = useState("yearly");
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string | undefined>();
+  // The cookie banner shows until it is answered, and again from the footer's
+  // link. The answer lives here and nowhere else: no cookie is ever set.
+  const [cookiesOpen, setCookiesOpen] = useState(true);
 
   const jump = (id: SectionId) => {
     const target = rootRef.current?.querySelector<HTMLElement>(`[data-section="${id}"]`);
@@ -641,6 +672,7 @@ export function LandingPage() {
     },
     { label: "Pricing", onClick: () => jump("pricing") },
     { label: "About", onClick: () => go("about") },
+    { label: "Contact", onClick: () => go("contact") },
     { label: "Blog", onClick: () => go("blog") },
     { label: "Docs", onClick: () => go("docs") },
   ];
@@ -658,6 +690,7 @@ export function LandingPage() {
     {
       title: "Learn",
       links: [
+        { label: "Set up your Pod", onClick: () => go("get-started") },
         { label: "Growing guides", onClick: () => go("blog") },
         { label: "Help centre", onClick: () => go("docs") },
         { label: "FAQ", onClick: () => jump("faq") },
@@ -667,9 +700,11 @@ export function LandingPage() {
       title: "Company",
       links: [
         { label: "About", onClick: () => go("about") },
+        { label: "Contact", onClick: () => go("contact") },
         { label: "Journal", onClick: () => go("blog") },
         { label: "Brand and press", onClick: () => go("style-guide") },
         { label: "Reviews", onClick: () => jump("reviews") },
+        { label: "Cookie settings", onClick: () => setCookiesOpen(true) },
       ],
     },
   ];
@@ -985,6 +1020,44 @@ export function LandingPage() {
         legal={`© 2026 ${COMPANY.name}. All rights reserved.`}
         social={<span className={styles.domain}>{COMPANY.domain}</span>}
       />
+
+      {/* Last in the page, and held to the foot of the scrolling area by the dock (see the CSS). */}
+      <div className={styles.cookieDock}>
+        <CookieConsent
+          className={styles.cookies}
+          variant="banner"
+          open={cookiesOpen}
+          onOpenChange={setCookiesOpen}
+          title="A few cookies, if that's all right"
+          message={
+            <>
+              We use them to keep your cart, and with your say-so to see which pages help.{" "}
+              {/* A button, since no link leaves the preview; the block styles only an `<a>` here. */}
+              <button type="button" className={styles.cookieLink} onClick={() => go("docs")}>
+                Read the cookie policy
+              </button>
+            </>
+          }
+          categories={COOKIES}
+          acceptLabel="Accept all"
+          rejectLabel="Only necessary"
+          customizeLabel="Choose"
+          saveLabel="Save my choices"
+          preferencesTitle="Choose your cookies"
+          regionLabel="Cookie consent"
+          onConsentSave={(consent, source) => {
+            const allowed = COOKIES.filter((c) => !c.required && consent[c.id]).map((c) => c.label.toLowerCase());
+            toast.add({
+              title: source === "reject" ? "Only the necessary cookies" : "Cookie choices saved",
+              description:
+                allowed.length === 0
+                  ? "Nothing optional is switched on. Change it any time from the footer."
+                  : `Switched on: ${allowed.join(", ")}. Change it any time from the footer.`,
+              type: "success",
+            });
+          }}
+        />
+      </div>
     </div>
   );
 }

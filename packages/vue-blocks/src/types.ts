@@ -12,6 +12,16 @@ import type {
   BlockComparisonFeatureData,
   BlockComparisonGroupData,
   BlockComparisonPlanData,
+  BlockConsentCategoryData,
+  BlockConsentData,
+  BlockConsentSource,
+  BlockContactFieldData,
+  BlockContactLayout,
+  BlockContactMessagesData,
+  BlockContactMethodData,
+  BlockContactStatus,
+  BlockContactTopicsData,
+  BlockCookieConsentVariant,
   BlockFaqItemData,
   BlockFaqLayout,
   BlockFeatureItemData,
@@ -34,6 +44,10 @@ import type {
   BlockIntegrationsColumns,
   BlockIntegrationsVariant,
   BlockLinkData,
+  BlockLocationData,
+  BlockLocationDetailData,
+  BlockLocationsLayout,
+  BlockLocationsMapPosition,
   BlockLogoCloudColumns,
   BlockLogoCloudItemData,
   BlockLogoCloudVariant,
@@ -45,6 +59,11 @@ import type {
   BlockPricingPeriodData,
   BlockPricingTierData,
   BlockProseSize,
+  BlockReviewItemData,
+  BlockReviewsLayout,
+  BlockReviewSummaryData,
+  BlockStatusPageLayout,
+  BlockStatusPageStatus,
   BlockTeamColumns,
   BlockTeamMemberData,
   BlockTeamVariant,
@@ -56,6 +75,38 @@ import type {
   BlockTimelineOrientation,
   BlockTone,
   BlockWidth,
+  BlockWizardDirection,
+  BlockWizardLayout,
+  BlockWizardStepData,
+} from "@ui-organized/blocks-core";
+
+export type {
+  BlockConsentCategoryData,
+  BlockConsentData,
+  BlockConsentSource,
+  BlockContactFieldData,
+  BlockContactFieldType,
+  BlockContactLayout,
+  BlockContactMessagesData,
+  BlockContactMethodData,
+  BlockContactOptionData,
+  BlockContactStatus,
+  BlockContactSubmission,
+  BlockContactTopicsData,
+  BlockCookieConsentVariant,
+  BlockLocationData,
+  BlockLocationDetailData,
+  BlockLocationsLayout,
+  BlockLocationsMapPosition,
+  BlockReviewItemData,
+  BlockReviewsLayout,
+  BlockReviewSummaryData,
+  BlockStatusPageActionData,
+  BlockStatusPageLayout,
+  BlockStatusPageStatus,
+  BlockWizardDirection,
+  BlockWizardLayout,
+  BlockWizardStepData,
 } from "@ui-organized/blocks-core";
 
 export type {
@@ -1158,6 +1209,463 @@ export interface IntegrationsProps extends BlockSectionProps, BlockHeadingProps 
   filterLabel?: string;
   /** A router link for item actions that have a `to`, such as `RouterLink`. */
   linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── Contact ─────────────────────────────────────────────────────────────────
+
+/** One field of a Contact form. The block holds its value and validates it. */
+export type ContactField = BlockContactFieldData;
+
+/** The question above the fields that sorts the message, answered with a SegmentedControl. */
+export type ContactTopics = BlockContactTopicsData;
+
+/** A way to get in touch beside or above the form: an address, a number, an office. */
+export interface ContactMethod extends Omit<BlockContactMethodData, "icon" | "action"> {
+  /** An icon, drawn in a FeaturedIcon: a registered name, or an icon component. */
+  icon?: IconName | IconComponent;
+  /** The address or number itself, as a link (`mailto:`, `tel:`). */
+  action?: BlockLink;
+}
+
+/**
+ * What `Contact` and `ContactDialog` share: the form, and where it is in
+ * sending.
+ *
+ * Slots: `captcha` (between the fields and the button), `note` (under the
+ * button, such as a privacy line with a link), and `success-message` and
+ * `error-message` (the Alerts' bodies).
+ *
+ * Emits `update:topic` and `topicChange` with a topic's value whenever the
+ * choice changes, so `v-model:topic` controls it, and `contactSubmit` with the
+ * trimmed values when the form submits and every field is valid. Sending them
+ * is the caller's: set `status` as it goes.
+ */
+export interface ContactFormProps {
+  /**
+   * The form's fields, in order. The block holds their values, validates them
+   * when the form submits, and shows each error under its field.
+   */
+  fields: ContactField[];
+  /** A question above the fields that sorts the message, such as "What is this about?". */
+  topics?: ContactTopics;
+  /** The chosen topic's value, controlled. Use `v-model:topic`. */
+  topic?: string;
+  /** The topic chosen at first. Defaults to the first option. */
+  defaultTopic?: string;
+  /**
+   * Where the form is in sending, which the caller sets. `submitting` disables
+   * the form and shows the button loading. `success` shows the success Alert,
+   * resets the form and moves focus to the Alert. `error` shows the error
+   * Alert and keeps what was typed. Defaults to `idle`.
+   */
+  status?: BlockContactStatus;
+  /** The success Alert's title. The Alert shows when it has a title or a message. */
+  successTitle?: string;
+  /** The error Alert's title. The Alert shows when it has a title or a message. */
+  errorTitle?: string;
+  /**
+   * Errors from the caller, such as a server's, by field name. They show under
+   * their fields, over the block's own, until the field changes.
+   */
+  errors?: Record<string, string>;
+  /**
+   * The block's own validation messages. Defaults to "This field is required."
+   * and "Enter a valid email address."
+   */
+  messages?: BlockContactMessagesData;
+  /**
+   * A field name. When set, the form holds a hidden field by that name that no
+   * person can reach, and reports whether it was filled as the submission's
+   * `trapped`. The block never drops a submission itself.
+   */
+  honeypot?: string;
+}
+
+/**
+ * Slots: `actions` (buttons or links beside the heading), `media` (`split`
+ * only: beside the form, under the methods, such as a photo or a map), and
+ * the form's own (`captcha`, `note`, `success-message`, `error-message`).
+ *
+ * Emits as the form does: see `ContactFormProps`.
+ */
+export interface ContactProps
+  extends BlockSectionProps, BlockHeadingProps, Omit<ContactFormProps, "fields"> {
+  /**
+   * `split` sets the heading, the methods and the media beside the form from
+   * the `md` breakpoint. `stacked` is one column: heading, form, then the
+   * methods in a row. `cards` puts the methods in a row of Cards over the
+   * form. Defaults to `split`.
+   */
+  layout?: BlockContactLayout;
+  /**
+   * Whether the heading centres or starts at the edge. Defaults to `start` for
+   * `split`, and `center` for `stacked` and `cards`.
+   */
+  align?: BlockAlign;
+  /** The form's fields. None means no form, which suits `cards`. */
+  fields: ContactField[];
+  /** The other ways to get in touch. */
+  methods?: ContactMethod[];
+  /** The submit button's text. Required when there are fields. */
+  submitLabel?: string;
+  /** A router link for method actions that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+/**
+ * Slots: `trigger` (the element that opens the dialog, such as a `<Button>`)
+ * and the form's own (`captcha`, `note`, `success-message`, `error-message`).
+ * `class` is added to the dialog's popup.
+ *
+ * Emits `update:open` and `openChange` when the dialog opens or closes, so
+ * `v-model:open` controls it, and the form's own (see `ContactFormProps`). It
+ * never closes itself after a submission: close it when `status` is
+ * `success`, or leave the success Alert up.
+ */
+export interface ContactDialogProps extends ContactFormProps {
+  /** Whether the dialog is open, controlled. Use `v-model:open`. */
+  open?: boolean;
+  /** Whether it starts open. Defaults to false. */
+  defaultOpen?: boolean;
+  /** The dialog's heading, and its accessible name. */
+  title: string;
+  /** A sentence under the title. */
+  description?: string;
+  /** The submit button's text. */
+  submitLabel: string;
+}
+
+// ── Locations ───────────────────────────────────────────────────────────────
+
+/** One line of a place's details, such as its hours or its phone number. */
+export type LocationDetail = BlockLocationDetailData;
+
+/** One place in a Locations block. */
+export interface Location extends Omit<BlockLocationData, "action"> {
+  /** A link under the details, such as "Get directions". */
+  action?: BlockLink;
+}
+
+/**
+ * Slots: `actions` (buttons or links beside the heading) and `map` (an image,
+ * an embed, or a map engine's own element). The block ships no map; it gives
+ * the slot a sized, rounded frame, which whatever is passed fills. Without
+ * one, the places are a grid across the full width.
+ *
+ * Emits `locationActivate` with a place's id (or its name) when its name is
+ * pressed, selected already or not, and `update:selected` with the same, so
+ * `v-model:selected` controls it.
+ */
+export interface LocationsProps extends BlockSectionProps, BlockHeadingProps {
+  /** The places, in reading order. */
+  locations: Location[];
+  /**
+   * `split` sets the list beside the map from the md breakpoint, and stacks
+   * them below it. `stacked` puts the map above the list, which is then a grid
+   * of places. Defaults to `split`.
+   */
+  layout?: BlockLocationsLayout;
+  /**
+   * `split` only: the side the map is on. Below md the map comes first for
+   * `start` and last for `end`. Defaults to `end`.
+   */
+  mapPosition?: BlockLocationsMapPosition;
+  /**
+   * Makes each place's name a button that says which place the map should
+   * show. The block marks the selected place and does nothing else: moving the
+   * map is the caller's, from `selected` or `locationActivate`. Defaults to
+   * false.
+   */
+  selectable?: boolean;
+  /**
+   * The selected place's id (or its name, when it has no id), or `null` for
+   * none. Controlled. Use `v-model:selected`.
+   */
+  selected?: string | null;
+  /** The place selected at first, when uncontrolled. Defaults to `null`. */
+  defaultSelected?: string | null;
+  /** The accessible name of the map's frame. Defaults to "Map". */
+  mapLabel?: string;
+  /** Whether the heading centres or starts at the edge. Defaults to `start`. */
+  align?: BlockAlign;
+  /** A router link for the places' actions that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── Wizard ──────────────────────────────────────────────────────────────────
+
+/**
+ * One step of a Wizard. Its fields are drawn by the block's `#step-content`
+ * slot, which is given the step.
+ */
+export type WizardStep = BlockWizardStepData;
+
+/**
+ * Slots: `actions` (buttons or links beside the heading), `footer` (beside
+ * the buttons, at the start edge: a way out, such as "Save and exit") and
+ * `step-content`, scoped with `{ step, index }`, for the current step's
+ * fields. Only the current step's are rendered, so a field's value has to live
+ * in the caller's own state to survive a step change.
+ *
+ * Emits `update:step` and `stepChange` with a step's id whenever the wizard
+ * moves to it, so `v-model:step` controls it, and `wizardComplete` when the
+ * last step's forward button passes `validateStep`.
+ */
+export interface WizardProps extends BlockSectionProps, BlockHeadingProps {
+  /**
+   * The steps, in order. Each needs an `id` and a `title` of its own: the
+   * indicator tells its steps apart by their titles.
+   */
+  steps: WizardStep[];
+  /**
+   * `stacked` puts the step indicator across the top; `sidebar` puts it down
+   * the side from 45rem, and across the top below that. Defaults to `stacked`.
+   */
+  layout?: BlockWizardLayout;
+  /** Whether the heading and the steps centre or start at the edge. Defaults to `start`. */
+  align?: BlockAlign;
+  /** The current step's id, controlled. Use `v-model:step`. */
+  step?: string;
+  /** The step shown at first. Defaults to the first step's id. */
+  defaultStep?: string;
+  /**
+   * Asked before the wizard leaves a step forwards: `next`, or `complete` on
+   * the last step. Return false, or a promise of it, to stay; showing why is
+   * the caller's, in the step's own fields. While a promise is pending the
+   * forward button shows loading and both buttons are disabled. A promise that
+   * rejects stays too. Going back never asks. A prop, not an event, because it
+   * returns an answer.
+   */
+  validateStep?: (step: string, direction: BlockWizardDirection) => boolean | Promise<boolean>;
+  /** Shows the forward button loading, and holds the wizard still, while the caller submits. Defaults to false. */
+  completing?: boolean;
+  /** The back button's text, such as "Back". */
+  backLabel: string;
+  /** The forward button's text on every step but the last, such as "Continue". */
+  nextLabel: string;
+  /** The forward button's text on the last step, such as "Create account". */
+  completeLabel: string;
+  /**
+   * When true, the indicator's earlier steps go back and the later ones can't
+   * be jumped to. False makes every step in the indicator a way to move; a
+   * jump forwards asks `validateStep` about the current step first. Defaults
+   * to true.
+   */
+  linear?: boolean;
+  /**
+   * What a screen reader hears after each step change, before the step's
+   * title, with `{current}` and `{total}` in place of the numbers. Defaults to
+   * "Step {current} of {total}".
+   */
+  stepLabel?: string;
+  /** Shown under an optional step's title in the indicator. Defaults to "Optional". */
+  optionalLabel?: string;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── CookieConsent ───────────────────────────────────────────────────────────
+
+/** One kind of cookie a visitor can allow or refuse. */
+export type ConsentCategory = BlockConsentCategoryData;
+
+/** A visitor's choices: each category's id, and whether it is allowed. */
+export type Consent = BlockConsentData;
+
+/** Which button saved a visitor's choices: `accept`, `reject` or `save`. */
+export type ConsentSource = BlockConsentSource;
+
+/**
+ * Slot: `message` (what the cookies are for, in a sentence or two, usually
+ * with a link to the policy). Other attributes, `class` included, fall
+ * through to the banner's region, or to the `dialog` variant's body.
+ *
+ * Emits `update:consent` and `consentChange` with every category's choice
+ * when a switch is flipped, and when accept or reject changes what the
+ * switches show, so `v-model:consent` controls them; `consentSave` with the
+ * choices and the button that saved them (`accept` sends every category true,
+ * `reject` every optional one false, and `save` the switches as they are set:
+ * storing the choice is the caller's, there); and `update:open` and
+ * `openChange`, always with `false`, when the block closes itself, which it
+ * does after any of its three saves, so `v-model:open` controls it.
+ */
+export interface CookieConsentProps {
+  /**
+   * `banner` is a strip that doesn't block the page, with the switches behind
+   * its customize button. It positions nothing itself: pinning it to the foot
+   * of the window is the page's own CSS. `dialog` is a modal dialog with the
+   * switches in it, which Escape and a click outside don't close: a visitor
+   * has to choose. Defaults to `banner`.
+   */
+  variant?: BlockCookieConsentVariant;
+  /** Whether it is showing, controlled. Closed, it renders nothing. Use `v-model:open`. */
+  open?: boolean;
+  /** Whether it starts out showing. Defaults to true. */
+  defaultOpen?: boolean;
+  /** A few words over the message. The `dialog` variant's heading, and its name. */
+  title?: string;
+  /**
+   * The kinds of cookie, each with a switch. A `required` one is on and can't
+   * be turned off; say why in its `description`.
+   */
+  categories: ConsentCategory[];
+  /** The switches' state, controlled. A required category is on whatever this says. Use `v-model:consent`. */
+  consent?: Consent;
+  /**
+   * The switches' state to start from. Defaults to the required categories on
+   * and the rest off.
+   */
+  defaultConsent?: Consent;
+  /** The accept button's text, such as "Accept all". */
+  acceptLabel: string;
+  /**
+   * The reject button's text, such as "Reject all". It is drawn exactly as the
+   * accept button is, at the same size.
+   */
+  rejectLabel: string;
+  /**
+   * `banner` only: the text of the button that opens the switches, such as
+   * "Customize". Required when a category is optional; without it the button
+   * isn't drawn.
+   */
+  customizeLabel?: string;
+  /**
+   * The text of the button that saves the switches as set, such as "Save
+   * choices". Required when a category is optional; without it the button
+   * isn't drawn.
+   */
+  saveLabel?: string;
+  /**
+   * `banner` only: the heading of the dialog its customize button opens, and
+   * that dialog's name. Required when a category is optional.
+   */
+  preferencesTitle?: string;
+  /**
+   * The name of the banner's region, unless `aria-label` or `aria-labelledby`
+   * names it, and of a dialog with no heading. Defaults to "Cookie consent".
+   */
+  regionLabel?: string;
+  /**
+   * The element to render instead of the block's own `<div>`: the banner's
+   * region, or the `dialog` variant's body.
+   */
+  as?: string;
+}
+
+// ── StatusPage ──────────────────────────────────────────────────────────────
+
+/** A button under a StatusPage's text: a link, drawn as a Button of its own `intent`. */
+export interface StatusPageAction extends BlockLink {
+  /** Defaults to `primary` for the first action and `secondary` for the rest. */
+  intent?: BlockButtonIntent;
+}
+
+/**
+ * Slots: the default (anything under the actions, such as a search field or
+ * an error's id) and `media` (`split` only: an illustration beside the text).
+ */
+export interface StatusPageProps extends BlockSectionProps, Omit<BlockHeadingProps, "title"> {
+  /**
+   * What the page reports: a page that wasn't found (`not-found`), something
+   * that failed (`error`), something that worked (`success`) or a planned
+   * outage (`maintenance`). It picks the icon, its colour and how the page is
+   * announced: an `error` is `role="alert"`, a `success` `role="status"`, and
+   * the others have no role. It says nothing about the copy. Defaults to
+   * `not-found`.
+   */
+  status?: BlockStatusPageStatus;
+  /**
+   * `centered` is one column, at most 40rem wide. `split` puts `media` beside
+   * the text once the section is 45rem wide, and under it narrower. Defaults
+   * to `centered`.
+   */
+  layout?: BlockStatusPageLayout;
+  /**
+   * Where the text sits in its column: on its axis (`center`) or at its start
+   * edge (`start`). Defaults to `center` when `centered` and `start` when
+   * `split`.
+   */
+  align?: BlockAlign;
+  /** An icon in place of the status's own. It keeps the status's colour. */
+  icon?: IconName | IconComponent;
+  /**
+   * A large, quiet figure above the title, such as "404". Decoration: it is
+   * hidden from a screen reader, so the title has to say what happened.
+   */
+  code?: string;
+  /**
+   * What happened, as a heading at `headingLevel`. It also names the section,
+   * unless `aria-label` or `aria-labelledby` does.
+   */
+  title: string;
+  /** The ways out, as buttons under the text, such as "Back to home". */
+  actions?: StatusPageAction[];
+  /** A router link for actions that have a `to`, such as `RouterLink`. */
+  linkAs?: BlockLinkAs;
+  /**
+   * The title's heading level. Defaults to 1, since this block is usually the
+   * whole page.
+   */
+  headingLevel?: BlockHeadingLevel;
+  /** The element to render instead of `<section>`. */
+  as?: string;
+}
+
+// ── Reviews ─────────────────────────────────────────────────────────────────
+
+/** The ratings behind the summary: the average, how many, and how they are spread. */
+export type ReviewSummary = BlockReviewSummaryData;
+
+/** One review. Its body is set as one paragraph. */
+export type Review = BlockReviewItemData;
+
+/**
+ * Slots: `actions` (buttons or links beside the heading), `action` (in the
+ * summary, under the distribution, such as a "Write a review" button),
+ * `footer` (under the list, such as pagination or a "Show more" button) and
+ * `no-reviews` (shown in place of the list when there are no reviews).
+ */
+export interface ReviewsProps extends BlockSectionProps, BlockHeadingProps {
+  /**
+   * The average, the number of ratings and how the scores are spread. The
+   * block does no averaging of its own: without a summary it shows the list
+   * alone.
+   */
+  summary?: ReviewSummary;
+  /** The reviews, in reading order. */
+  reviews: Review[];
+  /**
+   * `stacked` puts the summary above the list, in a reading column. `split`
+   * sets it beside the list from the md breakpoint, where it stays in view as
+   * the list scrolls. Defaults to `stacked`.
+   */
+  layout?: BlockReviewsLayout;
+  /** The scale the ratings are out of. Defaults to 5. */
+  max?: number;
+  /**
+   * The line under the average, such as "Based on 128 reviews". The caller
+   * writes it, plural and all.
+   */
+  summaryLabel?: string;
+  /**
+   * Each rating in words, for a screen reader, with `{rating}` and `{max}`
+   * replaced. The stars themselves are hidden from it. Defaults to
+   * "{rating} out of {max} stars".
+   */
+  ratingLabel?: string;
+  /**
+   * A distribution row's label, with `{stars}` replaced: shown before the bar,
+   * and the bar's accessible name. Defaults to "{stars}-star".
+   */
+  distributionLabel?: string;
+  /** Whether the heading centres or starts at the edge. Defaults to `center`. */
+  align?: BlockAlign;
   /** The element to render instead of `<section>`. */
   as?: string;
 }

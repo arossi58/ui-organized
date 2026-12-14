@@ -43,7 +43,9 @@ export const COMPONENT_SLUGS = [
   "command-menu",
   "comparison-table",
   "composed-chart",
+  "contact",
   "context-menu",
+  "cookie-consent",
   "data-table",
   "date-input",
   "date-range-input",
@@ -82,6 +84,7 @@ export const COMPONENT_SLUGS = [
   "kbd",
   "line-chart",
   "listbox",
+  "locations",
   "logo-cloud",
   "map-chart",
   "marimekko-chart",
@@ -113,6 +116,7 @@ export const COMPONENT_SLUGS = [
   "radio-group",
   "range",
   "rating-group",
+  "reviews",
   "sankey-chart",
   "scatter-chart",
   "scroll-area",
@@ -128,6 +132,7 @@ export const COMPONENT_SLUGS = [
   "split-section",
   "splitter",
   "stat",
+  "status-page",
   "steps",
   "sunburst-chart",
   "switch",
@@ -152,6 +157,7 @@ export const COMPONENT_SLUGS = [
   "video-embed",
   "waffle-chart",
   "waterfall-chart",
+  "wizard",
 ] as const;
 
 export type ComponentSlug = (typeof COMPONENT_SLUGS)[number];

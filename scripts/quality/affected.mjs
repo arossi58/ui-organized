@@ -224,6 +224,12 @@ const BLOCK_SLUGS = [
   "banner",
   "awards",
   "integrations",
+  "contact",
+  "locations",
+  "wizard",
+  "cookie-consent",
+  "status-page",
+  "reviews",
 ];
 
 /**

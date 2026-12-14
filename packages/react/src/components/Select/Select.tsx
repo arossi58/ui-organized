@@ -81,7 +81,9 @@ function SelectImpl(props: SelectProps) {
               },
             }
           : {
-              value: props.value != null ? [props.value] : undefined,
+              // "" is the controlled way to say nothing is chosen: the placeholder
+              // shows and the native select keeps its empty option.
+              value: props.value != null ? (props.value === "" ? [] : [props.value]) : undefined,
               defaultValue: props.defaultValue != null ? [props.defaultValue] : undefined,
               onValueChange: props.onValueChange
                 ? (details) => {

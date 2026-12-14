@@ -111,3 +111,38 @@ export type {
   BlockWidth,
   RenderLink,
 } from "./types.js";
+export {
+  Contact,
+  ContactDialog,
+  type ContactDialogProps,
+  type ContactField,
+  type ContactFormProps,
+  type ContactMethod,
+  type ContactProps,
+  type ContactTopics,
+} from "./components/Contact/index.js";
+export {
+  Locations,
+  type Location,
+  type LocationDetail,
+  type LocationsProps,
+} from "./components/Locations/index.js";
+export { Wizard, type WizardProps, type WizardStep } from "./components/Wizard/index.js";
+export {
+  CookieConsent,
+  type Consent,
+  type ConsentCategory,
+  type ConsentSource,
+  type CookieConsentProps,
+} from "./components/CookieConsent/index.js";
+export {
+  StatusPage,
+  type StatusPageAction,
+  type StatusPageProps,
+} from "./components/StatusPage/index.js";
+export {
+  Reviews,
+  type Review,
+  type ReviewSummary,
+  type ReviewsProps,
+} from "./components/Reviews/index.js";

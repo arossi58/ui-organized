@@ -6,7 +6,12 @@ import {
   UioCallToAction,
   UioCallToActionActions,
   UioComparisonTable,
+  UioContact,
+  UioContactDialog,
+  UioContactDialogTrigger,
   UioContainer,
+  UioCookieConsent,
+  UioCookieConsentMessage,
   UioFAQ,
   UioFeatureGrid,
   UioFeatureTabs,
@@ -21,22 +26,32 @@ import {
   UioHero,
   UioHeroActions,
   UioIntegrations,
+  UioLocations,
+  UioLocationsMap,
   UioLogoCloud,
   UioLogoCloudItemLogo,
   UioMetrics,
   UioPricing,
   UioProse,
+  UioReviews,
   UioSection,
   UioSplitSection,
   UioSplitSectionMedia,
+  UioStatusPage,
   UioTeam,
   UioTestimonials,
   UioTimeline,
+  UioWizard,
+  UioWizardStepContent,
   type AwardItem,
   type BannerCountdown,
   type BlockLink,
   type ComparisonGroup,
   type ComparisonPlan,
+  type ConsentCategory,
+  type ContactField,
+  type ContactMethod,
+  type ContactTopics,
   type FAQItem,
   type FeatureItem,
   type FeatureTabsItem,
@@ -45,13 +60,18 @@ import {
   type HeaderNavItem,
   type IntegrationItem,
   type IntegrationsFilter,
+  type Location,
   type LogoCloudItem,
   type MetricItem,
   type PricingPeriod,
   type PricingTier,
+  type Review,
+  type ReviewSummary,
+  type StatusPageAction,
   type TeamMember,
   type TestimonialItem,
   type TimelineItem,
+  type WizardStep,
 } from "@ui-organized/angular-blocks";
 
 /**
@@ -59,7 +79,10 @@ import {
  * inverse Section holding a heading and a Grid, a bare Container between
  * sections, then a SplitSection, a FeatureGrid, FeatureTabs, Metrics, a
  * LogoCloud, Integrations, a Gallery, Pricing, Testimonials, Awards, a Team,
- * a Timeline, a ComparisonTable, an FAQ, a CallToAction, Prose and a Footer. The smoke gate renders the production build and checks the classes,
+ * a Timeline, a ComparisonTable, an FAQ, Reviews, Locations, a Wizard, a
+ * Contact form with a ContactDialog's trigger, a StatusPage, a CallToAction,
+ * Prose, a Footer and a CookieConsent banner. The smoke gate renders the
+ * production build and checks the classes,
  * `data-tone` and the styles.
  *
  * No icons or trends: the app registers no icon set, and the gate wants a
@@ -102,6 +125,17 @@ import {
     UioProse,
     UioFooter,
     UioFooterBrand,
+    UioContact,
+    UioContactDialog,
+    UioContactDialogTrigger,
+    UioLocations,
+    UioLocationsMap,
+    UioWizard,
+    UioWizardStepContent,
+    UioCookieConsent,
+    UioCookieConsentMessage,
+    UioStatusPage,
+    UioReviews,
   ],
   template: `
     <div
@@ -174,6 +208,56 @@ import {
     <section uioTimeline title="The road so far" [items]="timeline" [reveal]="true"></section>
     <section uioComparisonTable title="Compare plans" [plans]="plans" [groups]="groups"></section>
     <section uioFAQ title="Questions" [items]="questions" [defaultOpen]="['free']"></section>
+    <section
+      uioReviews
+      title="What customers say"
+      summaryLabel="Based on 128 reviews"
+      [summary]="reviewSummary"
+      [reviews]="reviews"
+    ></section>
+    <section uioLocations title="Where to find us" [locations]="locations" [selectable]="true">
+      <div uioLocationsMap>A map of both places</div>
+    </section>
+    <section
+      uioWizard
+      title="Set up your account"
+      backLabel="Back"
+      nextLabel="Continue"
+      completeLabel="Finish"
+      [steps]="wizardSteps"
+    >
+      <ng-template uioWizardStepContent let-step
+        ><p>{{ step.title }} fields</p></ng-template
+      >
+    </section>
+    <section
+      uioContact
+      title="Talk to the team"
+      submitLabel="Send message"
+      honeypot="website"
+      [fields]="contactFields"
+      [topics]="contactTopics"
+      [methods]="contactMethods"
+    ></section>
+    <div uioContainer width="md">
+      <button uioButton type="button" intent="secondary" [uioContactDialogTrigger]="contactDialog">
+        Contact sales
+      </button>
+      <uio-contact-dialog
+        #contactDialog="uioContactDialog"
+        title="Contact sales"
+        submitLabel="Send"
+        [fields]="contactFields"
+      />
+    </div>
+    <section
+      uioStatusPage
+      status="success"
+      title="You are all set"
+      description="We sent a receipt to your inbox."
+      [headingLevel]="2"
+      [actions]="statusActions"
+    ></section>
     <section uioCallToAction title="Start today" variant="card" align="start">
       <div uioCallToActionActions><button uioButton type="button">Create an account</button></div>
     </section>
@@ -191,6 +275,18 @@ import {
     >
       <a uioFooterBrand href="/">UI Organized</a>
     </footer>
+    <div
+      uioCookieConsent
+      title="Cookies"
+      acceptLabel="Accept all"
+      rejectLabel="Reject all"
+      customizeLabel="Customize"
+      saveLabel="Save choices"
+      preferencesTitle="Cookie preferences"
+      [categories]="consentCategories"
+    >
+      <span uioCookieConsentMessage>We use cookies to keep the site working.</span>
+    </div>
   `,
 })
 export class App {
@@ -357,5 +453,89 @@ export class App {
   protected readonly questions: FAQItem[] = [
     { id: "free", question: "Is there a free plan?", answer: "Yes, with no time limit." },
     { id: "cancel", question: "How do I cancel?", answer: "From Settings, then Billing." },
+  ];
+
+  protected readonly reviewSummary: ReviewSummary = {
+    average: 4.6,
+    count: 128,
+    distribution: [86, 28, 9, 3, 2],
+  };
+
+  protected readonly reviews: Review[] = [
+    {
+      id: "rowan",
+      author: { name: "Rowan Hale", description: "Design lead" },
+      rating: 5,
+      title: "Fits our theme without a fight",
+      body: "We changed the tokens once and every component followed.",
+      date: "4 March 2026",
+      dateTime: "2026-03-04",
+      badge: "Verified",
+    },
+    { id: "iris", author: { name: "Iris Okafor" }, rating: 4.5, body: "Set up in an afternoon." },
+  ];
+
+  protected readonly locations: Location[] = [
+    {
+      id: "harbour",
+      name: "Harbour studio",
+      address: ["12 Quay Street", "Northport NP1 4AB"],
+      details: [
+        { label: "Hours", value: "Mon to Fri, 9:00 to 18:00" },
+        { label: "Phone", value: "+1 555 010 0142", href: "tel:+15550100142" },
+      ],
+      action: { label: "Get directions", href: "/directions/harbour" },
+    },
+    { id: "old-town", name: "Old Town office", address: ["48 Lantern Lane"] },
+  ];
+
+  protected readonly wizardSteps: WizardStep[] = [
+    { id: "account", title: "Account" },
+    { id: "profile", title: "Profile", description: "Tell us who you are.", optional: true },
+    { id: "review", title: "Review" },
+  ];
+
+  protected readonly contactFields: ContactField[] = [
+    { name: "name", label: "Name", required: true, width: "half", autoComplete: "name" },
+    { name: "email", label: "Email", type: "email", required: true, width: "half" },
+    {
+      name: "size",
+      label: "Team size",
+      type: "select",
+      placeholder: "Choose a size",
+      options: [
+        { value: "small", label: "1 to 20" },
+        { value: "large", label: "More than 20" },
+      ],
+    },
+    { name: "message", label: "Message", type: "textarea", required: true },
+  ];
+
+  protected readonly contactTopics: ContactTopics = {
+    label: "What is this about?",
+    options: [
+      { value: "sales", label: "Sales" },
+      { value: "support", label: "Support" },
+    ],
+  };
+
+  protected readonly contactMethods: ContactMethod[] = [
+    {
+      id: "email",
+      title: "Email",
+      description: "We reply within one working day.",
+      action: { label: "hello@example.com", href: "mailto:hello@example.com" },
+    },
+    { id: "post", title: "Post", description: "12 Quay Street, Northport" },
+  ];
+
+  protected readonly statusActions: StatusPageAction[] = [
+    { label: "Go to the dashboard", href: "/app" },
+    { label: "Read the docs", href: "/docs", intent: "link" },
+  ];
+
+  protected readonly consentCategories: ConsentCategory[] = [
+    { id: "necessary", label: "Necessary", required: true },
+    { id: "analytics", label: "Analytics", description: "Count visits, with no names attached." },
   ];
 }

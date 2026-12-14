@@ -115,6 +115,8 @@ import { iconExamples } from "./icon";
 import { pinInputExamples } from "./pin-input";
 import { tagsInputExamples } from "./tags-input";
 import { teamExamples } from "./team";
+import { locationsExamples } from "./locations";
+import { reviewsExamples } from "./reviews";
 import { editableExamples } from "./editable";
 import { emptyStateExamples } from "./empty-state";
 import { faqExamples } from "./faq";
@@ -145,6 +147,10 @@ import { floatingPanelExamples } from "./floating-panel";
 import { splitterExamples } from "./splitter";
 import { tourExamples } from "./tour";
 import { galleryExamples } from "./gallery";
+import { contactExamples } from "./contact";
+import { wizardExamples } from "./wizard";
+import { cookieConsentExamples } from "./cookie-consent";
+import { statusPageExamples } from "./status-page";
 
 const EXAMPLES: Record<string, UsageExampleSet> = {
   button: buttonExamples,
@@ -256,6 +262,8 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "pin-input": pinInputExamples,
   "tags-input": tagsInputExamples,
   team: teamExamples,
+  locations: locationsExamples,
+  reviews: reviewsExamples,
   editable: editableExamples,
   "empty-state": emptyStateExamples,
   faq: faqExamples,
@@ -286,6 +294,10 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   splitter: splitterExamples,
   tour: tourExamples,
   gallery: galleryExamples,
+  contact: contactExamples,
+  wizard: wizardExamples,
+  "cookie-consent": cookieConsentExamples,
+  "status-page": statusPageExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */

@@ -1,0 +1,45 @@
+/* What mossway.co's header and footer carry that no block draws: the wordmark
+   and the site's address. The same rules as the landing page's own. */
+
+.wordmark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-interactive);
+  background: none;
+  color: var(--color-content-primary);
+  cursor: pointer;
+}
+
+.wordmark:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+.wordmarkMark {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  border-radius: var(--border-radius-full);
+  background: var(--color-interactive-primary-default);
+  color: var(--color-interactive-contents);
+}
+
+.wordmarkText {
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-heading-small);
+  line-height: var(--type-leading-heading-small);
+  font-weight: var(--type-weight-heading-heavy);
+  letter-spacing: -0.01em;
+}
+
+/* The site's address, at the end of the Footer's legal row. */
+.domain {
+  color: var(--color-content-tertiary);
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+}
