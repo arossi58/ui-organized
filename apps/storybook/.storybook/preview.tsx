@@ -225,6 +225,7 @@ const preview: Preview = {
             "Charts",
             "Layout",
             "Blocks",
+            "App Blocks",
           ],
           "*",
         ],
