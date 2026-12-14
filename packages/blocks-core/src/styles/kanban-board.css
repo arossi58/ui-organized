@@ -1,1 +1,336 @@
-/* kanban-board: written in wave 6. */
+/*
+ * KanbanBoard: columns of cards, moved from a menu on each card or by drag.
+ *
+ *   section.block-kanban-board(.block-kanban-board--read-only)[aria-labelledby]
+ *     div.block-kanban-board__header
+ *       div.block-kanban-board__heading
+ *         h*.block-kanban-board__title
+ *         p.block-kanban-board__description                    (if any)
+ *       div.block-kanban-board__actions                        (if any)
+ *     ul.block-kanban-board__columns
+ *       li.block-kanban-board__lane[data-column-id]
+ *         section.block-kanban-board__column[aria-labelledby="<title id> <count id>"]
+ *             [data-over-limit?][data-drop-target?]               (the drop zone)
+ *           div.block-kanban-board__column-header
+ *             h*.block-kanban-board__column-title                (a level below the board's)
+ *             span.tag.block-kanban-board__count[aria-hidden]    (the count as drawn; caution over its limit)
+ *             span.block-kanban-board__hidden                    (the count in words; names the column with the title)
+ *             div.block-kanban-board__column-actions             (if columnActions gives anything)
+ *           div.block-kanban-board__body[data-drop-end?]
+ *             ol.block-kanban-board__cards                       (if the column has cards)
+ *               li.block-kanban-board__item[data-kanban-card][draggable][data-dragging?][data-drop-before?]
+ *                 div.card.block-kanban-board__card
+ *                   div.block-kanban-board__card-header
+ *                     h*.block-kanban-board__card-title           (a level below the column's: a link, a button or text)
+ *                     button.btn.block-kanban-board__move[data-kanban-move]  (the Move menu's trigger, unless
+ *                                                                read-only or the card can't move)
+ *                   p.block-kanban-board__card-description       (if any)
+ *                   ul.block-kanban-board__tags > li > span.tag  (if any)
+ *                   div.block-kanban-board__card-content         (if cardContent gives anything)
+ *                   div.block-kanban-board__card-footer          (if a meta line or assignees)
+ *                     p.block-kanban-board__meta
+ *                     div.avatar-group
+ *             div.block-kanban-board__empty                      (if the column has no cards)
+ *           div.block-kanban-board__column-footer                (if columnFooter gives anything)
+ *     p.block-kanban-board__hidden#drag                          (if dragLabel and cards can be dragged)
+ *     p.block-kanban-board__status[role=status]                  (visually hidden; empty until a move lands)
+ *
+ * Not a section band: the root is the size container (`block-content`), so
+ * the board steps against its own width. The columns scroll sideways inside
+ * the board, never the page: narrow, each is most of the board's width and
+ * snaps into place; from 45rem they share the width, down to 16rem each,
+ * and scroll past that.
+ *
+ * A drag draws its drop indicator from data attributes: a line above the card
+ * the dragged one would land before (`data-drop-before`), or after the last
+ * card (`data-drop-end`), and an outline on the column under the pointer.
+ */
+
+.block-kanban-board {
+  container: block-content / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+  min-inline-size: 0;
+  color: var(--color-content-primary);
+}
+
+/* ─── header ───────────────────────────────────────────────────────────── */
+
+.block-kanban-board__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-space-03) var(--spacing-space-04);
+  min-inline-size: 0;
+}
+
+.block-kanban-board__heading {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  min-inline-size: 0;
+}
+
+.block-kanban-board__title,
+.block-kanban-board__description {
+  margin: 0;
+}
+
+.block-kanban-board__description {
+  color: var(--color-content-secondary);
+}
+
+.block-kanban-board__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02);
+}
+
+/* ─── columns ──────────────────────────────────────────────────────────── */
+
+.block-kanban-board__columns {
+  display: grid;
+  grid-auto-columns: 85%;
+  grid-auto-flow: column;
+  align-items: start;
+  gap: var(--spacing-space-03);
+  margin: 0;
+  /* Room for a focus ring at the edges, which the scroller would clip. */
+  padding: var(--spacing-space-01);
+  margin-inline: calc(-1 * var(--spacing-space-01));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--spacing-space-01);
+  list-style: none;
+}
+
+.block-kanban-board__lane {
+  display: flex;
+  min-inline-size: 0;
+  scroll-snap-align: start;
+}
+
+.block-kanban-board__column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+  min-inline-size: 0;
+  padding: var(--spacing-space-03);
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--border-radius-04);
+  background-color: var(--color-surface-secondary);
+}
+
+.block-kanban-board__column[data-drop-target] {
+  outline: 2px dashed var(--color-interactive-focus);
+  outline-offset: -2px;
+}
+
+.block-kanban-board__column-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  min-block-size: var(--control-height-sm);
+  min-inline-size: 0;
+  padding-inline-start: var(--spacing-space-01);
+}
+
+.block-kanban-board__column-title {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.block-kanban-board__count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.block-kanban-board__column-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--spacing-space-01);
+  margin-inline-start: auto;
+}
+
+/* ─── cards ────────────────────────────────────────────────────────────── */
+
+.block-kanban-board__body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: calc(var(--spacing-space-08) * 2);
+}
+
+.block-kanban-board__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-kanban-board__item {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.block-kanban-board__item[draggable="true"] {
+  cursor: grab;
+}
+
+.block-kanban-board__item[data-dragging] {
+  opacity: 0.5;
+}
+
+/* The drop indicator: a line in the gap above a card, or under the last. */
+.block-kanban-board__item[data-drop-before]::before,
+.block-kanban-board__body[data-drop-end] > .block-kanban-board__cards::after {
+  position: absolute;
+  inset-inline: 0;
+  block-size: 2px;
+  border-radius: var(--border-radius-full);
+  background-color: var(--color-interactive-focus);
+  content: "";
+  pointer-events: none;
+}
+
+.block-kanban-board__item[data-drop-before]::before {
+  inset-block-start: calc(-1 * var(--spacing-space-01) - 1px);
+}
+
+.block-kanban-board__body[data-drop-end] > .block-kanban-board__cards {
+  position: relative;
+}
+
+.block-kanban-board__body[data-drop-end] > .block-kanban-board__cards::after {
+  inset-block-end: calc(-1 * var(--spacing-space-01) - 1px);
+}
+
+/* Two classes, over the Card's own padding and gap in either import order. */
+.block-kanban-board .block-kanban-board__card {
+  gap: var(--spacing-space-02);
+  padding: var(--spacing-space-03);
+  /* The Card clips its content, which would cut a focus ring at its edge. */
+  overflow: visible;
+}
+
+.block-kanban-board__card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-space-02);
+  min-inline-size: 0;
+}
+
+.block-kanban-board__card-title {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  padding-block: var(--spacing-space-01);
+  overflow-wrap: anywhere;
+}
+
+/* A link or button title reads as the card's text, not as a control beside it. */
+.block-kanban-board .block-kanban-board__card-title .btn {
+  block-size: auto;
+  min-block-size: 0;
+  padding: 0;
+  font: inherit;
+  text-align: start;
+  white-space: normal;
+}
+
+/* Half a control's height above and below the title's first line, so the
+   Move button sits level with it without growing the card. */
+.block-kanban-board .block-kanban-board__move {
+  flex: none;
+  margin-block: calc(-1 * var(--spacing-space-01));
+  margin-inline-end: calc(-1 * var(--spacing-space-01));
+}
+
+.block-kanban-board__card-description,
+.block-kanban-board__meta {
+  margin: 0;
+  color: var(--color-content-secondary);
+}
+
+.block-kanban-board__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-01);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-kanban-board__card-content {
+  min-inline-size: 0;
+}
+
+.block-kanban-board__card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-space-02);
+  min-inline-size: 0;
+}
+
+.block-kanban-board__card-footer > .avatar-group {
+  margin-inline-start: auto;
+}
+
+.block-kanban-board__empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-space-04);
+  border: 1px dashed var(--color-border-primary);
+  border-radius: var(--border-radius-02);
+  color: var(--color-content-secondary);
+  text-align: center;
+}
+
+.block-kanban-board__column-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02);
+}
+
+.block-kanban-board__hidden,
+.block-kanban-board__status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@container block-content (min-width: 30rem) {
+  .block-kanban-board__columns {
+    grid-auto-columns: minmax(16rem, 70%);
+  }
+}
+
+@container block-content (min-width: 45rem) {
+  .block-kanban-board__columns {
+    grid-auto-columns: minmax(16rem, 1fr);
+    gap: var(--spacing-space-04);
+    scroll-snap-type: x proximity;
+  }
+}
