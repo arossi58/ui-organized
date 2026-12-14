@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import {
   AvatarGroup,
   Button,
@@ -18,15 +18,16 @@ import {
   Input,
   Listbox,
   PageHeader,
-  Popover,
-  PopoverContent,
-  PopoverTitle,
-  PopoverTrigger,
-  SegmentedControl,
   Select,
   Switch,
   useToastManager,
 } from "@ui-organized/react";
+import {
+  EventCalendar,
+  type EventCalendarEvent,
+  type EventCalendarRange,
+  type EventCalendarView,
+} from "@ui-organized/react-blocks";
 import { GanttChart } from "@ui-organized/react-charts";
 import { useAppIcon } from "../icons";
 import { ME, TEAM } from "../data";
@@ -41,8 +42,6 @@ import {
   type CalendarId,
 } from "./SchedulePage.data";
 import styles from "./SchedulePage.module.css";
-
-const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
 
 // ─── Dates ────────────────────────────────────────────────────────────────────
 // Everything is an ISO calendar date counted in whole UTC days, so no reader's
@@ -66,8 +65,6 @@ const serial = (iso: string) => {
 const fromSerial = (n: number) => new Date(n * DAY_MS).toISOString().slice(0, 10);
 const addDays = (iso: string, n: number) => fromSerial(serial(iso) + n);
 const weekdayOf = (iso: string) => new Date(serial(iso) * DAY_MS).getUTCDay();
-/** Weeks start on Monday, as the team's do. */
-const mondayOf = (iso: string) => addDays(iso, -((weekdayOf(iso) + 6) % 7));
 
 function addMonths(iso: string, n: number): string {
   const { y, m, d } = ymd(iso);
@@ -99,24 +96,6 @@ const minutes = (hhmm: string) => {
 const clock = (total: number) =>
   `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 
-const occursOn = (e: CalendarEvent, iso: string) => {
-  const s = serial(iso);
-  return s >= serial(e.date) && s <= serial(e.until ?? e.date);
-};
-
-function rangeLabel(view: ViewMode, selected: string): string {
-  const { y, m } = ymd(selected);
-  if (view === "day") return `${longDate(selected)} ${y}`;
-  if (view === "month") return `${MONTHS[m - 1]} ${y}`;
-  const start = mondayOf(selected);
-  const end = addDays(start, 6);
-  const a = ymd(start);
-  const b = ymd(end);
-  if (a.y !== b.y) return `${a.d} ${MONTHS[a.m - 1]} ${a.y} to ${b.d} ${MONTHS[b.m - 1]} ${b.y}`;
-  if (a.m !== b.m) return `${a.d} ${MONTHS[a.m - 1]} to ${b.d} ${MONTHS[b.m - 1]} ${b.y}`;
-  return `${a.d} to ${b.d} ${MONTHS[b.m - 1]} ${b.y}`;
-}
-
 // ─── Calendars and people ─────────────────────────────────────────────────────
 
 const calendarOf = (id: CalendarId) => CALENDARS.find((c) => c.id === id) ?? CALENDARS[0]!;
@@ -137,86 +116,70 @@ function peopleText(ids: string[]): string {
   return `${names.slice(0, 2).join(", ")} and ${names.length - 2} others`;
 }
 
-// ─── Grid geometry ────────────────────────────────────────────────────────────
+// ─── The calendar's words ─────────────────────────────────────────────────────
+// EventCalendar formats nothing and never reads the clock: the page gives it
+// its own British dates and 24-hour GMT times, and its own today and now.
 
-const FIRST_HOUR = 7;
-const LAST_HOUR = 21;
-const HOURS = Array.from({ length: LAST_HOUR - FIRST_HOUR }, (_, i) => FIRST_HOUR + i);
+function formatTitle(range: EventCalendarRange): string {
+  const { y, m } = ymd(range.date);
+  if (range.view === "day") return `${longDate(range.date)} ${y}`;
+  if (range.view === "month" || range.view === "agenda") return `${MONTHS[m - 1]} ${y}`;
+  const a = ymd(range.start);
+  const b = ymd(range.end);
+  if (a.y !== b.y) return `${a.d} ${MONTHS[a.m - 1]} ${a.y} to ${b.d} ${MONTHS[b.m - 1]} ${b.y}`;
+  if (a.m !== b.m) return `${a.d} ${MONTHS[a.m - 1]} to ${b.d} ${MONTHS[b.m - 1]} ${b.y}`;
+  return `${a.d} to ${b.d} ${MONTHS[b.m - 1]} ${b.y}`;
+}
 
-/**
- * Lanes for events that overlap. Each later lane is drawn offset to the right
- * and on top, as Google Calendar does, so every event keeps most of the
- * column's width instead of a sliver of it.
- */
-function layoutDay(events: CalendarEvent[]): Map<string, { lane: number; lanes: number }> {
-  const sorted = [...events].sort(
-    (a, b) => minutes(a.start!) - minutes(b.start!) || minutes(b.end!) - minutes(a.end!),
-  );
-  const out = new Map<string, { lane: number; lanes: number }>();
-  let cluster: { id: string; lane: number }[] = [];
-  let laneEnds: number[] = [];
-  let clusterEnd = -1;
-  const flush = () => {
-    for (const c of cluster) out.set(c.id, { lane: c.lane, lanes: laneEnds.length });
-    cluster = [];
-    laneEnds = [];
-    clusterEnd = -1;
+const formatWeekday = (iso: string, style: "short" | "long") =>
+  style === "short" ? WEEKDAYS[weekdayOf(iso)]!.slice(0, 3) : WEEKDAYS[weekdayOf(iso)]!;
+
+/** Times are already 24-hour GMT, as the team reads them. */
+const formatTime = (hhmm: string) => hhmm;
+
+const VIEW_LABELS: Record<EventCalendarView, string> = {
+  month: "Month",
+  week: "Week",
+  day: "Day",
+  agenda: "Agenda",
+};
+
+/** An event as the calendar takes it. Its calendar's name rides in the description, so colour is never the only clue. */
+function toCalendarEvent(e: CalendarEvent): EventCalendarEvent {
+  const cal = calendarOf(e.calendar);
+  return {
+    id: e.id,
+    title: e.title,
+    start: e.start ? `${e.date}T${e.start}` : e.date,
+    end: e.start ? `${e.date}T${e.end}` : (e.until ?? e.date),
+    allDay: !e.start,
+    color: cal.chart as EventCalendarEvent["color"],
+    description: e.location ? `${cal.label}, ${e.location}` : cal.label,
   };
-  for (const e of sorted) {
-    const s = minutes(e.start!);
-    const end = minutes(e.end!);
-    if (cluster.length && s >= clusterEnd) flush();
-    let lane = laneEnds.findIndex((t) => t <= s);
-    if (lane === -1) {
-      lane = laneEnds.length;
-      laneEnds.push(end);
-    } else {
-      laneEnds[lane] = end;
-    }
-    cluster.push({ id: e.id, lane });
-    clusterEnd = Math.max(clusterEnd, end);
-  }
-  flush();
-  return out;
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
-
-type ViewMode = "day" | "week" | "month";
-
-const VIEW_ITEMS = [
-  { value: "day", label: "Day" },
-  { value: "week", label: "Week" },
-  { value: "month", label: "Month" },
-];
 
 const CALENDAR_OPTIONS = CALENDARS.map((c) => ({ value: c.id, label: c.label }));
 
 export function SchedulePage() {
   const icon = useAppIcon();
   const toast = useToastManager();
-  const rangeId = useId();
   const [selected, setSelected] = useState(TODAY);
-  const [view, setView] = useState<ViewMode>("week");
+  const [view, setView] = useState<EventCalendarView>("week");
   const [visible, setVisible] = useState<string[]>(() => CALENDARS.map((c) => c.id));
   const [events, setEvents] = useState<CalendarEvent[]>(EVENTS);
+  const [openId, setOpenId] = useState<string | null>(null);
 
-  const shown = useMemo(() => events.filter((e) => visible.includes(e.calendar)), [events, visible]);
-  const pickerValue = useMemo(() => [selected], [selected]);
-  const days = useMemo(
-    () => (view === "day" ? [selected] : Array.from({ length: 7 }, (_, i) => addDays(mondayOf(selected), i))),
-    [view, selected],
+  const shown = useMemo(
+    () => events.filter((e) => visible.includes(e.calendar)).map(toCalendarEvent),
+    [events, visible],
   );
-
-  const step = (dir: 1 | -1) =>
-    setSelected((s) => (view === "day" ? addDays(s, dir) : view === "week" ? addDays(s, 7 * dir) : addMonths(s, dir)));
-
-  const openDay = (iso: string) => {
-    setSelected(iso);
-    setView("day");
-  };
+  const pickerValue = useMemo(() => [selected], [selected]);
+  const open = events.find((e) => e.id === openId) ?? null;
 
   const remove = (event: CalendarEvent) => {
+    setOpenId(null);
     setEvents((es) => es.filter((e) => e.id !== event.id));
     toast.add({ title: "Event deleted", description: `${event.title} is off the calendar.`, type: "success" });
   };
@@ -245,12 +208,6 @@ export function SchedulePage() {
               value={pickerValue}
               onValueChange={(v) => v[0] && setSelected(v[0])}
             />
-            <SegmentedControl
-              aria-label="Calendar view"
-              items={VIEW_ITEMS}
-              value={view}
-              onValueChange={(v) => setView(v as ViewMode)}
-            />
             <NewEventDialog defaultDate={selected} onCreate={create} />
           </div>
         }
@@ -278,47 +235,46 @@ export function SchedulePage() {
           />
         </aside>
 
-        <section className={styles.main} aria-labelledby={rangeId}>
-          <div className={styles.toolbar}>
-            <Button intent="secondary" size="sm" onClick={() => setSelected(TODAY)}>
-              Today
-            </Button>
-            <div className={styles.stepper}>
-              <Button
-                intent="ghost"
-                size="sm"
-                icon={icon("chevronLeft")}
-                aria-label={`Previous ${view}`}
-                onClick={() => step(-1)}
-              />
-              <Button
-                intent="ghost"
-                size="sm"
-                icon={icon("chevronRight")}
-                aria-label={`Next ${view}`}
-                onClick={() => step(1)}
-              />
-            </div>
-            <h2 id={rangeId} className={styles.range} aria-live="polite">
-              {rangeLabel(view, selected)}
-            </h2>
-            <span className={styles.zone}>
-              <Icon name={icon("clock")} size={16} />
-              Times in GMT
-            </span>
-          </div>
-
+        <div className={styles.main}>
           {visible.length === 0 && (
             <p className={styles.hidden}>Every calendar is hidden. Switch one on under Calendars to see its events.</p>
           )}
-
-          {view === "month" ? (
-            <MonthGrid month={selected} selected={selected} events={shown} onOpenDay={openDay} onDelete={remove} />
-          ) : (
-            <TimeGrid days={days} events={shown} onOpenDay={openDay} onDelete={remove} single={view === "day"} />
-          )}
-        </section>
+          <EventCalendar
+            title="Team calendar"
+            events={shown}
+            view={view}
+            onViewChange={setView}
+            viewLabels={VIEW_LABELS}
+            viewLabel="Calendar view"
+            date={selected}
+            onDateChange={setSelected}
+            today={TODAY}
+            now={NOW_TIME}
+            todayLabel="Today"
+            previousLabel={`Previous ${view === "agenda" ? "month" : view}`}
+            nextLabel={`Next ${view === "agenda" ? "month" : view}`}
+            formatTitle={formatTitle}
+            formatWeekday={formatWeekday}
+            formatDay={longDate}
+            formatTime={formatTime}
+            weekStartsOn={1}
+            dayStartHour={7}
+            dayEndHour={21}
+            allDayLabel="All day"
+            noEventsLabel="No events"
+            continuedLabel="Continued"
+            onEventActivate={setOpenId}
+            actions={
+              <span className={styles.zone}>
+                <Icon name={icon("clock")} size={16} />
+                Times in GMT
+              </span>
+            }
+          />
+        </div>
       </div>
+
+      <EventDetails event={open} onClose={() => setOpenId(null)} onDelete={remove} />
 
       <Card padding="lg">
         <GanttChart
@@ -339,303 +295,72 @@ export function SchedulePage() {
   );
 }
 
-// ─── Event and its details ────────────────────────────────────────────────────
+// ─── An event's details ───────────────────────────────────────────────────────
 
-function EventPopover({
+/** What opens when an event on the calendar is pressed: everything about it, and a way to delete it. */
+function EventDetails({
   event,
-  className,
-  style,
-  children,
+  onClose,
   onDelete,
 }: {
-  event: CalendarEvent;
-  className: string;
-  style?: CSSProperties;
-  children: ReactNode;
+  event: CalendarEvent | null;
+  onClose: () => void;
   onDelete: (e: CalendarEvent) => void;
 }) {
   const icon = useAppIcon();
-  const cal = calendarOf(event.calendar);
-  const people = event.attendees.map((id) => person(id)).filter((p) => p != null);
+  // Keeps the last event while the dialog animates closed.
+  const [last, setLast] = useState(event);
+  if (event && event !== last) setLast(event);
+  const shownEvent = event ?? last;
+  if (!shownEvent) return null;
+
+  const cal = calendarOf(shownEvent.calendar);
+  const people = shownEvent.attendees.map((id) => person(id)).filter((p) => p != null);
+  const video = shownEvent.location?.startsWith("Video") || shownEvent.location?.startsWith("Livestream");
 
   return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          <button
-            type="button"
-            className={className}
-            style={{ ...chartVar(event.calendar), ...style }}
-            title={event.start ? `${event.title}, ${event.start} to ${event.end}` : event.title}
-          />
-        }
-        aria-label={`${event.title}, ${whenText(event)}, ${cal.label}`}
-      >
-        {children}
-      </PopoverTrigger>
-      <PopoverContent side="right" align="start" className={styles.details} style={chartVar(event.calendar)}>
-        <PopoverTitle className={styles.detailsTitle}>{event.title}</PopoverTitle>
+    <Dialog open={event !== null} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent size="sm" className={styles.details} style={chartVar(shownEvent.calendar)}>
+        <DialogTitle>{shownEvent.title}</DialogTitle>
+        <DialogDescription>{whenText(shownEvent)}</DialogDescription>
         <ul className={styles.facts}>
-          <li>
-            <Icon name={icon("clock")} size={16} />
-            <span>{whenText(event)}</span>
-          </li>
           <li>
             <span className={styles.factDot} aria-hidden="true" />
             <span>{cal.label}</span>
           </li>
-          {event.location && (
+          {shownEvent.location && (
             <li>
-              <Icon name={icon(event.location.startsWith("Video") || event.location.startsWith("Livestream") ? "video" : "mapPin")} size={16} />
-              <span>{event.location}</span>
+              <Icon name={icon(video ? "video" : "mapPin")} size={16} />
+              <span>{shownEvent.location}</span>
             </li>
           )}
-          {event.series && (
+          {shownEvent.series && (
             <li>
               <Icon name={icon("refresh")} size={16} />
               <span>Part of a repeating series</span>
             </li>
           )}
         </ul>
-        {event.notes && <p className={styles.notes}>{event.notes}</p>}
+        {shownEvent.notes && <p className={styles.notes}>{shownEvent.notes}</p>}
         {people.length > 0 && (
           <div className={styles.people}>
             <AvatarGroup
               items={people.map((p) => ({ name: p.name, src: personPhoto(p.name) }))}
               max={5}
               size="sm"
-              label={`${people.length === 1 ? "Attendee" : "Attendees"} of ${event.title}`}
+              label={`${people.length === 1 ? "Attendee" : "Attendees"} of ${shownEvent.title}`}
             />
-            <span>{peopleText(event.attendees)}</span>
+            <span>{peopleText(shownEvent.attendees)}</span>
           </div>
         )}
-        <div className={styles.detailsActions}>
-          <Button intent="destructive-ghost" size="sm" icon={icon("trash")} onClick={() => onDelete(event)}>
+        <DialogFooter className={styles.detailsActions}>
+          <Button intent="destructive-ghost" size="sm" icon={icon("trash")} onClick={() => onDelete(shownEvent)}>
             Delete event
           </Button>
-        </div>
-      </PopoverContent>
-    </Popover>
-  );
-}
-
-// ─── Day and week ─────────────────────────────────────────────────────────────
-
-function TimeGrid({
-  days,
-  events,
-  single,
-  onOpenDay,
-  onDelete,
-}: {
-  days: string[];
-  events: CalendarEvent[];
-  single: boolean;
-  onOpenDay: (iso: string) => void;
-  onDelete: (e: CalendarEvent) => void;
-}) {
-  const first = serial(days[0]!);
-  const last = serial(days[days.length - 1]!);
-  const allDay = events
-    .filter((e) => !e.start && serial(e.date) <= last && serial(e.until ?? e.date) >= first)
-    .sort((a, b) => serial(a.date) - serial(b.date) || a.title.localeCompare(b.title));
-
-  const gridStyle = { "--days": days.length, "--rows": HOURS.length } as CSSProperties;
-
-  return (
-    <div className={cx(styles.gridScroll, single && styles.gridSingle)}>
-      <div className={styles.grid} style={gridStyle}>
-        <div className={styles.heads}>
-          <span className={styles.corner} aria-hidden="true" />
-          {days.map((iso) => {
-            const { d } = ymd(iso);
-            const today = iso === TODAY;
-            return (
-              <div key={iso} className={cx(styles.head, today && styles.headToday)}>
-                <button
-                  type="button"
-                  className={styles.headButton}
-                  onClick={() => onOpenDay(iso)}
-                  aria-label={`${longDate(iso)}${today ? ", today" : ""}. Show the day`}
-                  aria-current={today ? "date" : undefined}
-                >
-                  <span className={styles.headDay}>{WEEKDAYS[weekdayOf(iso)]!.slice(0, 3)}</span>
-                  <span className={styles.headDate}>{d}</span>
-                </button>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className={styles.allDayRow}>
-          <span className={styles.gutterLabel}>All day</span>
-          <div className={styles.allDayLane}>
-            {allDay.map((e) => {
-              const from = Math.max(0, serial(e.date) - first);
-              const to = Math.min(days.length - 1, serial(e.until ?? e.date) - first);
-              return (
-                <EventPopover
-                  key={e.id}
-                  event={e}
-                  className={styles.span}
-                  style={{ gridColumn: `${from + 1} / ${to + 2}` }}
-                  onDelete={onDelete}
-                >
-                  <span className={styles.spanTitle}>{e.title}</span>
-                </EventPopover>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className={styles.body}>
-          <div className={styles.hours} aria-hidden="true">
-            {HOURS.map((h) => (
-              <span key={h} className={styles.hour} style={{ "--at": h - FIRST_HOUR } as CSSProperties}>
-                {clock(h * 60)}
-              </span>
-            ))}
-          </div>
-          {days.map((iso) => {
-            const timed = events.filter((e) => e.start && e.date === iso);
-            const lanes = layoutDay(timed);
-            return (
-              <div key={iso} className={cx(styles.column, iso === TODAY && styles.columnToday)}>
-                <h3 className={styles.srOnly}>{longDate(iso)}</h3>
-                {timed.map((e) => {
-                  const start = Math.max(minutes(e.start!), FIRST_HOUR * 60);
-                  const end = Math.min(minutes(e.end!), LAST_HOUR * 60);
-                  const place = lanes.get(e.id) ?? { lane: 0, lanes: 1 };
-                  const len = (end - start) / 60;
-                  // Title first, always: a short block keeps it on one line
-                  // beside its start time, a longer one gets the lines it has
-                  // room for above the full time range.
-                  const short = end - start <= 45;
-                  return (
-                    <EventPopover
-                      key={e.id}
-                      event={e}
-                      className={cx(styles.block, short && styles.blockShort)}
-                      style={
-                        {
-                          "--top": (start - FIRST_HOUR * 60) / 60,
-                          "--len": len,
-                          "--lane": place.lane,
-                          "--lanes": place.lanes,
-                          "--clamp": Math.max(1, Math.floor(len * 2) - 1),
-                        } as CSSProperties
-                      }
-                      onDelete={onDelete}
-                    >
-                      <span className={styles.blockTitle}>{e.title}</span>
-                      <span className={styles.blockTime}>{short ? e.start : `${e.start}–${e.end}`}</span>
-                    </EventPopover>
-                  );
-                })}
-                {timed.length === 0 && <p className={styles.srOnly}>No timed events</p>}
-                {iso === TODAY && (
-                  <span
-                    className={styles.now}
-                    style={{ "--top": (minutes(NOW_TIME) - FIRST_HOUR * 60) / 60 } as CSSProperties}
-                    aria-hidden="true"
-                  />
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── Month ────────────────────────────────────────────────────────────────────
-
-const MONTH_SHOWN = 3;
-
-function MonthGrid({
-  month,
-  selected,
-  events,
-  onOpenDay,
-  onDelete,
-}: {
-  month: string;
-  selected: string;
-  events: CalendarEvent[];
-  onOpenDay: (iso: string) => void;
-  onDelete: (e: CalendarEvent) => void;
-}) {
-  const { y, m } = ymd(month);
-  const firstOfMonth = `${y}-${String(m).padStart(2, "0")}-01`;
-  const lastOfMonth = addDays(addMonths(firstOfMonth, 1), -1);
-  const start = mondayOf(firstOfMonth);
-  const weeks = Math.ceil((serial(lastOfMonth) - serial(start) + 1) / 7);
-  const cells = Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i));
-
-  return (
-    <div className={styles.gridScroll}>
-      <div className={styles.month}>
-        <div className={styles.monthHead} aria-hidden="true">
-          {[1, 2, 3, 4, 5, 6, 0].map((w) => (
-            <span key={w}>{WEEKDAYS[w]!.slice(0, 3)}</span>
-          ))}
-        </div>
-        <ol className={styles.monthCells}>
-          {cells.map((iso) => {
-            const dayEvents = events
-              .filter((e) => occursOn(e, iso))
-              .sort((a, b) => (a.start ? minutes(a.start) : -1) - (b.start ? minutes(b.start) : -1));
-            const outside = ymd(iso).m !== m;
-            const more = dayEvents.length - MONTH_SHOWN;
-            return (
-              <li
-                key={iso}
-                className={cx(
-                  styles.cell,
-                  outside && styles.cellOutside,
-                  iso === TODAY && styles.cellToday,
-                  iso === selected && styles.cellSelected,
-                )}
-              >
-                <button
-                  type="button"
-                  className={styles.cellDate}
-                  onClick={() => onOpenDay(iso)}
-                  aria-label={`${longDate(iso)}, ${dayEvents.length === 0 ? "no events" : `${dayEvents.length} ${dayEvents.length === 1 ? "event" : "events"}`}. Show the day`}
-                  aria-current={iso === TODAY ? "date" : undefined}
-                >
-                  {ymd(iso).d}
-                </button>
-                <div className={styles.cellEvents}>
-                  {dayEvents.slice(0, MONTH_SHOWN).map((e) => (
-                    <EventPopover
-                      key={e.id}
-                      event={e}
-                      className={cx(styles.pill, !e.start && styles.pillAllDay)}
-                      onDelete={onDelete}
-                    >
-                      {e.start && <span className={styles.pillTime}>{e.start}</span>}
-                      <span className={styles.pillTitle}>{e.title}</span>
-                    </EventPopover>
-                  ))}
-                  {more > 0 && (
-                    <button
-                      type="button"
-                      className={styles.more}
-                      onClick={() => onOpenDay(iso)}
-                      aria-label={`${more} more ${more === 1 ? "event" : "events"} on ${longDate(iso)}`}
-                    >
-                      {more} more
-                    </button>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-    </div>
+          <DialogClose render={<Button intent="secondary" size="sm">Close</Button>} />
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

@@ -496,88 +496,8 @@
   padding: var(--spacing-space-08) var(--gutter) var(--spacing-space-10);
 }
 
-.sectionHeading {
-  margin: 0 0 var(--spacing-space-04);
-  font-family: var(--type-font-heading);
-  font-size: var(--type-size-heading-medium);
-  line-height: var(--type-leading-heading-medium);
-  font-weight: var(--type-weight-heading-strong);
-}
-
-.commentList {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.comment {
-  display: grid;
-  gap: var(--spacing-space-02);
-  padding-block: var(--spacing-space-05);
-  border-bottom: 1px solid var(--color-border-secondary);
-}
-
-.commentHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-space-02) var(--spacing-space-03);
-}
-
-.commentWhen {
-  margin-inline-start: auto;
-  font-size: var(--type-size-caption);
-  line-height: var(--type-leading-caption);
-  color: var(--color-content-tertiary);
-}
-
-/* Under the name, past the 32px avatar and its gap. */
-.commentText,
-.commentActions {
-  padding-inline-start: calc(32px + var(--spacing-space-02));
-}
-
-.commentText {
-  margin: 0;
-  color: var(--color-content-primary);
-  font-size: var(--type-size-body-medium);
-  line-height: var(--type-leading-body-medium);
-  text-wrap: pretty;
-}
-
-.commentActions {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-space-02);
-}
-
-.moreComments {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--spacing-space-02);
-  margin-top: var(--spacing-space-05);
-}
-
-.moreComments > :last-child {
-  align-self: stretch;
-}
-
-.replyForm {
-  display: grid;
-  gap: var(--spacing-space-03);
-  margin-top: var(--spacing-space-08);
-}
-
-.replyActions {
-  display: flex;
-  justify-content: flex-end;
-}
-
 .commentsClosed {
-  margin: var(--spacing-space-08) 0 0;
+  margin: 0;
   padding: var(--spacing-space-04);
   border-radius: var(--border-radius-04);
   background: var(--color-surface-secondary);
@@ -885,36 +805,3 @@
   color: var(--color-content-tertiary);
 }
 
-/* The comments' disclosure. Two classes, to win over the trigger's own reset. */
-.moreTrigger.moreTrigger {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-space-02);
-  padding: var(--spacing-space-02) var(--spacing-space-04);
-  border: 1px solid var(--color-border-primary);
-  border-radius: var(--radius-interactive);
-  background: var(--color-surface-primary);
-  color: var(--color-content-primary);
-  font-family: var(--type-font-body);
-  font-size: var(--type-size-body-medium);
-  line-height: var(--type-leading-body-medium);
-  font-weight: var(--type-weight-body-emphasis);
-}
-
-.moreTrigger.moreTrigger:hover {
-  background: var(--color-interactive-ui-hover);
-  color: var(--color-content-primary);
-}
-
-.moreTrigger.moreTrigger:focus-visible {
-  outline: 2px solid var(--color-interactive-focus);
-  outline-offset: 2px;
-}
-
-.moreChevron {
-  transition: rotate 150ms ease;
-}
-
-.moreTrigger[data-state="open"] .moreChevron {
-  rotate: 180deg;
-}

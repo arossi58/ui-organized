@@ -204,6 +204,15 @@ export const EVENTS: CalendarEvent[] = [
     attendees: EVERYONE,
   },
   {
+    id: "stocktake",
+    title: "Warehouse stocktake",
+    calendar: "launches",
+    date: "2026-12-02",
+    location: "Mossway warehouse, Leeds",
+    notes: "Every Pod Max counted twice before launch day. The warehouse ships nothing else today.",
+    attendees: ["adriana"],
+  },
+  {
     id: "lunch-silvio",
     title: "Lunch with Silvio",
     calendar: "personal",

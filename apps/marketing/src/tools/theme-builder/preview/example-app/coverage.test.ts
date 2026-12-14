@@ -51,6 +51,12 @@ const RENDERED_BY: Record<string, { pkg: string; name: string }> = {
   // FieldError AuthForm draws beside its PinInput. Security settings no
   // longer draws one of its own: the Password section's errors are its fields'.
   "react/FieldError": { pkg: "@ui-organized/react-blocks", name: "AuthForm" },
+  // The Inbox and the Store's support chat are ChatPanels. Each thread is the
+  // panel's MessageScroller, its system lines and "is typing" row are Markers,
+  // and its composer is a PromptInput; neither page draws them itself.
+  "react/MessageScroller": { pkg: "@ui-organized/react-blocks", name: "ChatPanel" },
+  "react/Marker": { pkg: "@ui-organized/react-blocks", name: "ChatPanel" },
+  "react/PromptInput": { pkg: "@ui-organized/react-blocks", name: "ChatPanel" },
 };
 
 const PACKAGES = ["react", "react-charts", "react-blocks"] as const;

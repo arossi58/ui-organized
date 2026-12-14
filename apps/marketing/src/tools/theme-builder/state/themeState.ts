@@ -134,6 +134,7 @@ export type ExampleId =
   | "orders"
   | "inbox"
   | "schedule"
+  | "projects"
   | "store"
   | "landing"
   | "about"

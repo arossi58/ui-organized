@@ -16,9 +16,6 @@ import {
   Button,
   Clipboard,
   CodeBlock,
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
   DateTimeInput,
   Divider,
   FileUpload,
@@ -52,10 +49,13 @@ import {
 import {
   BlogPosts,
   CollectionHeader,
+  CommentThread,
   DetailHeader,
   PageLoader,
   Prose,
   type BlogPost,
+  type CommentThreadComment,
+  type CommentThreadProps,
 } from "@ui-organized/react-blocks";
 import { useHighlighter } from "../../../../../docs/components/useHighlighter";
 import { useBuilderStore } from "../../../state/themeState";
@@ -66,7 +66,6 @@ import {
   ARTICLE,
   AUTHOR_BIO,
   COMMENTS,
-  COMMENTS_SHOWN,
   JOURNAL_SECTIONS,
   MORE_POSTS,
   POST,
@@ -845,138 +844,130 @@ function ProductCallout() {
 
 // ─── Comments ─────────────────────────────────────────────────────────────────
 
-function Comments({ allowComments }: { allowComments: boolean }) {
-  const icon = useAppIcon();
-  const toast = useToastManager();
-  const [posted, setPosted] = useState<BlogComment[]>([]);
-  const [liked, setLiked] = useState<Set<string>>(() => new Set());
-  const [showAll, setShowAll] = useState(false);
-  const [draft, setDraft] = useState("");
-  // TextArea doesn't forward a ref under React 18, so the form finds its field.
-  const formRef = useRef<HTMLFormElement>(null);
+// The block's package exports neither of these by name, so they are read off its props.
+type CommentSubmission = Parameters<NonNullable<CommentThreadProps["onCommentSubmit"]>>[0];
+type CommentStatus = NonNullable<CommentThreadProps["status"]>;
 
-  const visible = [...posted, ...COMMENTS.slice(0, COMMENTS_SHOWN)];
-  const hidden = COMMENTS.slice(COMMENTS_SHOWN);
-  const total = posted.length + COMMENTS.length;
+/** The most a comment may run to. */
+const COMMENT_MAX = 500;
+/** How long a comment takes to "post". */
+const POST_MS = 700;
 
-  const like = (id: string, on: boolean) =>
-    setLiked((prev) => {
-      const next = new Set(prev);
-      if (on) next.add(id);
-      else next.delete(id);
-      return next;
-    });
-
-  const reply = (name: string) => {
-    setDraft((d) => (d.startsWith(`@${name}`) ? d : `@${name} ${d}`));
-    formRef.current?.querySelector("textarea")?.focus();
+function commentAuthor(c: BlogComment) {
+  const staff = c.teamId ? teamMember(c.teamId) : null;
+  const customer = c.customerId ? customerById(c.customerId) : null;
+  return {
+    name: staff?.name ?? customer?.name ?? "Reader",
+    avatar: personPhoto(staff?.id ?? customer?.id),
+    badge: staff ? (staff.id === POST.authorId ? "Author" : "Mossway") : undefined,
   };
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const text = draft.trim();
-    if (!text) return;
-    setPosted((p) => [{ id: `new-${Date.now()}`, teamId: ME.id, when: "Just now", text, likes: 0 }, ...p]);
-    setDraft("");
-    toast.add({ title: "Comment posted", description: "It's live on the post now.", type: "success" });
-  };
-
-  const item = (c: BlogComment) => (
-    <CommentItem key={c.id} comment={c} liked={liked.has(c.id)} onLike={(on) => like(c.id, on)} onReply={reply} />
-  );
-
-  return (
-    <section className={styles.comments} aria-labelledby="journal-comments">
-      <h2 id="journal-comments" className={styles.sectionHeading}>
-        {total} comments
-      </h2>
-      <ol className={styles.commentList}>{visible.map(item)}</ol>
-      {hidden.length > 0 && (
-        <Collapsible open={showAll} onOpenChange={setShowAll} className={styles.moreComments}>
-          <CollapsibleTrigger className={styles.moreTrigger}>
-            {showAll ? `Hide ${hidden.length} comments` : `Show ${hidden.length} more comments`}
-            <Icon name={icon("chevronDown")} size={16} className={styles.moreChevron} />
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <ol className={styles.commentList}>{hidden.map(item)}</ol>
-          </CollapsibleContent>
-        </Collapsible>
-      )}
-
-      {allowComments ? (
-        <form ref={formRef} className={styles.replyForm} onSubmit={submit}>
-          <TextArea
-            label="Add a comment"
-            placeholder="What worked for your basil this winter?"
-            rows={3}
-            resize="vertical"
-            maxLength={1000}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            helperText={`Commenting as ${ME.name}. ${draft.length}/1000 characters.`}
-          />
-          <div className={styles.replyActions}>
-            <Button type="submit" disabled={!draft.trim()}>
-              Post comment
-            </Button>
-          </div>
-        </form>
-      ) : (
-        <p className={styles.commentsClosed}>Comments are closed on this post.</p>
-      )}
-    </section>
-  );
 }
 
-function CommentItem({
-  comment,
-  liked,
-  onLike,
-  onReply,
-}: {
-  comment: BlogComment;
-  liked: boolean;
-  onLike: (on: boolean) => void;
-  onReply: (name: string) => void;
-}) {
-  const icon = useAppIcon();
-  const staff = comment.teamId ? teamMember(comment.teamId) : null;
-  const customer = comment.customerId ? customerById(comment.customerId) : null;
-  const name = staff?.name ?? customer?.name ?? "Reader";
-  const first = name.split(" ")[0]!;
-  const likes = comment.likes + (liked ? 1 : 0);
+function toThreadComment(c: BlogComment, replies: BlogComment[] = []): CommentThreadComment {
+  const { name, avatar, badge } = commentAuthor(c);
+  return {
+    id: c.id,
+    author: { name, avatar },
+    badge,
+    body: c.text,
+    date: c.when,
+    dateTime: c.at,
+    // Readers delete their own comments, and only those.
+    deletable: c.teamId === ME.id,
+    replies: replies.map((r) => toThreadComment(r)),
+  };
+}
+
+/**
+ * The post's comments, as a CommentThread the page feeds. A send "posts" after
+ * a moment; the very first one fails, so the composer keeps its text and says
+ * why, and a second press posts it. With comments turned off in the editor,
+ * the composer gives way to a note.
+ */
+function Comments({ allowComments }: { allowComments: boolean }) {
+  const toast = useToastManager();
+  const [comments, setComments] = useState<BlogComment[]>(COMMENTS);
+  const [status, setStatus] = useState<CommentStatus>("idle");
+  const failedOnce = useRef(false);
+  const timer = useRef<number | undefined>(undefined);
+  const nextId = useRef(1);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const thread = useMemo(
+    () =>
+      comments
+        .filter((c) => !c.replyTo)
+        .map((c) => toThreadComment(c, comments.filter((r) => r.replyTo === c.id))),
+    [comments],
+  );
+
+  const submit = ({ body, parentId }: CommentSubmission) => {
+    setStatus("submitting");
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      if (!failedOnce.current) {
+        failedOnce.current = true;
+        setStatus("error");
+        return;
+      }
+      const comment: BlogComment = {
+        id: `new-${nextId.current++}`,
+        teamId: ME.id,
+        when: "Just now",
+        at: NOW,
+        text: body,
+        likes: 0,
+        replyTo: parentId,
+      };
+      setComments((cs) => [...cs, comment]);
+      setStatus("idle");
+      toast.add({
+        title: parentId ? "Reply posted" : "Comment posted",
+        description: "It's live on the post now.",
+        type: "success",
+      });
+    }, POST_MS);
+  };
+
+  const remove = (id: string) => {
+    // A comment goes with its replies, as most comment systems do.
+    setComments((cs) => cs.filter((c) => c.id !== id && c.replyTo !== id));
+    toast.add({ title: "Comment deleted", type: "success" });
+  };
+
   return (
-    <li className={styles.comment}>
-      <div className={styles.commentHead}>
-        <AvatarLabel
-          size="sm"
-          name={name}
-          src={personPhoto(staff?.id ?? customer?.id)}
-          description={staff ? `${staff.role} at Mossway` : `${customer?.city}, ${customer?.country}`}
-        />
-        {staff && (
-          <Tag size="sm" variant="brand" appearance="subtle">
-            {staff.id === POST.authorId ? "Author" : "Mossway"}
-          </Tag>
-        )}
-        <span className={styles.commentWhen}>{comment.when}</span>
-      </div>
-      <p className={styles.commentText}>{comment.text}</p>
-      <div className={styles.commentActions}>
-        <Toggle
-          size="sm"
-          icon={icon("heart")}
-          pressed={liked}
-          onPressedChange={onLike}
-          aria-label={`Like ${first}'s comment, ${likes} ${likes === 1 ? "like" : "likes"}`}
-        >
-          {likes}
-        </Toggle>
-        <Button intent="ghost" size="sm" icon={icon("chat")} onClick={() => onReply(first)}>
-          Reply
-        </Button>
-      </div>
-    </li>
+    <CommentThread
+      className={styles.comments}
+      title="Comments"
+      countLabel={`${comments.length} comments`}
+      comments={thread}
+      onCommentSubmit={submit}
+      status={status}
+      errorMessage="Your comment didn't post. Check your connection and try again."
+      composer={{
+        label: "Add a comment",
+        placeholder: "What worked for your basil this winter?",
+        submitLabel: "Post comment",
+      }}
+      replyComposer={{
+        label: "Your reply",
+        placeholder: "Be kind, and keep it about the garden.",
+        submitLabel: "Post reply",
+        cancelLabel: "Cancel",
+      }}
+      replyLabel="Reply"
+      deleteLabel="Delete"
+      onCommentDelete={remove}
+      currentUser={{ name: ME.name, avatar: personPhoto(ME.id) }}
+      maxLength={COMMENT_MAX}
+      remainingLabel="Characters left: {count}"
+      signedOut={
+        allowComments ? undefined : (
+          <p className={styles.commentsClosed}>Comments are closed on this post.</p>
+        )
+      }
+    />
   );
 }
 
@@ -1442,7 +1433,7 @@ function PostEditor(props: EditorProps) {
           />
           <Switch label="Allow comments" checked={allowComments} onCheckedChange={onAllowComments} />
           <p className={styles.settingsNote}>
-            Turning comments off hides the form. The 11 comments already posted stay visible to readers.
+            Turning comments off hides the form. The 12 comments already posted stay visible to readers.
           </p>
         </aside>
       </div>
