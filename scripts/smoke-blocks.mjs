@@ -94,14 +94,14 @@ const FRAMEWORKS = {
     example: "svelte-blocks-smoke",
     pkg: "packages/svelte-blocks",
     adapterDist: "dist/index.js",
-    budgetKb: 260,
+    budgetKb: 299,
     markup: portMarkup,
   },
   vue: {
     example: "vue-blocks-smoke",
     pkg: "packages/vue-blocks",
     adapterDist: "dist/index.js",
-    budgetKb: 248,
+    budgetKb: 284,
     markup: portMarkup,
   },
   angular: {

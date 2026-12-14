@@ -1,7 +1,145 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-14T00:34:31.032Z",
+  "generatedAt": "2026-12-14T02:57:46.647Z",
   "components": [
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "ActivityFeed",
+      "codeName": "ActivityFeed",
+      "codePath": "packages/svelte-blocks/src/lib/components/ActivityFeed/ActivityFeed.svelte",
+      "framework": "svelte",
+      "importStatement": "import { ActivityFeed } from '@ui-organized/svelte-blocks';",
+      "reactName": "ActivityFeed",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons at the end of the header, such as a link to settings."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title."
+        },
+        {
+          "name": "empty",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in place of the list when there is nothing, such as an EmptyState."
+        },
+        {
+          "name": "footer",
+          "type": "Snippet",
+          "required": false,
+          "description": "Under the list, such as a \"Load more\" button."
+        },
+        {
+          "name": "groups",
+          "type": "ActivityFeedGroup[]",
+          "required": false,
+          "description": "Items under day headings, newest first."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "items",
+          "type": "ActivityFeedItem[]",
+          "required": false,
+          "description": "One list with no headings, newest first."
+        },
+        {
+          "name": "link",
+          "type": "BlockLinkSnippet",
+          "required": false,
+          "description": "Renders every item's link your own way, such as a router link."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Appends skeleton rows and marks the list busy, while more loads.",
+          "defaultValue": "false"
+        },
+        {
+          "name": "markAllReadLabel",
+          "type": "string",
+          "required": false,
+          "description": "The text of a button in the header that marks everything read."
+        },
+        {
+          "name": "onItemActivate",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Runs with an item's id when it is followed or pressed."
+        },
+        {
+          "name": "onMarkAllRead",
+          "type": "() => void",
+          "required": false,
+          "description": "Runs when \"mark all as read\" is pressed."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the feed is, such as \"Activity\" or \"Notifications\"."
+        },
+        {
+          "name": "unreadCount",
+          "type": "number",
+          "required": false,
+          "description": "How many items are unread, drawn as a Tag beside the title."
+        },
+        {
+          "name": "unreadCountLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Unread",
+          "description": "The unread count in words, with `{count}` in it."
+        },
+        {
+          "name": "unreadLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Unread",
+          "description": "The hidden word beside an unread item's dot."
+        },
+        {
+          "name": "variant",
+          "type": "BlockActivityFeedVariant",
+          "required": false,
+          "description": "Rows with avatars (`feed`) or a rail of markers (`timeline`).",
+          "defaultValue": "feed"
+        }
+      ],
+      "usageSnippet": "<ActivityFeed title={/* string */} />",
+      "propSignatureHash": "sha256:13629535c99b7f84",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ActivityFeedGroup": "Omit<BlockActivityGroupData, \"items\"> & { items: ActivityFeedItem[] }",
+        "ActivityFeedItem": "Omit<BlockActivityItemData, \"icon\"> & { icon?: IconName | IconComponent }"
+      }
+    },
     {
       "figmaComponentKey": "",
       "figmaComponentName": "AuthForm",
@@ -1280,6 +1418,262 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "ChatPanel",
+      "codeName": "ChatPanel",
+      "codePath": "packages/svelte-blocks/src/lib/components/ChatPanel/ChatPanel.svelte",
+      "framework": "svelte",
+      "importStatement": "import { ChatPanel } from '@ui-organized/svelte-blocks';",
+      "reactName": "ChatPanel",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "aside",
+          "type": "Snippet",
+          "required": false,
+          "description": "A details column at the far end, from the wide step."
+        },
+        {
+          "name": "backLabel",
+          "type": "string",
+          "required": false,
+          "description": "The narrow step's back button's accessible name, from the thread to the list."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "composer",
+          "type": "ChatPanelComposer",
+          "required": true,
+          "description": "The composer's words."
+        },
+        {
+          "name": "composerTools",
+          "type": "Snippet",
+          "required": false,
+          "description": "Beside the send button, at the start: attach, saved replies."
+        },
+        {
+          "name": "conversationId",
+          "type": "string | null",
+          "required": false,
+          "description": "The open conversation.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "conversations",
+          "type": "ChatPanelConversation[]",
+          "required": false,
+          "description": "The conversations, newest first.",
+          "defaultValue": "[]"
+        },
+        {
+          "name": "defaultConversationId",
+          "type": "string | null",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The conversation open at first, when the panel holds it."
+        },
+        {
+          "name": "defaultDraft",
+          "type": "string",
+          "required": false,
+          "description": "The text to start with, when the panel holds it.",
+          "defaultValue": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Turns the composer and suggestions off.",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabledNote",
+          "type": "string",
+          "required": false,
+          "description": "Shown under a disabled composer, saying why."
+        },
+        {
+          "name": "draft",
+          "type": "string",
+          "required": false,
+          "description": "The text being written.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "emptyConversations",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in place of the list when there are no conversations."
+        },
+        {
+          "name": "emptyMessages",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in the thread while it has no messages."
+        },
+        {
+          "name": "errorMessage",
+          "type": "string",
+          "required": false,
+          "description": "Shown under the composer while `status` is `error`."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The panel's heading level."
+        },
+        {
+          "name": "layout",
+          "type": "BlockChatLayout",
+          "required": false,
+          "description": "A conversation list beside the thread (`split`), or the thread alone (`single`).",
+          "defaultValue": "split"
+        },
+        {
+          "name": "listActions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons beside the list's heading, such as New."
+        },
+        {
+          "name": "listHeader",
+          "type": "Snippet",
+          "required": false,
+          "description": "Over the list, such as a search field or filters."
+        },
+        {
+          "name": "listTitle",
+          "type": "string",
+          "required": false,
+          "description": "The list's heading, such as \"Inbox\"."
+        },
+        {
+          "name": "logLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Messages",
+          "description": "The message log's accessible name; `{title}` is the thread's title."
+        },
+        {
+          "name": "messageActions",
+          "type": "Snippet<[Message, number]>",
+          "required": false,
+          "description": "Under a message, beside its time: copy, retry, a reaction."
+        },
+        {
+          "name": "messageContent",
+          "type": "Snippet<[Message, number]>",
+          "required": false,
+          "description": "Rich content for a message, in place of its text in a bubble."
+        },
+        {
+          "name": "messages",
+          "type": "Message[]",
+          "required": true,
+          "description": "The open conversation's messages, oldest first."
+        },
+        {
+          "name": "onConversationChange",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Runs with a conversation's id when the reader opens it."
+        },
+        {
+          "name": "onDraftChange",
+          "type": "(draft: string) => void",
+          "required": false,
+          "description": "Runs on every change to the text, and with \"\" once it is sent."
+        },
+        {
+          "name": "onMessageSend",
+          "type": "(text: string) => void",
+          "required": false,
+          "description": "Runs with the text when the reader sends it, by Enter, the send button or a suggestion."
+        },
+        {
+          "name": "onStop",
+          "type": "() => void",
+          "required": false,
+          "description": "Runs when Stop is pressed while a reply is on its way."
+        },
+        {
+          "name": "status",
+          "type": "BlockChatStatus",
+          "required": false,
+          "description": "Where the reply is: `idle`, `sending`, `streaming` or `error`.",
+          "defaultValue": "idle"
+        },
+        {
+          "name": "suggestions",
+          "type": "ChatPanelSuggestion[]",
+          "required": false,
+          "description": "Replies the reader can send with one press, over the composer."
+        },
+        {
+          "name": "suggestionsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Suggested",
+          "description": "The suggestions' accessible name."
+        },
+        {
+          "name": "threadActions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons at the end of the thread's header, such as Close or Assign."
+        },
+        {
+          "name": "threadDescription",
+          "type": "string",
+          "required": false,
+          "description": "A line under the thread's heading, such as who it is with."
+        },
+        {
+          "name": "threadTitle",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The thread's heading."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The panel's name, which names the section: a hidden heading in a `split` panel, and the thread's heading in a `single` one unless `threadTitle` says otherwise."
+        },
+        {
+          "name": "typing",
+          "type": "BlockChatTypingData",
+          "required": false,
+          "description": "The other side is writing: a row with the typing indicator and this label, said once."
+        },
+        {
+          "name": "unreadCountLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Unread",
+          "description": "A conversation's unread count in words, with `{count}` in it."
+        }
+      ],
+      "usageSnippet": "<ChatPanel composer={/* ChatPanelComposer */} messages={/* Message[] */} title={/* string */} />",
+      "propSignatureHash": "sha256:d0476bf19e1d29e3",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Checkout",
       "codeName": "Checkout",
       "codePath": "packages/svelte-blocks/src/lib/components/Checkout/Checkout.svelte",
@@ -1505,6 +1899,159 @@
       "usageSnippet": "<CollectionHeader />",
       "propSignatureHash": "sha256:4f53cda18c2baa0c",
       "lastSyncedAt": "2026-12-13T18:52:49.756Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "CommentThread",
+      "codeName": "CommentThread",
+      "codePath": "packages/svelte-blocks/src/lib/components/CommentThread/CommentThread.svelte",
+      "framework": "svelte",
+      "importStatement": "import { CommentThread } from '@ui-organized/svelte-blocks';",
+      "reactName": "CommentThread",
+      "props": [
+        {
+          "name": "allowReplies",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Draws a reply button on each comment."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "comments",
+          "type": "CommentThreadComment[]",
+          "required": true,
+          "description": "The comments, oldest first, each with its replies."
+        },
+        {
+          "name": "composer",
+          "type": "CommentThreadComposer",
+          "required": true,
+          "description": "The new-comment composer's words."
+        },
+        {
+          "name": "countLabel",
+          "type": "string",
+          "required": false,
+          "description": "Beside the title, your own words for how many there are, such as \"12 comments\"."
+        },
+        {
+          "name": "currentUser",
+          "type": "BlockPersonData",
+          "required": false,
+          "description": "Who is writing, for the composer's avatar."
+        },
+        {
+          "name": "deleteItemLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Delete",
+          "description": "A delete button's accessible name, with `{name}` in it."
+        },
+        {
+          "name": "deleteLabel",
+          "type": "string",
+          "required": false,
+          "description": "The delete button's text, drawn on each comment marked `deletable`."
+        },
+        {
+          "name": "empty",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in place of the list when there are no comments yet."
+        },
+        {
+          "name": "errorMessage",
+          "type": "string",
+          "required": false,
+          "description": "Shown under the composer that sent, while `status` is `error`."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "maxLength",
+          "type": "number",
+          "required": false,
+          "description": "The most characters a comment may have."
+        },
+        {
+          "name": "onCommentDelete",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Runs with a comment's id when its delete button is pressed."
+        },
+        {
+          "name": "onCommentSubmit",
+          "type": "(submission: BlockCommentSubmission) => void",
+          "required": false,
+          "description": "Runs with the trimmed text, and the comment it replies to, when a composer is sent."
+        },
+        {
+          "name": "remainingLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Characters",
+          "description": "The characters left, with `{count}` in it, shown and said near the limit."
+        },
+        {
+          "name": "repliesLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Replies",
+          "description": "The name of a comment's list of replies, with `{name}` in it."
+        },
+        {
+          "name": "replyComposer",
+          "type": "CommentThreadComposer",
+          "required": false,
+          "description": "A reply composer's words."
+        },
+        {
+          "name": "replyLabel",
+          "type": "string",
+          "required": false,
+          "description": "The reply button's text, such as \"Reply\"."
+        },
+        {
+          "name": "signedOut",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in place of the composer, such as a sign-in link."
+        },
+        {
+          "name": "status",
+          "type": "BlockCommentThreadStatus",
+          "required": false,
+          "description": "Where the last send is.",
+          "defaultValue": "idle"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the thread is, such as \"Comments\"."
+        }
+      ],
+      "usageSnippet": "<CommentThread comments={/* CommentThreadComment[] */} composer={/* CommentThreadComposer */} title={/* string */} />",
+      "propSignatureHash": "sha256:8743b0d6ca2e3513",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
       "status": "draft"
     },
     {
@@ -2502,6 +3049,269 @@
         "DetailHeaderMetaItem": "BlockMetaItemData & { onClick?: (event: MouseEvent) => void }",
         "BlockLink": "BlockLinkData & { onClick?: (event: MouseEvent) => void }"
       }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "EventCalendar",
+      "codeName": "EventCalendar",
+      "codePath": "packages/svelte-blocks/src/lib/components/EventCalendar/EventCalendar.svelte",
+      "framework": "svelte",
+      "importStatement": "import { EventCalendar } from '@ui-organized/svelte-blocks';",
+      "reactName": "EventCalendar",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "At the end of the toolbar, such as \"New event\"."
+        },
+        {
+          "name": "allDayLabel",
+          "type": "string",
+          "required": false,
+          "description": "The words for an all-day event."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "continuedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Continued",
+          "description": "Said of an event on the days after its first."
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "required": false,
+          "description": "The day shown, `YYYY-MM-DD`.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "dayEndHour",
+          "type": "number",
+          "required": false,
+          "defaultValue": "19",
+          "description": "The hour the week and day views end at."
+        },
+        {
+          "name": "dayStartHour",
+          "type": "number",
+          "required": false,
+          "defaultValue": "7",
+          "description": "The first hour the week and day views show."
+        },
+        {
+          "name": "defaultDate",
+          "type": "string",
+          "required": false,
+          "description": "The day at first, when the calendar holds it."
+        },
+        {
+          "name": "defaultView",
+          "type": "EventCalendarView",
+          "required": false,
+          "description": "The view at first, when the calendar holds it.",
+          "defaultValue": "month"
+        },
+        {
+          "name": "eventContent",
+          "type": "Snippet<[Event]>",
+          "required": false,
+          "description": "More inside every event, drawn and hidden from assistive technology."
+        },
+        {
+          "name": "eventLabel",
+          "type": "string",
+          "required": false,
+          "description": "An event's name, with `{title}`, `{start}` and `{end}`.",
+          "defaultValue": "EVENT_CALENDAR_LABELS.event"
+        },
+        {
+          "name": "events",
+          "type": "Event[]",
+          "required": true,
+          "description": "The events."
+        },
+        {
+          "name": "formatDay",
+          "type": "(date: string) => string",
+          "required": true,
+          "description": "A day's full name, such as \"Wednesday 2 December\"."
+        },
+        {
+          "name": "formatDayNumber",
+          "type": "(date: string) => string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "A day's number."
+        },
+        {
+          "name": "formatTime",
+          "type": "(time: string) => string",
+          "required": true,
+          "description": "A time, from `HH:mm`."
+        },
+        {
+          "name": "formatTitle",
+          "type": "(range: EventCalendarRange) => string",
+          "required": true,
+          "description": "The range's heading, such as \"December 2026\"."
+        },
+        {
+          "name": "formatWeekday",
+          "type": "(date: string, style: \"short\" | \"long\") => string",
+          "required": true,
+          "description": "A weekday's name, `short` or `long`."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "maxEventsPerDay",
+          "type": "number",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The most events a month's day shows before a \"more\" button."
+        },
+        {
+          "name": "moreLabel",
+          "type": "string",
+          "required": false,
+          "description": "The \"more\" button's text, with `{count}` in it.",
+          "defaultValue": "EVENT_CALENDAR_LABELS.more"
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "required": true,
+          "description": "The next button's accessible name."
+        },
+        {
+          "name": "noEventsLabel",
+          "type": "string",
+          "required": false,
+          "description": "The words for a day with no events."
+        },
+        {
+          "name": "now",
+          "type": "string",
+          "required": false,
+          "description": "The time now, `HH:mm`, drawn as a line across today in the week and day views."
+        },
+        {
+          "name": "onDateChange",
+          "type": "(date: string) => void",
+          "required": false,
+          "description": "Runs with the day the reader moves to."
+        },
+        {
+          "name": "onEventActivate",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Runs with an event's id when it is pressed."
+        },
+        {
+          "name": "onMoreActivate",
+          "type": "(date: string) => void",
+          "required": false,
+          "description": "Runs with a day when its \"more\" is pressed."
+        },
+        {
+          "name": "onRangeChange",
+          "type": "(range: EventCalendarRange) => void",
+          "required": false,
+          "description": "Runs with the days shown once mounted and after every move."
+        },
+        {
+          "name": "onSlotActivate",
+          "type": "(start: string) => void",
+          "required": false,
+          "description": "Runs with a day (`YYYY-MM-DD`) or an hour (`YYYY-MM-DDTHH:mm`) when pressed."
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: EventCalendarView) => void",
+          "required": false,
+          "description": "Runs with the view the reader switches to."
+        },
+        {
+          "name": "previousLabel",
+          "type": "string",
+          "required": true,
+          "description": "The previous button's accessible name."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the calendar is, such as \"Team calendar\"."
+        },
+        {
+          "name": "today",
+          "type": "string",
+          "required": false,
+          "description": "Today, `YYYY-MM-DD`: marked, and what the Today button goes to."
+        },
+        {
+          "name": "todayLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Today button's text."
+        },
+        {
+          "name": "view",
+          "type": "EventCalendarView",
+          "required": false,
+          "description": "The view shown.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "viewLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "View",
+          "description": "The switch's accessible name."
+        },
+        {
+          "name": "viewLabels",
+          "type": "Record<EventCalendarView, string>",
+          "required": true,
+          "description": "Each view's name on the switch."
+        },
+        {
+          "name": "views",
+          "type": "EventCalendarView[]",
+          "required": false,
+          "defaultValue": "all",
+          "description": "The views offered, in order."
+        },
+        {
+          "name": "weekStartsOn",
+          "type": "BlockCalendarWeekday",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The first day of a week: 0 is Sunday."
+        }
+      ],
+      "usageSnippet": "<EventCalendar events={/* Event[] */} formatDay={/* (date: string) => string */} formatTime={/* (time: string) => string */} formatTitle={/* (range: EventCalendarRange) => string */} formatWeekday={/* (date: string, style: \"short\" | \"long\") => string */} nextLabel={/* string */} previousLabel={/* string */} title={/* string */} viewLabels={/* Record<EventCalendarView, string> */} />",
+      "propSignatureHash": "sha256:497d523184967aae",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
     },
     {
       "figmaComponentKey": "",
@@ -3717,6 +4527,175 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "KanbanBoard",
+      "codeName": "KanbanBoard",
+      "codePath": "packages/svelte-blocks/src/lib/components/KanbanBoard/KanbanBoard.svelte",
+      "framework": "svelte",
+      "importStatement": "import { KanbanBoard } from '@ui-organized/svelte-blocks';",
+      "reactName": "KanbanBoard",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons at the end of the header, such as \"New card\"."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "cardContent",
+          "type": "Snippet<[KanbanBoardCard, KanbanBoardColumn]>",
+          "required": false,
+          "description": "More on a card, under its tags, such as a checklist's progress."
+        },
+        {
+          "name": "cardCountLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Cards",
+          "description": "A column's count in words, with `{count}` in it."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "columnActions",
+          "type": "Snippet<[KanbanBoardColumn]>",
+          "required": false,
+          "description": "At the end of a column's header, such as \"Add a card\"."
+        },
+        {
+          "name": "columnFooter",
+          "type": "Snippet<[KanbanBoardColumn]>",
+          "required": false,
+          "description": "Under a column's cards."
+        },
+        {
+          "name": "columns",
+          "type": "KanbanBoardColumn[]",
+          "required": true,
+          "description": "The columns, each with its cards in order."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title."
+        },
+        {
+          "name": "draggable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Lets a mouse drag cards between and within columns."
+        },
+        {
+          "name": "dragLabel",
+          "type": "string",
+          "required": false,
+          "description": "Hidden words that describe every Move button, saying the card can also be dragged."
+        },
+        {
+          "name": "emptyColumn",
+          "type": "Snippet",
+          "required": false,
+          "description": "Drawn in every column that has no cards."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "limitLabel",
+          "type": "string",
+          "required": false,
+          "description": "A column's count against its limit, with `{count}` and `{limit}`.",
+          "defaultValue": "KANBAN_BOARD_LABELS.limit"
+        },
+        {
+          "name": "link",
+          "type": "BlockLinkSnippet",
+          "required": false,
+          "description": "Renders every card's link your own way, such as a router link."
+        },
+        {
+          "name": "movedLabel",
+          "type": "string",
+          "required": false,
+          "description": "What is said once a move has landed, with `{title}`, `{column}`, `{position}` and `{count}`.",
+          "defaultValue": "KANBAN_BOARD_LABELS.moved"
+        },
+        {
+          "name": "moveDownLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Move",
+          "description": "Defaults to \"Move down\"."
+        },
+        {
+          "name": "moveLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Move",
+          "description": "A Move button's accessible name, with `{title}` in it."
+        },
+        {
+          "name": "moveToLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Move",
+          "description": "A menu item that moves the card to another column, with `{column}` in it."
+        },
+        {
+          "name": "moveUpLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Move",
+          "description": "Defaults to \"Move up\"."
+        },
+        {
+          "name": "onCardActivate",
+          "type": "(cardId: string) => void",
+          "required": false,
+          "description": "Runs with a card's id when its title is followed or pressed."
+        },
+        {
+          "name": "onCardMove",
+          "type": "(move: KanbanBoardMove) => void",
+          "required": false,
+          "description": "Runs when the reader moves a card, from its Move menu or by dragging it."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Draws no Move buttons and allows no dragging."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the board is, such as \"Launch\"."
+        }
+      ],
+      "usageSnippet": "<KanbanBoard columns={/* KanbanBoardColumn[] */} title={/* string */} />",
+      "propSignatureHash": "sha256:458bd3ebad8af293",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "LinkPage",
       "codeName": "LinkPage",
       "codePath": "packages/svelte-blocks/src/lib/components/LinkPage/LinkPage.svelte",
@@ -4184,6 +5163,161 @@
       "usageSnippet": "<Metrics items={/* MetricItem[] */} />",
       "propSignatureHash": "sha256:a8d296df975c1f23",
       "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "OnboardingChecklist",
+      "codeName": "OnboardingChecklist",
+      "codePath": "packages/svelte-blocks/src/lib/components/OnboardingChecklist/OnboardingChecklist.svelte",
+      "framework": "svelte",
+      "importStatement": "import { OnboardingChecklist } from '@ui-organized/svelte-blocks';",
+      "reactName": "OnboardingChecklist",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "collapsible",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Lets the header fold the steps away."
+        },
+        {
+          "name": "complete",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown in place of the tasks once every one is done."
+        },
+        {
+          "name": "completedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Completed",
+          "description": "The hidden words for a done task."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether the steps show at first, when the checklist holds it."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title."
+        },
+        {
+          "name": "dismissLabel",
+          "type": "string",
+          "required": false,
+          "description": "A close button's accessible name."
+        },
+        {
+          "name": "expandFirstIncomplete",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Shows only the first task not done open, and the rest one at a time."
+        },
+        {
+          "name": "footer",
+          "type": "Snippet",
+          "required": false,
+          "description": "Under the tasks."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "incompleteLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Not",
+          "description": "The hidden words for a task not done."
+        },
+        {
+          "name": "link",
+          "type": "BlockLinkSnippet",
+          "required": false,
+          "description": "Renders every task's link your own way, such as a router link."
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "required": false,
+          "description": "Runs when the close button is pressed."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Runs when the steps are shown or folded away."
+        },
+        {
+          "name": "onTaskAction",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Runs with a task's id when its action (with no `href`) is pressed."
+        },
+        {
+          "name": "onTaskCheckedChange",
+          "type": "(id: string, completed: boolean) => void",
+          "required": false,
+          "description": "Runs when a `checkable` task is ticked or unticked."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the steps show.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "progressLabel",
+          "type": "string",
+          "required": true,
+          "description": "The progress in words, with `{completed}`, `{total}` and `{percent}`."
+        },
+        {
+          "name": "tasks",
+          "type": "OnboardingChecklistTask[]",
+          "required": true,
+          "description": "The tasks, in order."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the checklist is, such as \"Get started\"."
+        },
+        {
+          "name": "toggleLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Show",
+          "description": "Hidden words in the header's toggle."
+        }
+      ],
+      "usageSnippet": "<OnboardingChecklist progressLabel={/* string */} tasks={/* OnboardingChecklistTask[] */} title={/* string */} />",
+      "propSignatureHash": "sha256:17040e970c6fed95",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
       "status": "draft"
     },
     {
@@ -6306,6 +7440,164 @@
       "usageSnippet": "<Timeline items={/* Item[] */} />",
       "propSignatureHash": "sha256:6f4c54cd5c9fc38e",
       "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "TodoList",
+      "codeName": "TodoList",
+      "codePath": "packages/svelte-blocks/src/lib/components/TodoList/TodoList.svelte",
+      "framework": "svelte",
+      "importStatement": "import { TodoList } from '@ui-organized/svelte-blocks';",
+      "reactName": "TodoList",
+      "props": [
+        {
+          "name": "actions",
+          "type": "Snippet",
+          "required": false,
+          "description": "Buttons at the end of the header."
+        },
+        {
+          "name": "add",
+          "type": "TodoListAdd",
+          "required": false,
+          "description": "A field over the list to add a task from."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "clearCompletedLabel",
+          "type": "string",
+          "required": false,
+          "description": "A button under the list that clears the done tasks, shown while there are some."
+        },
+        {
+          "name": "defaultFilter",
+          "type": "TodoListFilter",
+          "required": false,
+          "description": "The filter at first, when the list holds it.",
+          "defaultValue": "all"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title."
+        },
+        {
+          "name": "empty",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown when there are no tasks."
+        },
+        {
+          "name": "emptyFiltered",
+          "type": "Snippet",
+          "required": false,
+          "description": "Shown when there are tasks, but none under the filter."
+        },
+        {
+          "name": "filter",
+          "type": "TodoListFilter",
+          "required": false,
+          "description": "The tasks shown.",
+          "defaultValue": "$bindable()"
+        },
+        {
+          "name": "filterLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Show",
+          "description": "The filter's accessible name."
+        },
+        {
+          "name": "filterLabels",
+          "type": "Record<TodoListFilter, string>",
+          "required": false,
+          "description": "The filter's words."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "items",
+          "type": "TodoListItem[]",
+          "required": true,
+          "description": "The tasks, in order."
+        },
+        {
+          "name": "onClearCompleted",
+          "type": "() => void",
+          "required": false,
+          "description": "Runs when the done tasks are cleared."
+        },
+        {
+          "name": "onFilterChange",
+          "type": "(filter: TodoListFilter) => void",
+          "required": false,
+          "description": "Runs with the filter the reader picks."
+        },
+        {
+          "name": "onItemAdd",
+          "type": "(label: string) => void",
+          "required": false,
+          "description": "Runs with the trimmed text when a task is added."
+        },
+        {
+          "name": "onItemCheckedChange",
+          "type": "(id: string, completed: boolean) => void",
+          "required": false,
+          "description": "Runs when a task is ticked or unticked."
+        },
+        {
+          "name": "onItemRemove",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Runs with a task's id when it is removed."
+        },
+        {
+          "name": "remainingLabel",
+          "type": "string",
+          "required": false,
+          "description": "The tasks left in words, with `{count}` in it, under the list."
+        },
+        {
+          "name": "removeLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Remove",
+          "description": "A remove button's accessible name, with `{label}` in it."
+        },
+        {
+          "name": "statusLabel",
+          "type": "string",
+          "required": false,
+          "description": "Said in a polite live region whenever it changes, such as \"Task added\"."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the list is, such as \"Today\"."
+        }
+      ],
+      "usageSnippet": "<TodoList items={/* TodoListItem[] */} title={/* string */} />",
+      "propSignatureHash": "sha256:acdf4946180fada5",
+      "lastSyncedAt": "2026-12-14T02:57:46.647Z",
       "status": "draft"
     },
     {
