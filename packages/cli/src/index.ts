@@ -148,6 +148,15 @@ interface Options {
   framework?: Framework;
 }
 
+/**
+ * A usage mistake: the one line that says what's wrong, and where the rest is.
+ * The whole help screen used to follow it, which buried that line.
+ */
+function usageError(message: string): number {
+  process.stderr.write(`${message}\nRun uiorg --help for every command and option.\n`);
+  return 2;
+}
+
 export async function run(argv: string[]): Promise<number> {
   // Asking for help is a success; being given nothing to do is not. The two used
   // to share an exit code, which meant a CLI that ran but did nothing was
@@ -173,13 +182,11 @@ export async function run(argv: string[]): Promise<number> {
       return await runCreate(rest, run);
     } catch (error) {
       if (!(error instanceof CreateUsageError)) throw error;
-      process.stderr.write(`${error.message}\n\n${USAGE}`);
-      return 2;
+      return usageError(error.message);
     }
   }
   if (command !== "theme") {
-    process.stderr.write(`Unknown command "${command}".\n\n${USAGE}`);
-    return 2;
+    return usageError(`Unknown command "${command}".`);
   }
 
   if (rest[0] === "sync") {
@@ -196,8 +203,7 @@ export async function run(argv: string[]): Promise<number> {
       return runSync(rest.slice(1));
     } catch (error) {
       if (!(error instanceof SyncUsageError)) throw error;
-      process.stderr.write(`${error.message}\n\n${USAGE}`);
-      return 2;
+      return usageError(error.message);
     }
   }
 
@@ -216,8 +222,7 @@ export async function run(argv: string[]): Promise<number> {
       return await runMerge(rest.slice(1));
     } catch (error) {
       if (!(error instanceof MergeUsageError)) throw error;
-      process.stderr.write(`${error.message}\n\n${USAGE}`);
-      return 2;
+      return usageError(error.message);
     }
   }
 
@@ -225,13 +230,11 @@ export async function run(argv: string[]): Promise<number> {
   try {
     options = parseOptions(rest);
   } catch (error) {
-    process.stderr.write(`${(error as Error).message}\n\n${USAGE}`);
-    return 2;
+    return usageError((error as Error).message);
   }
 
   if (!options.bundle) {
-    process.stderr.write(`Which bundle? Pass the zip you exported.\n\n${USAGE}`);
-    return 2;
+    return usageError("Which bundle? Pass the zip you exported.");
   }
 
   return applyTheme(options);
@@ -299,8 +302,7 @@ function runInit(args: string[]): number {
       else throw new Error(`Unknown option "${arg}" for init.`);
     }
   } catch (error) {
-    process.stderr.write(`${(error as Error).message}\n\n${USAGE}`);
-    return 2;
+    return usageError((error as Error).message);
   }
 
   let plan;

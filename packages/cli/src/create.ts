@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, relative, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
+import { BundleError, loadBundle } from "./bundle.js";
 import { bold, dim, green } from "./output.js";
 import { readManifest, renderTemplate, TemplateError } from "./template.js";
 
@@ -171,6 +172,17 @@ export async function runCreate(
   const shown = relative(process.cwd(), dest) || ".";
   const versions = readVersions(root);
 
+  // A theme that won't load fails now, before there's a half-made app to clean up.
+  if (options.theme) {
+    try {
+      loadBundle(options.theme);
+    } catch (error) {
+      if (!(error instanceof BundleError)) throw error;
+      process.stderr.write(`✗ ${error.message}\n  Nothing was written.\n`);
+      return 1;
+    }
+  }
+
   let files: string[];
   try {
     files = renderTemplate(resolve(root, framework), dest, {
@@ -197,19 +209,6 @@ export async function runCreate(
   }
 
   let status = 0;
-  if (options.theme) {
-    // A new folder has nothing of the user's to overwrite, so --force only
-    // waives the clean-tree rule, which a folder inside a repo would trip.
-    process.stdout.write(`\nApplying ${options.theme}…\n`);
-    const themeArgs = ["theme", options.theme, "--cwd", dest, "--force"];
-    if (options.offline) themeArgs.push("--offline");
-    status = await run(themeArgs);
-  }
-  if (options.agents) {
-    process.stdout.write(`\nSetting up AI agents…\n`);
-    status = (await run(["init", "--cwd", dest, "--framework", framework])) || status;
-  }
-
   const pm = packageManager();
   let installed = false;
   if (options.install) {
@@ -222,8 +221,23 @@ export async function runCreate(
     installed = result.status === 0;
     if (!installed) {
       process.stderr.write(`\n✗ ${pm} install didn't finish. Run it in ${shown} to see why.\n`);
-      status = status || 1;
+      status = 1;
     }
+  }
+
+  // After the install, so the token coverage check can read the library's
+  // contract. Before it, every new app with --theme said coverage wasn't checked.
+  if (options.theme) {
+    // A new folder has nothing of the user's to overwrite, so --force only
+    // waives the clean-tree rule, which a folder inside a repo would trip.
+    process.stdout.write(`\nApplying ${options.theme}…\n`);
+    const themeArgs = ["theme", options.theme, "--cwd", dest, "--force"];
+    if (options.offline) themeArgs.push("--offline");
+    status = (await run(themeArgs)) || status;
+  }
+  if (options.agents) {
+    process.stdout.write(`\nSetting up AI agents…\n`);
+    status = (await run(["init", "--cwd", dest, "--framework", framework])) || status;
   }
 
   const steps = [

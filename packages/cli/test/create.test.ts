@@ -179,5 +179,15 @@ describe("uiorg create", () => {
   it("asks which library off a terminal, rather than guessing", async () => {
     expect(await create(join(root, "x"))).toBe(2);
     expect(err.join("")).toContain("Pass --framework react|svelte|vue|angular");
+    // The one line, not buried under the whole help screen.
+    expect(err.join("")).not.toContain("Options");
+    expect(err.join("")).toContain("uiorg --help");
+  });
+
+  it("checks --theme before writing anything", async () => {
+    const dir = join(root, "nope");
+    expect(await create(dir, "--framework", "vue", "--theme", join(root, "nope.zip"))).toBe(1);
+    expect(err.join("")).toContain("Nothing was written");
+    expect(existsSync(dir)).toBe(false);
   });
 });

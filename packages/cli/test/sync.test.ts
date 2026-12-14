@@ -147,7 +147,9 @@ describe("uiorg theme sync", () => {
     expect(html).toContain('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>');
     expect(html).toContain("family=Oswald:wght@400;500;600;700");
     expect(html).toContain("family=Inter:wght@400;500;600;700");
-    expect(html).toContain("from src/theme/: change the theme, not these lines.");
+    expect(html).toContain(
+      "from src/theme/, with data-theme on <html>: change the theme, not these lines.",
+    );
     expect(stdout()).toContain("✓ uiorg: wrote index.html's font links and mode from src/theme/");
   });
 
@@ -176,6 +178,34 @@ describe("uiorg theme sync", () => {
     const html = page();
     expect(html).toContain('<html lang="en" data-brand="teal" data-theme="light">');
     expect(html).toContain("family=Fraunces");
+  });
+
+  it("drops the mode attributes the last theme set and this one doesn't", async () => {
+    starter();
+    unzipInto(MULTI, "src/theme");
+    await sync();
+    expect(page()).toContain('<html lang="en" data-brand="teal" data-theme="light">');
+    rmSync(join(root, "src", "theme"), { recursive: true });
+    unzipInto(TEAL, "src/theme");
+    expect(await sync("--check")).toBe(1);
+    expect(await sync()).toBe(0);
+    expect(page()).toContain('<html lang="en" data-theme="light">');
+    out.length = 0;
+    expect(await sync("--check")).toBe(0);
+  });
+
+  it("leaves an <html> data attribute of the project's own alone", async () => {
+    starter();
+    writeFileSync(
+      join(root, "index.html"),
+      PAGE.replace('data-theme="dark"', 'data-app="x" data-theme="dark"'),
+    );
+    unzipInto(MULTI, "src/theme");
+    await sync();
+    rmSync(join(root, "src", "theme"), { recursive: true });
+    unzipInto(TEAL, "src/theme");
+    await sync();
+    expect(page()).toContain('<html lang="en" data-app="x" data-theme="light">');
   });
 
   it("leaves data-theme off for a theme that follows the system setting", async () => {

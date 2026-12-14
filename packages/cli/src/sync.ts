@@ -118,12 +118,36 @@ export function pageForTheme(
 ): string {
   const fonts = parseFonts(bundle.files.get(FONTS_TS) ?? "");
   const source = display(project, bundle.source);
+  const { set, remove } = modeAttributes(model, readDefaultMode(bundle.files.get(THEME_CSS)));
+  const names = set.map(([name]) => name);
+  // What the last sync set and this theme doesn't: a brand group's data-brand
+  // after switching to a theme without one. Only attributes the region says it
+  // wrote are removed, so a lang or data-* of the project's own is left alone.
+  const stale = writtenAttributes(page.html).filter((name) => !names.includes(name));
   const lines = [
-    `<!-- Written by \`uiorg theme sync\` from ${source}/: change the theme, not these lines. -->`,
+    `<!-- Written by \`uiorg theme sync\` from ${source}/${withAttributes(names)}: change the theme, not these lines. -->`,
     ...(fonts.length > 0 ? fontLinkTags(fonts).split("\n") : []),
   ];
-  const { set, remove } = modeAttributes(model, readDefaultMode(bundle.files.get(THEME_CSS)));
-  return setHtmlAttributes(writeRegion(page.html, lines), set, remove);
+  return setHtmlAttributes(writeRegion(page.html, lines), set, [...remove, ...stale]);
+}
+
+/** ", with data-brand and data-theme on <html>", or nothing when no attribute is set. */
+function withAttributes(names: readonly string[]): string {
+  if (names.length === 0) return "";
+  const list =
+    names.length === 1 ? names[0]! : `${names.slice(0, -1).join(", ")} and ${names.at(-1)!}`;
+  return `, with ${list} on <html>`;
+}
+
+/** The `<html>` attributes the page's region says the last sync set. */
+export function writtenAttributes(html: string): string[] {
+  const start = html.indexOf(HEAD_START);
+  const end = html.indexOf(HEAD_END, start);
+  if (start === -1 || end === -1) return [];
+  const listed = /Written by `uiorg theme sync` from [^\n]*?, with (.+?) on <html>:/.exec(
+    html.slice(start, end),
+  )?.[1];
+  return listed ? listed.split(/,\s*|\s+and\s+/).filter((name) => /^data-[\w-]+$/.test(name)) : [];
 }
 
 /** The checks `uiorg theme` runs, minus the network one: this runs before every dev start. */
