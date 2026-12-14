@@ -100,7 +100,13 @@ const ORDER =
   "    and that tie goes to whichever loads last.";
 
 function stylesheetStep({ project, framework, themeCssPath }: StepsInput): string {
-  const { stylesheets } = SETUP[framework];
+  const { addOns } = SETUP[framework];
+  // The opt-in packages this project installs, after the library's own sheets
+  // and before the theme, which stays last so it wins.
+  const stylesheets = [
+    ...SETUP[framework].stylesheets,
+    ...addOns.filter((a) => project.dependencies[a.pkg]),
+  ];
   const tokens = project.dependencies["@ui-organized/tokens"]
     ? ""
     : `\n    The baseline is its own package: ${installCommand(project, "@ui-organized/tokens")}`;
@@ -109,7 +115,12 @@ function stylesheetStep({ project, framework, themeCssPath }: StepsInput): strin
   if (framework === "angular" && project.angularJson) {
     const { app, own } = angularStyles(project.angularJson);
     const theme = display(project, themeCssPath);
-    const styles = [...stylesheets.map((s) => s.path), theme, ...own.filter((s) => s !== theme)];
+    const listed = new Set(stylesheets.map((s) => s.path));
+    const styles = [
+      ...stylesheets.map((s) => s.path),
+      theme,
+      ...own.filter((s) => s !== theme && !listed.has(s)),
+    ];
     return (
       `Add the stylesheets to angular.json, under projects › ${app ?? "your app"} › architect › build › options, in this order:\n` +
       code([
@@ -331,7 +342,9 @@ function angularStyles(path: string): { app?: string; own: string[] } {
     for (const [app, config] of Object.entries(workspace.projects ?? {})) {
       const styles = config.architect?.build?.options?.styles;
       if (!Array.isArray(styles)) continue;
-      const ours = new Set(SETUP.angular.stylesheets.map((s) => s.path));
+      const ours = new Set(
+        [...SETUP.angular.stylesheets, ...SETUP.angular.addOns].map((s) => s.path),
+      );
       // An object entry ({ input, bundleName }) is somebody's deliberate setup; name its input.
       const own = styles
         .map((s: unknown) => (typeof s === "string" ? s : (s as { input?: unknown })?.input))

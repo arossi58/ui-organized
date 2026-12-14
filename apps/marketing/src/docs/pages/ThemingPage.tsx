@@ -106,9 +106,9 @@ const UNCLASSIFIED = contractTokens.filter((name) => !CLASSIFIED.has(name));
 
 const CLI_APPLY = `npx @ui-organized/cli theme ~/Downloads/my-theme.zip`;
 
-const CLI_CHECK = `npx @ui-organized/cli theme ~/Downloads/my-theme.zip --dry-run
+const cliCheck = (framework: DocFramework) => `npx @ui-organized/cli theme ~/Downloads/my-theme.zip --dry-run
 
-✓ Theme covers all ${tokenContract.tokens.length} required tokens
+✓ Theme covers all ${tokenContract.tokens.length} tokens @ui-organized/${framework} reads
 ✓ Fonts declared for Oswald and Inter`;
 
 /**
@@ -463,7 +463,7 @@ export function ThemingPage() {
             <code>@ui-organized/core</code>, which every library installs. It is what the CLI
             diffs your theme against before applying it. Check a theme yourself at any time:
           </p>
-          <CodeBlock code={CLI_CHECK} language="sh" />
+          <CodeBlock code={cliCheck(framework)} language="sh" />
           <div className={styles.tableWrap}>
             <table className={styles.table}>
               <thead>

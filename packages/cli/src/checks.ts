@@ -65,7 +65,25 @@ export interface Target {
  * no app.
  */
 export function targetFramework(project: Project, requested?: Framework): Target {
-  if (requested) return { framework: requested, findings: [] };
+  if (requested) {
+    // Trusted, but not silently: steps for a library the app doesn't install
+    // are steps that can't work.
+    if (project.libraries.length === 0 || project.libraries.includes(requested)) {
+      return { framework: requested, findings: [] };
+    }
+    return {
+      framework: requested,
+      findings: [
+        {
+          severity: "warning",
+          title: `--framework ${requested}, but this project installs ${project.libraries.map((fw) => LIBRARIES[fw]).join(" and ")}`,
+          detail:
+            `The steps below are for ${LABELS[requested]}, as asked, and ${LIBRARIES[requested]} isn't in package.json. ` +
+            `Drop --framework to use ${LABELS[project.libraries[0]!]}'s.`,
+        },
+      ],
+    };
+  }
   const [first, ...others] = project.libraries;
   if (first) {
     if (others.length === 0) return { framework: first, findings: [] };
@@ -164,7 +182,7 @@ export function checkTokenCoverage(
     ];
   }
 
-  if (model) return coveragePerCombination(model, contract.tokens);
+  if (model) return coveragePerCombination(model, contract.tokens, LIBRARIES[framework]);
 
   const declared = declaredTokens(bundle.files.get("theme.css")!);
   const missing = contract.tokens.filter((token) => !declared.has(token));
@@ -172,7 +190,7 @@ export function checkTokenCoverage(
     return [
       {
         severity: "pass",
-        title: `Theme covers all ${contract.tokens.length} required tokens`,
+        title: `Theme covers all ${contract.tokens.length} tokens ${LIBRARIES[framework]} reads`,
         detail: "",
       },
     ];
@@ -199,7 +217,7 @@ function missingFinding(missing: string[]): Finding {
  * its light mode declares, and that token then renders in light on a dark
  * page. Only used when theme.css is exactly what theme.json describes.
  */
-function coveragePerCombination(model: ThemeModel, tokens: string[]): Finding[] {
+function coveragePerCombination(model: ThemeModel, tokens: string[], library: string): Finding[] {
   const count = combinationCount(model);
   const gaps = missingPerCombination(model, tokens);
   if (gaps.length === 0) {
@@ -207,7 +225,7 @@ function coveragePerCombination(model: ThemeModel, tokens: string[]): Finding[] 
     const names = combinations(model.groups).map((s) => comboName(model.groups, ids, s));
     const where =
       count === 1 ? "" : count === 2 ? ` in both ${names[0]} and ${names[1]}` : ` in all ${count} mode combinations`;
-    return [{ severity: "pass", title: `Theme covers all ${tokens.length} required tokens${where}`, detail: "" }];
+    return [{ severity: "pass", title: `Theme covers all ${tokens.length} tokens ${library} reads${where}`, detail: "" }];
   }
 
   // Missing the same everywhere: say it once, as for a theme without modes.
@@ -431,6 +449,8 @@ export function checkCascade(project: Project, themeCssPath: string, bundleSourc
 
 const IGNORED_DIRS = new Set([
   "node_modules", ".git", "dist", "build", "out", ".next", "coverage", ".turbo",
+  // The Angular CLI's own gitignored output (its .angular cache is a dot-dir).
+  "out-tsc", "tmp", "bazel-out",
 ]);
 
 /** Project-owned CSS files, excluding dependencies and build output. */

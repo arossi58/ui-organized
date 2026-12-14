@@ -42,7 +42,11 @@ export interface Project {
 }
 
 /** Directories never worth walking. */
-const IGNORED = new Set(["node_modules", ".git", "dist", "build", "out", ".next", "coverage", ".turbo"]);
+const IGNORED = new Set([
+  "node_modules", ".git", "dist", "build", "out", ".next", "coverage", ".turbo",
+  // The Angular CLI's gitignored output.
+  "out-tsc", "tmp", "bazel-out",
+]);
 
 export interface InspectOptions {
   /**

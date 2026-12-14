@@ -45,6 +45,17 @@ describe("uiorg theme's steps match Get started", () => {
     expect(styles[ours.length]).toBe("src/styles/theme.css");
   });
 
+  it.each(FRAMEWORKS)("%s: the add-on packages' stylesheets", (fw) => {
+    for (const kind of ["table", "charts", "blocks"] as const) {
+      const docs = (DOCS[fw] as Partial<Record<typeof kind, { styles: string }>>)[kind];
+      const cli = CLI[fw].addOns.find((a) => a.pkg === `@ui-organized/${fw}-${kind}`);
+      expect(cli, `${fw}-${kind} in the CLI's addOns`).toBeDefined();
+      // Get started may not document a port yet; where it does, the path agrees.
+      if (docs)
+        expect(docs.styles).toContain(`'${cli!.path}'`.replace(/'/g, fw === "angular" ? '"' : "'"));
+    }
+  });
+
   it.each(FRAMEWORKS)("%s: the icon packages", (fw) => {
     expect(Object.values(CLI[fw].iconPackages)).toEqual(DOCS[fw].iconPackages);
   });

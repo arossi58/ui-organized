@@ -15,7 +15,7 @@ toggle buttons, and colours from the design system's chart tokens.
 ## Install
 
 ```bash
-pnpm add @ui-organized/react-charts
+pnpm add @ui-organized/react-charts @ui-organized/react @ui-organized/tokens
 ```
 
 `@ui-organized/react` is a **peer**, not a dependency, as with the data table.
