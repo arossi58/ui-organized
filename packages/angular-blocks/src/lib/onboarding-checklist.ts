@@ -122,7 +122,12 @@ interface TaskEntry {
             <ng-container [ngTemplateOutlet]="body" />
           </div>
           <ng-template #toggle>
-            <button uioCollapsibleTrigger type="button" class="block-onboarding-checklist__toggle">
+            <button
+              uioCollapsibleTrigger
+              bare
+              type="button"
+              class="block-onboarding-checklist__toggle"
+            >
               <ng-container [ngTemplateOutlet]="titleText" /><span
                 class="block-onboarding-checklist__toggle-label"
                 >{{ toggleLabel() }}</span
@@ -238,6 +243,7 @@ interface TaskEntry {
                     <ng-template #taskToggle>
                       <button
                         uioCollapsibleTrigger
+                        bare
                         type="button"
                         class="block-onboarding-checklist__task-toggle"
                       >

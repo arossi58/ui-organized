@@ -13,7 +13,6 @@ import {
   output,
   signal,
   untracked,
-  type AfterViewInit,
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { UioButton, UioTag, UioTextArea, nextMachineId } from "@ui-organized/angular";
@@ -50,55 +49,6 @@ export class UioCommentThreadEmpty {}
  */
 @Directive({ selector: "[uioCommentThreadSignedOut]", standalone: true })
 export class UioCommentThreadSignedOut {}
-
-/**
- * A composer's field: the library TextArea, whose value the thread holds.
- *
- * The TextArea takes its value as a form control does (`writeValue`,
- * `registerOnChange`), as `BlockField` plays it too, and has no `maxLength`
- * of its own, so this writes the attribute onto its `textarea`. Internal.
- */
-@Directive({ selector: "div[uioTextArea][uioBlockCommentField]", standalone: true })
-export class BlockCommentField implements AfterViewInit {
-  readonly value = input<string>("");
-  readonly maxLength = input<number | undefined>(undefined);
-  readonly valueChange = output<string>();
-
-  private readonly control = inject(UioTextArea);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-
-  constructor() {
-    this.control.registerOnChange((next) => this.valueChange.emit(next));
-    effect(() => {
-      const value = this.value();
-      untracked(() => this.control.writeValue(value));
-    });
-    effect(() => {
-      this.maxLength();
-      untracked(() => this.writeMaxLength());
-    });
-  }
-
-  ngAfterViewInit(): void {
-    this.writeMaxLength();
-  }
-
-  focus(): void {
-    this.textarea()?.focus();
-  }
-
-  private textarea(): HTMLTextAreaElement | null {
-    return this.host.querySelector("textarea");
-  }
-
-  private writeMaxLength(): void {
-    const textarea = this.textarea();
-    const max = this.maxLength();
-    if (textarea == null) return;
-    if (max == null) textarea.removeAttribute("maxlength");
-    else textarea.setAttribute("maxlength", String(max));
-  }
-}
 
 /** A composer: the new comment's (`null`) or a reply's to the comment with this id. */
 type Target = string | null;
@@ -145,7 +95,7 @@ interface ThreadEntry extends CommentEntry {
 @Component({
   selector: "[uioCommentThread]",
   standalone: true,
-  imports: [BlockCommentField, BlockPersonAvatar, NgTemplateOutlet, UioButton, UioTag, UioTextArea],
+  imports: [BlockPersonAvatar, NgTemplateOutlet, UioButton, UioTag, UioTextArea],
   template: `
     <div class="block-comment-thread__header">
       @switch (headingLevel()) {
@@ -322,7 +272,6 @@ interface ThreadEntry extends CommentEntry {
         <div class="block-comment-thread__composer-main">
           <div
             uioTextArea
-            uioBlockCommentField
             class="block-comment-thread__field"
             [label]="wordsOf(target).label"
             [placeholder]="wordsOf(target).placeholder"

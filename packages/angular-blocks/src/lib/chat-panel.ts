@@ -510,7 +510,7 @@ interface MessageEntry {
           [label]="composer().label"
           [placeholder]="composer().placeholder"
           [submitLabel]="composer().submitLabel"
-          [stopLabel]="composer().stopLabel ?? stopDefault"
+          [stopLabel]="composer().stopLabel"
           [status]="promptStatus()"
           [disabled]="disabled()"
           [value]="text()"
@@ -627,8 +627,6 @@ export class UioChatPanel {
   /** The title's id, which names the panel. */
   protected readonly titleId = `block:${nextMachineId()}:title`;
   protected readonly back$ = glyph("chevron-left");
-  /** PromptInput's own Stop name, for a composer that gives none, as React's `undefined` leaves it. */
-  protected readonly stopDefault = "Stop";
   protected readonly suggestionText = chatSuggestionText;
 
   /** The conversation the block opened, once one is chosen: until then, `defaultConversationId`. */
