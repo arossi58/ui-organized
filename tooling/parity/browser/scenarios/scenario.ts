@@ -321,6 +321,13 @@ export const ANGULAR_COMPONENTS = new Set([
   "Testimonials",
   "ComparisonTable",
   "HeaderNav",
+  "FeatureTabs",
+  "Team",
+  "Timeline",
+  "Gallery",
+  "Banner",
+  "Awards",
+  "Integrations",
 ]);
 
 export const FRUIT = [

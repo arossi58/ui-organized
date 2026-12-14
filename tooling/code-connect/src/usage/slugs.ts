@@ -22,6 +22,8 @@ export const COMPONENT_SLUGS = [
   "avatar",
   "avatar-group",
   "avatar-label",
+  "awards",
+  "banner",
   "bar-chart",
   "breadcrumb",
   "button",
@@ -57,12 +59,14 @@ export const COMPONENT_SLUGS = [
   "empty-state",
   "faq",
   "feature-grid",
+  "feature-tabs",
   "featured-icon",
   "field-error",
   "file-upload",
   "floating-panel",
   "footer",
   "funnel-chart",
+  "gallery",
   "gauge-chart",
   "gantt-chart",
   "header-nav",
@@ -73,6 +77,7 @@ export const COMPONENT_SLUGS = [
   "icon",
   "image-cropper",
   "input",
+  "integrations",
   "item",
   "kbd",
   "line-chart",
@@ -130,8 +135,10 @@ export const COMPONENT_SLUGS = [
   "tag",
   "tag-group",
   "tags-input",
+  "team",
   "testimonials",
   "text-area",
+  "timeline",
   "timer",
   "toast",
   "toggle",
@@ -170,7 +177,6 @@ export type PendingUsageSlug = (typeof PENDING_USAGE_SLUGS)[number];
 
 /** Every slug that must have a guide — the total the `Record` below is keyed on. */
 export type WrittenUsageSlug = Exclude<ComponentSlug, PendingUsageSlug>;
-
 
 /**
  * `date-range-input` → `DateRangeInput`.

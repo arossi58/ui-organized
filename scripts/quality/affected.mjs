@@ -217,6 +217,13 @@ const BLOCK_SLUGS = [
   "pricing",
   "footer",
   "header-nav",
+  "feature-tabs",
+  "team",
+  "timeline",
+  "gallery",
+  "banner",
+  "awards",
+  "integrations",
 ];
 
 /**

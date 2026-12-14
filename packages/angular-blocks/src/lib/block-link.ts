@@ -10,10 +10,11 @@ import {
   input,
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
-import { UioButton, type ButtonIntent } from "@ui-organized/angular";
+import { UioButton, UioIcon, type ButtonIntent } from "@ui-organized/angular";
 import type { BlockLink, BlockLinkContext } from "./types";
 
 type ButtonSize = ReturnType<UioButton["size"]>;
+type ButtonIcon = ReturnType<UioButton["icon"]>;
 
 /** One link a block renders, and how its Button looks. */
 interface BlockLinkState {
@@ -28,6 +29,16 @@ interface BlockLinkState {
    * that resolves after the links are built.
    */
   content?: () => BlockLinkContent | undefined;
+  /**
+   * An icon the Button draws in place of the label, as Team's profile links
+   * do. The link is then named by `ariaLabel`.
+   */
+  icon?: ButtonIcon;
+  /**
+   * The link's accessible name, where the Button holds no text of its own: an
+   * icon, or Team's wall avatar.
+   */
+  ariaLabel?: string;
 }
 
 /** A template and the context to render it with. */
@@ -83,20 +94,24 @@ export class UioBlockLink {
  * ```
  *
  * It extends `UioButton`, so don't add `uioButton` beside it. It renders the
- * label (or the block's own content, such as a logo) and nothing else: no
- * icon, and no spinner for `loading`, which only marks it busy.
+ * label (or the block's own content, such as a logo, or the icon of a link the
+ * block draws as an icon alone) and nothing else: no spinner for `loading`,
+ * which only marks it busy.
  */
 @Component({
   selector: "a[uioBlockLinkButton], button[uioBlockLinkButton]",
   standalone: true,
-  imports: [NgTemplateOutlet],
-  template: `<ng-content>
-    @if (content(); as own) {
-      <ng-container [ngTemplateOutlet]="own.template" [ngTemplateOutletContext]="own.context" />
-    } @else {
-      {{ blockLink.link.label }}
+  imports: [NgTemplateOutlet, UioIcon],
+  template: `@if (icon(); as name) {
+      <span uioIcon [name]="name" [size]="iconSize()"></span>
     }
-  </ng-content>`,
+    <ng-content>
+      @if (content(); as own) {
+        <ng-container [ngTemplateOutlet]="own.template" [ngTemplateOutletContext]="own.context" />
+      } @else if (icon() == null) {
+        {{ blockLink.link.label }}
+      }
+    </ng-content>`,
   host: {
     "[attr.aria-current]": "blockLink.link.current ? 'page' : null",
     "data-block-link": "",
@@ -108,6 +123,12 @@ export class UioBlockLinkButton extends UioButton {
   override readonly intent = input<ButtonIntent>(this.blockLink.intent);
   /** The block's: `md` unless it asks for another, such as Footer's `sm`. */
   override readonly size = input<ButtonSize>(this.blockLink.size);
+  /**
+   * The block's: an icon drawn in place of the label, for a link named by the
+   * block. None by default, as the Button's own is: its declared type leaves
+   * `undefined` out, hence the cast.
+   */
+  override readonly icon = input<ButtonIcon>(this.blockLink.icon as ButtonIcon);
 
   /** The block's own content for the Button, when it has some. */
   protected content(): BlockLinkContent | undefined {
@@ -116,10 +137,11 @@ export class UioBlockLinkButton extends UioButton {
 
   constructor() {
     super();
-    const className = this.blockLink.className;
-    if (className) {
-      inject(Renderer2).addClass(inject(ElementRef).nativeElement, className);
-    }
+    const { className, ariaLabel } = this.blockLink;
+    const renderer = inject(Renderer2);
+    const element = inject(ElementRef).nativeElement;
+    if (className) renderer.addClass(element, className);
+    if (ariaLabel != null) renderer.setAttribute(element, "aria-label", ariaLabel);
   }
 
   /** Button's own (a busy link swallows the click), then the link's `onClick`. */
@@ -154,14 +176,22 @@ export function blockLinkEntries(
   parent: Injector,
   button: Omit<Partial<BlockLinkState>, "link"> = {},
 ): BlockLinkEntry[] {
-  const { intent = "link-neutral", size = "md", className, content } = button;
+  const { intent = "link-neutral", size = "md", className, content, icon, ariaLabel } = button;
   return (links ?? []).map((link) => ({
     link,
     injector: Injector.create({
       providers: [
         {
           provide: BLOCK_LINK,
-          useValue: { link, intent, size, className, content } satisfies BlockLinkState,
+          useValue: {
+            link,
+            intent,
+            size,
+            className,
+            content,
+            icon,
+            ariaLabel,
+          } satisfies BlockLinkState,
         },
       ],
       parent,

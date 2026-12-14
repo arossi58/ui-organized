@@ -4,6 +4,224 @@
   "components": [
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "UioAwards",
+      "codeName": "UioAwards",
+      "codePath": "packages/angular-blocks/src/lib/awards.ts",
+      "framework": "angular",
+      "importStatement": "import { UioAwards } from '@ui-organized/angular-blocks';",
+      "selector": "[uioAwards]",
+      "reactName": "Awards",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\"",
+          "required": false,
+          "defaultValue": "center",
+          "description": "Whether the heading, and a grid's rows, centre or start at the edge."
+        },
+        {
+          "name": "columns",
+          "type": "2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "`grid` only: the columns at its widest, two across at first, three from sm and these from md."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Recognition\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "items",
+          "type": "readonly AwardItem[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The awards, in the order to show them."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The space above and below the content."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title, an `<h2>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "variant",
+          "type": "\"grid\" | \"list\"",
+          "required": false,
+          "defaultValue": "grid",
+          "description": "`grid` sets each award's badge over its title, issuer and year, in cells."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the inner column gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioAwards] -->",
+      "propSignatureHash": "sha256:034a568af9e06120",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft",
+      "referencedTypes": {
+        "AwardItem": "{ id?: string; title: string; issuer?: string; year?: string; href?: string; logo?: unknown; onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioAwardsActions",
+      "codeName": "UioAwardsActions",
+      "codePath": "packages/angular-blocks/src/lib/awards.ts",
+      "framework": "angular",
+      "importStatement": "import { UioAwardsActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioAwardsActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioAwardsActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioAwardsItemLogo",
+      "codeName": "UioAwardsItemLogo",
+      "codePath": "packages/angular-blocks/src/lib/awards.ts",
+      "framework": "angular",
+      "importStatement": "import { UioAwardsItemLogo } from '@ui-organized/angular-blocks';",
+      "selector": "ng-template[uioAwardsItemLogo]",
+      "props": [],
+      "usageSnippet": "<!-- ng-template[uioAwardsItemLogo] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioBanner",
+      "codeName": "UioBanner",
+      "codePath": "packages/angular-blocks/src/lib/banner.ts",
+      "framework": "angular",
+      "importStatement": "import { UioBanner } from '@ui-organized/angular-blocks';",
+      "selector": "[uioBanner]",
+      "reactName": "Banner",
+      "props": [
+        {
+          "name": "action",
+          "type": "BlockLink",
+          "required": false,
+          "description": "A link after the message, such as \"See what's new\"."
+        },
+        {
+          "name": "countdown",
+          "type": "BlockBannerCountdownData",
+          "required": false,
+          "description": "A countdown after the message, through Timer."
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Show a button that hides the banner."
+        },
+        {
+          "name": "dismissLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Dismiss",
+          "description": "The dismiss button's accessible name."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "`card` only: the title's heading level."
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "required": false,
+          "description": "A registered icon's name, drawn before the message, or in a FeaturedIcon in a `card`."
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "required": true,
+          "description": "What the banner says."
+        },
+        {
+          "name": "regionLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Announcement",
+          "description": "The name of the banner's region, unless `aria-label` or `aria-labelledby` on the host names it."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "A few words before the message: bold in a `bar` or `floating` banner, and a heading over it in a `card`."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\" | \"brand\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The banner's surface: the page's (`default`), its secondary (`subtle`), the other mode's (`inverse`), none (`none`), or the brand fill (`brand`)."
+        },
+        {
+          "name": "variant",
+          "type": "\"card\" | \"bar\" | \"floating\"",
+          "required": false,
+          "defaultValue": "bar",
+          "description": "`bar` is a full-width strip, for the top of the page."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "`card` only: the widest the card gets."
+        }
+      ],
+      "usageSnippet": "<!-- [uioBanner] -->",
+      "propSignatureHash": "sha256:f61f1476b5fc1058",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft",
+      "referencedTypes": {
+        "BlockLink": "{ id?: string; label: string; href?: string; current?: boolean; onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "UioBlockLink",
       "codeName": "UioBlockLink",
       "codePath": "packages/angular-blocks/src/lib/block-link.ts",
@@ -26,6 +244,13 @@
       "selector": "a[uioBlockLinkButton], button[uioBlockLinkButton]",
       "props": [
         {
+          "name": "icon",
+          "type": "string | IconGlyph",
+          "required": false,
+          "defaultValue": "this.blockLink.icon as ButtonIcon",
+          "description": "The block's: an icon drawn in place of the label, for a link named by the block."
+        },
+        {
           "name": "intent",
           "type": "\"primary\" | \"secondary\" | \"tertiary\" | \"ghost\" | \"destructive\" | \"destructive-ghost\" | \"link\" | \"link-neutral\"",
           "required": false,
@@ -41,8 +266,8 @@
         }
       ],
       "usageSnippet": "<!-- a[uioBlockLinkButton], button[uioBlockLinkButton] -->",
-      "propSignatureHash": "sha256:0014f9e0bf7bc026",
-      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "propSignatureHash": "sha256:5d9c2bbb4043835e",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
       "status": "draft"
     },
     {
@@ -596,6 +821,140 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "UioFeatureTabs",
+      "codeName": "UioFeatureTabs",
+      "codePath": "packages/angular-blocks/src/lib/feature-tabs.ts",
+      "framework": "angular",
+      "importStatement": "import { UioFeatureTabs } from '@ui-organized/angular-blocks';",
+      "selector": "[uioFeatureTabs]",
+      "reactName": "FeatureTabs",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\"",
+          "required": false,
+          "defaultValue": "start",
+          "description": "Whether the heading and the tabs centre or start at the edge."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "The item selected at first while `value` is unset."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Features\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level; each item's heading is one below it."
+        },
+        {
+          "name": "items",
+          "type": "readonly FeatureTabsItem[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The features, in reading order."
+        },
+        {
+          "name": "mediaPosition",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "end",
+          "description": "Which side the media takes once the section is 45rem wide."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The space above and below the content."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title, an `<h2>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "Two-way: bind with [(value)]. The selected item's value: its `id`, or its label."
+        },
+        {
+          "name": "variant",
+          "type": "\"tabs\" | \"accordion\"",
+          "required": false,
+          "defaultValue": "tabs",
+          "description": "`tabs` sets a row of tabs over one panel of text and media."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the inner column gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioFeatureTabs] -->",
+      "propSignatureHash": "sha256:210617e97ab13433",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft",
+      "referencedTypes": {
+        "FeatureTabsItem": "Omit<BlockFeatureTabsItemData, \"action\"> & { action?: BlockLink; media?: unknown }",
+        "BlockLink": "{ id?: string; label: string; href?: string; current?: boolean; onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioFeatureTabsActions",
+      "codeName": "UioFeatureTabsActions",
+      "codePath": "packages/angular-blocks/src/lib/feature-tabs.ts",
+      "framework": "angular",
+      "importStatement": "import { UioFeatureTabsActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioFeatureTabsActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioFeatureTabsActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioFeatureTabsItemMedia",
+      "codeName": "UioFeatureTabsItemMedia",
+      "codePath": "packages/angular-blocks/src/lib/feature-tabs.ts",
+      "framework": "angular",
+      "importStatement": "import { UioFeatureTabsItemMedia } from '@ui-organized/angular-blocks';",
+      "selector": "ng-template[uioFeatureTabsItemMedia]",
+      "props": [],
+      "usageSnippet": "<!-- ng-template[uioFeatureTabsItemMedia] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "UioFooter",
       "codeName": "UioFooter",
       "codePath": "packages/angular-blocks/src/lib/footer.ts",
@@ -725,6 +1084,138 @@
       "usageSnippet": "<!-- [uioFooterSocial] -->",
       "propSignatureHash": "sha256:4f53cda18c2baa0c",
       "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioGallery",
+      "codeName": "UioGallery",
+      "codePath": "packages/angular-blocks/src/lib/gallery.ts",
+      "framework": "angular",
+      "importStatement": "import { UioGallery } from '@ui-organized/angular-blocks';",
+      "selector": "[uioGallery]",
+      "reactName": "Gallery",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\"",
+          "required": false,
+          "defaultValue": "center",
+          "description": "Whether the heading centres or starts at the edge."
+        },
+        {
+          "name": "aspectRatio",
+          "type": "\"square\" | \"landscape\" | \"portrait\"",
+          "required": false,
+          "defaultValue": "landscape",
+          "description": "The shape a grid or carousel crops each image to: 1:1 (`square`), 4:3 (`landscape`) or 3:4 (`portrait`)."
+        },
+        {
+          "name": "columns",
+          "type": "2 | 3 | 4",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The columns of a grid or masonry at its widest: two at first, three from md, and four from lg when set."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Gallery\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "images",
+          "type": "readonly BlockGalleryImageData[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The images, in order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Gallery",
+          "description": "What a screen reader calls the carousel."
+        },
+        {
+          "name": "lightbox",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Makes each image a button that opens it large in a dialog, with every image a slide in a carousel that the arrow keys move through."
+        },
+        {
+          "name": "lightboxLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Image viewer",
+          "description": "What a screen reader calls the lightbox's dialog."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The space above and below the content."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title, an `<h2>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "variant",
+          "type": "\"grid\" | \"carousel\" | \"masonry\"",
+          "required": false,
+          "defaultValue": "grid",
+          "description": "`grid` sets the images in equal cells, cropped to `aspectRatio`."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the inner column gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioGallery] -->",
+      "propSignatureHash": "sha256:19703492d5d487d8",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioGalleryActions",
+      "codeName": "UioGalleryActions",
+      "codePath": "packages/angular-blocks/src/lib/gallery.ts",
+      "framework": "angular",
+      "importStatement": "import { UioGalleryActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioGalleryActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioGalleryActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
       "status": "draft"
     },
     {
@@ -1049,6 +1540,196 @@
       "usageSnippet": "<!-- [uioHeroMedia] -->",
       "propSignatureHash": "sha256:4f53cda18c2baa0c",
       "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioIntegrations",
+      "codeName": "UioIntegrations",
+      "codePath": "packages/angular-blocks/src/lib/integrations.ts",
+      "framework": "angular",
+      "importStatement": "import { UioIntegrations } from '@ui-organized/angular-blocks';",
+      "selector": "[uioIntegrations]",
+      "reactName": "Integrations",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\"",
+          "required": false,
+          "defaultValue": "start",
+          "description": "Whether the heading and the controls centre or start at the edge."
+        },
+        {
+          "name": "category",
+          "type": "null | string",
+          "required": false,
+          "description": "Two-way: bind with [(category)]. The chosen category's id, or `null` for all."
+        },
+        {
+          "name": "columns",
+          "type": "2 | 3 | 4",
+          "required": false,
+          "description": "The columns at the widest."
+        },
+        {
+          "name": "defaultCategory",
+          "type": "null | string",
+          "required": false,
+          "defaultValue": "null",
+          "description": "The category chosen at first while `category` is unset."
+        },
+        {
+          "name": "defaultQuery",
+          "type": "string",
+          "required": false,
+          "defaultValue": "",
+          "description": "The search box's text at first while `query` is unset."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Integrations\"."
+        },
+        {
+          "name": "filter",
+          "type": "IntegrationsFilter",
+          "required": false,
+          "description": "A category filter over the list: the categories, and the label of the option that shows all."
+        },
+        {
+          "name": "filterLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Category",
+          "description": "The filter's accessible name."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level; each card's name is one below it."
+        },
+        {
+          "name": "items",
+          "type": "readonly IntegrationItem[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The integrations, in the order to show them."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The space above and below the content."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "required": false,
+          "description": "Two-way: bind with [(query)]. The search box's text."
+        },
+        {
+          "name": "resultsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "{count} results",
+          "description": "What the live region says after the filter or the search changes, with `{count}` standing for how many integrations are left."
+        },
+        {
+          "name": "search",
+          "type": "IntegrationsSearch",
+          "required": false,
+          "description": "A search box over the list."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title, an `<h2>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "variant",
+          "type": "\"cards\" | \"grid\"",
+          "required": false,
+          "defaultValue": "grid",
+          "description": "`grid` sets each logo over its name, in tiles."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the inner column gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioIntegrations] -->",
+      "propSignatureHash": "sha256:9bc8d34b18f857ab",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft",
+      "referencedTypes": {
+        "IntegrationItem": "Omit<BlockIntegrationItemData, \"action\"> & { action?: BlockLink; logo?: unknown }",
+        "IntegrationsFilter": "{ categories: BlockIntegrationCategoryData[]; allLabel: string }",
+        "IntegrationsSearch": "{ placeholder?: string; label?: string }",
+        "BlockLink": "{ id?: string; label: string; href?: string; current?: boolean; onClick?: (event: MouseEvent) => void }",
+        "BlockIntegrationCategoryData": "{ id: string; label: string }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioIntegrationsActions",
+      "codeName": "UioIntegrationsActions",
+      "codePath": "packages/angular-blocks/src/lib/integrations.ts",
+      "framework": "angular",
+      "importStatement": "import { UioIntegrationsActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioIntegrationsActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioIntegrationsActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioIntegrationsItemLogo",
+      "codeName": "UioIntegrationsItemLogo",
+      "codePath": "packages/angular-blocks/src/lib/integrations.ts",
+      "framework": "angular",
+      "importStatement": "import { UioIntegrationsItemLogo } from '@ui-organized/angular-blocks';",
+      "selector": "ng-template[uioIntegrationsItemLogo]",
+      "props": [],
+      "usageSnippet": "<!-- ng-template[uioIntegrationsItemLogo] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioIntegrationsNoResults",
+      "codeName": "UioIntegrationsNoResults",
+      "codePath": "packages/angular-blocks/src/lib/integrations.ts",
+      "framework": "angular",
+      "importStatement": "import { UioIntegrationsNoResults } from '@ui-organized/angular-blocks';",
+      "selector": "[uioIntegrationsNoResults]",
+      "props": [],
+      "usageSnippet": "<!-- [uioIntegrationsNoResults] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
       "status": "draft"
     },
     {
@@ -1581,6 +2262,127 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "UioTeam",
+      "codeName": "UioTeam",
+      "codePath": "packages/angular-blocks/src/lib/team.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTeam } from '@ui-organized/angular-blocks';",
+      "selector": "[uioTeam]",
+      "reactName": "Team",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\"",
+          "required": false,
+          "defaultValue": "center",
+          "description": "Whether the heading, and a wall's avatars, centre or start at the edge."
+        },
+        {
+          "name": "columns",
+          "type": "2 | 3 | 4",
+          "required": false,
+          "description": "`grid` and `cards` only: the columns at the widest."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Team\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "members",
+          "type": "readonly TeamMember[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The people, in reading order."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The space above and below the content."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title, an `<h2>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "variant",
+          "type": "\"cards\" | \"grid\" | \"list\" | \"wall\"",
+          "required": false,
+          "defaultValue": "grid",
+          "description": "`grid` sets a large avatar over each name and role."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the inner column gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioTeam] -->",
+      "propSignatureHash": "sha256:1cb6ff679d999d1a",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft",
+      "referencedTypes": {
+        "TeamMember": "Omit<BlockTeamMemberData, \"links\"> & { links?: TeamMemberLink[] }",
+        "TeamMemberLink": "{ id?: string; label: string; href?: string; current?: boolean; icon?: string; onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTeamActions",
+      "codeName": "UioTeamActions",
+      "codePath": "packages/angular-blocks/src/lib/team.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTeamActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioTeamActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioTeamActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTeamInvite",
+      "codeName": "UioTeamInvite",
+      "codePath": "packages/angular-blocks/src/lib/team.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTeamInvite } from '@ui-organized/angular-blocks';",
+      "selector": "[uioTeamInvite]",
+      "props": [],
+      "usageSnippet": "<!-- [uioTeamInvite] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "UioTestimonials",
       "codeName": "UioTestimonials",
       "codePath": "packages/angular-blocks/src/lib/testimonials.ts",
@@ -1761,6 +2563,141 @@
       "usageSnippet": "<!-- ng-template[uioTestimonialsItemLogo] -->",
       "propSignatureHash": "sha256:4f53cda18c2baa0c",
       "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTimeline",
+      "codeName": "UioTimeline",
+      "codePath": "packages/angular-blocks/src/lib/timeline.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTimeline } from '@ui-organized/angular-blocks';",
+      "selector": "[uioTimeline]",
+      "reactName": "Timeline",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\"",
+          "required": false,
+          "defaultValue": "start",
+          "description": "Whether the heading centres or starts at the edge."
+        },
+        {
+          "name": "alternate",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "`vertical` only: set the entries on alternate sides of a centred line, once the section is 45rem wide."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"History\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level; each entry's title is one below it."
+        },
+        {
+          "name": "items",
+          "type": "readonly TimelineItem[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The entries, in the order they happened."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Timeline",
+          "description": "What a screen reader calls a horizontal timeline's scrolling group when the block has no title to name it."
+        },
+        {
+          "name": "orientation",
+          "type": "\"vertical\" | \"horizontal\"",
+          "required": false,
+          "defaultValue": "vertical",
+          "description": "`vertical` runs the line down the page."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The space above and below the content."
+        },
+        {
+          "name": "reveal",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Fade each entry in as it scrolls into view."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title, an `<h2>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the inner column gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioTimeline] -->",
+      "propSignatureHash": "sha256:71172c2b2ea31ca4",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft",
+      "referencedTypes": {
+        "TimelineItem": "{ id?: string; date: string; dateTime?: string; title: string; description?: string; icon?: string; media?: unknown }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTimelineActions",
+      "codeName": "UioTimelineActions",
+      "codePath": "packages/angular-blocks/src/lib/timeline.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTimelineActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioTimelineActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioTimelineActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTimelineItemMedia",
+      "codeName": "UioTimelineItemMedia",
+      "codePath": "packages/angular-blocks/src/lib/timeline.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTimelineItemMedia } from '@ui-organized/angular-blocks';",
+      "selector": "ng-template[uioTimelineItemMedia]",
+      "props": [],
+      "usageSnippet": "<!-- ng-template[uioTimelineItemMedia] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
       "status": "draft"
     },
     {
@@ -7838,7 +8775,7 @@
       "lastSyncedAt": "2026-12-13T03:09:04.792Z",
       "status": "draft",
       "referencedTypes": {
-        "AccordionItem": "{ value: string | number; title: string; content?: string | TemplateRef<unknown>; disabled?: boolean }"
+        "AccordionItem": "{ value: string | number; title: string | TemplateRef<unknown>; content?: string | TemplateRef<unknown>; disabled?: boolean }"
       }
     },
     {
@@ -14954,7 +15891,7 @@
       "lastSyncedAt": "2026-11-25T20:10:02.442Z",
       "status": "draft",
       "referencedTypes": {
-        "TabItem": "{ value: string | number; label: string; content?: string | TemplateRef<unknown>; disabled?: boolean; count?: number }"
+        "TabItem": "{ value: string | number; label: string | TemplateRef<unknown>; content?: string | TemplateRef<unknown>; disabled?: boolean; count?: number }"
       }
     },
     {
@@ -15521,14 +16458,21 @@
           "defaultValue": "6"
         },
         {
+          "name": "triggerClass",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether the host carries `tooltip__trigger`, which lays it out as `inline-flex`."
+        },
+        {
           "name": "uioTooltip",
           "type": "string",
           "required": false
         }
       ],
       "usageSnippet": "<!-- [uioTooltip] -->",
-      "propSignatureHash": "sha256:3727f3ee88f3291e",
-      "lastSyncedAt": "2026-11-25T21:19:16.621Z",
+      "propSignatureHash": "sha256:9c9a1eead4a04ff6",
+      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
       "status": "draft"
     },
     {

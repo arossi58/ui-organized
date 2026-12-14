@@ -1,0 +1,250 @@
+/*
+ * Integrations: a heading over the products something connects to, with a
+ * category filter and a search box to narrow them.
+ *
+ *   section.block-section.block-integrations.block-integrations--{variant}.block-integrations--align-{align}
+ *     div.block-section__inner
+ *       div.block-integrations__layout
+ *         SectionHeader (lg)                              (if a title)
+ *         div.block-integrations__body
+ *           div.block-integrations__controls              (if a filter or a search)
+ *             div.block-integrations__filter              (if a filter; scrolls when it overflows)
+ *               div.segmented                             (SegmentedControl, "all" first)
+ *             div.block-integrations__search              (if a search)
+ *               div.field                                 (SearchInput)
+ *           p.block-integrations__status[role=status]     (if a filter or a search; visually hidden)
+ *           ul.block-integrations__list                   (if anything is left)
+ *             li.block-integration
+ *               grid:  a.btn.block-integration__tile       (if an action; else a div)
+ *                        span.block-integration__logo      (the logo, or a FeaturedIcon)
+ *                        span.block-integration__name
+ *               cards: div.card.block-integration__card
+ *                        div.block-integration__header
+ *                          span.block-integration__logo
+ *                          h3.block-integration__name
+ *                        p.block-integration__description  (if any)
+ *                        div.block-integration__action     (if an action)
+ *           div.block-integrations__empty                 (if nothing is left)
+ *
+ * `grid` sets each integration in a tile, two across, three from 30rem and its
+ * `columns` from 45rem: the tiles are small, so they never drop to one. `cards`
+ * is Grid's list (`block-grid--cols-{n}`), one card across on a phone.
+ */
+
+.block-integrations__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-integrations__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  min-inline-size: 0;
+}
+
+/* ─── controls ─────────────────────────────────────────────────────────── */
+
+.block-integrations__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-space-04);
+}
+
+.block-integrations--align-center .block-integrations__controls {
+  justify-content: center;
+}
+
+/* The track keeps every category on one line, and scrolls sideways when they
+   don't fit rather than shrinking the labels. */
+.block-integrations__filter {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+/* The control sizes its segments as equal shares that may shrink, which would
+   cut each label short before the track ever scrolled. Its own widest label
+   sets the width instead. */
+.block-integrations__filter .segmented {
+  inline-size: max-content;
+}
+
+.block-integrations__search {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+  max-inline-size: 22rem;
+}
+
+/* Heard, not seen: what a change of filter or search left. */
+.block-integrations__status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ─── list ─────────────────────────────────────────────────────────────── */
+
+.block-integrations__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-integrations--grid .block-integrations__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-space-04);
+}
+
+.block-integration {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.block-integration__logo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  block-size: calc(var(--spacing-space-06) * 2);
+  max-inline-size: 100%;
+}
+
+.block-integration__logo :where(img, svg) {
+  display: block;
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: 100%;
+}
+
+.block-integration__name,
+.block-integration__description {
+  margin: 0;
+}
+
+.block-integration__name {
+  color: var(--color-content-primary);
+}
+
+.block-integration__description {
+  color: var(--color-content-secondary);
+}
+
+/* ─── grid ─────────────────────────────────────────────────────────────── */
+
+/* A tile is the logo over the name, centred. With an action the whole tile is
+   the link: Button's link look is undone, three classes deep so it holds in
+   either import order, and the tile takes a hover fill instead. */
+.block-integration__tile {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-space-03);
+  min-inline-size: 0;
+  padding: var(--spacing-space-06) var(--spacing-space-04);
+  background-color: var(--color-surface-primary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius-05);
+  text-align: center;
+}
+
+.block-integrations .block-integration > .block-integration__tile {
+  inline-size: auto;
+  block-size: auto;
+  padding: var(--spacing-space-06) var(--spacing-space-04);
+  background-color: var(--color-surface-primary);
+  border-color: var(--color-border-primary);
+  border-radius: var(--border-radius-05);
+  white-space: normal;
+}
+
+.block-integrations .block-integration > a.block-integration__tile:hover {
+  background-color: var(--color-interactive-ui-hover);
+  text-decoration: none;
+}
+
+.block-integrations .block-integration > a.block-integration__tile:hover .block-integration__name {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.block-integration__tile > .block-integration__name {
+  overflow-wrap: anywhere;
+}
+
+/* ─── cards ────────────────────────────────────────────────────────────── */
+
+/* The Card fills its cell, so a row of cards shares one height. Two classes,
+   to hold in either import order. */
+.block-integrations .block-integration__card {
+  flex: 1;
+  gap: var(--spacing-space-03);
+  padding: var(--spacing-space-06);
+}
+
+.block-integration__header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-04);
+  min-inline-size: 0;
+  margin-block-end: var(--spacing-space-02);
+}
+
+.block-integration__header > .block-integration__logo {
+  max-inline-size: 50%;
+}
+
+/* Last in the card, and pushed to its foot, so the links of a row line up. */
+.block-integration__action {
+  display: flex;
+  margin-block-start: auto;
+  padding-block-start: var(--spacing-space-02);
+}
+
+/* ─── empty ────────────────────────────────────────────────────────────── */
+
+.block-integrations__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-space-03);
+  padding-block: var(--spacing-space-08);
+  color: var(--color-content-secondary);
+  text-align: center;
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 30rem) {
+  .block-integrations--grid .block-integrations__list--cols-3,
+  .block-integrations--grid .block-integrations__list--cols-4 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container block-content (min-width: 45rem) {
+  .block-integrations__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-integrations--grid .block-integrations__list {
+    gap: var(--spacing-space-06);
+  }
+
+  .block-integrations--grid .block-integrations__list--cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

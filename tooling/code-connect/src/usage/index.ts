@@ -45,6 +45,7 @@ import { sectionUsage } from "./guides/section.js";
 import { splitSectionUsage } from "./guides/split-section.js";
 import { heroUsage } from "./guides/hero.js";
 import { featureGridUsage } from "./guides/feature-grid.js";
+import { featureTabsUsage } from "./guides/feature-tabs.js";
 import { metricsUsage } from "./guides/metrics.js";
 import { callToActionUsage } from "./guides/call-to-action.js";
 import { pricingUsage } from "./guides/pricing.js";
@@ -88,6 +89,7 @@ import { segmentedControlUsage } from "./guides/segmented-control.js";
 import { selectUsage } from "./guides/select.js";
 import { comboboxUsage } from "./guides/combobox.js";
 import { inputUsage } from "./guides/input.js";
+import { integrationsUsage } from "./guides/integrations.js";
 import { searchInputUsage } from "./guides/search-input.js";
 import { passwordInputUsage } from "./guides/password-input.js";
 import { textAreaUsage } from "./guides/text-area.js";
@@ -123,9 +125,11 @@ import { scrollAreaUsage } from "./guides/scroll-area.js";
 import { avatarUsage } from "./guides/avatar.js";
 import { avatarGroupUsage } from "./guides/avatar-group.js";
 import { avatarLabelUsage } from "./guides/avatar-label.js";
+import { awardsUsage } from "./guides/awards.js";
 import { iconUsage } from "./guides/icon.js";
 import { pinInputUsage } from "./guides/pin-input.js";
 import { tagsInputUsage } from "./guides/tags-input.js";
+import { teamUsage } from "./guides/team.js";
 import { editableUsage } from "./guides/editable.js";
 import { emptyStateUsage } from "./guides/empty-state.js";
 import { faqUsage } from "./guides/faq.js";
@@ -147,12 +151,15 @@ import { chipUsage } from "./guides/chip.js";
 import { clipboardUsage } from "./guides/clipboard.js";
 import { qrCodeUsage } from "./guides/qr-code.js";
 import { timerUsage } from "./guides/timer.js";
+import { timelineUsage } from "./guides/timeline.js";
+import { bannerUsage } from "./guides/banner.js";
 import { marqueeUsage } from "./guides/marquee.js";
 import { fileUploadUsage } from "./guides/file-upload.js";
 import { imageCropperUsage } from "./guides/image-cropper.js";
 import { floatingPanelUsage } from "./guides/floating-panel.js";
 import { splitterUsage } from "./guides/splitter.js";
 import { tourUsage } from "./guides/tour.js";
+import { galleryUsage } from "./guides/gallery.js";
 
 /**
  * Keyed on `WrittenUsageSlug`, not `ComponentSlug` — every component that has a
@@ -186,6 +193,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "split-section": splitSectionUsage,
   hero: heroUsage,
   "feature-grid": featureGridUsage,
+  "feature-tabs": featureTabsUsage,
   metrics: metricsUsage,
   "call-to-action": callToActionUsage,
   pricing: pricingUsage,
@@ -229,6 +237,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   select: selectUsage,
   combobox: comboboxUsage,
   input: inputUsage,
+  integrations: integrationsUsage,
   "search-input": searchInputUsage,
   "password-input": passwordInputUsage,
   "text-area": textAreaUsage,
@@ -264,9 +273,11 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   avatar: avatarUsage,
   "avatar-group": avatarGroupUsage,
   "avatar-label": avatarLabelUsage,
+  awards: awardsUsage,
   icon: iconUsage,
   "pin-input": pinInputUsage,
   "tags-input": tagsInputUsage,
+  team: teamUsage,
   editable: editableUsage,
   "empty-state": emptyStateUsage,
   faq: faqUsage,
@@ -288,12 +299,15 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   clipboard: clipboardUsage,
   "qr-code": qrCodeUsage,
   timer: timerUsage,
+  timeline: timelineUsage,
+  banner: bannerUsage,
   marquee: marqueeUsage,
   "file-upload": fileUploadUsage,
   "image-cropper": imageCropperUsage,
   "floating-panel": floatingPanelUsage,
   splitter: splitterUsage,
   tour: tourUsage,
+  gallery: galleryUsage,
 };
 
 export function getUsageGuide(slug: string | undefined): UsageGuide | undefined {

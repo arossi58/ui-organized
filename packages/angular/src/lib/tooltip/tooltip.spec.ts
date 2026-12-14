@@ -120,6 +120,26 @@ describe("UioTooltip", () => {
     fixture.destroy();
   });
 
+  it("carries the trigger class by default, and drops it when told to", () => {
+    expect(render().trigger.classList).toContain("tooltip__trigger");
+
+    // Assigned before the first pass, as `content` is in `render`.
+    const fixture = TestBed.createComponent(Host);
+    const triggerClass = signal(false);
+    (fixture.componentInstance.tooltip as unknown as Record<string, unknown>)["triggerClass"] =
+      triggerClass;
+    fixture.detectChanges();
+    const trigger = fixture.nativeElement.querySelector("button") as HTMLButtonElement;
+    expect(trigger.classList).not.toContain("tooltip__trigger");
+    // Still the trigger: only the styling hook is gone.
+    expect(trigger.getAttribute("data-scope")).toBe("tooltip");
+    expect(trigger.getAttribute("data-part")).toBe("trigger");
+
+    triggerClass.set(true);
+    fixture.detectChanges();
+    expect(trigger.classList).toContain("tooltip__trigger");
+  });
+
   it("attaches nothing at all when it is disabled", () => {
     const fixture = TestBed.createComponent(Host);
     const tooltip = fixture.componentInstance.tooltip as unknown as Record<string, unknown>;

@@ -55,8 +55,56 @@ export {
   UioHeaderNavMenuLink,
   type HeaderNavLinkContext,
 } from "./lib/header-nav";
+export { UioFeatureTabs, UioFeatureTabsActions, UioFeatureTabsItemMedia } from "./lib/feature-tabs";
+export { UioTeam, UioTeamActions, UioTeamInvite } from "./lib/team";
+export { UioTimeline, UioTimelineActions, UioTimelineItemMedia } from "./lib/timeline";
+export { UioGallery, UioGalleryActions } from "./lib/gallery";
+export { UioBanner } from "./lib/banner";
+export { UioAwards, UioAwardsActions, UioAwardsItemLogo } from "./lib/awards";
+export {
+  UioIntegrations,
+  UioIntegrationsActions,
+  UioIntegrationsItemLogo,
+  UioIntegrationsNoResults,
+} from "./lib/integrations";
 export { UioBlockLink, UioBlockLinkButton } from "./lib/block-link";
 export type {
+  AwardItem,
+  AwardItemContext,
+  BannerCountdown,
+  BannerTone,
+  BlockAwardItemData,
+  BlockAwardsColumns,
+  BlockAwardsVariant,
+  BlockBannerCountdownData,
+  BlockBannerVariant,
+  BlockFeatureTabsItemData,
+  BlockFeatureTabsVariant,
+  BlockGalleryAspectRatio,
+  BlockGalleryColumns,
+  BlockGalleryImageData,
+  BlockGalleryVariant,
+  BlockIconLinkData,
+  BlockIntegrationCategoryData,
+  BlockIntegrationItemData,
+  BlockIntegrationsColumns,
+  BlockIntegrationsVariant,
+  BlockTeamColumns,
+  BlockTeamMemberData,
+  BlockTeamVariant,
+  BlockTimelineItemData,
+  BlockTimelineOrientation,
+  FeatureTabsItem,
+  FeatureTabsItemContext,
+  GalleryImage,
+  IntegrationItem,
+  IntegrationItemContext,
+  IntegrationsFilter,
+  IntegrationsSearch,
+  TeamMember,
+  TeamMemberLink,
+  TimelineItem,
+  TimelineItemContext,
   BlockActionData,
   BlockButtonIntent,
   BlockComparisonFeatureData,

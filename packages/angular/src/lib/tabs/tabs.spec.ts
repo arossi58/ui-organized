@@ -1,4 +1,10 @@
-import { Component, ViewChild, provideZonelessChangeDetection, signal } from "@angular/core";
+import {
+  Component,
+  TemplateRef,
+  ViewChild,
+  provideZonelessChangeDetection,
+  signal,
+} from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { UioTabs, type TabItem } from "./tabs.js";
@@ -205,5 +211,54 @@ describe("UioTabs", () => {
     expect(() => press("ArrowRight")).not.toThrow();
     expect(document.activeElement).toBe(before);
     fixture.destroy();
+  });
+});
+
+/** A label as a template: the Angular way to hand Tabs markup for a trigger. */
+@Component({
+  standalone: true,
+  imports: [UioTabs],
+  template: `
+    <ng-template #rich
+      ><span class="rich"><i class="mark"></i>Rich</span></ng-template
+    >
+    <div uioTabs></div>
+  `,
+})
+class TemplateLabelHost {
+  @ViewChild(UioTabs, { static: true }) tabs!: UioTabs;
+  @ViewChild("rich", { static: true }) rich!: TemplateRef<unknown>;
+}
+
+describe("UioTabs labels", () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+  });
+  afterEach(() => TestBed.resetTestingModule());
+
+  it("renders a template label inside the trigger, and a string label as text", () => {
+    const fixture = TestBed.createComponent(TemplateLabelHost);
+    const { tabs, rich } = fixture.componentInstance;
+    (tabs as unknown as Record<string, unknown>)["tabs"] = signal<TabItem[]>([
+      { value: "one", label: rich, content: "First", count: 3 },
+      { value: "two", label: "Plain", content: "Second" },
+    ]);
+    fixture.detectChanges();
+
+    const [first, second] = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+        '[data-part="trigger"]',
+      ),
+    ];
+    const label = first!.querySelector(".rich");
+    expect(label).not.toBeNull();
+    expect(label!.querySelector(".mark")).not.toBeNull();
+    expect(label!.textContent).toBe("Rich");
+    // The count still follows the label.
+    expect(label!.nextElementSibling?.textContent?.trim()).toBe("3");
+
+    // A string is unchanged: text, and no element around it.
+    expect(second!.textContent?.trim()).toBe("Plain");
+    expect(second!.childElementCount).toBe(0);
   });
 });

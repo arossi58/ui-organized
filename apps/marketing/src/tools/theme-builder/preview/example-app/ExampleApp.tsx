@@ -67,6 +67,7 @@ const PAGE_COMPONENTS: Record<ExampleId, ComponentType> = {
   schedule: named(() => import("./pages/SchedulePage"), "SchedulePage"),
   store: named(() => import("./pages/StorePage"), "StorePage"),
   landing: named(() => import("./pages/LandingPage"), "LandingPage"),
+  about: named(() => import("./pages/AboutPage"), "AboutPage"),
   blog: named(() => import("./pages/BlogPage"), "BlogPage"),
   docs: named(() => import("./pages/DocsPage"), "DocsPage"),
   "style-guide": named(() => import("./pages/StyleGuidePage"), "StyleGuidePage"),

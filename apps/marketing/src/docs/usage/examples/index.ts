@@ -30,6 +30,7 @@ import { sectionExamples } from "./section";
 import { splitSectionExamples } from "./split-section";
 import { heroExamples } from "./hero";
 import { featureGridExamples } from "./feature-grid";
+import { featureTabsExamples } from "./feature-tabs";
 import { metricsExamples } from "./metrics";
 import { callToActionExamples } from "./call-to-action";
 import { pricingExamples } from "./pricing";
@@ -78,6 +79,7 @@ import { segmentedControlExamples } from "./segmented-control";
 import { selectExamples } from "./select";
 import { comboboxExamples } from "./combobox";
 import { inputExamples } from "./input";
+import { integrationsExamples } from "./integrations";
 import { searchInputExamples } from "./search-input";
 import { passwordInputExamples } from "./password-input";
 import { textAreaExamples } from "./text-area";
@@ -108,9 +110,11 @@ import { scrollAreaExamples } from "./scroll-area";
 import { avatarExamples } from "./avatar";
 import { avatarGroupExamples } from "./avatar-group";
 import { avatarLabelExamples } from "./avatar-label";
+import { awardsExamples } from "./awards";
 import { iconExamples } from "./icon";
 import { pinInputExamples } from "./pin-input";
 import { tagsInputExamples } from "./tags-input";
+import { teamExamples } from "./team";
 import { editableExamples } from "./editable";
 import { emptyStateExamples } from "./empty-state";
 import { faqExamples } from "./faq";
@@ -132,12 +136,15 @@ import { chipExamples } from "./chip";
 import { clipboardExamples } from "./clipboard";
 import { qrCodeExamples } from "./qr-code";
 import { timerExamples } from "./timer";
+import { timelineExamples } from "./timeline";
+import { bannerExamples } from "./banner";
 import { marqueeExamples } from "./marquee";
 import { fileUploadExamples } from "./file-upload";
 import { imageCropperExamples } from "./image-cropper";
 import { floatingPanelExamples } from "./floating-panel";
 import { splitterExamples } from "./splitter";
 import { tourExamples } from "./tour";
+import { galleryExamples } from "./gallery";
 
 const EXAMPLES: Record<string, UsageExampleSet> = {
   button: buttonExamples,
@@ -164,6 +171,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "split-section": splitSectionExamples,
   hero: heroExamples,
   "feature-grid": featureGridExamples,
+  "feature-tabs": featureTabsExamples,
   metrics: metricsExamples,
   "call-to-action": callToActionExamples,
   pricing: pricingExamples,
@@ -212,6 +220,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   select: selectExamples,
   combobox: comboboxExamples,
   input: inputExamples,
+  integrations: integrationsExamples,
   "search-input": searchInputExamples,
   "password-input": passwordInputExamples,
   "text-area": textAreaExamples,
@@ -242,9 +251,11 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   avatar: avatarExamples,
   "avatar-group": avatarGroupExamples,
   "avatar-label": avatarLabelExamples,
+  awards: awardsExamples,
   icon: iconExamples,
   "pin-input": pinInputExamples,
   "tags-input": tagsInputExamples,
+  team: teamExamples,
   editable: editableExamples,
   "empty-state": emptyStateExamples,
   faq: faqExamples,
@@ -266,12 +277,15 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   clipboard: clipboardExamples,
   "qr-code": qrCodeExamples,
   timer: timerExamples,
+  timeline: timelineExamples,
+  banner: bannerExamples,
   marquee: marqueeExamples,
   "file-upload": fileUploadExamples,
   "image-cropper": imageCropperExamples,
   "floating-panel": floatingPanelExamples,
   splitter: splitterExamples,
   tour: tourExamples,
+  gallery: galleryExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */

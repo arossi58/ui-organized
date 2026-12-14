@@ -7,11 +7,17 @@
   such as HeaderNav closing its sheet. The default slot stands in for the
   label, as LogoCloud's named picture does; the link's `label` is otherwise
   the text.
+
+  With an `icon`, the link is the icon alone, named by its `label`, as a Team
+  member's profile links are. Button draws an icon only for its own element,
+  not for an `asChild` one, so an icon link that goes through `linkAs` reads
+  its label instead.
 -->
 <script setup lang="ts">
 import { computed } from "vue";
 import { Button } from "@ui-organized/vue";
 import { LinkAsHost } from "./link.js";
+import type { IconComponent, IconName } from "@ui-organized/vue";
 import type { BlockButtonIntent, BlockLink, BlockLinkAs } from "../types.js";
 
 const props = withDefaults(
@@ -26,12 +32,15 @@ const props = withDefaults(
     intent?: BlockButtonIntent;
     /** Footer's links are `sm`; Pricing's tier buttons and HeaderNav's sheet links `lg`. */
     size?: "sm" | "md" | "lg";
+    /** Draws the link as this icon alone, with the link's `label` as its accessible name. */
+    icon?: IconName | IconComponent;
   }>(),
   { intent: "link-neutral", size: "md" },
 );
 defineSlots<{ default?: () => unknown }>();
 
 const routed = computed(() => props.linkAs != null && props.link.to !== undefined);
+const iconOnly = computed(() => props.icon != null && !routed.value);
 
 // Only what is set, so nothing here clears what a router link sets itself (its
 // own `aria-current` on the exact route, say).
@@ -43,6 +52,7 @@ const own = computed(() => ({
   // attribute makes a same-origin link save the page instead of following it.
   // Passing it, as nothing, keeps it off.
   download: undefined,
+  ...(iconOnly.value ? { icon: props.icon, "aria-label": props.link.label } : {}),
   ...(props.link.current ? { "aria-current": "page" as const } : {}),
   "data-block-link": "",
   ...(props.link.onClick ? { onClick: props.link.onClick } : {}),
@@ -55,6 +65,7 @@ const own = computed(() => ({
       ><slot>{{ link.label }}</slot></LinkAsHost
     ></Button
   >
+  <Button v-else-if="iconOnly" v-bind="own" :href="link.href" />
   <Button v-else v-bind="own" :href="link.href"
     ><slot>{{ link.label }}</slot></Button
   >

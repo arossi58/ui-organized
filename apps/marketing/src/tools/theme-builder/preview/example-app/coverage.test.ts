@@ -38,6 +38,7 @@ const RENDERED_BY: Record<string, { pkg: string; name: string }> = {
   "react/NavigationMenu": { pkg: "@ui-organized/react-blocks", name: "HeaderNav" },
   "react/FeaturedIcon": { pkg: "@ui-organized/react-blocks", name: "FeatureGrid" },
   "react/Marquee": { pkg: "@ui-organized/react-blocks", name: "LogoCloud" },
+  "react/Timer": { pkg: "@ui-organized/react-blocks", name: "Banner" },
 };
 
 const PACKAGES = ["react", "react-charts", "react-blocks"] as const;

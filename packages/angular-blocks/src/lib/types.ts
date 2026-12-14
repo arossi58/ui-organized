@@ -7,22 +7,56 @@
  */
 import type {
   BlockActionData,
+  BlockAwardItemData,
+  BlockBannerCountdownData,
   BlockComparisonFeatureData,
   BlockComparisonGroupData,
   BlockComparisonPlanData,
   BlockFaqItemData,
   BlockFeatureItemData,
+  BlockFeatureTabsItemData,
   BlockFooterColumnData,
+  BlockGalleryImageData,
   BlockHeaderNavGroupData,
   BlockHeaderNavLinkData,
+  BlockIconLinkData,
+  BlockIntegrationCategoryData,
+  BlockIntegrationItemData,
   BlockLinkData,
   BlockLogoCloudItemData,
   BlockMetricItemData,
   BlockPriceData,
   BlockPricingPeriodData,
   BlockPricingTierData,
+  BlockTeamMemberData,
   BlockTestimonialAuthorData,
   BlockTestimonialItemData,
+  BlockTimelineItemData,
+  BlockTone,
+} from "@ui-organized/blocks-core";
+
+export type {
+  BlockAwardItemData,
+  BlockAwardsColumns,
+  BlockAwardsVariant,
+  BlockBannerCountdownData,
+  BlockBannerVariant,
+  BlockFeatureTabsItemData,
+  BlockFeatureTabsVariant,
+  BlockGalleryAspectRatio,
+  BlockGalleryColumns,
+  BlockGalleryImageData,
+  BlockGalleryVariant,
+  BlockIconLinkData,
+  BlockIntegrationCategoryData,
+  BlockIntegrationItemData,
+  BlockIntegrationsColumns,
+  BlockIntegrationsVariant,
+  BlockTeamColumns,
+  BlockTeamMemberData,
+  BlockTeamVariant,
+  BlockTimelineItemData,
+  BlockTimelineOrientation,
 } from "@ui-organized/blocks-core";
 
 export type {
@@ -248,3 +282,154 @@ export interface HeaderNavGroup extends Omit<BlockHeaderNavGroupData, "links"> {
 
 /** An entry in the bar: a link straight to a page, or a group of them (told apart by `links`). */
 export type HeaderNavItem = HeaderNavLink | HeaderNavGroup;
+
+// ── FeatureTabs ─────────────────────────────────────────────────────────────
+
+/** One feature in a FeatureTabs block. */
+export interface FeatureTabsItem extends Omit<BlockFeatureTabsItemData, "action"> {
+  /** A link under the description, such as "See how it works". */
+  action?: BlockLink;
+  /**
+   * What the item's media shows, for the block's
+   * `ng-template[uioFeatureTabsItemMedia]` to draw: an image's address, a
+   * chart's data, or anything else the template reads. An item without it
+   * gets no media, and neither does any item while the block has no template.
+   */
+  media?: unknown;
+}
+
+/**
+ * What an `ng-template[uioFeatureTabsItemMedia]` gets: the item, as
+ * `let-item`, and its place in the list, as `let-index="index"`.
+ */
+export interface FeatureTabsItemContext {
+  $implicit: FeatureTabsItem;
+  index: number;
+}
+
+// ── Team ────────────────────────────────────────────────────────────────────
+
+/**
+ * One of a member's links, such as a profile, a site or an email address.
+ * With an `icon` it is drawn as the icon alone, and its `label` is the link's
+ * accessible name; without one it is a text link reading `label`.
+ */
+export interface TeamMemberLink extends BlockIconLinkData {
+  /** Runs on click, before any handler the link's element has of its own. */
+  onClick?: (event: MouseEvent) => void;
+}
+
+/** One person in a Team block. */
+export interface TeamMember extends Omit<BlockTeamMemberData, "links"> {
+  /**
+   * Their profiles, as icon links when they have an icon. `cards` and `list`
+   * draw them all; a `wall` avatar follows the first, when it has an `href`;
+   * `grid` draws none.
+   */
+  links?: TeamMemberLink[];
+}
+
+// ── Timeline ────────────────────────────────────────────────────────────────
+
+/** One entry in a Timeline. */
+export interface TimelineItem extends BlockTimelineItemData {
+  /**
+   * What the entry's media shows, for the block's
+   * `ng-template[uioTimelineItemMedia]` to draw under its text. An entry
+   * without it gets no media, and neither does any entry while the block has
+   * no template.
+   */
+  media?: unknown;
+}
+
+/**
+ * What an `ng-template[uioTimelineItemMedia]` gets: the entry, as `let-item`,
+ * and its place in the list, as `let-index="index"`.
+ */
+export interface TimelineItemContext {
+  $implicit: TimelineItem;
+  index: number;
+}
+
+// ── Gallery ─────────────────────────────────────────────────────────────────
+
+/** One image in a Gallery. */
+export type GalleryImage = BlockGalleryImageData;
+
+// ── Banner ──────────────────────────────────────────────────────────────────
+
+/**
+ * A Banner's surface: a section's four tones, plus `brand`, the brand fill
+ * with its own label colour, which the link, the timer and the dismiss button
+ * take too.
+ */
+export type BannerTone = BlockTone | "brand";
+
+/** A countdown a Banner shows, through Timer. */
+export type BannerCountdown = BlockBannerCountdownData;
+
+// ── Awards ──────────────────────────────────────────────────────────────────
+
+/** One award. */
+export interface AwardItem extends BlockAwardItemData {
+  /**
+   * What the block's `ng-template[uioAwardsItemLogo]` draws: the badge's or
+   * the issuer's logo. It is decoration, hidden from a screen reader, because
+   * the title and issuer already say what it shows. An award without it gets
+   * no logo, and neither does any award while the block has no template.
+   */
+  logo?: unknown;
+  /** Runs on a linked award's click, before any handler its link element has of its own. */
+  onClick?: (event: MouseEvent) => void;
+}
+
+/**
+ * What an `ng-template[uioAwardsItemLogo]` gets: the award, as `let-item`, and
+ * its place in the list, as `let-index="index"`.
+ */
+export interface AwardItemContext {
+  $implicit: AwardItem;
+  index: number;
+}
+
+// ── Integrations ────────────────────────────────────────────────────────────
+
+/** One integration. */
+export interface IntegrationItem extends Omit<BlockIntegrationItemData, "action"> {
+  /**
+   * Where to read about it or set it up. Makes a `grid` tile one link, named
+   * by the integration's name, and a `cards` card's link, reading its label.
+   */
+  action?: BlockLink;
+  /**
+   * What the block's `ng-template[uioIntegrationsItemLogo]` draws: the
+   * product's logo. Decoration, hidden from a screen reader beside the name.
+   * An item without it shows its `icon` in a FeaturedIcon, when it has one.
+   */
+  logo?: unknown;
+}
+
+/**
+ * What an `ng-template[uioIntegrationsItemLogo]` gets: the integration, as
+ * `let-item`, and its place in the list, as `let-index="index"`.
+ */
+export interface IntegrationItemContext {
+  $implicit: IntegrationItem;
+  index: number;
+}
+
+/** The category filter over an Integrations block. */
+export interface IntegrationsFilter {
+  /** The categories, in order. An item names the ones it belongs to by `id`. */
+  categories: BlockIntegrationCategoryData[];
+  /** The first option, which shows every category, such as "All". */
+  allLabel: string;
+}
+
+/** The search box over an Integrations block. */
+export interface IntegrationsSearch {
+  /** The box's placeholder, such as "Search integrations". */
+  placeholder?: string;
+  /** The box's accessible name. Defaults to "Search". */
+  label?: string;
+}
