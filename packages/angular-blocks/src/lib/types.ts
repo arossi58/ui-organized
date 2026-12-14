@@ -1066,3 +1066,37 @@ export interface ServiceStatusOverall {
   /** The same moment, machine-readable, for the `<time>`. */
   updatedDateTime?: string;
 }
+
+// ── ActivityFeed and OnboardingChecklist: the contract's shapes ─────────────
+
+import type {
+  BlockActivityGroupData,
+  BlockActivityItemData,
+  BlockOnboardingTaskData,
+} from "@ui-organized/blocks-core";
+export type {
+  BlockActivityFeedVariant,
+  BlockActivityGroupData,
+  BlockActivityItemData,
+  BlockOnboardingTaskData,
+  BlockPersonData,
+} from "@ui-organized/blocks-core";
+
+// ── ActivityFeed ────────────────────────────────────────────────────────────
+
+/** One thing that happened, in an ActivityFeed. `icon` is a registered icon's name. */
+export type ActivityFeedItem = BlockActivityItemData;
+
+/** A titled run of an ActivityFeed's items, such as a day's. */
+export type ActivityFeedGroup = BlockActivityGroupData;
+
+// ── OnboardingChecklist ─────────────────────────────────────────────────────
+
+/** One step of an OnboardingChecklist. */
+export type OnboardingChecklistTask = BlockOnboardingTaskData;
+
+/** What `(taskCheckedChange)` reports: the task, and whether it is now done. */
+export interface OnboardingChecklistTaskCheckedChange {
+  id: string;
+  completed: boolean;
+}
