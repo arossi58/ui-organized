@@ -154,9 +154,11 @@
 }
 
 /* Under the label, in line with it rather than with the box: the Checkbox's
-   22px box and its gap. */
+   18px box and its gap. That is the box under a border-box reset, as in most
+   apps and the docs site; a page without one (Storybook's canvas) draws the
+   box's 2px border outside it, and the description sits 4px short. */
 .block-todo-list__text > .block-todo-list__description {
-  padding-inline-start: calc(22px + var(--spacing-space-02));
+  padding-inline-start: calc(18px + var(--spacing-space-02));
 }
 
 .block-todo-list .block-todo-list__remove {
