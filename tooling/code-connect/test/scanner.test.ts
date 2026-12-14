@@ -146,6 +146,16 @@ describe("props declared as a union of branches", () => {
     expect(prop("variant")?.type).toBe('"default" | "ghost"');
   });
 
+  it("reads a base intersected with a parenthesized union of branches", () => {
+    // `type CareersProps = CareersBaseProps & (CareersWithFilter | CareersWithoutFilter)`
+    const careers = scanned.find((s) => s.codeName === "Careers")!;
+    const prop = (name: string) => careers.props.find((p) => p.name === name);
+    expect(prop("jobs")?.required).toBe(true);
+    expect(prop("filter")?.type).toContain('"none"');
+    expect(prop("filter")?.required).toBe(false);
+    expect(prop("allLabel")?.required).toBe(false);
+  });
+
   it("follows Partial<Pick<…>> as well as Omit<…> on a local interface", () => {
     const provider = scanned.find((s) => s.codeName === "IconProvider")!;
     expect(provider.props.find((p) => p.name === "baseSize")).toMatchObject({ required: false });

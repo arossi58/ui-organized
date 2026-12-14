@@ -923,11 +923,9 @@ function findPropsDecl(searchDir: string, propsName: string): FoundProps | null 
         // `type XProps = { ... }` → read the literal; alias to HTMLAttributes → no
         // own props (a valid, prop-light component entry).
         // `type XProps = A | B` → each branch's props, merged.
-        const props = ts.isTypeLiteralNode(stmt.type)
-          ? extractProps(stmt.type.members, sf)
-          : ts.isUnionTypeNode(stmt.type)
-            ? mergeUnionProps(stmt.type.types.map((t) => propsFromTypeNode(t, sf, packageRoot)))
-            : [];
+        // `type XProps = Base & (A | B)` → the base's props and every branch's (a block
+        // whose props change with a mode, such as Careers' filter).
+        const props = propsFromTypeNode(stmt.type, sf, packageRoot);
         return { props, file: full };
       }
     }
@@ -955,6 +953,7 @@ function propsFromTypeNode(
   packageRoot: string,
 ): PropDefinition[] {
   if (ts.isTypeLiteralNode(type)) return extractProps(type.members, sf);
+  if (ts.isParenthesizedTypeNode(type)) return propsFromTypeNode(type.type, sf, packageRoot);
   if (ts.isUnionTypeNode(type)) {
     return mergeUnionProps(type.types.map((t) => propsFromTypeNode(t, sf, packageRoot)));
   }

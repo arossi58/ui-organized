@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-14T05:58:20.101Z",
+  "generatedAt": "2026-12-14T07:31:25.499Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -9,11 +9,127 @@
       "codePath": "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts",
       "framework": "react",
       "importStatement": "import { ActivityFeed } from '@ui-organized/react-blocks';",
-      "props": [],
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons at the end of the header, such as a link to settings."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A line under the title."
+        },
+        {
+          "name": "empty",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Shown in place of the list when there is nothing, such as an EmptyState."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Under the list, such as a \"Load more\" button."
+        },
+        {
+          "name": "groups",
+          "type": "ActivityFeedGroup[]",
+          "required": false,
+          "description": "Items under day headings, newest first."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "items",
+          "type": "ActivityFeedItem[]",
+          "required": false,
+          "description": "One list with no headings, newest first."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Appends skeleton rows and marks the list busy, while more loads."
+        },
+        {
+          "name": "markAllReadLabel",
+          "type": "string",
+          "required": false,
+          "description": "The text of a button in the header that marks everything read."
+        },
+        {
+          "name": "onItemActivate",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Runs with an item's id when it is followed or pressed."
+        },
+        {
+          "name": "onMarkAllRead",
+          "type": "() => void",
+          "required": false,
+          "description": "Runs when \"mark all as read\" is pressed."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "A fallback for item links, such as a router `<Link>`."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "What the feed is, such as \"Activity\" or \"Notifications\"."
+        },
+        {
+          "name": "unreadCount",
+          "type": "number",
+          "required": false,
+          "description": "How many items are unread, drawn as a Tag beside the title."
+        },
+        {
+          "name": "unreadCountLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Unread",
+          "description": "The unread count in words, with `{count}` in it."
+        },
+        {
+          "name": "unreadLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Unread",
+          "description": "The hidden word beside an unread item's dot."
+        },
+        {
+          "name": "variant",
+          "type": "BlockActivityFeedVariant",
+          "required": false,
+          "description": "Rows with avatars (`feed`) or a rail of markers (`timeline`)."
+        }
+      ],
       "usageSnippet": "<ActivityFeed />",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-12-14T01:36:51.398Z",
-      "status": "draft"
+      "propSignatureHash": "sha256:4352ce3473bec7c4",
+      "lastSyncedAt": "2026-12-14T07:31:25.499Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ActivityFeedGroup": "Omit<BlockActivityGroupData, \"items\"> & { items: ActivityFeedItem[] }",
+        "ActivityFeedItem": "Omit<BlockActivityItemData, \"text\" | \"detail\" | \"icon\"> & { icon?: IconName | IconComponent; text: ReactNode; detail?: ReactNode }"
+      }
     },
     {
       "figmaComponentKey": "",
@@ -22,11 +138,239 @@
       "codePath": "packages/react-blocks/src/components/AuthForm/AuthForm.types.ts",
       "framework": "react",
       "importStatement": "import { AuthForm } from '@ui-organized/react-blocks';",
-      "props": [],
+      "props": [
+        {
+          "name": "autoSubmit",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether a `code` field submits the form by itself once every box is filled."
+        },
+        {
+          "name": "defaultValues",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "The values the form starts with, by field name."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence under the title."
+        },
+        {
+          "name": "errorMessage",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The error Alert's message, shown on `error`."
+        },
+        {
+          "name": "errors",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "Errors from the caller, such as a server's, by field name."
+        },
+        {
+          "name": "fieldLink",
+          "type": "AuthLink",
+          "required": false,
+          "description": "A link on the first password field's label line, such as \"Forgot password?\"."
+        },
+        {
+          "name": "fields",
+          "type": "undefined | AuthField[]",
+          "required": false,
+          "description": "The form's fields, in order."
+        },
+        {
+          "name": "fill",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether the section is at least as tall as the window (`100svh`), for a page that is only this form."
+        },
+        {
+          "name": "footerLink",
+          "type": "AuthFooterLink",
+          "required": false,
+          "description": "A line under the form, such as \"New here? Create an account\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "labels",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "Each field's label, by field name."
+        },
+        {
+          "name": "layout",
+          "type": "BlockAuthLayout",
+          "required": false,
+          "description": "`centered` is a card in the middle of the section."
+        },
+        {
+          "name": "logo",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Above the title: the product's logo."
+        },
+        {
+          "name": "media",
+          "type": "ReactNode",
+          "required": false,
+          "description": "`split` only: the panel beside the form, such as a picture."
+        },
+        {
+          "name": "mediaPosition",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "description": "`split` only: which side of the form the media is on."
+        },
+        {
+          "name": "messages",
+          "type": "BlockAuthMessagesData",
+          "required": false,
+          "description": "The block's own validation messages: `required`, `email`, `minLength` (with `{count}`), `mismatch` (the confirm field) and `code` (boxes left empty)."
+        },
+        {
+          "name": "mode",
+          "type": "BlockAuthMode",
+          "required": true,
+          "description": "Which form it is: `sign-in`, `sign-up`, `forgot-password`, `reset-password`, or `verify` (a one-time code)."
+        },
+        {
+          "name": "onAuthSubmit",
+          "type": "(submission: BlockAuthSubmission) => void",
+          "required": false,
+          "description": "Runs with the mode and the values when the form submits and every field is valid."
+        },
+        {
+          "name": "onValuesChange",
+          "type": "(values: Record<string, string>) => void",
+          "required": false,
+          "description": "Runs with every value whenever one changes."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "passwordStrength",
+          "type": "BlockPasswordStrengthData",
+          "required": false,
+          "description": "How strong the password is as typed, by the caller's own check, drawn under a field with `strength`."
+        },
+        {
+          "name": "providers",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Under the form: the caller's own buttons for signing in another way."
+        },
+        {
+          "name": "providersLabel",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The text of the divider over `providers`, such as \"or\"."
+        },
+        {
+          "name": "remember",
+          "type": "AuthRemember",
+          "required": false,
+          "description": "`sign-in` only: a \"remember me\" checkbox, reported as the submission's `remember`."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "A fallback for links without a `render`, such as a router `<Link>`."
+        },
+        {
+          "name": "resend",
+          "type": "AuthResend",
+          "required": false,
+          "description": "`verify` only: a second action under the code, such as \"Send a new code\"."
+        },
+        {
+          "name": "status",
+          "type": "BlockAuthStatus",
+          "required": false,
+          "description": "Where the request is, which the caller sets."
+        },
+        {
+          "name": "strengthLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Password",
+          "description": "The strength meter's accessible name."
+        },
+        {
+          "name": "submitLabel",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The submit button's text."
+        },
+        {
+          "name": "successMessage",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Shown in place of the form on `success`, such as \"Check your email for a link\"."
+        },
+        {
+          "name": "terms",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Small print under the button, such as a line about terms with a link."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The form's title, and the section's accessible name."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "values",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "The values by field name, controlled."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
       "usageSnippet": "<AuthForm />",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-12-13T21:05:01.790Z",
-      "status": "draft"
+      "propSignatureHash": "sha256:5ee5022b64495c63",
+      "lastSyncedAt": "2026-12-14T07:31:25.499Z",
+      "status": "draft",
+      "referencedTypes": {
+        "AuthLink": "BlockLink",
+        "AuthFooterLink": "{ text?: ReactNode; link: AuthLink }",
+        "AuthRemember": "{ label: string; defaultChecked?: boolean }",
+        "AuthResend": "{ label: string; onResend: () => void; disabled?: boolean; note?: string }",
+        "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
+      }
     },
     {
       "figmaComponentKey": "",
@@ -591,11 +935,155 @@
       "codePath": "packages/react-blocks/src/components/Careers/Careers.types.ts",
       "framework": "react",
       "importStatement": "import { Careers } from '@ui-organized/react-blocks';",
-      "props": [],
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading, the filter and the footer centre or start at the edge."
+        },
+        {
+          "name": "allLabel",
+          "type": "string",
+          "required": false,
+          "description": "The filter's first option, which shows every department, such as \"All\"."
+        },
+        {
+          "name": "defaultDepartment",
+          "type": "string | null",
+          "required": false,
+          "description": "The department chosen at first."
+        },
+        {
+          "name": "department",
+          "type": "string | null",
+          "required": false,
+          "description": "The chosen department's id, or `null` for all of them, controlled."
+        },
+        {
+          "name": "departments",
+          "type": "BlockCategoryData[]",
+          "required": true,
+          "description": "The departments, which name the groups, order them and fill the filter."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "filter",
+          "type": "Exclude<BlockCareersFilter, \"none\"> | \"none\"",
+          "required": false,
+          "description": "How readers narrow the openings to one department: a row of `tabs`, or a `select`, which holds any number of departments in one line."
+        },
+        {
+          "name": "filterLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Department",
+          "description": "The filter's accessible name."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Under the openings, such as a line for readers who don't see their role."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "jobs",
+          "type": "CareersJob[]",
+          "required": true,
+          "description": "The openings, in the order to show them within each department."
+        },
+        {
+          "name": "noJobs",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Shown in place of the openings when there are none: no job is open, or the chosen department has none."
+        },
+        {
+          "name": "onDepartmentChange",
+          "type": "(department: string | null) => void",
+          "required": false,
+          "description": "Runs with a department's id, or `null` for all, whenever the filter changes."
+        },
+        {
+          "name": "openingsLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader hears for the number beside a department's name, with `{count}` in its place."
+        },
+        {
+          "name": "otherLabel",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The heading of the last group, which holds the jobs whose department isn't in `departments`, such as \"Other\"."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "Renders a job's link when it has no `render` of its own, such as a router `<Link>`."
+        },
+        {
+          "name": "resultsLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader hears after the filter changes, with `{count}` in place of the number of openings left."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
       "usageSnippet": "<Careers />",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-12-13T15:52:24.241Z",
-      "status": "draft"
+      "propSignatureHash": "sha256:57377c0c22ee7cb4",
+      "lastSyncedAt": "2026-12-14T07:31:25.499Z",
+      "status": "draft",
+      "referencedTypes": {
+        "CareersJob": "Omit<BlockCareersJobData, \"title\" | \"description\"> & Pick<BlockLink, \"render\" | \"onClick\"> & { id?: string; title: ReactNode; description?: ReactNode; href?: string }",
+        "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
+      }
     },
     {
       "figmaComponentKey": "",
@@ -824,10 +1312,125 @@
       "codePath": "packages/react-blocks/src/components/CategoryFilters/CategoryFilters.types.ts",
       "framework": "react",
       "importStatement": "import { CategoryFilters } from '@ui-organized/react-blocks';",
-      "props": [],
+      "props": [
+        {
+          "name": "activeCountLabel",
+          "type": "string",
+          "required": false,
+          "description": "The count in the trigger in words, with `{count}`."
+        },
+        {
+          "name": "applyLabel",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The text of the button at the Sheet's foot that closes it, such as \"Show results\"."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "What the filters narrow, such as a ProductGrid."
+        },
+        {
+          "name": "clearLabel",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The text of a button that clears every filter, shown while anything is chosen."
+        },
+        {
+          "name": "defaultValue",
+          "type": "CategoryFiltersValue",
+          "required": false,
+          "defaultValue": "nothing",
+          "description": "What is chosen at first."
+        },
+        {
+          "name": "groups",
+          "type": "CategoryFiltersGroup[]",
+          "required": true,
+          "description": "The groups, in the order to show them."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "onFiltersChange",
+          "type": "(value: CategoryFiltersValue) => void",
+          "required": false,
+          "description": "Runs with the whole value whenever a filter changes."
+        },
+        {
+          "name": "rangeMaxLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Maximum",
+          "description": "What a screen reader calls a range's high slider."
+        },
+        {
+          "name": "rangeMinLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Minimum",
+          "description": "What a screen reader calls a range's low slider."
+        },
+        {
+          "name": "removeLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Remove",
+          "description": "What a screen reader calls a chip's remove button, with `{label}` for the filter's own."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<div>`."
+        },
+        {
+          "name": "resultsLabel",
+          "type": "string",
+          "required": false,
+          "description": "How many results the filters leave, in the caller's words, such as \"24 products\"."
+        },
+        {
+          "name": "showActive",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Shows what is chosen as removable chips above the groups."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The panel's heading, and the Sheet's title, such as \"Filters\"."
+        },
+        {
+          "name": "triggerLabel",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The text of the button that opens the Sheet, such as \"Filters\"."
+        },
+        {
+          "name": "value",
+          "type": "CategoryFiltersValue",
+          "required": false,
+          "description": "What is chosen, controlled."
+        },
+        {
+          "name": "variant",
+          "type": "\"inline\" | Exclude<BlockCategoryFiltersVariant, \"inline\">",
+          "required": false,
+          "description": "`inline` keeps the panel in place at every width."
+        }
+      ],
       "usageSnippet": "<CategoryFilters />",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-12-13T19:22:17.539Z",
+      "propSignatureHash": "sha256:3e90ae05eae2de5a",
+      "lastSyncedAt": "2026-12-14T07:31:25.499Z",
       "status": "draft"
     },
     {
@@ -1394,11 +1997,138 @@
       "codePath": "packages/react-blocks/src/components/CollectionHeader/CollectionHeader.types.ts",
       "framework": "react",
       "importStatement": "import { CollectionHeader } from '@ui-organized/react-blocks';",
-      "props": [],
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockCollectionHeaderAlign",
+          "required": false,
+          "description": "Whether the heading and the controls start at the edge or centre."
+        },
+        {
+          "name": "allLabel",
+          "type": "string",
+          "required": false,
+          "description": "The first tab's text, which shows every entry, such as \"All\"."
+        },
+        {
+          "name": "categories",
+          "type": "undefined | BlockCategoryData[]",
+          "required": false,
+          "description": "The categories the page's list can be narrowed to, in the order to show them."
+        },
+        {
+          "name": "category",
+          "type": "string | null",
+          "required": false,
+          "description": "The chosen category's id, or `null` for all of them, controlled."
+        },
+        {
+          "name": "defaultCategory",
+          "type": "string | null",
+          "required": false,
+          "description": "The category chosen at first."
+        },
+        {
+          "name": "defaultQuery",
+          "type": "string",
+          "required": false,
+          "defaultValue": "empty",
+          "description": "The search text at first."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "featured",
+          "type": "ReactNode",
+          "required": false,
+          "description": "One highlighted entry, under the heading and above the controls: a BlogPosts with one post, or a card of the page's own."
+        },
+        {
+          "name": "filterLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Category",
+          "description": "The filter's accessible name."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "onCategoryChange",
+          "type": "(category: string | null) => void",
+          "required": false,
+          "description": "Runs with a category's id, or `null` for all, whenever the filter changes."
+        },
+        {
+          "name": "onQueryChange",
+          "type": "(query: string) => void",
+          "required": false,
+          "description": "Runs with the search text whenever it changes."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "required": false,
+          "description": "The search text, controlled."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "search",
+          "type": "CollectionHeaderSearch",
+          "required": false,
+          "description": "Shows a search box beside the filter."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
       "usageSnippet": "<CollectionHeader />",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-12-13T15:52:24.241Z",
-      "status": "draft"
+      "propSignatureHash": "sha256:fa43f0f991fc1aef",
+      "lastSyncedAt": "2026-12-14T07:31:25.499Z",
+      "status": "draft",
+      "referencedTypes": {
+        "CollectionHeaderSearch": "{ placeholder?: string; label?: string }"
+      }
     },
     {
       "figmaComponentKey": "",
@@ -2479,10 +3209,248 @@
       "codePath": "packages/react-blocks/src/components/EventCalendar/EventCalendar.types.ts",
       "framework": "react",
       "importStatement": "import { EventCalendar } from '@ui-organized/react-blocks';",
-      "props": [],
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons at the end of the toolbar, such as New event."
+        },
+        {
+          "name": "allDayLabel",
+          "type": "string",
+          "required": false,
+          "description": "The words for all day: the week and day views' all-day row, and all-day events' names."
+        },
+        {
+          "name": "continuedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Continued",
+          "description": "Said after an event's name on each day after its first."
+        },
+        {
+          "name": "date",
+          "type": "string | undefined",
+          "required": false,
+          "description": "The day the view is anchored on (`YYYY-MM-DD`), when the page holds it."
+        },
+        {
+          "name": "dayEndHour",
+          "type": "number",
+          "required": false,
+          "defaultValue": "19",
+          "description": "The hour the week and day views end at."
+        },
+        {
+          "name": "dayStartHour",
+          "type": "number",
+          "required": false,
+          "defaultValue": "7",
+          "description": "The first hour the week and day views show."
+        },
+        {
+          "name": "defaultDate",
+          "type": "string",
+          "required": false,
+          "description": "The day the calendar starts on, when it holds the date itself."
+        },
+        {
+          "name": "defaultView",
+          "type": "EventCalendarView",
+          "required": false,
+          "description": "The view shown at first, when the calendar holds it."
+        },
+        {
+          "name": "eventContent",
+          "type": "(event: EventCalendarEvent) => ReactNode",
+          "required": false,
+          "description": "Extra content inside an event, under its title, such as who is going."
+        },
+        {
+          "name": "eventLabel",
+          "type": "string",
+          "required": false,
+          "description": "An event's accessible name."
+        },
+        {
+          "name": "events",
+          "type": "EventCalendarEvent[]",
+          "required": true,
+          "description": "The events, in any order."
+        },
+        {
+          "name": "formatDay",
+          "type": "(date: string) => string",
+          "required": true,
+          "description": "A full date, for accessible names and the agenda's headings, such as \"Monday 30 November\"."
+        },
+        {
+          "name": "formatDayNumber",
+          "type": "(date: string) => string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The number in a day's cell or column head."
+        },
+        {
+          "name": "formatTime",
+          "type": "(time: string) => string",
+          "required": true,
+          "description": "A time: `HH:mm` in, such as \"9:30 am\" out."
+        },
+        {
+          "name": "formatTitle",
+          "type": "(range: EventCalendarRange) => string",
+          "required": true,
+          "description": "The heading over the view, from the days shown, such as \"November 2026\"."
+        },
+        {
+          "name": "formatWeekday",
+          "type": "(date: string, style: \"short\" | \"long\") => string",
+          "required": true,
+          "description": "A weekday's name: `short` over a column, `long` for its accessible name."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "maxEventsPerDay",
+          "type": "number",
+          "required": false,
+          "defaultValue": "3",
+          "description": "Events a month cell lists before the rest fold into \"more\"."
+        },
+        {
+          "name": "moreLabel",
+          "type": "string",
+          "required": false,
+          "description": "The \"more\" button's text."
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "required": true,
+          "description": "The Next button's accessible name."
+        },
+        {
+          "name": "noEventsLabel",
+          "type": "string",
+          "required": false,
+          "description": "Said for a day with no events, and shown in an agenda with none."
+        },
+        {
+          "name": "now",
+          "type": "string",
+          "required": false,
+          "description": "The time now (`HH:mm`), drawn as a line across `today` in the week and day views."
+        },
+        {
+          "name": "onDateChange",
+          "type": "(date: string) => void",
+          "required": false,
+          "description": "Runs with the day the reader moves to: Previous, Next, Today or a day's \"more\"."
+        },
+        {
+          "name": "onEventActivate",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Runs with an event's id when it is pressed."
+        },
+        {
+          "name": "onMoreActivate",
+          "type": "(date: string) => void",
+          "required": false,
+          "description": "Runs with the day whose \"more\" is pressed."
+        },
+        {
+          "name": "onRangeChange",
+          "type": "(range: EventCalendarRange) => void",
+          "required": false,
+          "description": "Runs with the days shown once on mount, and again after every change of view or date."
+        },
+        {
+          "name": "onSlotActivate",
+          "type": "(start: string) => void",
+          "required": false,
+          "description": "Runs when the reader presses an empty day (`YYYY-MM-DD`, in the month view) or an hour (`YYYY-MM-DDTHH:mm`, in the week and day views), to add an event there."
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: EventCalendarView) => void",
+          "required": false,
+          "description": "Runs with the view the reader picks, or `day` when they open a day's \"more\"."
+        },
+        {
+          "name": "previousLabel",
+          "type": "string",
+          "required": true,
+          "description": "The Previous button's accessible name, such as \"Previous month\"."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The calendar's name, as a heading at `headingLevel`."
+        },
+        {
+          "name": "today",
+          "type": "string",
+          "required": false,
+          "description": "Today (`YYYY-MM-DD`)."
+        },
+        {
+          "name": "todayLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Today button's text."
+        },
+        {
+          "name": "view",
+          "type": "EventCalendarView",
+          "required": false,
+          "description": "The view shown, when the page holds it."
+        },
+        {
+          "name": "viewLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "View",
+          "description": "The view switch's accessible name."
+        },
+        {
+          "name": "viewLabels",
+          "type": "Record<EventCalendarView, string>",
+          "required": true,
+          "description": "Each view's name on the switch."
+        },
+        {
+          "name": "views",
+          "type": "EventCalendarView[]",
+          "required": false,
+          "defaultValue": "all",
+          "description": "The views the switch offers, in order."
+        },
+        {
+          "name": "weekStartsOn",
+          "type": "BlockCalendarWeekday",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The week's first day: 0 is Sunday, 6 Saturday."
+        }
+      ],
       "usageSnippet": "<EventCalendar />",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-12-14T01:36:51.398Z",
+      "propSignatureHash": "sha256:e2f4a59b06372d8c",
+      "lastSyncedAt": "2026-12-14T07:31:25.499Z",
       "status": "draft"
     },
     {
@@ -3422,11 +4390,165 @@
       "codePath": "packages/react-blocks/src/components/Integrations/Integrations.types.ts",
       "framework": "react",
       "importStatement": "import { Integrations } from '@ui-organized/react-blocks';",
-      "props": [],
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading and the controls centre or start at the edge."
+        },
+        {
+          "name": "category",
+          "type": "string | null",
+          "required": false,
+          "description": "The chosen category's id, or `null` for all of them, controlled."
+        },
+        {
+          "name": "columns",
+          "type": "BlockIntegrationsColumns",
+          "required": false,
+          "defaultValue": "4",
+          "description": "The columns at the widest."
+        },
+        {
+          "name": "defaultCategory",
+          "type": "string | null",
+          "required": false,
+          "description": "The category chosen at first."
+        },
+        {
+          "name": "defaultQuery",
+          "type": "string",
+          "required": false,
+          "defaultValue": "empty",
+          "description": "The search text at first."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "filter",
+          "type": "undefined | IntegrationsFilter",
+          "required": false,
+          "description": "Shows a category filter over the list, \"all\" first."
+        },
+        {
+          "name": "filterLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Category",
+          "description": "The filter's accessible name."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "items",
+          "type": "IntegrationItem[]",
+          "required": true,
+          "description": "The integrations, in the order to show them."
+        },
+        {
+          "name": "noResults",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Shown when the filter and the search leave nothing."
+        },
+        {
+          "name": "onCategoryChange",
+          "type": "(category: string | null) => void",
+          "required": false,
+          "description": "Runs with a category's id, or `null` for all, whenever the filter changes."
+        },
+        {
+          "name": "onQueryChange",
+          "type": "(query: string) => void",
+          "required": false,
+          "description": "Runs with the search text whenever it changes."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "required": false,
+          "description": "The search text, controlled."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "A fallback for item actions without a `render`, such as a router `<Link>`."
+        },
+        {
+          "name": "resultsLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader hears after the filter or the search changes, with `{count}` in place of the number left."
+        },
+        {
+          "name": "search",
+          "type": "undefined | IntegrationsSearch",
+          "required": false,
+          "description": "Shows a search box beside the filter."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockIntegrationsVariant",
+          "required": false,
+          "description": "`grid` sets each integration in a tile of logo and name; `cards` puts each in a Card with its description and link."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
       "usageSnippet": "<Integrations />",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-12-13T14:03:44.770Z",
-      "status": "draft"
+      "propSignatureHash": "sha256:4ed1985efe4acb62",
+      "lastSyncedAt": "2026-12-14T07:31:25.499Z",
+      "status": "draft",
+      "referencedTypes": {
+        "IntegrationsFilter": "{ categories: BlockIntegrationCategoryData[]; allLabel: string }",
+        "IntegrationItem": "Omit< BlockIntegrationItemData, \"name\" | \"description\" | \"icon\" | \"action\" > & { id?: string; name: ReactNode; description?: ReactNode; categories?: string[]; logo?: ReactNode; icon?: IconName | IconComponent; action?: BlockLink }",
+        "IntegrationsSearch": "{ placeholder?: string; label?: string }",
+        "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
+      }
     },
     {
       "figmaComponentKey": "",
@@ -4241,11 +5363,145 @@
       "codePath": "packages/react-blocks/src/components/Portfolio/Portfolio.types.ts",
       "framework": "react",
       "importStatement": "import { Portfolio } from '@ui-organized/react-blocks';",
-      "props": [],
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Buttons or links beside or under the heading."
+        },
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading and the filter centre or start at the edge."
+        },
+        {
+          "name": "aspectRatio",
+          "type": "BlockGalleryAspectRatio",
+          "required": false,
+          "description": "`grid` only: the shape each image is cropped to."
+        },
+        {
+          "name": "category",
+          "type": "string | null",
+          "required": false,
+          "description": "The chosen category's id, or `null` for all of them, controlled."
+        },
+        {
+          "name": "columns",
+          "type": "BlockPortfolioColumns",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The columns at the widest: one at first, two from 30rem, and three from 60rem."
+        },
+        {
+          "name": "defaultCategory",
+          "type": "string | null",
+          "required": false,
+          "description": "The category chosen at first."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "filter",
+          "type": "undefined | PortfolioFilter",
+          "required": false,
+          "description": "Shows a category filter over the list, \"all\" first."
+        },
+        {
+          "name": "filterLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Category",
+          "description": "The filter's accessible name."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level."
+        },
+        {
+          "name": "items",
+          "type": "PortfolioItem[]",
+          "required": true,
+          "description": "The projects, in the order to show them."
+        },
+        {
+          "name": "noResults",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Shown in place of the list when there is nothing to show."
+        },
+        {
+          "name": "onCategoryChange",
+          "type": "(category: string | null) => void",
+          "required": false,
+          "description": "Runs with a category's id, or `null` for all, whenever the filter changes."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "A fallback for projects without a `render`, such as a router `<Link>`."
+        },
+        {
+          "name": "resultsLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader hears after the filter changes, with `{count}` in place of the number left."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockPortfolioVariant",
+          "required": false,
+          "description": "`grid` sets the projects in equal cells, each image cropped to `aspectRatio`."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
       "usageSnippet": "<Portfolio />",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-12-13T15:52:24.241Z",
-      "status": "draft"
+      "propSignatureHash": "sha256:743fab26de3510bb",
+      "lastSyncedAt": "2026-12-14T07:31:25.499Z",
+      "status": "draft",
+      "referencedTypes": {
+        "PortfolioFilter": "{ categories: BlockCategoryData[]; allLabel: string }",
+        "PortfolioItem": "Omit<BlockPortfolioItemData, \"title\" | \"description\"> & Pick<BlockLink, \"render\" | \"onClick\"> & { id?: string; title: ReactNode; description?: ReactNode; href?: string }",
+        "BlockLink": "{ id?: string; label: ReactNode; href?: string; render?: ReactElement; current?: boolean; onClick?: MouseEventHandler<HTMLElement> }"
+      }
     },
     {
       "figmaComponentKey": "806c4cbf7c390137fa50061d78c23e1088165045",
@@ -4710,10 +5966,254 @@
       "codePath": "packages/react-blocks/src/components/ProductHeader/ProductHeader.types.ts",
       "framework": "react",
       "importStatement": "import { ProductHeader } from '@ui-organized/react-blocks';",
-      "props": [],
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A second button beside the add button, such as \"Buy now\"."
+        },
+        {
+          "name": "adding",
+          "type": "boolean",
+          "required": false,
+          "description": "Shows the add button's pending state while the caller's request runs."
+        },
+        {
+          "name": "addLabel",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The add button's text, such as \"Add to cart\"."
+        },
+        {
+          "name": "badges",
+          "type": "BlockProductBadgeData[]",
+          "required": false,
+          "description": "Short labels over the title, such as \"New\"."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Below everything, across the section's width."
+        },
+        {
+          "name": "compareAtLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Was",
+          "description": "What a screen reader hears for the old price, with `{price}`, in place of a bare struck-through number."
+        },
+        {
+          "name": "defaultQuantity",
+          "type": "number",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The quantity at first."
+        },
+        {
+          "name": "defaultSelection",
+          "type": "ProductHeaderSelection",
+          "required": false,
+          "defaultValue": "each",
+          "description": "The selection at first."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "details",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Under the buy box: delivery notes, or an Accordion of details."
+        },
+        {
+          "name": "galleryLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Product",
+          "description": "What a screen reader calls the gallery."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "imageLabel",
+          "type": "string",
+          "required": false,
+          "description": "What a screen reader calls each thumbnail's button, with `{index}` for its position and `{count}` for how many there are."
+        },
+        {
+          "name": "images",
+          "type": "ProductHeaderImage[]",
+          "required": false,
+          "description": "The product's pictures, in order."
+        },
+        {
+          "name": "maxQuantity",
+          "type": "number",
+          "required": false,
+          "defaultValue": "99",
+          "description": "The most the buyer may add at once."
+        },
+        {
+          "name": "mediaPosition",
+          "type": "BlockProductHeaderMediaPosition",
+          "required": false,
+          "description": "Which side the gallery takes from 45rem."
+        },
+        {
+          "name": "onAddToCart",
+          "type": "(order: ProductHeaderAddToCart) => void",
+          "required": false,
+          "description": "Runs with the selection and the quantity when the buyer adds the product: by the button, or by Enter in the quantity field."
+        },
+        {
+          "name": "onQuantityChange",
+          "type": "(quantity: number) => void",
+          "required": false,
+          "description": "Runs with the quantity, from 1 to `maxQuantity`, whenever it changes."
+        },
+        {
+          "name": "onSelectionChange",
+          "type": "(selection: ProductHeaderSelection) => void",
+          "required": false,
+          "description": "Runs with the whole selection whenever one option changes."
+        },
+        {
+          "name": "options",
+          "type": "ProductHeaderOption[]",
+          "required": false,
+          "description": "What the buyer chooses between, such as a size and a colour."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "price",
+          "type": "ProductHeaderPrice",
+          "required": true,
+          "description": "The price, as text: the block formats nothing."
+        },
+        {
+          "name": "priceLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Now",
+          "description": "What a screen reader hears for the price when there is an old one beside it, with `{price}`."
+        },
+        {
+          "name": "quantity",
+          "type": "number",
+          "required": false,
+          "description": "The quantity, controlled."
+        },
+        {
+          "name": "quantityLabel",
+          "type": "string",
+          "required": false,
+          "description": "The quantity field's label, such as \"Quantity\"."
+        },
+        {
+          "name": "rating",
+          "type": "BlockProductRatingData",
+          "required": false,
+          "description": "The average rating, drawn as stars to the nearest half and read once, in words."
+        },
+        {
+          "name": "ratingHref",
+          "type": "string",
+          "required": false,
+          "description": "Makes the rating a link, such as to the reviews further down the page."
+        },
+        {
+          "name": "ratingLabel",
+          "type": "string",
+          "required": false,
+          "description": "The rating in words, with `{value}` and `{max}`."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "RenderLink",
+          "required": false,
+          "description": "A fallback for the rating's link, such as a router `<Link>`."
+        },
+        {
+          "name": "reviewsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Reviews",
+          "description": "How many reviews in words, with `{count}`."
+        },
+        {
+          "name": "selection",
+          "type": "ProductHeaderSelection",
+          "required": false,
+          "description": "The selection, controlled: each option's `name` against a value."
+        },
+        {
+          "name": "showQuantity",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether the buyer can set a quantity."
+        },
+        {
+          "name": "stock",
+          "type": "string",
+          "required": false,
+          "description": "A line about availability, such as \"Only 3 left\"."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The product's name."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "unavailable",
+          "type": "false | boolean",
+          "required": false,
+          "description": "Out of stock: the add button is disabled and says `unavailableLabel`."
+        },
+        {
+          "name": "unavailableLabel",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The disabled button's text, such as \"Sold out\"."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
       "usageSnippet": "<ProductHeader />",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-12-13T19:22:17.539Z",
+      "propSignatureHash": "sha256:6be1a8d9a096597b",
+      "lastSyncedAt": "2026-12-14T07:31:25.499Z",
       "status": "draft"
     },
     {
@@ -4850,11 +6350,239 @@
       "codePath": "packages/react-blocks/src/components/ResourcePage/ResourcePage.types.ts",
       "framework": "react",
       "importStatement": "import { ResourcePage } from '@ui-organized/react-blocks';",
-      "props": [],
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The primary action beside the title, such as a \"New order\" button."
+        },
+        {
+          "name": "bulkActions",
+          "type": "undefined | ReactNode",
+          "required": false,
+          "description": "Buttons that act on the selection, in the bar above the table."
+        },
+        {
+          "name": "clearSelectionLabel",
+          "type": "string",
+          "required": false,
+          "description": "The clear button's text, such as \"Clear selection\"."
+        },
+        {
+          "name": "defaultPanel",
+          "type": "ResourcePagePanel",
+          "required": false,
+          "description": "The panel open at first."
+        },
+        {
+          "name": "defaultQuery",
+          "type": "string",
+          "required": false,
+          "defaultValue": "empty",
+          "description": "The search text at first."
+        },
+        {
+          "name": "defaultView",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The view chosen at first."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "edit",
+          "type": "ResourcePageEdit",
+          "required": false,
+          "description": "The edit panel, open while `panel` is `edit`."
+        },
+        {
+          "name": "empty",
+          "type": "ReactNode",
+          "required": false,
+          "description": "In place of the table when `state` is `empty`, such as an EmptyState."
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "In place of the table when `state` is `error`, such as an Alert with a retry."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Under the table, such as its pagination."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "loading",
+          "type": "ReactNode",
+          "required": false,
+          "description": "In place of the table while `state` is `loading`, such as a Skeleton."
+        },
+        {
+          "name": "onBulkClear",
+          "type": "() => void",
+          "required": false,
+          "description": "Runs when the clear button is pressed."
+        },
+        {
+          "name": "onPanelChange",
+          "type": "(panel: ResourcePagePanel) => void",
+          "required": false,
+          "description": "Runs with `none` when a panel asks to close: its cancel or close button, Escape, a confirmed delete."
+        },
+        {
+          "name": "onQueryChange",
+          "type": "(query: string) => void",
+          "required": false,
+          "description": "Runs with the search text whenever it changes."
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: string) => void",
+          "required": false,
+          "description": "Runs with a view's id whenever another is chosen."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding."
+        },
+        {
+          "name": "panel",
+          "type": "ResourcePagePanel",
+          "required": false,
+          "description": "Which panel is open over the list, controlled."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "required": false,
+          "description": "The search text, controlled."
+        },
+        {
+          "name": "remove",
+          "type": "ResourcePageRemove",
+          "required": false,
+          "description": "The delete panel, open while `panel` is `delete`."
+        },
+        {
+          "name": "render",
+          "type": "ReactElement",
+          "required": false,
+          "description": "The element to render instead of `<section>`."
+        },
+        {
+          "name": "search",
+          "type": "ResourcePageSearch",
+          "required": false,
+          "description": "Shows a search box at the toolbar's start."
+        },
+        {
+          "name": "selectedCount",
+          "type": "number",
+          "required": false,
+          "description": "How many records are selected."
+        },
+        {
+          "name": "selectedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Selected",
+          "description": "The count's words; `{count}` is the number."
+        },
+        {
+          "name": "state",
+          "type": "ResourcePageState",
+          "required": false,
+          "description": "What the table region shows."
+        },
+        {
+          "name": "table",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The page's own table."
+        },
+        {
+          "name": "tableLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The table region's accessible name."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The page's name, as a heading at `headingLevel`."
+        },
+        {
+          "name": "titleText",
+          "type": "string",
+          "required": false,
+          "description": "The title as plain text, when `title` is not a string."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "toolbar",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Controls at the toolbar's end, such as filters or a columns button."
+        },
+        {
+          "name": "view",
+          "type": "string",
+          "required": false,
+          "description": "The chosen view's id, controlled."
+        },
+        {
+          "name": "views",
+          "type": "ResourcePageView[]",
+          "required": false,
+          "description": "Saved views of the list, each a tab under the heading."
+        },
+        {
+          "name": "viewsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Views",
+          "description": "The views' accessible name."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets."
+        }
+      ],
       "usageSnippet": "<ResourcePage />",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-12-13T21:05:01.790Z",
-      "status": "draft"
+      "propSignatureHash": "sha256:703845401c18232f",
+      "lastSyncedAt": "2026-12-14T07:31:25.499Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ResourcePageEdit": "{ title: string; description?: string; content: ReactNode; submitLabel: string; cancelLabel: string; onSubmit: () => void; submitting?: boolean }",
+        "ResourcePageRemove": "{ title: string; description: ReactNode; confirmLabel: string; cancelLabel: string; onConfirm: () => void; confirming?: boolean }",
+        "ResourcePageSearch": "{ label?: string; placeholder?: string }"
+      }
     },
     {
       "figmaComponentKey": "",
