@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { commit, describeWrite, planApply } from "./apply.js";
 import {
   BundleError,
@@ -47,8 +48,9 @@ Usage
   uiorg init --check            Report only; write nothing
 
 Options
-  --out <dir>     Where to write, relative to the project. Default: beside an
-                  existing theme.css, else src/styles/
+  --out <dir>     Where to write, relative to the project. Default: beside the
+                  theme.css the app imports, else src/styles/. Required when
+                  there are several and none, or more than one, is imported
   --modes <list>  (theme) Keep only these modes, as group:mode, comma-separated:
                   --modes brand:acme,theme:light,dark. A group not named keeps
                   every mode; a mode id only one group has needs no group:
@@ -295,6 +297,15 @@ async function applyTheme(options: Options): Promise<number> {
   // unzipped bundle inside the project has a theme.css of its own, and it is
   // usually shallower than the app's.
   const project = inspectProject(options.cwd, { ignore: bundle.source });
+  if (project.ambiguousThemeCss && !options.out) {
+    process.stderr.write(
+      `✗ This project has ${project.ambiguousThemeCss.length} theme.css files, and nothing settles which one the app loads:\n` +
+        project.ambiguousThemeCss.map((path) => `    ${display(project, path)}\n`).join("") +
+        `  Pass --out with the folder of the one to replace, for example:\n` +
+        `    uiorg theme ${options.bundle} --out ${display(project, dirname(project.ambiguousThemeCss[0]!))}\n`,
+    );
+    return 2;
+  }
   const target = targetFramework(project, options.framework);
   const { framework } = target;
 
