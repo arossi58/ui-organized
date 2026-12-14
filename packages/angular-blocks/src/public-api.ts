@@ -506,3 +506,25 @@ export type {
   ProductHeaderPrice,
   ProductHeaderSelection,
 } from "./lib/types";
+export {
+  UioChatPanel,
+  UioChatPanelAside,
+  UioChatPanelComposerTools,
+  UioChatPanelEmptyConversations,
+  UioChatPanelEmptyMessages,
+  UioChatPanelListActions,
+  UioChatPanelListHeader,
+  UioChatPanelMessageActions,
+  UioChatPanelMessageContent,
+  UioChatPanelThreadActions,
+} from "./lib/chat-panel";
+export type {
+  ChatPanelComposer,
+  ChatPanelConversation,
+  ChatPanelLayout,
+  ChatPanelMessage,
+  ChatPanelMessageContext,
+  ChatPanelStatus,
+  ChatPanelSuggestion,
+  ChatPanelTyping,
+} from "./lib/types";

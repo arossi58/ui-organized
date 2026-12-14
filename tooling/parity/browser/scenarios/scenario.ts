@@ -356,6 +356,7 @@ export const ANGULAR_COMPONENTS = new Set([
   "ResourcePage",
   "DashboardPanel",
   "ServiceStatus",
+  "ChatPanel",
 ]);
 
 export const FRUIT = [

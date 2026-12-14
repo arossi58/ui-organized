@@ -1066,3 +1066,32 @@ export interface ServiceStatusOverall {
   /** The same moment, machine-readable, for the `<time>`. */
   updatedDateTime?: string;
 }
+
+// ── ChatPanel ───────────────────────────────────────────────────────────────
+
+/** `split`: the conversation list beside the thread; `single`: the thread alone. */
+export type ChatPanelLayout = import("@ui-organized/blocks-core").BlockChatLayout;
+
+/** Where a ChatPanel's reply is: `idle`, `sending`, `streaming` or `error`. */
+export type ChatPanelStatus = import("@ui-organized/blocks-core").BlockChatStatus;
+
+/** A conversation in a ChatPanel's list. */
+export type ChatPanelConversation = import("@ui-organized/blocks-core").BlockConversationData;
+
+/** A message in a ChatPanel's thread. */
+export type ChatPanelMessage = import("@ui-organized/blocks-core").BlockChatMessageData;
+
+/** A reply the reader can send with one press. */
+export type ChatPanelSuggestion = import("@ui-organized/blocks-core").BlockChatSuggestionData;
+
+/** A ChatPanel composer's words: its field's label and placeholder, Send's and Stop's names. */
+export type ChatPanelComposer = import("@ui-organized/blocks-core").BlockChatComposerData;
+
+/** A ChatPanel's typing indicator: `{ label: "Rowan is typing" }`. */
+export type ChatPanelTyping = import("@ui-organized/blocks-core").BlockChatTypingData;
+
+/** What a ChatPanel's per-message templates get: the message, and its place. */
+export interface ChatPanelMessageContext {
+  $implicit: ChatPanelMessage;
+  index: number;
+}
