@@ -1,1 +1,220 @@
-/* todo-list: written in wave 6. */
+/*
+ * TodoList: tasks to tick off, a field to add one, a filter, and a button
+ * that clears the done ones.
+ *
+ *   section.block-todo-list[aria-labelledby]
+ *     div.block-todo-list__header
+ *       div.block-todo-list__heading
+ *         h*.block-todo-list__title
+ *         p.block-todo-list__description                  (if any)
+ *       div.block-todo-list__actions                      (if any)
+ *     form.block-todo-list__add[novalidate]               (if `add`)
+ *       div.block-todo-list__field > div.field > input    (named by add.label)
+ *       button.btn[type=submit]                           (add.submitLabel)
+ *     div.block-todo-list__filter                         (if filterLabels)
+ *       div.segmented                                     (a SegmentedControl, size sm, named by filterLabel)
+ *     div.block-todo-list__list
+ *       ul.block-todo-list__items                         (if the filter shows any)
+ *         li.block-todo-list__item[data-todo-id][data-completed?]
+ *           div.block-todo-list__text
+ *             label.checkbox                              (labelled by the task's text)
+ *             p.block-todo-list__description              (if any)
+ *           button.btn.block-todo-list__remove            (if onItemRemove)
+ *       div.block-todo-list__empty[tabindex=-1]           (if the filter shows none: `empty`
+ *                                                          with no tasks, `emptyFiltered` otherwise)
+ *     div.block-todo-list__footer                         (if a remaining line, or something to clear)
+ *       p.block-todo-list__remaining                      (if remainingLabel)
+ *       button.btn.block-todo-list__clear                 (if clearCompletedLabel and a task is done)
+ *     p.block-todo-list__status[role=status]              (visually hidden; empty until a change)
+ *
+ * Not a section band: the root is the size container (`block-content`).
+ * Narrow, the filter takes the whole width; from 30rem it sits at the start
+ * of its own row at its own width.
+ *
+ * A done task is struck through, and its checkbox is checked: never colour
+ * alone.
+ */
+
+.block-todo-list {
+  container: block-content / inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  min-inline-size: 0;
+  color: var(--color-content-primary);
+}
+
+/* ─── header ───────────────────────────────────────────────────────────── */
+
+.block-todo-list__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-space-03) var(--spacing-space-04);
+  min-inline-size: 0;
+}
+
+.block-todo-list__heading {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  min-inline-size: 0;
+}
+
+.block-todo-list__title,
+.block-todo-list__description {
+  margin: 0;
+}
+
+.block-todo-list__description {
+  color: var(--color-content-secondary);
+}
+
+.block-todo-list__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02);
+}
+
+/* ─── adding ───────────────────────────────────────────────────────────── */
+
+.block-todo-list__add {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-space-02);
+  margin: 0;
+}
+
+.block-todo-list__field {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.block-todo-list__add > .btn {
+  flex: none;
+}
+
+/* ─── filter ───────────────────────────────────────────────────────────── */
+
+.block-todo-list__filter {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+/* ─── items ────────────────────────────────────────────────────────────── */
+
+.block-todo-list__items {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--color-border-secondary);
+  list-style: none;
+}
+
+.block-todo-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+  min-inline-size: 0;
+  padding-block: var(--spacing-space-03);
+  border-block-end: 1px solid var(--color-border-secondary);
+}
+
+.block-todo-list__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-space-005);
+  min-inline-size: 0;
+  /* The control's height, so a remove button beside it sits level. */
+  min-block-size: var(--control-height-sm);
+  justify-content: center;
+}
+
+.block-todo-list__text > .checkbox {
+  align-items: flex-start;
+  min-inline-size: 0;
+}
+
+/* Three classes, over the Checkbox's own label in either import order. */
+.block-todo-list__item .block-todo-list__text .checkbox__label {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.block-todo-list__item[data-completed] .block-todo-list__text .checkbox__label {
+  color: var(--color-content-secondary);
+  text-decoration: line-through;
+}
+
+/* Under the label, in line with it rather than with the box: the Checkbox's
+   18px box and its gap. That is the box under a border-box reset, as in most
+   apps and the docs site; a page without one (Storybook's canvas) draws the
+   box's 2px border outside it, and the description sits 4px short. */
+.block-todo-list__text > .block-todo-list__description {
+  padding-inline-start: calc(18px + var(--spacing-space-02));
+}
+
+.block-todo-list .block-todo-list__remove {
+  flex: none;
+}
+
+.block-todo-list__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--spacing-space-06) var(--spacing-space-04);
+  border: 1px dashed var(--color-border-primary);
+  border-radius: var(--border-radius-04);
+  color: var(--color-content-secondary);
+  text-align: center;
+}
+
+.block-todo-list__empty:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+/* ─── footer ───────────────────────────────────────────────────────────── */
+
+.block-todo-list__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-space-02) var(--spacing-space-04);
+  min-inline-size: 0;
+}
+
+.block-todo-list__remaining {
+  margin: 0;
+  color: var(--color-content-secondary);
+}
+
+.block-todo-list__footer > .block-todo-list__clear {
+  margin-inline-start: auto;
+}
+
+.block-todo-list__status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@container block-content (min-width: 30rem) {
+  .block-todo-list__filter {
+    flex-direction: row;
+  }
+}

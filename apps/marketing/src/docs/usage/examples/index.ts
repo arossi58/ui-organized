@@ -173,6 +173,8 @@ import { profileHeaderExamples } from "./profile-header";
 import { dashboardPanelExamples } from "./dashboard-panel";
 import { resourcePageExamples } from "./resource-page";
 import { serviceStatusExamples } from "./service-status";
+import { kanbanBoardExamples } from "./kanban-board";
+import { todoListExamples } from "./todo-list";
 
 const EXAMPLES: Record<string, UsageExampleSet> = {
   button: buttonExamples,
@@ -342,6 +344,8 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "settings-section": settingsSectionExamples,
   "resource-page": resourcePageExamples,
   "service-status": serviceStatusExamples,
+  "kanban-board": kanbanBoardExamples,
+  "todo-list": todoListExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */
