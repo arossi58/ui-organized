@@ -868,12 +868,16 @@ describe("ProductHeader", () => {
     expect([small.getAttribute("alt"), small.getAttribute("src")]).toEqual(["", "/front.png"]);
     buttons[2]!.click();
     flushSync();
-    await settle();
-    expect(thumbs(root).map((button) => button.getAttribute("aria-current"))).toEqual([
-      null,
-      null,
-      "true",
-    ]);
+    // Polled, not read once after settle(): the Carousel's zag machine moves
+    // the slide on its own schedule, and on a loaded CI runner one macrotask
+    // wasn't always enough (the first thumbnail was still current).
+    await vi.waitFor(() =>
+      expect(thumbs(root).map((button) => button.getAttribute("aria-current"))).toEqual([
+        null,
+        null,
+        "true",
+      ]),
+    );
   });
 
   it("takes its own words for the gallery and its buttons", () => {
