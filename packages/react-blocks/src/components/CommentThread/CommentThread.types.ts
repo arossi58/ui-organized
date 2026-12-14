@@ -19,6 +19,12 @@ export type CommentComposer = BlockCommentComposerData;
 /** The same as `CommentComposer`, under the block's own name. */
 export type CommentThreadComposer = CommentComposer;
 
+/** What `onCommentSubmit` receives: the trimmed text, and the comment it replies to, if any. */
+export type CommentThreadSubmission = BlockCommentSubmission;
+
+/** Where the thread's sending is: ready, under way, or failed. */
+export type CommentThreadStatus = BlockCommentThreadStatus;
+
 export interface CommentThreadProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   /** What the thread is, such as "Comments". It names the section. */
   title: ReactNode;
@@ -32,7 +38,7 @@ export interface CommentThreadProps extends Omit<HTMLAttributes<HTMLElement>, "t
    * Runs with the trimmed text, and the comment it replies to, when a
    * composer is sent. Add the comment from here; set `status` meanwhile.
    */
-  onCommentSubmit?: (submission: BlockCommentSubmission) => void;
+  onCommentSubmit?: (submission: CommentThreadSubmission) => void;
   /** The new-comment composer's words. */
   composer: CommentComposer;
   /** A reply composer's words. Defaults to `composer`'s. */
@@ -54,7 +60,7 @@ export interface CommentThreadProps extends Omit<HTMLAttributes<HTMLElement>, "t
    * `submitting` back to `idle` (or stays `idle`), and kept on `error`.
    * Defaults to `idle`.
    */
-  status?: BlockCommentThreadStatus;
+  status?: CommentThreadStatus;
   /** Shown under the composer that sent, while `status` is `error`. */
   errorMessage?: string;
   /** The most characters a comment may have. */

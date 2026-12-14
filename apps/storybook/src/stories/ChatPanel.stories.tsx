@@ -282,6 +282,33 @@ export const Narrow: Story = {
   ),
 };
 
+/** A thread too narrow for its actions beside the title: they wrap under it. */
+export const NarrowThread: Story = {
+  render: () => (
+    <div style={{ ...frame, maxInlineSize: 420 }}>
+      <Inbox
+        data-testid="chat-narrow-thread"
+        layout="single"
+        title="Rowan Hale"
+        threadDescription="Order 1042 · Opened today, 10:24"
+        threadActions={
+          <>
+            <Button intent="secondary" size="sm">
+              Assign
+            </Button>
+            <Button intent="secondary" size="sm">
+              Snooze
+            </Button>
+            <Button intent="secondary" size="sm">
+              Close
+            </Button>
+          </>
+        }
+      />
+    </div>
+  ),
+};
+
 /** The thread alone, as a support chat or an assistant: suggestions, a typing row, and Stop while it answers. */
 export const Single: Story = {
   render: () => (

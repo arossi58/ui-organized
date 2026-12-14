@@ -277,3 +277,18 @@ export const Narrow: Story = {
     </div>
   ),
 };
+
+/** The week in a narrow column: seven columns of at least 7rem scroll under a gutter that stays put. */
+export const NarrowWeek: Story = {
+  render: () => (
+    <div style={{ ...page, maxInlineSize: 360, boxSizing: "border-box" }}>
+      <EventCalendar
+        {...shared}
+        data-testid="calendar-narrow-week"
+        defaultDate={TODAY}
+        defaultView="week"
+        onEventActivate={() => {}}
+      />
+    </div>
+  ),
+};
