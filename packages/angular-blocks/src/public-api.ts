@@ -547,3 +547,24 @@ export {
   UioTodoListEmptyFiltered,
 } from "./lib/todo-list";
 export type { TodoListAdd, TodoListCheckedChange, TodoListFilter, TodoListItem } from "./lib/types";
+  UioChatPanel,
+  UioChatPanelAside,
+  UioChatPanelComposerTools,
+  UioChatPanelEmptyConversations,
+  UioChatPanelEmptyMessages,
+  UioChatPanelListActions,
+  UioChatPanelListHeader,
+  UioChatPanelMessageActions,
+  UioChatPanelMessageContent,
+  UioChatPanelThreadActions,
+} from "./lib/chat-panel";
+export type {
+  ChatPanelComposer,
+  ChatPanelConversation,
+  ChatPanelLayout,
+  ChatPanelMessage,
+  ChatPanelMessageContext,
+  ChatPanelStatus,
+  ChatPanelSuggestion,
+  ChatPanelTyping,
+} from "./lib/types";

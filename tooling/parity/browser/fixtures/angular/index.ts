@@ -136,6 +136,7 @@ import { ActivityFeedFixture } from "./activity-feed.fixture.js";
 import { OnboardingChecklistFixture } from "./onboarding-checklist.fixture.js";
 import { CommentThreadFixture } from "./comment-thread.fixture.js";
 import { TodoListFixture } from "./todo-list.fixture.js";
+import { ChatPanelFixture } from "./chat-panel.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
 import { BubbleFixture, MessageFixture, MessageGroupFixture } from "./message.fixture.js";
 import { MarkerFixture } from "./marker.fixture.js";
@@ -392,6 +393,7 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   OnboardingChecklist: OnboardingChecklistFixture,
   CommentThread: CommentThreadFixture,
   TodoList: TodoListFixture,
+  ChatPanel: ChatPanelFixture,
 };
 
 export function angularFixtureFor(component: string): Type<unknown> {

@@ -360,6 +360,7 @@ export const ANGULAR_COMPONENTS = new Set([
   "OnboardingChecklist",
   "CommentThread",
   "TodoList",
+  "ChatPanel",
 ]);
 
 export const FRUIT = [
