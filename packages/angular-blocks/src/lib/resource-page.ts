@@ -302,7 +302,12 @@ export class UioResourcePageEditContent {}
       </uio-sheet>
     }
     @if (mounted() && open() === "delete" && remove(); as question) {
-      <uio-alert-dialog controlled [open]="true" (closeRequest)="close()">
+      <uio-alert-dialog
+        controlled
+        [open]="true"
+        panelClass="block-resource-page__confirm"
+        (closeRequest)="close()"
+      >
         <h2 uioAlertDialogTitle>{{ question.title }}</h2>
         <div uioAlertDialogDescription>{{ question.description }}</div>
         <div uioAlertDialogFooter>
