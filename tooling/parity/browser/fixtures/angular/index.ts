@@ -132,6 +132,7 @@ import { ProfileHeaderFixture } from "./profile-header.fixture.js";
 import { ResourcePageFixture } from "./resource-page.fixture.js";
 import { DashboardPanelFixture } from "./dashboard-panel.fixture.js";
 import { ServiceStatusFixture } from "./service-status.fixture.js";
+import { KanbanBoardFixture } from "./kanban-board.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
 import { BubbleFixture, MessageFixture, MessageGroupFixture } from "./message.fixture.js";
 import { MarkerFixture } from "./marker.fixture.js";
@@ -384,6 +385,7 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   ResourcePage: ResourcePageFixture,
   DashboardPanel: DashboardPanelFixture,
   ServiceStatus: ServiceStatusFixture,
+  KanbanBoard: KanbanBoardFixture,
 };
 
 export function angularFixtureFor(component: string): Type<unknown> {
