@@ -137,11 +137,190 @@
   outline-offset: var(--spacing-space-03);
 }
 
+/* ── Resizable stage (blocks) ──────────────────────────────────────────────
+   The frame stands in for a browser window: anchored at the inline start, so
+   the handle on its end edge stays under the pointer, with the stage beyond it
+   hatched as "outside the window". The layout's padding moves inside the
+   frame, so the readout is the width the story lays out in. The extra
+   attribute in each selector outranks the phone tier's `.stage[data-layout]`
+   padding below, which belongs to the frame here. */
+.stage[data-viewport="resizable"][data-layout] {
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 6px,
+    color-mix(in srgb, var(--color-border-secondary) 55%, transparent) 6px 7px
+  );
+}
+
+/* The frame as drawn. Clipped, because a scaled frame's layout box stays at
+   its full width and height; the transform only draws it smaller. */
+.frameBox {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: clip;
+}
+
+.frameBox[data-measured] {
+  flex: 0 0 auto;
+}
+
+.frame {
+  display: flex;
+  box-sizing: border-box;
+  min-height: 100%;
+  background: var(--color-surface-primary);
+  transform-origin: top left;
+}
+
+.frame:dir(rtl) {
+  transform-origin: top right;
+}
+
+/* Only a preset eases; see `animating` in stageWidth.ts. */
+.stage[data-animating] :is(.frameBox, .frame) {
+  transition:
+    inline-size 200ms ease-out,
+    transform 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-animating] :is(.frameBox, .frame) {
+    transition: none;
+  }
+}
+
+.frame[data-layout="padded"] {
+  align-items: flex-start;
+  padding: var(--spacing-space-06);
+}
+
+.frame[data-layout="centered"] {
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-space-08) var(--spacing-space-06);
+}
+
+.frame[data-layout="fullscreen"] {
+  align-items: stretch;
+}
+
+/* The separator: the whole strip takes the pointer, the grip shows where. */
+.handle {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--spacing-space-04);
+  border-inline-start: 1px solid var(--color-border-secondary);
+  background: var(--color-surface-secondary);
+  cursor: ew-resize;
+  /* A touch drag resizes rather than scrolling the page. */
+  touch-action: none;
+  user-select: none;
+}
+
+.grip {
+  inline-size: 4px;
+  block-size: 2.5rem;
+  border-radius: var(--border-radius-full);
+  background: var(--color-content-tertiary);
+}
+
+.handle:hover .grip,
+.stage[data-dragging] .grip {
+  background: var(--color-content-primary);
+}
+
+.handle:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--color-interactive-focus);
+}
+
+.handle:focus-visible .grip {
+  background: var(--color-interactive-focus);
+}
+
+/* While dragging, the pointer is captured by the handle but can pass over the
+   story; nothing in it should react or show a text cursor meanwhile. */
+.stage[data-dragging] .frame {
+  pointer-events: none;
+}
+
+.readout {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--spacing-space-02);
+  /* Room for "1024px 64rem" so the toolbar doesn't shift as the number
+     changes length mid-drag. */
+  min-inline-size: 12ch;
+  color: var(--color-content-primary);
+  font-size: var(--type-size-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.readoutMuted {
+  color: var(--color-content-tertiary);
+}
+
 /* Code that belongs to the preview above it, inside the same frame. The block's
    own border is dropped (see CodeBlock `attached`) so the two read as one card
    rather than two stacked ones. */
 .footer {
   border-top: 1px solid var(--color-border-secondary);
+}
+
+/* ── Full-screen view (ComponentPreviewPage) ───────────────────────────────
+   The story is the page: the same three layouts Storybook's canvas has, laid
+   out against the window rather than a frame. */
+.fullScreen {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--color-surface-primary);
+  color: var(--color-content-primary);
+}
+
+.fullScreen[data-layout="padded"] {
+  align-items: flex-start;
+  padding: var(--spacing-space-06);
+}
+
+.fullScreen[data-layout="centered"] {
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-space-06);
+}
+
+.fullScreen[data-layout="fullscreen"] {
+  align-items: stretch;
+}
+
+.fullScreenInner {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.fullScreen[data-layout="centered"] .fullScreenInner {
+  flex: 0 1 auto;
+}
+
+.fullScreenMissing {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--spacing-space-09) var(--spacing-space-06);
+  color: var(--color-content-primary);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ── Failure state ────────────────────────────────────────────────────────── */
