@@ -8,7 +8,7 @@
  * is enough to check where a value lands. Where a readout sits, and how it all
  * looks, are the browser gates' to check.
  */
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { installChartTestDom } from "../testing.js";
 import { mountChart } from "../mount.js";
 import { Radar } from "../custom/radar.js";
@@ -211,11 +211,15 @@ describe("radar", () => {
     // box itself; the watch hears about it through the ancestor's style.
     plot.style.setProperty("--spacing-space-02", "12px");
     theme.setAttribute("style", "--spacing-space-02: 12px");
-    await settle();
-    expect(plot.querySelector("svg")).not.toBe(first);
-    expect(plot.querySelectorAll("svg")).toHaveLength(1);
-    expect(plot.querySelectorAll(`.${S.root}`)).toHaveLength(1);
-    expect(all(plot, S.area)).toHaveLength(2);
+    // Polled rather than read after one fixed wait: the redraw is scheduled on
+    // a frame after the style change, and on a loaded CI runner 50ms caught it
+    // with the new svg in place and its areas not yet drawn.
+    await vi.waitFor(() => {
+      expect(plot.querySelector("svg")).not.toBe(first);
+      expect(plot.querySelectorAll("svg")).toHaveLength(1);
+      expect(plot.querySelectorAll(`.${S.root}`)).toHaveLength(1);
+      expect(all(plot, S.area)).toHaveLength(2);
+    });
     chart.destroy();
   });
 });

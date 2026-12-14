@@ -25,6 +25,7 @@ import {
   THEME_JSON,
   type Bundle,
 } from "./bundle.js";
+import { normaliseIcons } from "./apply.js";
 import { describeModes } from "./modes.js";
 import { bold, dim, report } from "./output.js";
 import type { Finding } from "./checks.js";
@@ -241,7 +242,11 @@ export async function runMerge(args: string[]): Promise<number> {
   findings.push({ severity: "info", title: `Modes: ${describeModes(model.groups)}`, detail: "" });
 
   const outDir = resolve(options.out ?? `${ids.join("-")}-theme`);
-  const firstIconsTs = inputs[0]!.bundle.files.get(ICONS_TS);
+  // Through the same rewrite `uiorg theme` gives it, so a stale React-typed
+  // icons.ts from an older Theme Builder doesn't ride into the merged folder,
+  // where copying it by hand breaks svelte-check, vue-tsc and ng build.
+  const rawIconsTs = inputs[0]!.bundle.files.get(ICONS_TS);
+  const firstIconsTs = rawIconsTs === undefined ? undefined : normaliseIcons(rawIconsTs);
   const files: Array<[string, string]> = [
     [THEME_JSON, JSON.stringify(doc, null, 2) + "\n"],
     [THEME_CSS, themeDocumentToCss(doc)],

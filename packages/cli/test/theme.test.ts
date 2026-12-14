@@ -100,7 +100,7 @@ describe("uiorg theme, per library", () => {
     app("react");
     expect(await theme()).toBe(0);
     const text = stdout();
-    expect(text).toMatch(/✓ Theme covers all \d+ required tokens/);
+    expect(text).toMatch(/✓ Theme covers all \d+ tokens @ui-organized\/react reads/);
     expect(text).toMatch(/import '@ui-organized\/tokens\/variables\.css' +\/\/ 1\. token baseline/);
     expect(text).toMatch(/import '@ui-organized\/react\/styles' +\/\/ 2\. component styles/);
     expect(text).toMatch(/import '\.\/styles\/theme\.css' +\/\/ 3\. your theme, last so it wins/);
@@ -276,6 +276,59 @@ describe("uiorg theme, per library", () => {
     expect(await theme("--framework", "vue")).toBe(0);
     expect(stdout()).toContain("Next (Vue)");
     expect(stdout()).toContain("@ui-organized/vue/styles.css");
+  });
+
+  it("warns when --framework names a library package.json doesn't list", async () => {
+    app("svelte");
+    expect(await theme("--framework", "react")).toBe(0);
+    expect(stdout()).toContain(
+      "! --framework react, but this project installs @ui-organized/svelte",
+    );
+    expect(stdout()).toContain("Next (React)");
+  });
+
+  it("lists the add-on packages' stylesheets it finds, after the library's and before the theme", async () => {
+    app("vue", {
+      deps: { "@ui-organized/vue-charts": "^6.4.0", "@ui-organized/vue-table": "^6.4.0" },
+    });
+    expect(await theme()).toBe(0);
+    const text = stdout();
+    expect(text).toMatch(/import '@ui-organized\/vue\/styles\.css' +\/\/ 2\. component styles/);
+    expect(text).toMatch(
+      /import '@ui-organized\/vue-table\/styles\.css' +\/\/ 3\. data table styles/,
+    );
+    expect(text).toMatch(/import '@ui-organized\/vue-charts\/styles\.css' +\/\/ 4\. chart styles/);
+    expect(text).toMatch(/import '\.\/styles\/theme\.css' +\/\/ 5\. your theme, last so it wins/);
+    expect(text).not.toContain("vue-blocks");
+  });
+
+  it("Angular CLI: moves an add-on sheet the app already lists ahead of the theme", async () => {
+    app("angular", {
+      deps: { "@angular/core": "^21.2.0", "@ui-organized/angular-charts": "^6.4.0" },
+    });
+    writeFileSync(
+      join(root, "angular.json"),
+      JSON.stringify({
+        projects: {
+          app: {
+            architect: {
+              build: {
+                options: { styles: ["src/styles.css", "@ui-organized/angular-charts/styles.css"] },
+              },
+            },
+          },
+        },
+      }),
+    );
+    expect(await theme()).toBe(0);
+    expect(stdout()).toContain(
+      [
+        '        "@ui-organized/angular/overlay.css",',
+        '        "@ui-organized/angular-charts/styles.css",',
+        '        "src/styles/theme.css",',
+        '        "src/styles.css"',
+      ].join("\n"),
+    );
   });
 
   it("refuses a --framework it doesn't know", async () => {
