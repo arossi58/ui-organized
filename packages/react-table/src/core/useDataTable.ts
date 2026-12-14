@@ -82,6 +82,9 @@ import {
   toBulkSelection,
   toColumnFilters,
   watchWidth,
+  watchCells,
+  floorColumns,
+  type CellMetrics,
   type FilterChangeKind,
   type GridCursor,
   type SelectionState,
@@ -283,14 +286,21 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
   useEffect(() => watchWidth(viewportEl, setViewportWidth), [viewportEl]);
   const mode = resolveMode(responsive, width);
   const scroll = useHorizontalScroll(viewportEl);
+  // The cells' real padding and header widths, which a theme's spacing scale
+  // can grow past what the column widths assumed. See `floorColumns`.
+  const [cellMetrics, setCellMetrics] = useState<CellMetrics | undefined>(undefined);
+  useEffect(
+    () => (viewportEl && mode === "table" ? watchCells(viewportEl, setCellMetrics) : undefined),
+    [viewportEl, mode],
+  );
 
   // ── Columns ───────────────────────────────────────────────────────────────
   const allColumns = useMemo(() => {
     const out: TableColumn<T>[] = [...columns];
     if (selectionMode !== "none") out.unshift(selectionColumn<T>());
     if (rowActions?.length) out.push(actionsColumn<T>());
-    return out;
-  }, [columns, selectionMode, rowActions]);
+    return floorColumns(out, cellMetrics);
+  }, [columns, selectionMode, rowActions, cellMetrics]);
 
   const primaryId = useMemo(() => primaryColumnId(columns), [columns]);
   const basePinning = useMemo(() => pinningFromMeta(allColumns), [allColumns]);

@@ -96,6 +96,9 @@ import {
   toBulkSelection,
   toColumnFilters,
   watchWidth,
+  watchCells,
+  floorColumns,
+  type CellMetrics,
   type FilterChangeKind,
   type GridCursor,
   type RowData,
@@ -302,6 +305,14 @@ export function createDataTable<T extends RowData>(
   });
 
   const mode = computed(() => resolveMode(options().responsive, width()));
+  // The cells' real padding and header widths, which a theme's spacing scale
+  // can grow past what the column widths assumed. See `floorColumns`.
+  const cellMetrics = signal<CellMetrics | undefined>(undefined);
+  effect((onCleanup) => {
+    const element = viewportRef();
+    if (!element || mode() !== "table") return;
+    onCleanup(watchCells(element, (value) => cellMetrics.set(value)));
+  });
 
   // ── Horizontal scroll ─────────────────────────────────────────────────────
   const scrollState = signal<HorizontalScrollState>(NO_HORIZONTAL_SCROLL);
@@ -357,7 +368,7 @@ export function createDataTable<T extends RowData>(
     const out: TableColumn<T>[] = [...userColumns()];
     if (selectionMode() !== "none") out.unshift(selectionColumn<T>());
     if (options().rowActions?.length) out.push(actionsColumn<T>());
-    return out;
+    return floorColumns(out, cellMetrics());
   });
 
   const primaryId = computed(() => primaryColumnId(userColumns()));

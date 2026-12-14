@@ -285,7 +285,7 @@
   /* The order is first in the source and at the end of the row. */
   .block-checkout--split .block-checkout__summary {
     position: sticky;
-    inset-block-start: var(--spacing-space-06);
+    inset-block-start: calc(var(--block-sticky-offset, 0px) + var(--spacing-space-06));
     grid-row: 1;
     grid-column: 2;
   }

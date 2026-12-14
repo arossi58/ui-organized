@@ -154,3 +154,122 @@ export function stickyPositionOf<T extends RowData>(
     last: pinned === "start" ? index === group.length - 1 : index === 0,
   };
 }
+
+/**
+ * Room a cell's content keeps however wide its padding grows: a selection
+ * checkbox or row-actions button, or a data column's first few characters.
+ * `MIN_COLUMN_WIDTH` is `MIN_CELL_CONTENT` plus the `md` padding.
+ */
+export const MIN_CONTROL_CONTENT = 24;
+export const MIN_CELL_CONTENT = 40;
+/**
+ * The widest a header's own label may push its column. Past this a long header
+ * truncates, as it always has, rather than widening the table without limit.
+ */
+export const MAX_HEADER_FLOOR = DEFAULT_COLUMN_WIDTH;
+
+/** What `floorColumns` needs from the rendered table. */
+export interface CellMetrics {
+  /** A cell's horizontal padding, each side, in pixels. */
+  paddingX: number;
+  /** Each column's header content at its natural width (label, gap, sort icon), by column id. */
+  headers: Record<string, number>;
+}
+
+/** A column's narrowest width at a cell padding of `paddingX` on each side. */
+export function columnFloor(columnIdValue: string, paddingX: number, header = 0): number {
+  if (isReservedColumn(columnIdValue)) return Math.ceil(2 * paddingX + MIN_CONTROL_CONTENT);
+  const content = Math.max(MIN_CELL_CONTENT, Math.min(header, MAX_HEADER_FLOOR));
+  return Math.ceil(2 * paddingX + content);
+}
+
+/**
+ * Raises every column's `minSize` (and `size` and `maxSize` with it) to what its
+ * content needs at the table's actual cell padding, and to its header whole.
+ *
+ * Column widths are pixels chosen at the default spacing, but the padding (and
+ * the gap before a sort arrow) comes from spacing tokens a theme can scale up,
+ * and at a large size or a scaled theme it ate the content: a header read "O..",
+ * and the selection checkbox was cut in half. Floored here, the table grows and
+ * scrolls sideways instead. It goes through TanStack's own `minSize` because
+ * `getSize()` clamps to it and `getStart()` sums those clamped sizes, so the
+ * pinned columns' sticky offsets stay in step with the widths. `metrics` is
+ * measured from the rendered table; before there is one it is undefined and the
+ * columns pass through.
+ */
+export function floorColumns<T extends RowData>(
+  columns: readonly TableColumn<T>[],
+  metrics: CellMetrics | undefined,
+): TableColumn<T>[] {
+  if (!metrics || !(metrics.paddingX > 0)) return [...columns];
+  return columns.map((def) => {
+    const id = columnId(def);
+    const floor = columnFloor(id, metrics.paddingX, metrics.headers[id]);
+    const sized = def as TableColumn<T> & { size?: number; minSize?: number; maxSize?: number };
+    // Both vocabularies, as `normalizeColumns` reads them, so a `meta.minWidth`
+    // above the floor survives the TanStack field this sets.
+    const meta = metaOf(def);
+    const min = sized.minSize ?? meta?.minWidth ?? MIN_COLUMN_WIDTH;
+    if (min >= floor) return def;
+    return {
+      ...def,
+      minSize: floor,
+      size: Math.max(sized.size ?? meta?.width ?? DEFAULT_COLUMN_WIDTH, floor),
+      maxSize: Math.max(sized.maxSize ?? meta?.maxWidth ?? MAX_COLUMN_WIDTH, floor),
+    };
+  });
+}
+
+/**
+ * The cells' padding and each header's natural width, read from the rendered
+ * table in `root`, or undefined when there is no cell yet (card mode, or before
+ * the first render). A truncated label reports its full width as `scrollWidth`,
+ * so the natural width is the header's content with the label's shortfall
+ * added back.
+ */
+export function measureCells(root: Element | null | undefined): CellMetrics | undefined {
+  const cell = root?.querySelector(".data-table__head-cell, .data-table__cell");
+  if (!root || !cell || typeof getComputedStyle !== "function") return undefined;
+  const style = getComputedStyle(cell);
+  const paddingX = parseFloat(style.paddingInlineStart || style.paddingLeft);
+  if (!Number.isFinite(paddingX) || paddingX <= 0) return undefined;
+  const headers: Record<string, number> = {};
+  for (const th of root.querySelectorAll<HTMLElement>(".data-table__head-cell[data-column-id]")) {
+    const inner = th.querySelector<HTMLElement>(".data-table__head-inner");
+    const label = th.querySelector<HTMLElement>(".data-table__head-label");
+    if (!inner || !label) continue;
+    headers[th.dataset.columnId!] = Math.ceil(
+      inner.scrollWidth + label.scrollWidth - label.clientWidth,
+    );
+  }
+  return { paddingX, headers };
+}
+
+/**
+ * Calls `onChange` with the table's cell metrics now and whenever they change.
+ * Observed through the header row's size, which changes with the padding (a
+ * theme's spacing scale moves its height too) and the type, and the root's.
+ * Returns the cleanup.
+ */
+export function watchCells(
+  root: Element,
+  onChange: (metrics: CellMetrics | undefined) => void,
+): () => void {
+  let last: string | undefined;
+  let first = true;
+  const read = () => {
+    const next = measureCells(root);
+    const key = JSON.stringify(next ?? null);
+    if (!first && key === last) return;
+    first = false;
+    last = key;
+    onChange(next);
+  };
+  read();
+  if (typeof ResizeObserver === "undefined") return () => {};
+  const observer = new ResizeObserver(read);
+  observer.observe(root);
+  const head = root.querySelector("thead");
+  if (head) observer.observe(head);
+  return () => observer.disconnect();
+}

@@ -286,7 +286,7 @@
   /* In view as the list scrolls. */
   .block-reviews--split .block-reviews__summary {
     position: sticky;
-    inset-block-start: var(--spacing-space-06);
+    inset-block-start: calc(var(--block-sticky-offset, 0px) + var(--spacing-space-06));
   }
 
   /* The list's first rule lines up with the top of the summary. */

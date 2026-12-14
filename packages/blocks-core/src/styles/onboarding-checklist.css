@@ -193,11 +193,15 @@
   border-radius: var(--border-radius-full);
 }
 
+/* The icon is centred, not padded into place: padding only centred it while
+   the circle was exactly the icon plus 4px, so any spacing scale moved it to
+   the top-left corner. */
 .block-onboarding-checklist__check {
   box-sizing: border-box;
+  display: grid;
+  place-items: center;
   inline-size: var(--spacing-space-05);
   block-size: var(--spacing-space-05);
-  padding: 2px;
   border-radius: var(--border-radius-full);
   background: var(--color-status-success);
   color: var(--color-content-inverse);
