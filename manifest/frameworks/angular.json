@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-14T02:57:46.647Z",
+  "generatedAt": "2026-12-14T03:30:14.630Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -16558,10 +16558,18 @@
       "importStatement": "import { UioCollapsibleTrigger } from '@ui-organized/angular';",
       "selector": "button[uioCollapsibleTrigger]",
       "reactName": "CollapsibleTrigger",
-      "props": [],
+      "props": [
+        {
+          "name": "bare",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Leave the trigger's look to the caller: no `collapsible__trigger` (which strips a background and padding) and no text style."
+        }
+      ],
       "usageSnippet": "<!-- button[uioCollapsibleTrigger] -->",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:0acc81d0606061cf",
+      "lastSyncedAt": "2026-12-14T03:30:14.630Z",
       "status": "draft"
     },
     {
@@ -19292,6 +19300,13 @@
           "description": "Extra classes for the popup surface."
         },
         {
+          "name": "lazy",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Put the surface in the document only while the menu is open, as React's `{open && <MenuContent>}` does (and Ark's `lazyMount` with `unmountOnExit`)."
+        },
+        {
           "name": "open",
           "type": "boolean",
           "required": false,
@@ -19312,8 +19327,8 @@
         }
       ],
       "usageSnippet": "<!-- uio-menu -->",
-      "propSignatureHash": "sha256:7d48a6846cf3d70c",
-      "lastSyncedAt": "2026-11-25T21:19:16.621Z",
+      "propSignatureHash": "sha256:e1a4cbc7f1957406",
+      "lastSyncedAt": "2026-12-14T03:30:14.630Z",
       "status": "draft"
     },
     {
@@ -22463,6 +22478,12 @@
           "required": false
         },
         {
+          "name": "maxLength",
+          "type": "number",
+          "required": false,
+          "description": "The most characters the control takes, as the native `maxlength`."
+        },
+        {
           "name": "name",
           "type": "string",
           "required": false
@@ -22501,11 +22522,18 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md"
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "defaultValue": "",
+          "description": "Two-way: bind with [(value)]. The control's text, two-way: `[(value)]`."
         }
       ],
       "usageSnippet": "<!-- div[uioTextArea] -->",
-      "propSignatureHash": "sha256:1f18d72dea5fd176",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:c149a28ee2b28bb4",
+      "lastSyncedAt": "2026-12-14T03:30:14.630Z",
       "status": "draft"
     },
     {

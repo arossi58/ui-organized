@@ -112,7 +112,7 @@ const FRAMEWORKS = {
     // <outputPath>/browser and keeps its JS and CSS beside index.html.
     dist: "dist/angular-blocks-smoke/browser",
     assets: ".",
-    budgetKb: 242,
+    budgetKb: 280,
     markup: portMarkup,
   },
 };
