@@ -877,8 +877,11 @@ storyTest(
 
     await page.locator('[data-testid="logos-marquee"] .block-logo-cloud__marquee').hover();
     expect((await layout()).paused).toBe(true);
-    // Nothing in a marquee is a link.
+    // Nothing in a marquee is a link, and its one button is the Marquee's own.
     await expect(page.locator('[data-testid="logos-marquee"] a')).toHaveCount(0);
+    await expect(
+      page.locator('[data-testid="logos-marquee"]').getByRole("button", { name: "Pause marquee" }),
+    ).toBeVisible();
   },
 );
 
@@ -978,9 +981,11 @@ storyTest(
 
 storyTest(
   "components-blocks-testimonials--marquee",
-  "scrolls its cards until its button pauses them, fading into the band",
+  "scrolls its cards until the Marquee's button pauses them, fading into the band",
   async (page) => {
-    const track = page.locator('[data-testid="testimonials-marquee"] .block-testimonials__track');
+    const marquee = page.locator(
+      '[data-testid="testimonials-marquee"] .block-testimonials__marquee',
+    );
     const state = () =>
       page.locator('[data-testid="testimonials-marquee"]').evaluate((el) => {
         const marquee = el.querySelector(".block-testimonials__marquee")!;
@@ -1008,7 +1013,7 @@ storyTest(
     await pause.focus();
     await pause.press("Enter");
     expect((await state()).playState).toBe("paused");
-    await expect(track).toHaveAttribute("data-paused", "");
+    await expect(marquee).toHaveAttribute("data-paused", "");
     const play = page.getByRole("button", { name: "Play testimonials" });
     await expect(play).toBeFocused();
     await play.press("Space");
@@ -1016,10 +1021,12 @@ storyTest(
     // And by pointer.
     await page.getByRole("button", { name: "Pause testimonials" }).click();
     expect((await state()).playState).toBe("paused");
+    // Play beats the hover it took to press it: the cards move under the pointer.
     await page.getByRole("button", { name: "Play testimonials" }).click();
     expect((await state()).playState).toBe("running");
 
-    await page.locator('[data-testid="testimonials-marquee"] .block-testimonials__marquee').hover();
+    await page.mouse.move(0, 0);
+    await marquee.hover();
     expect((await state()).hoverPaused).toBe(true);
   },
 );

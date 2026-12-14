@@ -26,6 +26,15 @@ import { part, type BrowserScenario, type Step } from "./scenario.js";
  * Everything the animation reads — duration, delay, loop count, translate — is a
  * custom property in `style`, which is not part of the contract, so `speed`,
  * `delay` and `loopCount` are left to the SSR gate.
+ *
+ * ── The control ─────────────────────────────────────────────────────────────
+ *
+ * Every library keeps two reasons to be paused apart: the control's, which
+ * holds until it is pressed again, and `pauseOnInteraction`'s, which lasts as
+ * long as the hover. The control sits inside the root, so pressing it is a
+ * hover too, and a port with one flag gets the press backwards. The cases below
+ * end with the pointer still on the root, where only the held pause explains
+ * what the root reports.
  */
 const items = [
   { id: "a", content: "One" },
@@ -51,6 +60,8 @@ const measured = (name: string, props: Record<string, unknown>): BrowserScenario
   steps: filled,
   regions: ["#mount"],
 });
+
+const control = ".marquee__control";
 
 const scenarios: BrowserScenario[] = [
   measured("default", { items }),
@@ -91,6 +102,33 @@ const scenarios: BrowserScenario[] = [
       // and entering it is what every library listens for anyway.
       { do: "hover", target: part("marquee", "root") },
       { do: "wait", target: `${part("marquee", "root")}[data-paused]` },
+    ],
+    regions: ["#mount"],
+  },
+  {
+    component: "Marquee",
+    // Pressed, the control holds the marquee and offers to play it.
+    name: "held by its control",
+    props: { items, pauseLabel: "Pause logos", playLabel: "Play logos" },
+    steps: [
+      ...filled,
+      { do: "click", target: control },
+      { do: "wait", target: `${control}[aria-label="Play logos"]` },
+      { do: "wait", target: `${part("marquee", "root")}[data-paused]` },
+    ],
+    regions: ["#mount"],
+  },
+  {
+    component: "Marquee",
+    // Starts held; pressing play beats the hover that pressing it took, so the
+    // root reports no pause with the pointer still on it.
+    name: "played from its control under the pointer",
+    props: { items, pauseOnInteraction: true, defaultPaused: true },
+    steps: [
+      ...filled,
+      { do: "click", target: control },
+      { do: "wait", target: `${control}[aria-label="Pause marquee"]` },
+      { do: "wait", target: `${part("marquee", "root")}:not([data-paused])` },
     ],
     regions: ["#mount"],
   },

@@ -1,7 +1,6 @@
-import { forwardRef, useId, useState } from "react";
+import { forwardRef, useId } from "react";
 import {
   AvatarLabel,
-  Button,
   Card,
   Carousel,
   Icon,
@@ -111,7 +110,6 @@ export const Testimonials = forwardRef<HTMLElement, TestimonialsProps>(function 
   ref,
 ) {
   const titleId = useId();
-  const [paused, setPaused] = useState(false);
   const hasTitle = title != null;
   const named = props["aria-label"] != null || props["aria-labelledby"] != null;
   const quote = { ratingMax, ratingLabel };
@@ -148,28 +146,18 @@ export const Testimonials = forwardRef<HTMLElement, TestimonialsProps>(function 
       />
     );
   } else if (variant === "marquee") {
+    // The cards sit space-06 apart, as a slide's do. The pause button is
+    // the Marquee's own, named for what it holds.
     body = (
-      <div className="block-testimonials__track" data-paused={paused ? "" : undefined}>
-        <div className="block-testimonials__controls">
-          <Button
-            intent="secondary"
-            size="sm"
-            icon={glyph(paused ? "play" : "pause")}
-            aria-label={paused ? playLabel : pauseLabel}
-            onClick={() => setPaused((was) => !was)}
-          />
-        </div>
-        {/* Marquee sets its items twice `spacing` apart: the gap, plus half
-            of it on each side of every item. So the cards sit space-06 apart,
-            as a slide's do. */}
-        <Marquee
-          className="block-testimonials__marquee"
-          items={items.map((item) => ({ id: key(item), content: card(item) }))}
-          speed={speed}
-          spacing="var(--spacing-space-03)"
-          pauseOnInteraction
-        />
-      </div>
+      <Marquee
+        className="block-testimonials__marquee"
+        items={items.map((item) => ({ id: key(item), content: card(item) }))}
+        speed={speed}
+        spacing="var(--spacing-space-06)"
+        pauseOnInteraction
+        pauseLabel={pauseLabel}
+        playLabel={playLabel}
+      />
     );
   } else if (variant === "featured") {
     body = (

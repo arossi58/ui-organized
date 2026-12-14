@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-12T17:18:22.268Z",
+  "generatedAt": "2026-12-13T02:15:36.608Z",
   "hashes": {
-    "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:582b648bb447e7b5",
+    "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react/src/components/Alert/Alert.types.ts::Alert": "sha256:1fc8f05b3ef24ee4",
     "packages/react/src/components/AlertDialog/AlertDialog.types.ts::AlertDialog": "sha256:45d508fd30c96523",
     "packages/react/src/components/AlertDialog/AlertDialog.types.ts::AlertDialogCancel": "sha256:4f53cda18c2baa0c",
@@ -128,7 +128,7 @@
     "packages/react-charts/src/components/MapChart/MapChart.types.ts::MapChart": "sha256:3ff8537171e4e94c",
     "packages/react-charts/src/components/MarimekkoChart/MarimekkoChart.types.ts::MarimekkoChart": "sha256:08ae205abca874a9",
     "packages/react/src/components/Marker/Marker.types.ts::Marker": "sha256:c60933c586c0ad7e",
-    "packages/react/src/components/Marquee/Marquee.types.ts::Marquee": "sha256:5990e288f07f2275",
+    "packages/react/src/components/Marquee/Marquee.types.ts::Marquee": "sha256:8cda7b98b25bbee8",
     "packages/react/src/components/Menu/Menu.types.ts::Menu": "sha256:45d508fd30c96523",
     "packages/react/src/components/Menubar/Menubar.types.ts::Menubar": "sha256:cb8cd33347e618f0",
     "packages/react/src/components/Menu/Menu.types.ts::MenuCheckboxItem": "sha256:dc0af9c05089e992",
@@ -279,6 +279,13 @@
         "type": "boolean",
         "required": false,
         "description": "Whether the entire accordion is disabled."
+      },
+      {
+        "name": "headingLevel",
+        "type": "2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "defaultValue": "3",
+        "description": "The level of the heading each item's trigger sits in, so a screen reader can move through the items by heading."
       },
       {
         "name": "items",
@@ -7733,7 +7740,7 @@
         "type": "boolean",
         "required": false,
         "defaultValue": "false",
-        "description": "Starts paused."
+        "description": "Starts paused, as if its pause button had been pressed: it stays still until the button plays it."
       },
       {
         "name": "delay",
@@ -7763,11 +7770,25 @@
         "description": "Scroll direction."
       },
       {
+        "name": "pauseLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Pause",
+        "description": "The pause button's accessible name while the marquee moves."
+      },
+      {
         "name": "pauseOnInteraction",
         "type": "boolean",
         "required": false,
         "defaultValue": "false",
-        "description": "Pauses while hovered or focused."
+        "description": "Also pauses while hovered or focused, and plays again when that ends."
+      },
+      {
+        "name": "playLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Play",
+        "description": "The same button's name while the marquee is paused."
       },
       {
         "name": "reverse",

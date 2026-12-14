@@ -35,8 +35,12 @@ export const marqueeUsage: UsageGuide = {
       example: "glanceable-items",
     },
     {
-      do: "Set `pauseOnInteraction` so hovering or focusing the row stops the motion.",
-      dont: "Run a marquee that nothing can stop, which distracts anyone trying to read around it.",
+      do: "Name the pause button for what it stops, with `pauseLabel` and `playLabel`, such as Pause logos.",
+      dont: "Leave a page with two marquees announcing two buttons both called Pause marquee.",
+    },
+    {
+      do: "Add `pauseOnInteraction` too, so hovering or focusing the row also stops it while it lasts.",
+      dont: "Make the pause button the only thing that stills a row the pointer is resting on.",
     },
     {
       do: "Place one marquee on a surface at most, away from the main task.",
@@ -44,9 +48,9 @@ export const marqueeUsage: UsageGuide = {
     },
   ],
   accessibility: [
-    "Duplicated copies are hidden from assistive technology, so each item is announced once.",
-    "The animation stops entirely when the reader prefers reduced motion.",
-    "Motion that runs longer than a few seconds needs a way to pause it, so keep `pauseOnInteraction` on or provide a control.",
+    "Duplicated copies are hidden from assistive technology and inert, so each item is announced once and reached by Tab once.",
+    "Every marquee has a pause button in its trailing corner, which holds it still until pressed again, so the motion can be stopped without a pointer.",
+    "The animation stops entirely when the reader prefers reduced motion, and the pause button goes with it.",
   ],
   content: [
     "Keep items to a word or two, since each is only in view for a moment.",

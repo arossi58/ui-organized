@@ -38,6 +38,13 @@ const scenarios: BrowserScenario[] = [
     { name: "variant/separated", props: { items: ITEMS, variant: "separated" } },
     { name: "size/sm", props: { items: ITEMS, size: "sm" } },
     { name: "size/lg", props: { items: ITEMS, size: "lg" } },
+    /**
+     * The heading around each trigger is the components' own, not Ark's, so
+     * its level is too: React and Svelte and Vue name the element from the
+     * value, and Angular spells each level out around one trigger template.
+     */
+    { name: "heading level/2", props: { items: ITEMS, headingLevel: 2 } },
+    { name: "heading level/6", props: { items: ITEMS, headingLevel: 6 } },
     // The item id is `collapsible:accordion:<machine>:item:<value>`, so a numeric
     // value has to be stringified in the same place in every library.
     {

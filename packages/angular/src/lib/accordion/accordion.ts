@@ -23,6 +23,7 @@ import { glyph } from "../icons/glyph.js";
 
 export type AccordionVariant = NonNullable<AccordionVariants["variant"]>;
 export type AccordionSize = NonNullable<AccordionVariants["size"]>;
+export type AccordionHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 export interface AccordionItem {
   /** Identifies the item. Coerced to a string at the boundary, as Zag does. */
@@ -94,32 +95,17 @@ const ICON_SIZE = 20;
           Ark has no Header part, and a trigger that is not inside a heading is
           invisible to a screen reader's heading list — so the other three wrap
           it themselves and so does this. It carries no scope or part, because
-          it is not one of Ark's.
+          it is not one of Ark's. Its level is the caller's: a template cannot
+          name an element by a value, so each level is spelled out around the
+          one trigger template.
         -->
-        <h3 class="accordion__header">
-          <button
-            class="accordion__trigger"
-            data-scope="accordion"
-            data-part="item-trigger"
-            type="button"
-            [id]="triggerId(keyOf(item))"
-            [attr.aria-controls]="contentId(keyOf(item))"
-            [attr.data-controls]="contentId(keyOf(item))"
-            [attr.aria-expanded]="isOpen(keyOf(item))"
-            [attr.data-state]="stateOf(keyOf(item))"
-            [attr.data-focus]="flag(focusedValue() === keyOf(item))"
-            [attr.data-orientation]="orientation()"
-            [attr.data-ownedby]="rootId"
-            [disabled]="isDisabled(item)"
-            (click)="toggle(item)"
-            (focus)="onTriggerFocus(keyOf(item))"
-            (blur)="onTriggerBlur()"
-            (keydown)="onKeydown($event, keyOf(item))"
-          >
-            <span class="accordion__title">{{ item.title }}</span>
-            <span uioIcon class="accordion__icon" [name]="glyph('chevron-down')" [size]="ICON_SIZE"></span>
-          </button>
-        </h3>
+        @switch (headingLevel()) {
+          @case (2) { <h2 class="accordion__header"><ng-container [ngTemplateOutlet]="trigger" [ngTemplateOutletContext]="{ $implicit: item }" /></h2> }
+          @case (4) { <h4 class="accordion__header"><ng-container [ngTemplateOutlet]="trigger" [ngTemplateOutletContext]="{ $implicit: item }" /></h4> }
+          @case (5) { <h5 class="accordion__header"><ng-container [ngTemplateOutlet]="trigger" [ngTemplateOutletContext]="{ $implicit: item }" /></h5> }
+          @case (6) { <h6 class="accordion__header"><ng-container [ngTemplateOutlet]="trigger" [ngTemplateOutletContext]="{ $implicit: item }" /></h6> }
+          @default { <h3 class="accordion__header"><ng-container [ngTemplateOutlet]="trigger" [ngTemplateOutletContext]="{ $implicit: item }" /></h3> }
+        }
         <div
           class="accordion__panel text-default-body-medium"
           data-scope="accordion"
@@ -144,6 +130,31 @@ const ICON_SIZE = 20;
         </div>
       </div>
     }
+
+    <ng-template #trigger let-item>
+      <button
+        class="accordion__trigger"
+        data-scope="accordion"
+        data-part="item-trigger"
+        type="button"
+        [id]="triggerId(keyOf(item))"
+        [attr.aria-controls]="contentId(keyOf(item))"
+        [attr.data-controls]="contentId(keyOf(item))"
+        [attr.aria-expanded]="isOpen(keyOf(item))"
+        [attr.data-state]="stateOf(keyOf(item))"
+        [attr.data-focus]="flag(focusedValue() === keyOf(item))"
+        [attr.data-orientation]="orientation()"
+        [attr.data-ownedby]="rootId"
+        [disabled]="isDisabled(item)"
+        (click)="toggle(item)"
+        (focus)="onTriggerFocus(keyOf(item))"
+        (blur)="onTriggerBlur()"
+        (keydown)="onKeydown($event, keyOf(item))"
+      >
+        <span class="accordion__title">{{ item.title }}</span>
+        <span uioIcon class="accordion__icon" [name]="glyph('chevron-down')" [size]="ICON_SIZE"></span>
+      </button>
+    </ng-template>
   `,
   host: {
     "[class]": "hostClass()",
@@ -161,6 +172,12 @@ export class UioAccordion extends UioPart {
   readonly multiple = input(true, { transform: booleanAttribute });
   readonly variant = input<AccordionVariant>("default");
   readonly size = input<AccordionSize>("md");
+  /**
+   * The level of the heading each item's trigger sits in, so a screen reader
+   * can move through the items by heading. One below the heading the accordion
+   * sits under; never 1, which is the page's own.
+   */
+  readonly headingLevel = input<AccordionHeadingLevel>(3);
   /**
    * Not an override of the base's `disabled`, deliberately.
    *
