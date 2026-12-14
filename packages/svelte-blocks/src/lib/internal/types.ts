@@ -11,6 +11,10 @@ export interface BlockLinkButtonProps {
   /** Defaults to `link-neutral`. */
   intent?: ButtonProps["intent"];
   size?: ButtonProps["size"];
+  /** Added to the Button's classes, as React's `blockLink` takes a `className`. */
+  class?: string;
+  /** What the link holds in place of its label, such as a LogoCloud's logo. */
+  children?: Snippet;
 }
 
 /** BlockHeader's props: SectionHeader's at the `lg` size, with the title's id. */

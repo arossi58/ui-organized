@@ -97,8 +97,23 @@ export {
 export { resolveTierPrice, type BlockPriceShape } from "./pricing.js";
 
 export type {
+  BlockActionData,
+  BlockButtonIntent,
+  BlockComparisonFeatureData,
+  BlockComparisonGroupData,
+  BlockComparisonPlanData,
+  BlockFaqItemData,
   BlockFeatureItemData,
   BlockFooterColumnData,
+  BlockHeaderNavGroupData,
+  BlockHeaderNavItemData,
+  BlockHeaderNavLinkData,
   BlockLinkData,
+  BlockLogoCloudItemData,
   BlockMetricItemData,
+  BlockPriceData,
+  BlockPricingPeriodData,
+  BlockPricingTierData,
+  BlockTestimonialAuthorData,
+  BlockTestimonialItemData,
 } from "./data.js";

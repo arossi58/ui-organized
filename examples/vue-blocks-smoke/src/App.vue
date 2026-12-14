@@ -2,24 +2,39 @@
 import { Button, Tag } from "@ui-organized/vue";
 import {
   CallToAction,
+  ComparisonTable,
   Container,
+  FAQ,
   FeatureGrid,
   Footer,
   Grid,
+  HeaderNav,
   Hero,
+  LogoCloud,
   Metrics,
+  Pricing,
   Prose,
   Section,
   SplitSection,
+  Testimonials,
+  type ComparisonGroup,
+  type ComparisonPlan,
+  type FAQItem,
   type FeatureItem,
   type FooterColumn,
+  type HeaderNavItem,
+  type LogoCloudItem,
   type MetricItem,
+  type PricingPeriod,
+  type PricingTier,
+  type TestimonialItem,
 } from "@ui-organized/vue-blocks";
 
 const CELLS = ["Tokens", "Components", "Themes"];
 
-// No icons or trend arrows: this app registers no icon set, and the smoke
-// gate fails on any console warning.
+// No icons or trend arrows of the app's own: the smoke gate fails on any
+// console warning, so every icon drawn is a component's glyph from the set
+// main.ts registers.
 const FEATURES: FeatureItem[] = [
   {
     title: "Tokens",
@@ -36,6 +51,79 @@ const METRICS: MetricItem[] = [
   { label: "Themes", value: "37" },
 ];
 
+const NAV: HeaderNavItem[] = [
+  { label: "Product", links: [{ label: "Reports", href: "#reports" }] },
+  { label: "Pricing", href: "#pricing", current: true },
+];
+
+const LOGOS: LogoCloudItem[] = ["Ottermill", "Quillworks", "Tidewell"].map((name) => ({ name }));
+
+const PERIODS: PricingPeriod[] = [
+  { id: "month", label: "Monthly" },
+  { id: "year", label: "Yearly", badge: "Save 20%" },
+];
+
+const TIERS: PricingTier[] = [
+  {
+    id: "free",
+    name: "Free",
+    price: { amount: "$0" },
+    features: ["One project"],
+    action: { label: "Start free", href: "#signup" },
+  },
+  {
+    id: "pro",
+    name: "Pro",
+    highlighted: true,
+    price: { month: { amount: "$10" }, year: { amount: "$8" } },
+    features: ["Ten projects", "Exports"],
+    action: { label: "Choose Pro", href: "#signup-pro" },
+  },
+];
+
+const QUESTIONS: FAQItem[] = [
+  { id: "trial", question: "Is there a trial?", answer: "Thirty days." },
+  { id: "cancel", question: "Can I cancel?", answer: "At any time." },
+];
+
+const QUOTES: TestimonialItem[] = [
+  {
+    quote: "We shipped a month early.",
+    author: { name: "Rowan Hale", description: "Design lead, Ottermill" },
+    rating: 5,
+  },
+  {
+    quote: "Our handoffs got quieter.",
+    author: { name: "Iris Okafor", description: "Engineer, Tidewell" },
+    rating: 4,
+  },
+  {
+    quote: "Dark mode took an afternoon.",
+    author: { name: "Sam Whitby", description: "Founder, Larkspur" },
+    rating: 5,
+  },
+];
+
+const PLANS: ComparisonPlan[] = [
+  { id: "free", name: "Free" },
+  {
+    id: "pro",
+    name: "Pro",
+    highlighted: true,
+    action: { label: "Choose Pro", href: "#signup-pro" },
+  },
+];
+
+const GROUPS: ComparisonGroup[] = [
+  {
+    id: "all",
+    features: [
+      { id: "projects", label: "Projects", values: { free: "1", pro: "10" } },
+      { id: "exports", label: "Exports", values: { free: false, pro: true } },
+    ],
+  },
+];
+
 const COLUMNS: FooterColumn[] = [
   {
     title: "Product",
@@ -49,6 +137,10 @@ const COLUMNS: FooterColumn[] = [
 </script>
 
 <template>
+  <HeaderNav :items="NAV">
+    <template #brand><a href="#top">Blocks</a></template>
+    <template #actions><Button href="#signup">Sign up</Button></template>
+  </HeaderNav>
   <main>
     <Section tone="inverse">
       <h2>Ship the page</h2>
@@ -76,14 +168,29 @@ const COLUMNS: FooterColumn[] = [
         ><div class="smoke-media">{{ item.media }}</div></template
       >
     </FeatureGrid>
+    <LogoCloud variant="marquee" align="start" title="Used by" :logos="LOGOS">
+      <template #item-logo
+        ><svg viewBox="0 0 96 32" width="96" height="32" aria-hidden="true"
+      /></template>
+    </LogoCloud>
     <Metrics title="By the numbers" :items="METRICS" />
+    <Pricing title="Plans" :periods="PERIODS" :tiers="TIERS" />
     <CallToAction title="Start building today" variant="card">
       <template #actions><Button>Start for free</Button></template>
     </CallToAction>
+    <FAQ layout="split" title="Questions" :default-open="['trial']" :items="QUESTIONS" />
+    <Testimonials
+      variant="carousel"
+      :per-slide="2"
+      title="What teams say"
+      label="Customer reviews"
+      :items="QUOTES"
+    />
+    <ComparisonTable title="Compare plans" :plans="PLANS" :groups="GROUPS" />
     <Section width="sm">
       <Prose>
         <h2>Release notes</h2>
-        <p>Seven blocks, <a href="#notes">in every framework</a>.</p>
+        <p>Every block, <a href="#notes">in every framework</a>.</p>
       </Prose>
     </Section>
     <Footer tagline="A design system for four frameworks." :columns="COLUMNS" legal="© 2026">

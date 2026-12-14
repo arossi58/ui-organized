@@ -165,6 +165,148 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "UioComparisonTable",
+      "codeName": "UioComparisonTable",
+      "codePath": "packages/angular-blocks/src/lib/comparison-table.ts",
+      "framework": "angular",
+      "importStatement": "import { UioComparisonTable } from '@ui-organized/angular-blocks';",
+      "selector": "[uioComparisonTable]",
+      "reactName": "ComparisonTable",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\"",
+          "required": false,
+          "defaultValue": "center",
+          "description": "Whether the heading centres or starts at the edge."
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": false,
+          "description": "The table's name, read before its rows, and the name of the group it scrolls in."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "excludedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Not included",
+          "description": "What a screen reader hears for a dash."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Plans\"."
+        },
+        {
+          "name": "groups",
+          "type": "readonly BlockComparisonGroupData[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The features, in groups."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "includedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Included",
+          "description": "What a screen reader hears for a check."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Plan comparison",
+          "description": "The scrolling group's name when there is no caption or title."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The space above and below the content."
+        },
+        {
+          "name": "plans",
+          "type": "readonly ComparisonPlan[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The plans, in reading order: a column each."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title, an `<h2>` unless `headingLevel` says otherwise, and the table's caption unless `caption` is given."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the inner column gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioComparisonTable] -->",
+      "propSignatureHash": "sha256:b96f6eb03478a2ea",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ComparisonPlan": "Omit<BlockComparisonPlanData, \"action\"> & { action?: ComparisonAction }",
+        "ComparisonAction": "{ id?: string; label: string; href?: string; current?: boolean; intent?: \"primary\" | \"secondary\" | \"tertiary\" | \"ghost\" | \"destructive\" | \"destructive-ghost\" | \"link\" | \"link-neutral\"; onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioComparisonTableActions",
+      "codeName": "UioComparisonTableActions",
+      "codePath": "packages/angular-blocks/src/lib/comparison-table.ts",
+      "framework": "angular",
+      "importStatement": "import { UioComparisonTableActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioComparisonTableActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioComparisonTableActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioComparisonTableFooter",
+      "codeName": "UioComparisonTableFooter",
+      "codePath": "packages/angular-blocks/src/lib/comparison-table.ts",
+      "framework": "angular",
+      "importStatement": "import { UioComparisonTableFooter } from '@ui-organized/angular-blocks';",
+      "selector": "[uioComparisonTableFooter]",
+      "props": [],
+      "usageSnippet": "<!-- [uioComparisonTableFooter] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "UioContainer",
       "codeName": "UioContainer",
       "codePath": "packages/angular-blocks/src/lib/container.ts",
@@ -184,6 +326,136 @@
       "usageSnippet": "<!-- [uioContainer] -->",
       "propSignatureHash": "sha256:5c3b49313afc0fa5",
       "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioFAQ",
+      "codeName": "UioFAQ",
+      "codePath": "packages/angular-blocks/src/lib/faq.ts",
+      "framework": "angular",
+      "importStatement": "import { UioFAQ } from '@ui-organized/angular-blocks';",
+      "selector": "[uioFAQ]",
+      "reactName": "FAQ",
+      "props": [
+        {
+          "name": "accordionVariant",
+          "type": "\"default\" | \"bordered\" | \"separated\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The Accordion's look: rules between questions, a bordered box, or a card each."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "The ids of the questions open at first while `open` is unset."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Support\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level; each question is one below it, down to 6."
+        },
+        {
+          "name": "items",
+          "type": "readonly BlockFaqItemData[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The questions, in the order a reader would ask them."
+        },
+        {
+          "name": "layout",
+          "type": "\"stacked\" | \"split\"",
+          "required": false,
+          "defaultValue": "stacked",
+          "description": "`stacked` centres the heading over the questions."
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether several answers can be open at once."
+        },
+        {
+          "name": "open",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Two-way: bind with [(open)]. The ids of the open questions."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The space above and below the content."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The section's heading."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the inner column gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioFAQ] -->",
+      "propSignatureHash": "sha256:c1c7af2cb2d43fc1",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioFAQActions",
+      "codeName": "UioFAQActions",
+      "codePath": "packages/angular-blocks/src/lib/faq.ts",
+      "framework": "angular",
+      "importStatement": "import { UioFAQActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioFAQActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioFAQActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioFAQFooter",
+      "codeName": "UioFAQFooter",
+      "codePath": "packages/angular-blocks/src/lib/faq.ts",
+      "framework": "angular",
+      "importStatement": "import { UioFAQFooter } from '@ui-organized/angular-blocks';",
+      "selector": "[uioFAQFooter]",
+      "props": [],
+      "usageSnippet": "<!-- [uioFAQFooter] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
       "status": "draft"
     },
     {
@@ -487,6 +759,181 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "UioHeaderNav",
+      "codeName": "UioHeaderNav",
+      "codePath": "packages/angular-blocks/src/lib/header-nav.ts",
+      "framework": "angular",
+      "importStatement": "import { UioHeaderNav } from '@ui-organized/angular-blocks';",
+      "selector": "[uioHeaderNav]",
+      "reactName": "HeaderNav",
+      "props": [
+        {
+          "name": "collapseBelow",
+          "type": "\"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "Fold the links behind a menu button below this breakpoint of the bar's width."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether the sheet is open at first while `open` is unset."
+        },
+        {
+          "name": "items",
+          "type": "readonly HeaderNavItem[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The links and groups, in the bar where it has room and in a sheet where it hasn't."
+        },
+        {
+          "name": "menuLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Open navigation",
+          "description": "The menu button's accessible name."
+        },
+        {
+          "name": "navLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Main",
+          "description": "The nav's accessible name, in the bar and in the sheet."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Two-way: bind with [(open)]. Whether the sheet is open."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "none",
+          "description": "A HeaderNav has no padding of its own: the bar sets its height."
+        },
+        {
+          "name": "sheetTitle",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Menu",
+          "description": "The sheet's title."
+        },
+        {
+          "name": "sticky",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Stick to the top of the page as it scrolls."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the inner column gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioHeaderNav] -->",
+      "propSignatureHash": "sha256:1c5a8cdfb7cd701c",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft",
+      "referencedTypes": {
+        "HeaderNavItem": "HeaderNavLink | HeaderNavGroup",
+        "HeaderNavLink": "{ id?: string; label: string; href?: string; current?: boolean; description?: string; icon?: string; onClick?: (event: MouseEvent) => void }",
+        "HeaderNavGroup": "Omit<BlockHeaderNavGroupData, \"links\"> & { links: HeaderNavLink[] }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioHeaderNavActions",
+      "codeName": "UioHeaderNavActions",
+      "codePath": "packages/angular-blocks/src/lib/header-nav.ts",
+      "framework": "angular",
+      "importStatement": "import { UioHeaderNavActions } from '@ui-organized/angular-blocks';",
+      "selector": "ng-template[uioHeaderNavActions]",
+      "props": [],
+      "usageSnippet": "<!-- ng-template[uioHeaderNavActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioHeaderNavBrand",
+      "codeName": "UioHeaderNavBrand",
+      "codePath": "packages/angular-blocks/src/lib/header-nav.ts",
+      "framework": "angular",
+      "importStatement": "import { UioHeaderNavBrand } from '@ui-organized/angular-blocks';",
+      "selector": "[uioHeaderNavBrand]",
+      "props": [],
+      "usageSnippet": "<!-- [uioHeaderNavBrand] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioHeaderNavLink",
+      "codeName": "UioHeaderNavLink",
+      "codePath": "packages/angular-blocks/src/lib/header-nav.ts",
+      "framework": "angular",
+      "importStatement": "import { UioHeaderNavLink } from '@ui-organized/angular-blocks';",
+      "selector": "ng-template[uioHeaderNavLink]",
+      "props": [],
+      "usageSnippet": "<!-- ng-template[uioHeaderNavLink] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioHeaderNavMenuLink",
+      "codeName": "UioHeaderNavMenuLink",
+      "codePath": "packages/angular-blocks/src/lib/header-nav.ts",
+      "framework": "angular",
+      "importStatement": "import { UioHeaderNavMenuLink } from '@ui-organized/angular-blocks';",
+      "selector": "a[uioHeaderNavMenuLink]",
+      "props": [
+        {
+          "name": "current",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "!!this.navLink.current",
+          "description": "The link's."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "defaultValue": "this.navLink.description as ReturnType<UioNavigationMenuLink[\"description\"]>",
+          "description": "The link's: a line under the title, in a panel."
+        },
+        {
+          "name": "icon",
+          "type": "string | IconGlyph",
+          "required": false,
+          "defaultValue": "this.navLink.icon as ReturnType<UioNavigationMenuLink[\"icon\"]>",
+          "description": "The link's: an icon before the title, in a panel."
+        }
+      ],
+      "usageSnippet": "<!-- a[uioHeaderNavMenuLink] -->",
+      "propSignatureHash": "sha256:0c5ac34376990406",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "UioHero",
       "codeName": "UioHero",
       "codePath": "packages/angular-blocks/src/lib/hero.ts",
@@ -606,6 +1053,106 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "UioLogoCloud",
+      "codeName": "UioLogoCloud",
+      "codePath": "packages/angular-blocks/src/lib/logo-cloud.ts",
+      "framework": "angular",
+      "importStatement": "import { UioLogoCloud } from '@ui-organized/angular-blocks';",
+      "selector": "[uioLogoCloud]",
+      "reactName": "LogoCloud",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\"",
+          "required": false,
+          "defaultValue": "center",
+          "description": "`center` centres the title over the logos."
+        },
+        {
+          "name": "columns",
+          "type": "2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The grid's columns at its widest: two across at first, three from sm, and these from md."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "logos",
+          "type": "readonly LogoCloudItem[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The logos, in the order to show them."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The space above and below the content."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "description": "A marquee's speed, in pixels a second."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "A line saying who the logos are, such as \"Trusted by 4,000 teams\", as a heading at `headingLevel`."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "variant",
+          "type": "\"grid\" | \"marquee\"",
+          "required": false,
+          "defaultValue": "grid",
+          "description": "`grid` sets the logos in equal cells that wrap; `marquee` scrolls them in one row, and pauses while hovered or focused."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the inner column gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioLogoCloud] -->",
+      "propSignatureHash": "sha256:af8e20f7cec80551",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft",
+      "referencedTypes": {
+        "LogoCloudItem": "{ id?: string; name: string; href?: string; logo?: unknown; onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioLogoCloudItemLogo",
+      "codeName": "UioLogoCloudItemLogo",
+      "codePath": "packages/angular-blocks/src/lib/logo-cloud.ts",
+      "framework": "angular",
+      "importStatement": "import { UioLogoCloudItemLogo } from '@ui-organized/angular-blocks';",
+      "selector": "ng-template[uioLogoCloudItemLogo]",
+      "props": [],
+      "usageSnippet": "<!-- ng-template[uioLogoCloudItemLogo] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "UioMetrics",
       "codeName": "UioMetrics",
       "codePath": "packages/angular-blocks/src/lib/metrics.ts",
@@ -719,6 +1266,139 @@
       "usageSnippet": "<!-- [uioMetricsFooter] -->",
       "propSignatureHash": "sha256:4f53cda18c2baa0c",
       "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioPricing",
+      "codeName": "UioPricing",
+      "codePath": "packages/angular-blocks/src/lib/pricing.ts",
+      "framework": "angular",
+      "importStatement": "import { UioPricing } from '@ui-organized/angular-blocks';",
+      "selector": "[uioPricing]",
+      "reactName": "Pricing",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\"",
+          "required": false,
+          "defaultValue": "center",
+          "description": "Whether the heading and the switch centre or start at the edge."
+        },
+        {
+          "name": "defaultPeriod",
+          "type": "string",
+          "required": false,
+          "description": "The period chosen at first while `period` is unset."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level; each tier's name is one below it."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The space above and below the content."
+        },
+        {
+          "name": "period",
+          "type": "string",
+          "required": false,
+          "description": "Two-way: bind with [(period)]. The chosen period's id."
+        },
+        {
+          "name": "periodLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Billing period",
+          "description": "The period switch's accessible name."
+        },
+        {
+          "name": "periods",
+          "type": "readonly BlockPricingPeriodData[]",
+          "required": false,
+          "description": "The billing periods."
+        },
+        {
+          "name": "tiers",
+          "type": "readonly PricingTier[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The plans, in reading order: one column each, up to four."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title, an `<h2>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the inner column gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioPricing] -->",
+      "propSignatureHash": "sha256:aeed05a91883b358",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft",
+      "referencedTypes": {
+        "PricingTier": "Omit<BlockPricingTierData, \"action\"> & { action: PricingAction }",
+        "PricingAction": "{ id?: string; label: string; href?: string; current?: boolean; intent?: \"primary\" | \"secondary\" | \"tertiary\" | \"ghost\" | \"destructive\" | \"destructive-ghost\" | \"link\" | \"link-neutral\"; onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioPricingActions",
+      "codeName": "UioPricingActions",
+      "codePath": "packages/angular-blocks/src/lib/pricing.ts",
+      "framework": "angular",
+      "importStatement": "import { UioPricingActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioPricingActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioPricingActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioPricingFooter",
+      "codeName": "UioPricingFooter",
+      "codePath": "packages/angular-blocks/src/lib/pricing.ts",
+      "framework": "angular",
+      "importStatement": "import { UioPricingFooter } from '@ui-organized/angular-blocks';",
+      "selector": "[uioPricingFooter]",
+      "props": [],
+      "usageSnippet": "<!-- [uioPricingFooter] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
       "status": "draft"
     },
     {
@@ -897,6 +1577,190 @@
       "usageSnippet": "<!-- [uioSplitSectionMedia] -->",
       "propSignatureHash": "sha256:4f53cda18c2baa0c",
       "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTestimonials",
+      "codeName": "UioTestimonials",
+      "codePath": "packages/angular-blocks/src/lib/testimonials.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTestimonials } from '@ui-organized/angular-blocks';",
+      "selector": "[uioTestimonials]",
+      "reactName": "Testimonials",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\"",
+          "required": false,
+          "defaultValue": "center",
+          "description": "Whether the heading, and a featured quote, centre or start at the edge."
+        },
+        {
+          "name": "columns",
+          "type": "2 | 3",
+          "required": false,
+          "description": "The grid's columns at its widest: one at first, two from md, and three from lg when set."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Testimonials\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "items",
+          "type": "readonly TestimonialItem[]",
+          "required": false,
+          "defaultValue": "[]",
+          "description": "The quotes, in reading order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Testimonials",
+          "description": "What a screen reader calls the carousel."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The space above and below the content."
+        },
+        {
+          "name": "pauseLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Pause testimonials",
+          "description": "The marquee's pause button, while it moves."
+        },
+        {
+          "name": "perSlide",
+          "type": "1 | 2 | 3",
+          "required": false,
+          "defaultValue": "1",
+          "description": "A carousel's quotes to a slide."
+        },
+        {
+          "name": "playLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Play testimonials",
+          "description": "The marquee's button, while it is paused."
+        },
+        {
+          "name": "ratingLabel",
+          "type": "(rating: number, max: number) => string",
+          "required": false,
+          "defaultValue": "defaultRatingLabel",
+          "description": "The rating in words, which a screen reader hears in place of the stars."
+        },
+        {
+          "name": "ratingMax",
+          "type": "number",
+          "required": false,
+          "defaultValue": "5",
+          "description": "The most stars a rating has."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "defaultValue": "30",
+          "description": "A marquee's speed, in pixels a second."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title, an `<h2>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "variant",
+          "type": "\"grid\" | \"marquee\" | \"carousel\" | \"featured\"",
+          "required": false,
+          "defaultValue": "grid",
+          "description": "`grid` puts each quote in a card, in rows."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the inner column gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioTestimonials] -->",
+      "propSignatureHash": "sha256:e44017642662d819",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft",
+      "referencedTypes": {
+        "TestimonialItem": "{ id?: string; quote: string; author: BlockTestimonialAuthorData; rating?: number; logo?: unknown }",
+        "BlockTestimonialAuthorData": "{ name: string; description?: string; avatar?: string }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTestimonialsActions",
+      "codeName": "UioTestimonialsActions",
+      "codePath": "packages/angular-blocks/src/lib/testimonials.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTestimonialsActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioTestimonialsActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioTestimonialsActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTestimonialsFooter",
+      "codeName": "UioTestimonialsFooter",
+      "codePath": "packages/angular-blocks/src/lib/testimonials.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTestimonialsFooter } from '@ui-organized/angular-blocks';",
+      "selector": "[uioTestimonialsFooter]",
+      "props": [],
+      "usageSnippet": "<!-- [uioTestimonialsFooter] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTestimonialsItemLogo",
+      "codeName": "UioTestimonialsItemLogo",
+      "codePath": "packages/angular-blocks/src/lib/testimonials.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTestimonialsItemLogo } from '@ui-organized/angular-blocks';",
+      "selector": "ng-template[uioTestimonialsItemLogo]",
+      "props": [],
+      "usageSnippet": "<!-- ng-template[uioTestimonialsItemLogo] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
       "status": "draft"
     },
     {
@@ -6971,7 +7835,7 @@
       ],
       "usageSnippet": "<!-- div[uioAccordion] -->",
       "propSignatureHash": "sha256:98cb884a7783c7fa",
-      "lastSyncedAt": "2026-12-14T18:02:41.925Z",
+      "lastSyncedAt": "2026-12-13T03:09:04.792Z",
       "status": "draft",
       "referencedTypes": {
         "AccordionItem": "{ value: string | number; title: string; content?: string | TemplateRef<unknown>; disabled?: boolean }"
@@ -11133,7 +11997,7 @@
       ],
       "usageSnippet": "<!-- div[uioMarquee] -->",
       "propSignatureHash": "sha256:d19356edc71635ae",
-      "lastSyncedAt": "2026-12-14T18:02:41.925Z",
+      "lastSyncedAt": "2026-12-13T03:09:04.792Z",
       "status": "draft",
       "referencedTypes": {
         "MarqueeItem": "{ id: string; content?: string | TemplateRef<unknown> }"

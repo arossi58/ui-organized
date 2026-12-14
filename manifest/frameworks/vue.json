@@ -88,6 +88,128 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "ComparisonTable",
+      "codeName": "ComparisonTable",
+      "codePath": "packages/vue-blocks/src/components/ComparisonTable/ComparisonTable.vue",
+      "framework": "vue",
+      "importStatement": "import { ComparisonTable } from '@ui-organized/vue-blocks';",
+      "reactName": "ComparisonTable",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading centres or starts at the edge.",
+          "defaultValue": "center"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The table's name, read before its rows, and the name of the group it scrolls in."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "excludedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Not",
+          "description": "What a screen reader hears for a dash."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "groups",
+          "type": "ComparisonGroup[]",
+          "required": true,
+          "description": "The features, in groups."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "includedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Included",
+          "description": "What a screen reader hears for a check."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Plan",
+          "description": "The scrolling group's name when there is no caption or title."
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for plan actions that have a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "plans",
+          "type": "ComparisonPlan[]",
+          "required": true,
+          "description": "The plans, in reading order: a column each."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<ComparisonTable :groups=\"/* ComparisonGroup[] */\" :plans=\"/* ComparisonPlan[] */\">…</ComparisonTable>",
+      "propSignatureHash": "sha256:910a6dff980593a7",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ComparisonPlan": "Omit<BlockComparisonPlanData, \"action\"> & { action?: ComparisonAction }",
+        "ComparisonAction": "BlockLinkData & { to?: string | object; onClick?: (event: MouseEvent) => void; intent?: BlockButtonIntent }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Container",
       "codeName": "Container",
       "codePath": "packages/vue-blocks/src/components/Container/Container.vue",
@@ -117,6 +239,109 @@
       "slots": [
         "default"
       ]
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "FAQ",
+      "codeName": "FAQ",
+      "codePath": "packages/vue-blocks/src/components/FAQ/FAQ.vue",
+      "framework": "vue",
+      "importStatement": "import { FAQ } from '@ui-organized/vue-blocks';",
+      "reactName": "FAQ",
+      "props": [
+        {
+          "name": "accordionVariant",
+          "type": "\"default\" | \"bordered\" | \"separated\"",
+          "required": false,
+          "description": "The Accordion's look: rules between questions, a bordered box, or a card each."
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "defaultOpen",
+          "type": "string[]",
+          "required": false,
+          "description": "The ids of the questions open at first."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "items",
+          "type": "FAQItem[]",
+          "required": true,
+          "description": "The questions, in the order a reader would ask them."
+        },
+        {
+          "name": "layout",
+          "type": "BlockFaqLayout",
+          "required": false,
+          "description": "`stacked` centres the heading over the questions.",
+          "defaultValue": "stacked"
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether several answers can be open at once."
+        },
+        {
+          "name": "open",
+          "type": "string[]",
+          "required": false,
+          "description": "The ids of the open questions, controlled."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The section's heading."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<FAQ :items=\"/* FAQItem[] */\" :title=\"/* string */\">…</FAQ>",
+      "propSignatureHash": "sha256:288b2e21ac661907",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft"
     },
     {
       "figmaComponentKey": "",
@@ -370,6 +595,106 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "HeaderNav",
+      "codeName": "HeaderNav",
+      "codePath": "packages/vue-blocks/src/components/HeaderNav/HeaderNav.vue",
+      "framework": "vue",
+      "importStatement": "import { HeaderNav } from '@ui-organized/vue-blocks';",
+      "reactName": "HeaderNav",
+      "props": [
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<header>`.",
+          "defaultValue": "header"
+        },
+        {
+          "name": "collapseBelow",
+          "type": "BlockHeaderNavCollapse",
+          "required": false,
+          "description": "Fold the links behind a menu button below this breakpoint of the bar's width.",
+          "defaultValue": "md"
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether the sheet is open at first, uncontrolled."
+        },
+        {
+          "name": "items",
+          "type": "HeaderNavItem[]",
+          "required": false,
+          "description": "The links and groups, in the bar where it has room and in a sheet where it hasn't.",
+          "defaultValue": "() => []"
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for links that have a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "menuLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Open",
+          "description": "The menu button's accessible name."
+        },
+        {
+          "name": "navLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Main",
+          "description": "The nav's accessible name, in the bar and in the sheet."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the sheet is open, controlled."
+        },
+        {
+          "name": "sheetTitle",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Menu",
+          "description": "The sheet's title."
+        },
+        {
+          "name": "sticky",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Stick to the top of the page as it scrolls."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<HeaderNav>…</HeaderNav>",
+      "propSignatureHash": "sha256:7969f0d2d6d0a3db",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft",
+      "referencedTypes": {
+        "HeaderNavItem": "HeaderNavLink | HeaderNavGroup",
+        "HeaderNavLink": "BlockLinkData & Omit<BlockHeaderNavLinkData, \"icon\"> & { to?: string | object; onClick?: (event: MouseEvent) => void; icon?: IconName | IconComponent }",
+        "HeaderNavGroup": "Omit<BlockHeaderNavGroupData, \"links\"> & { links: HeaderNavLink[] }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "Hero",
       "codeName": "Hero",
       "codePath": "packages/vue-blocks/src/components/Hero/Hero.vue",
@@ -440,6 +765,103 @@
         "default",
         "media"
       ]
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "LogoCloud",
+      "codeName": "LogoCloud",
+      "codePath": "packages/vue-blocks/src/components/LogoCloud/LogoCloud.vue",
+      "framework": "vue",
+      "importStatement": "import { LogoCloud } from '@ui-organized/vue-blocks';",
+      "reactName": "LogoCloud",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "`center` centres the title over the logos.",
+          "defaultValue": "center"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "columns",
+          "type": "BlockLogoCloudColumns",
+          "required": false,
+          "defaultValue": "one",
+          "description": "The grid's columns at its widest: two across at first, three from sm, and these from md."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for logos that have a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "logos",
+          "type": "LogoCloudItem[]",
+          "required": true,
+          "description": "The logos, in the order to show them."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "defaultValue": "Marquee",
+          "description": "A marquee's speed, in pixels a second."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "A line saying who the logos are, such as \"Trusted by 4,000 teams\", as a heading at `headingLevel`."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockLogoCloudVariant",
+          "required": false,
+          "description": "`grid` sets the logos in equal cells that wrap; `marquee` scrolls them in one row, and pauses while hovered or focused.",
+          "defaultValue": "grid"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<LogoCloud :logos=\"/* LogoCloudItem[] */\">…</LogoCloud>",
+      "propSignatureHash": "sha256:b64fc6d2337a7636",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft",
+      "referencedTypes": {
+        "LogoCloudItem": "BlockLogoCloudItemData & Pick<BlockLink, \"to\" | \"onClick\"> & { logo?: unknown }",
+        "BlockLink": "BlockLinkData & { to?: string | object; onClick?: (event: MouseEvent) => void }"
+      }
     },
     {
       "figmaComponentKey": "",
@@ -536,6 +958,120 @@
         "actions",
         "footer"
       ]
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Pricing",
+      "codeName": "Pricing",
+      "codePath": "packages/vue-blocks/src/components/Pricing/Pricing.vue",
+      "framework": "vue",
+      "importStatement": "import { Pricing } from '@ui-organized/vue-blocks';",
+      "reactName": "Pricing",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading and the switch centre or start at the edge.",
+          "defaultValue": "center"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "defaultPeriod",
+          "type": "string",
+          "required": false,
+          "defaultValue": "the",
+          "description": "The period chosen at first, uncontrolled."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "linkAs",
+          "type": "BlockLinkAs",
+          "required": false,
+          "description": "A router link for tier actions that have a `to`, such as `RouterLink`."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "period",
+          "type": "string",
+          "required": false,
+          "description": "The chosen period's id, controlled."
+        },
+        {
+          "name": "periodLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Billing",
+          "description": "The period switch's accessible name."
+        },
+        {
+          "name": "periods",
+          "type": "PricingPeriod[]",
+          "required": false,
+          "description": "The billing periods."
+        },
+        {
+          "name": "tiers",
+          "type": "PricingTier[]",
+          "required": true,
+          "description": "The plans, in reading order: one column each, up to four."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Pricing :tiers=\"/* PricingTier[] */\">…</Pricing>",
+      "propSignatureHash": "sha256:e72f0ea7d6d1c564",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft",
+      "referencedTypes": {
+        "PricingTier": "Omit<BlockPricingTierData, \"action\"> & { action: PricingAction }",
+        "PricingAction": "BlockLinkData & { to?: string | object; onClick?: (event: MouseEvent) => void; intent?: BlockButtonIntent }"
+      }
     },
     {
       "figmaComponentKey": "",
@@ -697,6 +1233,150 @@
         "actions",
         "default"
       ]
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "Testimonials",
+      "codeName": "Testimonials",
+      "codePath": "packages/vue-blocks/src/components/Testimonials/Testimonials.vue",
+      "framework": "vue",
+      "importStatement": "import { Testimonials } from '@ui-organized/vue-blocks';",
+      "reactName": "Testimonials",
+      "props": [
+        {
+          "name": "align",
+          "type": "BlockAlign",
+          "required": false,
+          "description": "Whether the heading, and a featured quote, centre or start at the edge.",
+          "defaultValue": "center"
+        },
+        {
+          "name": "as",
+          "type": "string",
+          "required": false,
+          "description": "The element to render instead of `<section>`.",
+          "defaultValue": "section"
+        },
+        {
+          "name": "columns",
+          "type": "BlockTestimonialsColumns",
+          "required": false,
+          "defaultValue": "two",
+          "description": "The grid's columns at its widest: one at first, two from md, and three from lg when set."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title naming the section's topic, such as \"Pricing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "description": "The title's heading level.",
+          "defaultValue": "2"
+        },
+        {
+          "name": "items",
+          "type": "TestimonialItem[]",
+          "required": true,
+          "description": "The quotes, in reading order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Testimonials",
+          "description": "What a screen reader calls the carousel."
+        },
+        {
+          "name": "padding",
+          "type": "BlockPadding",
+          "required": false,
+          "description": "Vertical padding; each step grows when the section is 45rem or wider."
+        },
+        {
+          "name": "pauseLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Pause",
+          "description": "The marquee's pause button, while it moves."
+        },
+        {
+          "name": "perSlide",
+          "type": "1 | 2 | 3",
+          "required": false,
+          "defaultValue": "1",
+          "description": "A carousel's quotes to a slide."
+        },
+        {
+          "name": "playLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Play",
+          "description": "The marquee's button, while it is paused."
+        },
+        {
+          "name": "ratingLabel",
+          "type": "(rating: number, max: number) => string",
+          "required": false,
+          "defaultValue": "Rated",
+          "description": "The rating in words, which a screen reader hears in place of the stars."
+        },
+        {
+          "name": "ratingMax",
+          "type": "number",
+          "required": false,
+          "defaultValue": "5",
+          "description": "The most stars a rating has."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "required": false,
+          "defaultValue": "30",
+          "description": "A marquee's speed, in pixels a second."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title."
+        },
+        {
+          "name": "tone",
+          "type": "BlockTone",
+          "required": false,
+          "description": "The section's surface."
+        },
+        {
+          "name": "variant",
+          "type": "BlockTestimonialsVariant",
+          "required": false,
+          "description": "`grid` puts each quote in a card, in rows.",
+          "defaultValue": "grid"
+        },
+        {
+          "name": "width",
+          "type": "BlockWidth",
+          "required": false,
+          "description": "The widest the content gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<Testimonials :items=\"/* TestimonialItem[] */\">…</Testimonials>",
+      "propSignatureHash": "sha256:3f5b4f3b6a9a7018",
+      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "status": "draft",
+      "referencedTypes": {
+        "TestimonialItem": "BlockTestimonialItemData & { logo?: unknown }"
+      }
     },
     {
       "figmaComponentKey": "",
@@ -6713,7 +7393,7 @@
       ],
       "usageSnippet": "<Accordion :items=\"/* AccordionItem[] */\">…</Accordion>",
       "propSignatureHash": "sha256:fb9d8d12b5963d47",
-      "lastSyncedAt": "2026-12-14T18:02:41.925Z",
+      "lastSyncedAt": "2026-12-13T03:09:04.792Z",
       "status": "draft",
       "referencedTypes": {
         "AccordionItem": "{ value: string | number; title: string | Component; content: string | Component; disabled?: boolean }"
@@ -11335,7 +12015,7 @@
       ],
       "usageSnippet": "<Marquee :items=\"/* MarqueeItem[] */\">…</Marquee>",
       "propSignatureHash": "sha256:70c6b8d1ed21b2fc",
-      "lastSyncedAt": "2026-12-14T18:02:41.925Z",
+      "lastSyncedAt": "2026-12-13T03:09:04.792Z",
       "status": "draft",
       "referencedTypes": {
         "MarqueeItem": "{ id: string; content?: string | Component }"

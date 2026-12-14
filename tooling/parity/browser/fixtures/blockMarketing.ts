@@ -3,7 +3,9 @@
  * Footer are compared in, shared by the SSR specs (`src/cases`) and the browser
  * scenarios. Playwright loads the scenarios without Vite, so this file imports
  * types and nothing else: no `.svelte` or `.vue` file, and no value from a
- * package.
+ * package. `blockInteractive.ts` holds the interactive blocks' cases (Pricing,
+ * FAQ, LogoCloud, Testimonials, ComparisonTable and HeaderNav) by the same
+ * rules, and the slot convention below is the one definition for both.
  *
  * Text is passed as strings, and links as blocks-core's `BlockLinkData` with an
  * `href`. A router link (React's `render` and `renderLink`, and each port's own
@@ -38,6 +40,17 @@
  *    media wrapper only when `item.media != null`, so a port's per-item slot
  *    (snippet, scoped slot, template) runs only for the items that have the
  *    field, and the items reach the block with the field still on them.
+ *    The field is the item's own name for it, so LogoCloud's and
+ *    Testimonials' `logo: "Quillworks logo"` is `item-logo`. A field React
+ *    requires, as LogoCloud's `logo` is, is on every item, so its slot runs
+ *    for every item. A field nested in an item (Testimonials' `author`) is
+ *    data, never a slot: the avatar is an image URL.
+ *  - A slot the block draws in more than one place renders the same element
+ *    in each, once per place: HeaderNav's `actions` in the bar and again at
+ *    the foot of its open sheet, and a marquee's per-item slots in every copy
+ *    the marquee draws. A port fills each place from the one slot (Angular
+ *    through an `ng-template`, since a repeated `ng-content` fills only the
+ *    first), never by asking the caller twice.
  *  - `slots` is the fixture's to read, never a prop the block is given.
  *
  * Prose is the one block whose content is markup rather than a slot, because
@@ -65,7 +78,8 @@ export type ParitySlots = Partial<Record<string, string>>;
 /** One case, in `blockLayout.ts`'s `{ name, props }` shape. */
 export type BlockCase<P> = { name: string; props: P };
 
-type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+/** A title's heading level, as every block's `headingLevel` takes it. */
+export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 /**
  * A case's props by name, for a scenario that reruns a case, such as under

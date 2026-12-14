@@ -130,7 +130,7 @@ export const Default: Story = {
   ),
 };
 
-/** In a narrow column the links fold behind the menu button, and the actions stay. */
+/** In a narrow column the links fold behind the menu button, and the actions move to the foot of its sheet. */
 export const Narrow: Story = {
   render: () => (
     <div style={{ maxInlineSize: 390 }}>
