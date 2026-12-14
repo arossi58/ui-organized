@@ -164,8 +164,15 @@ import { productCardExamples } from "./product-card";
 import { productGridExamples } from "./product-grid";
 import { cartExamples } from "./cart";
 import { checkoutExamples } from "./checkout";
+import { authFormExamples } from "./auth-form";
+import { settingsSectionExamples } from "./settings-section";
 import { productHeaderExamples } from "./product-header";
 import { categoryFiltersExamples } from "./category-filters";
+import { billingOverviewExamples } from "./billing-overview";
+import { profileHeaderExamples } from "./profile-header";
+import { dashboardPanelExamples } from "./dashboard-panel";
+import { resourcePageExamples } from "./resource-page";
+import { serviceStatusExamples } from "./service-status";
 
 const EXAMPLES: Record<string, UsageExampleSet> = {
   button: buttonExamples,
@@ -328,6 +335,13 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   checkout: checkoutExamples,
   "product-header": productHeaderExamples,
   "category-filters": categoryFiltersExamples,
+  "billing-overview": billingOverviewExamples,
+  "profile-header": profileHeaderExamples,
+  "dashboard-panel": dashboardPanelExamples,
+  "auth-form": authFormExamples,
+  "settings-section": settingsSectionExamples,
+  "resource-page": resourcePageExamples,
+  "service-status": serviceStatusExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */

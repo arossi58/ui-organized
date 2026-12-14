@@ -1,4 +1,4 @@
-import { Component, provideZonelessChangeDetection, signal } from "@angular/core";
+import { Component, Input, provideZonelessChangeDetection, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
@@ -46,6 +46,10 @@ import {
 })
 class Host {}
 
+// JIT has no compiler transform for signal inputs, so one bound from a static
+// template attribute is declared by hand (see app-shell.spec.ts).
+Input({ isSignal: true, alias: "panelClass" } as Input)(UioAlertDialog.prototype, "panelClass");
+
 describe("UioAlertDialog", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
@@ -60,6 +64,25 @@ describe("UioAlertDialog", () => {
       document.querySelector<HTMLElement>('.cdk-overlay-container [data-part="content"]')!;
     return { fixture, trigger, surface };
   };
+
+  it("puts panelClass on the panel, beside its own classes", () => {
+    // The component is root and content at once, so a caller's own `class`
+    // lands on a host outside the overlay; `panelClass` is how a block names it.
+    TestBed.overrideTemplate(
+      Host,
+      `<button uioAlertDialogTrigger [alertDialog]="d">Delete</button>
+      <uio-alert-dialog #d="uioAlertDialog" panelClass="my-confirm">
+        <h2 uioAlertDialogTitle>Title</h2>
+        <div uioAlertDialogDescription>Description</div>
+      </uio-alert-dialog>`,
+    );
+    const { fixture, trigger, surface } = render();
+    trigger.click();
+    fixture.detectChanges();
+    expect(surface().classList.contains("my-confirm")).toBe(true);
+    expect(surface().classList.length).toBeGreaterThan(1);
+    fixture.destroy();
+  });
 
   it("does not close when something outside it is clicked", () => {
     // The whole difference from a Dialog. Zag turns outside dismissal off for

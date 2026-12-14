@@ -1,20 +1,32 @@
-.photoRow {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-space-05);
+/* ── Cover ─────────────────────────────────────────────────────────────── */
+.cover {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-@container page (max-width: 560px) {
-  .photoRow {
-    align-items: flex-start;
-  }
+.coverSky {
+  fill: var(--color-interactive-primary-default);
 }
 
-.photoActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-space-02);
-  margin-top: var(--spacing-space-01);
+.coverSun {
+  fill: color-mix(in srgb, var(--color-interactive-contents) 28%, transparent);
+}
+
+.coverHill {
+  fill: color-mix(in srgb, var(--color-interactive-contents) 14%, transparent);
+}
+
+.coverSoil {
+  fill: color-mix(in srgb, var(--color-content-dark, #000) 22%, transparent);
+}
+
+.coverSprout {
+  fill: var(--color-interactive-contents);
+  stroke: var(--color-interactive-contents);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.85;
 }
 
 /* The span only gives the dialog's art a place in the themed tree to read

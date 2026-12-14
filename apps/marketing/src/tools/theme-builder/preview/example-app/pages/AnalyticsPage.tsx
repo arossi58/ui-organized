@@ -1,4 +1,6 @@
-import { Card, PageHeader, Stat } from "@ui-organized/react";
+import { useEffect, useRef, useState } from "react";
+import { PageHeader, Stat } from "@ui-organized/react";
+import { DashboardPanel } from "@ui-organized/react-blocks";
 import {
   AreaChart,
   BarChart,
@@ -46,13 +48,15 @@ import styles from "./AnalyticsPage.module.css";
  * Mossway's analytics: where shoppers come from and what they buy on, and how
  * gardeners use their Pods once they have them. Every chart here is one the
  * Overview's period would not suit: counts by day, shares, ranks, answers,
- * spreads and places.
+ * spreads and places. Each sits in a DashboardPanel, which gives it its title
+ * and, on the first, a choice of how many days to show.
  */
 
 const count = new Intl.NumberFormat("en-US");
 const DAY_AXIS = { month: "short", day: "numeric" } as const;
 const SHARE = { style: "percent" } as const;
 const RATE = { style: "percent", maximumFractionDigits: 1 } as const;
+const RATE_TEXT = new Intl.NumberFormat("en-US", RATE);
 const DOLLARS = { style: "currency", currency: "USD", maximumFractionDigits: 0 } as const;
 const rank = (value: number) => `#${value}`;
 const DAYS = {
@@ -86,7 +90,39 @@ const METRICS: { key: keyof typeof FIGURES & keyof FortnightDay; label: string }
   { key: "reorders", label: "Seed pod reorders" },
 ];
 
+/** The spans the first panel can show, as its range control takes them. */
+const SPANS = [
+  { value: "7", label: "7 days" },
+  { value: "14", label: "14 days" },
+];
+
+/** How long a change of span takes to "load". */
+const RELOAD_MS = 500;
+
 export function AnalyticsPage() {
+  // The first panel's span: what its control shows, and the days the chart
+  // draws, which follow a moment later through the panel's loading state.
+  const [span, setSpan] = useState("14");
+  const [days, setDays] = useState(14);
+  const [loading, setLoading] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const changeSpan = (next: string) => {
+    setSpan(next);
+    setLoading(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      setDays(Number(next));
+      setLoading(false);
+    }, RELOAD_MS);
+  };
+
+  const shown = CONVERSION.slice(-days);
+  const recent = FORTNIGHT.slice(-days);
+  const sessions = recent.reduce((n, d) => n + d.sessions, 0);
+  const orders = recent.reduce((n, d) => n + d.orders, 0);
+
   return (
     <div className={styles.root}>
       <PageHeader
@@ -116,11 +152,26 @@ export function AnalyticsPage() {
       </section>
 
       <div className={styles.grid}>
-        <Card padding="lg" className={styles.conversion}>
+        <DashboardPanel
+          className={styles.conversion}
+          headingLevel={2}
+          title="Store sessions and conversion"
+          description={`The last ${days} days, by day: sessions, and the share of them that ordered online`}
+          range={{ label: "Days shown", options: SPANS }}
+          rangeValue={span}
+          onRangeChange={changeSpan}
+          stats={[
+            { label: "Sessions", value: count.format(sessions) },
+            { label: "Online orders", value: count.format(orders) },
+            { label: "Conversion rate", value: RATE_TEXT.format(sessions ? orders / sessions : 0) },
+          ]}
+          state={loading ? "loading" : "ready"}
+          skeletonHeight={240}
+        >
           <ComposedChart
             label="Store sessions and conversion"
-            description="The last 14 days, by day: sessions, and the share of them that ordered online"
-            data={CONVERSION}
+            captionVisible={false}
+            data={shown}
             index="date"
             indexLabel="Day"
             indexFormat={DAY_AXIS}
@@ -132,12 +183,17 @@ export function AnalyticsPage() {
             locale="en-US"
             height={240}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.sources}>
+        <DashboardPanel
+          className={styles.sources}
+          headingLevel={2}
+          title="Store sessions by source"
+          description="The last 13 weeks, by week"
+        >
           <AreaChart
             label="Store sessions by source"
-            description="The last 13 weeks, by week"
+            captionVisible={false}
             data={SOURCE_WEEKS}
             index="date"
             indexLabel="Week of"
@@ -148,12 +204,17 @@ export function AnalyticsPage() {
             locale="en-US"
             height={240}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.devices}>
+        <DashboardPanel
+          className={styles.devices}
+          headingLevel={2}
+          title="Online orders by device"
+          description="The last 30 days"
+        >
           <DonutChart
             label="Online orders by device"
-            description="The last 30 days"
+            captionVisible={false}
             data={DEVICES}
             index="device"
             value="orders"
@@ -163,12 +224,17 @@ export function AnalyticsPage() {
             locale="en-US"
             height={200}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.pods}>
+        <DashboardPanel
+          className={styles.pods}
+          headingLevel={2}
+          title="Most-planted seed pods"
+          description="Each pod's place by pods planted in the month, from the app"
+        >
           <LineChart
             label="Most-planted seed pods"
-            description="Each pod's place by pods planted in the month, from the app"
+            captionVisible={false}
             data={POD_RANKS}
             index="month"
             indexLabel="Month"
@@ -181,12 +247,17 @@ export function AnalyticsPage() {
             locale="en-US"
             height={240}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.survey}>
+        <DashboardPanel
+          className={styles.survey}
+          headingLevel={2}
+          title="How beta testers rated Pod Max"
+          description="Share of the 212 answers to each statement"
+        >
           <BarChart
             label="How beta testers rated Pod Max"
-            description="Share of the 212 answers to each statement"
+            captionVisible={false}
             data={BETA_SURVEY}
             index="statement"
             indexLabel="Statement"
@@ -197,12 +268,17 @@ export function AnalyticsPage() {
             locale="en-US"
             height={240}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.campaigns}>
+        <DashboardPanel
+          className={styles.campaigns}
+          headingLevel={2}
+          title="What each campaign returned"
+          description="This year's campaigns, by ad spend and revenue; a larger bubble took more orders"
+        >
           <ScatterChart
             label="What each campaign returned"
-            description="This year's campaigns, by ad spend and revenue; a larger bubble took more orders"
+            captionVisible={false}
             data={CAMPAIGNS}
             x="spend"
             y="revenue"
@@ -219,12 +295,17 @@ export function AnalyticsPage() {
             locale="en-US"
             height={280}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.checkout}>
+        <DashboardPanel
+          className={styles.checkout}
+          headingLevel={2}
+          title="From a session to an order"
+          description="The last 14 days: sessions at each step on the way to an online order"
+        >
           <FunnelChart
             label="From a session to an order"
-            description="The last 14 days: sessions at each step on the way to an online order"
+            captionVisible={false}
             data={CHECKOUT_FUNNEL}
             index="stage"
             indexLabel="Step"
@@ -235,12 +316,17 @@ export function AnalyticsPage() {
             locale="en-US"
             height={280}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.harvest}>
+        <DashboardPanel
+          className={styles.harvest}
+          headingLevel={2}
+          title="Days to a first harvest"
+          description="This year's gardens, by the seed pod they planted, from the app"
+        >
           <DistributionChart
             label="Days to a first harvest"
-            description="This year's gardens, by the seed pod they planted, from the app"
+            captionVisible={false}
             data={HARVESTS}
             index="pod"
             indexLabel="Seed pod"
@@ -250,12 +336,17 @@ export function AnalyticsPage() {
             locale="en-US"
             height={260}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.owners}>
+        <DashboardPanel
+          className={styles.owners}
+          headingLevel={2}
+          title="Pod owners by country"
+          description="Per 100,000 people, in the 19 countries Mossway ships to"
+        >
           <MapChart
             label="Pod owners by country"
-            description="Per 100,000 people, in the 19 countries Mossway ships to"
+            captionVisible={false}
             topology={worldCountries}
             data={OWNERS_BY_COUNTRY}
             index="country"
@@ -266,12 +357,17 @@ export function AnalyticsPage() {
             locale="en-US"
             height={320}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.reviews}>
+        <DashboardPanel
+          className={styles.reviews}
+          headingLevel={2}
+          title="How reviewers rate each Pod"
+          description="Store reviews this year, average score out of 5"
+        >
           <RadarChart
             label="How reviewers rate each Pod"
-            description="Store reviews this year, average score out of 5"
+            captionVisible={false}
             data={POD_REVIEWS}
             index="measure"
             indexLabel="Rated on"
@@ -280,12 +376,17 @@ export function AnalyticsPage() {
             locale="en-US"
             height={280}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.targets}>
+        <DashboardPanel
+          className={styles.targets}
+          headingLevel={2}
+          title="November targets"
+          description="Each against its own goal"
+        >
           <GaugeChart
             label="November targets"
-            description="Each against its own goal"
+            captionVisible={false}
             data={NOVEMBER_TARGETS}
             index="target"
             indexLabel="Target"
@@ -297,12 +398,17 @@ export function AnalyticsPage() {
             locale="en-US"
             height={280}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.baskets}>
+        <DashboardPanel
+          className={styles.baskets}
+          headingLevel={2}
+          title="What online orders came to"
+          description={`The last 14 days' ${count.format(FIGURES.orders.now)} online orders, by what each came to`}
+        >
           <HistogramChart
             label="What online orders came to"
-            description={`The last 14 days' ${count.format(FIGURES.orders.now)} online orders, by what each came to`}
+            captionVisible={false}
             data={ORDER_VALUES}
             value="value"
             valueLabel="Order value"
@@ -312,12 +418,17 @@ export function AnalyticsPage() {
             locale="en-US"
             height={240}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.flows}>
+        <DashboardPanel
+          className={styles.flows}
+          headingLevel={2}
+          title="Where the fortnight's sessions went"
+          description="The last 14 days: store sessions by source, the page they landed on, and whether they ordered"
+        >
           <SankeyChart
             label="Where the fortnight's sessions went"
-            description="The last 14 days: store sessions by source, the page they landed on, and whether they ordered"
+            captionVisible={false}
             data={SESSION_FLOWS}
             source="from"
             target="to"
@@ -329,12 +440,17 @@ export function AnalyticsPage() {
             locale="en-US"
             height={300}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.appHours}>
+        <DashboardPanel
+          className={styles.appHours}
+          headingLevel={2}
+          title="When gardeners open the app"
+          description="The last four weeks: app sessions by day and time"
+        >
           <HeatmapChart
             label="When gardeners open the app"
-            description="The last four weeks: app sessions by day and time"
+            captionVisible={false}
             data={APP_HOURS}
             x="slot"
             y="day"
@@ -344,7 +460,7 @@ export function AnalyticsPage() {
             locale="en-US"
             height={240}
           />
-        </Card>
+        </DashboardPanel>
       </div>
     </div>
   );

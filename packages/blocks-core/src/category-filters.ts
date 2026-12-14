@@ -20,6 +20,7 @@ import type {
   BlockFilterRangeGroupData,
   BlockFiltersValueData,
 } from "./commerce.js";
+import { blockCountLabel } from "./shared.js";
 
 /**
  * A CategoryFilters block's root: always in place, or in place where there is
@@ -259,7 +260,7 @@ export function activeFilterFocusIndex(remaining: number, removed: number): numb
 
 /** The trigger's count in words: every `{count}` in `template` replaced. */
 export function activeFilterCountLabel(template: string, count: number): string {
-  return template.split("{count}").join(String(count));
+  return blockCountLabel(template, count);
 }
 
 /** A chip's remove button's name: every `{label}` in `template` replaced. */

@@ -7607,6 +7607,202 @@
       "crossBrowser": {
         "status": "none"
       }
+    },
+    "auth-form": {
+      "name": "AuthForm",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "settings-section": {
+      "name": "SettingsSection",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "billing-overview": {
+      "name": "BillingOverview",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "profile-header": {
+      "name": "ProfileHeader",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "resource-page": {
+      "name": "ResourcePage",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "dashboard-panel": {
+      "name": "DashboardPanel",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "service-status": {
+      "name": "ServiceStatus",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
     }
   }
 }

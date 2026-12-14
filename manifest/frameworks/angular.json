@@ -4,6 +4,279 @@
   "components": [
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "UioAuthForm",
+      "codeName": "UioAuthForm",
+      "codePath": "packages/angular-blocks/src/lib/auth-form.ts",
+      "framework": "angular",
+      "importStatement": "import { UioAuthForm } from '@ui-organized/angular-blocks';",
+      "selector": "[uioAuthForm]",
+      "reactName": "AuthForm",
+      "props": [
+        {
+          "name": "autoSubmit",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "true",
+          "description": "Whether a code the reader completes submits the form at once."
+        },
+        {
+          "name": "defaultValues",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "The values at first while `values` is unset."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence under the title."
+        },
+        {
+          "name": "errors",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "Errors of your own, by field name, such as a server's."
+        },
+        {
+          "name": "fieldLink",
+          "type": "BlockLink",
+          "required": false,
+          "description": "A link beside the first password's label, such as \"Forgot password?\"."
+        },
+        {
+          "name": "fields",
+          "type": "readonly BlockAuthFieldData[]",
+          "required": false,
+          "description": "The fields, in order."
+        },
+        {
+          "name": "fill",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Whether the block fills the height it is given, such as the viewport."
+        },
+        {
+          "name": "footerLink",
+          "type": "AuthFooterLink",
+          "required": false,
+          "description": "A line at the foot of the panel: a sentence and its link."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "labels",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "Each field's label, by name, laid over the fields' own."
+        },
+        {
+          "name": "layout",
+          "type": "\"split\" | \"centered\"",
+          "required": false,
+          "defaultValue": "centered",
+          "description": "`centered` is a card in the middle of the page; `split` is the form beside the media slot."
+        },
+        {
+          "name": "mediaPosition",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "defaultValue": "end",
+          "description": "The media panel's side in the `split` layout."
+        },
+        {
+          "name": "messages",
+          "type": "BlockAuthMessagesData",
+          "required": false,
+          "description": "The words of the block's own errors."
+        },
+        {
+          "name": "mode",
+          "type": "\"sign-in\" | \"sign-up\" | \"forgot-password\" | \"reset-password\" | \"verify\"",
+          "required": true,
+          "description": "Which form: `sign-in`, `sign-up`, `forgot-password`, `reset-password` or `verify`."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "none",
+          "description": "The space above and below."
+        },
+        {
+          "name": "passwordStrength",
+          "type": "BlockPasswordStrengthData",
+          "required": false,
+          "description": "How strong the password is, which you work out: a meter under the field that asks for it (`strength`), as the sign-up password does."
+        },
+        {
+          "name": "providersLabel",
+          "type": "string",
+          "required": false,
+          "description": "The word on the divider over the providers slot, such as \"or\"."
+        },
+        {
+          "name": "remember",
+          "type": "AuthRemember",
+          "required": false,
+          "description": "A \"Remember me\" box under a sign-in's fields."
+        },
+        {
+          "name": "resend",
+          "type": "AuthResend",
+          "required": false,
+          "description": "A `verify` form's \"Resend code\" button under the code."
+        },
+        {
+          "name": "status",
+          "type": "\"idle\" | \"submitting\" | \"success\" | \"error\"",
+          "required": false,
+          "defaultValue": "idle",
+          "description": "Where the request is, which you set: `idle`, `submitting` (everything disabled, the button busy), `error` or `success`."
+        },
+        {
+          "name": "strengthLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "AUTH_LABELS.strength",
+          "description": "The meter's accessible name."
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "required": true,
+          "description": "The submit button's text."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The form's title, an `<h1>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "values",
+          "type": "Record<string, string>",
+          "required": false,
+          "description": "The values, by field name."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "full",
+          "description": "The widest the inner column gets."
+        }
+      ],
+      "usageSnippet": "<!-- [uioAuthForm] -->",
+      "propSignatureHash": "sha256:bd7ec2768b51568d",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft",
+      "referencedTypes": {
+        "BlockAuthMessagesData": "{ required?: string; email?: string; minLength?: string; mismatch?: string; code?: string }",
+        "AuthRemember": "{ label: string; defaultChecked?: boolean }",
+        "AuthFooterLink": "{ text?: string; link: BlockLink }",
+        "BlockPasswordStrengthData": "{ score: 0 | 1 | 2 | 3 | 4; label: string }",
+        "AuthResend": "{ label: string; disabled?: boolean; note?: string }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioAuthFormErrorMessage",
+      "codeName": "UioAuthFormErrorMessage",
+      "codePath": "packages/angular-blocks/src/lib/auth-form.ts",
+      "framework": "angular",
+      "importStatement": "import { UioAuthFormErrorMessage } from '@ui-organized/angular-blocks';",
+      "selector": "[uioAuthFormErrorMessage]",
+      "props": [],
+      "usageSnippet": "<!-- [uioAuthFormErrorMessage] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioAuthFormLogo",
+      "codeName": "UioAuthFormLogo",
+      "codePath": "packages/angular-blocks/src/lib/auth-form.ts",
+      "framework": "angular",
+      "importStatement": "import { UioAuthFormLogo } from '@ui-organized/angular-blocks';",
+      "selector": "[uioAuthFormLogo]",
+      "props": [],
+      "usageSnippet": "<!-- [uioAuthFormLogo] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioAuthFormMedia",
+      "codeName": "UioAuthFormMedia",
+      "codePath": "packages/angular-blocks/src/lib/auth-form.ts",
+      "framework": "angular",
+      "importStatement": "import { UioAuthFormMedia } from '@ui-organized/angular-blocks';",
+      "selector": "[uioAuthFormMedia]",
+      "props": [],
+      "usageSnippet": "<!-- [uioAuthFormMedia] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioAuthFormProviders",
+      "codeName": "UioAuthFormProviders",
+      "codePath": "packages/angular-blocks/src/lib/auth-form.ts",
+      "framework": "angular",
+      "importStatement": "import { UioAuthFormProviders } from '@ui-organized/angular-blocks';",
+      "selector": "[uioAuthFormProviders]",
+      "props": [],
+      "usageSnippet": "<!-- [uioAuthFormProviders] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioAuthFormSuccessMessage",
+      "codeName": "UioAuthFormSuccessMessage",
+      "codePath": "packages/angular-blocks/src/lib/auth-form.ts",
+      "framework": "angular",
+      "importStatement": "import { UioAuthFormSuccessMessage } from '@ui-organized/angular-blocks';",
+      "selector": "[uioAuthFormSuccessMessage]",
+      "props": [],
+      "usageSnippet": "<!-- [uioAuthFormSuccessMessage] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioAuthFormTerms",
+      "codeName": "UioAuthFormTerms",
+      "codePath": "packages/angular-blocks/src/lib/auth-form.ts",
+      "framework": "angular",
+      "importStatement": "import { UioAuthFormTerms } from '@ui-organized/angular-blocks';",
+      "selector": "[uioAuthFormTerms]",
+      "props": [],
+      "usageSnippet": "<!-- [uioAuthFormTerms] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "UioAwards",
       "codeName": "UioAwards",
       "codePath": "packages/angular-blocks/src/lib/awards.ts",
@@ -219,6 +492,192 @@
       "referencedTypes": {
         "BlockLink": "{ id?: string; label: string; href?: string; current?: boolean; onClick?: (event: MouseEvent) => void }"
       }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioBillingOverview",
+      "codeName": "UioBillingOverview",
+      "codePath": "packages/angular-blocks/src/lib/billing-overview.ts",
+      "framework": "angular",
+      "importStatement": "import { UioBillingOverview } from '@ui-organized/angular-blocks';",
+      "selector": "[uioBillingOverview]",
+      "reactName": "BillingOverview",
+      "props": [
+        {
+          "name": "columns",
+          "type": "1 | 2",
+          "required": false,
+          "description": "The columns of cards from 45rem."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title, such as \"Account\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level; each card's heading is one below it."
+        },
+        {
+          "name": "invoicesTitle",
+          "type": "string",
+          "required": false,
+          "description": "The heading over the invoices slot."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "none",
+          "description": "The space above and below."
+        },
+        {
+          "name": "paymentMethod",
+          "type": "BlockPaymentMethodData",
+          "required": false,
+          "description": "The saved way of paying, as a summary."
+        },
+        {
+          "name": "paymentTitle",
+          "type": "string",
+          "required": false,
+          "description": "The payment card's heading."
+        },
+        {
+          "name": "plan",
+          "type": "BlockBillingPlanData",
+          "required": true,
+          "description": "The plan the account is on: its name, and whatever else it has."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title, an `<h2>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "upcoming",
+          "type": "BlockBillingUpcomingData",
+          "required": false,
+          "description": "The next invoice: its title, rows, total and a line under them."
+        },
+        {
+          "name": "usage",
+          "type": "readonly BlockUsageMeterData[]",
+          "required": false,
+          "description": "The metered allowances, such as seats or storage."
+        },
+        {
+          "name": "usageTitle",
+          "type": "string",
+          "required": false,
+          "description": "The usage card's heading."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "full",
+          "description": "The widest the inner column gets."
+        }
+      ],
+      "usageSnippet": "<!-- [uioBillingOverview] -->",
+      "propSignatureHash": "sha256:ddc2d305c200789d",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft",
+      "referencedTypes": {
+        "BlockBillingPlanData": "{ name: string; price?: string; period?: string; description?: string; badge?: string; badgeTone?: \"success\" | \"error\" | \"neutral\" | \"caution\" | \"info\"; features?: string[] }",
+        "BlockUsageMeterData": "{ id?: string; label: string; value: number; max?: number; valueLabel: string; description?: string }",
+        "BlockPaymentMethodData": "{ label: string; detail?: string; icon?: string; badge?: string; badgeTone?: \"success\" | \"error\" | \"neutral\" | \"caution\" | \"info\" }",
+        "BlockBillingUpcomingData": "{ title: string; rows?: BlockSummaryRowData[]; total: BlockSummaryRowData; note?: string }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioBillingOverviewActions",
+      "codeName": "UioBillingOverviewActions",
+      "codePath": "packages/angular-blocks/src/lib/billing-overview.ts",
+      "framework": "angular",
+      "importStatement": "import { UioBillingOverviewActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioBillingOverviewActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioBillingOverviewActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioBillingOverviewInvoices",
+      "codeName": "UioBillingOverviewInvoices",
+      "codePath": "packages/angular-blocks/src/lib/billing-overview.ts",
+      "framework": "angular",
+      "importStatement": "import { UioBillingOverviewInvoices } from '@ui-organized/angular-blocks';",
+      "selector": "[uioBillingOverviewInvoices]",
+      "props": [],
+      "usageSnippet": "<!-- [uioBillingOverviewInvoices] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioBillingOverviewNotice",
+      "codeName": "UioBillingOverviewNotice",
+      "codePath": "packages/angular-blocks/src/lib/billing-overview.ts",
+      "framework": "angular",
+      "importStatement": "import { UioBillingOverviewNotice } from '@ui-organized/angular-blocks';",
+      "selector": "[uioBillingOverviewNotice]",
+      "props": [],
+      "usageSnippet": "<!-- [uioBillingOverviewNotice] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioBillingOverviewPaymentActions",
+      "codeName": "UioBillingOverviewPaymentActions",
+      "codePath": "packages/angular-blocks/src/lib/billing-overview.ts",
+      "framework": "angular",
+      "importStatement": "import { UioBillingOverviewPaymentActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioBillingOverviewPaymentActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioBillingOverviewPaymentActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioBillingOverviewPlanActions",
+      "codeName": "UioBillingOverviewPlanActions",
+      "codePath": "packages/angular-blocks/src/lib/billing-overview.ts",
+      "framework": "angular",
+      "importStatement": "import { UioBillingOverviewPlanActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioBillingOverviewPlanActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioBillingOverviewPlanActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
     },
     {
       "figmaComponentKey": "",
@@ -2273,6 +2732,188 @@
       "usageSnippet": "<!-- [uioCookieConsentMessage] -->",
       "propSignatureHash": "sha256:4f53cda18c2baa0c",
       "lastSyncedAt": "2026-12-13T15:19:25.954Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioDashboardPanel",
+      "codeName": "UioDashboardPanel",
+      "codePath": "packages/angular-blocks/src/lib/dashboard-panel.ts",
+      "framework": "angular",
+      "importStatement": "import { UioDashboardPanel } from '@ui-organized/angular-blocks';",
+      "selector": "[uioDashboardPanel]",
+      "reactName": "DashboardPanel",
+      "props": [
+        {
+          "name": "changeLabels",
+          "type": "Partial<Record<\"up\" | \"down\" | \"flat\", string>>",
+          "required": false,
+          "description": "The hidden word read with a stat's change, by the direction it moved."
+        },
+        {
+          "name": "defaultRangeValue",
+          "type": "string",
+          "required": false,
+          "description": "The range chosen at first while `rangeValue` is unset."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title, such as what the figures count."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "3",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"md\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The body's padding."
+        },
+        {
+          "name": "range",
+          "type": "BlockDashboardRangeData",
+          "required": false,
+          "description": "The range control: its choices, and its accessible name."
+        },
+        {
+          "name": "rangeControl",
+          "type": "\"select\" | \"segmented\"",
+          "required": false,
+          "defaultValue": "segmented",
+          "description": "The range as a SegmentedControl, or as a Select for many choices."
+        },
+        {
+          "name": "rangeValue",
+          "type": "string",
+          "required": false,
+          "description": "The chosen range's value."
+        },
+        {
+          "name": "skeletonHeight",
+          "type": "string | number",
+          "required": false,
+          "defaultValue": "DASHBOARD_PANEL_SKELETON_HEIGHT",
+          "description": "The default Skeleton's height, in pixels or as a CSS length."
+        },
+        {
+          "name": "state",
+          "type": "\"error\" | \"ready\" | \"loading\" | \"empty\"",
+          "required": false,
+          "defaultValue": "ready",
+          "description": "What the body shows: `ready`, `loading`, `empty` or `error`."
+        },
+        {
+          "name": "stats",
+          "type": "readonly BlockPanelStatData[]",
+          "required": false,
+          "description": "Headline figures under the header."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The panel's title, an `<h3>` unless `headingLevel` says otherwise."
+        }
+      ],
+      "usageSnippet": "<!-- [uioDashboardPanel] -->",
+      "propSignatureHash": "sha256:37fd8824ab383118",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft",
+      "referencedTypes": {
+        "BlockPanelStatData": "{ label: string; value: string; change?: string; trend?: \"up\" | \"down\" | \"flat\"; sentiment?: \"neutral\" | \"positive\" | \"negative\" }",
+        "BlockDashboardRangeData": "{ options: BlockRangeOptionData[]; label: string }",
+        "BlockRangeOptionData": "{ value: string; label: string }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioDashboardPanelActions",
+      "codeName": "UioDashboardPanelActions",
+      "codePath": "packages/angular-blocks/src/lib/dashboard-panel.ts",
+      "framework": "angular",
+      "importStatement": "import { UioDashboardPanelActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioDashboardPanelActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioDashboardPanelActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioDashboardPanelContent",
+      "codeName": "UioDashboardPanelContent",
+      "codePath": "packages/angular-blocks/src/lib/dashboard-panel.ts",
+      "framework": "angular",
+      "importStatement": "import { UioDashboardPanelContent } from '@ui-organized/angular-blocks';",
+      "selector": "[uioDashboardPanelContent]",
+      "props": [],
+      "usageSnippet": "<!-- [uioDashboardPanelContent] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioDashboardPanelEmpty",
+      "codeName": "UioDashboardPanelEmpty",
+      "codePath": "packages/angular-blocks/src/lib/dashboard-panel.ts",
+      "framework": "angular",
+      "importStatement": "import { UioDashboardPanelEmpty } from '@ui-organized/angular-blocks';",
+      "selector": "[uioDashboardPanelEmpty]",
+      "props": [],
+      "usageSnippet": "<!-- [uioDashboardPanelEmpty] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioDashboardPanelError",
+      "codeName": "UioDashboardPanelError",
+      "codePath": "packages/angular-blocks/src/lib/dashboard-panel.ts",
+      "framework": "angular",
+      "importStatement": "import { UioDashboardPanelError } from '@ui-organized/angular-blocks';",
+      "selector": "[uioDashboardPanelError]",
+      "props": [],
+      "usageSnippet": "<!-- [uioDashboardPanelError] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioDashboardPanelFooter",
+      "codeName": "UioDashboardPanelFooter",
+      "codePath": "packages/angular-blocks/src/lib/dashboard-panel.ts",
+      "framework": "angular",
+      "importStatement": "import { UioDashboardPanelFooter } from '@ui-organized/angular-blocks';",
+      "selector": "[uioDashboardPanelFooter]",
+      "props": [],
+      "usageSnippet": "<!-- [uioDashboardPanelFooter] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioDashboardPanelLoading",
+      "codeName": "UioDashboardPanelLoading",
+      "codePath": "packages/angular-blocks/src/lib/dashboard-panel.ts",
+      "framework": "angular",
+      "importStatement": "import { UioDashboardPanelLoading } from '@ui-organized/angular-blocks';",
+      "selector": "[uioDashboardPanelLoading]",
+      "props": [],
+      "usageSnippet": "<!-- [uioDashboardPanelLoading] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
       "status": "draft"
     },
     {
@@ -5243,6 +5884,123 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "UioProfileHeader",
+      "codeName": "UioProfileHeader",
+      "codePath": "packages/angular-blocks/src/lib/profile-header.ts",
+      "framework": "angular",
+      "importStatement": "import { UioProfileHeader } from '@ui-organized/angular-blocks';",
+      "selector": "[uioProfileHeader]",
+      "reactName": "ProfileHeader",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\"",
+          "required": false,
+          "defaultValue": "start",
+          "description": "Whether the header starts at the edge or centres."
+        },
+        {
+          "name": "avatarSize",
+          "type": "\"lg\" | \"xl\"",
+          "required": false,
+          "defaultValue": "xl",
+          "description": "The avatar's size."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The name's heading level."
+        },
+        {
+          "name": "layout",
+          "type": "\"plain\" | \"cover\"",
+          "required": false,
+          "defaultValue": "plain",
+          "description": "`plain` is the avatar beside the name; `cover` sets it over a picture."
+        },
+        {
+          "name": "profile",
+          "type": "ProfileHeaderProfile",
+          "required": true,
+          "description": "Who the page is about: a name, and whatever else they have."
+        },
+        {
+          "name": "stats",
+          "type": "readonly ProfileHeaderStat[]",
+          "required": false,
+          "description": "Figures under the bio, such as followers and posts."
+        },
+        {
+          "name": "statsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Stats",
+          "description": "The stats group's accessible name."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `none` for the page's own, with no inset, or `subtle` or `inverse` for one of the header's own."
+        }
+      ],
+      "usageSnippet": "<!-- [uioProfileHeader] -->",
+      "propSignatureHash": "sha256:79e2a9cb5539c98c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ProfileHeaderProfile": "Omit<BlockProfileData, \"details\"> & { details?: ProfileHeaderDetail[] }",
+        "ProfileHeaderStat": "{ label: string; value: string; href?: string; onClick?: (event: MouseEvent) => void }",
+        "ProfileHeaderDetail": "{ label: string; icon?: string; href?: string; onClick?: (event: MouseEvent) => void }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioProfileHeaderActions",
+      "codeName": "UioProfileHeaderActions",
+      "codePath": "packages/angular-blocks/src/lib/profile-header.ts",
+      "framework": "angular",
+      "importStatement": "import { UioProfileHeaderActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioProfileHeaderActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioProfileHeaderActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioProfileHeaderCover",
+      "codeName": "UioProfileHeaderCover",
+      "codePath": "packages/angular-blocks/src/lib/profile-header.ts",
+      "framework": "angular",
+      "importStatement": "import { UioProfileHeaderCover } from '@ui-organized/angular-blocks';",
+      "selector": "[uioProfileHeaderCover]",
+      "props": [],
+      "usageSnippet": "<!-- [uioProfileHeaderCover] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioProfileHeaderTabs",
+      "codeName": "UioProfileHeaderTabs",
+      "codePath": "packages/angular-blocks/src/lib/profile-header.ts",
+      "framework": "angular",
+      "importStatement": "import { UioProfileHeaderTabs } from '@ui-organized/angular-blocks';",
+      "selector": "[uioProfileHeaderTabs]",
+      "props": [],
+      "usageSnippet": "<!-- [uioProfileHeaderTabs] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "UioProse",
       "codeName": "UioProse",
       "codePath": "packages/angular-blocks/src/lib/prose.ts",
@@ -5262,6 +6020,301 @@
       "usageSnippet": "<!-- [uioProse] -->",
       "propSignatureHash": "sha256:ce2eefdbb59378c7",
       "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioResourcePage",
+      "codeName": "UioResourcePage",
+      "codePath": "packages/angular-blocks/src/lib/resource-page.ts",
+      "framework": "angular",
+      "importStatement": "import { UioResourcePage } from '@ui-organized/angular-blocks';",
+      "selector": "[uioResourcePage]",
+      "reactName": "ResourcePage",
+      "props": [
+        {
+          "name": "clearSelectionLabel",
+          "type": "string",
+          "required": false,
+          "description": "The clear button's text, such as \"Clear selection\"."
+        },
+        {
+          "name": "defaultPanel",
+          "type": "\"none\" | \"edit\" | \"delete\"",
+          "required": false,
+          "defaultValue": "none",
+          "description": "The panel open at first while `panel` is unset."
+        },
+        {
+          "name": "defaultQuery",
+          "type": "string",
+          "required": false,
+          "defaultValue": "",
+          "description": "The search text at first while `query` is unset."
+        },
+        {
+          "name": "defaultView",
+          "type": "string",
+          "required": false,
+          "description": "The view chosen at first while `view` is unset."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence under the title."
+        },
+        {
+          "name": "edit",
+          "type": "ResourcePageEdit",
+          "required": false,
+          "description": "The edit sheet's text and state."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title, such as \"Billing\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "1",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "none",
+          "description": "The space above and below."
+        },
+        {
+          "name": "panel",
+          "type": "\"none\" | \"edit\" | \"delete\"",
+          "required": false,
+          "description": "The open panel: `none`, `edit` or `delete`."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "required": false,
+          "description": "The search text."
+        },
+        {
+          "name": "remove",
+          "type": "ResourcePageRemove",
+          "required": false,
+          "description": "The delete dialog's text and state."
+        },
+        {
+          "name": "search",
+          "type": "ResourcePageSearch",
+          "required": false,
+          "description": "Shows a search box over the table."
+        },
+        {
+          "name": "selectedCount",
+          "type": "number",
+          "required": false,
+          "description": "How many records are selected."
+        },
+        {
+          "name": "selectedLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "RESOURCE_PAGE_LABELS.selected",
+          "description": "The count in words."
+        },
+        {
+          "name": "state",
+          "type": "\"error\" | \"ready\" | \"loading\" | \"empty\"",
+          "required": false,
+          "defaultValue": "ready",
+          "description": "What the table region shows: `ready`, `loading`, `empty` or `error`."
+        },
+        {
+          "name": "tableLabel",
+          "type": "string",
+          "required": false,
+          "description": "The table region's accessible name."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The page's title, an `<h1>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "view",
+          "type": "string",
+          "required": false,
+          "description": "The chosen view's id."
+        },
+        {
+          "name": "views",
+          "type": "readonly BlockResourceViewData[]",
+          "required": false,
+          "description": "The saved views of the list, a tab for each."
+        },
+        {
+          "name": "viewsLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "RESOURCE_PAGE_LABELS.views",
+          "description": "The views' accessible name."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "full",
+          "description": "The widest the inner column gets."
+        }
+      ],
+      "usageSnippet": "<!-- [uioResourcePage] -->",
+      "propSignatureHash": "sha256:108f15a6360133ce",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft",
+      "referencedTypes": {
+        "BlockResourceViewData": "{ id: string; label: string; count?: number }",
+        "ResourcePageSearch": "{ label?: string; placeholder?: string }",
+        "ResourcePageEdit": "{ title: string; description?: string; submitLabel: string; cancelLabel: string; submitting?: boolean }",
+        "ResourcePageRemove": "{ title: string; description: string; confirmLabel: string; cancelLabel: string; confirming?: boolean }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioResourcePageActions",
+      "codeName": "UioResourcePageActions",
+      "codePath": "packages/angular-blocks/src/lib/resource-page.ts",
+      "framework": "angular",
+      "importStatement": "import { UioResourcePageActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioResourcePageActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioResourcePageActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioResourcePageBulkActions",
+      "codeName": "UioResourcePageBulkActions",
+      "codePath": "packages/angular-blocks/src/lib/resource-page.ts",
+      "framework": "angular",
+      "importStatement": "import { UioResourcePageBulkActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioResourcePageBulkActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioResourcePageBulkActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioResourcePageEditContent",
+      "codeName": "UioResourcePageEditContent",
+      "codePath": "packages/angular-blocks/src/lib/resource-page.ts",
+      "framework": "angular",
+      "importStatement": "import { UioResourcePageEditContent } from '@ui-organized/angular-blocks';",
+      "selector": "[uioResourcePageEditContent]",
+      "props": [],
+      "usageSnippet": "<!-- [uioResourcePageEditContent] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioResourcePageEmpty",
+      "codeName": "UioResourcePageEmpty",
+      "codePath": "packages/angular-blocks/src/lib/resource-page.ts",
+      "framework": "angular",
+      "importStatement": "import { UioResourcePageEmpty } from '@ui-organized/angular-blocks';",
+      "selector": "[uioResourcePageEmpty]",
+      "props": [],
+      "usageSnippet": "<!-- [uioResourcePageEmpty] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioResourcePageError",
+      "codeName": "UioResourcePageError",
+      "codePath": "packages/angular-blocks/src/lib/resource-page.ts",
+      "framework": "angular",
+      "importStatement": "import { UioResourcePageError } from '@ui-organized/angular-blocks';",
+      "selector": "[uioResourcePageError]",
+      "props": [],
+      "usageSnippet": "<!-- [uioResourcePageError] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioResourcePageFooter",
+      "codeName": "UioResourcePageFooter",
+      "codePath": "packages/angular-blocks/src/lib/resource-page.ts",
+      "framework": "angular",
+      "importStatement": "import { UioResourcePageFooter } from '@ui-organized/angular-blocks';",
+      "selector": "[uioResourcePageFooter]",
+      "props": [],
+      "usageSnippet": "<!-- [uioResourcePageFooter] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioResourcePageLoading",
+      "codeName": "UioResourcePageLoading",
+      "codePath": "packages/angular-blocks/src/lib/resource-page.ts",
+      "framework": "angular",
+      "importStatement": "import { UioResourcePageLoading } from '@ui-organized/angular-blocks';",
+      "selector": "[uioResourcePageLoading]",
+      "props": [],
+      "usageSnippet": "<!-- [uioResourcePageLoading] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioResourcePageTable",
+      "codeName": "UioResourcePageTable",
+      "codePath": "packages/angular-blocks/src/lib/resource-page.ts",
+      "framework": "angular",
+      "importStatement": "import { UioResourcePageTable } from '@ui-organized/angular-blocks';",
+      "selector": "[uioResourcePageTable]",
+      "props": [],
+      "usageSnippet": "<!-- [uioResourcePageTable] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioResourcePageToolbar",
+      "codeName": "UioResourcePageToolbar",
+      "codePath": "packages/angular-blocks/src/lib/resource-page.ts",
+      "framework": "angular",
+      "importStatement": "import { UioResourcePageToolbar } from '@ui-organized/angular-blocks';",
+      "selector": "[uioResourcePageToolbar]",
+      "props": [],
+      "usageSnippet": "<!-- [uioResourcePageToolbar] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
       "status": "draft"
     },
     {
@@ -5471,6 +6524,304 @@
       "usageSnippet": "<!-- [uioSection] -->",
       "propSignatureHash": "sha256:92a8ac1ea5ce080a",
       "lastSyncedAt": "2026-12-13T01:52:20.009Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioServiceStatus",
+      "codeName": "UioServiceStatus",
+      "codePath": "packages/angular-blocks/src/lib/service-status.ts",
+      "framework": "angular",
+      "importStatement": "import { UioServiceStatus } from '@ui-organized/angular-blocks';",
+      "selector": "[uioServiceStatus]",
+      "reactName": "ServiceStatus",
+      "props": [
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title."
+        },
+        {
+          "name": "eyebrow",
+          "type": "string",
+          "required": false,
+          "description": "A word or two above the title, such as \"Status\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level; each group's title is one below it."
+        },
+        {
+          "name": "incidents",
+          "type": "readonly BlockIncidentData[]",
+          "required": false,
+          "description": "Incidents, newest first."
+        },
+        {
+          "name": "incidentsTitle",
+          "type": "string",
+          "required": false,
+          "description": "The heading over the incidents."
+        },
+        {
+          "name": "legend",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the legend under the services shows."
+        },
+        {
+          "name": "maintenance",
+          "type": "readonly BlockIncidentData[]",
+          "required": false,
+          "description": "Planned maintenance windows."
+        },
+        {
+          "name": "maintenanceTitle",
+          "type": "string",
+          "required": false,
+          "description": "The heading over the maintenance windows."
+        },
+        {
+          "name": "noDataLabel",
+          "type": "string",
+          "required": false,
+          "description": "The legend's word for a tick with no data."
+        },
+        {
+          "name": "overall",
+          "type": "ServiceStatusOverall",
+          "required": false,
+          "description": "The banner: how everything together is doing, in the page's own words."
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "defaultValue": "md",
+          "description": "The space above and below the content."
+        },
+        {
+          "name": "services",
+          "type": "readonly BlockServiceData[]",
+          "required": true,
+          "description": "The services, in the order to show them."
+        },
+        {
+          "name": "servicesTitle",
+          "type": "string",
+          "required": false,
+          "description": "The heading over the services."
+        },
+        {
+          "name": "stateLabels",
+          "type": "Record<BlockServiceState, string>",
+          "required": true,
+          "description": "The words for each state, shown in every Tag and in the legend."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The section's title, an `<h2>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "tone",
+          "type": "\"default\" | \"subtle\" | \"inverse\" | \"none\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "The surface: `default` or `subtle` from the page's own, `inverse` for the other mode, or `none` to paint nothing."
+        },
+        {
+          "name": "width",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "required": false,
+          "defaultValue": "lg",
+          "description": "The widest the inner column gets: 40, 60 or 72.5rem, or `full`."
+        }
+      ],
+      "usageSnippet": "<!-- [uioServiceStatus] -->",
+      "propSignatureHash": "sha256:aaaa6f8faa08181e",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft",
+      "referencedTypes": {
+        "ServiceStatusOverall": "{ state: \"maintenance\" | \"operational\" | \"degraded\" | \"partial-outage\" | \"major-outage\"; title: string; description?: string; updated?: string; updatedDateTime?: string }",
+        "BlockServiceData": "{ id: string; name: string; description?: string; state: \"maintenance\" | \"operational\" | \"degraded\" | \"partial-outage\" | \"major-outage\"; uptime?: string; ticks?: BlockUptimeTickData[] }",
+        "BlockServiceState": "\"maintenance\" | \"operational\" | \"degraded\" | \"partial-outage\" | \"major-outage\"",
+        "BlockIncidentData": "{ id: string; title: string; state: \"maintenance\" | \"operational\" | \"degraded\" | \"partial-outage\" | \"major-outage\"; status?: string; services?: string[]; updates: BlockIncidentUpdateData[] }",
+        "BlockUptimeTickData": "{ state: \"maintenance\" | \"operational\" | \"degraded\" | \"partial-outage\" | \"major-outage\" | \"no-data\"; label: string }",
+        "BlockIncidentUpdateData": "{ status: string; text: string; date: string; dateTime?: string }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioServiceStatusActions",
+      "codeName": "UioServiceStatusActions",
+      "codePath": "packages/angular-blocks/src/lib/service-status.ts",
+      "framework": "angular",
+      "importStatement": "import { UioServiceStatusActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioServiceStatusActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioServiceStatusActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioServiceStatusFooter",
+      "codeName": "UioServiceStatusFooter",
+      "codePath": "packages/angular-blocks/src/lib/service-status.ts",
+      "framework": "angular",
+      "importStatement": "import { UioServiceStatusFooter } from '@ui-organized/angular-blocks';",
+      "selector": "[uioServiceStatusFooter]",
+      "props": [],
+      "usageSnippet": "<!-- [uioServiceStatusFooter] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioServiceStatusNoIncidents",
+      "codeName": "UioServiceStatusNoIncidents",
+      "codePath": "packages/angular-blocks/src/lib/service-status.ts",
+      "framework": "angular",
+      "importStatement": "import { UioServiceStatusNoIncidents } from '@ui-organized/angular-blocks';",
+      "selector": "[uioServiceStatusNoIncidents]",
+      "props": [],
+      "usageSnippet": "<!-- [uioServiceStatusNoIncidents] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioSettingsSection",
+      "codeName": "UioSettingsSection",
+      "codePath": "packages/angular-blocks/src/lib/settings-section.ts",
+      "framework": "angular",
+      "importStatement": "import { UioSettingsSection } from '@ui-organized/angular-blocks';",
+      "selector": "[uioSettingsSection]",
+      "reactName": "SettingsSection",
+      "props": [
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence or two under the title, saying what the settings do."
+        },
+        {
+          "name": "form",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Wraps the controls and the footer in a `<form novalidate>`, so Enter in a field saves."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "defaultValue": "2",
+          "description": "The title's heading level."
+        },
+        {
+          "name": "layout",
+          "type": "\"stacked\" | \"side\"",
+          "required": false,
+          "defaultValue": "side",
+          "description": "`side` sets the heading beside the controls once the section is 45rem wide; `stacked` keeps it above them."
+        },
+        {
+          "name": "resetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The reset button's text."
+        },
+        {
+          "name": "saveLabel",
+          "type": "string",
+          "required": false,
+          "description": "The save button's text."
+        },
+        {
+          "name": "status",
+          "type": "\"idle\" | \"error\" | \"dirty\" | \"saving\" | \"saved\"",
+          "required": false,
+          "defaultValue": "idle",
+          "description": "Where the save is, which the page sets: `idle` (nothing to save), `dirty`, `saving`, `saved` or `error`."
+        },
+        {
+          "name": "statusMessages",
+          "type": "BlockSettingsStatusMessagesData",
+          "required": false,
+          "description": "The footer's line for `dirty`, `saved` and `error`."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The section's title, an `<h2>` unless `headingLevel` says otherwise."
+        },
+        {
+          "name": "variant",
+          "type": "\"default\" | \"card\" | \"danger\"",
+          "required": false,
+          "defaultValue": "default",
+          "description": "`default` is a heading beside its controls, `card` the same inside a Card, and `danger` a Card marked as destructive, which never has a save footer."
+        }
+      ],
+      "usageSnippet": "<!-- [uioSettingsSection] -->",
+      "propSignatureHash": "sha256:99602b0036a5d25d",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft",
+      "referencedTypes": {
+        "BlockSettingsStatusMessagesData": "{ dirty?: string; saved?: string; error?: string }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioSettingsSectionActions",
+      "codeName": "UioSettingsSectionActions",
+      "codePath": "packages/angular-blocks/src/lib/settings-section.ts",
+      "framework": "angular",
+      "importStatement": "import { UioSettingsSectionActions } from '@ui-organized/angular-blocks';",
+      "selector": "[uioSettingsSectionActions]",
+      "props": [],
+      "usageSnippet": "<!-- [uioSettingsSectionActions] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioSettingsSectionContent",
+      "codeName": "UioSettingsSectionContent",
+      "codePath": "packages/angular-blocks/src/lib/settings-section.ts",
+      "framework": "angular",
+      "importStatement": "import { UioSettingsSectionContent } from '@ui-organized/angular-blocks';",
+      "selector": "[uioSettingsSectionContent]",
+      "props": [],
+      "usageSnippet": "<!-- [uioSettingsSectionContent] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioSettingsSectionFooter",
+      "codeName": "UioSettingsSectionFooter",
+      "codePath": "packages/angular-blocks/src/lib/settings-section.ts",
+      "framework": "angular",
+      "importStatement": "import { UioSettingsSectionFooter } from '@ui-organized/angular-blocks';",
+      "selector": "[uioSettingsSectionFooter]",
+      "props": [],
+      "usageSnippet": "<!-- [uioSettingsSectionFooter] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
       "status": "draft"
     },
     {
@@ -12465,6 +13816,12 @@
           "description": "Two-way: bind with [(open)]."
         },
         {
+          "name": "panelClass",
+          "type": "string",
+          "required": false,
+          "description": "A class for the panel itself, as on `UioSheet`."
+        },
+        {
           "name": "showClose",
           "type": "boolean",
           "required": false,
@@ -12480,8 +13837,8 @@
         }
       ],
       "usageSnippet": "<!-- uio-alert-dialog -->",
-      "propSignatureHash": "sha256:b2f6356b957802db",
-      "lastSyncedAt": "2026-11-12T07:22:07.538Z",
+      "propSignatureHash": "sha256:08cf26559d1d224c",
+      "lastSyncedAt": "2026-12-14T00:34:31.032Z",
       "status": "draft"
     },
     {

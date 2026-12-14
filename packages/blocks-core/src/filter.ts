@@ -6,6 +6,8 @@
  * four frameworks.
  */
 
+import { blockCountLabel } from "./shared.js";
+
 /** The value of a filter's first tab or option, which shows every category. */
 export const FILTER_ALL = "all";
 
@@ -57,7 +59,7 @@ export function filterTabId(
 
 /** The words for `count` of something: every `{count}` in `template` replaced. */
 export function filterCountLabel(template: string, count: number): string {
-  return template.split("{count}").join(String(count));
+  return blockCountLabel(template, count);
 }
 
 /**

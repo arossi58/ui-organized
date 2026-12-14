@@ -245,6 +245,13 @@ const BLOCK_SLUGS = [
   "category-filters",
   "cart",
   "checkout",
+  "auth-form",
+  "settings-section",
+  "billing-overview",
+  "profile-header",
+  "resource-page",
+  "dashboard-panel",
+  "service-status",
 ];
 
 /**

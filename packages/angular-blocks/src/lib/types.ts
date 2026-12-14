@@ -70,6 +70,22 @@ import type {
   BlockTimelineItemData,
   BlockTone,
   BlockWizardStepData,
+  BlockAuthFieldData,
+  BlockBillingPlanData,
+  BlockBillingUpcomingData,
+  BlockDashboardRangeData,
+  BlockIncidentData,
+  BlockPanelStatData,
+  BlockPaymentMethodData,
+  BlockProfileData,
+  BlockResourcePageState,
+  BlockResourcePanel,
+  BlockResourceViewData,
+  BlockServiceData,
+  BlockServiceState,
+  BlockStatItemData,
+  BlockUptimeTickData,
+  BlockUsageMeterData,
 } from "@ui-organized/blocks-core";
 
 export type {
@@ -199,8 +215,8 @@ export type {
   BlockWidth,
 } from "@ui-organized/blocks-core";
 
-/** A title's heading level. */
-export type BlockHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+/** A title's heading level, as blocks-core has it. */
+export type { BlockHeadingLevel } from "@ui-organized/blocks-core";
 
 /**
  * A link a block renders, such as a footer link or a feature's action. Blocks
@@ -856,4 +872,197 @@ export type CheckoutLine = BlockCheckoutLineData;
 export interface CheckoutSectionContext {
   $implicit: CheckoutSection;
   index: number;
+}
+
+// ── Wave 5: the app blocks ──────────────────────────────────────────────────
+
+// Their shapes and unions, as blocks-core has them.
+export type {
+  BlockAuthFieldData,
+  BlockAuthLayout,
+  BlockAuthLinkData,
+  BlockAuthMessagesData,
+  BlockAuthMode,
+  BlockAuthStatus,
+  BlockAuthSubmission,
+  BlockBillingColumns,
+  BlockBillingPlanData,
+  BlockBillingRowData,
+  BlockBillingUpcomingData,
+  BlockContentState,
+  BlockDashboardPanelPadding,
+  BlockDashboardPanelState,
+  BlockDashboardRangeControl,
+  BlockDashboardRangeData,
+  BlockIncidentData,
+  BlockIncidentUpdateData,
+  BlockPanelStatData,
+  BlockPasswordStrengthData,
+  BlockPaymentMethodData,
+  BlockProfileAvatarSize,
+  BlockProfileData,
+  BlockProfileHeaderLayout,
+  BlockRangeOptionData,
+  BlockResourcePageState,
+  BlockResourcePanel,
+  BlockResourceViewData,
+  BlockServiceData,
+  BlockServiceState,
+  BlockSettingsLayout,
+  BlockSettingsStatus,
+  BlockSettingsStatusMessagesData,
+  BlockSettingsVariant,
+  BlockStatItemData,
+  BlockStatusTone,
+  BlockUptimeTickData,
+  BlockUsageMeterData,
+} from "@ui-organized/blocks-core";
+
+// ── AuthForm ────────────────────────────────────────────────────────────────
+
+/** One field of an AuthForm: text, an email, a password or a one-time code. */
+export type AuthField = BlockAuthFieldData;
+
+/** A link an AuthForm draws: "Forgot password?" beside a password, or the footer's. */
+export type AuthLink = BlockLink;
+
+/** The line at the foot of the panel: a sentence, then its link. */
+export interface AuthFooterLink {
+  /** The words before the link, such as "No account?". */
+  text?: string;
+  link: AuthLink;
+}
+
+/** The "Remember me" box under a sign-in's fields. */
+export interface AuthRemember {
+  label: string;
+  /** Whether the box starts ticked. Defaults to false. */
+  defaultChecked?: boolean;
+}
+
+/**
+ * A `verify` form's "Resend code" button, under the code. Pressing it emits
+ * `(resend)`: the block sends nothing itself.
+ */
+export interface AuthResend {
+  label: string;
+  /** Whether the button is off, as while a cooldown runs. */
+  disabled?: boolean;
+  /** A line under the button, such as "You can ask again in 30 seconds." */
+  note?: string;
+}
+
+// ── BillingOverview ─────────────────────────────────────────────────────────
+
+/** The plan an account is on. */
+export type BillingPlan = BlockBillingPlanData;
+
+/** One metered allowance, such as seats or storage. */
+export type BillingUsageMeter = BlockUsageMeterData;
+
+/** The saved way of paying, as a summary. Its `icon` is a registered icon's name. */
+export type BillingPaymentMethod = BlockPaymentMethodData;
+
+/** The next invoice: its title, rows, total and a line under them. */
+export type BillingUpcoming = BlockBillingUpcomingData;
+
+// ── ProfileHeader ───────────────────────────────────────────────────────────
+
+/** A short fact under a profile's bio. With an `href` its label is a link. */
+export interface ProfileHeaderDetail {
+  label: string;
+  /** A registered icon's name, drawn before the label. */
+  icon?: string;
+  href?: string;
+  /** Runs on the link's click, before any handler of its own. */
+  onClick?: (event: MouseEvent) => void;
+}
+
+/** A figure in a ProfileHeader's stats. With an `href` its value is a link. */
+export interface ProfileHeaderStat extends BlockStatItemData {
+  /** Runs on the link's click, before any handler of its own. */
+  onClick?: (event: MouseEvent) => void;
+}
+
+/** Who a ProfileHeader is about. */
+export interface ProfileHeaderProfile extends Omit<BlockProfileData, "details"> {
+  details?: ProfileHeaderDetail[];
+}
+
+// ── ResourcePage ────────────────────────────────────────────────────────────
+
+/** Which of a ResourcePage's panels is open: `none`, `edit` or `delete`. */
+export type ResourcePagePanel = BlockResourcePanel;
+
+/** What a ResourcePage's table region shows. */
+export type ResourcePageState = BlockResourcePageState;
+
+/** One saved view of a ResourcePage's list, a tab of its own. */
+export type ResourcePageView = BlockResourceViewData;
+
+/** A ResourcePage's search box. */
+export interface ResourcePageSearch {
+  /** The box's accessible name. Defaults to "Search". */
+  label?: string;
+  placeholder?: string;
+}
+
+/**
+ * A ResourcePage's edit sheet: its text and state. Its body is the
+ * `[uioResourcePageEditContent]` slot, and its submit button emits
+ * `(editSubmit)`.
+ */
+export interface ResourcePageEdit {
+  title: string;
+  description?: string;
+  submitLabel: string;
+  cancelLabel: string;
+  /** Whether the save is under way: the submit button is busy. */
+  submitting?: boolean;
+}
+
+/** A ResourcePage's delete dialog: its text and state. Confirming emits `(removeConfirm)`. */
+export interface ResourcePageRemove {
+  title: string;
+  description: string;
+  confirmLabel: string;
+  cancelLabel: string;
+  /** Whether the delete is under way: the confirm button is busy. */
+  confirming?: boolean;
+}
+
+// ── DashboardPanel ──────────────────────────────────────────────────────────
+
+/** A headline figure of a DashboardPanel. */
+export type DashboardPanelStat = BlockPanelStatData;
+
+/** A DashboardPanel's range control: its choices, and its accessible name. */
+export type DashboardPanelRange = BlockDashboardRangeData;
+
+/** The hidden word read with a figure's change, by the way it moved. */
+export type DashboardPanelChangeLabels = Partial<Record<"up" | "down" | "flat", string>>;
+
+// ── ServiceStatus ───────────────────────────────────────────────────────────
+
+/** A service's state. */
+export type ServiceStatusState = BlockServiceState;
+
+/** One tick of a service's history. */
+export type ServiceStatusTick = BlockUptimeTickData;
+
+/** One service and its history. */
+export type ServiceStatusService = BlockServiceData;
+
+/** An incident, or a maintenance window. */
+export type ServiceStatusIncident = BlockIncidentData;
+
+/** ServiceStatus's banner: how everything together is doing, in the page's own words. */
+export interface ServiceStatusOverall {
+  state: ServiceStatusState;
+  title: string;
+  description?: string;
+  /** When the page was last updated, as the text to show. */
+  updated?: string;
+  /** The same moment, machine-readable, for the `<time>`. */
+  updatedDateTime?: string;
 }

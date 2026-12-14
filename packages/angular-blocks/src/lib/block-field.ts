@@ -9,16 +9,33 @@ import {
   viewChild,
   type Signal,
 } from "@angular/core";
-import { UioInput, UioSelect, UioTextArea } from "@ui-organized/angular";
-import { mergeContactErrors, type BlockContactFieldData } from "@ui-organized/blocks-core";
+import {
+  UioFieldError,
+  UioInput,
+  UioPasswordInput,
+  UioPinInput,
+  UioSelect,
+  UioTextArea,
+} from "@ui-organized/angular";
+import {
+  authCodeLength,
+  mergeContactErrors,
+  type BlockAuthFieldData,
+  type BlockContactFieldData,
+} from "@ui-organized/blocks-core";
+
+/** PinInput's own placeholder, a ring in each empty box, for a code field that sets none. */
+const PIN_PLACEHOLDER = "○";
 
 /**
  * One field of a form built from data, as the library's own control: a Select,
- * a TextArea, or an Input of the field's type. Contact and Checkout share it,
- * so a field is drawn the same way in both. Internal: not exported.
+ * a TextArea, a PasswordInput, a PinInput, or an Input of the field's type.
+ * Contact, Checkout and AuthForm share it, so a field is drawn the same way in
+ * all three. Internal: not exported.
  *
  * It goes on the cell the form draws around the control, which keeps the
- * form's own class and attributes:
+ * form's own class and attributes. Whatever the form writes inside the cell
+ * follows the control, as AuthForm's link and strength meter do:
  *
  * ```html
  * <div uioBlockField class="block-contact__field" [field]="field" [value]="…"></div>
@@ -27,7 +44,7 @@ import { mergeContactErrors, type BlockContactFieldData } from "@ui-organized/bl
 @Component({
   selector: "div[uioBlockField]",
   standalone: true,
-  imports: [UioInput, UioSelect, UioTextArea],
+  imports: [UioFieldError, UioInput, UioPasswordInput, UioPinInput, UioSelect, UioTextArea],
   template: `
     @switch (field().type) {
       @case ("select") {
@@ -40,7 +57,7 @@ import { mergeContactErrors, type BlockContactFieldData } from "@ui-organized/bl
           [name]="field().name"
           [placeholder]="field().placeholder"
           [disabled]="disabled()"
-          [options]="field().options ?? []"
+          [options]="options()"
           [value]="value()"
           (valueChange)="valueChange.emit($event)"
         ></div>
@@ -59,6 +76,45 @@ import { mergeContactErrors, type BlockContactFieldData } from "@ui-organized/bl
           [resize]="'vertical'"
         ></div>
       }
+      @case ("password") {
+        <!-- PasswordInput takes its value as a form control does, as TextArea does. -->
+        <div
+          uioPasswordInput
+          [label]="field().label"
+          [helperText]="field().description"
+          [error]="error()"
+          [required]="field().required ?? false"
+          [name]="field().name"
+          [placeholder]="field().placeholder"
+          [disabled]="disabled()"
+          [autocomplete]="field().autoComplete"
+        ></div>
+      }
+      @case ("code") {
+        <!--
+          The boxes take digits, and are marked as a one-time code for autofill
+          when the field's token says so: PinInput has no autocomplete of its
+          own. Nor does it tie its error to its boxes, so the field draws the
+          message itself, as an alert: it is said when it arrives, which is when
+          focus lands on the first box.
+        -->
+        <div
+          uioPinInput
+          [label]="field().label"
+          [helperText]="field().description"
+          [error]="!!error()"
+          [required]="field().required ?? false"
+          [name]="field().name"
+          [placeholder]="field().placeholder ?? pinPlaceholder"
+          [disabled]="disabled()"
+          [length]="codeLength()"
+          [otp]="field().autoComplete === 'one-time-code'"
+          [value]="value()"
+          (valueChange)="valueChange.emit($event)"
+          (valueComplete)="valueComplete.emit($event)"
+        ></div>
+        <span uioFieldError role="alert" [message]="error()"></span>
+      }
       @default {
         <div
           uioInput
@@ -76,10 +132,11 @@ import { mergeContactErrors, type BlockContactFieldData } from "@ui-organized/bl
         ></div>
       }
     }
+    <ng-content />
   `,
 })
 export class BlockField {
-  readonly field = input.required<BlockContactFieldData>();
+  readonly field = input.required<BlockContactFieldData | BlockAuthFieldData>();
   /** The field's value now. */
   readonly value = input<string>("");
   /** What is wrong with it, shown under the control. */
@@ -88,25 +145,40 @@ export class BlockField {
   readonly disabled = input(false);
   /** The new value, whenever the reader changes it. */
   readonly valueChange = output<string>();
+  /** A `code` field only: the value, once every box is filled. */
+  readonly valueComplete = output<string>();
 
   private readonly textArea = viewChild(UioTextArea);
+  private readonly passwordControl = viewChild(UioPasswordInput);
   private readonly inputControl = viewChild(UioInput);
   private readonly selectControl = viewChild(UioSelect);
-  private heard: UioTextArea | undefined;
+  private readonly pinControl = viewChild(UioPinInput);
+  private heard: UioTextArea | UioPasswordInput | undefined;
+
+  protected readonly pinPlaceholder = PIN_PLACEHOLDER;
+  protected readonly options = computed(() => {
+    const field = this.field();
+    return "options" in field ? (field.options ?? []) : [];
+  });
+  protected readonly codeLength = computed(() => {
+    const field = this.field();
+    return authCodeLength("length" in field ? field : {});
+  });
 
   constructor() {
-    // The library's TextArea has no `value` to bind, only the form-control
-    // interface (`writeValue`, `registerOnChange`), so the field plays the
-    // forms directive: it writes the value and hears its changes.
+    // The library's TextArea and PasswordInput have no `value` to bind, only
+    // the form-control interface (`writeValue`, `registerOnChange`), so the
+    // field plays the forms directive: it writes the value and hears its
+    // changes.
     effect(() => {
       const value = this.value();
-      const area = this.textArea();
-      if (area === undefined) return;
-      if (this.heard !== area) {
-        this.heard = area;
-        area.registerOnChange((next) => this.valueChange.emit(next));
+      const control = this.textArea() ?? this.passwordControl();
+      if (control === undefined) return;
+      if (this.heard !== control) {
+        this.heard = control;
+        control.registerOnChange((next) => this.valueChange.emit(next));
       }
-      untracked(() => area.writeValue(value));
+      untracked(() => control.writeValue(value));
     });
   }
 
@@ -117,9 +189,9 @@ export class BlockField {
    */
   hold(): void {
     const value = this.value();
-    const control = this.inputControl() ?? this.selectControl();
+    const control = this.inputControl() ?? this.selectControl() ?? this.pinControl();
     if (control && (control.value() ?? "") !== value) control.value.set(value);
-    this.textArea()?.writeValue(value);
+    (this.textArea() ?? this.passwordControl())?.writeValue(value);
   }
 }
 

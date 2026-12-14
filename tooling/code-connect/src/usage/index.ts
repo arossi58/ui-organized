@@ -179,8 +179,15 @@ import { productCardUsage } from "./guides/product-card.js";
 import { productGridUsage } from "./guides/product-grid.js";
 import { cartUsage } from "./guides/cart.js";
 import { checkoutUsage } from "./guides/checkout.js";
+import { authFormUsage } from "./guides/auth-form.js";
+import { settingsSectionUsage } from "./guides/settings-section.js";
 import { productHeaderUsage } from "./guides/product-header.js";
 import { categoryFiltersUsage } from "./guides/category-filters.js";
+import { billingOverviewUsage } from "./guides/billing-overview.js";
+import { profileHeaderUsage } from "./guides/profile-header.js";
+import { dashboardPanelUsage } from "./guides/dashboard-panel.js";
+import { resourcePageUsage } from "./guides/resource-page.js";
+import { serviceStatusUsage } from "./guides/service-status.js";
 
 /**
  * Keyed on `WrittenUsageSlug`, not `ComponentSlug` — every component that has a
@@ -350,6 +357,13 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   checkout: checkoutUsage,
   "product-header": productHeaderUsage,
   "category-filters": categoryFiltersUsage,
+  "billing-overview": billingOverviewUsage,
+  "profile-header": profileHeaderUsage,
+  "dashboard-panel": dashboardPanelUsage,
+  "auth-form": authFormUsage,
+  "settings-section": settingsSectionUsage,
+  "resource-page": resourcePageUsage,
+  "service-status": serviceStatusUsage,
 };
 
 export function getUsageGuide(slug: string | undefined): UsageGuide | undefined {

@@ -1,3 +1,4 @@
+import { clsx } from "clsx";
 import { Overlay, type OverlayRef, type BlockScrollStrategy } from "@angular/cdk/overlay";
 import { TemplatePortal } from "@angular/cdk/portal";
 import { FocusTrapFactory, type FocusTrap } from "@angular/cdk/a11y";
@@ -24,7 +25,12 @@ import {
   untracked,
   type Signal,
 } from "@angular/core";
-import { buttonStyles, dialogStyles, type ButtonVariants, type DialogVariants } from "@ui-organized/core";
+import {
+  buttonStyles,
+  dialogStyles,
+  type ButtonVariants,
+  type DialogVariants,
+} from "@ui-organized/core";
 import { UioPart } from "../part.js";
 import { HostPresence } from "../host-presence.js";
 import { UioIcon } from "../icons/icon.js";
@@ -43,7 +49,10 @@ import { glyph } from "../icons/glyph.js";
 
 export type AlertDialogSize = NonNullable<DialogVariants["size"]>;
 /** The two intents a confirm action is ever given. Destructive for deletes. */
-export type AlertDialogIntent = Extract<NonNullable<ButtonVariants["intent"]>, "primary" | "destructive">;
+export type AlertDialogIntent = Extract<
+  NonNullable<ButtonVariants["intent"]>,
+  "primary" | "destructive"
+>;
 
 /**
  * A modal that asks a question and will not take silence for an answer.
@@ -165,10 +174,18 @@ export class UioAlertDialog implements OnInit, OnDestroy {
    */
   readonly controlled = input(false, { transform: booleanAttribute });
   readonly closeRequest = output<void>();
+  /**
+   * A class for the panel itself, as on `UioSheet`. React, Svelte and Vue put a
+   * caller's class on their `AlertDialogContent`; this component is both root
+   * and content, so its own `class` lands on a host that is not in the page.
+   */
+  readonly panelClass = input<string | undefined>(undefined);
 
   readonly dialogContext = inject(UioDialogContext);
   protected readonly state = computed(() => (this.open() ? "open" : "closed"));
-  protected readonly popupClass = computed(() => dialogStyles({ size: this.size() }));
+  protected readonly popupClass = computed(() =>
+    clsx(dialogStyles({ size: this.size() }), this.panelClass()),
+  );
   protected readonly CLOSE_ICON_SIZE = 20;
 
   /** See `UioDialog` — decorator queries are the spelling both compilers register. */

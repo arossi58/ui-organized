@@ -125,6 +125,13 @@ import { ProductHeaderFixture } from "./product-header.fixture.js";
 import { CategoryFiltersFixture } from "./category-filters.fixture.js";
 import { CartFixture } from "./cart.fixture.js";
 import { CheckoutFixture } from "./checkout.fixture.js";
+import { AuthFormFixture } from "./auth-form.fixture.js";
+import { SettingsSectionFixture } from "./settings-section.fixture.js";
+import { BillingOverviewFixture } from "./billing-overview.fixture.js";
+import { ProfileHeaderFixture } from "./profile-header.fixture.js";
+import { ResourcePageFixture } from "./resource-page.fixture.js";
+import { DashboardPanelFixture } from "./dashboard-panel.fixture.js";
+import { ServiceStatusFixture } from "./service-status.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
 import { BubbleFixture, MessageFixture, MessageGroupFixture } from "./message.fixture.js";
 import { MarkerFixture } from "./marker.fixture.js";
@@ -370,6 +377,13 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   CategoryFilters: CategoryFiltersFixture,
   Cart: CartFixture,
   Checkout: CheckoutFixture,
+  AuthForm: AuthFormFixture,
+  SettingsSection: SettingsSectionFixture,
+  BillingOverview: BillingOverviewFixture,
+  ProfileHeader: ProfileHeaderFixture,
+  ResourcePage: ResourcePageFixture,
+  DashboardPanel: DashboardPanelFixture,
+  ServiceStatus: ServiceStatusFixture,
 };
 
 export function angularFixtureFor(component: string): Type<unknown> {

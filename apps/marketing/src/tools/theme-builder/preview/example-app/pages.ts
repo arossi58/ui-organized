@@ -36,6 +36,8 @@ export const PAGES: ExamplePage[] = [
   { id: "careers", label: "Careers", icon: "bookmark", group: "sites", keywords: ["jobs", "hiring", "openings", "roles"] },
   { id: "changelog", label: "Changelog", icon: "archive", group: "sites", keywords: ["releases", "what's new", "updates", "versions"] },
   { id: "links", label: "Links", icon: "link", group: "sites", keywords: ["link in bio", "social", "profile"] },
+  { id: "status", label: "Status", icon: "wifi", group: "sites", keywords: ["uptime", "incidents", "outage", "maintenance", "services"] },
+  { id: "sign-in", label: "Sign in", icon: "key", group: "sites", keywords: ["login", "sign up", "password", "reset", "verify", "auth"], fill: true },
   { id: "docs", label: "Docs", icon: "docs", group: "sites", keywords: ["developers", "api", "help"] },
   { id: "not-found", label: "Not found", icon: "compass", group: "sites", keywords: ["404", "error", "missing", "status"] },
   { id: "style-guide", label: "Style guide", icon: "styleGuide", group: "brand", keywords: ["brand", "tokens", "type"] },

@@ -1,0 +1,192 @@
+/*
+ * ResourcePage: the frame of a "list of things" page in an app. A header,
+ * saved views, a toolbar, the table, a bar for bulk actions, and the panels
+ * for editing and deleting. It owns none of the data and none of the table.
+ *
+ *   section.block-section.block-resource-page.block-resource-page--{state}
+ *     div.block-section__inner
+ *       div.block-resource-page__layout
+ *         div.block-resource-page__header
+ *           p.block-resource-page__eyebrow                       (if any)
+ *           div.page-header.page-header--md(.page-header--tabs)  (PageHeader)
+ *             … div.page-header__tabs                            (if views)
+ *               div.block-resource-page__views[role=group]       (scrolls when it overflows)
+ *                 div.tabs                                       (Tabs; its panels are not drawn)
+ *         div.block-resource-page__toolbar                       (if a search or a toolbar)
+ *           div.block-resource-page__search > div.field          (SearchInput, if a search)
+ *           div.block-resource-page__tools                       (the toolbar slot, if any)
+ *         section.block-resource-page__region[aria-label]([aria-busy])
+ *           div.block-resource-page__bulk(.block-resource-page__bulk--active)   (if a selectedCount)
+ *             p.block-resource-page__count[role=status]          (empty at a count of 0)
+ *             div.block-resource-page__bulk-actions              (count over 0, if any)
+ *             button.btn.block-resource-page__clear              (count over 0, if a clearSelectionLabel)
+ *           div.block-resource-page__table                       (the table slot)
+ *             or div.block-resource-page__state.block-resource-page__state--{state}
+ *           div.block-resource-page__footer                      (if any)
+ *
+ * The two panels are the library's Sheet (`.block-resource-page__sheet`) and
+ * AlertDialog (`.block-resource-page__confirm`). Each is in the document only
+ * while it is open, and never in server markup.
+ *
+ * The views choose what the page's table shows; they have no panels of their
+ * own. The search sits at the toolbar's start and the tools at its end once
+ * the column is 45rem wide, and the tools under the search below that.
+ */
+
+.block-resource-page__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  min-inline-size: 0;
+}
+
+/* ─── header ───────────────────────────────────────────────────────────── */
+
+.block-resource-page__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+  min-inline-size: 0;
+}
+
+.block-resource-page__eyebrow {
+  margin: 0;
+  color: var(--color-interactive-tertiary-default);
+}
+
+/* The tabs keep every view on one line, and scroll sideways when they don't
+   fit rather than wrapping under their own rule. */
+.block-resource-page__views {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.block-resource-page__views .tabs__list {
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+
+/* Two classes, to hold in either import order. */
+.block-resource-page__views .tabs__panels {
+  display: none;
+}
+
+/* ─── toolbar ──────────────────────────────────────────────────────────── */
+
+.block-resource-page__toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+  min-inline-size: 0;
+}
+
+.block-resource-page__search {
+  min-inline-size: 0;
+}
+
+.block-resource-page__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  min-inline-size: 0;
+}
+
+/* ─── the table's region ───────────────────────────────────────────────── */
+
+.block-resource-page__region {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+/* Without a selection the bar is only its live region, which is empty and
+   takes no room: nothing here but the flex row it will become. */
+.block-resource-page__bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02) var(--spacing-space-04);
+  min-inline-size: 0;
+}
+
+/* 1px hairline — there is no border-width token family. */
+.block-resource-page__bulk--active {
+  margin-block-end: var(--spacing-space-04);
+  padding: var(--spacing-space-02) var(--spacing-space-04);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius-05);
+  background-color: var(--color-surface-secondary);
+}
+
+.block-resource-page__count {
+  margin: 0;
+  color: var(--color-content-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.block-resource-page__bulk-actions {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  min-inline-size: 0;
+}
+
+/* At the bar's end, whether or not there are actions before it. */
+.block-resource-page .block-resource-page__clear {
+  margin-inline-start: auto;
+}
+
+.block-resource-page__table,
+.block-resource-page__state {
+  min-inline-size: 0;
+}
+
+.block-resource-page__footer {
+  margin-block-start: var(--spacing-space-04);
+  min-inline-size: 0;
+}
+
+/* ─── panels ───────────────────────────────────────────────────────────── */
+
+/* The sheet's body is the caller's form: it takes the room between the
+   heading and the buttons, and scrolls when it is taller. The negative margin
+   and the padding keep a field's focus ring clear of the scroller's edge. */
+.block-resource-page__sheet-body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  margin-inline: calc(var(--spacing-space-01) * -1);
+  padding-inline: var(--spacing-space-01);
+  overflow-y: auto;
+}
+
+/* Clear of the close button in the corner. */
+.block-resource-page__sheet-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  padding-inline-end: var(--spacing-space-08);
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-resource-page__toolbar {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-space-04);
+  }
+
+  .block-resource-page__search {
+    flex: 0 1 20rem;
+  }
+
+  .block-resource-page__tools {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
+}
