@@ -1,4 +1,4 @@
-import { Component, ViewChild, provideZonelessChangeDetection } from "@angular/core";
+import { Component, ViewChild, provideZonelessChangeDetection, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { UioMenu, UioMenuItem, UioMenuSeparator, UioMenuTrigger } from "./menu.js";
@@ -165,6 +165,42 @@ describe("UioMenu", () => {
     trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
     fixture.detectChanges();
     expect(content().getAttribute("data-state")).toBe("open");
+    fixture.destroy();
+  });
+
+  it("with lazy, is in the document only while open", () => {
+    // React's `{open && <MenuContent>}`: a closed menu leaves no popup behind,
+    // so the first positioner on a page of many menus is the open one.
+    const fixture = TestBed.createComponent(Host);
+    const menu = fixture.componentInstance.menu as unknown as Record<string, unknown>;
+    menu["lazy"] = signal(true);
+    fixture.detectChanges();
+    const trigger = fixture.nativeElement.querySelector("button") as HTMLButtonElement;
+    const positioner = () => document.querySelector('[data-scope="menu"][data-part="positioner"]');
+    const content = () =>
+      document.querySelector<HTMLElement>('[data-scope="menu"][data-part="content"]');
+    expect(positioner()).toBeNull();
+    expect(trigger.getAttribute("data-controls")).toBe(
+      fixture.componentInstance.menu.partId("content"),
+    );
+
+    trigger.focus();
+    trigger.click();
+    fixture.detectChanges();
+    expect(content()?.getAttribute("data-state")).toBe("open");
+    expect(document.activeElement).toBe(content());
+    expect(document.querySelectorAll('[data-scope="menu"][data-part="item"]').length).toBe(2);
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    fixture.detectChanges();
+    expect(positioner()).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+
+    // And opens again, onto a fresh surface.
+    trigger.click();
+    fixture.detectChanges();
+    expect(content()?.getAttribute("data-state")).toBe("open");
+    expect(document.querySelectorAll('[data-scope="menu"][data-part="positioner"]').length).toBe(1);
     fixture.destroy();
   });
 });

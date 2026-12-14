@@ -138,8 +138,11 @@ export class AnchoredSurface {
     this.placement.set(this.latest);
   }
 
+  /** Also lets `create` run again, for a surface mounted only while open. */
   dispose(): void {
     this.changes?.unsubscribe();
     this.ref?.dispose();
+    this.ref = undefined;
+    this.strategy = undefined;
   }
 }

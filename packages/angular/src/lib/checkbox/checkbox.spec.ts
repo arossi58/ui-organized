@@ -71,4 +71,21 @@ describe("UioCheckbox as a form control", () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.control.touched).toBe(true);
   });
+
+  it("hovers when the pointer moves over it, not when it slides under a still pointer", () => {
+    // zag sets hover on pointermove. Chrome fires mouseenter when a row moves
+    // under a pointer that is standing still, which is not a hover in zag.
+    const { fixture, root, indicator } = render();
+    root.dispatchEvent(new MouseEvent("mouseenter"));
+    fixture.detectChanges();
+    expect(indicator.hasAttribute("data-hover")).toBe(false);
+
+    root.dispatchEvent(new PointerEvent("pointermove", { bubbles: true }));
+    fixture.detectChanges();
+    expect(indicator.hasAttribute("data-hover")).toBe(true);
+
+    root.dispatchEvent(new PointerEvent("pointerleave"));
+    fixture.detectChanges();
+    expect(indicator.hasAttribute("data-hover")).toBe(false);
+  });
 });

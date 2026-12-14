@@ -25,6 +25,15 @@ import { Directive, signal, type Signal } from "@angular/core";
  * for no benefit. `hostDirectives` composes it onto exactly the parts that need
  * it, and a part that adds it is declaring "I am something you can point at".
  *
+ * ── `pointermove`, not `mouseenter` ─────────────────────────────────────────
+ *
+ * Hover is what zag's checkbox, switch and radio report: set on
+ * `pointermove`, cleared on `pointerleave`. Chrome fires `mouseenter` (and
+ * `pointerenter`) when the page moves a control under a pointer that is
+ * standing still, such as a list row sliding up after the row above leaves it,
+ * so a control written on `mouseenter` showed hover the other three libraries
+ * never do. A pointer has to move over the control to hover it.
+ *
  * ── `focusin`, not `focus` ──────────────────────────────────────────────────
  *
  * The focus lands on a descendant — the hidden input — and `focus` does not
@@ -38,8 +47,8 @@ import { Directive, signal, type Signal } from "@angular/core";
 @Directive({
   standalone: true,
   host: {
-    "(mouseenter)": "hovering.set(true)",
-    "(mouseleave)": "hovering.set(false)",
+    "(pointermove)": "hovering.set(true)",
+    "(pointerleave)": "hovering.set(false)",
     "(focusin)": "onFocusIn($event)",
     "(focusout)": "onFocusOut()",
   },

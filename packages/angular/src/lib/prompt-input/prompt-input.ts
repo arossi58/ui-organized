@@ -3,6 +3,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  Input,
   afterNextRender,
   afterRenderEffect,
   booleanAttribute,
@@ -47,6 +48,25 @@ export class UioPromptInputAttachments {}
 export class UioPromptInputTools {}
 
 /**
+ * The submit button's `aria-disabled`, from the first render.
+ *
+ * `UioButton` binds `aria-disabled` on its own host, for `loading`, and a
+ * template binding of the same attribute loses to it on the first render. A
+ * component's host bindings run before its directives', so this one's runs
+ * last and wins; the button's never changes here, so never rewrites it. That
+ * puts the attribute in a server render too, as React's is. Internal.
+ */
+@Directive({
+  selector: "button[uioPromptInputSubmit]",
+  standalone: true,
+  host: { "[attr.aria-disabled]": "uioPromptInputSubmit ? 'true' : null" },
+})
+export class UioPromptInputSubmit {
+  /** A decorator input, so it binds under JIT too. */
+  @Input() uioPromptInputSubmit = false;
+}
+
+/**
  * A chat composer. The textarea grows with its text; Enter sends and
  * Shift+Enter adds a line; while a reply is on its way the send button stops
  * it. The behaviour is core's, as in the other three libraries.
@@ -63,7 +83,7 @@ export class UioPromptInputTools {}
 @Component({
   selector: "form[uioPromptInput]",
   standalone: true,
-  imports: [UioButton],
+  imports: [UioButton, UioPromptInputSubmit],
   template: `
     <ng-content select="[uioPromptInputAttachments]" />
     <textarea
@@ -83,8 +103,8 @@ export class UioPromptInputTools {}
       <ng-content select="[uioPromptInputTools]" />
       <!-- One button that changes role, so focus stays on it when sending turns it into Stop. -->
       <button
-        #submitButton
         uioButton
+        [uioPromptInputSubmit]="empty()"
         class="prompt-input__submit"
         [type]="busy() ? 'button' : 'submit'"
         size="sm"
@@ -114,17 +134,23 @@ export class UioPromptInput {
    * button is Stop and Enter does nothing.
    */
   readonly status = input<PromptInputStatus>("ready");
-  /** The textarea's accessible name. */
-  readonly label = input<string>(PROMPT_INPUT_DEFAULTS.label);
+  /** The textarea's accessible name. Bound to `undefined` it keeps the default, as an omitted prop does in the other three libraries. */
+  readonly label = input(PROMPT_INPUT_DEFAULTS.label, {
+    transform: (label: string | undefined) => label ?? PROMPT_INPUT_DEFAULTS.label,
+  });
   readonly placeholder = input<string | undefined>(undefined);
   /** The textarea's `name`, for a form that reads it. */
   readonly name = input<string | undefined>(undefined);
   /** How many lines the textarea grows to before it scrolls. 8 by default. */
   readonly maxRows = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
-  /** The send button's accessible name. */
-  readonly submitLabel = input<string>(PROMPT_INPUT_DEFAULTS.submitLabel);
-  /** The stop button's accessible name. */
-  readonly stopLabel = input<string>(PROMPT_INPUT_DEFAULTS.stopLabel);
+  /** The send button's accessible name. Bound to `undefined` it is still the default. */
+  readonly submitLabel = input(PROMPT_INPUT_DEFAULTS.submitLabel, {
+    transform: (label: string | undefined) => label ?? PROMPT_INPUT_DEFAULTS.submitLabel,
+  });
+  /** The stop button's accessible name. Bound to `undefined` it is still "Stop", as Tag's `removeLabel` is "Remove". */
+  readonly stopLabel = input(PROMPT_INPUT_DEFAULTS.stopLabel, {
+    transform: (label: string | undefined) => label ?? PROMPT_INPUT_DEFAULTS.stopLabel,
+  });
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Emits the text when the reader sends it, by Enter or the send button. Blank text is never sent. */
   readonly submitted = output<string>();
@@ -132,10 +158,6 @@ export class UioPromptInput {
   readonly stop = output<void>();
 
   private readonly textarea = viewChild.required<ElementRef<HTMLTextAreaElement>>("textarea");
-  // `read`, because the element hosts UioButton and the ref would be the component.
-  private readonly submitButton = viewChild.required("submitButton", {
-    read: ElementRef<HTMLButtonElement>,
-  });
   private sizer: Autosize | null = null;
 
   protected readonly SEND = glyph("arrow-up");
@@ -163,14 +185,6 @@ export class UioPromptInput {
       this.value();
       this.maxRows();
       this.sizer?.update();
-    });
-    // UioButton binds `aria-disabled` on its own host, for `loading`, and a
-    // host binding overrides the same attribute bound here. It's set after
-    // rendering instead; the button's binding never changes, so never rewrites it.
-    afterRenderEffect(() => {
-      const button = this.submitButton().nativeElement;
-      if (this.empty()) button.setAttribute("aria-disabled", "true");
-      else button.removeAttribute("aria-disabled");
     });
     inject(DestroyRef).onDestroy(() => {
       this.sizer?.destroy();

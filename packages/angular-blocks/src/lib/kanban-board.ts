@@ -370,6 +370,7 @@ interface ColumnEntry {
                             ></button>
                             <uio-menu
                               #moveMenu="uioMenu"
+                              lazy
                               [align]="'end'"
                               (select)="chooseMove(item, $event)"
                             >
