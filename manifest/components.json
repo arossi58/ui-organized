@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-14T02:20:19.729Z",
+  "generatedAt": "2026-12-14T02:31:03.233Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -1527,7 +1527,7 @@
         },
         {
           "name": "onCommentSubmit",
-          "type": "(submission: BlockCommentSubmission) => void",
+          "type": "(submission: CommentThreadSubmission) => void",
           "required": false,
           "description": "Runs with the trimmed text, and the comment it replies to, when a composer is sent."
         },
@@ -1571,7 +1571,7 @@
         },
         {
           "name": "status",
-          "type": "BlockCommentThreadStatus",
+          "type": "CommentThreadStatus",
           "required": false,
           "description": "Where the last send is."
         },
@@ -1583,8 +1583,8 @@
         }
       ],
       "usageSnippet": "<CommentThread comments={/* CommentThreadComment[] */} composer={/* CommentComposer */} title={/* ReactNode */} />",
-      "propSignatureHash": "sha256:8958917b25f980b5",
-      "lastSyncedAt": "2026-12-14T01:36:51.398Z",
+      "propSignatureHash": "sha256:29cf76d8008742de",
+      "lastSyncedAt": "2026-12-14T02:31:03.233Z",
       "status": "draft"
     },
     {

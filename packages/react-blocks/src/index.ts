@@ -282,6 +282,8 @@ export {
   type CommentComposer,
   type CommentThreadComment,
   type CommentThreadProps,
+  type CommentThreadStatus,
+  type CommentThreadSubmission,
 } from "./components/CommentThread/index.js";
 export {
   ChatPanel,

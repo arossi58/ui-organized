@@ -252,9 +252,15 @@
   transform: scaleX(-1);
 }
 
+/* The actions wrap under the title when the thread can't give the title
+   16rem beside them, so a narrow thread never squeezes it into a strip. */
+.block-chat-panel__thread-header {
+  flex-wrap: wrap;
+}
+
 .block-chat-panel__thread-heading {
   display: flex;
-  flex: 1;
+  flex: 1 1 16rem;
   flex-direction: column;
   min-inline-size: 0;
 }
@@ -267,6 +273,12 @@
 
 .block-chat-panel__thread-description {
   color: var(--color-content-secondary);
+}
+
+/* The avatar sits beside the author's name, at the message's start, not
+   beside its date at the end, where the library's Message puts it. */
+.block-chat-panel .block-chat-panel__message {
+  align-items: flex-start;
 }
 
 .block-chat-panel .block-chat-panel__log {

@@ -4,4 +4,6 @@ export type {
   CommentThreadComment,
   CommentThreadComposer,
   CommentThreadProps,
+  CommentThreadStatus,
+  CommentThreadSubmission,
 } from "./CommentThread.types.js";

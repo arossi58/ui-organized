@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T02:20:19.729Z",
+  "generatedAt": "2026-12-14T02:31:03.233Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts::ActivityFeed": "sha256:4f53cda18c2baa0c",
@@ -56,7 +56,7 @@
     "packages/react/src/components/ColorPicker/ColorPicker.types.ts::ColorPicker": "sha256:986a424f729e6c35",
     "packages/react/src/components/Combobox/Combobox.types.ts::Combobox": "sha256:cc4796c046c537e1",
     "packages/react/src/components/CommandMenu/CommandMenu.types.ts::CommandMenu": "sha256:ee936c7daf517091",
-    "packages/react-blocks/src/components/CommentThread/CommentThread.types.ts::CommentThread": "sha256:8958917b25f980b5",
+    "packages/react-blocks/src/components/CommentThread/CommentThread.types.ts::CommentThread": "sha256:29cf76d8008742de",
     "packages/react-blocks/src/components/ComparisonTable/ComparisonTable.types.ts::ComparisonTable": "sha256:424a2c4ca08aace5",
     "packages/react-charts/src/components/ComposedChart/ComposedChart.types.ts::ComposedChart": "sha256:aaca33fe3fe51476",
     "packages/react-blocks/src/components/Contact/Contact.types.ts::Contact": "sha256:ddb7050261e13682",
@@ -3936,7 +3936,7 @@
       },
       {
         "name": "onCommentSubmit",
-        "type": "(submission: BlockCommentSubmission) => void",
+        "type": "(submission: CommentThreadSubmission) => void",
         "required": false,
         "description": "Runs with the trimmed text, and the comment it replies to, when a composer is sent."
       },
@@ -3980,7 +3980,7 @@
       },
       {
         "name": "status",
-        "type": "BlockCommentThreadStatus",
+        "type": "CommentThreadStatus",
         "required": false,
         "description": "Where the last send is."
       },
