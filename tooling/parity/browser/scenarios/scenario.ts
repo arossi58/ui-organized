@@ -356,6 +356,8 @@ export const ANGULAR_COMPONENTS = new Set([
   "ResourcePage",
   "DashboardPanel",
   "ServiceStatus",
+  "ActivityFeed",
+  "OnboardingChecklist",
 ]);
 
 export const FRUIT = [

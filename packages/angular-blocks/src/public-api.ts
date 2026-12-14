@@ -506,3 +506,25 @@ export type {
   ProductHeaderPrice,
   ProductHeaderSelection,
 } from "./lib/types";
+export {
+  UioActivityFeed,
+  UioActivityFeedActions,
+  UioActivityFeedEmpty,
+  UioActivityFeedFooter,
+} from "./lib/activity-feed";
+export {
+  UioOnboardingChecklist,
+  UioOnboardingChecklistComplete,
+  UioOnboardingChecklistFooter,
+} from "./lib/onboarding-checklist";
+export type {
+  ActivityFeedGroup,
+  ActivityFeedItem,
+  BlockActivityFeedVariant,
+  BlockActivityGroupData,
+  BlockActivityItemData,
+  BlockOnboardingTaskData,
+  BlockPersonData,
+  OnboardingChecklistTask,
+  OnboardingChecklistTaskCheckedChange,
+} from "./lib/types";
