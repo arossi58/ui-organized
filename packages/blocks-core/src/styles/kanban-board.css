@@ -15,7 +15,7 @@
  *             h*.block-kanban-board__column-title                (a level below the board's)
  *             span.tag.block-kanban-board__count[aria-hidden]    (the count as drawn; caution over its limit)
  *             span.block-kanban-board__hidden                    (the count in words; names the column with the title)
- *             div.block-kanban-board__column-actions             (if columnActions gives anything)
+ *             div.block-kanban-board__column-actions             (if columnActions: on every column)
  *           div.block-kanban-board__body[data-drop-end?]
  *             ol.block-kanban-board__cards                       (if the column has cards)
  *               li.block-kanban-board__item[data-kanban-card][draggable][data-dragging?][data-drop-before?]
@@ -26,12 +26,12 @@
  *                                                                read-only or the card can't move)
  *                   p.block-kanban-board__card-description       (if any)
  *                   ul.block-kanban-board__tags > li > span.tag  (if any)
- *                   div.block-kanban-board__card-content         (if cardContent gives anything)
+ *                   div.block-kanban-board__card-content         (if cardContent: on every card)
  *                   div.block-kanban-board__card-footer          (if a meta line or assignees)
  *                     p.block-kanban-board__meta
  *                     div.avatar-group
  *             div.block-kanban-board__empty                      (if the column has no cards)
- *           div.block-kanban-board__column-footer                (if columnFooter gives anything)
+ *           div.block-kanban-board__column-footer                (if columnFooter: on every column)
  *     p.block-kanban-board__hidden#drag                          (if dragLabel and cards can be dragged)
  *     p.block-kanban-board__status[role=status]                  (visually hidden; empty until a move lands)
  *
@@ -40,6 +40,11 @@
  * the board, never the page: narrow, each is most of the board's width and
  * snaps into place; from 30rem they share the width, down to 16rem each,
  * and scroll past that.
+ *
+ * The three per-item slots (`cardContent`, `columnActions`, `columnFooter`)
+ * draw their wrapper on every card or column whenever they are given, since a
+ * port's slot can't tell the block whether it rendered anything; a wrapper
+ * left empty is not displayed.
  *
  * A drag draws its drop indicator from data attributes: a line above the card
  * the dragged one would land before (`data-drop-before`), or after the last
@@ -281,6 +286,12 @@
 
 .block-kanban-board__card-content {
   min-inline-size: 0;
+}
+
+.block-kanban-board__card-content:empty,
+.block-kanban-board__column-actions:empty,
+.block-kanban-board__column-footer:empty {
+  display: none;
 }
 
 .block-kanban-board__card-footer {

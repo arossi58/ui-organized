@@ -206,16 +206,22 @@ describe("KanbanBoard", () => {
         }
       />,
     );
+    // A wrapper on every column and card once the slot is given, empty where it gave nothing.
     expect(text(qa(el, ".block-kanban-board__column-actions"))).toEqual([
       "Add to To do",
       "Add to Doing",
+      "",
     ]);
     expect(text(qa(el, ".block-kanban-board__column-footer"))).toEqual([
       "2 total",
       "1 total",
       "0 total",
     ]);
-    expect(text(qa(el, ".block-kanban-board__card-content"))).toEqual(["Write the brief in To do"]);
+    expect(text(qa(el, ".block-kanban-board__card-content"))).toEqual([
+      "Write the brief in To do",
+      "",
+      "",
+    ]);
     // The footer sits under the body, and the actions at the end of the header.
     const todo = q(el, '[data-column-id="todo"] section');
     expect([...todo.children].map((c) => c.className)).toEqual([

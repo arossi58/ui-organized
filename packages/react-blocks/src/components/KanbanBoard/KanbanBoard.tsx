@@ -213,8 +213,6 @@ export const KanbanBoard = forwardRef<HTMLElement, KanbanBoardProps>(function Ka
           const countId = `${id}n${columnIndex}`;
           const count = kanbanColumnCount(column, { cardCountLabel, limitLabel });
           const target = drop?.columnId === column.id ? drop : null;
-          const head = columnActions?.(column);
-          const foot = columnFooter?.(column);
           return (
             <li key={column.id} className="block-kanban-board__lane" data-column-id={column.id}>
               <section
@@ -246,8 +244,10 @@ export const KanbanBoard = forwardRef<HTMLElement, KanbanBoardProps>(function Ka
                   <span id={countId} className="block-kanban-board__hidden">
                     {count.label}
                   </span>
-                  {head != null && head !== false && (
-                    <div className="block-kanban-board__column-actions">{head}</div>
+                  {columnActions != null && (
+                    <div className="block-kanban-board__column-actions">
+                      {columnActions(column)}
+                    </div>
                   )}
                 </div>
                 <div
@@ -292,7 +292,8 @@ export const KanbanBoard = forwardRef<HTMLElement, KanbanBoardProps>(function Ka
                             moveLabel={formatCartLabel(moveLabel, { title: card.title })}
                             labels={labels}
                             describedBy={canDrag && dragLabel != null ? dragId : undefined}
-                            content={cardContent?.(card, column)}
+                            content={cardContent ? cardContent(card, column) : undefined}
+                            hasContent={cardContent != null}
                             renderLink={renderLink}
                             onCardActivate={onCardActivate}
                             onMove={(target) => moveTo(card.id, target.columnId, target.toIndex)}
@@ -306,8 +307,8 @@ export const KanbanBoard = forwardRef<HTMLElement, KanbanBoardProps>(function Ka
                     </div>
                   )}
                 </div>
-                {foot != null && foot !== false && (
-                  <div className="block-kanban-board__column-footer">{foot}</div>
+                {columnFooter != null && (
+                  <div className="block-kanban-board__column-footer">{columnFooter(column)}</div>
                 )}
               </section>
             </li>
@@ -335,6 +336,7 @@ function KanbanCard({
   labels,
   describedBy,
   content,
+  hasContent,
   renderLink,
   onCardActivate,
   onMove,
@@ -346,6 +348,7 @@ function KanbanCard({
   labels: { moveToLabel: string; moveUpLabel: string; moveDownLabel: string };
   describedBy: string | undefined;
   content: ReactNode;
+  hasContent: boolean;
   renderLink: RenderLink | undefined;
   onCardActivate: ((id: string) => void) | undefined;
   onMove: (target: BlockKanbanMoveTarget) => void;
@@ -365,7 +368,6 @@ function KanbanCard({
     );
   const tags = card.tags ?? [];
   const assignees = card.assignees ?? [];
-  const hasContent = content != null && content !== false;
 
   return (
     <Card padding="sm" className="block-kanban-board__card">

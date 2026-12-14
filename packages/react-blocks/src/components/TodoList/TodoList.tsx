@@ -106,12 +106,18 @@ export const TodoList = forwardRef<HTMLElement, TodoListProps>(function TodoList
       move.drawn.map((id) => ({ id })),
       move.gone,
     );
-    const row = [...(list.current?.querySelectorAll<HTMLElement>("[data-todo-id]") ?? [])].find(
-      (el) => el.dataset.todoId === next,
-    );
-    const target =
-      row?.querySelector<HTMLElement>(".block-todo-list__remove:not([disabled])") ??
-      row?.querySelector<HTMLElement>("input:not([disabled])");
+    // The row named, or failing that (a disabled task has nothing to focus)
+    // the nearest one after it, then before it.
+    const rows = [...(list.current?.querySelectorAll<HTMLElement>("[data-todo-id]") ?? [])];
+    const at = rows.findIndex((el) => el.dataset.todoId === next);
+    const order = at === -1 ? [] : [...rows.slice(at), ...rows.slice(0, at).reverse()];
+    const target = order
+      .map(
+        (row) =>
+          row.querySelector<HTMLElement>(".block-todo-list__remove:not([disabled])") ??
+          row.querySelector<HTMLElement>("input:not([disabled])"),
+      )
+      .find((el) => el != null);
     if (target != null) {
       target.focus();
       return;
@@ -135,11 +141,12 @@ export const TodoList = forwardRef<HTMLElement, TodoListProps>(function TodoList
   const field = useRef<HTMLInputElement>(null);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    // Refused or not, focus goes back to the field: the next keystroke is for it.
+    field.current?.focus();
     const label = todoLabel(draft);
     if (label == null) return;
     onItemAdd?.(label);
     setDraft("");
-    field.current?.focus();
   };
 
   const check = (id: string, completed: boolean) => {

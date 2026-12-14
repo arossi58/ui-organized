@@ -180,6 +180,10 @@ describe("TodoList", () => {
     await submit(el);
     expect(onItemAdd).not.toHaveBeenCalled();
     expect(input.value).toBe("   ");
+    (document.activeElement as HTMLElement | null)?.blur();
+    await act(async () => q(el, '.block-todo-list__add button[type="submit"]').click());
+    expect(onItemAdd).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(input);
 
     await type(el, "  Print badges  ");
     await submit(el);
@@ -297,6 +301,14 @@ describe("TodoList", () => {
     await act(async () => remove(el, "b").click());
     expect(document.activeElement).toBe(q(el, ".block-todo-list__empty"));
     expect(q(el, ".block-todo-list__empty").textContent).toBe("All done");
+  });
+
+  it("skips a disabled task when moving focus, to the nearest one with a control", async () => {
+    // "d" is next after "c", but nothing in it can take focus: "b" is the nearest that can.
+    const { el } = await render(<Held />);
+    await act(async () => remove(el, "c").click());
+    expect(ids(el)).toEqual(["a", "b", "d"]);
+    expect(document.activeElement).toBe(remove(el, "b"));
   });
 
   it("moves focus on when a tick takes a task out of the filter", async () => {
