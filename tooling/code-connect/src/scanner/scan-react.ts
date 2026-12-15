@@ -392,6 +392,9 @@ function toProp(member: ts.TypeElement, sf: ts.SourceFile): PropDefinition | nul
   const name = member.name.text;
   if (activeSkip.has(name)) return null;
   if (!member.type) return null;
+  // A prop typed `never` is one that may not be passed, kept only so passing it
+  // is a type error (Vue's blocks' removed `eyebrow`). It is no prop to list.
+  if (member.type.kind === ts.SyntaxKind.NeverKeyword) return null;
 
   const { defaultValue, description } = readJsDoc(member, sf);
   return {
