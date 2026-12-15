@@ -100,7 +100,7 @@ describe("uiorg theme, per library", () => {
     app("react");
     expect(await theme()).toBe(0);
     const text = stdout();
-    expect(text).toMatch(/✓ Theme covers all \d+ tokens @ui-organized\/react reads/);
+    expect(text).toMatch(/✓ Theme covers all \d+ tokens @ui-organized\/react's components read/);
     expect(text).toMatch(/import '@ui-organized\/tokens\/variables\.css' +\/\/ 1\. token baseline/);
     expect(text).toMatch(/import '@ui-organized\/react\/styles' +\/\/ 2\. component styles/);
     expect(text).toMatch(/import '\.\/styles\/theme\.css' +\/\/ 3\. your theme, last so it wins/);

@@ -182,7 +182,7 @@ export function checkTokenCoverage(
     ];
   }
 
-  if (model) return coveragePerCombination(model, contract.tokens, LIBRARIES[framework]);
+  if (model) return coveragePerCombination(model, contract.tokens, componentsOf(framework));
 
   const declared = declaredTokens(bundle.files.get("theme.css")!);
   const missing = contract.tokens.filter((token) => !declared.has(token));
@@ -190,12 +190,90 @@ export function checkTokenCoverage(
     return [
       {
         severity: "pass",
-        title: `Theme covers all ${contract.tokens.length} tokens ${LIBRARIES[framework]} reads`,
+        title: `Theme covers all ${contract.tokens.length} tokens ${componentsOf(framework)} read`,
         detail: "",
       },
     ];
   }
   return [missingFinding(missing)];
+}
+
+/**
+ * Whose tokens the coverage line counts. Core's contract is the component
+ * stylesheets', and the chart colours aren't in it, so "every token the
+ * library reads" claimed more than was checked. `checkChartTokens` covers those.
+ */
+function componentsOf(framework: Framework): string {
+  return `${LIBRARIES[framework]}'s components`;
+}
+
+// ─── 1a. Chart colours ───────────────────────────────────────────────────────
+
+/**
+ * The chart colours a current Theme Builder export declares, by group.
+ *
+ * Written out, as `INVERSE_TONE` is: charts-core's contract would only be on
+ * disk after an install, and `create --no-install` applies a theme before one.
+ * A test holds this list to `semanticColorMap.ts`, which the export reads.
+ */
+export const CHART_TOKEN_GROUPS: ReadonlyArray<{ name: string; tokens: readonly string[] }> = [
+  {
+    name: "series colours (--color-chart-1…14)",
+    tokens: [
+      ...Array.from({ length: 14 }, (_, i) => `--color-chart-${i + 1}`),
+      "--color-chart-other",
+      "--color-chart-grid",
+      "--color-chart-axis",
+    ],
+  },
+  {
+    name: "brand palette (--color-chart-brand-*)",
+    tokens: [
+      "--color-chart-brand",
+      ...Array.from({ length: 4 }, (_, i) => `--color-chart-brand-${i + 1}`),
+      ...Array.from({ length: 7 }, (_, i) => `--color-chart-brand-seq-${i + 1}`),
+    ],
+  },
+  {
+    name: "sequential scale (--color-chart-seq-*)",
+    tokens: Array.from({ length: 7 }, (_, i) => `--color-chart-seq-${i + 1}`),
+  },
+  {
+    name: "diverging scale (--color-chart-div-*)",
+    tokens: Array.from({ length: 9 }, (_, i) => `--color-chart-div-${i + 1}`),
+  },
+];
+
+const CHARTS_PACKAGE = /^@ui-organized\/(?:(?:react|svelte|vue|angular)-charts|charts-core)$/;
+
+/**
+ * A theme exported before 6.4 has no chart colours, so the charts keep the
+ * default palette rather than following the brand. Nothing breaks, which is
+ * why it went unnoticed: a warning, and only when the project has charts.
+ */
+export function checkChartTokens(bundle: Bundle, project: Project): Finding[] {
+  const charts = Object.keys(project.dependencies).find((name) => CHARTS_PACKAGE.test(name));
+  if (!charts) return [];
+  const declared = declaredTokens(bundle.files.get("theme.css")!);
+  const all = CHART_TOKEN_GROUPS.flatMap((g) => g.tokens);
+  const missing = CHART_TOKEN_GROUPS.filter((g) => g.tokens.some((t) => !declared.has(t)));
+  if (missing.length === 0) {
+    return [{ severity: "pass", title: `Theme covers all ${all.length} chart colours ${charts} reads`, detail: "" }];
+  }
+  return [
+    {
+      severity: "warning",
+      title:
+        missing.length === CHART_TOKEN_GROUPS.length
+          ? "Theme has no chart colours"
+          : `Theme is missing chart colours: ${listed(missing.map((g) => g.name.replace(/ \(.*/, "")))}`,
+      detail:
+        `Missing: ${missing.map((g) => g.name).join(", ")}.\n` +
+        `This app uses ${charts}, so its charts will keep the default palette instead of following your brand. ` +
+        "Themes exported before 6.4 have none, or only some, of them. " +
+        "Re-export the theme from the 6.4 Theme Builder (or later) to add them.",
+    },
+  ];
 }
 
 const MISSING_ADVICE =
@@ -225,7 +303,7 @@ function coveragePerCombination(model: ThemeModel, tokens: string[], library: st
     const names = combinations(model.groups).map((s) => comboName(model.groups, ids, s));
     const where =
       count === 1 ? "" : count === 2 ? ` in both ${names[0]} and ${names[1]}` : ` in all ${count} mode combinations`;
-    return [{ severity: "pass", title: `Theme covers all ${tokens.length} tokens ${library} reads${where}`, detail: "" }];
+    return [{ severity: "pass", title: `Theme covers all ${tokens.length} tokens ${library} read${where}`, detail: "" }];
   }
 
   // Missing the same everywhere: say it once, as for a theme without modes.

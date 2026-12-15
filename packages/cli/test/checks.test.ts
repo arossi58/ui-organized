@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { iconsModuleSource } from "@ui-organized/tokens/theme-document";
@@ -12,7 +12,9 @@ import {
   readIconSettings,
 } from "../src/bundle.js";
 import {
+  CHART_TOKEN_GROUPS,
   checkCascade,
+  checkChartTokens,
   checkFontsPresent,
   checkIconAdapter,
   checkInverseTone,
@@ -413,5 +415,52 @@ describe("applying", () => {
   it("leaves an icons.ts that genuinely uses the import alone", () => {
     const real = `import { IconProvider } from "@ui-organized/react";\nexport const Wrapped = () => <IconProvider library="lucide" />;\n`;
     expect(normaliseIcons(real)).toBe(real);
+  });
+});
+
+describe("chart colours", () => {
+  const ALL = CHART_TOKEN_GROUPS.flatMap((g) => g.tokens);
+  const withCharts = (deps: Record<string, string> = { "@ui-organized/react-charts": "^6.4.0" }) =>
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ dependencies: { "@ui-organized/react": "^6.4.0", ...deps } }));
+  const themeWith = (tokens: readonly string[]) =>
+    loadBundle(bundleDir({ "theme.css": `:root {\n${tokens.map((t) => `  ${t}: #000;`).join("\n")}\n}` }));
+
+  // The list is written out in checks.ts; this holds it to what the export writes.
+  it("lists every chart colour the Theme Builder exports", () => {
+    const map = readFileSync(join(import.meta.dirname, "../../utils/src/semanticColorMap.ts"), "utf8");
+    const exported = new Set([...map.matchAll(/"(--color-chart-[\w-]+)"\s*:/g)].map((m) => m[1]));
+    expect(new Set(ALL)).toEqual(exported);
+  });
+
+  it("warns, without blocking, when the project has charts and the theme has none", () => {
+    withCharts();
+    const [finding] = checkChartTokens(themeWith(["--color-surface-primary"]), inspectProject(dir));
+    expect(finding!.severity).toBe("warning");
+    expect(finding!.title).toBe("Theme has no chart colours");
+    expect(finding!.detail).toContain("This app uses @ui-organized/react-charts");
+    expect(finding!.detail).toContain("Re-export the theme from the 6.4 Theme Builder");
+  });
+
+  it("names the groups a partly old theme lacks", () => {
+    withCharts({ "@ui-organized/svelte-charts": "^6.4.0" });
+    const series = CHART_TOKEN_GROUPS[0]!.tokens;
+    const [finding] = checkChartTokens(themeWith(series), inspectProject(dir));
+    expect(finding!.title).toBe(
+      "Theme is missing chart colours: brand palette, sequential scale and diverging scale",
+    );
+    expect(finding!.detail).toContain("--color-chart-brand-*");
+    expect(finding!.detail).not.toContain("--color-chart-1…14");
+  });
+
+  it("passes a theme with all of them", () => {
+    withCharts();
+    expect(checkChartTokens(themeWith(ALL), inspectProject(dir))).toEqual([
+      { severity: "pass", title: `Theme covers all ${ALL.length} chart colours @ui-organized/react-charts reads`, detail: "" },
+    ]);
+  });
+
+  it("says nothing in a project without charts", () => {
+    withCharts({});
+    expect(checkChartTokens(themeWith([]), inspectProject(dir))).toEqual([]);
   });
 });

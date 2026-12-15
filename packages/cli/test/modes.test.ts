@@ -92,7 +92,7 @@ describe("applying a theme with mode groups", () => {
     const text = stdout();
     expect(text).toContain("· Modes: Brand (teal*, violet) · Color (light*, dark)");
     expect(text).toContain(
-      `✓ Theme covers all ${CONTRACT.length} tokens @ui-organized/react reads in all 4 mode combinations`,
+      `✓ Theme covers all ${CONTRACT.length} tokens @ui-organized/react's components read in all 4 mode combinations`,
     );
     expect(text).toContain("✓ Fonts declared for Oswald, Inter and Fraunces");
     expect(text).toContain('      <html data-brand="teal" data-theme="light">');
@@ -108,7 +108,7 @@ describe("applying a theme with mode groups", () => {
     const text = stdout();
     expect(text).toContain("· Modes: Color (light*, dark)");
     expect(text).toMatch(
-      /✓ Theme covers all \d+ tokens @ui-organized\/react reads in both Light and Dark/,
+      /✓ Theme covers all \d+ tokens @ui-organized\/react's components read in both Light and Dark/,
     );
     expect(text).not.toContain("Pick the modes");
   });
@@ -153,7 +153,7 @@ describe("theme.css against theme.json", () => {
     expect(text).toContain("! theme.css doesn't match theme.json");
     expect(text).toMatch(/Only in theme\.css: --color-[\w-]+: hotpink/);
     expect(text).toContain(
-      `✓ Theme covers all ${CONTRACT.length} tokens @ui-organized/react reads\n`,
+      `✓ Theme covers all ${CONTRACT.length} tokens @ui-organized/react's components read\n`,
     );
   });
 

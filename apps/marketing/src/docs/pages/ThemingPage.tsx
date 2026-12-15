@@ -108,7 +108,7 @@ const CLI_APPLY = `npx @ui-organized/cli theme ~/Downloads/my-theme.zip`;
 
 const cliCheck = (framework: DocFramework) => `npx @ui-organized/cli theme ~/Downloads/my-theme.zip --dry-run
 
-✓ Theme covers all ${tokenContract.tokens.length} tokens @ui-organized/${framework} reads
+✓ Theme covers all ${tokenContract.tokens.length} tokens @ui-organized/${framework}'s components read
 ✓ Fonts declared for Oswald and Inter`;
 
 /**

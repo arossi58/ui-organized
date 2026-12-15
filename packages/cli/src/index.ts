@@ -12,6 +12,7 @@ import {
 } from "./bundle.js";
 import {
   checkCascade,
+  checkChartTokens,
   checkFontsPresent,
   checkFontWeights,
   checkIconAdapter,
@@ -395,6 +396,7 @@ async function applyTheme(options: Options): Promise<number> {
     ...target.findings,
     ...prepared.findings,
     ...checkTokenCoverage(bundle, project, framework, prepared.exact ? model : undefined),
+    ...checkChartTokens(bundle, project),
     ...checkInverseTone(bundle),
     ...checkFontsPresent(bundle, fonts),
     ...(await checkFontWeights(fonts, { offline: options.offline })),

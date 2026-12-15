@@ -228,6 +228,16 @@ describe("uiorg theme sync", () => {
     expect(page()).toBe(PAGE);
   });
 
+  it("warns about a theme without chart colours in an app with charts, and still syncs", async () => {
+    starter();
+    const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+    pkg.dependencies["@ui-organized/react-charts"] = "^6.4.0";
+    write("package.json", JSON.stringify(pkg));
+    expect(await sync()).toBe(0);
+    expect(stdout()).toContain("! Theme has no chart colours");
+    expect(stdout()).toContain("Re-export the theme from the 6.4 Theme Builder");
+  });
+
   it("explains the markers when the page has none", async () => {
     starter();
     write("index.html", "<!doctype html><html><head></head></html>");
