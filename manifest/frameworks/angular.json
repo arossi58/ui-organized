@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-15T18:56:47.636Z",
+  "generatedAt": "2026-12-15T22:00:56.874Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -841,6 +841,13 @@
           "description": "The block's: `link-neutral` unless it asks for another, such as FeatureGrid's `link`."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "The Button's `loading` input, as the caller binds it."
+        },
+        {
           "name": "size",
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
@@ -849,8 +856,8 @@
         }
       ],
       "usageSnippet": "<!-- a[uioBlockLinkButton], button[uioBlockLinkButton] -->",
-      "propSignatureHash": "sha256:5d9c2bbb4043835e",
-      "lastSyncedAt": "2026-12-13T14:41:21.436Z",
+      "propSignatureHash": "sha256:9ed0c9feb7330033",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -4827,22 +4834,22 @@
         },
         {
           "name": "description",
-          "type": "string",
+          "type": "string | undefined",
           "required": false,
           "defaultValue": "this.navLink.description as ReturnType<UioNavigationMenuLink[\"description\"]>",
           "description": "The link's: a line under the title, in a panel."
         },
         {
           "name": "icon",
-          "type": "string | IconGlyph",
+          "type": "string | IconGlyph | undefined",
           "required": false,
           "defaultValue": "this.navLink.icon as ReturnType<UioNavigationMenuLink[\"icon\"]>",
           "description": "The link's: an icon before the title, in a panel."
         }
       ],
       "usageSnippet": "<!-- a[uioHeaderNavMenuLink] -->",
-      "propSignatureHash": "sha256:0c5ac34376990406",
-      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "propSignatureHash": "sha256:ee18d3ade68a839b",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -16047,6 +16054,13 @@
       "reactName": "Accordion",
       "props": [
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Not an override of the base's `disabled`, deliberately."
+        },
+        {
           "name": "headingLevel",
           "type": "2 | 3 | 4 | 5 | 6",
           "required": false,
@@ -16085,8 +16099,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioAccordion] -->",
-      "propSignatureHash": "sha256:98cb884a7783c7fa",
-      "lastSyncedAt": "2026-12-13T03:09:04.792Z",
+      "propSignatureHash": "sha256:c5a8acdec38d12f7",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft",
       "referencedTypes": {
         "AccordionItem": "{ value: string | number; title: string | TemplateRef<unknown>; content?: string | TemplateRef<unknown>; disabled?: boolean }"
@@ -17152,6 +17166,12 @@
           "defaultValue": "1"
         },
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
           "name": "error",
           "type": "boolean | string",
           "required": false,
@@ -17194,8 +17214,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioCheckboxCardGroup] -->",
-      "propSignatureHash": "sha256:e074772610fec77f",
-      "lastSyncedAt": "2026-11-25T21:19:16.621Z",
+      "propSignatureHash": "sha256:9ee524e9c5dc1097",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft",
       "referencedTypes": {
         "SelectionCardOption": "{ value: string; label: string; description?: string; icon?: string | IconGlyph; disabled?: boolean }"
@@ -17225,6 +17245,13 @@
           "description": "Two-way: bind with [(checked)]."
         },
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "`disabled` comes from the caller *or* from a reactive form's disabled state."
+        },
+        {
           "name": "indeterminate",
           "type": "boolean",
           "required": false,
@@ -17248,8 +17275,8 @@
         }
       ],
       "usageSnippet": "<!-- label[uioCheckbox] -->",
-      "propSignatureHash": "sha256:bd1da210c778964c",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:0e3c85aa9c8268ee",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -17519,6 +17546,13 @@
       "reactName": "Collapsible",
       "props": [
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Not an override of the base's `disabled`, deliberately."
+        },
+        {
           "name": "open",
           "type": "boolean",
           "required": false,
@@ -17527,8 +17561,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioCollapsible] -->",
-      "propSignatureHash": "sha256:46820cc1e2c53b89",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:f62e53926db1f7eb",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -17694,6 +17728,13 @@
           "description": "With `multiple`: the clear-all button's accessible name."
         },
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "`disabled` comes from the caller *or* from a reactive form's disabled state."
+        },
+        {
           "name": "emptyMessage",
           "type": "string",
           "required": false,
@@ -17772,8 +17813,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioCombobox] -->",
-      "propSignatureHash": "sha256:c01b1b4754af109f",
-      "lastSyncedAt": "2026-11-25T23:35:27.095Z",
+      "propSignatureHash": "sha256:170798c42b473f18",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft",
       "referencedTypes": {
         "ComboboxOption": "{ value: string; label: string; disabled?: boolean }"
@@ -18083,6 +18124,12 @@
       "reactName": "DateInput",
       "props": [
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
           "name": "error",
           "type": "boolean | string",
           "required": false,
@@ -18142,8 +18189,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioDateInput] -->",
-      "propSignatureHash": "sha256:1792553b6103668a",
-      "lastSyncedAt": "2026-11-30T23:54:48.773Z",
+      "propSignatureHash": "sha256:fa53f6b5515dd8cb",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -18156,6 +18203,12 @@
       "selector": "div[uioDatePicker]",
       "reactName": "DatePicker",
       "props": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
         {
           "name": "error",
           "type": "boolean | string",
@@ -18246,8 +18299,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioDatePicker] -->",
-      "propSignatureHash": "sha256:491cb2726deec304",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:775cd75e92684a50",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -18376,6 +18429,12 @@
       "reactName": "DateTimeInput",
       "props": [
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
           "name": "error",
           "type": "boolean | string",
           "required": false,
@@ -18435,8 +18494,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioDateTimeInput] -->",
-      "propSignatureHash": "sha256:1792553b6103668a",
-      "lastSyncedAt": "2026-11-30T23:54:48.773Z",
+      "propSignatureHash": "sha256:fa53f6b5515dd8cb",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -18830,6 +18889,12 @@
           "description": "Grows the input to fit its content instead of filling the width."
         },
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
           "name": "error",
           "type": "boolean | string",
           "required": false,
@@ -18859,6 +18924,13 @@
           "name": "placeholder",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Neither of these overrides its `UioPart` field, deliberately."
         },
         {
           "name": "required",
@@ -18893,8 +18965,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioEditable] -->",
-      "propSignatureHash": "sha256:74a6b595791fa8c7",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:5cac989318e0c309",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -19054,6 +19126,13 @@
       "reactName": "Field",
       "props": [
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Disabled if the caller says so, **or** if an enclosing `UioFieldset` is."
+        },
+        {
           "name": "invalid",
           "type": "boolean",
           "required": false,
@@ -19079,8 +19158,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioField] -->",
-      "propSignatureHash": "sha256:4327495a3ba60a3a",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:b9625f9b5f537ad1",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -19092,10 +19171,30 @@
       "importStatement": "import { UioFieldControl } from '@ui-organized/angular';",
       "selector": "input[uioFieldControl], select[uioFieldControl], textarea[uioFieldControl]",
       "reactName": "FieldControl",
-      "props": [],
+      "props": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "The control's own copies of the three form states, OR'd with the field's."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        }
+      ],
       "usageSnippet": "<!-- input[uioFieldControl], select[uioFieldControl], textarea[uioFieldControl] -->",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:21db00742fa33719",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -19213,6 +19312,12 @@
           "defaultValue": "false"
         },
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
           "name": "dropzoneLabel",
           "type": "string",
           "required": false,
@@ -19307,8 +19412,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioFileUpload] -->",
-      "propSignatureHash": "sha256:274085438121bf52",
-      "lastSyncedAt": "2026-11-25T22:45:03.731Z",
+      "propSignatureHash": "sha256:7e6b6b6d6b8b2898",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft",
       "referencedTypes": {
         "FileUploadStatus": "{ progress?: number; error?: string }"
@@ -19718,6 +19823,13 @@
           "required": false
         },
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "`disabled` comes from the caller *or* from a reactive form's disabled state."
+        },
+        {
           "name": "endAddon",
           "type": "string",
           "required": false,
@@ -19771,6 +19883,13 @@
           "required": false
         },
         {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Read-only, on the control rather than on the field — so the root reports no `data-readonly`, for the reason the note above gives for `data-disabled`: Ark's `Field.Root` is never told about a read-only *input* either, and the `readonly` attribute is already on the element the stylesheet selects."
+        },
+        {
           "name": "required",
           "type": "boolean",
           "required": false,
@@ -19818,8 +19937,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioInput] -->",
-      "propSignatureHash": "sha256:08ee6d7dd9860368",
-      "lastSyncedAt": "2026-11-25T17:37:01.086Z",
+      "propSignatureHash": "sha256:68f42ca2cec12638",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -20060,6 +20179,13 @@
       "reactName": "Listbox",
       "props": [
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "`disabled` comes from the caller *or* from a reactive form's disabled state."
+        },
+        {
           "name": "emptyMessage",
           "type": "string",
           "required": false,
@@ -20103,8 +20229,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioListbox] -->",
-      "propSignatureHash": "sha256:ebf7c603ac557e58",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:a66f27beb3c963a6",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft",
       "referencedTypes": {
         "ListboxOption": "{ value: string; label: string; disabled?: boolean; group?: string }"
@@ -21157,6 +21283,13 @@
       "reactName": "NumberField",
       "props": [
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "`disabled` comes from the caller *or* from a reactive form's disabled state."
+        },
+        {
           "name": "error",
           "type": "boolean | string",
           "required": false,
@@ -21200,6 +21333,13 @@
           "required": false
         },
         {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Not an override of the base's `readOnly`, deliberately."
+        },
+        {
           "name": "required",
           "type": "boolean",
           "required": false,
@@ -21224,8 +21364,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioNumberField] -->",
-      "propSignatureHash": "sha256:66c44d8d522ede65",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:4ad27cae2b05e946",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -21531,6 +21671,13 @@
           "required": false
         },
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "`disabled` comes from the caller *or* from a reactive form's disabled state."
+        },
+        {
           "name": "error",
           "type": "boolean | string",
           "required": false,
@@ -21576,8 +21723,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioPasswordInput] -->",
-      "propSignatureHash": "sha256:939955e4ca1bf7b6",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:3e554621cbf2bc89",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -21596,6 +21743,13 @@
           "required": false,
           "defaultValue": "false",
           "description": "Blurs the focused cell once the code is complete."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "`disabled` comes from the caller *or* from a reactive form's disabled state."
         },
         {
           "name": "error",
@@ -21683,8 +21837,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioPinInput] -->",
-      "propSignatureHash": "sha256:41456523966f90d4",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:c692ea16fbefa348",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -22062,6 +22216,12 @@
           "defaultValue": "1"
         },
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
           "name": "error",
           "type": "boolean | string",
           "required": false,
@@ -22103,8 +22263,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioRadioCardGroup] -->",
-      "propSignatureHash": "sha256:cde60933ef590552",
-      "lastSyncedAt": "2026-11-25T21:19:16.621Z",
+      "propSignatureHash": "sha256:07b81e529782302a",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft",
       "referencedTypes": {
         "SelectionCardOption": "{ value: string; label: string; description?: string; icon?: string | IconGlyph; disabled?: boolean }"
@@ -22125,6 +22285,13 @@
           "type": "string",
           "required": false,
           "description": "Only used when the group has no visible `label`."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "`disabled` comes from the caller *or* from a reactive form's disabled state."
         },
         {
           "name": "label",
@@ -22156,8 +22323,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioRadioGroup] -->",
-      "propSignatureHash": "sha256:5d6b53f377e55f30",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:9fcdf9021b441655",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft",
       "referencedTypes": {
         "RadioOption": "{ value: string; label: string; disabled?: boolean; error?: string }"
@@ -22294,6 +22461,12 @@
           "defaultValue": "DEFAULT_COUNT"
         },
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
           "name": "error",
           "type": "boolean | string",
           "required": false,
@@ -22315,6 +22488,13 @@
           "required": false,
           "defaultValue": "rating",
           "description": "Ark's default, so an unnamed rating still submits under a sensible key."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Neither of these overrides its `UioPart` field, deliberately."
         },
         {
           "name": "required",
@@ -22343,8 +22523,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioRatingGroup] -->",
-      "propSignatureHash": "sha256:92fe378eda05541a",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:d725e89f45ef601b",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -22356,10 +22536,18 @@
       "importStatement": "import { UioScrollArea } from '@ui-organized/angular';",
       "selector": "div[uioScrollArea]",
       "reactName": "ScrollArea",
-      "props": [],
+      "props": [
+        {
+          "name": "orientation",
+          "type": "\"vertical\" | \"horizontal\" | \"both\"",
+          "required": false,
+          "defaultValue": "vertical",
+          "description": "Which scrollbars to draw, under a property name that is not `orientation`."
+        }
+      ],
       "usageSnippet": "<!-- div[uioScrollArea] -->",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:bdbd6b38ea84863a",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -22383,6 +22571,13 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "true"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "`disabled` comes from the caller *or* from a reactive form's disabled state."
         },
         {
           "name": "error",
@@ -22431,8 +22626,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioSearchInput] -->",
-      "propSignatureHash": "sha256:b7e07c0899c9e8ce",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:b993f8ce9f048d2e",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -22450,6 +22645,13 @@
           "type": "string",
           "required": false,
           "description": "The control renders no Label part, so this is the only thing that can name it."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "`disabled` comes from the caller *or* from a reactive form's disabled state."
         },
         {
           "name": "items",
@@ -22476,8 +22678,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioSegmentedControl] -->",
-      "propSignatureHash": "sha256:43116cf6410692e4",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:2a3956ef0bad4950",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft",
       "referencedTypes": {
         "SegmentedControlItem": "{ value: string; label: string; icon?: string | IconGlyph; disabled?: boolean }"
@@ -22499,6 +22701,13 @@
           "required": false,
           "defaultValue": "Clear all",
           "description": "With `multiple`: the clear-all button's accessible name."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "`disabled` comes from the caller *or* from a reactive form's disabled state."
         },
         {
           "name": "error",
@@ -22579,8 +22788,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioSelect] -->",
-      "propSignatureHash": "sha256:a10f8b6c269d8c41",
-      "lastSyncedAt": "2026-11-25T23:35:27.095Z",
+      "propSignatureHash": "sha256:b1b6ea6be7ecec61",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft",
       "referencedTypes": {
         "SelectOption": "{ value: string; label: string; disabled?: boolean }"
@@ -23158,6 +23367,13 @@
           "description": "Two-way: bind with [(checked)]."
         },
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "`disabled` comes from the caller *or* from a reactive form's disabled state."
+        },
+        {
           "name": "label",
           "type": "string",
           "required": false
@@ -23175,8 +23391,8 @@
         }
       ],
       "usageSnippet": "<!-- label[uioSwitch] -->",
-      "propSignatureHash": "sha256:28f933bdb2adbb84",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:06ceaf93a7d19f5d",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -23378,6 +23594,13 @@
           "description": "Splits typed or pasted text into several tags."
         },
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "`disabled` comes from the caller *or* from a reactive form's disabled state."
+        },
+        {
           "name": "editable",
           "type": "boolean",
           "required": false,
@@ -23444,8 +23667,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioTagsInput] -->",
-      "propSignatureHash": "sha256:5c5039c0fa17ab9c",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:ba9715f008555af8",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -23458,6 +23681,13 @@
       "selector": "div[uioTextArea]",
       "reactName": "TextArea",
       "props": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "`disabled` comes from the caller *or* from a reactive form's disabled state."
+        },
         {
           "name": "error",
           "type": "boolean | string",
@@ -23529,8 +23759,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioTextArea] -->",
-      "propSignatureHash": "sha256:c149a28ee2b28bb4",
-      "lastSyncedAt": "2026-12-14T03:30:14.630Z",
+      "propSignatureHash": "sha256:90c74f6cfa63c76d",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
@@ -23640,6 +23870,12 @@
       "reactName": "Toggle",
       "props": [
         {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
           "name": "icon",
           "type": "string | IconGlyph",
           "required": false
@@ -23670,8 +23906,8 @@
         }
       ],
       "usageSnippet": "<!-- button[uioToggle] -->",
-      "propSignatureHash": "sha256:86ca35c805126396",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:1798099fac02214c",
+      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
       "status": "draft"
     },
     {
