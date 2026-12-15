@@ -34,14 +34,17 @@
 
 import {
   resolveTarget,
+  slotNamesOf,
   surfaceFromSources,
+  textSlotNamesOf,
   type DocFramework,
   type FrameworkSurface,
   type FrameworkTarget,
 } from "@ui-organized/code-connect/browser";
 // Svelte's and Vue's slots, as each library's own scan recorded them: Svelte's
-// `Snippet` props and Vue's `<slot>` tags. `?slots` reads just those names out
-// of the scan (framework-slots.ts), not the whole manifest.
+// `Snippet` props and Vue's `<slot>` tags, with the props named like them (a
+// slot that has a text prop beside it keeps text as a prop). `?slots` reads just
+// those out of the scan (framework-slots.ts), not the whole manifest.
 import svelteSlots from "../../../../../manifest/frameworks/svelte.json?slots";
 import vueSlots from "../../../../../manifest/frameworks/vue.json?slots";
 import { docsComponents, manifest } from "../registry";
@@ -175,7 +178,8 @@ export const frameworkSurfaces: Record<DocFramework, FrameworkSurface> = {
       { packageName: "@ui-organized/svelte-charts", barrels: Object.values(svelteChartsBarrel) },
       { packageName: "@ui-organized/svelte-blocks", barrels: Object.values(svelteBlocksBarrel) },
     ],
-    slotNames: svelteSlots,
+    slotNames: slotNamesOf(svelteSlots),
+    textSlotNames: textSlotNamesOf("svelte", svelteSlots),
   }),
   vue: surfaceFromSources("vue", {
     barrels: Object.values(vueBarrel),
@@ -184,7 +188,8 @@ export const frameworkSurfaces: Record<DocFramework, FrameworkSurface> = {
       { packageName: "@ui-organized/vue-charts", barrels: Object.values(vueChartsBarrel) },
       { packageName: "@ui-organized/vue-blocks", barrels: Object.values(vueBlocksBarrel) },
     ],
-    slotNames: vueSlots,
+    slotNames: slotNamesOf(vueSlots),
+    textSlotNames: textSlotNamesOf("vue", vueSlots),
   }),
   angular: surfaceFromSources("angular", {
     barrels: Object.values(angularBarrel),

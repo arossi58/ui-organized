@@ -311,20 +311,26 @@
      collapsed state is exactly one icon square wide, so it squeezed the items
      and clipped the selected one. The faded edges below say there is more. */
   scrollbar-width: none;
-  /* Each edge fades out only while there is more past it: the top once it has
-     scrolled, the bottom until it reaches the end. Driven by the nav's own
-     scroll position, so it needs no script; a nav that doesn't scroll has an
-     inactive timeline and no fade, and so does a browser without scroll-driven
-     animations. */
-  mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    rgb(0 0 0) var(--sidebar-nav-fade-start),
-    rgb(0 0 0) calc(100% - var(--sidebar-nav-fade-end)),
-    transparent
-  );
-  animation: sidebar-nav-fade linear both;
-  animation-timeline: scroll(self);
+}
+
+/* Each edge fades out only while there is more past it: the top once it has
+   scrolled, the bottom until it reaches the end. Driven by the nav's own
+   scroll position, so it needs no script; a nav that doesn't scroll has an
+   inactive timeline and no fade. A browser without scroll-driven animations
+   (Firefox today) gets no fade at all: there the animation would run once with
+   no duration and stick on its last frame, fading the top edge for good. */
+@supports (animation-timeline: scroll()) {
+  .sidebar__nav {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      rgb(0 0 0) var(--sidebar-nav-fade-start),
+      rgb(0 0 0) calc(100% - var(--sidebar-nav-fade-end)),
+      transparent
+    );
+    animation: sidebar-nav-fade linear both;
+    animation-timeline: scroll(self);
+  }
 }
 
 .sidebar__nav::-webkit-scrollbar {

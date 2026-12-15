@@ -28,6 +28,7 @@ import {
   slotsFromNames,
   surfaceFromSources,
   svelteSlotNames,
+  textSlotNamesOf,
   unsupportedArgs,
   vueSlotNames,
   type FrameworkSurface,
@@ -886,5 +887,116 @@ describe("an Angular host's own attributes", () => {
   it("still names an attribute the host element doesn't take", () => {
     const target = resolveTarget("angular", "Tag", surface)!;
     expect(unsupportedArgs(target, { label: "Hi", href: "/x" })).toEqual(["href"]);
+  });
+});
+
+// ─── Text in a slot-only prop ────────────────────────────────────────────────
+
+describe("text for content a component takes only in a slot", () => {
+  const SVELTE_SCAN = {
+    components: [
+      {
+        codeName: "KanbanBoard",
+        slots: ["actions", "emptyColumn"],
+        props: [
+          { name: "actions", type: "Snippet" },
+          { name: "emptyColumn", type: "Snippet" },
+          { name: "columns", type: "KanbanBoardColumn[]" },
+        ],
+      },
+      {
+        codeName: "BarChart",
+        slots: ["description"],
+        props: [{ name: "description", type: "string | Snippet" }],
+      },
+      {
+        codeName: "Range",
+        slots: ["startLabel"],
+        props: [{ name: "startLabel", type: "string | number | Snippet" }],
+      },
+    ],
+  };
+  const VUE_SCAN = {
+    components: [
+      {
+        codeName: "KanbanBoard",
+        slots: ["actions", "empty-column"],
+        props: [{ name: "columns", type: "KanbanBoardColumn[]" }],
+      },
+      {
+        codeName: "Input",
+        slots: ["start-addon"],
+        props: [{ name: "startAddon", type: "string" }],
+      },
+      {
+        codeName: "CallToAction",
+        slots: ["actions", "default"],
+        props: [{ name: "title", type: "string" }],
+      },
+    ],
+  };
+  const surface = (framework: "svelte" | "vue") => {
+    const scan = framework === "svelte" ? SVELTE_SCAN : VUE_SCAN;
+    return surfaceFromSources(framework, {
+      barrels: [`export { KanbanBoard, BarChart, Range, Input, CallToAction } from "./x";`],
+      slotNames: slotNamesOf(scan),
+      textSlotNames: textSlotNamesOf(framework, scan),
+    });
+  };
+  const usage = (framework: "svelte" | "vue", codeName: string, args: Record<string, unknown>) =>
+    frameworkUsage(resolveTarget(framework, codeName, surface(framework))!, args);
+
+  it("reads which slots also have a prop that takes text", () => {
+    expect(textSlotNamesOf("svelte", SVELTE_SCAN)).toEqual({
+      KanbanBoard: [],
+      BarChart: ["description"],
+      Range: ["startLabel"],
+    });
+    expect(textSlotNamesOf("vue", VUE_SCAN)).toEqual({
+      KanbanBoard: [],
+      Input: ["start-addon"],
+      CallToAction: [],
+    });
+    // A scan without props says nothing, so nothing is marked.
+    expect(
+      textSlotNamesOf("vue", { components: [{ codeName: "Hero", slots: ["actions"] }] }),
+    ).toEqual({});
+    expect(slotsFromNames("vue", { Hero: ["actions"] }, {})).toEqual({
+      Hero: { actions: { name: "actions" } },
+    });
+  });
+
+  it("goes in a Svelte snippet, not an attribute", () => {
+    expect(usage("svelte", "KanbanBoard", { emptyColumn: "No cards" })).toBe(
+      "<KanbanBoard>{#snippet emptyColumn()}No cards{/snippet}</KanbanBoard>",
+    );
+  });
+
+  it("goes in a Vue template, not an attribute", () => {
+    expect(usage("vue", "KanbanBoard", { emptyColumn: "No cards" })).toBe(
+      "<KanbanBoard><template #empty-column>No cards</template></KanbanBoard>",
+    );
+    expect(usage("vue", "CallToAction", { title: "Hi", actions: "Get started" })).toBe(
+      [
+        "<CallToAction",
+        '  title="Hi"',
+        ">",
+        "  <template #actions>Get started</template>",
+        "</CallToAction>",
+      ].join("\n"),
+    );
+  });
+
+  it("stays a prop where a prop of that name takes text", () => {
+    expect(usage("svelte", "BarChart", { description: "Revenue" })).toBe(
+      '<BarChart description="Revenue" />',
+    );
+    expect(usage("svelte", "Range", { startLabel: "Low" })).toBe('<Range startLabel="Low" />');
+    expect(usage("vue", "Input", { startAddon: "$" })).toBe('<Input start-addon="$" />');
+  });
+
+  it("is not reported as a prop the component lacks", () => {
+    const target = resolveTarget("svelte", "KanbanBoard", surface("svelte"))!;
+    expect(unsupportedArgs(target, { emptyColumn: "No cards" })).toEqual([]);
   });
 });

@@ -20,11 +20,17 @@ interface ImportMeta {
 }
 
 /**
- * A Svelte or Vue scan's recorded slots, by component, through the
- * `framework-slots` plugin (framework-slots.ts): `{ CallToAction: ["actions"] }`.
+ * A Svelte or Vue scan's recorded slots, and the props named like them, by
+ * component, through the `framework-slots` plugin (framework-slots.ts).
  */
 declare module "*.json?slots" {
-  const slots: Readonly<Record<string, readonly string[]>>;
+  const slots: {
+    components: ReadonlyArray<{
+      codeName: string;
+      slots: readonly string[];
+      props: ReadonlyArray<{ name: string; type: string }>;
+    }>;
+  };
   export default slots;
 }
 

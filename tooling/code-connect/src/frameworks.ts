@@ -307,6 +307,12 @@ export interface FrameworkSlot {
   marker?: string;
   /** Angular only, and only on a resolved target: where that marker attaches. */
   selector?: AngularSelector;
+  /**
+   * Svelte and Vue: the component takes this content only here, with no prop
+   * of the name that takes text. Text for it then goes in the slot too, as an
+   * Angular template slot's does. Absent means unknown, or a prop takes text.
+   */
+  only?: true;
 }
 
 /** `item-media` → `itemMedia`, the React spelling a slot is filed under. */
@@ -364,26 +370,74 @@ export function vueSlotNames(source: string): string[] {
 export function slotsFromNames(
   framework: "svelte" | "vue",
   names: Readonly<Record<string, readonly string[]>>,
+  textSlots?: Readonly<Record<string, readonly string[]>>,
 ): Record<string, Record<string, FrameworkSlot>> {
   const out: Record<string, Record<string, FrameworkSlot>> = {};
   for (const [component, slotNames] of Object.entries(names)) {
     if (!slotNames.length) continue;
+    const text = textSlots?.[component];
     out[component] = Object.fromEntries(
       slotNames.map((name) => {
         const prop = framework === "svelte" ? name : name === "default" ? "children" : camelProp(name);
-        return [prop, { name }];
+        // The default slot's text is content between the tags already; `only`
+        // is for a named slot whose text would otherwise land in an attribute.
+        const only = text !== undefined && prop !== "children" && !text.includes(name);
+        return [prop, only ? { name, only: true as const } : { name }];
       }),
     );
   }
   return out;
 }
 
+/** The part of a Svelte or Vue scan that says how each component takes its content. */
+export interface ScannedSlots {
+  components: ReadonlyArray<{
+    codeName: string;
+    slots?: readonly string[];
+    props?: ReadonlyArray<{ name: string; type: string }>;
+  }>;
+}
+
 /** Each component's recorded `slots` in a library's scan, by component name. */
-export function slotNamesOf(scan: {
-  components: ReadonlyArray<{ codeName: string; slots?: readonly string[] }>;
-}): Record<string, readonly string[]> {
+export function slotNamesOf(scan: ScannedSlots): Record<string, readonly string[]> {
   return Object.fromEntries(
     scan.components.filter((c) => c.slots?.length).map((c) => [c.codeName, c.slots!] as const),
+  );
+}
+
+/** A Svelte prop type that takes text: a union with `string`, `number` or a string literal. */
+function takesText(type: string): boolean {
+  return type.split("|").some((member) => {
+    const m = member.trim();
+    return m === "string" || m === "number" || /^(["'`]).*\1$/.test(m);
+  });
+}
+
+/**
+ * Each component's slots that a prop of the same name also takes as text, by
+ * the library's own slot name. Svelte's `description: string | Snippet` takes
+ * `description="Revenue"`; its `emptyColumn: Snippet` does not, so "No cards"
+ * has to go in the snippet. A Vue slot has a prop beside it only when the
+ * component declares one (`description` on a chart, `start-addon` on Input).
+ *
+ * Every component with slots and props is listed, with an empty list when no
+ * slot takes text, so a component missing here means its props are unknown.
+ */
+export function textSlotNamesOf(
+  framework: "svelte" | "vue",
+  scan: ScannedSlots,
+): Record<string, readonly string[]> {
+  return Object.fromEntries(
+    scan.components
+      .filter((c) => c.slots?.length && c.props)
+      .map((c) => {
+        const text = c.slots!.filter((name) => {
+          const propName = framework === "svelte" ? name : camelProp(name);
+          const prop = c.props!.find((p) => p.name === propName);
+          return prop !== undefined && (framework === "vue" || takesText(prop.type));
+        });
+        return [c.codeName, text] as const;
+      }),
   );
 }
 
@@ -462,6 +516,11 @@ export function surfaceFromSources(
      * see {@link slotNamesOf}. Angular's are read from `angularSources`.
      */
     slotNames?: Readonly<Record<string, readonly string[]>>;
+    /**
+     * Svelte and Vue: the slots a prop of the same name also takes as text,
+     * from {@link textSlotNamesOf}. Text for any other slot goes in the slot.
+     */
+    textSlotNames?: Readonly<Record<string, readonly string[]>>;
   },
 ): FrameworkSurface {
   const addOnExports = (sources.addOns ?? []).flatMap((addOn) =>
@@ -480,7 +539,9 @@ export function surfaceFromSources(
     surface.models = parseAngularModels(all);
     surface.slots = parseAngularSlots(all, surface.selectors);
   }
-  if (framework !== "angular" && sources.slotNames) surface.slots = slotsFromNames(framework, sources.slotNames);
+  if (framework !== "angular" && sources.slotNames) {
+    surface.slots = slotsFromNames(framework, sources.slotNames, sources.textSlotNames);
+  }
   return surface;
 }
 
@@ -692,8 +753,9 @@ function accepts(target: FrameworkTarget, name: string): boolean {
  * The slot an arg fills, if it fills one: the target takes content under that
  * name, and either the arg's React value is a node, or it is text the target
  * has no input for. A string stays a prop wherever the target takes it as one
- * (`title="Pricing"` is text, not content), but Angular's KanbanBoard takes
- * `emptyColumn` only as a template, so there "No cards" is the template's text.
+ * (`title="Pricing"` is text, not content), but KanbanBoard takes `emptyColumn`
+ * only as a slot in Svelte, Vue and Angular, so there "No cards" is the slot's
+ * text. Angular says so through its inputs, Svelte and Vue through `only`.
  */
 function slotFor(target: FrameworkTarget, attr: MarkupAttr): FrameworkSlot | undefined {
   if (attr.name === "children") return undefined;
@@ -702,8 +764,8 @@ function slotFor(target: FrameworkTarget, attr: MarkupAttr): FrameworkSlot | und
   if (isNode(attr.value)) return slot;
   const textOnlySlot =
     typeof attr.value === "string" &&
-    target.inputs !== undefined &&
-    !target.inputs.includes(propName(target, attr.name));
+    (slot.only === true ||
+      (target.inputs !== undefined && !target.inputs.includes(propName(target, attr.name))));
   return textOnlySlot ? slot : undefined;
 }
 

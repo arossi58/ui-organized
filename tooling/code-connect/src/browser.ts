@@ -104,6 +104,7 @@ export {
   slotsFromNames,
   surfaceFromSources,
   svelteSlotNames,
+  textSlotNamesOf,
   unsupportedArgs,
   vueSlotNames,
   type AngularSelector,
@@ -113,4 +114,5 @@ export {
   type FrameworkSlot,
   type FrameworkSurface,
   type FrameworkTarget,
+  type ScannedSlots,
 } from "./frameworks.js";
