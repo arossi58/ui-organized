@@ -269,8 +269,8 @@ export function GetStartedPage() {
               fails at 1&nbsp;MB. The stylesheets and a data table come to about 950&nbsp;kB, and
               adding the charts takes the app to about 1.3&nbsp;MB, which fails the build. Raise
               both limits under <code>budgets</code> in <code>angular.json</code>, for example to
-              1.5&nbsp;MB and 2&nbsp;MB. An app that uses many of the components can still reach the
-              1.5&nbsp;MB warning.
+              2&nbsp;MB and 2.5&nbsp;MB, as the starter does. A new app with the table, the charts and
+              the blocks comes to about 1.6&nbsp;MB.
             </p>
           )}
         </DocsSection>
