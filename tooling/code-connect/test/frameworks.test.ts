@@ -18,6 +18,7 @@ import {
   frameworkUsage,
   importStatement,
   isDocFramework,
+  parseAngularInputAliases,
   parseAngularInputs,
   parseAngularSelectors,
   parseAngularSlots,
@@ -25,6 +26,7 @@ import {
   resolveTarget,
   slotNamesOf,
   slotsFromNames,
+  surfaceFromSources,
   svelteSlotNames,
   unsupportedArgs,
   vueSlotNames,
@@ -806,6 +808,48 @@ describe("a node arg that fills a slot", () => {
   it("never changes React's sample", () => {
     expect(frameworkUsage({ framework: "react", symbol: "CallToAction" }, CTA_ARGS)).toBe(
       jsxFromArgs("CallToAction", CTA_ARGS),
+    );
+  });
+});
+
+describe("an Angular input aliased to another name", () => {
+  const SOURCE = `
+@Directive({ selector: "[uioTooltip]" })
+export class UioTooltip {
+  readonly content = input<string | undefined>(undefined, { alias: "uioTooltip" });
+  readonly side = input("top");
+}
+@Component({ selector: "button[uioPlain]" })
+export class UioPlain {
+  readonly labelText = input("", { alias: "aria-label" });
+}
+`;
+  const surface = surfaceFromSources("angular", {
+    barrels: ['export { UioTooltip } from "./tooltip";', 'export { UioPlain } from "./plain";'],
+    angularSources: [SOURCE],
+  });
+
+  it("reads the field name and the alias", () => {
+    expect(parseAngularInputAliases([SOURCE])).toEqual({
+      UioTooltip: { content: "uioTooltip" },
+      UioPlain: { labelText: "aria-label" },
+    });
+  });
+
+  it("puts a value aliased to the directive's attribute on that attribute", () => {
+    const target = resolveTarget("angular", "Tooltip", surface)!;
+    const args = { content: "Copy to clipboard", side: "bottom" };
+    expect(unsupportedArgs(target, args)).toEqual([]);
+    const markup = frameworkUsage(target, args);
+    expect(markup).toContain('uioTooltip="Copy to clipboard"');
+    expect(markup.match(/uioTooltip/g)).toHaveLength(1);
+    expect(markup).toContain('side="bottom"');
+  });
+
+  it("writes any other alias as an attribute of its own", () => {
+    const target = resolveTarget("angular", "Plain", surface)!;
+    expect(frameworkUsage(target, { labelText: "Close" })).toBe(
+      '<button uioPlain aria-label="Close"></button>',
     );
   });
 });
