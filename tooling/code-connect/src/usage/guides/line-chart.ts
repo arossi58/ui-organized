@@ -19,6 +19,7 @@ export const lineChartUsage: UsageGuide = {
     "The shape of the trend matters more than any single value.",
     "Several series change between two points, or swap ranks over time: a slope or a bump chart, each line named at its end.",
     "A forecast or an estimate is shown with the range it may fall in.",
+    "Several small charts share one index, such as a row of months: give them one syncId, and hovering or stepping through one reads the same month on all of them.",
   ],
   avoid: [
     {
