@@ -208,6 +208,42 @@
   outline-offset: 2px;
 }
 
+/* The Download group (exportable): two buttons styled as the view toggle,
+   after it on the right, or on the right by itself. */
+.chart__export {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-space-005);
+}
+
+.chart__view-toggle + .chart__export {
+  margin-inline-start: 0;
+}
+
+.chart__export-button {
+  margin: 0;
+  padding: var(--spacing-space-005) var(--spacing-space-02);
+  border: 0;
+  border-radius: var(--border-radius-02);
+  background: transparent;
+  color: var(--color-content-secondary);
+  font: inherit;
+  font-size: var(--chart-text-legend);
+  line-height: var(--chart-leading-legend);
+  cursor: pointer;
+}
+
+.chart__export-button:hover {
+  background-color: var(--color-interactive-ui-hover);
+  color: var(--color-content-primary);
+}
+
+.chart__export-button:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
 /* Visually hidden, still in the accessibility tree. */
 .chart__sr {
   position: absolute;

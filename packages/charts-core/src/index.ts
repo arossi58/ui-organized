@@ -167,6 +167,14 @@ export { marimekkoChartModel, type MarimekkoChartInput } from "./models/marimekk
 export { sparklineModel, type SparklineInput, type SparklineModel } from "./models/sparkline.js";
 export { serializeChartSvg, type SerializeChartSvgOptions } from "./interaction/export.js";
 export {
+  chartFileName,
+  chartToPng,
+  chartToSvg,
+  downloadChart,
+  type ChartFileFormat,
+  type ChartToPngOptions,
+} from "./interaction/download.js";
+export {
   HIERARCHY_PARENT,
   hierarchyOf,
   type ChartHierarchy,
