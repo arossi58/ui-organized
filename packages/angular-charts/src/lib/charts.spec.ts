@@ -781,6 +781,121 @@ describe("exportable", () => {
   });
 });
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"].map((month, i) => ({
+  month,
+  revenue: 1000 + i * 100,
+  open: 10 + i,
+  high: 14 + i,
+  low: 8 + i,
+  close: 12 + i,
+}));
+
+@Component({
+  standalone: true,
+  imports: [UioLineChart, UioBarChart, UioComposedChart, UioCandlestickChart],
+  template: `
+    <figure
+      uioLineChart
+      id="line"
+      label="Revenue"
+      [data]="months"
+      index="month"
+      [series]="series"
+      zoom
+      [(zoomRange)]="range"
+      (zoomRangeChange)="asked.push($event)"
+    ></figure>
+    <figure
+      uioComposedChart
+      id="composed"
+      label="Revenue"
+      [data]="months"
+      index="month"
+      [series]="composed"
+      zoom
+      [defaultZoomRange]="span"
+      zoomResetLabel="Show all"
+    ></figure>
+    <figure
+      uioCandlestickChart
+      id="candles"
+      label="Price"
+      [data]="months"
+      index="month"
+      zoom
+      [defaultZoomRange]="span"
+    ></figure>
+    <figure
+      uioBarChart
+      id="bars"
+      label="Revenue"
+      [data]="months"
+      index="month"
+      [series]="series"
+      orientation="horizontal"
+      zoom
+      [defaultZoomRange]="span"
+    ></figure>
+  `,
+})
+class ZoomHost {
+  months = MONTHS;
+  series = SERIES.slice(0, 1);
+  composed = [{ key: "revenue", label: "Revenue", type: "bar" as const }];
+  span = { from: "Mar", to: "May" };
+  range = signal<{ from: unknown; to: unknown } | null>({ from: "Feb", to: "Apr" });
+  asked: unknown[] = [];
+}
+
+describe("zoom", () => {
+  it("draws a range over a brush strip, follows [(zoomRange)], keeps every row, and resets", async () => {
+    TestBed.configureTestingModule({
+      imports: [ZoomHost],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const fixture = TestBed.createComponent(ZoomHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    for (let i = 0; i < 120 && root.querySelectorAll(".chart__zoom-view svg").length < 3; i++) {
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    const plot = (id: string) => root.querySelector<HTMLElement>(`#${id} .chart__plot`)!;
+    const reset = (id: string) =>
+      root.querySelector<HTMLButtonElement>(`#${id} .chart__zoom-reset`);
+    const line = root.querySelector<HTMLElement>("#line")!;
+    expect(line.style.getPropertyValue("--chart-height")).toBe("288px");
+    expect(plot("line").getAttribute("data-zoom-span")).toBe("1-3");
+    expect(plot("line").querySelector(".chart__brush svg")).not.toBeNull();
+    expect(line.querySelectorAll(".chart__table tbody tr")).toHaveLength(6);
+    expect(line.querySelector(".chart__stage [hidden]")!.textContent).toMatch(/Plus and minus/);
+    expect(reset("line")!.textContent!.trim()).toBe("Reset zoom");
+    expect(plot("composed").getAttribute("data-zoom-span")).toBe("2-4");
+    expect(reset("composed")!.textContent!.trim()).toBe("Show all");
+    expect(plot("candles").getAttribute("data-zoom-span")).toBe("2-4");
+    expect(plot("bars").querySelector(".chart__brush")).toBeNull();
+    expect(reset("bars")).toBeNull();
+
+    // A key asks for a range, which the binding takes and the plot draws.
+    line
+      .querySelector(".chart__focus")!
+      .dispatchEvent(new KeyboardEvent("keydown", { key: "-", bubbles: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.asked).toHaveLength(1);
+    expect(fixture.componentInstance.range()).toEqual(fixture.componentInstance.asked[0]);
+    expect(plot("line").getAttribute("data-zoom-span")).not.toBe("1-3");
+
+    reset("line")!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.range()).toBeNull();
+    expect(reset("line")).toBeNull();
+    expect(plot("line").getAttribute("data-zoom-span")).toBe("0-5");
+    expect(document.activeElement?.className).toBe("chart__focus");
+  });
+});
+
 /** Two boxes, by id, each named: the least a map needs. */
 const BOXES = {
   type: "Topology",

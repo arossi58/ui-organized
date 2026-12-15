@@ -1,7 +1,7 @@
 import type { ChartBarLayout, ChartOrientation } from "@ui-organized/charts-core";
-import type { XYChartProps } from "../../types.js";
+import type { ChartZoomProps, XYChartProps } from "../../types.js";
 
-export interface BarChartProps extends XYChartProps {
+export interface BarChartProps extends XYChartProps, ChartZoomProps {
   /**
    * How series share a row: `grouped` (the default) side by side; `stacked`
    * added into one bar; `expanded` stacked to 100%, for shares; `diverging`

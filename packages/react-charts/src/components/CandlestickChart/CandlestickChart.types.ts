@@ -4,9 +4,9 @@ import type {
   ChartIndexFormat,
   ChartReference,
 } from "@ui-organized/charts-core";
-import type { ChartFrameProps } from "../../types.js";
+import type { ChartFrameProps, ChartZoomProps } from "../../types.js";
 
-export interface CandlestickChartProps extends ChartFrameProps {
+export interface CandlestickChartProps extends ChartFrameProps, ChartZoomProps {
   /** One row per period (a day, a week), in order. A row missing any of its four values has no candle. */
   data: readonly ChartDatum[];
   /** The field naming each period. */

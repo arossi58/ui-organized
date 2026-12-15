@@ -29,3 +29,11 @@ export const XY_DEFAULTS = {
   defaultHiddenSeries: () => [],
   grid: undefined,
 } as const;
+
+/** Brush and zoom: off, and with no range bound (null is a range, "every row"). */
+export const ZOOM_DEFAULTS = {
+  zoom: false,
+  zoomRange: undefined,
+  defaultZoomRange: null,
+  zoomResetLabel: undefined,
+} as const;

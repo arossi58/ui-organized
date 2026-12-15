@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-15T18:50:12.535Z",
+  "generatedAt": "2026-12-15T18:56:47.636Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -8866,6 +8866,13 @@
           "defaultValue": "chart"
         },
         {
+          "name": "defaultZoomRange",
+          "type": "null | ChartZoomRange<ChartIndexValue>",
+          "required": false,
+          "defaultValue": "null",
+          "description": "The range to start from when `zoomRange` is not bound."
+        },
+        {
           "name": "description",
           "type": "string",
           "required": false
@@ -9087,13 +9094,34 @@
           "type": "[number | undefined, number | undefined]",
           "required": false,
           "description": "Fix either end of the value axis."
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "null | ChartZoomRange<ChartIndexValue>",
+          "required": false,
+          "description": "Two-way: bind with [(zoomRange)]. The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.zoomResetLabel",
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<!-- figure[uioCandlestickChart] -->",
-      "propSignatureHash": "sha256:a8a1c72712f6dfb6",
-      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
+      "propSignatureHash": "sha256:b116ff03cf440b3d",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
       "referencedTypes": {
+        "ChartZoomRange": "{ from: V; to: V }",
         "ChartDatum": "Record<string, unknown>",
         "ChartReference": "ChartReferenceLine | ChartReferenceBand",
         "ChartReferenceLine": "{ label: string; axis?: \"value\" | \"index\"; value: string | number | Date }",
@@ -9152,6 +9180,13 @@
           "type": "\"chart\" | \"table\"",
           "required": false,
           "defaultValue": "chart"
+        },
+        {
+          "name": "defaultZoomRange",
+          "type": "null | ChartZoomRange<ChartIndexValue>",
+          "required": false,
+          "defaultValue": "null",
+          "description": "The range to start from when `zoomRange` is not bound."
         },
         {
           "name": "description",
@@ -9344,13 +9379,34 @@
           "name": "yDomain",
           "type": "[number | undefined, number | undefined]",
           "required": false
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "null | ChartZoomRange<ChartIndexValue>",
+          "required": false,
+          "description": "Two-way: bind with [(zoomRange)]. The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.zoomResetLabel",
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<!-- figure[uioComposedChart] -->",
-      "propSignatureHash": "sha256:2d11a12b1254758b",
-      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
+      "propSignatureHash": "sha256:9d78519f43b4140c",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
       "referencedTypes": {
+        "ChartZoomRange": "{ from: V; to: V }",
         "ChartDatum": "Record<string, unknown>",
         "ChartComposedSeries": "{ key: string; label: string; color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | \"other\"; format?: NumberFormatOptions | (value: number) => string; type: \"line\" | \"area\" | \"bar\"; axis?: \"primary\" | \"secondary\" }",
         "ChartReference": "ChartReferenceLine | ChartReferenceBand",
@@ -14189,6 +14245,13 @@
           "defaultValue": "chart"
         },
         {
+          "name": "defaultZoomRange",
+          "type": "null | ChartZoomRange<ChartIndexValue>",
+          "required": false,
+          "defaultValue": "null",
+          "description": "The range to start from when `zoomRange` is not bound."
+        },
+        {
           "name": "description",
           "type": "string",
           "required": false
@@ -14373,13 +14436,34 @@
           "name": "yDomain",
           "type": "[number | undefined, number | undefined]",
           "required": false
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "null | ChartZoomRange<ChartIndexValue>",
+          "required": false,
+          "description": "Two-way: bind with [(zoomRange)]. The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.zoomResetLabel",
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<!-- figure[uioAreaChart] -->",
-      "propSignatureHash": "sha256:b72565d500cf764e",
-      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
+      "propSignatureHash": "sha256:97de9ed832b7ea25",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
       "referencedTypes": {
+        "ChartZoomRange": "{ from: V; to: V }",
         "ChartDatum": "Record<string, unknown>",
         "ChartSeries": "{ key: string; label: string; color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | \"other\"; format?: NumberFormatOptions | (value: number) => string }",
         "ChartReference": "ChartReferenceLine | ChartReferenceBand",
@@ -14419,6 +14503,13 @@
           "type": "\"chart\" | \"table\"",
           "required": false,
           "defaultValue": "chart"
+        },
+        {
+          "name": "defaultZoomRange",
+          "type": "null | ChartZoomRange<ChartIndexValue>",
+          "required": false,
+          "defaultValue": "null",
+          "description": "The range to start from when `zoomRange` is not bound."
         },
         {
           "name": "description",
@@ -14617,13 +14708,34 @@
           "name": "yDomain",
           "type": "[number | undefined, number | undefined]",
           "required": false
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "null | ChartZoomRange<ChartIndexValue>",
+          "required": false,
+          "description": "Two-way: bind with [(zoomRange)]. The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.zoomResetLabel",
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<!-- figure[uioBarChart] -->",
-      "propSignatureHash": "sha256:b1d76ae5e1186dab",
-      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
+      "propSignatureHash": "sha256:395855f2a996bb56",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
       "referencedTypes": {
+        "ChartZoomRange": "{ from: V; to: V }",
         "ChartDatum": "Record<string, unknown>",
         "ChartSeries": "{ key: string; label: string; color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | \"other\"; format?: NumberFormatOptions | (value: number) => string }",
         "ChartReference": "ChartReferenceLine | ChartReferenceBand",
@@ -14674,6 +14786,13 @@
           "type": "\"chart\" | \"table\"",
           "required": false,
           "defaultValue": "chart"
+        },
+        {
+          "name": "defaultZoomRange",
+          "type": "null | ChartZoomRange<ChartIndexValue>",
+          "required": false,
+          "defaultValue": "null",
+          "description": "The range to start from when `zoomRange` is not bound."
         },
         {
           "name": "description",
@@ -14881,13 +15000,34 @@
           "required": false,
           "defaultValue": "false",
           "description": "Run the value axis downwards, so the least value is at the top: a rank, first place highest."
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "null | ChartZoomRange<ChartIndexValue>",
+          "required": false,
+          "description": "Two-way: bind with [(zoomRange)]. The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.zoomResetLabel",
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<!-- figure[uioLineChart] -->",
-      "propSignatureHash": "sha256:ac3811735d798826",
-      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
+      "propSignatureHash": "sha256:8a9ca6c69f8edc3e",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
       "referencedTypes": {
+        "ChartZoomRange": "{ from: V; to: V }",
         "ChartDatum": "Record<string, unknown>",
         "ChartSeries": "{ key: string; label: string; color?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | \"other\"; format?: NumberFormatOptions | (value: number) => string }",
         "ChartReference": "ChartReferenceLine | ChartReferenceBand",

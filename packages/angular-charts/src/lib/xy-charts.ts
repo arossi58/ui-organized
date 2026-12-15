@@ -21,7 +21,7 @@ import {
   type ChartSeriesBand,
   type XYChartSpec,
 } from "@ui-organized/charts-core";
-import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioSeriesChartBase } from "./chart-base.js";
+import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioZoomChartBase } from "./chart-base.js";
 
 /**
  * A number from a binding or a static attribute (`window="30"`), left
@@ -36,7 +36,7 @@ const optionalNumber = (value: unknown): number | undefined =>
  * off exported classes (`parseAngularMembers`); public-api.ts leaves it out.
  */
 @Directive()
-export abstract class UioXYChart extends UioSeriesChartBase {
+export abstract class UioXYChart extends UioZoomChartBase {
   readonly data = input.required<readonly ChartDatum[]>();
   /** The field each row is placed by: a category, a number or a `Date`. */
   readonly index = input.required<string>();
@@ -94,6 +94,7 @@ export abstract class UioXYChart extends UioSeriesChartBase {
         syncId: this.syncId(),
         height: this.height(),
         ...this.marks(),
+        ...this.zoomInput(),
       },
       this.hidden(),
     ),
@@ -132,7 +133,8 @@ export class UioLineChart extends UioXYChart {
   /**
    * Draw only the last `window` rows, so a live chart keeps a fixed span as rows
    * arrive; the table holds the same rows. A chart that updates on its own needs
-   * a control to pause it.
+   * a control to pause it. With `zoom`, the window is where the chart starts:
+   * the brush reaches every row, and so does the table.
    */
   readonly window = input(undefined, { transform: optionalNumber });
   /**

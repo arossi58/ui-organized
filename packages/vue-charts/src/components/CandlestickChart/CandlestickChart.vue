@@ -7,13 +7,15 @@ import {
   type CandlestickChartInput,
   type ChartCandlestickKind,
   type ChartView,
+  type ChartZoomRange,
 } from "@ui-organized/charts-core";
 import Chart from "../../internal/Chart.vue";
-import { FRAME_DEFAULTS } from "../../internal/defaults.js";
+import { FRAME_DEFAULTS, ZOOM_DEFAULTS } from "../../internal/defaults.js";
 import type { CandlestickChartProps } from "../../types.js";
 
 const props = withDefaults(defineProps<CandlestickChartProps>(), {
   ...FRAME_DEFAULTS,
+  ...ZOOM_DEFAULTS,
   hiddenSeries: undefined,
   defaultHiddenSeries: () => [],
   grid: undefined,
@@ -21,6 +23,7 @@ const props = withDefaults(defineProps<CandlestickChartProps>(), {
 const emit = defineEmits<{
   "update:hiddenSeries": [hidden: ChartCandlestickKind[]];
   "update:view": [view: ChartView];
+  "update:zoomRange": [range: ChartZoomRange | null];
 }>();
 defineSlots<{ description?: () => unknown; empty?: () => unknown }>();
 
@@ -77,6 +80,11 @@ const input = computed<CandlestickChartInput>(() => ({
     :loading="props.loading"
     :hidden-series="props.hiddenSeries"
     :default-hidden-series="props.defaultHiddenSeries"
+    :zoom="props.zoom"
+    :zoom-range="props.zoomRange"
+    :default-zoom-range="props.defaultZoomRange"
+    :zoom-reset-label="props.zoomResetLabel"
+    @update:zoom-range="(range: ChartZoomRange | null) => emit('update:zoomRange', range)"
     @update:hidden-series="
       (hidden: string[]) => emit('update:hiddenSeries', hidden as ChartCandlestickKind[])
     "

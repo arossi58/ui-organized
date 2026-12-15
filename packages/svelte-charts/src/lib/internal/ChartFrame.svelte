@@ -10,6 +10,7 @@
     chartRootClass,
     chartScaleClass,
     type ChartFileFormat,
+    focusChartSurface,
     type ChartFrameKind,
     type ChartTextSize,
     type ChartPalette,
@@ -51,6 +52,10 @@
     table: ChartTableModel;
     isEmpty: boolean;
     readouts: boolean;
+    /** A zoomable chart is zoomed: the controls offer Reset zoom. */
+    zoomed?: boolean;
+    onZoomReset?: () => void;
+    zoomResetLabel?: string;
     class?: string;
     [key: string]: unknown;
   }
@@ -85,6 +90,9 @@
     table,
     isEmpty,
     readouts,
+    zoomed = false,
+    onZoomReset,
+    zoomResetLabel = CHART_TEXT.zoomResetLabel,
     class: className,
     ...rest
   }: Props = $props();
@@ -119,7 +127,7 @@
       </span>
     {/if}
   </figcaption>
-  {#if legendItems || scale || tableToggle || exportable}
+  {#if legendItems || scale || zoomed || tableToggle || exportable}
     <div class={CHART_CLASS.controls}>
       {#if legendItems}
         <ul class={CHART_CLASS.legend} aria-label={legendLabel}>
@@ -156,6 +164,17 @@
           {/if}
           <span class="chart__scale-high">{scale.high}</span>
         </div>
+      {/if}
+      {#if zoomed}
+        <button
+          type="button"
+          class={CHART_CLASS.zoomReset}
+          onclick={(event) => {
+            // The button goes once the chart is whole again; focus stays on the chart.
+            focusChartSurface(event.currentTarget);
+            onZoomReset?.();
+          }}>{zoomResetLabel}</button
+        >
       {/if}
       {#if tableToggle}
         <button

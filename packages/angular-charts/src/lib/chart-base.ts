@@ -20,9 +20,12 @@ import {
   CHART_TEXT,
   chartKeyClass,
   chartRootClass,
+  chartKeyboardHint,
   chartScaleClass,
+  focusChartSurface,
   mountChart,
   type ChartFileFormat,
+  zoomEnabled,
   type ChartFrameKind,
   type ChartLegendItem,
   type ChartModel,
@@ -31,6 +34,8 @@ import {
   type ChartPalette,
   type ChartValueFormat,
   type ChartView,
+  type ChartZoomLoader,
+  type ChartZoomRange,
   type MountedChart,
 } from "@ui-organized/charts-core";
 import { nextMachineId } from "@ui-organized/angular";
@@ -51,7 +56,7 @@ export const CHART_FRAME_TEMPLATE = `
       <span class="chart__description">{{ text }}</span>
     }
   </figcaption>
-  @if (legendItems() || scale() || tableToggle() || exportable()) {
+  @if (legendItems() || scale() || zoomed() || tableToggle() || exportable()) {
     <div class="chart__controls">
       @if (legendItems(); as items) {
         <ul class="chart__legend" [attr.aria-label]="legendLabel()">
@@ -86,6 +91,9 @@ export const CHART_FRAME_TEMPLATE = `
           }
           <span class="chart__scale-high">{{ graded.high }}</span>
         </div>
+      }
+      @if (zoomed()) {
+        <button type="button" class="chart__zoom-reset" (click)="resetZoom($event)">{{ zoomResetText() }}</button>
       }
       @if (tableToggle()) {
         <button
@@ -122,7 +130,7 @@ export const CHART_FRAME_TEMPLATE = `
         [attr.aria-label]="label()"
         [attr.aria-describedby]="hintId"
       ></div>
-      <span [id]="hintId" hidden>{{ keyboardHint() }}</span>
+      <span [id]="hintId" hidden>{{ hintText() }}</span>
       <div class="chart__live chart__sr" aria-live="polite" aria-atomic="true"></div>
     }
   </div>
@@ -170,6 +178,12 @@ export const CHART_FRAME_HOST = {
   "[attr.aria-busy]": "loading() ? 'true' : null",
   "[style.--chart-height]": "model().height + 'px'",
 };
+
+/**
+ * Brush and zoom live in a chunk of their own, fetched the first time a chart
+ * turns `zoom` on; a page whose charts never zoom never loads it.
+ */
+const LOAD_ZOOM: ChartZoomLoader = () => import("@ui-organized/charts-core/zoom");
 
 /** What a chart with nothing to hide reads as its hidden series. */
 const NOTHING_HIDDEN: readonly string[] = [];
@@ -263,6 +277,11 @@ export abstract class UioChartBase {
   );
   protected readonly keyClass = chartKeyClass;
   protected readonly scaleClass = chartScaleClass;
+  /** A zoomable chart is zoomed: the controls offer Reset zoom. Never, on others. */
+  protected readonly zoomed: Signal<boolean> = computed(() => false);
+  protected readonly zoomResetText: Signal<string> = computed(() => CHART_TEXT.zoomResetLabel);
+  /** The focus surface's hint, which on a zoomable chart names the zoom keys. */
+  protected readonly hintText: Signal<string> = computed(() => this.keyboardHint());
 
   private readonly plot = viewChild.required<ElementRef<HTMLElement>>("plot");
 
@@ -303,6 +322,11 @@ export abstract class UioChartBase {
   protected toggleView(): void {
     this.view.set(this.shownView() === "table" ? "chart" : "table");
   }
+
+  /** Show every row again. Only a zoomable chart has the button. */
+  protected resetZoom(event: Event): void {
+    void event;
+  }
 }
 
 /**
@@ -320,6 +344,68 @@ export abstract class UioSeriesChartBase extends UioChartBase {
 
   protected override setHidden(next: readonly string[]): void {
     this.hiddenSeries.set(next);
+  }
+}
+
+/**
+ * A chart the reader can zoom: line, area, bar (not horizontal), composed and
+ * candlestick. `zoomRange` is a model, `[(zoomRange)]`, and left unbound
+ * starts from `defaultZoomRange`. A subclass spreads `zoomInput()` into its
+ * model's input.
+ */
+@Directive()
+export abstract class UioZoomChartBase extends UioSeriesChartBase {
+  /**
+   * Let the reader zoom into a stretch of the index: a brush strip under the
+   * plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the
+   * focused plot. The axes, readouts and keyboard steps follow the range; the
+   * table keeps every row. Not on horizontal bars. Default false.
+   */
+  readonly zoom = input(false, { transform: booleanAttribute });
+  /**
+   * The range shown, both ends included, in index values as the rows hold
+   * them (`{ from: "Mar", to: "Aug" }`, or two dates), or null for every row.
+   * With a line chart's `window`, null shows the window.
+   */
+  readonly zoomRange = model<ChartZoomRange | null | undefined>(undefined);
+  /** The range to start from when `zoomRange` is not bound. Default null. */
+  readonly defaultZoomRange = input<ChartZoomRange | null>(null);
+  /** The button shown while zoomed, which shows every row again. Default "Reset zoom". */
+  readonly zoomResetLabel = input<string>(CHART_TEXT.zoomResetLabel);
+
+  /** null is a range ("every row"), so only undefined means "not bound". */
+  private readonly range = computed(() => {
+    const bound = this.zoomRange();
+    return bound === undefined ? this.defaultZoomRange() : bound;
+  });
+  /** One function for the chart's life: the spec holds it. */
+  private readonly askRange = (next: ChartZoomRange | null) => this.zoomRange.set(next);
+  private readonly zoomable = computed(() =>
+    zoomEnabled(this.model().spec as { zoom?: boolean; orientation?: unknown }),
+  );
+
+  protected override readonly zoomed = computed(() => this.zoomable() && this.range() !== null);
+  protected override readonly zoomResetText = computed(() => this.zoomResetLabel());
+  protected override readonly hintText = computed(() =>
+    chartKeyboardHint(this.keyboardHint(), this.zoomable()),
+  );
+
+  /** The zoom fields of the model's input: none while `zoom` is off. */
+  protected zoomInput() {
+    return this.zoom()
+      ? {
+          zoom: true,
+          zoomRange: this.range(),
+          onZoomRangeChange: this.askRange,
+          loadZoom: LOAD_ZOOM,
+        }
+      : {};
+  }
+
+  protected override resetZoom(event: Event): void {
+    // The button goes once the chart is whole again; focus stays on the chart.
+    focusChartSurface(event.currentTarget as Element);
+    this.zoomRange.set(null);
   }
 }
 

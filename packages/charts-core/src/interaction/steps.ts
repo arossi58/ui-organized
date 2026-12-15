@@ -8,6 +8,11 @@
  *   ends. The first arrow starts at whichever end it points from;
  * - Enter pins the readout shown, or the first one, and Enter again unpins it;
  * - Escape clears whatever is shown.
+ * - On a zoomable chart (`ChartInteraction.zoom`), `+` (or `=`) zooms in
+ *   around the step shown, `-` zooms out, `0` shows every row, and an arrow
+ *   past either end of the range moves the range a row along. A step keeps
+ *   its row as the range changes (`offset`), and is let go when the row
+ *   leaves the range.
  *
  * Each step is said in the frame's live region. A click on a mark pins its
  * readout too, and moves focus to the surface so the keys carry on from there.
@@ -44,6 +49,10 @@ export function bindSteps(
   if (!stage) return NONE;
   const doc = plot.ownerDocument;
   let active: number | undefined;
+  /** The row `active` is among all the rows: its step plus the range's `offset`. */
+  let row: number | undefined;
+  /** Say the step shown once the plot redraws: an arrow moved the range under it. */
+  let sayNext = false;
   let pinned = false;
 
   const isSurface = (target: EventTarget | null) =>
@@ -65,6 +74,7 @@ export function bindSteps(
     const target = interaction();
     if (!target?.count) return release();
     active = Math.max(0, Math.min(i, target.count - 1));
+    row = active + (target.offset ?? 0);
     const text = target.show(active);
     if (say) announce(text);
     reflect();
@@ -86,6 +96,8 @@ export function bindSteps(
   function release() {
     if (active !== undefined) interaction()?.clear();
     active = undefined;
+    row = undefined;
+    sayNext = false;
     announce("");
     pin(false);
     reflect();
@@ -106,8 +118,21 @@ export function bindSteps(
     const target = interaction();
     if (!target?.count) return;
     const last = target.count - 1;
-    if (NEXT.has(event.key)) show(active === undefined ? 0 : active + 1, true);
-    else if (PREVIOUS.has(event.key)) show(active === undefined ? last : active - 1, true);
+    // Past either end of a zoomed range, the range moves a row along, and the
+    // step with it once the plot has redrawn.
+    const pan = (by: 1 | -1) => {
+      if (!target.zoom?.("pan", by)) return false;
+      row = row! + by;
+      sayNext = true;
+      return true;
+    };
+    if (NEXT.has(event.key)) {
+      if (active !== last || !pan(1)) show(active === undefined ? 0 : active + 1, true);
+    } else if (PREVIOUS.has(event.key)) {
+      if (active !== 0 || !pan(-1)) show(active === undefined ? last : active - 1, true);
+    } else if (target.zoom && (event.key === "+" || event.key === "=")) target.zoom("in", active);
+    else if (target.zoom && event.key === "-") target.zoom("out", active);
+    else if (target.zoom && event.key === "0") target.zoom("reset");
     else if (event.key === "Home") show(0, true);
     else if (event.key === "End") show(last, true);
     else if (event.key === "Enter") {
@@ -150,8 +175,13 @@ export function bindSteps(
     refresh() {
       if (active === undefined) return;
       const target = interaction();
-      if (!target || active >= target.count) return release();
-      target.show(active);
+      // On a zoomed chart the step follows its row, and goes with it.
+      const step = row === undefined ? active : row - (target?.offset ?? 0);
+      if (!target || step < 0 || step >= target.count) return release();
+      active = step;
+      const text = target.show(active);
+      if (sayNext) announce(text);
+      sayNext = false;
     },
     destroy() {
       pin(false);

@@ -10,7 +10,7 @@ import {
   type ChartReference,
   type ChartValueFormat,
 } from "@ui-organized/charts-core";
-import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioSeriesChartBase } from "./chart-base.js";
+import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioZoomChartBase } from "./chart-base.js";
 
 /**
  * Bars, lines and areas over one index, for measures read together: sessions
@@ -25,7 +25,7 @@ import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioSeriesChartBase } from "./ch
   template: CHART_FRAME_TEMPLATE,
   host: CHART_FRAME_HOST,
 })
-export class UioComposedChart extends UioSeriesChartBase {
+export class UioComposedChart extends UioZoomChartBase {
   protected readonly kind = "composed" as const;
   protected readonly renderer = composedRenderer;
   readonly data = input.required<readonly ChartDatum[]>();
@@ -84,6 +84,7 @@ export class UioComposedChart extends UioSeriesChartBase {
         tooltip: this.tooltip(),
         syncId: this.syncId(),
         height: this.height(),
+        ...this.zoomInput(),
       },
       this.hidden(),
     ),

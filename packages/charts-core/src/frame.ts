@@ -35,6 +35,7 @@ import type {
  *       <span class="chart__scale-middle">…</span>             ← diverging only
  *       <span class="chart__scale-high">1,200</span>
  *     </div>
+ *     <button class="chart__zoom-reset" type="button">Reset zoom</button>  ← zoomed only
  *     <button class="chart__view-toggle" aria-pressed="false">Table</button>
  *     <div class="chart__export" role="group" aria-label="Download">  ← with `exportable`
  *       <button type="button" class="chart__export-button" data-format="svg">SVG</button>
@@ -104,6 +105,8 @@ export const CHART_CLASS = {
   /** The Download group (`exportable`): an SVG and a PNG button. */
   export: "chart__export",
   exportButton: "chart__export-button",
+  /** Shown in the controls while a zoomable chart is zoomed; sets the range back to everything. */
+  zoomReset: "chart__zoom-reset",
   /** Holds the plot and what lies over it: the focus surface and the live region. */
   stage: "chart__stage",
   plot: "chart__plot",
@@ -122,6 +125,10 @@ export const CHART_CLASS = {
   status: "chart__status",
   tableWrap: "chart__table-wrap",
   table: "chart__table",
+  /** A zoomable chart's plot, inside the plot box above the brush; set by charts-core. */
+  zoomView: "chart__zoom-view",
+  /** A zoomable chart's brush strip, under the plot, inside the plot box; set by charts-core. */
+  brush: "chart__brush",
   sparkline: "sparkline",
   sparklinePlot: "sparkline__plot",
 } as const;
@@ -163,7 +170,32 @@ export const CHART_TEXT = {
   exportLabel: "Download",
   exportSvgLabel: "SVG",
   exportPngLabel: "PNG",
+  /** The hint on a chart with `zoom` on, unless `keyboardHint` is given. */
+  zoomKeyboardHint:
+    "Use the arrow keys to step through the values. Enter pins one, Escape clears it. Plus and minus zoom in and out, 0 shows everything.",
+  zoomResetLabel: "Reset zoom",
 } as const;
+
+/**
+ * The focus surface's hint: the one given, or on a zoomable chart, the
+ * default that also names the zoom keys.
+ */
+export function chartKeyboardHint(hint: string | undefined, zoom: boolean): string {
+  if (hint !== undefined && hint !== CHART_TEXT.keyboardHint) return hint;
+  return zoom ? CHART_TEXT.zoomKeyboardHint : CHART_TEXT.keyboardHint;
+}
+
+/**
+ * Move focus from a control about to leave the controls (Reset zoom, once the
+ * chart is no longer zoomed) to the chart's focus surface, so it is not lost
+ * to the page. Nothing happens on a chart without one.
+ */
+export function focusChartSurface(from: Element): void {
+  from
+    .closest(".chart")
+    ?.querySelector<HTMLElement>(`.${CHART_CLASS.focus}`)
+    ?.focus({ preventScroll: true });
+}
 
 /** The root's `data-view`, which the stylesheet reads to show the plot or the table. */
 export type ChartFrameView = ChartView;

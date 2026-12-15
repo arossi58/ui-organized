@@ -238,6 +238,123 @@ describe("palette", () => {
   });
 });
 
+describe("zoom", () => {
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"].map((month, i) => ({
+    month,
+    revenue: 1000 + i * 100,
+    open: 10 + i,
+    high: 14 + i,
+    low: 8 + i,
+    close: 12 + i,
+  }));
+  /** Until the zoom chunk is in and the plot drawn under the strip. */
+  const zoomDrawn = async () => {
+    for (let i = 0; i < 120 && !host.querySelector(".chart__zoom-view svg"); i++) {
+      await act(() => new Promise((r) => setTimeout(r, 25)));
+    }
+    expect(host.querySelector(".chart__zoom-view svg")).not.toBeNull();
+  };
+  const plot = () => host.querySelector<HTMLElement>(".chart__plot")!;
+  const reset = () => host.querySelector<HTMLButtonElement>(".chart__zoom-reset");
+  const press = (key: string) =>
+    act(async () => {
+      host
+        .querySelector(".chart__focus")!
+        .dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    });
+
+  it("draws a range over a brush strip, keeps every row in the table, and resets", async () => {
+    const onChange = vi.fn();
+    await render(
+      <LineChart
+        label="Revenue"
+        data={MONTHS}
+        index="month"
+        series={SERIES.slice(0, 1)}
+        zoom
+        defaultZoomRange={{ from: "Feb", to: "Apr" }}
+        onZoomRangeChange={onChange}
+      />,
+    );
+    await zoomDrawn();
+    const figure = host.querySelector<HTMLElement>("figure")!;
+    expect(figure.style.getPropertyValue("--chart-height")).toBe("288px");
+    expect(plot().getAttribute("data-zoom-span")).toBe("1-3");
+    expect(plot().querySelector(".chart__brush svg")).not.toBeNull();
+    expect(host.querySelectorAll(".chart__table tbody tr")).toHaveLength(6);
+    expect(host.querySelector('.chart__stage [id$="hint"]')!.textContent).toMatch(/Plus and minus/);
+    expect(reset()!.textContent).toBe("Reset zoom");
+    expect(reset()!.type).toBe("button");
+    await act(async () => reset()!.click());
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(onChange).toHaveBeenLastCalledWith(null);
+    expect(reset()).toBeNull();
+    expect(plot().getAttribute("data-zoom-span")).toBe("0-5");
+    expect(document.activeElement?.className).toBe("chart__focus");
+  });
+
+  it("asks for a range from the keys and draws only what a controlled parent passes", async () => {
+    const onChange = vi.fn();
+    await render(
+      <LineChart
+        label="Revenue"
+        data={MONTHS}
+        index="month"
+        series={SERIES.slice(0, 1)}
+        zoom
+        zoomRange={null}
+        onZoomRangeChange={onChange}
+        zoomResetLabel="Show all"
+      />,
+    );
+    await zoomDrawn();
+    await press("+");
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0]![0]).toMatchObject({ from: expect.any(String) });
+    expect(plot().getAttribute("data-zoom-span")).toBe("0-5");
+    expect(reset()).toBeNull();
+  });
+
+  it("zooms composed and candlestick charts, and never horizontal bars", async () => {
+    const range = { from: "Mar", to: "May" };
+    await render(
+      <ComposedChart
+        label="Revenue"
+        data={MONTHS}
+        index="month"
+        series={[{ key: "revenue", label: "Revenue", type: "bar" }]}
+        zoom
+        defaultZoomRange={range}
+      />,
+    );
+    await zoomDrawn();
+    expect(plot().getAttribute("data-zoom-span")).toBe("2-4");
+    host.remove();
+    await render(
+      <CandlestickChart label="Price" data={MONTHS} index="month" zoom defaultZoomRange={range} />,
+    );
+    await zoomDrawn();
+    expect(plot().getAttribute("data-zoom-span")).toBe("2-4");
+    host.remove();
+    await render(
+      <BarChart
+        label="Revenue"
+        data={MONTHS}
+        index="month"
+        series={SERIES.slice(0, 1)}
+        orientation="horizontal"
+        zoom
+        defaultZoomRange={range}
+      />,
+    );
+    expect(plot().querySelector(".chart__brush")).toBeNull();
+    expect(reset()).toBeNull();
+    expect(
+      host.querySelector<HTMLElement>("figure")!.style.getPropertyValue("--chart-height"),
+    ).toBe("240px");
+  });
+});
+
 describe("legend", () => {
   it("hides a series on click, keeps the other's colour, and drops it from the table", async () => {
     const onChange = vi.fn();

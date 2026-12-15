@@ -19,6 +19,12 @@ import { defineConfig } from "tsup";
  *   whose charts don't set `exportable` never loads it. With `splitting` off
  *   it carries its own copy of `serializeChartSvg`, which `index` also
  *   exports; that copy only loads on a click.
+ * - `zoom`: brush and zoom (Unovis' Brush, the range math, the strip), published
+ *   as `@ui-organized/charts-core/zoom`. Nothing in `index` imports it either:
+ *   an adapter loads it with `import()` when a chart turns `zoom` on, so a
+ *   consumer's bundler makes it a chunk only a zooming page fetches. It
+ *   carries its own copy of the few modules it shares with `index` (`format`,
+ *   `frame`); what holds state it borrows from the loader (`ChartZoomHost`).
  *
  * `@unovis/ts` stays external. Its deep entry points (never its root barrel,
  * see CHARTS.md) are resolved and tree-shaken by the consumer's bundler.
@@ -29,6 +35,7 @@ export default defineConfig((options) => ({
     testing: "src/testing.ts",
     maps: "src/maps.ts",
     download: "src/interaction/download.ts",
+    zoom: "src/zoom/index.ts",
   },
   format: ["esm", "cjs"],
   dts: true,

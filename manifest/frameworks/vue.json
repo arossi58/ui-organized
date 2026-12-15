@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-15T18:50:12.535Z",
+  "generatedAt": "2026-12-15T18:56:47.636Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -7054,6 +7054,12 @@
           "required": false
         },
         {
+          "name": "defaultZoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range to start from when `zoomRange` is not bound."
+        },
+        {
           "name": "description",
           "type": "string",
           "required": false
@@ -7221,11 +7227,29 @@
           "name": "yDomain",
           "type": "[number | undefined, number | undefined]",
           "required": false
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<AreaChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</AreaChart>",
-      "propSignatureHash": "sha256:6cb25cc859cee8fd",
-      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
+      "propSignatureHash": "sha256:f9f5c3d770e605a0",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
       "slots": [
         "description",
@@ -7261,6 +7285,12 @@
           "name": "defaultView",
           "type": "ChartView",
           "required": false
+        },
+        {
+          "name": "defaultZoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range to start from when `zoomRange` is not bound."
         },
         {
           "name": "description",
@@ -7441,11 +7471,29 @@
           "name": "yDomain",
           "type": "[number | undefined, number | undefined]",
           "required": false
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<BarChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</BarChart>",
-      "propSignatureHash": "sha256:58dc0c9a3b539974",
-      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
+      "propSignatureHash": "sha256:b497c4cb90bc802f",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
       "slots": [
         "description",
@@ -7495,6 +7543,12 @@
           "name": "defaultView",
           "type": "ChartView",
           "required": false
+        },
+        {
+          "name": "defaultZoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range to start from when `zoomRange` is not bound."
         },
         {
           "name": "description",
@@ -7707,11 +7761,29 @@
           "type": "[number | undefined, number | undefined]",
           "required": false,
           "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<CandlestickChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\">…</CandlestickChart>",
-      "propSignatureHash": "sha256:d63b2a473231593f",
-      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
+      "propSignatureHash": "sha256:989a91755ec4daed",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
       "slots": [
         "description",
@@ -7753,6 +7825,12 @@
           "name": "defaultView",
           "type": "ChartView",
           "required": false
+        },
+        {
+          "name": "defaultZoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range to start from when `zoomRange` is not bound."
         },
         {
           "name": "description",
@@ -7929,11 +8007,29 @@
           "name": "yDomain",
           "type": "[number | undefined, number | undefined]",
           "required": false
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<ComposedChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartComposedSeries[] */\">…</ComposedChart>",
-      "propSignatureHash": "sha256:d39ee7fdbff1a33c",
-      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
+      "propSignatureHash": "sha256:e5bca24f1d5c7944",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
       "slots": [
         "description",
@@ -9680,6 +9776,12 @@
           "required": false
         },
         {
+          "name": "defaultZoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range to start from when `zoomRange` is not bound."
+        },
+        {
           "name": "description",
           "type": "string",
           "required": false
@@ -9865,11 +9967,29 @@
           "type": "boolean",
           "required": false,
           "description": "Run the value axis downwards, so the least value is at the top: a rank, first place highest."
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<LineChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</LineChart>",
-      "propSignatureHash": "sha256:3b32ce4e73a4a1b0",
-      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
+      "propSignatureHash": "sha256:917581691c7b2ece",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
       "slots": [
         "description",

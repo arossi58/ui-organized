@@ -105,7 +105,22 @@ export const CURVES: Record<ChartCurve, `${CurveType}`> = {
   step: "step",
 };
 
-export const duration = () => (prefersReducedMotion() ? 0 : CHART_MARKS.duration);
+let still = false;
+
+export const duration = () => (still || prefersReducedMotion() ? 0 : CHART_MARKS.duration);
+
+/**
+ * Run `draw` with `duration()` at 0: a zoomed chart's new range is drawn at
+ * once, since sliding marks between two ranges of rows only smears them.
+ */
+export function withoutMotion(draw: () => void): void {
+  still = true;
+  try {
+    draw();
+  } finally {
+    still = false;
+  }
+}
 
 /**
  * The first frame is drawn at once; only updates animate.

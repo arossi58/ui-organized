@@ -18,6 +18,8 @@ import { bindLegend } from "./interaction/legend.js";
 import { bindSteps } from "./interaction/steps.js";
 import { bindSync } from "./interaction/sync.js";
 import { watchChartTheme } from "./theme.js";
+import { withoutMotion } from "./renderers/shared.js";
+import { zoomEnabled, type ChartZoomModule, type ChartZoomSpec } from "./zoom/spec.js";
 
 /**
  * What the keyboard and a click can do with a drawn chart: show the readout a
@@ -46,6 +48,18 @@ export interface ChartInteraction {
   stepAt(target: EventTarget | null): number | undefined;
   /** Hide what `show` drew, and give the plot back to the pointer. */
   clear(): void;
+  /**
+   * On a zoomed chart, which of all the rows step 0 is: the steps are the
+   * range's rows. Absent, or 0, when every row is a step.
+   */
+  readonly offset?: number;
+  /**
+   * Zoom a zoomable chart: `in` or `out` around step `at` (the middle when
+   * absent), `reset` to every row, or `pan` by `at` rows. Returns whether it
+   * asked for a new range; the plot draws it when the range comes back in the
+   * next spec, and `offset` says where the steps went.
+   */
+  zoom?(action: "in" | "out" | "reset" | "pan", at?: number): boolean;
 }
 
 /** One drawn chart, as a renderer made it. */
@@ -98,6 +112,23 @@ export function mountRenderer<S>(
   let current: ChartInstance<S> | null = null;
   let latest = spec;
   let destroyed = false;
+  // A chart with `zoom` on draws with its renderer wrapped by the zoom module,
+  // which loads on first use; until then, and for every other chart, with the
+  // renderer as given.
+  let zoomable: ChartRenderer<S> | undefined;
+  let zoomLoad: Promise<void> | undefined;
+  const drawer = (next: S) => (zoomable && wantsZoom(next) ? zoomable : renderer);
+  const loadZoom = (next: S): Promise<void> | null => {
+    if (zoomable || !wantsZoom(next)) return null;
+    zoomLoad ??= (next as ChartZoomSpec).loadZoom!().then(
+      (module: ChartZoomModule) => {
+        zoomable = module.zoomable(renderer, ZOOM_HOST);
+      },
+      // Unloadable, the chart still draws every row.
+      () => undefined,
+    );
+    return zoomLoad;
+  };
   // Each reads the instance each time: a new structure or theme replaces it.
   const sync = bindSync(element, () => current?.interaction, syncIdOf(spec));
   const steps = bindSteps(element, () => sync.wrap(current?.interaction));
@@ -108,10 +139,10 @@ export function mountRenderer<S>(
     sync.refresh();
   };
   const start = () => {
-    if (!destroyed && !current) current = renderer.create(element, latest);
+    if (!destroyed && !current) current = drawer(latest).create(element, latest);
   };
-  const faces = fontsToLoad(element);
-  if (faces) void faces.then(start);
+  const waits = [fontsToLoad(element), loadZoom(latest)].filter(Boolean);
+  if (waits.length) void Promise.all(waits).then(start);
   else start();
   // A theme that changes spacing, radius or type redraws the plot from scratch:
   // its radii and paddings are numbers in Unovis' config, and its label widths
@@ -123,13 +154,25 @@ export function mountRenderer<S>(
       if (destroyed || !current) return;
       clearTextMeasurementCache();
       current.destroy();
-      current = renderer.create(element, latest);
+      current = drawer(latest).create(element, latest);
       refresh();
     };
     const pending = fontsToLoad(element);
     if (pending) void pending.then(redraw);
     else redraw();
   });
+  const draw = () => {
+    if (destroyed || !current) return;
+    const next = latest;
+    const using = drawer(next);
+    if (using.structureOf(next) !== current.structure) {
+      current.destroy();
+      current = using.create(element, next);
+    } else {
+      current.update(next);
+    }
+    refresh();
+  };
   return {
     update(next) {
       // A model is rebuilt when any prop it reads changes, including the ones
@@ -138,14 +181,9 @@ export function mountRenderer<S>(
       if (sameSpec(next, latest)) return;
       latest = next;
       sync.setId(syncIdOf(next));
-      if (!current) return;
-      if (renderer.structureOf(next) !== current.structure) {
-        current.destroy();
-        current = renderer.create(element, next);
-      } else {
-        current.update(next);
-      }
-      refresh();
+      // `zoom` turned on after mount: drawn as before until the module is in.
+      void loadZoom(next)?.then(draw);
+      draw();
     },
     destroy() {
       destroyed = true;
@@ -161,6 +199,13 @@ export function mountRenderer<S>(
 
 /** The linked-cursor group a spec joins, if its kind has one (`interaction/sync.ts`). */
 const syncIdOf = (spec: unknown) => (spec as { syncId?: string } | null)?.syncId || undefined;
+
+const ZOOM_HOST = { withoutMotion };
+
+function wantsZoom(spec: unknown): boolean {
+  const props = spec as ChartZoomSpec & { orientation?: unknown };
+  return zoomEnabled(props) && typeof props.loadZoom === "function";
+}
 
 /** The same keys holding the same values: nothing the plot reads has changed. */
 function sameSpec<S>(a: S, b: S): boolean {

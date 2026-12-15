@@ -72,12 +72,13 @@ import {
   type ChartSpecBase,
   type UnovisPart,
 } from "./shared.js";
+import type { ChartZoomSpec } from "../zoom/spec.js";
 import { HeldTooltip } from "./held-tooltip.js";
 import { referenceParts, zeroLinePart } from "./reference-parts.js";
 import { boundDatum, markActive, muteAllBut, SERIES_KEY_ATTR } from "./mark-state.js";
 import { SIDE_BY_SIDE_THINNING, stackedLabelThinning } from "./category-labels.js";
 
-export interface XYChartSpec extends ChartSpecBase {
+export interface XYChartSpec extends ChartSpecBase, ChartZoomSpec {
   kind: "line" | "area" | "bar";
   index: string;
   series: readonly ChartSeries[];

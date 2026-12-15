@@ -20,6 +20,8 @@ const XY = {
   locale: "en-US",
 };
 const DRAWN = { do: "wait", target: '.chart__plot path[class*="-linePath"]' } as const;
+const ZOOM_DRAWN = { do: "wait", target: '.chart__zoom-view path[class*="-linePath"]' } as const;
+const BRUSH_DRAWN = { do: "wait", target: ".chart__brush .selection" } as const;
 
 const scenarios: BrowserScenario[] = [
   { component: "LineChart", name: "drawn", props: XY, steps: [DRAWN], regions: ["#mount"] },
@@ -123,6 +125,38 @@ const scenarios: BrowserScenario[] = [
     regions: ["#mount"],
     exclude: ".chart__plot",
     visibilityMatches: [".chart-readout", ".chart__mark--active"],
+  },
+  // Brush and zoom: the plot over its brush strip, every month and then a
+  // range. The zoom chunk loads after the first render, so the wait is for the
+  // line inside the zoom view and the brush's selection.
+  {
+    component: "LineChart",
+    name: "zoom on, drawn",
+    props: { ...XY, zoom: true },
+    steps: [ZOOM_DRAWN, BRUSH_DRAWN],
+    regions: ["#mount"],
+  },
+  {
+    component: "LineChart",
+    name: "a zoom range, drawn",
+    props: { ...XY, zoom: true, zoomRange: { from: "Feb", to: "Mar" } },
+    steps: [ZOOM_DRAWN, BRUSH_DRAWN, { do: "wait", target: ".chart__zoom-reset" }],
+    regions: ["#mount"],
+  },
+  // Reset zoom goes once every month is back, leaving focus on the plot.
+  {
+    component: "LineChart",
+    name: "Reset zoom shows every month",
+    props: { ...XY, zoom: true, defaultZoomRange: { from: "Feb", to: "Mar" } },
+    steps: [
+      ZOOM_DRAWN,
+      BRUSH_DRAWN,
+      { do: "click", target: ".chart__zoom-reset" },
+      { do: "wait", target: '.chart__plot[data-zoom-span="0-3"]' },
+      { do: "awaitFocus", target: ".chart__focus" },
+    ],
+    regions: ["#mount"],
+    exclude: ".chart__plot",
   },
 ];
 

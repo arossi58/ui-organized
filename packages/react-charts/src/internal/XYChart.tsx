@@ -9,10 +9,10 @@ import {
   type ChartSeriesBand,
   type XYChartSpec,
 } from "@ui-organized/charts-core";
-import type { XYChartProps } from "../types.js";
+import type { ChartZoomProps, XYChartProps } from "../types.js";
 import { Chart } from "./Chart.js";
 
-export interface XYChartInternalProps extends XYChartProps {
+export interface XYChartInternalProps extends XYChartProps, ChartZoomProps {
   kind: XYChartSpec["kind"];
   curve?: ChartCurve;
   layout?: ChartBarLayout | ChartAreaLayout;

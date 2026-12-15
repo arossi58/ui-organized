@@ -171,6 +171,12 @@ export function bindSync(
         get count() {
           return target.count;
         },
+        // A zoomed chart's range, for the keyboard's zoom keys and panning.
+        get offset() {
+          return target.offset;
+        },
+        zoom: target.zoom && ((action, at) => target.zoom!(action, at)),
+        valueAt: target.valueAt && ((i) => target.valueAt!(i)),
         stepAt: (t) => target.stepAt(t),
         show(i) {
           driving = true;

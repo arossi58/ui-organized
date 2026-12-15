@@ -210,3 +210,31 @@ describe("bindSync", () => {
     expect(b.log).toEqual(["show Feb", "show Feb"]);
   });
 });
+
+describe("bindSync with zoom", () => {
+  it("passes a zoomed chart's range and zoom keys through to the keyboard", () => {
+    const plot = document.body.appendChild(document.createElement("div"));
+    const zoom = vi.fn(() => true);
+    const target: ChartInteraction = {
+      count: 3,
+      offset: 4,
+      show: () => "",
+      stepAt: () => undefined,
+      clear: () => undefined,
+      valueAt: (i) => ["May", "Jun", "Jul"][i],
+      zoom,
+    };
+    const sync = bindSync(plot, () => target, "zoomed");
+    const wrapped = sync.wrap(target)!;
+    expect(wrapped).not.toBe(target);
+    expect(wrapped.offset).toBe(4);
+    expect(wrapped.valueAt?.(1)).toBe("Jun");
+    expect(wrapped.zoom?.("in", 2)).toBe(true);
+    expect(zoom).toHaveBeenCalledWith("in", 2);
+    const plain = sync.wrap({ ...target, offset: undefined, zoom: undefined })!;
+    expect(plain.zoom).toBeUndefined();
+    expect(plain.offset).toBeUndefined();
+    sync.destroy();
+    plot.remove();
+  });
+});

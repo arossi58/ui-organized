@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T18:50:12.535Z",
+  "generatedAt": "2026-12-15T18:56:47.636Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts::ActivityFeed": "sha256:4352ce3473bec7c4",
@@ -15,7 +15,7 @@
     "packages/react/src/components/AngleSlider/AngleSlider.types.ts::AngleSlider": "sha256:ef1fcefb10a0ea3f",
     "packages/react/src/components/AppShell/AppShell.types.ts::AppHeader": "sha256:198971d5fe03e80a",
     "packages/react/src/components/AppShell/AppShell.types.ts::AppShell": "sha256:7f9152a514815127",
-    "packages/react-charts/src/components/AreaChart/AreaChart.types.ts::AreaChart": "sha256:81f808f85683a5cf",
+    "packages/react-charts/src/components/AreaChart/AreaChart.types.ts::AreaChart": "sha256:376f909a9bdc8ae7",
     "packages/react/src/components/Attachment/Attachment.types.ts::Attachment": "sha256:b3d681e3d3ab6771",
     "packages/react-blocks/src/components/AuthForm/AuthForm.types.ts::AuthForm": "sha256:5ee5022b64495c63",
     "packages/react/src/components/Avatar/Avatar.types.ts::Avatar": "sha256:e833306dff1f0246",
@@ -23,7 +23,7 @@
     "packages/react/src/components/AvatarLabel/AvatarLabel.types.ts::AvatarLabel": "sha256:a19a50ab3cf8d601",
     "packages/react-blocks/src/components/Awards/Awards.types.ts::Awards": "sha256:c8a1c7f287c3df07",
     "packages/react-blocks/src/components/Banner/Banner.types.ts::Banner": "sha256:bd2e0caef0b03c1e",
-    "packages/react-charts/src/components/BarChart/BarChart.types.ts::BarChart": "sha256:6bfcbd79ca389733",
+    "packages/react-charts/src/components/BarChart/BarChart.types.ts::BarChart": "sha256:b1845d13c2a76f74",
     "packages/react-blocks/src/components/BillingOverview/BillingOverview.types.ts::BillingOverview": "sha256:9857d0436d16b68e",
     "packages/react-blocks/src/components/BlogPosts/BlogPosts.types.ts::BlogPosts": "sha256:6206125330e0d2fb",
     "packages/react/src/components/Breadcrumb/Breadcrumb.types.ts::Breadcrumb": "sha256:9ec3fcb8186f9831",
@@ -31,7 +31,7 @@
     "packages/react/src/components/Button/Button.types.ts::Button": "sha256:f004b79877fd0a17",
     "packages/react/src/components/Calendar/Calendar.types.ts::Calendar": "sha256:442a5b39c1f980ce",
     "packages/react-blocks/src/components/CallToAction/CallToAction.types.ts::CallToAction": "sha256:abe7f32c254d02b0",
-    "packages/react-charts/src/components/CandlestickChart/CandlestickChart.types.ts::CandlestickChart": "sha256:3a719dfa8c347f56",
+    "packages/react-charts/src/components/CandlestickChart/CandlestickChart.types.ts::CandlestickChart": "sha256:436f1442ccf4d0c8",
     "packages/react/src/components/Card/Card.types.ts::Card": "sha256:520564c416c01667",
     "packages/react/src/components/Card/Card.types.ts::CardBody": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/Card/Card.types.ts::CardFooter": "sha256:8e43c867ebd12f85",
@@ -58,7 +58,7 @@
     "packages/react/src/components/CommandMenu/CommandMenu.types.ts::CommandMenu": "sha256:ee936c7daf517091",
     "packages/react-blocks/src/components/CommentThread/CommentThread.types.ts::CommentThread": "sha256:29cf76d8008742de",
     "packages/react-blocks/src/components/ComparisonTable/ComparisonTable.types.ts::ComparisonTable": "sha256:298f9a03d8fb314f",
-    "packages/react-charts/src/components/ComposedChart/ComposedChart.types.ts::ComposedChart": "sha256:7b6992bcb44576ed",
+    "packages/react-charts/src/components/ComposedChart/ComposedChart.types.ts::ComposedChart": "sha256:44008387d0dcb2de",
     "packages/react-blocks/src/components/Contact/Contact.types.ts::Contact": "sha256:beb5402fd9570fca",
     "packages/react-blocks/src/components/Contact/Contact.types.ts::ContactDialog": "sha256:40fd1ac7f10eaf94",
     "packages/react-blocks/src/components/Container/Container.types.ts::Container": "sha256:269a603ea6d2f9b2",
@@ -147,7 +147,7 @@
     "packages/react/src/components/Item/Item.types.ts::ItemGroup": "sha256:a3d721ccef08a163",
     "packages/react-blocks/src/components/KanbanBoard/KanbanBoard.types.ts::KanbanBoard": "sha256:fbaabaaf128bc200",
     "packages/react/src/components/Kbd/Kbd.types.ts::Kbd": "sha256:628ccf7b274eeef5",
-    "packages/react-charts/src/components/LineChart/LineChart.types.ts::LineChart": "sha256:7c37c9cfe75a2cc9",
+    "packages/react-charts/src/components/LineChart/LineChart.types.ts::LineChart": "sha256:2bfa9ee803b53fef",
     "packages/react-blocks/src/components/LinkPage/LinkPage.types.ts::LinkPage": "sha256:b4cdeed445e22bae",
     "packages/react/src/components/Listbox/Listbox.types.ts::Listbox": "sha256:c4aac84c484bb4e8",
     "packages/react-blocks/src/components/Locations/Locations.types.ts::Locations": "sha256:132742ddf932166e",
@@ -824,6 +824,12 @@
         "required": false
       },
       {
+        "name": "defaultZoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range to start from when `zoomRange` is not controlled."
+      },
+      {
         "name": "description",
         "type": "React.ReactNode",
         "required": false,
@@ -960,6 +966,12 @@
         "required": false
       },
       {
+        "name": "onZoomRangeChange",
+        "type": "(range: ChartZoomRange | null) => void",
+        "required": false,
+        "description": "Called with the range the brush, the wheel, the keys or Reset zoom asked for."
+      },
+      {
         "name": "palette",
         "type": "ChartPalette",
         "required": false,
@@ -1024,6 +1036,24 @@
         "type": "[number | undefined, number | undefined]",
         "required": false,
         "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+      },
+      {
+        "name": "zoom",
+        "type": "boolean",
+        "required": false,
+        "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+      },
+      {
+        "name": "zoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+      },
+      {
+        "name": "zoomResetLabel",
+        "type": "string",
+        "required": false,
+        "description": "The button shown while zoomed, which shows every row again."
       }
     ],
     "packages/react/src/components/Attachment/Attachment.types.ts::Attachment": [
@@ -1701,6 +1731,12 @@
         "required": false
       },
       {
+        "name": "defaultZoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range to start from when `zoomRange` is not controlled."
+      },
+      {
         "name": "description",
         "type": "React.ReactNode",
         "required": false,
@@ -1837,6 +1873,12 @@
         "required": false
       },
       {
+        "name": "onZoomRangeChange",
+        "type": "(range: ChartZoomRange | null) => void",
+        "required": false,
+        "description": "Called with the range the brush, the wheel, the keys or Reset zoom asked for."
+      },
+      {
         "name": "orientation",
         "type": "ChartOrientation",
         "required": false,
@@ -1913,6 +1955,24 @@
         "type": "[number | undefined, number | undefined]",
         "required": false,
         "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+      },
+      {
+        "name": "zoom",
+        "type": "boolean",
+        "required": false,
+        "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+      },
+      {
+        "name": "zoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+      },
+      {
+        "name": "zoomResetLabel",
+        "type": "string",
+        "required": false,
+        "description": "The button shown while zoomed, which shows every row again."
       }
     ],
     "packages/react-blocks/src/components/BillingOverview/BillingOverview.types.ts::BillingOverview": [
@@ -2435,6 +2495,12 @@
         "required": false
       },
       {
+        "name": "defaultZoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range to start from when `zoomRange` is not controlled."
+      },
+      {
         "name": "description",
         "type": "React.ReactNode",
         "required": false,
@@ -2595,6 +2661,12 @@
         "required": false
       },
       {
+        "name": "onZoomRangeChange",
+        "type": "(range: ChartZoomRange | null) => void",
+        "required": false,
+        "description": "Called with the range the brush, the wheel, the keys or Reset zoom asked for."
+      },
+      {
         "name": "open",
         "type": "string",
         "required": false,
@@ -2671,6 +2743,24 @@
         "type": "[number | undefined, number | undefined]",
         "required": false,
         "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+      },
+      {
+        "name": "zoom",
+        "type": "boolean",
+        "required": false,
+        "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+      },
+      {
+        "name": "zoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+      },
+      {
+        "name": "zoomResetLabel",
+        "type": "string",
+        "required": false,
+        "description": "The button shown while zoomed, which shows every row again."
       }
     ],
     "packages/react/src/components/Card/Card.types.ts::Card": [
@@ -4924,6 +5014,12 @@
         "required": false
       },
       {
+        "name": "defaultZoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range to start from when `zoomRange` is not controlled."
+      },
+      {
         "name": "description",
         "type": "React.ReactNode",
         "required": false,
@@ -5054,6 +5150,12 @@
         "required": false
       },
       {
+        "name": "onZoomRangeChange",
+        "type": "(range: ChartZoomRange | null) => void",
+        "required": false,
+        "description": "Called with the range the brush, the wheel, the keys or Reset zoom asked for."
+      },
+      {
         "name": "palette",
         "type": "ChartPalette",
         "required": false,
@@ -5130,6 +5232,24 @@
         "type": "[number | undefined, number | undefined]",
         "required": false,
         "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+      },
+      {
+        "name": "zoom",
+        "type": "boolean",
+        "required": false,
+        "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+      },
+      {
+        "name": "zoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+      },
+      {
+        "name": "zoomResetLabel",
+        "type": "string",
+        "required": false,
+        "description": "The button shown while zoomed, which shows every row again."
       }
     ],
     "packages/react-blocks/src/components/Contact/Contact.types.ts::Contact": [
@@ -10881,6 +11001,12 @@
         "required": false
       },
       {
+        "name": "defaultZoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range to start from when `zoomRange` is not controlled."
+      },
+      {
         "name": "description",
         "type": "React.ReactNode",
         "required": false,
@@ -11017,6 +11143,12 @@
         "required": false
       },
       {
+        "name": "onZoomRangeChange",
+        "type": "(range: ChartZoomRange | null) => void",
+        "required": false,
+        "description": "Called with the range the brush, the wheel, the keys or Reset zoom asked for."
+      },
+      {
         "name": "palette",
         "type": "ChartPalette",
         "required": false,
@@ -11099,6 +11231,24 @@
         "type": "boolean",
         "required": false,
         "description": "Run the value axis downwards, so the least value is at the top: a rank, first place highest."
+      },
+      {
+        "name": "zoom",
+        "type": "boolean",
+        "required": false,
+        "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+      },
+      {
+        "name": "zoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+      },
+      {
+        "name": "zoomResetLabel",
+        "type": "string",
+        "required": false,
+        "description": "The button shown while zoomed, which shows every row again."
       }
     ],
     "packages/react-blocks/src/components/LinkPage/LinkPage.types.ts::LinkPage": [

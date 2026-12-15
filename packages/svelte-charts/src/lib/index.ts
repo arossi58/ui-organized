@@ -57,6 +57,8 @@ export type {
   ChartValueFormat,
   ChartView,
   ChartWaterfallKind,
+  ChartZoomProps,
+  ChartZoomRange,
   DistributionChartProps,
   DonutChartProps,
   DotChartProps,

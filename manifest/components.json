@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-15T18:50:12.535Z",
+  "generatedAt": "2026-12-15T18:56:47.636Z",
   "components": [
     {
       "figmaComponentKey": "304b8c85089908426917afbd5488f1ac128ed1dd",
@@ -8192,6 +8192,12 @@
           "required": false
         },
         {
+          "name": "defaultZoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range to start from when `zoomRange` is not controlled."
+        },
+        {
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
@@ -8333,6 +8339,12 @@
           "required": false
         },
         {
+          "name": "onZoomRangeChange",
+          "type": "(range: ChartZoomRange | null) => void",
+          "required": false,
+          "description": "Called with the range the brush, the wheel, the keys or Reset zoom asked for."
+        },
+        {
           "name": "palette",
           "type": "ChartPalette",
           "required": false,
@@ -8400,11 +8412,29 @@
           "type": "[number | undefined, number | undefined]",
           "required": false,
           "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<AreaChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:81f808f85683a5cf",
-      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
+      "propSignatureHash": "sha256:376f909a9bdc8ae7",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "active"
     },
     {
@@ -8436,6 +8466,12 @@
           "name": "defaultView",
           "type": "ChartView",
           "required": false
+        },
+        {
+          "name": "defaultZoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range to start from when `zoomRange` is not controlled."
         },
         {
           "name": "description",
@@ -8579,6 +8615,12 @@
           "required": false
         },
         {
+          "name": "onZoomRangeChange",
+          "type": "(range: ChartZoomRange | null) => void",
+          "required": false,
+          "description": "Called with the range the brush, the wheel, the keys or Reset zoom asked for."
+        },
+        {
           "name": "orientation",
           "type": "ChartOrientation",
           "required": false,
@@ -8660,11 +8702,29 @@
           "type": "[number | undefined, number | undefined]",
           "required": false,
           "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<BarChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:6bfcbd79ca389733",
-      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
+      "propSignatureHash": "sha256:b1845d13c2a76f74",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "active"
     },
     {
@@ -8709,6 +8769,12 @@
           "name": "defaultView",
           "type": "ChartView",
           "required": false
+        },
+        {
+          "name": "defaultZoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range to start from when `zoomRange` is not controlled."
         },
         {
           "name": "description",
@@ -8875,6 +8941,12 @@
           "required": false
         },
         {
+          "name": "onZoomRangeChange",
+          "type": "(range: ChartZoomRange | null) => void",
+          "required": false,
+          "description": "Called with the range the brush, the wheel, the keys or Reset zoom asked for."
+        },
+        {
           "name": "open",
           "type": "string",
           "required": false,
@@ -8954,11 +9026,29 @@
           "type": "[number | undefined, number | undefined]",
           "required": false,
           "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<CandlestickChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} />",
-      "propSignatureHash": "sha256:3a719dfa8c347f56",
-      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
+      "propSignatureHash": "sha256:436f1442ccf4d0c8",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "active"
     },
     {
@@ -8996,6 +9086,12 @@
           "name": "defaultView",
           "type": "ChartView",
           "required": false
+        },
+        {
+          "name": "defaultZoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range to start from when `zoomRange` is not controlled."
         },
         {
           "name": "description",
@@ -9132,6 +9228,12 @@
           "required": false
         },
         {
+          "name": "onZoomRangeChange",
+          "type": "(range: ChartZoomRange | null) => void",
+          "required": false,
+          "description": "Called with the range the brush, the wheel, the keys or Reset zoom asked for."
+        },
+        {
           "name": "palette",
           "type": "ChartPalette",
           "required": false,
@@ -9211,11 +9313,29 @@
           "type": "[number | undefined, number | undefined]",
           "required": false,
           "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<ComposedChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartComposedSeries[] */} />",
-      "propSignatureHash": "sha256:7b6992bcb44576ed",
-      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
+      "propSignatureHash": "sha256:44008387d0dcb2de",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "active"
     },
     {
@@ -11193,6 +11313,12 @@
           "required": false
         },
         {
+          "name": "defaultZoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range to start from when `zoomRange` is not controlled."
+        },
+        {
           "name": "description",
           "type": "React.ReactNode",
           "required": false,
@@ -11333,6 +11459,12 @@
           "required": false
         },
         {
+          "name": "onZoomRangeChange",
+          "type": "(range: ChartZoomRange | null) => void",
+          "required": false,
+          "description": "Called with the range the brush, the wheel, the keys or Reset zoom asked for."
+        },
+        {
           "name": "palette",
           "type": "ChartPalette",
           "required": false,
@@ -11418,11 +11550,29 @@
           "type": "boolean",
           "required": false,
           "description": "Run the value axis downwards, so the least value is at the top: a rank, first place highest."
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<LineChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:7c37c9cfe75a2cc9",
-      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
+      "propSignatureHash": "sha256:2bfa9ee803b53fef",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "active"
     },
     {

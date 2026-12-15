@@ -6,6 +6,7 @@ import { legendItems, showLegend } from "../legend.js";
 import { isSecondary, type ComposedChartSpec } from "../renderers/composed.js";
 import { resolveSeries, toggleHidden } from "../series.js";
 import { chartTable } from "../table.js";
+import { zoomSpecOf, zoomStripHeight } from "../zoom/spec.js";
 import type { ChartModel } from "./model.js";
 
 export interface ComposedChartInput extends Omit<ComposedChartSpec, "kind" | "hidden"> {
@@ -52,8 +53,11 @@ export function composedChartModel(
       yDomain: input.yDomain,
       grid: input.grid,
       references: input.references,
+      ...zoomSpecOf(input),
     },
-    height: input.height,
+    // A zoomable chart's box holds its brush strip under the plot; its table
+    // keeps every row, whatever the range.
+    height: input.height + zoomStripHeight(input),
     table: chartTable(data, index, resolved, {
       indexLabel: input.indexLabel ?? index,
       valueFormat,

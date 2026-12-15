@@ -100,6 +100,11 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  *   shares, steps through every cell drawn, sizes each column by its total
  *   and each cell by its share of the column with a gap round it, and writes
  *   a share only where it fits whole.
+ * - Zoom: dragging the brush's handle or selection, Ctrl or Cmd with the
+ *   wheel over the plot, and `+`, `-` and `0` on the focused plot each set the
+ *   range the plot draws; the axis follows it and the table keeps every row;
+ *   a plain wheel scrolls the page; Reset zoom shows every row and leaves
+ *   focus on the plot; a controlled range follows the page's buttons.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -4210,5 +4215,206 @@ storyTest(
     }
     const png = await download(page, "PNG");
     expect(pngSize(png.body)?.width).toBeGreaterThan(0);
+  },
+);
+
+// ── Zoom ────────────────────────────────────────────────────────────────────
+
+/** The rows the plot draws, as `first-last` row numbers. */
+const zoomSpan = (page: Page) => plot(page).getAttribute("data-zoom-span");
+const spanOf = async (page: Page) => {
+  const [from, to] = (await zoomSpan(page))!.split("-").map(Number);
+  return { from: from!, to: to! };
+};
+/** The brush strip's svg, once Unovis has drawn its selection. */
+const brushSelection = (page: Page) => page.locator(".chart__brush .selection").first();
+const zoomReady = async (page: Page) => {
+  await expect(page.locator(".chart__zoom-view svg").first()).toBeAttached();
+  await expect(brushSelection(page)).toBeVisible();
+};
+/** The index axis' tick labels, as drawn. */
+const indexTicks = (page: Page) =>
+  page
+    .locator('.chart__zoom-view [class*="-axis"] text')
+    .evaluateAll((texts) => texts.map((t) => t.textContent ?? ""));
+
+storyTest(
+  "components-charts-line-chart--zoom",
+  "draws its range over a brush strip, and the table keeps every day",
+  async (page) => {
+    await zoomReady(page);
+    await expect(plot(page)).toHaveAttribute("data-zoomed", "");
+    expect(await zoomSpan(page)).toBe("9-23");
+    // The axis names only days inside the range.
+    const ticks = (await indexTicks(page)).filter((t) => /Nov \d+/.test(t));
+    expect(ticks.length).toBeGreaterThan(0);
+    for (const tick of ticks) {
+      const day = Number(tick.replace("Nov ", ""));
+      expect(day).toBeGreaterThanOrEqual(10);
+      expect(day).toBeLessThanOrEqual(24);
+    }
+    // The strip sits under the plot, inside the figure, as wide as the plot.
+    const view = (await page.locator(".chart__zoom-view").boundingBox())!;
+    const strip = (await page.locator(".chart__brush").boundingBox())!;
+    expect(strip.y).toBeGreaterThanOrEqual(view.y + view.height - 1);
+    await page.locator(".chart__view-toggle").click();
+    await expect(page.locator(".chart__table tbody tr")).toHaveCount(30);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--zoom",
+  "narrows and moves the range by dragging the brush",
+  async (page) => {
+    await zoomReady(page);
+    const before = await spanOf(page);
+    // Drag the right handle a quarter of the strip to the left.
+    const strip = (await page.locator(".chart__brush svg").boundingBox())!;
+    const handle = (await page.locator(".chart__brush .handle--e").boundingBox())!;
+    const y = handle.y + handle.height / 2;
+    await page.mouse.move(handle.x + handle.width / 2, y);
+    await page.mouse.down();
+    await page.mouse.move(handle.x + handle.width / 2 - strip.width / 4, y, { steps: 8 });
+    await page.mouse.up();
+    await expect.poll(async () => (await spanOf(page)).to).toBeLessThan(before.to);
+    const narrowed = await spanOf(page);
+    expect(narrowed.from).toBe(before.from);
+    // Drag the selection itself to the right: the range moves and keeps its length.
+    const selection = (await brushSelection(page).boundingBox())!;
+    const middle = { x: selection.x + selection.width / 2, y: selection.y + selection.height / 2 };
+    await page.mouse.move(middle.x, middle.y);
+    await page.mouse.down();
+    await page.mouse.move(middle.x + strip.width / 6, middle.y, { steps: 8 });
+    await page.mouse.up();
+    await expect.poll(async () => (await spanOf(page)).from).toBeGreaterThan(narrowed.from);
+    const moved = await spanOf(page);
+    expect(moved.to - moved.from).toBe(narrowed.to - narrowed.from);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--zoom",
+  "zooms with Ctrl and the wheel, and leaves a plain wheel to the page",
+  async (page) => {
+    await zoomReady(page);
+    const box = (await page.locator(".chart__zoom-view").boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    // A plain wheel never zooms.
+    await page.mouse.wheel(0, -200);
+    await page.waitForTimeout(150);
+    expect(await zoomSpan(page)).toBe("9-23");
+    // Ctrl and the wheel up zoom in around the pointer; down zooms out.
+    await page.keyboard.down("Control");
+    await page.mouse.wheel(0, -200);
+    await page.keyboard.up("Control");
+    await expect
+      .poll(async () => {
+        const { from, to } = await spanOf(page);
+        return to - from;
+      })
+      .toBeLessThan(14);
+    const inner = await spanOf(page);
+    expect(inner.from).toBeGreaterThanOrEqual(9);
+    expect(inner.to).toBeLessThanOrEqual(23);
+    await page.keyboard.down("Control");
+    await page.mouse.wheel(0, 400);
+    await page.keyboard.up("Control");
+    await expect
+      .poll(async () => {
+        const { from, to } = await spanOf(page);
+        return to - from;
+      })
+      .toBeGreaterThan(inner.to - inner.from);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--zoom",
+  "Reset zoom shows every day and leaves focus on the plot",
+  async (page) => {
+    await zoomReady(page);
+    const reset = page.locator(".chart__zoom-reset");
+    await expect(reset).toHaveText("Reset zoom");
+    await reset.click();
+    await expect(reset).toHaveCount(0);
+    expect(await zoomSpan(page)).toBe("0-29");
+    await expect(plot(page)).not.toHaveAttribute("data-zoomed", "");
+    await expect(page.locator(".chart__focus")).toBeFocused();
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--zoom",
+  "zooms in, out and back with +, - and 0, and says the range",
+  async (page) => {
+    await zoomReady(page);
+    const focus = page.locator(".chart__focus");
+    await focus.focus();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("0");
+    await expect.poll(() => zoomSpan(page)).toBe("0-29");
+    await expect(page.locator(".chart__live")).toHaveText(/Nov 1.+Nov 30/);
+    await page.keyboard.press("+");
+    await expect
+      .poll(async () => {
+        const { from, to } = await spanOf(page);
+        return to - from;
+      })
+      .toBeLessThan(29);
+    const zoomed = await spanOf(page);
+    await expect(page.locator(".chart__zoom-reset")).toBeVisible();
+    await page.keyboard.press("-");
+    await expect
+      .poll(async () => {
+        const { from, to } = await spanOf(page);
+        return to - from;
+      })
+      .toBeGreaterThan(zoomed.to - zoomed.from);
+    await page.keyboard.press("0");
+    await expect.poll(() => zoomSpan(page)).toBe("0-29");
+    await expect(page.locator(".chart__zoom-reset")).toHaveCount(0);
+    await expect(focus).toBeFocused();
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--zoom-controlled",
+  "follows the page's range, and the page follows the chart's",
+  async (page) => {
+    await zoomReady(page);
+    const output = page.getByTestId("zoom-range");
+    await expect(output).toHaveText("Every day");
+    await page.getByRole("button", { name: "Last 7 days" }).click();
+    await expect.poll(() => zoomSpan(page)).toBe("23-29");
+    await expect(output).toHaveText("Nov 24 to Nov 30");
+    await page.locator(".chart__zoom-reset").click();
+    await expect(output).toHaveText("Every day");
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("+");
+    await expect(output).not.toHaveText("Every day");
+  },
+);
+
+storyTest(
+  "components-charts-bar-chart--zoom",
+  "draws only the months in range, wider, and the table keeps all twelve",
+  async (page) => {
+    await zoomReady(page);
+    expect(await zoomSpan(page)).toBe("3-8");
+    // Three series stacked over six months.
+    await expect(page.locator(`.chart__zoom-view ${BARS}`)).toHaveCount(18);
+    const width = await page
+      .locator(`.chart__zoom-view ${BARS}`)
+      .first()
+      .evaluate((b) => (b as SVGGraphicsElement).getBBox().width);
+    await page.locator(".chart__zoom-reset").click();
+    await expect(page.locator(`.chart__zoom-view ${BARS}`)).toHaveCount(36);
+    const whole = await page
+      .locator(`.chart__zoom-view ${BARS}`)
+      .first()
+      .evaluate((b) => (b as SVGGraphicsElement).getBBox().width);
+    expect(width).toBeGreaterThanOrEqual(whole);
+    await page.locator(".chart__view-toggle").click();
+    await expect(page.locator(".chart__table tbody tr")).toHaveCount(12);
   },
 );

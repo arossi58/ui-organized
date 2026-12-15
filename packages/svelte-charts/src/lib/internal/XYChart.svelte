@@ -11,10 +11,10 @@
     type ChartSeriesBand,
     type XYChartSpec,
   } from "@ui-organized/charts-core";
-  import type { XYChartProps } from "../types.js";
+  import type { ChartZoomProps, XYChartProps } from "../types.js";
   import Chart from "./Chart.svelte";
 
-  interface Props extends XYChartProps {
+  interface Props extends XYChartProps, ChartZoomProps {
     kind: XYChartSpec["kind"];
     curve?: ChartCurve;
     layout?: ChartBarLayout | ChartAreaLayout;
@@ -35,6 +35,7 @@
     series,
     hiddenSeries = $bindable(),
     view = $bindable(),
+    zoomRange = $bindable(),
     indexFormat,
     yDomain,
     grid,
@@ -85,4 +86,4 @@
   });
 </script>
 
-<Chart {...rest} bind:hiddenSeries bind:view {kind} build={xyChartModel} renderer={xyRenderer} {input} />
+<Chart {...rest} bind:hiddenSeries bind:view bind:zoomRange {kind} build={xyChartModel} renderer={xyRenderer} {input} />

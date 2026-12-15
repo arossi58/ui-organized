@@ -1,5 +1,5 @@
 import type { UsageGuide } from "../types.js";
-import { CHART_ACCESSIBILITY } from "./line-chart.js";
+import { ZOOM_CHART_ACCESSIBILITY, ZOOM_GUIDANCE } from "./line-chart.js";
 
 export const candlestickChartUsage: UsageGuide = {
   slug: "candlestick-chart",
@@ -10,6 +10,7 @@ export const candlestickChartUsage: UsageGuide = {
     "Readers trade or watch a price and need each period's open, high, low and close, not only where it ended.",
     "The range within each period matters as much as the trend, such as a volatile week inside a steady month.",
     "Periods are regular trading sessions, days or weeks, in order.",
+    "A long run of periods, where the reader picks the stretch to read closely: turn on zoom.",
   ],
   avoid: [
     {
@@ -37,8 +38,9 @@ export const candlestickChartUsage: UsageGuide = {
       dont: "Squeeze a year of days into a small chart, where the candles are too thin to tell apart and a line reads better.",
       example: "density",
     },
+    ZOOM_GUIDANCE,
   ],
-  accessibility: CHART_ACCESSIBILITY,
+  accessibility: ZOOM_CHART_ACCESSIBILITY,
   content: [
     'Name the period and the units in the description, such as "March 2026, daily, US dollars".',
     "Give `valueFormat` the price's currency and cents; the axis leaves the cents off whole ticks.",

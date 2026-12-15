@@ -1,5 +1,5 @@
 import type { UsageGuide } from "../types.js";
-import { CHART_ACCESSIBILITY } from "./line-chart.js";
+import { ZOOM_CHART_ACCESSIBILITY } from "./line-chart.js";
 
 export const barChartUsage: UsageGuide = {
   slug: "bar-chart",
@@ -21,6 +21,9 @@ export const barChartUsage: UsageGuide = {
     {
       text: "For exact values the reader will look up, which a table holds better.",
       instead: ["data-table"],
+    },
+    {
+      text: "For a long run of bars squeezed into one view; turn on zoom so the reader can pick the stretch to compare.",
     },
   ],
   guidance: [
@@ -50,7 +53,7 @@ export const barChartUsage: UsageGuide = {
       example: "palette",
     },
   ],
-  accessibility: CHART_ACCESSIBILITY,
+  accessibility: ZOOM_CHART_ACCESSIBILITY,
   content: [
     "Write the label in sentence case, without a trailing colon.",
     "Put the unit in the description, such as millions of US dollars.",
