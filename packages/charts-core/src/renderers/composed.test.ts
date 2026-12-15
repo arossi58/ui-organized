@@ -8,7 +8,7 @@
  * gridlines, and a value is drawn where its label says. How the labels fit is
  * the browser's to check.
  */
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { GroupedBar } from "@unovis/ts/components/grouped-bar";
 import { installChartTestDom } from "../testing.js";
 import { mountChart } from "../mount.js";
@@ -325,11 +325,14 @@ describe("composed", () => {
     const first = plot.querySelector("svg");
     plot.style.setProperty("--spacing-space-02", "12px");
     theme.setAttribute("style", "--spacing-space-02: 12px");
-    await settle();
-    expect(plot.querySelector("svg")).not.toBe(first);
-    expect(plot.querySelectorAll("svg")).toHaveLength(1);
-    expect(plot.querySelectorAll(`.${RIGHT_AXIS_CLASS}`)).toHaveLength(1);
-    expect(leftAxis(plot)).toBeDefined();
+    // Waited for, not timed, as radar's is: a loaded runner can take longer
+    // than any fixed pause to land the redraw.
+    await vi.waitFor(() => {
+      expect(plot.querySelector("svg")).not.toBe(first);
+      expect(plot.querySelectorAll("svg")).toHaveLength(1);
+      expect(plot.querySelectorAll(`.${RIGHT_AXIS_CLASS}`)).toHaveLength(1);
+      expect(leftAxis(plot)).toBeDefined();
+    });
     chart.destroy();
   });
 });
