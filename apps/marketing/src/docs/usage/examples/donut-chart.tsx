@@ -111,4 +111,31 @@ export const donutChartExamples: UsageExampleSet = {
       />
     ),
   },
+
+  palette: {
+    layout: "padded",
+    Do: () => (
+      <DonutChart
+        label="Visits by source"
+        data={SOURCES}
+        index="source"
+        value="visits"
+        palette="brand"
+        height={180}
+        locale="en-US"
+      />
+    ),
+    // Eleven sources in four shades: eight of them fold into Other.
+    Dont: () => (
+      <DonutChart
+        label="Visits by source"
+        data={MANY_SOURCES}
+        index="source"
+        value="visits"
+        palette="brand"
+        height={180}
+        locale="en-US"
+      />
+    ),
+  },
 };

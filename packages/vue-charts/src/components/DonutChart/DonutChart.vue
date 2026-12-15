@@ -53,6 +53,7 @@ const input = computed<DonutChartInput>(() => ({
     :description="props.description"
     :caption-visible="props.captionVisible"
     :text-size="props.textSize"
+    :palette="props.palette"
     :legend-label="props.legendLabel"
     :view="props.view"
     :default-view="props.defaultView"

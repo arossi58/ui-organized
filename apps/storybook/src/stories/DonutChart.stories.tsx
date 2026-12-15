@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "@ui-organized/react";
 import { DonutChart } from "@ui-organized/react-charts";
-import { CHANNELS, DEVICES, TEXT_SIZE_ARG } from "../chartData";
+import { CHANNELS, DEVICES, PALETTE_ARG, TEXT_SIZE_ARG } from "../chartData";
 
 const meta: Meta<typeof DonutChart> = {
   title: "Components/Charts/Donut Chart",
@@ -17,6 +17,7 @@ const meta: Meta<typeof DonutChart> = {
   },
   argTypes: {
     textSize: TEXT_SIZE_ARG,
+    palette: PALETTE_ARG,
     shape: { control: "inline-radio", options: ["donut", "pie"] },
     angle: { control: "inline-radio", options: ["full", "half"] },
   },
@@ -128,6 +129,33 @@ export const HalfDonut: Story = {
         centerLabel="Visits"
         angle="half"
         height={200}
+        locale="en-US"
+      />
+    </Card>
+  ),
+};
+
+/**
+ * `palette="brand"`: slices in four shades of the brand. Past four, the
+ * smallest fold into Other, so the ring keeps three slices of its own.
+ */
+export const BrandPalette: Story = {
+  render: ({ textSize }) => (
+    <Card padding="md" style={{ maxWidth: 480 }}>
+      <DonutChart
+        textSize={textSize}
+        palette="brand"
+        label="Visits by country"
+        data={[
+          { country: "United States", visits: 41 },
+          { country: "India", visits: 18 },
+          { country: "Germany", visits: 9 },
+          { country: "United Kingdom", visits: 8 },
+          { country: "Brazil", visits: 7 },
+          { country: "Japan", visits: 6 },
+        ]}
+        index="country"
+        value="visits"
         locale="en-US"
       />
     </Card>

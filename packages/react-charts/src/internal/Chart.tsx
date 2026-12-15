@@ -67,7 +67,13 @@ export function Chart<I extends object, S>({
   );
   const [view, setView] = useControlled<ChartView>(viewProp, defaultView, onViewChange);
   const stableInput = useStable(input);
-  const model = React.useMemo(() => build(stableInput, hidden), [build, stableInput, hidden]);
+  // The palette is a frame prop, but a chart that folds its categories to the
+  // palette's size (a donut, a waffle) reads it in its model too.
+  const { palette } = frame;
+  const model = React.useMemo(
+    () => build(palette ? { ...stableInput, palette } : stableInput, hidden),
+    [build, stableInput, hidden, palette],
+  );
   const plotRef = usePlot(model.spec, renderer);
 
   return (

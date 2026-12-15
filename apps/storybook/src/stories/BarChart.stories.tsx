@@ -9,7 +9,10 @@ import {
   SHARE,
   SURVEY,
   SURVEY_SERIES,
+  PALETTE_ARG,
   TEXT_SIZE_ARG,
+  TRAFFIC,
+  TRAFFIC_SERIES,
   USD,
 } from "../chartData";
 
@@ -32,6 +35,7 @@ const meta: Meta<typeof BarChart> = {
     },
     orientation: { control: "inline-radio", options: ["vertical", "horizontal"] },
     textSize: TEXT_SIZE_ARG,
+    palette: PALETTE_ARG,
   },
 };
 
@@ -54,6 +58,7 @@ export const Inspect: Story = {
     orientation: "vertical",
     valueLabels: false,
     textSize: "md",
+    palette: "categorical",
     locale: "en-US",
   },
   render: (args) => (
@@ -225,5 +230,26 @@ export const TextSizes: Story = {
         </Card>
       ))}
     </div>
+  ),
+};
+
+/**
+ * `palette="brand"`: four shades of the brand, for a chart that should read as
+ * the brand. A fifth series would be grey.
+ */
+export const BrandPalette: Story = {
+  render: ({ textSize }) => (
+    <Card padding="md" style={{ maxWidth: 720 }}>
+      <BarChart
+        textSize={textSize}
+        palette="brand"
+        label="Visits by source"
+        data={TRAFFIC}
+        index="month"
+        series={TRAFFIC_SERIES}
+        layout="stacked"
+        locale="en-US"
+      />
+    </Card>
   ),
 };

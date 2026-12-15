@@ -42,6 +42,11 @@ export const donutChartUsage: UsageGuide = {
       dont: "Squeeze a full ring into a short row, where it shrinks to a small circle with room to spare.",
       example: "half",
     },
+    {
+      do: 'Choose the brand palette (`palette="brand"`) for up to four parts, each in a shade of the brand.',
+      dont: "Choose the brand palette for a long breakdown, which it folds to three parts and Other.",
+      example: "palette",
+    },
   ],
   accessibility: CHART_ACCESSIBILITY,
   content: [

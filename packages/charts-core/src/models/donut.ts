@@ -1,7 +1,7 @@
 /** The donut chart's model. */
 import { legendItems, showLegend } from "../legend.js";
 import type { DonutChartSpec } from "../renderers/donut.js";
-import { donutCategories, OTHER_LABEL } from "../series.js";
+import { donutCategories, OTHER_LABEL, paletteSlots } from "../series.js";
 import { donutTable } from "../table.js";
 import type { ChartModel } from "./model.js";
 
@@ -19,7 +19,14 @@ export function donutChartModel(
 ): ChartModel<DonutChartSpec> {
   const { data, index, value, valueFormat, locale } = input;
   const otherLabel = input.otherLabel ?? OTHER_LABEL;
-  const categories = donutCategories(data, index, value, hidden, otherLabel);
+  const categories = donutCategories(
+    data,
+    index,
+    value,
+    hidden,
+    otherLabel,
+    paletteSlots(input.palette),
+  );
   return {
     spec: {
       kind: "donut",
@@ -31,6 +38,7 @@ export function donutChartModel(
       centerLabel: input.centerLabel,
       centerValue: input.centerValue,
       otherLabel,
+      palette: input.palette,
       shape: input.shape,
       angle: input.angle,
       valueFormat,

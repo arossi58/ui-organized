@@ -44,6 +44,11 @@ export const barChartUsage: UsageGuide = {
       dont: "Leave categories in an arbitrary order that the reader has to scan.",
       example: "order",
     },
+    {
+      do: 'Choose the brand palette (`palette="brand"`) for one to four series on a branded page, such as a report cover.',
+      dont: "Choose the brand palette for five or more series, where every series after the fourth takes the same grey.",
+      example: "palette",
+    },
   ],
   accessibility: CHART_ACCESSIBILITY,
   content: [
