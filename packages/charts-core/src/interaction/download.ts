@@ -237,7 +237,7 @@ export function chartToSvg(figure: Element): string {
 export async function chartToPng(figure: Element, options: ChartToPngOptions = {}): Promise<Blob> {
   const doc = figure.ownerDocument;
   const view = doc.defaultView!;
-  const svg = chartToSvg(figure);
+  const svg = await drawnSvg(figure);
   const scale = options.scale ?? Math.max(2, view.devicePixelRatio || 1);
   const size = /<svg[^>]*\swidth="(\d+)"[^>]*\sheight="(\d+)"/.exec(svg);
   const width = Number(size?.[1]) || 1;
@@ -282,7 +282,7 @@ export async function downloadChart(
   const blob =
     format === "png"
       ? await chartToPng(figure)
-      : new view.Blob([chartToSvg(figure)], { type: "image/svg+xml" });
+      : new view.Blob([await drawnSvg(figure)], { type: "image/svg+xml" });
   const label = figure.querySelector(`.${CHART_CLASS.label}`)?.textContent ?? "";
   const name = `${filename || chartFileName(label)}.${format}`;
   const url = view.URL.createObjectURL(blob);
@@ -301,6 +301,63 @@ export async function downloadChart(
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * `chartToSvg`, for a chart that may never have been drawn. A chart mounted in
+ * table view has a plot Unovis laid out in no width, and it redraws only when
+ * its box is shown. So its stage is shown offscreen, at the figure's width,
+ * until Unovis has drawn it and its axis labels have faded in (half a second
+ * or so; two seconds at most), and put back. The table stays where it is
+ * throughout, and the plot is drawn for when the reader shows it.
+ */
+async function drawnSvg(figure: Element): Promise<string> {
+  const plotWidth = () =>
+    Number(figure.querySelector(`.${CHART_CLASS.plot} svg`)?.getAttribute("width")) || 0;
+  const stage = figure.querySelector<HTMLElement>(`.${CHART_CLASS.stage}`);
+  if (figure.getAttribute("data-view") !== "table" || plotWidth() > 0 || !stage) {
+    return chartToSvg(figure);
+  }
+  const view = figure.ownerDocument.defaultView!;
+  const frame = () =>
+    new Promise<void>((resolve) =>
+      view.requestAnimationFrame
+        ? view.requestAnimationFrame(() => resolve())
+        : view.setTimeout(resolve, 16),
+    );
+  const previous = stage.getAttribute("style");
+  const width = figure.getBoundingClientRect().width;
+  for (const [name, value] of [
+    ["display", "block"],
+    ["position", "fixed"],
+    ["left", "-100000px"],
+    ["top", "0"],
+    ["width", `${width}px`],
+  ] as const) {
+    stage.style.setProperty(name, value);
+  }
+  // Settled: sized, and no label still fading in. Unovis fades in the axis
+  // labels it keeps after a resize, and a copy taken mid-fade leaves them out.
+  const fading = () =>
+    [...figure.querySelectorAll(`.${CHART_CLASS.plot} svg text`)].some((text) => {
+      const opacity = Number(view.getComputedStyle(text).opacity);
+      return opacity > 0 && opacity < 1;
+    });
+  try {
+    // A fade starts a frame or two after the draw, so a few frames pass
+    // before a still plot counts as settled.
+    let sized = 0;
+    let settled = 0;
+    for (let i = 0; i < 120 && settled < 2; i++) {
+      await frame();
+      if (plotWidth() > 0) sized++;
+      settled = sized > 4 && !fading() ? settled + 1 : 0;
+    }
+    return chartToSvg(figure);
+  } finally {
+    if (previous === null) stage.removeAttribute("style");
+    else stage.setAttribute("style", previous);
+  }
+}
 
 function typeOf(el: Element, color: ColorReader): Type {
   const s = el.ownerDocument.defaultView!.getComputedStyle(el);

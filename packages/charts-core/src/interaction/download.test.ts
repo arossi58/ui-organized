@@ -58,6 +58,28 @@ const entry = (key: string, name: string, color: string, shape = "line", shown =
 const parse = (markup: string) =>
   new DOMParser().parseFromString(markup, "image/svg+xml").documentElement;
 
+/** Catches the file a download link saves. */
+function catchDownload() {
+  const saved: { name: string; url: string }[] = [];
+  const blobs: Blob[] = [];
+  vi.stubGlobal(
+    "URL",
+    Object.assign(URL, {
+      createObjectURL: (blob: Blob) => {
+        blobs.push(blob);
+        return "blob:chart";
+      },
+      revokeObjectURL: () => {},
+    }),
+  );
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    saved.push({ name: this.download, url: this.href });
+  });
+  return { saved, blobs };
+}
+
 describe("chartFileName", () => {
   it("slugifies the label", () => {
     expect(chartFileName("Revenue by month")).toBe("revenue-by-month");
@@ -155,6 +177,29 @@ describe("chartToSvg", () => {
     expect(fig.dataset.view).toBe("table");
   });
 
+  it("draws a chart mounted in table view, offscreen, before saving it", async () => {
+    const { saved, blobs } = catchDownload();
+    const fig = chart({ view: "table" });
+    const svg = fig.querySelector(".chart__plot svg")!;
+    // Laid out in no width, as Unovis leaves a plot mounted hidden; it draws
+    // once its box is shown.
+    svg.setAttribute("width", "0");
+    const stage = fig.querySelector<HTMLElement>(".chart__stage")!;
+    const shown: string[] = [];
+    new MutationObserver(() => {
+      shown.push(stage.style.display);
+      if (stage.style.display === "block") svg.setAttribute("width", "200");
+    }).observe(stage, { attributes: true, attributeFilter: ["style"] });
+    await downloadChart(fig, "svg");
+    expect(saved).toHaveLength(1);
+    const file = parse(await blobs[0]!.text());
+    expect(Number(file.querySelector(":scope > svg")!.getAttribute("width"))).toBe(200);
+    expect(shown).toContain("block");
+    // The stage is put back, and the table never left.
+    expect(stage.hasAttribute("style")).toBe(false);
+    expect(fig.dataset.view).toBe("table");
+  });
+
   it("leaves the page as it found it", () => {
     const fig = chart();
     const before = fig.outerHTML;
@@ -243,27 +288,6 @@ describe("chartToPng", () => {
 });
 
 describe("downloadChart", () => {
-  function catchDownload() {
-    const saved: { name: string; url: string }[] = [];
-    const blobs: Blob[] = [];
-    vi.stubGlobal(
-      "URL",
-      Object.assign(URL, {
-        createObjectURL: (blob: Blob) => {
-          blobs.push(blob);
-          return "blob:chart";
-        },
-        revokeObjectURL: () => {},
-      }),
-    );
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
-      this: HTMLAnchorElement,
-    ) {
-      saved.push({ name: this.download, url: this.href });
-    });
-    return { saved, blobs };
-  }
-
   it("saves an SVG named after the label, and leaves no link behind", async () => {
     const { saved, blobs } = catchDownload();
     const fig = chart();

@@ -209,16 +209,26 @@
 }
 
 /* The Download group (exportable): two buttons styled as the view toggle,
-   after it on the right, or on the right by itself. */
+   after it on the right. With the group, the row packs to the right and the
+   legend takes the space left over, so whichever of the toggle and the group
+   a narrow chart wraps onto a row of its own stays on the right too. */
+/* Past the scale legend's own space-between (legend.css). */
+.chart > .chart__controls:has(.chart__export) {
+  justify-content: flex-end;
+}
+
+.chart__controls:has(.chart__export) > :is(.chart__legend, .chart__scale) {
+  margin-inline-end: auto;
+}
+
+.chart__controls:has(.chart__export) > .chart__view-toggle {
+  margin-inline-start: 0;
+}
+
 .chart__export {
-  margin-inline-start: auto;
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-space-005);
-}
-
-.chart__view-toggle + .chart__export {
-  margin-inline-start: 0;
 }
 
 .chart__export-button {
