@@ -103,6 +103,7 @@ export function candlestickChartModel(
       valueFormat,
       locale,
       tooltip: input.tooltip,
+      syncId: input.syncId,
       yDomain: input.yDomain,
       grid: input.grid,
       references: input.references,

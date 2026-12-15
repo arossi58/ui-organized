@@ -710,6 +710,7 @@ function seriesOf(
 
 function createXY(element: HTMLElement, first: XYChartSpec): ChartInstance<XYChartSpec> {
   const doc = element.ownerDocument;
+  let index = first.index;
   let build = buildXY(element, first);
   const marks = build.components.map((m) => m.make(build_(m.config)));
   const xAxis = part(new Axis(build.xAxis as never));
@@ -775,6 +776,7 @@ function createXY(element: HTMLElement, first: XYChartSpec): ChartInstance<XYCha
       }
       return readoutText(build.title(row), build.rows(row));
     },
+    valueAt: (i) => build.data[i]?.[index],
     stepAt(target) {
       if (build.crosshair) return hovered;
       const group =
@@ -801,6 +803,7 @@ function createXY(element: HTMLElement, first: XYChartSpec): ChartInstance<XYCha
     },
     update(spec) {
       build = buildXY(element, spec);
+      index = spec.index;
       build.components.forEach((m, i) => marks[i]!.setConfig(build_(m.config)));
       xAxis.setConfig(build.xAxis as never);
       if (build.yAxis) yAxis?.setConfig(build.yAxis as never);

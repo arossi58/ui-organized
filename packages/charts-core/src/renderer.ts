@@ -16,6 +16,7 @@ import { clearTextMeasurementCache } from "@unovis/ts/utils/text-measure";
 
 import { bindLegend } from "./interaction/legend.js";
 import { bindSteps } from "./interaction/steps.js";
+import { bindSync } from "./interaction/sync.js";
 import { watchChartTheme } from "./theme.js";
 
 /**
@@ -36,6 +37,11 @@ export interface ChartInteraction {
    * line of text, for the live region.
    */
   show(i: number): string;
+  /**
+   * The index value step `i` reads out: its month, its category. Present on
+   * charts with an index axis, which can follow a linked cursor (`syncId`).
+   */
+  valueAt?(i: number): unknown;
   /** The step a click on `target` picked, or undefined when it picked none. */
   stepAt(target: EventTarget | null): number | undefined;
   /** Hide what `show` drew, and give the plot back to the pointer. */
@@ -93,11 +99,13 @@ export function mountRenderer<S>(
   let latest = spec;
   let destroyed = false;
   // Each reads the instance each time: a new structure or theme replaces it.
-  const steps = bindSteps(element, () => current?.interaction);
+  const sync = bindSync(element, () => current?.interaction, syncIdOf(spec));
+  const steps = bindSteps(element, () => sync.wrap(current?.interaction));
   const legend = bindLegend(element, (key) => current?.highlight?.(key));
   const refresh = () => {
     steps.refresh();
     legend.refresh();
+    sync.refresh();
   };
   const start = () => {
     if (!destroyed && !current) current = renderer.create(element, latest);
@@ -129,6 +137,7 @@ export function mountRenderer<S>(
       // it would only replay the transition to where the marks already are.
       if (sameSpec(next, latest)) return;
       latest = next;
+      sync.setId(syncIdOf(next));
       if (!current) return;
       if (renderer.structureOf(next) !== current.structure) {
         current.destroy();
@@ -142,12 +151,16 @@ export function mountRenderer<S>(
       destroyed = true;
       steps.destroy();
       legend.destroy();
+      sync.destroy();
       stopWatching();
       current?.destroy();
       current = null;
     },
   };
 }
+
+/** The linked-cursor group a spec joins, if its kind has one (`interaction/sync.ts`). */
+const syncIdOf = (spec: unknown) => (spec as { syncId?: string } | null)?.syncId || undefined;
 
 /** The same keys holding the same values: nothing the plot reads has changed. */
 function sameSpec<S>(a: S, b: S): boolean {

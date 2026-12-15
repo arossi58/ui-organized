@@ -9,6 +9,8 @@ import { installChartTestDom } from "../testing.js";
 import { mountChart, type ChartSpec } from "../mount.js";
 import { Plotband } from "@unovis/ts/components/plotband";
 import { Plotline } from "@unovis/ts/components/plotline";
+import { composedRenderer, type ComposedChartSpec } from "../renderers/composed.js";
+import { candlestickRenderer, type CandlestickChartSpec } from "../renderers/candlestick.js";
 
 beforeAll(() => installChartTestDom(window));
 afterEach(() => document.body.replaceChildren());
@@ -304,5 +306,72 @@ describe("references and the zero line", () => {
     press("ArrowRight");
     expect(live.textContent).toBe("Jan. Revenue: 12, Refunds: 3");
     chart.destroy();
+  });
+});
+
+describe("linked cursors", () => {
+  it("shows a keyboard step's month on every chart in the group, by value", async () => {
+    const line = stage();
+    const bars = stage();
+    const other = stage();
+    const composed = stage();
+    const candles = stage();
+    const base = { index: "month", series: SERIES, height: 200, syncId: "months" };
+    const charts = [
+      mountChart(line.plot, { kind: "line", data: DATA, ...base } satisfies ChartSpec),
+      // The bars start a month later: Feb is their first step, not their second.
+      mountChart(bars.plot, { kind: "bar", data: DATA.slice(1), ...base } satisfies ChartSpec),
+      mountChart(other.plot, { kind: "bar", data: DATA, ...base, syncId: "other" }),
+      mountChart(
+        composed.plot,
+        {
+          kind: "composed",
+          data: DATA,
+          index: "month",
+          series: [{ key: "revenue", label: "Revenue", type: "bar" }],
+          height: 200,
+          syncId: "months",
+        } satisfies ComposedChartSpec,
+        composedRenderer,
+      ),
+      mountChart(
+        candles.plot,
+        {
+          kind: "candlestick",
+          data: [
+            { month: "Feb", open: 1, high: 4, low: 0, close: 3 },
+            { month: "Mar", open: 3, high: 5, low: 2, close: 2 },
+          ],
+          index: "month",
+          height: 200,
+          syncId: "months",
+        } satisfies CandlestickChartSpec,
+        candlestickRenderer,
+      ),
+    ];
+    await settle();
+    line.press("ArrowRight");
+    line.press("ArrowRight");
+    expect(line.live.textContent).toBe("Feb. Revenue: 15, Refunds: 2");
+    // The bars mark Feb's group and read it out; only the driver speaks.
+    const [group] = active(bars.plot);
+    expect(group?.querySelectorAll("path")).toHaveLength(2);
+    expect(bars.plot.querySelector(".chart-readout")?.textContent).toContain("Feb");
+    expect(bars.live.textContent).toBe("");
+    expect(active(candles.plot)).toHaveLength(1);
+    // Another group, and a chart driven by another's crosshair, are left alone.
+    expect(active(other.plot)).toHaveLength(0);
+    line.press("ArrowLeft");
+    // Jan: the bars and the candles have none, so they show nothing.
+    expect(active(bars.plot)).toHaveLength(0);
+    expect(active(candles.plot)).toHaveLength(0);
+    line.press("Escape");
+    // A composed chart drives the group too.
+    composed.press("End");
+    expect(active(candles.plot)).toHaveLength(1);
+    expect(bars.plot.querySelector(".chart-readout")?.textContent).toContain("Mar");
+    composed.press("Escape");
+    expect(active(candles.plot)).toHaveLength(0);
+    charts.forEach((chart) => chart.destroy());
   });
 });
