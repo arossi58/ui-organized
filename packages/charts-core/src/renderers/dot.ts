@@ -136,9 +136,7 @@ function buildDot(element: HTMLElement, spec: DotChartSpec): DotBuild {
     row,
     values: series.flatMap((s) => {
       const value = toNumber(row[s.key]);
-      return value === null || !inside(value)
-        ? []
-        : [{ key: s.key, value, colorVar: s.colorVar }];
+      return value === null || !inside(value) ? [] : [{ key: s.key, value, colorVar: s.colorVar }];
     }),
   }));
   const position = (d: DotRow) => d.position;

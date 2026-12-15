@@ -120,8 +120,7 @@ export function waterfallLayout(
 
 /** A change written with its sign, "+120" or "−45"; a total as it is. */
 export function signedFormat(format?: ChartValueFormat): ChartValueFormat {
-  if (typeof format === "function")
-    return (v: number) => (v > 0 ? `+${format(v)}` : format(v));
+  if (typeof format === "function") return (v: number) => (v > 0 ? `+${format(v)}` : format(v));
   return { ...format, signDisplay: "exceptZero" };
 }
 
@@ -293,7 +292,6 @@ function buildWaterfall(element: HTMLElement, spec: WaterfallChartSpec): Waterfa
     domainLine: false,
   };
 
-
   const readout = (i: number): ReadoutRow[] => {
     const step = steps[i]!;
     const own: ReadoutRow = {
@@ -358,9 +356,7 @@ function buildWaterfall(element: HTMLElement, spec: WaterfallChartSpec): Waterfa
       ...(valueDomain ? { [horizontal ? "xDomain" : "yDomain"]: valueDomain } : {}),
     },
     tooltip: spec.tooltip ?? true,
-    shown: new Set(
-      (["increase", "decrease", "total"] as const).filter((k) => !hidden.has(k)),
-    ),
+    shown: new Set((["increase", "decrease", "total"] as const).filter((k) => !hidden.has(k))),
     title: (row) => indexText(row[spec.index]),
     readout,
   };
