@@ -379,12 +379,16 @@ async function registryRun() {
   }
   // Outside the home directory: a stray ~/node_modules would shadow the install.
   const work = mkdtempSync(join(tmpdir(), `uiorg-starter-${framework}-`));
+  // A cache of its own. npm create runs the package through npx, whose cache
+  // (~/.npm/_npx) is keyed by the spec: a rehearsal at a version an earlier one
+  // already installed reuses that install, and tests the earlier build's CLI.
+  const cache = join(work, ".npm-cache");
   const run = (command, args, cwd, what) => {
     try {
       execFileSync(command, args, {
         cwd,
         // No prompt for npm exec's "Ok to proceed?".
-        env: { ...process.env, npm_config_yes: "true" },
+        env: { ...process.env, npm_config_yes: "true", npm_config_cache: cache },
         stdio: ["ignore", "pipe", "pipe"],
         encoding: "utf8",
       });

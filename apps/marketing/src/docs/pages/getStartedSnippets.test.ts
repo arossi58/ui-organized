@@ -257,7 +257,10 @@ describe("the starters' entries are Get Started's, from src/theme/", () => {
         .replace("'./icons'", "'./theme/icons'"),
     );
     if (framework !== "angular") {
-      lines = after(lines, code(setup.table.styles)[0]!, code(setup.charts.styles));
+      lines = after(lines, code(setup.table.styles)[0]!, [
+        ...code(setup.charts.styles),
+        ...code(setup.blocks.styles),
+      ]);
     }
     return withoutIconNames(lines);
   }
@@ -285,7 +288,7 @@ describe("the starters' entries are Get Started's, from src/theme/", () => {
     expect(code(read("templates/angular/src/app/app.config.ts"))).toEqual(expected);
   });
 
-  it("angular.json lists the documented stylesheets, from src/theme/, with both extras after overlay.css", () => {
+  it("angular.json lists the documented stylesheets, from src/theme/, with every extra after overlay.css", () => {
     const documented: string[] = JSON.parse(`{${SETUP.angular.stylesConfig!.code}}`).styles;
     const sheet = (snippet: string) => /"([^"]+)"/.exec(snippet)![1]!;
     const overlay = documented.findIndex((path) => path.endsWith("/overlay.css"));
@@ -300,6 +303,7 @@ describe("the starters' entries are Get Started's, from src/theme/", () => {
         ...documented.slice(0, overlay + 1),
         sheet(SETUP.angular.table.styles),
         sheet(SETUP.angular.charts.styles),
+        sheet(SETUP.angular.blocks.styles),
         ...documented.slice(overlay + 1),
       ].map((path) => (path === "src/styles/theme.css" ? "src/theme/theme.css" : path)),
     );
