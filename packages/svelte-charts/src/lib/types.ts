@@ -120,6 +120,13 @@ export interface XYChartProps extends ChartFrameProps {
    * by default; `axis: "index"` places one at an index value instead.
    */
   references?: readonly ChartReference[];
+  /**
+   * Link this chart's cursor to every chart on the page with the same id:
+   * hovering or stepping one reads out the same index value on the others, by
+   * value, so small multiples can be read across. A chart without that value
+   * shows nothing. Pinning and the spoken readout stay with the chart driven.
+   */
+  syncId?: string;
 }
 
 export interface LineChartProps extends XYChartProps {
@@ -205,7 +212,8 @@ export interface DonutChartProps extends ChartFrameProps {
   onHiddenSeriesChange?: (hidden: string[]) => void;
 }
 
-export interface DotChartProps extends XYChartProps {
+// A dot chart reads one row at a time, by category, and has no linked cursor.
+export interface DotChartProps extends Omit<XYChartProps, "syncId"> {
   /**
    * How each value is marked: `dot` (the default) a dot alone, for values read
    * by position, where the axis need not start at zero; `lollipop` a dot on a
@@ -880,6 +888,13 @@ export interface CandlestickChartProps extends ChartFrameProps {
   hiddenSeries?: readonly ChartCandlestickKind[];
   defaultHiddenSeries?: readonly ChartCandlestickKind[];
   onHiddenSeriesChange?: (hidden: ChartCandlestickKind[]) => void;
+  /**
+   * Link this chart's cursor to every chart on the page with the same id:
+   * hovering or stepping one reads out the same index value on the others, by
+   * value, so small multiples can be read across. A chart without that value
+   * shows nothing. Pinning and the spoken readout stay with the chart driven.
+   */
+  syncId?: string;
 }
 
 export interface SparklineProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "color"> {

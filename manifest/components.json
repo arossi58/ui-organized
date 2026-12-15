@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-15T17:26:38.661Z",
+  "generatedAt": "2026-12-15T18:19:30.004Z",
   "components": [
     {
       "figmaComponentKey": "304b8c85089908426917afbd5488f1ac128ed1dd",
@@ -8321,6 +8321,12 @@
           "description": "The series to plot, in colour and legend order."
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -8367,8 +8373,8 @@
         }
       ],
       "usageSnippet": "<AreaChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:8b5998a59262dad5",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:2db8bfef4bbf5f74",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "active"
     },
     {
@@ -8538,6 +8544,12 @@
           "description": "The series to plot, in colour and legend order."
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -8591,8 +8603,8 @@
         }
       ],
       "usageSnippet": "<BarChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:925dd7c15d6bc85b",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:1d8693f669315aac",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "active"
     },
     {
@@ -8797,6 +8809,12 @@
           "description": "Lines and bands to read the prices against: a target, a range."
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -8849,8 +8867,8 @@
         }
       ],
       "usageSnippet": "<CandlestickChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} />",
-      "propSignatureHash": "sha256:5cc7caa421b276e8",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:5c21b8cac1c41985",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "active"
     },
     {
@@ -9024,6 +9042,12 @@
           "description": "The series to plot, in colour and legend order."
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -9070,8 +9094,8 @@
         }
       ],
       "usageSnippet": "<ComposedChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartComposedSeries[] */} />",
-      "propSignatureHash": "sha256:7d5b13792e8c72d4",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:d0814b0cb9cd5369",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "active"
     },
     {
@@ -9693,7 +9717,7 @@
       ],
       "usageSnippet": "<DotChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:916066d164b0ac3c",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "lastSyncedAt": "2026-12-15T18:19:30.004Z",
       "status": "active"
     },
     {
@@ -10943,6 +10967,12 @@
           "description": "The series to plot, in colour and legend order."
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -11001,8 +11031,8 @@
         }
       ],
       "usageSnippet": "<LineChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:b627b26851a48734",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:15ab34f6d6fd57a0",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "active"
     },
     {

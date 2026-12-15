@@ -31,6 +31,12 @@ export interface ChartSpecBase {
   locale?: string;
   /** Hover readouts. They only ever repeat what the table view holds. */
   tooltip?: boolean;
+  /**
+   * Charts with an index axis and a readout (line, area, bar, composed,
+   * candlestick) that share an id read out the same index value together:
+   * see `interaction/sync.ts`. Other kinds ignore it.
+   */
+  syncId?: string;
 }
 
 /**

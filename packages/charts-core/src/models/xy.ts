@@ -37,6 +37,7 @@ export function xyChartModel(
       valueFormat,
       locale,
       tooltip: input.tooltip,
+      syncId: input.syncId,
       curve: input.curve,
       layout: input.layout,
       orientation: input.orientation,

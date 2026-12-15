@@ -47,6 +47,7 @@ export function composedChartModel(
       secondaryValueFormat,
       locale,
       tooltip: input.tooltip,
+      syncId: input.syncId,
       curve: input.curve,
       yDomain: input.yDomain,
       grid: input.grid,

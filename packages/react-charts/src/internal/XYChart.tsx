@@ -49,6 +49,7 @@ export function XYChart({
   valueFormat,
   locale,
   tooltip,
+  syncId,
   height = CHART_HEIGHT,
   ...rest
 }: XYChartInternalProps) {
@@ -81,6 +82,7 @@ export function XYChart({
         valueFormat,
         locale,
         tooltip,
+        syncId,
         height,
       }}
     />

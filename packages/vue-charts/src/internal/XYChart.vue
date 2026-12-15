@@ -59,6 +59,7 @@ const input = computed<XYChartInput>(() => ({
   valueFormat: props.valueFormat,
   locale: props.locale,
   tooltip: props.tooltip,
+  syncId: props.syncId,
   height: props.height,
 }));
 </script>

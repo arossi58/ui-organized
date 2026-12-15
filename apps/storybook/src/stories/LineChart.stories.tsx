@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useMemo, useState } from "react";
 import { Button, Card } from "@ui-organized/react";
-import { LineChart, type LineChartProps } from "@ui-organized/react-charts";
+import { AreaChart, BarChart, LineChart, type LineChartProps } from "@ui-organized/react-charts";
 import {
   DAILY,
   FORECAST,
@@ -13,6 +13,8 @@ import {
   REVENUE_SERIES,
   SLOPE,
   SLOPE_SERIES,
+  SESSIONS,
+  TRAFFIC,
   PALETTE_ARG,
   TEXT_SIZE_ARG,
   USD,
@@ -345,5 +347,68 @@ export const BrandPalette: Story = {
         locale="en-US"
       />
     </Card>
+  ),
+};
+
+/**
+ * `syncId`: three small multiples over the same months. Hover or step through
+ * one and the others read out the same month; the traffic chart starts in
+ * July, so before then it shows nothing.
+ */
+export const LinkedCursors: Story = {
+  render: ({ textSize }) => (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+        gap: 16,
+        maxWidth: 1080,
+      }}
+    >
+      <Card padding="md">
+        <LineChart
+          textSize={textSize}
+          syncId="linked-months"
+          label="Revenue"
+          data={REVENUE}
+          index="month"
+          indexLabel="Month"
+          series={REVENUE_SERIES.slice(0, 2)}
+          valueFormat={USD}
+          locale="en-US"
+          height={200}
+        />
+      </Card>
+      <Card padding="md">
+        <BarChart
+          textSize={textSize}
+          syncId="linked-months"
+          label="Sessions"
+          data={SESSIONS}
+          index="month"
+          indexLabel="Month"
+          series={[{ key: "sessions", label: "Sessions" }]}
+          locale="en-US"
+          height={200}
+        />
+      </Card>
+      <Card padding="md">
+        <AreaChart
+          textSize={textSize}
+          syncId="linked-months"
+          label="Traffic"
+          description="From July"
+          data={TRAFFIC.slice(6)}
+          index="month"
+          indexLabel="Month"
+          series={[
+            { key: "search", label: "Search" },
+            { key: "email", label: "Email" },
+          ]}
+          locale="en-US"
+          height={200}
+        />
+      </Card>
+    </div>
   ),
 };

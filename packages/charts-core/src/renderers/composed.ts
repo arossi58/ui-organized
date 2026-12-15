@@ -387,6 +387,7 @@ function createComposed(
   element: HTMLElement,
   first: ComposedChartSpec,
 ): ChartInstance<ComposedChartSpec> {
+  let index = first.index;
   let build = buildComposed(element, first);
   const marks = build.marks.map((m) => m.make(build_(m.config)));
   const parts = build.parts.map((p) => p.make(build_(p.config) as never));
@@ -444,6 +445,7 @@ function createComposed(
       redrawCrosshair();
       return readoutText(build.title(row), build.rows(row));
     },
+    valueAt: (i) => build.data[i]?.[index],
     stepAt() {
       return hovered;
     },
@@ -461,6 +463,7 @@ function createComposed(
     },
     update(spec) {
       build = buildComposed(element, spec);
+      index = spec.index;
       build.marks.forEach((m, i) => marks[i]!.setConfig(build_(m.config)));
       build.parts.forEach((p, i) => parts[i]!.setConfig(build_(p.config)));
       xAxis.setConfig(build.xAxis as never);

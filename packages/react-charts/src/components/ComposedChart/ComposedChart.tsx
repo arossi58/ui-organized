@@ -24,6 +24,7 @@ export function ComposedChart({
   valueFormat,
   locale,
   tooltip,
+  syncId,
   height = CHART_HEIGHT,
   ...rest
 }: ComposedChartProps) {
@@ -49,6 +50,7 @@ export function ComposedChart({
         valueFormat,
         locale,
         tooltip,
+        syncId,
         height,
       }}
     />

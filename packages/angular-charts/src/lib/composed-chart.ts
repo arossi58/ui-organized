@@ -47,6 +47,13 @@ export class UioComposedChart extends UioSeriesChartBase {
    * by default; `axis: "index"` places one at an index value instead.
    */
   readonly references = input<readonly ChartReference[] | undefined>(undefined);
+  /**
+   * Link this chart's cursor to every chart on the page with the same id:
+   * hovering or stepping one reads out the same index value on the others, by
+   * value, so small multiples can be read across. A chart without that value
+   * shows nothing. Pinning and the spoken readout stay with the chart driven.
+   */
+  readonly syncId = input<string | undefined>(undefined);
   /** How a line or an area's edge joins its points: `monotone` (the default), `linear` or `step`. */
   readonly curve = input<ChartCurve | undefined>(undefined);
   /** How the right axis, and the readout and the table for its series, write values. */
@@ -75,6 +82,7 @@ export class UioComposedChart extends UioSeriesChartBase {
         valueFormat: this.valueFormat(),
         locale: this.locale(),
         tooltip: this.tooltip(),
+        syncId: this.syncId(),
         height: this.height(),
       },
       this.hidden(),

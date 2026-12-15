@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-15T17:26:38.661Z",
+  "generatedAt": "2026-12-15T17:51:32.164Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -9002,6 +9002,12 @@
           "description": "Lines and bands to read the prices against: a target, a range."
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -9050,8 +9056,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioCandlestickChart] -->",
-      "propSignatureHash": "sha256:4c0e3e746f1b4f52",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:ff87543751e28446",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -9226,6 +9232,12 @@
           "description": "The series to plot, in colour and legend order."
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -9267,8 +9279,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioComposedChart] -->",
-      "propSignatureHash": "sha256:a2b437bd6af1de39",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:8217f61ed8d7b5b3",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -13535,6 +13547,12 @@
           "description": "The series to plot, in colour and legend order."
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -13576,8 +13594,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioAreaChart] -->",
-      "propSignatureHash": "sha256:654d87238d4a7ea5",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:1fa292e519e00844",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -13732,6 +13750,12 @@
           "description": "The series to plot, in colour and legend order."
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -13780,8 +13804,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioBarChart] -->",
-      "propSignatureHash": "sha256:9217e510f9655a99",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:f51427621484c277",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -13950,6 +13974,12 @@
           "description": "The series to plot, in colour and legend order."
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -14004,8 +14034,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioLineChart] -->",
-      "propSignatureHash": "sha256:266d5953a233daa8",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:159bfbd7f2ca8cd7",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",

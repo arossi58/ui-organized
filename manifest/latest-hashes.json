@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T17:26:38.661Z",
+  "generatedAt": "2026-12-15T18:19:30.004Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts::ActivityFeed": "sha256:4352ce3473bec7c4",
@@ -15,7 +15,7 @@
     "packages/react/src/components/AngleSlider/AngleSlider.types.ts::AngleSlider": "sha256:ef1fcefb10a0ea3f",
     "packages/react/src/components/AppShell/AppShell.types.ts::AppHeader": "sha256:198971d5fe03e80a",
     "packages/react/src/components/AppShell/AppShell.types.ts::AppShell": "sha256:7f9152a514815127",
-    "packages/react-charts/src/components/AreaChart/AreaChart.types.ts::AreaChart": "sha256:8b5998a59262dad5",
+    "packages/react-charts/src/components/AreaChart/AreaChart.types.ts::AreaChart": "sha256:2db8bfef4bbf5f74",
     "packages/react/src/components/Attachment/Attachment.types.ts::Attachment": "sha256:b3d681e3d3ab6771",
     "packages/react-blocks/src/components/AuthForm/AuthForm.types.ts::AuthForm": "sha256:5ee5022b64495c63",
     "packages/react/src/components/Avatar/Avatar.types.ts::Avatar": "sha256:e833306dff1f0246",
@@ -23,7 +23,7 @@
     "packages/react/src/components/AvatarLabel/AvatarLabel.types.ts::AvatarLabel": "sha256:a19a50ab3cf8d601",
     "packages/react-blocks/src/components/Awards/Awards.types.ts::Awards": "sha256:c8a1c7f287c3df07",
     "packages/react-blocks/src/components/Banner/Banner.types.ts::Banner": "sha256:bd2e0caef0b03c1e",
-    "packages/react-charts/src/components/BarChart/BarChart.types.ts::BarChart": "sha256:925dd7c15d6bc85b",
+    "packages/react-charts/src/components/BarChart/BarChart.types.ts::BarChart": "sha256:1d8693f669315aac",
     "packages/react-blocks/src/components/BillingOverview/BillingOverview.types.ts::BillingOverview": "sha256:9857d0436d16b68e",
     "packages/react-blocks/src/components/BlogPosts/BlogPosts.types.ts::BlogPosts": "sha256:6206125330e0d2fb",
     "packages/react/src/components/Breadcrumb/Breadcrumb.types.ts::Breadcrumb": "sha256:9ec3fcb8186f9831",
@@ -31,7 +31,7 @@
     "packages/react/src/components/Button/Button.types.ts::Button": "sha256:f004b79877fd0a17",
     "packages/react/src/components/Calendar/Calendar.types.ts::Calendar": "sha256:442a5b39c1f980ce",
     "packages/react-blocks/src/components/CallToAction/CallToAction.types.ts::CallToAction": "sha256:abe7f32c254d02b0",
-    "packages/react-charts/src/components/CandlestickChart/CandlestickChart.types.ts::CandlestickChart": "sha256:5cc7caa421b276e8",
+    "packages/react-charts/src/components/CandlestickChart/CandlestickChart.types.ts::CandlestickChart": "sha256:5c21b8cac1c41985",
     "packages/react/src/components/Card/Card.types.ts::Card": "sha256:520564c416c01667",
     "packages/react/src/components/Card/Card.types.ts::CardBody": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/Card/Card.types.ts::CardFooter": "sha256:8e43c867ebd12f85",
@@ -58,7 +58,7 @@
     "packages/react/src/components/CommandMenu/CommandMenu.types.ts::CommandMenu": "sha256:ee936c7daf517091",
     "packages/react-blocks/src/components/CommentThread/CommentThread.types.ts::CommentThread": "sha256:29cf76d8008742de",
     "packages/react-blocks/src/components/ComparisonTable/ComparisonTable.types.ts::ComparisonTable": "sha256:298f9a03d8fb314f",
-    "packages/react-charts/src/components/ComposedChart/ComposedChart.types.ts::ComposedChart": "sha256:7d5b13792e8c72d4",
+    "packages/react-charts/src/components/ComposedChart/ComposedChart.types.ts::ComposedChart": "sha256:d0814b0cb9cd5369",
     "packages/react-blocks/src/components/Contact/Contact.types.ts::Contact": "sha256:beb5402fd9570fca",
     "packages/react-blocks/src/components/Contact/Contact.types.ts::ContactDialog": "sha256:40fd1ac7f10eaf94",
     "packages/react-blocks/src/components/Container/Container.types.ts::Container": "sha256:269a603ea6d2f9b2",
@@ -147,7 +147,7 @@
     "packages/react/src/components/Item/Item.types.ts::ItemGroup": "sha256:a3d721ccef08a163",
     "packages/react-blocks/src/components/KanbanBoard/KanbanBoard.types.ts::KanbanBoard": "sha256:fbaabaaf128bc200",
     "packages/react/src/components/Kbd/Kbd.types.ts::Kbd": "sha256:628ccf7b274eeef5",
-    "packages/react-charts/src/components/LineChart/LineChart.types.ts::LineChart": "sha256:b627b26851a48734",
+    "packages/react-charts/src/components/LineChart/LineChart.types.ts::LineChart": "sha256:15ab34f6d6fd57a0",
     "packages/react-blocks/src/components/LinkPage/LinkPage.types.ts::LinkPage": "sha256:b4cdeed445e22bae",
     "packages/react/src/components/Listbox/Listbox.types.ts::Listbox": "sha256:c4aac84c484bb4e8",
     "packages/react-blocks/src/components/Locations/Locations.types.ts::Locations": "sha256:132742ddf932166e",
@@ -946,6 +946,12 @@
         "type": "readonly ChartSeries[]",
         "required": true,
         "description": "The series to plot, in colour and legend order."
+      },
+      {
+        "name": "syncId",
+        "type": "string",
+        "required": false,
+        "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
       },
       {
         "name": "tableToggle",
@@ -1795,6 +1801,12 @@
         "description": "The series to plot, in colour and legend order."
       },
       {
+        "name": "syncId",
+        "type": "string",
+        "required": false,
+        "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+      },
+      {
         "name": "tableToggle",
         "type": "boolean",
         "required": false,
@@ -2515,6 +2527,12 @@
         "type": "readonly ChartReference[]",
         "required": false,
         "description": "Lines and bands to read the prices against: a target, a range."
+      },
+      {
+        "name": "syncId",
+        "type": "string",
+        "required": false,
+        "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
       },
       {
         "name": "tableToggle",
@@ -4944,6 +4962,12 @@
         "type": "readonly ChartComposedSeries[]",
         "required": true,
         "description": "The series to plot, in colour and legend order."
+      },
+      {
+        "name": "syncId",
+        "type": "string",
+        "required": false,
+        "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
       },
       {
         "name": "tableToggle",
@@ -10625,6 +10649,12 @@
         "type": "readonly ChartSeries[]",
         "required": true,
         "description": "The series to plot, in colour and legend order."
+      },
+      {
+        "name": "syncId",
+        "type": "string",
+        "required": false,
+        "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
       },
       {
         "name": "tableToggle",

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-15T17:26:38.661Z",
+  "generatedAt": "2026-12-15T18:19:30.004Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -8015,6 +8015,12 @@
           "required": true
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -8057,8 +8063,8 @@
         }
       ],
       "usageSnippet": "<AreaChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:1ff4426f15e26774",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:cceca1d137f7f7ef",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "draft",
       "slots": [
         "description",
@@ -8225,6 +8231,12 @@
           "required": true
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -8273,8 +8285,8 @@
         }
       ],
       "usageSnippet": "<BarChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:3f4fcd584456c369",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:c22be47bcff937b4",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "draft",
       "slots": [
         "description",
@@ -8488,6 +8500,12 @@
           "description": "Lines and bands to read the prices against: a target, a range."
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -8537,8 +8555,8 @@
         }
       ],
       "usageSnippet": "<CandlestickChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} />",
-      "propSignatureHash": "sha256:dd065a96b0bef114",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:9aabc5696654c927",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "draft",
       "slots": [
         "description",
@@ -8717,6 +8735,12 @@
           "description": "The series to plot, in colour and legend order."
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -8759,8 +8783,8 @@
         }
       ],
       "usageSnippet": "<ComposedChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartComposedSeries[] */} />",
-      "propSignatureHash": "sha256:9c1203cfe403ce63",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:0e42c40c7311b822",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "draft",
       "slots": [
         "description",
@@ -9382,7 +9406,7 @@
       ],
       "usageSnippet": "<DotChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
       "propSignatureHash": "sha256:289d5a8c4e0bf4bc",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "lastSyncedAt": "2026-12-15T18:19:30.004Z",
       "status": "draft",
       "slots": [
         "description",
@@ -10655,6 +10679,12 @@
           "required": true
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -10709,8 +10739,8 @@
         }
       ],
       "usageSnippet": "<LineChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:59d6490626a6426b",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:0e480ddd56806e0d",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "draft",
       "slots": [
         "description",

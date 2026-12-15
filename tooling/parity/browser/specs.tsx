@@ -36,6 +36,10 @@ import VueCommandMenuFixture from "./fixtures/vue/CommandMenuFixture.vue";
 import TourAnchoredFixture from "./fixtures/TourAnchoredFixture.svelte";
 import VueTourAnchoredFixture from "./fixtures/vue/TourAnchoredFixture.vue";
 import { TOUR_ANCHORED_STEPS } from "./fixtures/tourAnchored.js";
+import { BarChart as RBarChart, LineChart as RLineChart } from "@ui-organized/react-charts";
+import LinkedChartsFixture from "./fixtures/LinkedChartsFixture.svelte";
+import VueLinkedChartsFixture from "./fixtures/vue/LinkedChartsFixture.vue";
+import { LINKED_BARS, LINKED_LINE } from "./fixtures/linkedCharts.js";
 
 /**
  * What the harness pages can mount.
@@ -208,6 +212,18 @@ const EXTRA: Record<string, BrowserSpec> = {
   },
   // Browser only, and a standalone test rather than a scenario: what it checks
   // is where the tour is drawn, which no attribute records.
+  // Two charts whose cursors move together (`syncId`): a single chart has no
+  // linked state to compare.
+  LinkedCharts: {
+    react: () => (
+      <>
+        <RLineChart {...LINKED_LINE} />
+        <RBarChart {...LINKED_BARS} />
+      </>
+    ),
+    svelte: LinkedChartsFixture as unknown as ComponentType<any>,
+    vue: VueLinkedChartsFixture as unknown as ComponentType<any>,
+  },
   TourAnchored: {
     react: () => <ReactTourAnchoredFixture />,
     svelte: TourAnchoredFixture as unknown as ComponentType<any>,

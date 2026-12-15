@@ -1165,3 +1165,51 @@ describe("NetworkChart", () => {
     expect(el.querySelectorAll(".chart__network-link")).toHaveLength(2);
   });
 });
+
+describe("syncId", () => {
+  const step = (figure: Element, key: string) =>
+    figure
+      .querySelector(".chart__focus")!
+      .dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+  const active = (figure: Element) => figure.querySelectorAll(".chart__mark--active").length;
+
+  it("links the cursors of the charts that share it, and of no others", async () => {
+    const candles = [
+      { month: "Feb", open: 1, high: 4, low: 0, close: 3 },
+      { month: "Mar", open: 3, high: 5, low: 2, close: 2 },
+    ];
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    app = createApp({
+      render: () => [
+        h(LineChart, { label: "A", data: DATA, index: "month", series: SERIES, syncId: "m" }),
+        h(BarChart, { label: "B", data: DATA, index: "month", series: SERIES, syncId: "m" }),
+        h(CandlestickChart, { label: "C", data: candles, index: "month", syncId: "m" }),
+        h(ComposedChart, {
+          label: "D",
+          data: DATA,
+          index: "month",
+          series: [{ key: "revenue", label: "Revenue", type: "bar" }],
+          syncId: "m",
+        }),
+        h(BarChart, { label: "E", data: DATA, index: "month", series: SERIES }),
+      ],
+    });
+    app.mount(host);
+    await nextTick();
+    await new Promise((r) => setTimeout(r, 50));
+    const [line, bars, candle, composed, alone] = [...host.querySelectorAll("figure")];
+    expect(line!.hasAttribute("syncid")).toBe(false);
+    expect(line!.hasAttribute("sync-id")).toBe(false);
+    step(line!, "ArrowRight");
+    step(line!, "ArrowRight");
+    expect(active(bars!)).toBe(1);
+    expect(active(candle!)).toBe(1);
+    expect(active(alone!)).toBe(0);
+    expect(bars!.querySelector(".chart__live")!.textContent).toBe("");
+    step(line!, "Escape");
+    expect(active(bars!)).toBe(0);
+    step(composed!, "End");
+    expect(active(bars!)).toBe(1);
+  });
+});

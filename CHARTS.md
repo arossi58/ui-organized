@@ -387,6 +387,43 @@ buttons; each carries its series' key in `data-series`. The renderer's
 `colorKeys` tags each series' marks with its key, and keys its joins by series
 so a hidden series never hands its marks to the next one.
 
+### Linked cursors
+
+Charts with an index axis and a readout (`LineChart`, `AreaChart`,
+`BarChart`, `ComposedChart` and `CandlestickChart`) take a `syncId`. Charts
+on the page that share one move together, so a row of small multiples reads
+across:
+
+```tsx
+<LineChart syncId="months" label="Revenue" data={revenue} index="month" series={…} />
+<BarChart syncId="months" label="Sessions" data={sessions} index="month" series={…} />
+```
+
+- Hovering or stepping through one shows the same index value's readout, and
+  its mark (the crosshair, the bar group, the candle), on every other chart in
+  the group. They match by **value**, never by position or row number: a
+  chart whose data starts later still lines up, and a chart without that value
+  shows nothing. Dates match by their time.
+- Leaving the plot, Escape, or letting go of a pin clears the others.
+- Only the chart driven is driven: its pin and its live region are its own.
+  A follower is not pinned and says nothing, and a chart showing a step of its
+  own (a keyboard step, a pin) ignores the group until it lets that go. The
+  pointer on a follower takes it back for its own hover at once.
+
+`interaction/sync.ts` holds it. The groups are one module-level `Map`, made
+the first time a chart joins one, so nothing runs at import and a server
+render never touches it; a chart leaves its group when it unmounts or its
+`syncId` changes. Each renderer's `interaction` gains `valueAt(i)`, a step's
+index value, which is how a follower finds its step. `mountRenderer` hands the
+keyboard driver (`steps.ts`) the interaction wrapped, so each step it shows or
+clears is passed on, and reads hover from the plot: after a mouse move, in an
+animation frame queued behind the crosshair's own (Unovis' crosshair finds
+its row in one), the renderer's `stepAt` is the hovered step. Touch drags
+send no mouse moves, so they drive only their own chart.
+
+It is in every page that mounts a chart, whether or not any sets a `syncId`:
+about 0.65 KB gzip in each library's core smoke bundle.
+
 ### References and the zero line
 
 `references` on a line, area, bar or dot chart marks values to read the data

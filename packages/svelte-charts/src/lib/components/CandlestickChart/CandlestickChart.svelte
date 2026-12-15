@@ -31,6 +31,7 @@
     valueFormat,
     locale,
     tooltip,
+    syncId,
     height = CHART_HEIGHT,
     ...rest
   }: CandlestickChartProps = $props();
@@ -57,6 +58,7 @@
     valueFormat,
     locale,
     tooltip,
+    syncId,
     height,
   });
 </script>

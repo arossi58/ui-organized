@@ -52,6 +52,7 @@
     valueFormat,
     locale,
     tooltip,
+    syncId,
     height = CHART_HEIGHT,
     ...rest
   }: Props = $props();
@@ -79,6 +80,7 @@
     valueFormat,
     locale,
     tooltip,
+    syncId,
     height,
   });
 </script>

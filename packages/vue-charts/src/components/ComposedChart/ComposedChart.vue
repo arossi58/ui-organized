@@ -34,6 +34,7 @@ const input = computed<ComposedChartInput>(() => ({
   valueFormat: props.valueFormat,
   locale: props.locale,
   tooltip: props.tooltip,
+  syncId: props.syncId,
   height: props.height,
 }));
 </script>
