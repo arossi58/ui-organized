@@ -120,6 +120,13 @@ export interface XYChartProps extends ChartFrameProps {
    * by default; `axis: "index"` places one at an index value instead.
    */
   references?: readonly ChartReference[];
+  /**
+   * Link this chart's cursor to every chart on the page with the same id:
+   * hovering or stepping one reads out the same index value on the others, by
+   * value, so small multiples can be read across. A chart without that value
+   * shows nothing. Pinning and the spoken readout stay with the chart driven.
+   */
+  syncId?: string;
 }
 
 export interface LineChartProps extends XYChartProps {
@@ -880,6 +887,13 @@ export interface CandlestickChartProps extends ChartFrameProps {
   hiddenSeries?: readonly ChartCandlestickKind[];
   defaultHiddenSeries?: readonly ChartCandlestickKind[];
   onHiddenSeriesChange?: (hidden: ChartCandlestickKind[]) => void;
+  /**
+   * Link this chart's cursor to every chart on the page with the same id:
+   * hovering or stepping one reads out the same index value on the others, by
+   * value, so small multiples can be read across. A chart without that value
+   * shows nothing. Pinning and the spoken readout stay with the chart driven.
+   */
+  syncId?: string;
 }
 
 export interface SparklineProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "color"> {

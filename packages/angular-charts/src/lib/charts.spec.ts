@@ -1051,3 +1051,100 @@ describe("UioNetworkChart", () => {
     expect(root.querySelectorAll("#network .chart__network-link")).toHaveLength(2);
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [UioLineChart, UioBarChart, UioCandlestickChart, UioComposedChart],
+  template: `
+    <figure
+      uioLineChart
+      id="line"
+      label="A"
+      [data]="data"
+      index="month"
+      [series]="series"
+      [syncId]="id()"
+    ></figure>
+    <figure
+      uioBarChart
+      id="bars"
+      label="B"
+      [data]="data"
+      index="month"
+      [series]="series"
+      [syncId]="'m'"
+    ></figure>
+    <figure
+      uioCandlestickChart
+      id="candle"
+      label="C"
+      [data]="candles"
+      index="month"
+      [syncId]="'m'"
+    ></figure>
+    <figure
+      uioComposedChart
+      id="composed"
+      label="D"
+      [data]="data"
+      index="month"
+      [series]="composed"
+      [syncId]="'m'"
+    ></figure>
+    <figure uioBarChart id="alone" label="E" [data]="data" index="month" [series]="series"></figure>
+  `,
+})
+class SyncHost {
+  data = DATA;
+  series = SERIES;
+  composed = [{ key: "revenue", label: "Revenue", type: "bar" as const }];
+  candles = [
+    { month: "Feb", open: 1, high: 4, low: 0, close: 3 },
+    { month: "Mar", open: 3, high: 5, low: 2, close: 2 },
+  ];
+  id = signal<string | undefined>("m");
+}
+
+describe("syncId", () => {
+  const step = (figure: Element, key: string) =>
+    figure
+      .querySelector(".chart__focus")!
+      .dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+  const active = (figure: Element) => figure.querySelectorAll(".chart__mark--active").length;
+
+  it("links the cursors of the charts that share it, and lets one go when its id changes", async () => {
+    TestBed.configureTestingModule({
+      imports: [SyncHost],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const fixture = TestBed.createComponent(SyncHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    const root = fixture.nativeElement as HTMLElement;
+    const [line, bars, candle, composed, alone] = [
+      "line",
+      "bars",
+      "candle",
+      "composed",
+      "alone",
+    ].map((id) => root.querySelector(`#${id}`)!);
+    expect(line!.hasAttribute("syncid")).toBe(false);
+    step(line!, "ArrowRight");
+    step(line!, "ArrowRight");
+    expect(active(bars!)).toBe(1);
+    expect(active(candle!)).toBe(1);
+    expect(active(alone!)).toBe(0);
+    expect(bars!.querySelector(".chart__live")!.textContent).toBe("");
+    step(line!, "Escape");
+    expect(active(bars!)).toBe(0);
+    step(composed!, "End");
+    expect(active(bars!)).toBe(1);
+    step(composed!, "Escape");
+    fixture.componentInstance.id.set(undefined);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    step(line!, "ArrowRight");
+    expect(active(bars!)).toBe(0);
+  });
+});

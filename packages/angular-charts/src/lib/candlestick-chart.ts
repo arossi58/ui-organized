@@ -60,6 +60,13 @@ export class UioCandlestickChart extends UioSeriesChartBase {
    * default; `axis: "index"` places one at a period instead.
    */
   readonly references = input<readonly ChartReference[] | undefined>(undefined);
+  /**
+   * Link this chart's cursor to every chart on the page with the same id:
+   * hovering or stepping one reads out the same index value on the others, by
+   * value, so small multiples can be read across. A chart without that value
+   * shows nothing. Pinning and the spoken readout stay with the chart driven.
+   */
+  readonly syncId = input<string | undefined>(undefined);
 
   protected readonly model = computed(() =>
     candlestickChartModel(
@@ -85,6 +92,7 @@ export class UioCandlestickChart extends UioSeriesChartBase {
         valueFormat: this.valueFormat(),
         locale: this.locale(),
         tooltip: this.tooltip(),
+        syncId: this.syncId(),
         height: this.height(),
       },
       this.hidden(),

@@ -52,6 +52,13 @@ export abstract class UioXYChart extends UioSeriesChartBase {
    * by default; `axis: "index"` places one at an index value instead.
    */
   readonly references = input<readonly ChartReference[] | undefined>(undefined);
+  /**
+   * Link this chart's cursor to every chart on the page with the same id:
+   * hovering or stepping one reads out the same index value on the others, by
+   * value, so small multiples can be read across. A chart without that value
+   * shows nothing. Pinning and the spoken readout stay with the chart driven.
+   */
+  readonly syncId = input<string | undefined>(undefined);
 
   protected abstract override readonly kind: XYChartSpec["kind"];
   protected abstract readonly marks: () => Pick<
@@ -84,6 +91,7 @@ export abstract class UioXYChart extends UioSeriesChartBase {
         valueFormat: this.valueFormat(),
         locale: this.locale(),
         tooltip: this.tooltip(),
+        syncId: this.syncId(),
         height: this.height(),
         ...this.marks(),
       },

@@ -1113,3 +1113,54 @@ describe("NetworkChart", () => {
     expect(el.querySelectorAll(".chart__network-link")).toHaveLength(2);
   });
 });
+
+describe("syncId", () => {
+  const step = (figure: Element, key: string) =>
+    figure
+      .querySelector(".chart__focus")!
+      .dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+  const active = (figure: Element) => figure.querySelectorAll(".chart__mark--active").length;
+
+  it("links the cursors of the charts that share it, and of no others", async () => {
+    const candles = [
+      { month: "Feb", open: 1, high: 4, low: 0, close: 3 },
+      { month: "Mar", open: 3, high: 5, low: 2, close: 2 },
+    ];
+    const charts: Array<[never, Record<string, unknown>]> = [
+      [LineChart as never, { label: "A", data: DATA, index: "month", series: SERIES, syncId: "m" }],
+      [BarChart as never, { label: "B", data: DATA, index: "month", series: SERIES, syncId: "m" }],
+      [CandlestickChart as never, { label: "C", data: candles, index: "month", syncId: "m" }],
+      [
+        ComposedChart as never,
+        {
+          label: "D",
+          data: DATA,
+          index: "month",
+          series: [{ key: "revenue", label: "Revenue", type: "bar" }],
+          syncId: "m",
+        },
+      ],
+      [BarChart as never, { label: "E", data: DATA, index: "month", series: SERIES }],
+    ];
+    const hosts = charts.map(() => document.body.appendChild(document.createElement("div")));
+    const apps = charts.map(([component, props], i) =>
+      mount(component, { target: hosts[i]!, props }),
+    );
+    flushSync();
+    await new Promise((r) => setTimeout(r, 50));
+    const [line, bars, candle, composed, alone] = hosts.map((h) => h.querySelector("figure")!);
+    expect(line!.hasAttribute("syncid")).toBe(false);
+    step(line!, "ArrowRight");
+    step(line!, "ArrowRight");
+    expect(active(bars!)).toBe(1);
+    expect(active(candle!)).toBe(1);
+    expect(active(alone!)).toBe(0);
+    expect(bars!.querySelector(".chart__live")!.textContent).toBe("");
+    step(line!, "Escape");
+    expect(active(bars!)).toBe(0);
+    step(composed!, "End");
+    expect(active(bars!)).toBe(1);
+    apps.forEach((a) => unmount(a));
+    hosts.forEach((h) => h.remove());
+  });
+});
