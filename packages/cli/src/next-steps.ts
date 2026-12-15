@@ -4,6 +4,7 @@ import { modeSwitchSnippet, type ModeGroup } from "@ui-organized/tokens/theme-do
 import type { BundleFont, IconSettings } from "./bundle.js";
 import {
   display,
+  findInstalled,
   installCommand,
   LIBRARIES,
   versionOf,
@@ -101,8 +102,18 @@ export function nextSteps(input: StepsInput): Steps {
   if (icons && pkg) {
     const subpath = `${LIBRARIES[framework]}/icons/${icons.library}`;
     const registered = fileImporting(files, subpath);
-    if (registered && project.dependencies[pkg]) {
+    // Listed in package.json isn't installed: `create --no-install` writes the
+    // dependency and stops, and this used to call that installed.
+    const listed = Boolean(project.dependencies[pkg]);
+    const installed = listed && findInstalled(project.root, pkg) !== undefined;
+    if (registered && installed) {
       done.push(`${pkg} installed, and registered in ${display(project, registered)}`);
+    } else if (registered && listed) {
+      todo.push(
+        `Install the dependencies. ${pkg} is in package.json and registered in ${display(project, registered)},\n` +
+          `    but not installed yet:\n` +
+          code([`${project.packageManager} install`]),
+      );
     } else {
       const where =
         framework === "angular" && project.angularJson
@@ -111,9 +122,11 @@ export function nextSteps(input: StepsInput): Steps {
       todo.push(
         `Install the icon set, and register it at your app entry${where}. ${LIBRARIES[framework]} imports none itself:\n` +
           code([
-            ...(project.dependencies[pkg]
+            ...(installed
               ? []
-              : [installCommand(project, `${pkg}${ngIconsPin(project, framework)}`)]),
+              : listed
+                ? [`${project.packageManager} install`]
+                : [installCommand(project, `${pkg}${ngIconsPin(project, framework)}`)]),
             `import '${subpath}'`,
           ]),
       );

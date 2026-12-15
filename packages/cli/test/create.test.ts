@@ -209,7 +209,19 @@ describe("uiorg create", () => {
     expect(await create(dir, "--framework", "react", "--theme", TEAL, "--offline")).toBe(0);
     expect(read(dir, "src/theme/theme.css")).toContain("Kitchen Sink Teal");
     expect(read(dir, "index.html")).toContain("family=Oswald");
-    expect(out.join("")).toContain("Nothing else to do");
+    // --no-install: the icon set is in package.json, not node_modules.
+    expect(out.join("")).not.toContain("lucide-react installed");
+    expect(out.join("")).toContain("lucide-react is in package.json");
+    expect(out.join("")).toContain("but not installed yet");
+  });
+
+  it("warns when --theme has no chart colours and the app has charts", async () => {
+    const dir = join(root, "charts");
+    expect(
+      await create(dir, "--framework", "react", "--with", "charts", "--theme", TEAL, "--offline"),
+    ).toBe(0);
+    expect(out.join("")).toContain("! Theme has no chart colours");
+    expect(out.join("")).toContain("Re-export the theme from the 6.4 Theme Builder");
   });
 
   it("writes into a folder that holds only .git", async () => {

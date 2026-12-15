@@ -106,6 +106,7 @@ function starter({
     "node_modules/@ui-organized/core/token-contract.json",
     JSON.stringify({ tokens: contract }),
   );
+  write("node_modules/lucide-react/package.json", JSON.stringify({ name: "lucide-react" }));
   write("index.html", PAGE);
   write("src/main.tsx", ENTRY);
   write("src/index.css", "body { margin: 0; }\n");
@@ -227,6 +228,16 @@ describe("uiorg theme sync", () => {
     expect(page()).toBe(PAGE);
   });
 
+  it("warns about a theme without chart colours in an app with charts, and still syncs", async () => {
+    starter();
+    const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+    pkg.dependencies["@ui-organized/react-charts"] = "^6.4.0";
+    write("package.json", JSON.stringify(pkg));
+    expect(await sync()).toBe(0);
+    expect(stdout()).toContain("! Theme has no chart colours");
+    expect(stdout()).toContain("Re-export the theme from the 6.4 Theme Builder");
+  });
+
   it("explains the markers when the page has none", async () => {
     starter();
     write("index.html", "<!doctype html><html><head></head></html>");
@@ -255,6 +266,17 @@ describe("uiorg theme, into a starter", () => {
     expect(text).toContain("✓ IconProvider reads src/theme/icons.ts, in src/main.tsx");
     expect(text).not.toContain("Next");
     expect(text).toContain("Nothing else to do");
+  });
+
+  it("asks for a dev server restart only when it wrote something", async () => {
+    starter();
+    expect(await run(["theme", TEAL, "--cwd", root, "--offline"])).toBe(0);
+    expect(stdout()).toContain("restart your dev server");
+    out.length = 0;
+    expect(await run(["theme", TEAL, "--cwd", root, "--offline"])).toBe(0);
+    expect(stdout()).toContain("Everything already up to date.");
+    expect(stdout()).toContain("Nothing else to do.");
+    expect(stdout()).not.toContain("restart");
   });
 
   it("still prints a step it can't confirm: the theme imported before the component styles", async () => {
@@ -287,6 +309,10 @@ describe("uiorg theme, into a starter", () => {
     write(
       "node_modules/@ui-organized/angular/package.json",
       JSON.stringify({ name: "@ui-organized/angular", version: "6.1.0" }),
+    );
+    write(
+      "node_modules/@ng-icons/lucide/package.json",
+      JSON.stringify({ name: "@ng-icons/lucide" }),
     );
     write(
       "angular.json",

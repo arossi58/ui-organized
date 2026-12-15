@@ -12,6 +12,7 @@ import {
 } from "./bundle.js";
 import {
   checkCascade,
+  checkChartTokens,
   checkFontsPresent,
   checkFontWeights,
   checkIconAdapter,
@@ -327,6 +328,11 @@ function runInit(args: string[]): number {
   }
 
   commitInit(options.cwd, plan.writes);
+  // As with theme: a repeat run that changed nothing has nothing to restart for.
+  if (plan.writes.every((write) => write.status === "unchanged")) {
+    process.stdout.write(`\n${dim("✓ Already set up. Nothing changed.")}\n\n`);
+    return 0;
+  }
   process.stdout.write(
     `\n✓ Done. Restart your agent so it picks up the MCP server.\n` +
       `${dim("  Building from Figma links: turn on Figma's MCP server; the ui-organized-figma skill combines the two.")}\n\n`,
@@ -390,6 +396,7 @@ async function applyTheme(options: Options): Promise<number> {
     ...target.findings,
     ...prepared.findings,
     ...checkTokenCoverage(bundle, project, framework, prepared.exact ? model : undefined),
+    ...checkChartTokens(bundle, project),
     ...checkInverseTone(bundle),
     ...checkFontsPresent(bundle, fonts),
     ...(await checkFontWeights(fonts, { offline: options.offline })),
@@ -461,8 +468,11 @@ async function applyTheme(options: Options): Promise<number> {
   if (todo.length > 0) {
     process.stdout.write(`\n${bold("Next")} ${dim(`(${LABELS[framework]})`)}\n`);
     todo.forEach((step, i) => process.stdout.write(`  ${i + 1}. ${step}\n`));
-  } else {
+  } else if (changed.length > 0) {
     process.stdout.write(`\n${dim("Nothing else to do: restart your dev server to load the new theme's fonts.")}\n`);
+  } else {
+    // A repeat run wrote nothing, so there is nothing new for a dev server to load.
+    process.stdout.write(`\n${dim("Nothing else to do.")}\n`);
   }
   process.stdout.write("\n");
   return blocking.length > 0 ? 1 : 0;

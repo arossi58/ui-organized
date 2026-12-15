@@ -17,6 +17,7 @@ import {
 } from "@ui-organized/tokens/theme-document";
 import {
   BundleError,
+  declaredTokens,
   FONTS_TS,
   ICONS_TS,
   loadBundle,
@@ -188,6 +189,11 @@ export async function runMerge(args: string[]): Promise<number> {
     );
   } catch (error) {
     if (!(error instanceof ThemeDocumentError)) throw error;
+    const older = olderExports(inputs);
+    if (older) {
+      process.stderr.write(`✗ Can't merge these themes: ${older}\n`);
+      return 1;
+    }
     process.stderr.write(
       `✗ Can't merge these themes:\n${error.message
         .split("\n")
@@ -282,6 +288,45 @@ export async function runMerge(args: string[]): Promise<number> {
 
   process.stdout.write(`\n${bold("Next:")} uiorg theme ${shown(outDir)}\n\n`);
   return 0;
+}
+
+/**
+ * Why a merge failed, when it's because one export is older than another.
+ *
+ * Merging needs every theme to declare the same tokens. A theme from before
+ * 6.4 has no chart colours, and the error the merge itself gives blames
+ * theme.json, token by token, which reads as a broken file. It isn't: the fix
+ * is to re-export the older theme.
+ */
+export function olderExports(
+  inputs: ReadonlyArray<{ bundle: Bundle; name: string }>,
+): string | undefined {
+  const declared = inputs.map(({ bundle }) => {
+    const css = bundle.files.get(THEME_CSS);
+    return css === undefined ? undefined : declaredTokens(css);
+  });
+  if (declared.some((set) => set === undefined)) return undefined;
+  const sets = declared as Set<string>[];
+  const all = new Set(sets.flatMap((set) => [...set]));
+  const behind = inputs
+    .map((input, i) => ({ input, missing: [...all].filter((token) => !sets[i]!.has(token)) }))
+    .filter(({ missing }) => missing.length > 0);
+  if (behind.length === 0 || behind.length === inputs.length) return undefined;
+  const ahead = inputs.filter((input) => !behind.some((b) => b.input === input));
+  const names = (list: ReadonlyArray<{ name: string }>): string =>
+    list.map((x) => x.name).join(list.length === 2 ? " and " : ", ");
+  const charts = behind.every(({ missing }) => missing.some((t) => t.startsWith("--color-chart-")));
+  const one = behind.length === 1;
+  const what =
+    `${one ? "It is" : "They are"} missing ${charts ? "chart colours" : "tokens"} ` +
+    `${names(ahead)} ${ahead.length === 1 ? "declares" : "declare"}: ` +
+    `${behind[0]!.missing.slice(0, 4).join(", ")}${behind[0]!.missing.length > 4 ? ` and ${behind[0]!.missing.length - 4} more` : ""}.`;
+  return (
+    `${names(behind.map((b) => b.input))} ${one ? "comes" : "come"} from an older Theme Builder than ${names(ahead)}.\n` +
+    `  ${what}\n` +
+    `  Re-export ${one ? "it" : "them"} from the current Theme Builder, then merge again.\n` +
+    `  theme.json isn't broken; the themes are from different versions.`
+  );
 }
 
 /** The merged bundle's README: what's in it, its modes, and how to apply it. */

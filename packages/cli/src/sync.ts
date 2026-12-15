@@ -20,6 +20,7 @@ import {
 } from "./bundle.js";
 import {
   checkCascade,
+  checkChartTokens,
   checkFontsPresent,
   checkIconAdapter,
   checkInverseTone,
@@ -162,6 +163,7 @@ function findingsFor(
   return [
     ...prepared.findings,
     ...checkTokenCoverage(bundle, project, framework, prepared.exact ? model : undefined),
+    ...checkChartTokens(bundle, project),
     ...checkInverseTone(bundle),
     ...checkFontsPresent(bundle, fonts),
     ...checkCascade(project, themeCssPath),

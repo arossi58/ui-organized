@@ -100,7 +100,7 @@ describe("uiorg theme, per library", () => {
     app("react");
     expect(await theme()).toBe(0);
     const text = stdout();
-    expect(text).toMatch(/✓ Theme covers all \d+ tokens @ui-organized\/react reads/);
+    expect(text).toMatch(/✓ Theme covers all \d+ tokens @ui-organized\/react's components read/);
     expect(text).toMatch(/import '@ui-organized\/tokens\/variables\.css' +\/\/ 1\. token baseline/);
     expect(text).toMatch(/import '@ui-organized\/react\/styles' +\/\/ 2\. component styles/);
     expect(text).toMatch(/import '\.\/styles\/theme\.css' +\/\/ 3\. your theme, last so it wins/);
@@ -336,11 +336,28 @@ describe("uiorg theme, per library", () => {
     expect(err.join("")).toContain('Unknown --framework "solid"');
   });
 
-  it("leaves out installs for packages package.json already lists", async () => {
+  it("leaves out installs for packages already installed", async () => {
     app("react", { deps: { "@ui-organized/tokens": "^3.5.0", "lucide-react": "^0.400.0" } });
+    writePackage(join(root, "node_modules", "lucide-react"), { name: "lucide-react" });
+    writePackage(join(root, "node_modules", "@ui-organized", "tokens"), {
+      name: "@ui-organized/tokens",
+    });
     expect(await theme()).toBe(0);
     expect(stdout()).toContain("import '@ui-organized/react/icons/lucide'");
     expect(stdout()).not.toContain("npm install");
+  });
+
+  // `create --theme --no-install` lists the icon set in package.json and stops.
+  // That used to read as "lucide-react installed".
+  it("says a listed but uninstalled icon set needs installing", async () => {
+    app("react", { deps: { "lucide-react": "^0.400.0" } });
+    writeFileSync(join(root, "src", "main.tsx"), "import '@ui-organized/react/icons/lucide'\n");
+    expect(await theme()).toBe(0);
+    const text = stdout();
+    expect(text).not.toContain("lucide-react installed");
+    expect(text).toMatch(
+      /lucide-react is in package\.json and registered in src\/main\.tsx,\n\s+but not installed yet:\n\s+npm install\n/,
+    );
   });
 });
 

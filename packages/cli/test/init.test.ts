@@ -162,6 +162,18 @@ describe("uiorg init", () => {
     expect(readFileSync(join(cwd, "AGENTS.md"), "utf8")).toBe(first);
   });
 
+  it("asks for a restart only when it wrote something", async () => {
+    pkg({ "@ui-organized/react": "^6.0.0" });
+    const write = vi.mocked(process.stdout.write);
+    const printed = () => write.mock.calls.map(([chunk]) => String(chunk)).join("");
+    await run(["init", "--cwd", cwd]);
+    expect(printed()).toContain("Restart your agent");
+    write.mockClear();
+    await run(["init", "--cwd", cwd]);
+    expect(printed()).not.toContain("Restart");
+    expect(printed()).toContain("Nothing changed");
+  });
+
   it("writes Cursor's files when the project uses Cursor", async () => {
     pkg({ "@ui-organized/react": "^6.0.0" });
     mkdirSync(join(cwd, ".cursor"));
