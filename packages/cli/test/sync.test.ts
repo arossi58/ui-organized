@@ -257,6 +257,17 @@ describe("uiorg theme, into a starter", () => {
     expect(text).toContain("Nothing else to do");
   });
 
+  it("asks for a dev server restart only when it wrote something", async () => {
+    starter();
+    expect(await run(["theme", TEAL, "--cwd", root, "--offline"])).toBe(0);
+    expect(stdout()).toContain("restart your dev server");
+    out.length = 0;
+    expect(await run(["theme", TEAL, "--cwd", root, "--offline"])).toBe(0);
+    expect(stdout()).toContain("Everything already up to date.");
+    expect(stdout()).toContain("Nothing else to do.");
+    expect(stdout()).not.toContain("restart");
+  });
+
   it("still prints a step it can't confirm: the theme imported before the component styles", async () => {
     starter();
     write(
