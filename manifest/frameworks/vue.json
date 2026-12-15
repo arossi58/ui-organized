@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-15T17:26:38.661Z",
+  "generatedAt": "2026-12-15T17:51:32.164Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -7151,6 +7151,12 @@
           "required": true
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false
@@ -7188,8 +7194,8 @@
         }
       ],
       "usageSnippet": "<AreaChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</AreaChart>",
-      "propSignatureHash": "sha256:135a343d96af9735",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:9c32dafff829421f",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "draft",
       "slots": [
         "description",
@@ -7329,6 +7335,12 @@
           "required": true
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false
@@ -7372,8 +7384,8 @@
         }
       ],
       "usageSnippet": "<BarChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</BarChart>",
-      "propSignatureHash": "sha256:87e675f717d08dcd",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:f43a5a464ae143c5",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "draft",
       "slots": [
         "description",
@@ -7558,6 +7570,12 @@
           "description": "Lines and bands to read the prices against: a target, a range."
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false
@@ -7602,8 +7620,8 @@
         }
       ],
       "usageSnippet": "<CandlestickChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\">…</CandlestickChart>",
-      "propSignatureHash": "sha256:4c94d13b22a27434",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:0d55b762ec44726d",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "draft",
       "slots": [
         "description",
@@ -7751,6 +7769,12 @@
           "description": "The series to plot, in colour and legend order."
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false
@@ -7788,8 +7812,8 @@
         }
       ],
       "usageSnippet": "<ComposedChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartComposedSeries[] */\">…</ComposedChart>",
-      "propSignatureHash": "sha256:2a75d111c42c6545",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:6971fa1015478ecb",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "draft",
       "slots": [
         "description",
@@ -8269,6 +8293,12 @@
           "required": true
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false
@@ -8312,8 +8342,8 @@
         }
       ],
       "usageSnippet": "<DotChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</DotChart>",
-      "propSignatureHash": "sha256:999f282c4fc387c7",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:f5aa905890c3d7ff",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "draft",
       "slots": [
         "description",
@@ -9399,6 +9429,12 @@
           "required": true
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false
@@ -9448,8 +9484,8 @@
         }
       ],
       "usageSnippet": "<LineChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</LineChart>",
-      "propSignatureHash": "sha256:012fb30db0e08302",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:347d11549a4ccc04",
+      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
       "status": "draft",
       "slots": [
         "description",
