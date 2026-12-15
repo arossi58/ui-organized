@@ -29,7 +29,12 @@ const SIZES = ["sm", "md", "lg"] as const;
 const thumb = part("angle-slider", "thumb");
 
 /** Tab to the dial's only tab stop, then press once. */
-const typed = (name: string, props: Record<string, unknown>, key: string, valueNow: number): BrowserScenario => ({
+const typed = (
+  name: string,
+  props: Record<string, unknown>,
+  key: string,
+  valueNow: number,
+): BrowserScenario => ({
   component: "AngleSlider",
   name,
   props,
@@ -106,8 +111,27 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: ["#mount"],
   },
+  /**
+   * A press on the dial moves focus to the thumb, as zag does, so the arrow
+   * keys work straight after it. The press is at the dial's centre: the same
+   * point, and so the same angle, in every library.
+   */
+  {
+    component: "AngleSlider",
+    name: "a press on the dial focuses the thumb",
+    props: { label: "Angle", defaultValue: 90 },
+    steps: [
+      { do: "click", target: part("angle-slider", "control") },
+      { do: "awaitFocus", target: thumb },
+      { do: "press", key: "ArrowRight" },
+    ],
+    regions: ["#mount"],
+  },
   // Under rtl the dial turns the other way, so ArrowLeft raises the angle.
-  { ...typed("rtl: ArrowLeft raises the angle", { defaultValue: 90 }, "ArrowLeft", 91), dir: "rtl" },
+  {
+    ...typed("rtl: ArrowLeft raises the angle", { defaultValue: 90 }, "ArrowLeft", 91),
+    dir: "rtl",
+  },
 ];
 
 export default scenarios;

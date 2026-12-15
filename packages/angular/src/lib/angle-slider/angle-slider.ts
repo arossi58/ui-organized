@@ -102,6 +102,13 @@ export function snapAngleToStep(value: number, step: number): number {
  * libraries, which is why the *shape* of an id is part of the contract even when
  * the literal is not.
  */
+
+/**
+ * How zag focuses the thumb after a press: without a focus ring. TypeScript's
+ * DOM types do not know `focusVisible` yet, hence the wider type.
+ */
+const QUIET_FOCUS: FocusOptions & { focusVisible?: boolean } = { focusVisible: false };
+
 @Component({
   selector: "div[uioAngleSlider]",
   standalone: true,
@@ -285,7 +292,7 @@ export class UioAngleSlider extends UioPart {
   protected focusThumb(event: Event): void {
     if (!this.interactive()) return;
     event.preventDefault();
-    this.thumbElement()?.focus();
+    this.thumbElement()?.focus(QUIET_FOCUS);
   }
 
   private thumbElement(): HTMLElement | null {
@@ -324,7 +331,12 @@ export class UioAngleSlider extends UioPart {
   protected onControlPointerDown(event: PointerEvent): void {
     if (!this.interactive() || event.button !== 0) return;
     event.stopPropagation();
-    this.thumbElement()?.focus({ preventScroll: true });
+    // A frame later, as zag does: focused now, the thumb would lose it at once
+    // to the mousedown that follows, which moves focus off the control.
+    const view = (event.target as HTMLElement).ownerDocument.defaultView;
+    view?.requestAnimationFrame(() =>
+      this.thumbElement()?.focus({ ...QUIET_FOCUS, preventScroll: true }),
+    );
     this.setFromPoint(event.clientX, event.clientY);
 
     // Followed on the document: a dial is small and a drag leaves it at once,
