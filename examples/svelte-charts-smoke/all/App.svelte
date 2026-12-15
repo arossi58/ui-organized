@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Stat } from "@ui-organized/svelte";
   import { AreaChart, BarChart, CandlestickChart, ComposedChart, DistributionChart, DonutChart, DotChart, FunnelChart, GanttChart, GaugeChart, HeatmapChart, HistogramChart, LineChart, MapChart, MarimekkoChart, NetworkChart, RadarChart, RadialChart, SankeyChart, ScatterChart, Sparkline, SunburstChart, TreeChart, TreemapChart, WaffleChart, WaterfallChart } from "@ui-organized/svelte-charts";
+  import type { ChartReference } from "@ui-organized/svelte-charts";
   import { worldCountries } from "@ui-organized/charts-core/maps";
 
   const MONTHS = [
@@ -17,7 +18,7 @@
     { key: "refunds", label: "Refunds" },
   ];
   /** A line, a band and an index line: every kind of reference. */
-  const REFERENCES = [
+  const REFERENCES: ChartReference[] = [
     { label: "Target", value: 200 },
     { label: "Normal costs", from: 80, to: 100 },
     { label: "Launch", axis: "index", value: "Apr" },
