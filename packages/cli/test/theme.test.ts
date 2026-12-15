@@ -401,3 +401,63 @@ describe("uiorg theme, the mode step", () => {
     expect(text).not.toContain('data-theme="light"');
   });
 });
+
+// A `theme merge --out ./merged-theme` folder at the root used to win as the
+// shallowest theme.css: the new theme went there, and the stylesheet the app
+// loads was then flagged as "another stylesheet" overriding it.
+describe("uiorg theme, which theme.css", () => {
+  const OLD = ":root { --old: 1; }\n";
+  function twoThemes(): void {
+    app("vue");
+    mkdirSync(join(root, "merged-theme"), { recursive: true });
+    writeFileSync(join(root, "merged-theme", "theme.css"), OLD);
+    mkdirSync(join(root, "src", "styles"), { recursive: true });
+    writeFileSync(join(root, "src", "styles", "theme.css"), OLD);
+  }
+
+  it("writes into the one the app imports", async () => {
+    twoThemes();
+    writeFileSync(join(root, "src", "main.ts"), 'import "./styles/theme.css";\n');
+    expect(await theme()).toBe(0);
+    expect(readFileSync(join(root, "src", "styles", "theme.css"), "utf8")).not.toBe(OLD);
+    expect(readFileSync(join(root, "merged-theme", "theme.css"), "utf8")).toBe(OLD);
+  });
+
+  it("follows angular.json's styles", async () => {
+    twoThemes();
+    writeFileSync(
+      join(root, "angular.json"),
+      JSON.stringify({
+        projects: {
+          app: { architect: { build: { options: { styles: ["src/styles/theme.css"] } } } },
+        },
+      }),
+    );
+    expect(await theme()).toBe(0);
+    expect(readFileSync(join(root, "src", "styles", "theme.css"), "utf8")).not.toBe(OLD);
+    expect(readFileSync(join(root, "merged-theme", "theme.css"), "utf8")).toBe(OLD);
+  });
+
+  it("matches an aliased import by its path", async () => {
+    twoThemes();
+    writeFileSync(join(root, "src", "App.vue"), '<style>@import "@/styles/theme.css";</style>\n');
+    expect(await theme()).toBe(0);
+    expect(readFileSync(join(root, "src", "styles", "theme.css"), "utf8")).not.toBe(OLD);
+  });
+
+  it("stops and asks for --out when nothing settles it, and writes nothing", async () => {
+    twoThemes();
+    expect(await theme()).toBe(2);
+    expect(err.join("")).toContain("2 theme.css files");
+    expect(err.join("")).toContain("merged-theme/theme.css");
+    expect(err.join("")).toContain("--out");
+    expect(readFileSync(join(root, "src", "styles", "theme.css"), "utf8")).toBe(OLD);
+    expect(readFileSync(join(root, "merged-theme", "theme.css"), "utf8")).toBe(OLD);
+  });
+
+  it("takes --out when it's given", async () => {
+    twoThemes();
+    expect(await theme("--out", "src/styles")).toBe(0);
+    expect(readFileSync(join(root, "src", "styles", "theme.css"), "utf8")).not.toBe(OLD);
+  });
+});

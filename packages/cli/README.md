@@ -53,7 +53,7 @@ uiorg theme merge <a> <b> --group brand   # see "Themes with modes"
 
 | Option | |
 | --- | --- |
-| `--out <dir>` | Where to write. Default: beside an existing `theme.css`, else `src/styles/` |
+| `--out <dir>` | Where to write. Default: beside the `theme.css` the app imports, else `src/styles/`. With several and no single one imported, `theme` stops and asks for this |
 | `--dry-run` | Alias for `--check` |
 | `--force` | Apply despite blocking findings or uncommitted changes. The exit code is still 1 when a check blocked |
 | `--offline` | Skip the Google Fonts weight verification |
@@ -93,7 +93,9 @@ uiorg theme acme-globex-theme --default brand:globex,theme:dark
 `--modes` keeps the modes it names. A group it doesn't name keeps all of them, and
 a group left with one mode is folded away: its values become the theme's, so
 `--modes brand:acme` gives a plain Light/Dark theme, and `--modes brand:globex`
-for a brand in Light only gives a Light theme. `--default` chooses the mode a
+for a brand in Light only gives a Light theme. The colour group is the exception:
+it stays even with one mode, because the inverse sections (`data-tone="inverse"`)
+flip against it, so `--modes theme:dark` keeps a Color group of Dark alone. `--default` chooses the mode a
 page gets without the attribute. A mode id only one group has needs no `group:`;
 one two groups share has to say which.
 

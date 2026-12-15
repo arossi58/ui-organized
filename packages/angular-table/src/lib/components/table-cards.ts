@@ -56,7 +56,7 @@ import { UioTableEmpty } from "./table-states.js";
             <label
               uioCheckbox
               [checked]="selected()"
-              [attr.aria-label]="'Select ' + titleText()"
+              [aria-label]="'Select ' + titleText()"
               (checkedChange)="table.selection.toggle(row().id, $event)"
             ></label>
           }

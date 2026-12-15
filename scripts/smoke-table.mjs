@@ -316,6 +316,18 @@ try {
     doc.querySelectorAll('tbody input[type="checkbox"]').length === EXPECTED_ROWS,
     `a dropped ${libraryPackage} peer shows up here first`,
   );
+  // The name goes on the input, not on the label around it. Angular's table
+  // once bound `[attr.aria-label]`, which set the attribute on the checkbox's
+  // host <label> and skipped the component's `aria-label` input, so every
+  // selection box was announced as "on", its value.
+  const unnamed = [...doc.querySelectorAll('table input[type="checkbox"]')].filter(
+    (input) => !input.getAttribute("aria-label")?.trim() && !input.getAttribute("aria-labelledby"),
+  );
+  check(
+    "every selection checkbox has its own name",
+    unnamed.length === 0,
+    unnamed.length ? `${unnamed.length} checkbox input(s) with no aria-label` : "",
+  );
 
   // Sorting draws its arrow. The arrow is one of the components' own glyphs,
   // and Angular's table once named it with a bare string, which Angular reads

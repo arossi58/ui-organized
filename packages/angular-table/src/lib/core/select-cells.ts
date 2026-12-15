@@ -32,7 +32,7 @@ import { injectDataTable } from "./table-context.js";
       uioCheckbox
       [checked]="table.selection.header().checked"
       [indeterminate]="table.selection.header().indeterminate"
-      [attr.aria-label]="selectAllLabel()"
+      [aria-label]="selectAllLabel()"
       (checkedChange)="toggle()"
     ></label>
   `,
@@ -73,7 +73,7 @@ export class UioTableSelectAllCell {
     <label
       uioCheckbox
       [checked]="table.selection.isSelected(rowId())"
-      [attr.aria-label]="rowLabel()"
+      [aria-label]="rowLabel()"
       (checkedChange)="change($event)"
     ></label>
   `,

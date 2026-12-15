@@ -28,6 +28,13 @@ export interface Project {
   root: string;
   /** Where an existing theme.css already lives, if one does. */
   existingThemeCss?: string;
+  /**
+   * Every theme.css found, when there are several and nothing settles which is
+   * the app's: none of them, or more than one, is imported. Writing into a guess
+   * is how a theme lands in a stray `merged-theme/` while the stylesheet the app
+   * loads keeps the old one, so `theme` asks for `--out` instead.
+   */
+  ambiguousThemeCss?: string[];
   /** Where the app's entry module is, for the import-order advice. */
   entry?: string;
   packageManager: "npm" | "pnpm" | "yarn" | "bun";
@@ -74,13 +81,21 @@ export function inspectProject(root: string, options: InspectOptions = {}): Proj
     libraries: librariesIn(dependencies),
   };
 
-  const existing = findFile(root, (name) => name === "theme.css", outside);
-  if (existing) project.existingThemeCss = existing;
-
   const entry = findEntry(root);
   if (entry) project.entry = entry;
 
   if (existsSync(join(root, "angular.json"))) project.angularJson = join(root, "angular.json");
+
+  const found = findFiles(root, (name) => name === "theme.css", outside);
+  if (found.length === 1) {
+    project.existingThemeCss = found[0]!;
+  } else if (found.length > 1) {
+    // Several: the one the app imports is the one that matters. Shallowest no
+    // longer means anything once a `theme merge --out` folder sits at the root.
+    const imported = importedFrom(root, found, outside);
+    if (imported.length === 1) project.existingThemeCss = imported[0]!;
+    else project.ambiguousThemeCss = found;
+  }
 
   const clean = gitClean(root);
   if (clean !== undefined) project.gitClean = clean;
@@ -235,6 +250,108 @@ export function findFile(
     queue.push(...subdirs);
   }
   return undefined;
+}
+
+/** Every matching file, breadth-first, shallowest first. */
+export function findFiles(
+  root: string,
+  match: (name: string) => boolean,
+  accept: (path: string) => boolean = () => true,
+): string[] {
+  const found: string[] = [];
+  walk(root, accept, (path, name) => {
+    if (match(name)) found.push(path);
+  });
+  return found;
+}
+
+/** Source files whose imports can name a stylesheet. */
+const SOURCE = /\.(?:[cm]?[jt]sx?|svelte|vue|astro|css|scss|sass|less|html)$/;
+/** A quoted specifier ending in theme.css. */
+const THEME_SPECIFIER = /["'`(]([^"'`()\s]*theme\.css)["'`)]/g;
+
+/**
+ * Which of `candidates` something in the project imports: a module, a
+ * stylesheet's `@import`, an HTML `<link>`, or angular.json's `styles`.
+ *
+ * Relative specifiers resolve against the importing file (angular.json's
+ * against the root, as the Angular CLI reads them). An alias (`@/`, `$lib/`,
+ * `~/`) can't be resolved without the bundler's config, so it matches by the
+ * path after the alias.
+ */
+export function importedFrom(
+  root: string,
+  candidates: string[],
+  accept: (path: string) => boolean = () => true,
+): string[] {
+  const wanted = new Set(candidates.map((c) => resolve(c)));
+  const hits = new Set<string>();
+  const consider = (file: string, base: string): void => {
+    let text: string;
+    try {
+      text = readFileSync(file, "utf8");
+    } catch {
+      return;
+    }
+    for (const [, specifier] of text.matchAll(THEME_SPECIFIER)) {
+      const spec = specifier!.split("?")[0]!;
+      if (spec.startsWith(".") || spec.startsWith("/")) {
+        const target = resolve(spec.startsWith("/") ? root : base, spec.replace(/^\//, ""));
+        if (wanted.has(target)) hits.add(target);
+        continue;
+      }
+      if (file.endsWith("angular.json")) {
+        const target = resolve(root, spec);
+        if (wanted.has(target)) hits.add(target);
+        continue;
+      }
+      const tail = spec.replace(/^(?:[@~$][^/]*\/)/, "");
+      for (const candidate of wanted) {
+        if (candidate.split(sep).join("/").endsWith(`/${tail}`)) hits.add(candidate);
+      }
+    }
+  };
+  const angularJson = join(root, "angular.json");
+  if (existsSync(angularJson)) consider(angularJson, root);
+  walk(root, accept, (path, name) => {
+    // A theme.css never imports itself, and its header comment names theme.css.
+    if (name !== "theme.css" && SOURCE.test(name)) consider(path, dirname(path));
+  });
+  return candidates.filter((c) => hits.has(resolve(c)));
+}
+
+/** Visit every file under `root`, breadth-first, skipping IGNORED and dot dirs. */
+function walk(
+  root: string,
+  accept: (path: string) => boolean,
+  visit: (path: string, name: string) => void,
+): void {
+  const queue: string[] = [root];
+  while (queue.length) {
+    const dir = queue.shift()!;
+    let entries: string[];
+    try {
+      entries = readdirSync(dir).sort();
+    } catch {
+      continue;
+    }
+    const subdirs: string[] = [];
+    for (const name of entries) {
+      const path = join(dir, name);
+      let stats;
+      try {
+        stats = statSync(path);
+      } catch {
+        continue;
+      }
+      if (stats.isDirectory()) {
+        if (!IGNORED.has(name) && !name.startsWith(".") && accept(path)) subdirs.push(path);
+      } else if (accept(path)) {
+        visit(path, name);
+      }
+    }
+    queue.push(...subdirs);
+  }
 }
 
 /**
