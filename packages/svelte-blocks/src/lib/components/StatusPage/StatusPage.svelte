@@ -71,7 +71,7 @@
       <BlockHeader {titleId} {align} {title} {description} {headingLevel} />
       {#if actions != null && actions.length > 0}
         <div class="block-status-page__actions">
-          {#each actions as action, index (action.id ?? action.label ?? index)}
+          {#each actions as action, index (action.id ?? index)}
             <BlockLinkButton
               link={linkOf(action)}
               render={link}

@@ -56,7 +56,9 @@
 
   const titleId = $props.id();
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
-  const key = (item: Item) => item.id ?? item.author.name;
+  /* By id, else by place: two quotes by one author with no ids would share a
+     key, which Svelte throws on. */
+  const key = (item: Item, index: number) => item.id ?? String(index);
 
   /** A carousel's slides: `perSlide` quotes each, with their indices in `items`. */
   const slides = $derived.by(() => {
@@ -64,7 +66,7 @@
     const groups: { id: string; start: number; items: Item[] }[] = [];
     for (let start = 0; start < items.length; start += perSlide) {
       const group = items.slice(start, start + perSlide);
-      groups.push({ id: group.map(key).join("|"), start, items: group });
+      groups.push({ id: group.map((item, at) => key(item, start + at)).join("|"), start, items: group });
     }
     return groups;
   });
@@ -154,7 +156,7 @@
         {#snippet children(cards)}
           <Marquee
             class="block-testimonials__marquee"
-            items={items.map((item, index) => ({ id: key(item), content: cards[index] }))}
+            items={items.map((item, index) => ({ id: key(item, index), content: cards[index] }))}
             {speed}
             spacing="var(--spacing-space-06)"
             pauseOnInteraction

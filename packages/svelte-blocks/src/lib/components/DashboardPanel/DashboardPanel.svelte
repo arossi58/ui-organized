@@ -21,7 +21,6 @@
     dashboardPanelBody,
     dashboardPanelChangeLabel,
     dashboardPanelRange,
-    dashboardPanelStatKey,
   } from "@ui-organized/blocks-core";
   import { heldValue } from "../../internal/held.svelte.js";
   import type { DashboardPanelProps } from "../../types.js";
@@ -131,7 +130,7 @@
     </div>
     {#if stats != null && stats.length > 0}
       <ul class="block-dashboard-panel__stats">
-        {#each stats as stat (dashboardPanelStatKey(stat))}
+        {#each stats as stat, index (index)}
           <li class="block-dashboard-panel__stat">
             <Stat
               variant="plain"

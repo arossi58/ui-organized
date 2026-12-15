@@ -120,7 +120,7 @@
       <BlockHeader {titleId} {align} {title} {description} {actions} {headingLevel} />
     {/if}
     <ol class="block-changelog__list">
-      {#each releases as release, index (changelogReleaseId(release))}
+      {#each releases as release, index (release.id ?? index)}
         {@const id = changelogReleaseId(release)}
         <li class="block-changelog__item">
           <article {id} class="block-changelog__release">

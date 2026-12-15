@@ -10,7 +10,7 @@
 -->
 <script lang="ts">
   import { Card, FeaturedIcon } from "@ui-organized/svelte";
-  import { blockContactStyles, contactAlign, contactMethodKey, cx } from "@ui-organized/blocks-core";
+  import { blockContactStyles, contactAlign, cx } from "@ui-organized/blocks-core";
   import BlockHeader from "../../internal/BlockHeader.svelte";
   import BlockLinkButton from "../../internal/BlockLinkButton.svelte";
   import Section from "../Section/Section.svelte";
@@ -90,7 +90,7 @@
 {#snippet list()}
   {#if methods != null && methods.length > 0}
     <ul class="block-contact__methods">
-      {#each methods as method (contactMethodKey(method))}
+      {#each methods as method, index (method.id ?? index)}
         <li class="block-contact__method">
           {#if card}
             <Card padding="none" class="block-contact__card">{@render parts(method)}</Card>

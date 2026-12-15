@@ -13,7 +13,6 @@
     blockEventsStyles,
     blockGridStyles,
     cx,
-    eventKey,
     eventsColumns,
   } from "@ui-organized/blocks-core";
   import BlockHeader from "../../internal/BlockHeader.svelte";
@@ -116,7 +115,7 @@
           "block-events__list",
         )}
       >
-        {#each events as event, index (eventKey(event) || index)}
+        {#each events as event, index (event.id ?? index)}
           <li class="block-events__item">
             <article class={cx("block-event", event.href != null && "block-event--linked")}>
               {#if cards}

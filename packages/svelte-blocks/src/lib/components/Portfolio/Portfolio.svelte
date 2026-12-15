@@ -19,7 +19,6 @@
     filterPortfolio,
     filterTabId,
     filterTabValue,
-    portfolioKey,
     resolveFilterId,
   } from "@ui-organized/blocks-core";
   import BlockEntry from "../../internal/BlockEntry.svelte";
@@ -107,7 +106,7 @@
 {#snippet list()}
   {#if shown.length > 0}
     <ul class={blockPortfolioListStyles({ variant, columns })}>
-      {#each shown as { item, index } (portfolioKey(item, index))}
+      {#each shown as { item, index } (item.id ?? index)}
         <li class="block-portfolio__item">
           <BlockEntry
             layout="stacked"

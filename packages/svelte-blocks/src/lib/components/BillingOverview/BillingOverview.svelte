@@ -20,7 +20,6 @@
     billingColumns,
     blockBillingOverviewStyles,
     cx,
-    usageMeterKey,
     usageMeterPercent,
     usageMeterTone,
   } from "@ui-organized/blocks-core";
@@ -142,7 +141,7 @@
           <Card padding="none" class={cx(CARD, "block-billing-overview__usage")}>
             {#if usageTitle != null}{@render cardTitle(usageTitle)}{/if}
             <ul class="block-billing-overview__meters">
-              {#each usage as meter (usageMeterKey(meter))}
+              {#each usage as meter, index (meter.id ?? index)}
                 {@const percent = usageMeterPercent(meter)}
                 <li class="block-billing-overview__meter">
                   <div class="block-billing-overview__meter-head">
