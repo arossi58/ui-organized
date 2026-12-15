@@ -350,6 +350,12 @@ export interface BlockSectionProps {
  * heading go in the block's `actions` slot.
  */
 export interface BlockHeadingProps {
+  /**
+   * @deprecated Removed in 6.4.0: no block draws an eyebrow. Declared as
+   * `never` so that passing one is a type error. Undeclared, Vue would take it
+   * as an attribute and put it on the block's root element.
+   */
+  eyebrow?: never;
   /** The section's title. */
   title?: string;
   /** A sentence or two under the title. */
