@@ -86,7 +86,7 @@
     }
   },
   "dependencies": {
-    "@ark-ui/vue": "^5.40.1",
+    "@ark-ui/vue": "^5.40.3",
     "@ui-organized/core": "workspace:*",
     "@ui-organized/utils": "workspace:*",
     "clsx": "^2.1.0"

@@ -39,6 +39,11 @@ export default [
       "**/.angular/**",
       // scripts/smoke-starters.mjs renders each starter here and builds it.
       "templates/*/.variants/**",
+      // Gitignored local trees, absent in CI: agent worktrees (whole
+      // checkouts, which made a local run take twenty minutes) and the
+      // tutorial video scripts.
+      ".claude/**",
+      "video-scripts/**",
     ],
   },
 

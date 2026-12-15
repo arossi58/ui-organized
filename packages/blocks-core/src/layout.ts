@@ -53,6 +53,8 @@ export const BLOCK_HOOKS = {
     'A Section\'s `padding="lg"` at every width: one value or two. 64px, then 96px from md, unset.',
   "--block-gutter":
     "The gutter beside a Section's column and a bare Container. 20px, then 32px once the box it sits in is 45rem wide, unset.",
+  "--block-header-nav-bar-size":
+    "A HeaderNav bar's minimum height, which a sticky header's `--block-sticky-offset` follows too. 4rem unset.",
 } as const;
 
 export type BlockHook = keyof typeof BLOCK_HOOKS;

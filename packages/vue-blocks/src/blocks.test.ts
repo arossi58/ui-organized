@@ -3962,16 +3962,18 @@ describe("Gallery", () => {
     expect(find(views[2]!, "img")!.getAttribute("alt")).toBe("Hills at dusk");
     // The arrows move from anywhere in it. (That it opens at the image pressed
     // is the browser scenarios': with no layout, zag's carousel reports page 0
-    // as it mounts.)
+    // as it mounts.) Only Vue's flush between steps, never a macrotask: each
+    // page change starts zag's 200ms settling timer, which snaps back to that
+    // same page 0 if a busy machine lets it run before the assertion.
     dialog.dispatchEvent(
       new KeyboardEvent("keydown", { key: "End", bubbles: true, cancelable: true }),
     );
-    await settle();
+    await nextTick();
     expect(handedTo("block-gallery__viewer").page).toBe(2);
     dialog.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Home", bubbles: true, cancelable: true }),
     );
-    await settle();
+    await nextTick();
     expect(handedTo("block-gallery__viewer").page).toBe(0);
     const arrow = new KeyboardEvent("keydown", {
       key: "ArrowRight",
@@ -3979,18 +3981,18 @@ describe("Gallery", () => {
       cancelable: true,
     });
     dialog.dispatchEvent(arrow);
-    await settle();
+    await nextTick();
     expect(arrow.defaultPrevented).toBe(true);
     expect(handedTo("block-gallery__viewer").page).toBe(1);
     // A key something inside has already handled is left alone.
     const handled = new KeyboardEvent("keydown", { key: "End", bubbles: true, cancelable: true });
     handled.preventDefault();
     dialog.dispatchEvent(handled);
-    await settle();
+    await nextTick();
     expect(handedTo("block-gallery__viewer").page).toBe(1);
 
     handedTo("block-gallery__viewer").onPageChange(2);
-    await settle();
+    await nextTick();
     expect(handedTo("block-gallery__viewer").page).toBe(2);
   });
 
@@ -9225,12 +9227,17 @@ describe("ProductHeader", () => {
     expect(thumbs.map((thumb) => thumb.getAttribute("aria-current"))).toEqual(["true", null, null]);
     expect(thumbs[0]!.getAttribute("type")).toBe("button");
     expect(find(thumbs[0]!, "img")!.getAttribute("alt")).toBe("");
-    await press(thumbs[2]);
+    // Only Vue's flush from here, never a macrotask: a page change starts
+    // zag's 200ms settling timer, which then snaps to the page nearest the
+    // scroll position. jsdom lays nothing out, so that is always page 0, and
+    // on a busy machine the timer could land before these assertions.
+    thumbs[2]!.click();
+    await nextTick();
     expect(thumbs.map((thumb) => thumb.getAttribute("aria-current"))).toEqual([null, null, "true"]);
     expect(handedWhere((props) => Array.isArray(props.slides)).page).toBe(2);
     // The carousel's own page moves the thumbnails too.
     handedWhere((props) => Array.isArray(props.slides)).onPageChange(1);
-    await settle();
+    await nextTick();
     expect(thumbs.map((thumb) => thumb.getAttribute("aria-current"))).toEqual([null, "true", null]);
   });
 
