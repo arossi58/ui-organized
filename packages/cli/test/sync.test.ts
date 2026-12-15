@@ -310,7 +310,10 @@ describe("uiorg theme, into a starter", () => {
       "node_modules/@ui-organized/angular/package.json",
       JSON.stringify({ name: "@ui-organized/angular", version: "6.1.0" }),
     );
-    write("node_modules/@ng-icons/lucide/package.json", JSON.stringify({ name: "@ng-icons/lucide" }));
+    write(
+      "node_modules/@ng-icons/lucide/package.json",
+      JSON.stringify({ name: "@ng-icons/lucide" }),
+    );
     write(
       "angular.json",
       JSON.stringify({

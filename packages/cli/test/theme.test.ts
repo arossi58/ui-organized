@@ -339,7 +339,9 @@ describe("uiorg theme, per library", () => {
   it("leaves out installs for packages already installed", async () => {
     app("react", { deps: { "@ui-organized/tokens": "^3.5.0", "lucide-react": "^0.400.0" } });
     writePackage(join(root, "node_modules", "lucide-react"), { name: "lucide-react" });
-    writePackage(join(root, "node_modules", "@ui-organized", "tokens"), { name: "@ui-organized/tokens" });
+    writePackage(join(root, "node_modules", "@ui-organized", "tokens"), {
+      name: "@ui-organized/tokens",
+    });
     expect(await theme()).toBe(0);
     expect(stdout()).toContain("import '@ui-organized/react/icons/lucide'");
     expect(stdout()).not.toContain("npm install");
@@ -353,7 +355,9 @@ describe("uiorg theme, per library", () => {
     expect(await theme()).toBe(0);
     const text = stdout();
     expect(text).not.toContain("lucide-react installed");
-    expect(text).toMatch(/lucide-react is in package\.json and registered in src\/main\.tsx,\n\s+but not installed yet:\n\s+npm install\n/);
+    expect(text).toMatch(
+      /lucide-react is in package\.json and registered in src\/main\.tsx,\n\s+but not installed yet:\n\s+npm install\n/,
+    );
   });
 });
 

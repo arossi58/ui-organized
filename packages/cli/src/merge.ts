@@ -298,7 +298,9 @@ export async function runMerge(args: string[]): Promise<number> {
  * theme.json, token by token, which reads as a broken file. It isn't: the fix
  * is to re-export the older theme.
  */
-export function olderExports(inputs: ReadonlyArray<{ bundle: Bundle; name: string }>): string | undefined {
+export function olderExports(
+  inputs: ReadonlyArray<{ bundle: Bundle; name: string }>,
+): string | undefined {
   const declared = inputs.map(({ bundle }) => {
     const css = bundle.files.get(THEME_CSS);
     return css === undefined ? undefined : declaredTokens(css);
