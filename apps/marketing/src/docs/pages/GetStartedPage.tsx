@@ -101,7 +101,10 @@ export function GetStartedPage() {
           <CodeBlock title="Create an app" code={createCommand(framework)} language="sh" />
           <p>
             Add <code>--with table,charts,blocks</code> for the data table, charts and page
-            sections, or leave the options off to be asked. You can also{" "}
+            sections, or leave the options off to be asked. <code>--theme</code> applies a Theme
+            Builder export as it creates the app, and <code>--agents</code> sets up AI coding
+            agents too (see <Link to="/docs/use-with-ai">Use with AI</Link>). It installs the
+            packages for you. You can also{" "}
             <a href={starterZip(framework)} download>
               download the {label} starter
             </a>{" "}
@@ -109,7 +112,7 @@ export function GetStartedPage() {
           </p>
           <CodeBlock code={degitCommand(framework)} language="sh" />
           <p>
-            Then <code>npm install</code> and{" "}
+            A download or a degit copy needs <code>npm install</code> first. Then run{" "}
             <code>{isAngular ? "npm start" : "npm run dev"}</code>. To change the theme, replace{" "}
             <code>src/theme/</code> with a <Link to="/tools/theme-builder">Theme Builder</Link>{" "}
             export, or run <code>{CLI_APPLY}</code>. The rest of this page is what the template
@@ -140,7 +143,7 @@ export function GetStartedPage() {
           />
           {setup.charts.note && <p>{setup.charts.note}</p>}
           <CodeBlock
-            title="Install the marketing blocks (optional)"
+            title="Install the blocks (optional)"
             code={setup.blocks.install}
             language="sh"
           />
@@ -185,7 +188,9 @@ export function GetStartedPage() {
             covers every token the
             components read. It finishes by printing the stylesheet, mode, icon and font steps
             for {label}, with your theme's values filled in. Add <code>--dry-run</code> to see the
-            plan without writing.
+            plan without writing. If the project has more than one <code>theme.css</code> and
+            nothing shows which one the app loads, it stops and asks for{" "}
+            <code>--out &lt;dir&gt;</code> instead of guessing.
           </p>
           {framework !== "react" && (
             <p className={styles.propNote}>

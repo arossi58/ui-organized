@@ -780,6 +780,18 @@ describe("a node arg that fills a slot", () => {
       );
     });
 
+    it("puts text in a slot where the component has no input of that name", () => {
+      // AppShell takes `sidebar` only as a template, so the text is its content.
+      expect(unsupportedArgs(slotted("angular", "AppShell"), { sidebar: "Menu" })).toEqual([]);
+      expect(frameworkUsage(slotted("angular", "AppShell"), { sidebar: "Menu" })).toBe(
+        "<div uioAppShell><ng-template uioAppShellSidebar>Menu</ng-template></div>",
+      );
+      // Hero has a `title` input, so its text stays a prop.
+      expect(frameworkUsage(slotted("angular", "Hero"), { title: "Hi" })).toBe(
+        '<section uioHero title="Hi"></section>',
+      );
+    });
+
     it("drops a slot whose marker the package doesn't export", () => {
       const surface: FrameworkSurface = {
         ...ANGULAR_SLOTS,
@@ -807,5 +819,28 @@ describe("a node arg that fills a slot", () => {
     expect(frameworkUsage({ framework: "react", symbol: "CallToAction" }, CTA_ARGS)).toBe(
       jsxFromArgs("CallToAction", CTA_ARGS),
     );
+  });
+});
+
+describe("an Angular host's own attributes", () => {
+  const surface: FrameworkSurface = {
+    exports: ["UioTagGroup", "UioTag"],
+    selectors: {
+      UioTagGroup: { element: "a", attribute: "uioTagGroup" },
+      UioTag: { element: "span", attribute: "uioTag" },
+    },
+    inputs: { UioTagGroup: ["tag"], UioTag: ["label"] },
+  };
+
+  it("passes an anchor's href, which the directive's host takes natively", () => {
+    const target = resolveTarget("angular", "TagGroup", surface)!;
+    const args = { tag: "New", href: "/changelog", children: "Dark mode" };
+    expect(unsupportedArgs(target, args)).toEqual([]);
+    expect(frameworkUsage(target, args)).toContain('href="/changelog"');
+  });
+
+  it("still names an attribute the host element doesn't take", () => {
+    const target = resolveTarget("angular", "Tag", surface)!;
+    expect(unsupportedArgs(target, { label: "Hi", href: "/x" })).toEqual(["href"]);
   });
 });

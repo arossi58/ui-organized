@@ -1,8 +1,11 @@
 # @ui-organized/blocks-core
 
-The framework-free half of the ui-organized marketing blocks. The React adapter
-is [`@ui-organized/react-blocks`](../react-blocks). Unless you are writing an
-adapter, install that, not this.
+The framework-free half of the ui-organized blocks, the marketing and app
+sections. The adapters are [`@ui-organized/react-blocks`](../react-blocks),
+[`@ui-organized/svelte-blocks`](../svelte-blocks),
+[`@ui-organized/vue-blocks`](../vue-blocks) and
+[`@ui-organized/angular-blocks`](../angular-blocks). Unless you are writing an
+adapter, install your library's, not this.
 
 What it holds:
 

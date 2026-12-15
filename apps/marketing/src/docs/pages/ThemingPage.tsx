@@ -287,7 +287,9 @@ export function ThemingPage() {
           <p>
             There is no install step: <code>npx</code> fetches it, and it has no dependencies
             of its own. Add <code>--dry-run</code> to see the plan and the findings without
-            writing.
+            writing. It updates the <code>theme.css</code> your app imports; when a project has
+            several and none is imported, it asks for <code>--out &lt;dir&gt;</code> rather than
+            pick one.
           </p>
           <p>
             Fonts and the default mode belong in the page's <code>&lt;head&gt;</code>, which the
