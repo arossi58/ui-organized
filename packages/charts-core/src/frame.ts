@@ -169,5 +169,17 @@ export function chartKeyboardHint(hint: string | undefined, zoom: boolean): stri
   return zoom ? CHART_TEXT.zoomKeyboardHint : CHART_TEXT.keyboardHint;
 }
 
+/**
+ * Move focus from a control about to leave the controls (Reset zoom, once the
+ * chart is no longer zoomed) to the chart's focus surface, so it is not lost
+ * to the page. Nothing happens on a chart without one.
+ */
+export function focusChartSurface(from: Element): void {
+  from
+    .closest(".chart")
+    ?.querySelector<HTMLElement>(`.${CHART_CLASS.focus}`)
+    ?.focus({ preventScroll: true });
+}
+
 /** The root's `data-view`, which the stylesheet reads to show the plot or the table. */
 export type ChartFrameView = ChartView;

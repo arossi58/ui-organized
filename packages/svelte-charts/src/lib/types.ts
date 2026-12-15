@@ -33,6 +33,7 @@ import type {
   ChartValueFormat,
   ChartView,
   ChartWaterfallKind,
+  ChartZoomRange,
   DistributionLabels,
   GanttDateFormat,
   SparklineColor,
@@ -101,6 +102,32 @@ export interface ChartFrameProps extends Omit<HTMLAttributes<HTMLElement>, "titl
   class?: string;
 }
 
+/**
+ * Brush and zoom, on line, area, vertical bar, composed and candlestick
+ * charts. React's ChartZoomProps, with the range bindable.
+ */
+export interface ChartZoomProps {
+  /**
+   * Let the reader zoom into a stretch of the index: a brush strip under the
+   * plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the
+   * focused plot. The axes, readouts and keyboard steps follow the range; the
+   * table keeps every row. Not on horizontal bars. Default false.
+   */
+  zoom?: boolean;
+  /**
+   * The range shown, both ends included, in index values as the rows hold
+   * them (`{ from: "Mar", to: "Aug" }`, or two dates), or null for every row.
+   * With a line chart's `window`, null shows the window. Bindable.
+   */
+  zoomRange?: ChartZoomRange | null;
+  /** The range to start from when `zoomRange` is not bound. Default null. */
+  defaultZoomRange?: ChartZoomRange | null;
+  /** Called with the range the brush, the wheel, the keys or Reset zoom asked for. */
+  onZoomRangeChange?: (range: ChartZoomRange | null) => void;
+  /** The button shown while zoomed, which shows every row again. Default "Reset zoom". */
+  zoomResetLabel?: string;
+}
+
 /** Line, area and bar. */
 export interface XYChartProps extends ChartFrameProps {
   data: readonly ChartDatum[];
@@ -122,7 +149,7 @@ export interface XYChartProps extends ChartFrameProps {
   references?: readonly ChartReference[];
 }
 
-export interface LineChartProps extends XYChartProps {
+export interface LineChartProps extends XYChartProps, ChartZoomProps {
   curve?: ChartCurve;
   /** Mark every value with a dot, for few rows whose values matter one by one: a slope or a rank. */
   points?: boolean;
@@ -140,7 +167,8 @@ export interface LineChartProps extends XYChartProps {
   /**
    * Draw only the last `window` rows, so a live chart keeps a fixed span as rows
    * arrive; the table holds the same rows. A chart that updates on its own needs
-   * a control to pause it.
+   * a control to pause it. With `zoom`, the window is where the chart starts:
+   * the brush reaches every row, and so does the table.
    */
   window?: number;
   /**
@@ -151,7 +179,7 @@ export interface LineChartProps extends XYChartProps {
   bands?: readonly ChartSeriesBand[];
 }
 
-export interface AreaChartProps extends XYChartProps {
+export interface AreaChartProps extends XYChartProps, ChartZoomProps {
   curve?: ChartCurve;
   /**
    * How series share the plot: `overlap` (the default) a light wash under each
@@ -162,7 +190,7 @@ export interface AreaChartProps extends XYChartProps {
   layout?: ChartAreaLayout;
 }
 
-export interface BarChartProps extends XYChartProps {
+export interface BarChartProps extends XYChartProps, ChartZoomProps {
   /**
    * How series share a row: `grouped` (the default) side by side; `stacked`
    * added into one bar; `expanded` stacked to 100%, for shares; `diverging`
@@ -221,7 +249,7 @@ export interface DotChartProps extends XYChartProps {
   orientation?: ChartOrientation;
 }
 
-export interface ComposedChartProps extends Omit<XYChartProps, "series"> {
+export interface ComposedChartProps extends Omit<XYChartProps, "series">, ChartZoomProps {
   /**
    * The series to plot, in colour and legend order. Each says how it is drawn
    * (`type`: `bar`, `line` or `area`) and, with `axis: "secondary"`, that it is
@@ -833,7 +861,7 @@ export interface WaterfallChartProps extends ChartFrameProps {
   onHiddenSeriesChange?: (hidden: ChartWaterfallKind[]) => void;
 }
 
-export interface CandlestickChartProps extends ChartFrameProps {
+export interface CandlestickChartProps extends ChartFrameProps, ChartZoomProps {
   /** One row per period (a day, a week), in order. A row missing any of its four values has no candle. */
   data: readonly ChartDatum[];
   /** The field naming each period. */
@@ -986,6 +1014,7 @@ export type {
   ChartValueFormat,
   ChartView,
   ChartWaterfallKind,
+  ChartZoomRange,
   GanttDateFormat,
   SparklineColor,
 };

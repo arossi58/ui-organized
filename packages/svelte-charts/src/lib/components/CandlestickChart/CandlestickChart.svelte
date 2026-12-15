@@ -27,6 +27,7 @@
     onHiddenSeriesChange,
     view = $bindable(),
     defaultView = "chart",
+    zoomRange = $bindable(),
     legend = "auto",
     valueFormat,
     locale,
@@ -68,6 +69,7 @@
   onHiddenSeriesChange={onHiddenSeriesChange as ((hidden: string[]) => void) | undefined}
   bind:view
   {defaultView}
+  bind:zoomRange
   kind="candlestick"
   build={candlestickChartModel}
   renderer={candlestickRenderer}

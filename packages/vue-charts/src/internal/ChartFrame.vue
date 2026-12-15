@@ -8,6 +8,7 @@ import {
   chartKeyClass,
   chartRootClass,
   chartScaleClass,
+  focusChartSurface,
   type ChartFrameKind,
   type ChartLegendItem,
   type ChartRenderer,
@@ -42,6 +43,9 @@ const props = withDefaults(
     table: ChartTableModel;
     isEmpty: boolean;
     readouts: boolean;
+    /** A zoomable chart is zoomed: the controls offer Reset zoom. */
+    zoomed?: boolean;
+    zoomResetLabel?: string;
   }>(),
   {
     description: undefined,
@@ -55,9 +59,21 @@ const props = withDefaults(
     scale: undefined,
     textSize: undefined,
     palette: undefined,
+    zoomed: false,
+    zoomResetLabel: CHART_TEXT.zoomResetLabel,
   },
 );
-const emit = defineEmits<{ viewChange: [view: ChartView]; legendToggle: [key: string] }>();
+const emit = defineEmits<{
+  viewChange: [view: ChartView];
+  legendToggle: [key: string];
+  zoomReset: [];
+}>();
+
+function resetZoom(event: MouseEvent) {
+  // The button goes once the chart is whole again; focus stays on the chart.
+  focusChartSurface(event.currentTarget as Element);
+  emit("zoomReset");
+}
 defineSlots<{ description?: () => unknown; empty?: () => unknown }>();
 
 // Bound to the plot box below by name; charts-core draws into it after mount.
@@ -83,7 +99,10 @@ const hintId = `${useId()}hint`;
         <slot name="description">{{ props.description }}</slot>
       </span>
     </figcaption>
-    <div v-if="props.legendItems || props.scale || props.tableToggle" :class="CHART_CLASS.controls">
+    <div
+      v-if="props.legendItems || props.scale || props.zoomed || props.tableToggle"
+      :class="CHART_CLASS.controls"
+    >
       <ul v-if="props.legendItems" :class="CHART_CLASS.legend" :aria-label="props.legendLabel">
         <li v-for="item in props.legendItems" :key="item.key">
           <button
@@ -119,6 +138,9 @@ const hintId = `${useId()}hint`;
         }}</span>
         <span class="chart__scale-high">{{ props.scale.high }}</span>
       </div>
+      <button v-if="props.zoomed" type="button" :class="CHART_CLASS.zoomReset" @click="resetZoom">
+        {{ props.zoomResetLabel }}
+      </button>
       <button
         v-if="props.tableToggle"
         type="button"

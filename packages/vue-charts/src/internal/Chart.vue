@@ -1,8 +1,12 @@
 <!-- Every framed chart: the state it holds (hidden series, chart or table view), its model and its frame. React's internal Chart is the twin. -->
 <script setup lang="ts" generic="I, S">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import {
   CHART_TEXT,
+  chartKeyboardHint,
+  zoomEnabled,
+  type ChartZoomLoader,
+  type ChartZoomRange,
   type ChartFrameKind,
   type ChartModelBuilder,
   type ChartRenderer,
@@ -37,6 +41,10 @@ const props = withDefaults(
     loading?: boolean;
     hiddenSeries?: readonly string[];
     defaultHiddenSeries?: readonly string[];
+    zoom?: boolean;
+    zoomRange?: ChartZoomRange | null;
+    defaultZoomRange?: ChartZoomRange | null;
+    zoomResetLabel?: string;
   }>(),
   {
     description: undefined,
@@ -53,11 +61,16 @@ const props = withDefaults(
     loading: false,
     hiddenSeries: undefined,
     defaultHiddenSeries: () => [],
+    zoom: false,
+    zoomRange: undefined,
+    defaultZoomRange: null,
+    zoomResetLabel: undefined,
   },
 );
 const emit = defineEmits<{
   "update:hiddenSeries": [hidden: string[]];
   "update:view": [view: ChartView];
+  "update:zoomRange": [range: ChartZoomRange | null];
 }>();
 defineSlots<{ description?: () => unknown; empty?: () => unknown }>();
 
@@ -72,13 +85,37 @@ const [view, setView] = useControlled<ChartView>(
   (next) => emit("update:view", next),
 );
 
+// Brush and zoom live in a chunk of their own, fetched the first time a chart
+// turns `zoom` on; a page whose charts never zoom never loads it.
+const loadZoom: ChartZoomLoader = () => import("@ui-organized/charts-core/zoom");
+// null is a range ("every row"), so only undefined means "not bound".
+const ownRange = ref<ChartZoomRange | null>(props.defaultZoomRange);
+const range = computed(() => (props.zoomRange === undefined ? ownRange.value : props.zoomRange));
+function setRange(next: ChartZoomRange | null) {
+  if (props.zoomRange === undefined) ownRange.value = next;
+  emit("update:zoomRange", next);
+}
+
 // The palette is a frame prop, but a chart that folds its categories to the
 // palette's size (a donut, a waffle) reads it in its model too.
-const model = computed(() =>
-  props.build(
-    props.palette ? { ...props.input, palette: props.palette } : props.input,
-    hidden.value,
-  ),
+const model = computed(() => {
+  let next: I = props.palette ? { ...props.input, palette: props.palette } : props.input;
+  if (props.zoom) {
+    next = {
+      ...next,
+      zoom: true,
+      zoomRange: range.value,
+      onZoomRangeChange: setRange,
+      loadZoom,
+    };
+  }
+  return props.build(next, hidden.value);
+});
+const zoomable = computed(() =>
+  zoomEnabled({
+    zoom: props.zoom,
+    orientation: (props.input as { orientation?: unknown }).orientation,
+  }),
 );
 
 function toggle(key: string) {
@@ -103,8 +140,10 @@ function toggle(key: string) {
     :table-toggle="props.tableToggle"
     :table-toggle-label="props.tableToggleLabel"
     :keyboard="props.keyboard"
-    :keyboard-hint="props.keyboardHint"
+    :keyboard-hint="chartKeyboardHint(props.keyboardHint, zoomable)"
     :loading="props.loading"
+    :zoomed="zoomable && range !== null"
+    :zoom-reset-label="props.zoomResetLabel"
     :legend-items="model.legendItems"
     :scale="model.scale"
     :table="model.table"
@@ -112,6 +151,7 @@ function toggle(key: string) {
     :readouts="model.readouts"
     @view-change="setView"
     @legend-toggle="toggle"
+    @zoom-reset="setRange(null)"
   >
     <template v-if="$slots.description" #description><slot name="description" /></template>
     <template v-if="$slots.empty" #empty><slot name="empty" /></template>

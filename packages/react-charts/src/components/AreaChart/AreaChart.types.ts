@@ -1,7 +1,7 @@
 import type { ChartAreaLayout, ChartCurve } from "@ui-organized/charts-core";
-import type { XYChartProps } from "../../types.js";
+import type { ChartZoomProps, XYChartProps } from "../../types.js";
 
-export interface AreaChartProps extends XYChartProps {
+export interface AreaChartProps extends XYChartProps, ChartZoomProps {
   /** How points join: `monotone` (the default), `linear` or `step`. */
   curve?: ChartCurve;
   /**

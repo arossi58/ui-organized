@@ -6,6 +6,7 @@ import {
   chartKeyClass,
   chartRootClass,
   chartScaleClass,
+  focusChartSurface,
   type ChartFrameKind,
   type ChartLegendItem,
   type ChartScaleLegend,
@@ -31,6 +32,10 @@ interface FrameProps extends Omit<
   /** The plot has readouts the keyboard can step through. */
   readouts: boolean;
   plotRef: React.Ref<HTMLDivElement>;
+  /** A zoomable chart is zoomed: the controls offer Reset zoom. */
+  zoomed?: boolean;
+  onZoomReset?: () => void;
+  zoomResetLabel?: string;
 }
 
 /**
@@ -62,6 +67,9 @@ export function ChartFrame({
   isEmpty,
   readouts,
   plotRef,
+  zoomed = false,
+  onZoomReset,
+  zoomResetLabel = CHART_TEXT.zoomResetLabel,
   className,
   style,
   legend: _legend,
@@ -97,7 +105,7 @@ export function ChartFrame({
         <span className={CHART_CLASS.label}>{label}</span>
         {description ? <span className={CHART_CLASS.description}>{description}</span> : null}
       </figcaption>
-      {legendItems || scale || tableToggle ? (
+      {legendItems || scale || zoomed || tableToggle ? (
         <div className={CHART_CLASS.controls}>
           {legendItems ? (
             <ul className={CHART_CLASS.legend} aria-label={legendLabel}>
@@ -142,6 +150,19 @@ export function ChartFrame({
               ) : null}
               <span className="chart__scale-high">{scale.high}</span>
             </div>
+          ) : null}
+          {zoomed ? (
+            <button
+              type="button"
+              className={CHART_CLASS.zoomReset}
+              onClick={(event) => {
+                // The button goes once the chart is whole again; focus stays on the chart.
+                focusChartSurface(event.currentTarget);
+                onZoomReset?.();
+              }}
+            >
+              {zoomResetLabel}
+            </button>
           ) : null}
           {tableToggle ? (
             <button

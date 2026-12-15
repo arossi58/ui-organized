@@ -20,6 +20,7 @@
     defaultHiddenSeries = [],
     view = $bindable(),
     defaultView = "chart",
+    zoomRange = $bindable(),
     legend = "auto",
     valueFormat,
     locale,
@@ -54,6 +55,7 @@
   {defaultHiddenSeries}
   bind:view
   {defaultView}
+  bind:zoomRange
   kind="composed"
   build={composedChartModel}
   renderer={composedRenderer}

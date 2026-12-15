@@ -3,7 +3,12 @@
   import XYChart from "../../internal/XYChart.svelte";
   import type { LineChartProps } from "../../types.js";
 
-  let { hiddenSeries = $bindable(), view = $bindable(), ...props }: LineChartProps = $props();
+  let {
+    hiddenSeries = $bindable(),
+    view = $bindable(),
+    zoomRange = $bindable(),
+    ...props
+  }: LineChartProps = $props();
 </script>
 
-<XYChart {...props} bind:hiddenSeries bind:view kind="line" />
+<XYChart {...props} bind:hiddenSeries bind:view bind:zoomRange kind="line" />

@@ -99,6 +99,7 @@ export {
   CHART_TEXT,
   chartKeyboardHint,
   chartKeyClass,
+  focusChartSurface,
   chartRootClass,
   chartScaleClass,
   type ChartFrameView,

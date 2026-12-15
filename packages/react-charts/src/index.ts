@@ -64,6 +64,8 @@ export type {
   ChartValueFormat,
   ChartView,
   ChartWaterfallKind,
+  ChartZoomProps,
+  ChartZoomRange,
   GanttDateFormat,
   SparklineColor,
   XYChartProps,

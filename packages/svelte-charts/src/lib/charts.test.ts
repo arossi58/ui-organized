@@ -130,6 +130,127 @@ describe("palette", () => {
   });
 });
 
+describe("zoom", () => {
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"].map((month, i) => ({
+    month,
+    revenue: 1000 + i * 100,
+    open: 10 + i,
+    high: 14 + i,
+    low: 8 + i,
+    close: 12 + i,
+  }));
+  /** Until the zoom chunk is in and the plot drawn under the strip. */
+  const zoomDrawn = async () => {
+    for (let i = 0; i < 120 && !target.querySelector(".chart__zoom-view svg"); i++) {
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    expect(target.querySelector(".chart__zoom-view svg")).not.toBeNull();
+  };
+  const plot = () => target.querySelector<HTMLElement>(".chart__plot")!;
+  const reset = () => target.querySelector<HTMLButtonElement>(".chart__zoom-reset");
+  const press = (key: string) => {
+    target
+      .querySelector(".chart__focus")!
+      .dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    flushSync();
+  };
+  const next = async () => {
+    flushSync();
+    await new Promise((r) => setTimeout(r, 50));
+  };
+
+  it("draws a range over a brush strip, keeps every row in the table, and resets", async () => {
+    const onZoomRangeChange = vi.fn();
+    await render(LineChart as never, {
+      label: "Revenue",
+      data: MONTHS,
+      index: "month",
+      series: SERIES.slice(0, 1),
+      zoom: true,
+      defaultZoomRange: { from: "Feb", to: "Apr" },
+      onZoomRangeChange,
+    });
+    await zoomDrawn();
+    const figure = target.querySelector<HTMLElement>("figure")!;
+    expect(figure.style.getPropertyValue("--chart-height")).toBe("288px");
+    expect(plot().getAttribute("data-zoom-span")).toBe("1-3");
+    expect(plot().querySelector(".chart__brush svg")).not.toBeNull();
+    expect(target.querySelectorAll(".chart__table tbody tr")).toHaveLength(6);
+    expect(target.querySelector('.chart__stage [id$="hint"]')!.textContent).toMatch(
+      /Plus and minus/,
+    );
+    expect(reset()!.textContent).toBe("Reset zoom");
+    expect(reset()!.type).toBe("button");
+    reset()!.click();
+    await next();
+    expect(onZoomRangeChange).toHaveBeenLastCalledWith(null);
+    expect(reset()).toBeNull();
+    expect(plot().getAttribute("data-zoom-span")).toBe("0-5");
+    expect(document.activeElement?.className).toBe("chart__focus");
+  });
+
+  it("asks for a range from the keys, and draws it", async () => {
+    const onZoomRangeChange = vi.fn();
+    await render(LineChart as never, {
+      label: "Revenue",
+      data: MONTHS,
+      index: "month",
+      series: SERIES.slice(0, 1),
+      zoom: true,
+      onZoomRangeChange,
+      zoomResetLabel: "Show all",
+    });
+    await zoomDrawn();
+    press("+");
+    await next();
+    expect(onZoomRangeChange).toHaveBeenCalledTimes(1);
+    expect(onZoomRangeChange.mock.calls[0]![0]).toMatchObject({ from: expect.any(String) });
+    expect(plot().getAttribute("data-zoom-span")).not.toBe("0-5");
+    expect(reset()!.textContent).toBe("Show all");
+  });
+
+  it("zooms composed and candlestick charts, and never horizontal bars", async () => {
+    const range = { from: "Mar", to: "May" };
+    await render(ComposedChart as never, {
+      label: "Revenue",
+      data: MONTHS,
+      index: "month",
+      series: [{ key: "revenue", label: "Revenue", type: "bar" }],
+      zoom: true,
+      defaultZoomRange: range,
+    });
+    await zoomDrawn();
+    expect(plot().getAttribute("data-zoom-span")).toBe("2-4");
+    unmount(app!);
+    target.remove();
+    await render(CandlestickChart as never, {
+      label: "Price",
+      data: MONTHS,
+      index: "month",
+      zoom: true,
+      defaultZoomRange: range,
+    });
+    await zoomDrawn();
+    expect(plot().getAttribute("data-zoom-span")).toBe("2-4");
+    unmount(app!);
+    target.remove();
+    await render(BarChart as never, {
+      label: "Revenue",
+      data: MONTHS,
+      index: "month",
+      series: SERIES.slice(0, 1),
+      orientation: "horizontal",
+      zoom: true,
+      defaultZoomRange: range,
+    });
+    expect(plot().querySelector(".chart__brush")).toBeNull();
+    expect(reset()).toBeNull();
+    expect(
+      target.querySelector<HTMLElement>("figure")!.style.getPropertyValue("--chart-height"),
+    ).toBe("240px");
+  });
+});
+
 describe("legend", () => {
   it("hides a series on click and keeps the other's colour", async () => {
     const onHiddenSeriesChange = vi.fn();
