@@ -160,8 +160,9 @@ export type ChartTextSize = "sm" | "md" | "lg";
  * Which colours a chart's series take. `"categorical"`, the default, is the
  * fourteen-colour palette, led by the brand. `"brand"` is four shades of the
  * brand, for a chart that should read as the brand: a fifth series and on take
- * Other's grey, a donut folds past its fourth slice, and the sequential scale
- * is in the brand's hue. The diverging scale is the same in both.
+ * the categorical palette from slot 2, a donut folds past its fourth slice, and
+ * the sequential scale is in the brand's hue. The diverging scale is the same
+ * in both.
  */
 export type ChartPalette = "categorical" | "brand";
 /**

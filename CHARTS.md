@@ -1813,8 +1813,9 @@ and copy mars's new palette into `semanticColorMap.ts` and the token JSON
 
 Four shades of the brand, for a chart that should read as the brand rather than
 as a set of categories: `--color-chart-brand-1` to `--color-chart-brand-4`.
-Shade 1 is slot 1. A fifth series folds into Other, as a fifteenth does in the
-categorical palette. A search over the brand ramp (`pickBrandShades`) picks the
+Shade 1 is slot 1. A fifth series and on take the categorical palette from slot
+2 (slot 1 is the brand), so series 5 to 14 are slots 2 to 11, and a fifteenth
+takes Other, as in the categorical palette. A search over the brand ramp (`pickBrandShades`) picks the
 other three:
 
 - **Every pair a chart can put side by side stays apart,** with the palette's floors: neighbours, the wrap from shade 4 to shade 1, and shades 1 and 3. Shades 2 and 4 keep the 12 any two slots keep.
@@ -1840,13 +1841,17 @@ its shades apart.
 
 A chart takes the brand palette with `palette="brand"`, in all four libraries.
 `"categorical"`, the default, is the fourteen slots. The prop adds
-`chart--palette-brand` to the chart's root, and `chart.css` remaps the tokens
-there:
+`chart--palette-brand` to the chart's root, and `chart.css` remaps the tokens:
+the sequential steps on the root, and the slots on the root's children. A custom
+property resolves on the element that declares it, so slot 5 re-pointed on the
+root would read the brand's slot 2, not the theme's. The root names the theme's
+slots 2 to 11 (`--chart-categorical-N`) and its children read those. vis.css
+sets its `--vis-*` colours again on the children to follow.
 
-| On a `chart--palette-brand` root              | Reads                                                     |
+| In a `chart--palette-brand` chart             | Reads                                                     |
 | --------------------------------------------- | --------------------------------------------------------- |
 | `--color-chart-1` … `--color-chart-4`         | `--color-chart-brand-1` … `--color-chart-brand-4`         |
-| `--color-chart-5` … `--color-chart-14`        | `--color-chart-other`                                     |
+| `--color-chart-5` … `--color-chart-14`        | the theme's `--color-chart-2` … `--color-chart-11`        |
 | `--color-chart-seq-1` … `--color-chart-seq-7` | `--color-chart-brand-seq-1` … `--color-chart-brand-seq-7` |
 
 Every mark, legend key and readout swatch is painted with `var(--color-chart-N)`
@@ -1856,19 +1861,22 @@ redraw. The diverging scale stays as it is.
 
 A remap can recolour but not fold. A donut and a waffle fold their long tail
 into Other in the model, so they read the palette too (`paletteSlots`, 4 or 14)
-and keep four slices, three parts and Other, instead of eight. A chart with a
-series per slot draws its fifth series onwards in Other's grey, all alike, so
-the brand palette is for one to four series. The usage guides say so.
+and keep four slices, three parts and Other, instead of eight, so a branded
+donut stays in the brand. A chart with a series per slot draws its fifth series
+onwards in categorical slots 2 on, so each series keeps a colour of its own, but
+the chart stops reading as the brand: the brand palette is for one to four
+series. The usage guides say so.
 
 The export reads the palette from the root's class. With `tokens: true`, a
 branded chart's marks are named by `--color-chart-brand-N` and
 `--color-chart-brand-seq-N`, not by the slots that resolve to the same colours,
-so a pasted chart binds the brand variables.
+so a pasted chart binds the brand variables. A fifth series onwards is named by
+the categorical slot it takes (`--color-chart-2` on).
 
 charts-core's token contract lists the brand tokens as required. Its generator
 (`scripts/token-contract.ts`) keeps a token declared only in the
-`.chart--palette-brand` block on the list when another rule uses it, since that
-block is the one place the stylesheets set the slots.
+`.chart--palette-brand` blocks on the list when another rule uses it, since those
+blocks are the one place the stylesheets set the slots.
 
 A theme exported from the Theme Builder before 6.4 sets no brand tokens, and no
 `--brand-*` primitives either (an export writes resolved colours). On such a

@@ -49,7 +49,7 @@ export const barChartUsage: UsageGuide = {
     },
     {
       do: 'Choose the brand palette (`palette="brand"`) for one to four series on a branded page, such as a report cover.',
-      dont: "Choose the brand palette for five or more series, where every series after the fourth takes the same grey.",
+      dont: "Choose the brand palette for five or more series, where every series after the fourth leaves the brand for the categorical colours.",
       example: "palette",
     },
   ],
