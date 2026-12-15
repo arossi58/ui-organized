@@ -144,6 +144,40 @@ describe("network layout", () => {
     expect(text.get("Right")!.text).toBe("");
   });
 
+  it("names a node on the plot's right edge on its outer side, clear of its links", () => {
+    const node = (id: string, x: number, y: number, step: number): NetworkNode => ({
+      id,
+      step,
+      colorVar: "red",
+      degree: 1,
+      x,
+      y,
+    });
+    // A hub on the left, linked to three nodes on the right edge.
+    const hub = { ...node("Hub", 0, 1, 0), degree: 3 };
+    const right = [node("North", 2, 0, 1), node("Middle", 2, 1, 2), node("South", 2, 2, 3)];
+    const nodes = [hub, ...right];
+    const links = right.map((r) => [hub, r] as const);
+    const measure = (t: string) => t.length * 7;
+    const placed = placeNetwork(nodes, { x0: 0, y0: 0, x1: 2, y1: 2 }, 300, 200, {
+      labelSize: 10,
+      gap: 4,
+      radius: 5,
+      measure,
+      links,
+    });
+    const at = new Map(placed.map((p) => [p.node.id, p]));
+    for (const r of right) {
+      const p = at.get(r.id)!;
+      expect(p.text).toBe(r.id);
+      expect(p.side).toBe("right");
+      // The name fits inside the plot.
+      expect(p.x + 5 + 4 + measure(r.id)).toBeLessThanOrEqual(300);
+    }
+    expect(at.get("Hub")!.side).toBe("left");
+    expect(at.get("Hub")!.x - 5 - 4 - measure("Hub")).toBeGreaterThanOrEqual(0);
+  });
+
   it("keeps a name on the top and bottom edges, whatever the text size", () => {
     // Two nodes one above the other: each sits on an edge, and at 14px a
     // line of text is 17.5px, taller than a dot's 7px margin.

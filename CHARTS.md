@@ -1302,9 +1302,13 @@ is.
   component like `Tree`: a line per link under a dot per node. Nodes take
   their group's palette slot. Links are hairlines in the axis colour, from 1px
   to 2.5px wide across the `value`s given.
-- **Names go where they fit.** The best-linked nodes are named first, each to
-  the right of its dot, else to the left, else left out, so no name overlaps
-  another name or a dot. The readout and the table give every name.
+- **Names go where they fit.** The best-linked nodes are named first, each on
+  its dot's outer side (right in the plot's right half, left in its left),
+  clear of the links where it can be, else on the inner side, else left out,
+  so no name overlaps another name or a dot. The layout narrows, to 60% of the
+  plot's width at most, so the outer names fit inside it; a node on the right
+  edge would otherwise be named across its own links. The readout and the
+  table give every name.
 - **Groups are series.** The legend lists them and hides one on a click:
   its nodes and their links go, and nothing else moves. With no `group`,
   every node is the first slot and the legend is left out.
