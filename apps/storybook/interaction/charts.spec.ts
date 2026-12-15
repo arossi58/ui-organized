@@ -4650,6 +4650,25 @@ const TAPPABLE = [
 async function pointOnMark(page: Page) {
   await page.locator(".chart__focus").first().focus();
   for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+  // A globe turns to face each step: wait until the mark is still.
+  let last = "";
+  let tries = 0;
+  await expect
+    .poll(
+      async () => {
+        const now = await plot(page).evaluate((root) =>
+          JSON.stringify(
+            root.querySelector(".chart__mark--active")?.getBoundingClientRect() ?? null,
+          ),
+        );
+        // Nothing marked yet may be a globe mid-turn: give it a moment.
+        const still = now === last && (now !== "null" || tries++ > 4);
+        last = now;
+        return still;
+      },
+      { intervals: [250] },
+    )
+    .toBe(true);
   const at = await plot(page).evaluate((root) => {
     const marked = [...root.querySelectorAll<SVGGeometryElement>(".chart__mark--active")];
     const shapes = marked.flatMap((el) =>
@@ -4706,4 +4725,121 @@ test.describe("on a touch screen, every chart", () => {
       },
     );
   }
+});
+
+/**
+ * A finger on the page, through Chromium's protocol: Playwright's touchscreen
+ * only taps. `down` puts it at a point, `move` slides it there in steps, and
+ * `up` lifts it.
+ */
+async function finger(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  let at = { x: 0, y: 0 };
+  const send = (type: string, points: { x: number; y: number }[]) =>
+    cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points });
+  return {
+    down: async (x: number, y: number) => {
+      at = { x, y };
+      await send("touchStart", [at]);
+    },
+    move: async (x: number, y: number, steps = 8) => {
+      const from = at;
+      for (let i = 1; i <= steps; i++) {
+        at = { x: from.x + ((x - from.x) * i) / steps, y: from.y + ((y - from.y) * i) / steps };
+        await send("touchMove", [at]);
+      }
+    },
+    up: () => send("touchEnd", []),
+  };
+}
+
+test.describe("a finger dragged along a chart", () => {
+  test.use({ hasTouch: true });
+  test.skip(
+    ({ browserName }) => browserName !== "chromium",
+    "Touch drags are sent through Chromium's protocol.",
+  );
+
+  storyTest(
+    "components-charts-line-chart--linked-cursors",
+    "reads the month under it as it goes, on the linked charts too, and hides on lift",
+    async (page) => {
+      const [line, bars, traffic] = linked(page);
+      await expect(bars.locator(BARS)).toHaveCount(12);
+      await expect(line.locator(LINES)).toHaveCount(2);
+      const box = (await line.locator(".chart__plot").boundingBox())!;
+      const y = box.y + box.height / 2;
+      const touch = await finger(page);
+      await touch.down(box.x + box.width * 0.5, y);
+      await touch.move(box.x + box.width * 0.7, y);
+      const title = line.locator(".chart-readout__title");
+      await expect(title).toBeVisible();
+      await expect(line.locator(".chart__plot")).not.toHaveAttribute("data-pinned", "");
+      const first = (await title.textContent())!;
+      await expect(bars.locator(".chart-readout__title")).toHaveText(first);
+      await touch.move(box.x + box.width * 0.95, y);
+      await expect(title).not.toHaveText(first);
+      const late = (await title.textContent())!;
+      await expect(bars.locator(".chart-readout__title")).toHaveText(late);
+      await expect(traffic.locator(".chart-readout__title")).toHaveText(late);
+      await touch.up();
+      await expect(line.locator(".chart-readout")).toBeHidden();
+      await expect(bars.locator(".chart-readout")).toBeHidden();
+      await expect(traffic.locator(".chart-readout")).toBeHidden();
+      await expect(line.locator(".chart__plot")).not.toHaveAttribute("data-active", "");
+    },
+  );
+
+  storyTest(
+    "components-charts-bar-chart--grouped",
+    "reads the bar under it on a bar chart",
+    async (page) => {
+      await expect(page.locator(BARS).first()).toBeAttached();
+      const centre = async (i: number) => {
+        const bar = (await page.locator(BARS).nth(i).boundingBox())!;
+        return { x: bar.x + bar.width / 2, y: bar.y + bar.height - 4 };
+      };
+      const [a, b] = [await centre(0), await centre(6)];
+      const touch = await finger(page);
+      await touch.down(a.x - 8, a.y);
+      await touch.move(a.x, a.y, 2);
+      const title = page.locator(".chart-readout__title").first();
+      await expect(title).toBeVisible();
+      const first = (await title.textContent())!;
+      await touch.move(b.x, b.y, 16);
+      await expect(title).not.toHaveText(first);
+      await touch.up();
+      await expect(plot(page)).not.toHaveAttribute("data-active", "");
+      await expect(page.locator(".chart-readout").first()).toBeHidden();
+    },
+  );
+
+  storyTest(
+    "components-charts-line-chart--zoom",
+    "leaves a drag on the brush to the brush",
+    async (page) => {
+      await zoomReady(page);
+      const before = await spanOf(page);
+      const selection = (await brushSelection(page).boundingBox())!;
+      const strip = (await page.locator(".chart__brush svg").boundingBox())!;
+      const middle = {
+        x: selection.x + selection.width / 2,
+        y: selection.y + selection.height / 2,
+      };
+      const touch = await finger(page);
+      await touch.down(middle.x, middle.y);
+      await touch.move(middle.x + strip.width / 6, middle.y);
+      await expect(plot(page)).not.toHaveAttribute("data-active", "");
+      await touch.up();
+      await expect.poll(async () => (await spanOf(page)).from).toBeGreaterThan(before.from);
+      // Above the brush, a drag reads the plot.
+      const view = (await page.locator(".chart__zoom-view").boundingBox())!;
+      const y = view.y + view.height / 2;
+      await touch.down(view.x + view.width * 0.4, y);
+      await touch.move(view.x + view.width * 0.6, y);
+      await expect(plot(page)).toHaveAttribute("data-active", "");
+      await touch.up();
+      await expect(plot(page)).not.toHaveAttribute("data-active", "");
+    },
+  );
 });

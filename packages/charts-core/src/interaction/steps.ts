@@ -23,6 +23,12 @@
  * the pointer: moving over the plot hands it back to hover. Leaving the
  * surface clears an unpinned readout and keeps a pinned one.
  *
+ * A finger dragged along the plot shows the readout under it as it goes, and
+ * hides it once lifted; a tap with no drag pins, as a click does. The plot
+ * takes horizontal drags (`touch-action: pan-y` in chart.css), so a vertical
+ * one still scrolls the page. A drag that starts on the brush strip or on a
+ * globe is theirs.
+ *
  * Everything is found from the plot box: the stage around it, the surface and
  * the live region inside the stage. Events are delegated to the stage, so a
  * surface an adapter adds or drops later, when `keyboard` changes, needs no
@@ -39,6 +45,8 @@ export interface ChartSteps {
 
 const NEXT = new Set(["ArrowRight", "ArrowDown"]);
 const PREVIOUS = new Set(["ArrowLeft", "ArrowUp"]);
+/** How far a finger moves, in px, before a touch is a drag rather than a tap. */
+const DRAG_SLOP = 6;
 const NONE: ChartSteps = { refresh() {}, destroy() {} };
 
 export function bindSteps(
@@ -155,11 +163,56 @@ export function bindSteps(
     if (isOwnSurface(event.target) && !pinned) release();
   };
 
-  const onPointerMove = () => {
-    if (active !== undefined && !pinned) release();
+  /** A finger on the plot: its pointer, where it went down, and whether it has moved off it. */
+  let touch: { id: number; x: number; y: number; dragging: boolean } | undefined;
+  /** A drag ends without a click in most browsers, but not all: one that follows is the drag's. */
+  let dragEnded = 0;
+
+  const onPointerDown = (event: PointerEvent) => {
+    if (event.pointerType !== "touch" || !event.isPrimary) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest(`.${CHART_CLASS.brush}, .chart__map--globe, .chart-readout`)) return;
+    touch = { id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false };
+  };
+
+  const onPointerMove = (event: PointerEvent) => {
+    if (event.pointerType !== "touch") {
+      if (active !== undefined && !pinned) release();
+      return;
+    }
+    if (!touch || event.pointerId !== touch.id) return;
+    if (!touch.dragging) {
+      if (Math.hypot(event.clientX - touch.x, event.clientY - touch.y) < DRAG_SLOP) return;
+      touch.dragging = true;
+      if (pinned) release();
+      // Keep the finger's moves on the plot, whatever it is over.
+      try {
+        plot.setPointerCapture(event.pointerId);
+      } catch {
+        // A pointer the browser already let go.
+      }
+    }
+    const under = doc.elementFromPoint?.(event.clientX, event.clientY) ?? null;
+    const step = interaction()?.stepAt(under, event);
+    if (step === undefined) {
+      if (active !== undefined) release();
+    } else if (step !== active) show(step, false);
+  };
+
+  const onPointerEnd = (event: PointerEvent) => {
+    if (!touch || event.pointerId !== touch.id) return;
+    const dragged = touch.dragging;
+    touch = undefined;
+    if (!dragged) return;
+    dragEnded = event.timeStamp;
+    if (!pinned) release();
   };
 
   const onClick = (event: MouseEvent) => {
+    if (dragEnded && event.timeStamp - dragEnded < 500) {
+      dragEnded = 0;
+      return;
+    }
     // Inside a pinned readout, a click is selecting its text.
     if (event.target instanceof Element && event.target.closest(".chart-readout")) return;
     if (pinned) return release();
@@ -172,7 +225,10 @@ export function bindSteps(
 
   stage.addEventListener("keydown", onKeyDown);
   stage.addEventListener("focusout", onFocusOut);
+  plot.addEventListener("pointerdown", onPointerDown);
   plot.addEventListener("pointermove", onPointerMove);
+  plot.addEventListener("pointerup", onPointerEnd);
+  plot.addEventListener("pointercancel", onPointerEnd);
   plot.addEventListener("click", onClick);
 
   return {
@@ -191,7 +247,10 @@ export function bindSteps(
       pin(false);
       stage.removeEventListener("keydown", onKeyDown);
       stage.removeEventListener("focusout", onFocusOut);
+      plot.removeEventListener("pointerdown", onPointerDown);
       plot.removeEventListener("pointermove", onPointerMove);
+      plot.removeEventListener("pointerup", onPointerEnd);
+      plot.removeEventListener("pointercancel", onPointerEnd);
       plot.removeEventListener("click", onClick);
     },
   };

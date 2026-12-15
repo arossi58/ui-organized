@@ -522,8 +522,11 @@ function createMap(element: HTMLElement, first: MapChartSpec): ChartInstance<Map
     if (shown === undefined || !tooltip) return;
     const mark = build.steps[shown];
     const el = mark && geo.elementOf(mark);
-    if (mark && onPlot(el)) tooltip.hold(readout(mark), el);
-    else tooltip.release();
+    if (mark && onPlot(el)) {
+      tooltip.hold(readout(mark), el);
+      // A globe redraws its marks as it turns, which drops the mark's class.
+      if (!el.classList.contains(CHART_CLASS.activeMark)) pick(el);
+    } else tooltip.release();
   };
 
   // ── Turning a globe ──────────────────────────────────────────────────
