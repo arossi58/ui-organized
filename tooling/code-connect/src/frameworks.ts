@@ -197,6 +197,34 @@ export function parseAngularInputs(sources: Iterable<string>): Record<string, st
 }
 
 /**
+ * Each Angular class's aliased inputs, field name to the name a template
+ * writes. `UioTooltip` declares `content = input(…, { alias: "uioTooltip" })`:
+ * the React example's `content` is `uioTooltip` in Angular, and since that is
+ * also the directive's own attribute, the value goes on it
+ * (`<button uioTooltip="Copy">`). {@link parseAngularInputs} lists only the
+ * written names, which left `content` matching nothing.
+ */
+export function parseAngularInputAliases(
+  sources: Iterable<string>,
+): Record<string, Record<string, string>> {
+  const out: Record<string, Record<string, string>> = {};
+  const declared = /readonly\s+(\w+)\s*=\s*(?:input|model)\b/g;
+  for (const source of sources) {
+    const classes = [...source.matchAll(/export\s+(?:abstract\s+)?class\s+(\w+)/g)];
+    if (!classes.length) continue;
+    for (const m of source.matchAll(declared)) {
+      const owner = [...classes].reverse().find((c) => c.index! < m.index!)?.[1];
+      if (!owner) continue;
+      const end = source.indexOf(";", m.index);
+      const decl = source.slice(m.index, end === -1 ? undefined : end);
+      const alias = /alias:\s*["']([^"']+)["']/.exec(decl)?.[1];
+      if (alias && alias !== m[1]) (out[owner] ??= {})[m[1]!] = alias;
+    }
+  }
+  return out;
+}
+
+/**
  * The outputs each Angular class declares — `(checkedChange)`, where React and
  * Svelte take an `onCheckedChange` callback prop. Same keying as
  * {@link parseAngularInputs}.
@@ -447,6 +475,7 @@ export function surfaceFromSources(
     const all = sources.angularSources ?? [];
     surface.selectors = parseAngularSelectors(all);
     surface.inputs = parseAngularInputs(all);
+    surface.inputAliases = parseAngularInputAliases(all);
     surface.outputs = parseAngularOutputs(all);
     surface.models = parseAngularModels(all);
     surface.slots = parseAngularSlots(all, surface.selectors);
@@ -470,6 +499,8 @@ export interface FrameworkTarget {
    * not "takes nothing".
    */
   inputs?: readonly string[];
+  /** Angular only: aliased inputs, field name to the name a template writes. */
+  inputAliases?: Readonly<Record<string, string>>;
   /**
    * Package the symbol is imported from, when it isn't the library's own — the
    * data table lives in `@ui-organized/<framework>-table` and the charts in
@@ -496,6 +527,8 @@ export interface FrameworkSurface {
   selectors?: Record<string, AngularSelector>;
   /** Angular only — from {@link parseAngularInputs}. */
   inputs?: Record<string, readonly string[]>;
+  /** Angular only — from {@link parseAngularInputAliases}. */
+  inputAliases?: Record<string, Record<string, string>>;
   /**
    * Symbols exported by a package other than the library itself, mapped to that
    * package. A surface is a union of barrels, so without this every symbol
@@ -576,6 +609,7 @@ export function resolveTarget(
   if (framework === "angular" && !selector) return undefined;
 
   const inputs = surface.inputs?.[symbol];
+  const inputAliases = surface.inputAliases?.[symbol];
   const packageName = surface.packages?.[symbol];
   const outputs = surface.outputs?.[symbol];
   const models = surface.models?.[symbol];
@@ -585,6 +619,7 @@ export function resolveTarget(
     symbol,
     ...(selector ? { selector } : {}),
     ...(inputs ? { inputs } : {}),
+    ...(inputAliases ? { inputAliases } : {}),
     ...(packageName ? { packageName } : {}),
     ...(outputs ? { outputs } : {}),
     ...(models ? { models } : {}),
@@ -719,6 +754,8 @@ function propName(target: FrameworkTarget, name: string): string {
   if (target.framework === "angular") {
     const model = angularModelFor(target, name);
     if (model) return model;
+    const alias = target.inputAliases?.[name];
+    if (alias) return alias;
   }
   const renamed = target.framework === "vue" ? VUE_PROP_RENAMES[target.symbol]?.[name] : undefined;
   const base = renamed ?? (name === "className" ? "class" : name);
@@ -863,13 +900,21 @@ export function frameworkMarkup(
   }
 
   const angularAttribute = angular ? target.selector!.attribute : undefined;
+  // An input aliased to the directive's own attribute carries its value there:
+  // `<button uioTooltip="Copy">`, not `uioTooltip uioTooltip="Copy"`.
+  const ownIndex = angularAttribute
+    ? supported.findIndex((attr) => propName(target, attr.name) === angularAttribute)
+    : -1;
+  const lead =
+    ownIndex === -1 ? angularAttribute : attrFor(target, supported[ownIndex]!);
+  if (ownIndex !== -1) formatted.splice(ownIndex, 1);
   const markup = layoutElement({
     tag: angular ? target.selector!.element : target.symbol,
     // The directive attribute leads, so the element reads as "a button that is a
     // uioButton" rather than the attribute being lost among the props. A
     // component with an element selector has none — `<uio-dialog>` is already
     // named by its tag.
-    attrs: angular && angularAttribute ? [angularAttribute, ...formatted] : formatted,
+    attrs: angular && lead ? [lead, ...formatted] : formatted,
     children: parts.length ? parts.join("\n") : undefined,
     // An Angular directive sits on a real HTML element, and `<span uioTag />` is
     // parsed as an unclosed `<span>` that swallows the rest of the template.
