@@ -12,7 +12,16 @@ npm install @ui-organized/angular @ui-organized/angular-blocks @ui-organized/tok
 Add `@ui-organized/tokens/variables.css`, `@ui-organized/angular/styles.css` and then
 `@ui-organized/angular-blocks/styles.css` to `angular.json`'s `styles`.
 
-A page with many blocks, or blocks beside charts, can pass the Angular CLI's default
-`initial` budget (500 kB warning, 1 MB error): a test app with thirteen blocks,
-fourteen charts and a data table came to about 2 MB. Lazy-load the heavy routes, or
-raise the budget in `angular.json` under `configurations › production › budgets`.
+Expect `ng build` to go over the Angular CLI's default `initial` budget (500 kB
+warning, 1 MB error). A new app with the blocks and charts stylesheets and one
+chart already fails it, and a test app with thirteen blocks, fourteen charts and
+a data table came to about 2 MB. Raise the budget in `angular.json` under
+`configurations › production › budgets` to what the Angular starter uses:
+
+```json
+"budgets": [
+  { "type": "initial", "maximumWarning": "2MB", "maximumError": "2.5MB" }
+]
+```
+
+Or lazy-load the heavy routes.
