@@ -254,3 +254,20 @@ describe("uiorg theme merge", () => {
     expect(stderr()).toContain("uiorg theme ./merge");
   });
 });
+
+describe("merging exports from different Theme Builder versions", () => {
+  const OLD = join(import.meta.dirname, "fixtures", "kitchen-sink-teal-theme.zip");
+
+  // The merge's own error listed every token theme.json "declares … which the
+  // other doesn't", which read as a broken file rather than an old one.
+  it("names the older theme and says to re-export it", async () => {
+    const current = brandBundle("violet", "Globex");
+    expect(await merge(OLD, current, "--group", "brand", "--names", "Acme,Globex")).toBe(1);
+    const text = stderr();
+    expect(text).toContain("Acme comes from an older Theme Builder than Globex.");
+    expect(text).toContain("It is missing chart colours Globex declares: --color-chart-1");
+    expect(text).toContain("Re-export it from the current Theme Builder, then merge again.");
+    expect(text).not.toContain("can't be written as CSS");
+    expect(readdirSync(work)).not.toContain("acme-globex-theme");
+  });
+});
