@@ -4,10 +4,15 @@ import type { Plugin } from "vite";
 /** `…/manifest/frameworks/vue.json?slots`, with or without dev's `&import`. */
 const SLOTS_REQUEST = /\.json\?(?:[^#]*&)?slots(?:&|$)/;
 
+/** `item-media` → `itemMedia`, the name a Vue slot's prop would have. */
+const camel = (name: string) => name.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
+
 /**
  * `import slots from "…/manifest/frameworks/vue.json?slots"`: the slots a
- * Svelte or Vue scan recorded, by component — `{ CallToAction: ["actions"] }`
- * — and nothing else from the file.
+ * Svelte or Vue scan recorded, and of each component's props only those named
+ * like one of its slots, so code-connect's `textSlotNamesOf` can tell a slot
+ * that also takes text from one that takes content alone. Nothing else from
+ * the file: `{ components: [{ codeName, slots, props }] }`.
  *
  * The docs' code samples need those names up front, but a scan is hundreds of
  * kilobytes, and "Copy for AI" already loads the whole of it lazily
@@ -25,13 +30,23 @@ export function frameworkSlots(): Plugin {
       const file = id.slice(0, id.indexOf("?"));
       this.addWatchFile(file);
       const scan = JSON.parse(readFileSync(file, "utf8")) as {
-        components: { codeName: string; slots?: string[] }[];
+        components: {
+          codeName: string;
+          slots?: string[];
+          props?: { name: string; type: string }[];
+        }[];
       };
-      const slots = Object.fromEntries(
-        scan.components.filter((c) => c.slots?.length).map((c) => [c.codeName, c.slots]),
-      );
+      const components = scan.components
+        .filter((c) => c.slots?.length)
+        .map(({ codeName, slots = [], props = [] }) => {
+          const names = new Set(slots.flatMap((slot) => [slot, camel(slot)]));
+          const named = props
+            .filter((p) => names.has(p.name))
+            .map(({ name, type }) => ({ name, type }));
+          return { codeName, slots, props: named };
+        });
       // Still JSON: Vite's own JSON plugin turns it into a module, as it would the file.
-      return JSON.stringify(slots);
+      return JSON.stringify({ components });
     },
   };
 }

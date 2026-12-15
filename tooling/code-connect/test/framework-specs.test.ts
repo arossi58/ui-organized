@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { buildComponentSpec } from "../src/component-spec.js";
 import { projectRules } from "../src/ai-context-rules.js";
 import { loadFrameworkSurfaces } from "../src/framework-data.js";
-import { resolveTarget, setupImportsFor, surfaceFromSources } from "../src/frameworks.js";
+import { frameworkUsage, resolveTarget, setupImportsFor, surfaceFromSources } from "../src/frameworks.js";
 import { COMPONENT_SLUGS } from "../src/usage/index.js";
 import type { ComponentManifest } from "../src/schema.js";
 
@@ -190,12 +190,26 @@ describe("slots, read from each library as it is", () => {
     resolveTarget(framework, name, SURFACES[framework])?.slots ?? {};
 
   it("knows CallToAction takes its actions in a slot in all three", () => {
-    expect(slotsOf("svelte", "CallToAction").actions).toEqual({ name: "actions" });
-    expect(slotsOf("vue", "CallToAction").actions).toEqual({ name: "actions" });
+    // `only`: no prop of that name takes text, so text goes in the slot too.
+    expect(slotsOf("svelte", "CallToAction").actions).toEqual({ name: "actions", only: true });
+    expect(slotsOf("vue", "CallToAction").actions).toEqual({ name: "actions", only: true });
     expect(slotsOf("angular", "CallToAction").actions).toMatchObject({
       marker: "UioCallToActionActions",
       selector: { element: "div", attribute: "uioCallToActionActions" },
     });
+  });
+
+  it("puts text in a slot only where no prop of that name takes it", () => {
+    const usage = (framework: "svelte" | "vue", name: string, args: Record<string, unknown>) =>
+      frameworkUsage(resolveTarget(framework, name, SURFACES[framework])!, args);
+    expect(usage("svelte", "KanbanBoard", { emptyColumn: "No cards" })).toContain(
+      "{#snippet emptyColumn()}No cards{/snippet}",
+    );
+    expect(usage("vue", "KanbanBoard", { emptyColumn: "No cards" })).toContain(
+      "<template #empty-column>No cards</template>",
+    );
+    expect(usage("svelte", "Input", { startAddon: "$" })).toBe('<Input startAddon="$" />');
+    expect(usage("vue", "Input", { startAddon: "$" })).toBe('<Input start-addon="$" />');
   });
 
   it("finds a block's children marker, and the library's slots too", () => {
