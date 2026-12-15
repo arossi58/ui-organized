@@ -94,7 +94,8 @@ export type EditableSubmitMode = "blur" | "enter" | "both" | "none";
         class="editable__preview"
         data-scope="editable"
         data-part="preview"
-        aria-label="edit"
+        [attr.role]="previewIsButton() ? 'button' : null"
+        [attr.aria-label]="previewIsButton() ? null : 'edit'"
         [id]="partId('preview')"
         [attr.data-placeholder-shown]="flag(empty())"
         [attr.aria-readonly]="readOnlyInput() ? 'true' : null"
@@ -113,6 +114,7 @@ export type EditableSubmitMode = "blur" | "enter" | "both" | "none";
         [style.text-overflow]="autoResize() ? 'ellipsis' : null"
         (click)="onPreviewClick()"
         (dblclick)="onPreviewDoubleClick()"
+        (keydown)="onPreviewKeydown($event)"
         (focus)="onPreviewFocus()"
         >{{ previewText() }}</span
       >
@@ -309,6 +311,23 @@ export class UioEditable extends UioPart implements ControlValueAccessor {
 
   protected onPreviewDoubleClick(): void {
     if (this.activationMode() !== "dblclick") return;
+    this.edit();
+  }
+
+  /**
+   * Under click or double-click activation the preview is a button (zag 1.49.2),
+   * so Enter and Space start an edit as a press would.
+   */
+  protected readonly previewIsButton = computed(() => {
+    const mode = this.activationMode();
+    return mode === "click" || mode === "dblclick";
+  });
+
+  protected onPreviewKeydown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.isComposing) return;
+    if (!this.interactive || !this.previewIsButton()) return;
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
     this.edit();
   }
 
