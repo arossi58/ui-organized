@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-15T17:51:32.164Z",
+  "generatedAt": "2026-12-15T18:19:30.004Z",
   "components": [
     {
       "figmaComponentKey": "304b8c85089908426917afbd5488f1ac128ed1dd",
@@ -9663,12 +9663,6 @@
           "description": "The series to plot, in colour and legend order."
         },
         {
-          "name": "syncId",
-          "type": "string",
-          "required": false,
-          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
-        },
-        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -9722,8 +9716,8 @@
         }
       ],
       "usageSnippet": "<DotChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:5ca30106b62d3219",
-      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
+      "propSignatureHash": "sha256:916066d164b0ac3c",
+      "lastSyncedAt": "2026-12-15T18:19:30.004Z",
       "status": "active"
     },
     {

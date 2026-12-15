@@ -167,7 +167,8 @@ export interface BarChartProps extends XYChartProps {
   valueLabels?: boolean;
 }
 
-export interface DotChartProps extends XYChartProps {
+// A dot chart reads one row at a time, by category, and has no linked cursor.
+export interface DotChartProps extends Omit<XYChartProps, "syncId"> {
   /**
    * How each value is marked: `dot` (the default) a dot alone, for values read
    * by position, where the axis need not start at zero; `lollipop` a dot on a

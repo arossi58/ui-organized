@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T17:51:32.164Z",
+  "generatedAt": "2026-12-15T18:19:30.004Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts::ActivityFeed": "sha256:4352ce3473bec7c4",
@@ -93,7 +93,7 @@
     "packages/react-charts/src/components/DistributionChart/DistributionChart.types.ts::DistributionChart": "sha256:1c50367d9d1b2c9e",
     "packages/react/src/components/Divider/Divider.types.ts::Divider": "sha256:61b596398a2dcd45",
     "packages/react-charts/src/components/DonutChart/DonutChart.types.ts::DonutChart": "sha256:8579960310e6149a",
-    "packages/react-charts/src/components/DotChart/DotChart.types.ts::DotChart": "sha256:5ca30106b62d3219",
+    "packages/react-charts/src/components/DotChart/DotChart.types.ts::DotChart": "sha256:916066d164b0ac3c",
     "packages/react/src/components/Drawer/Drawer.types.ts::Drawer": "sha256:8e605567ead9a6fd",
     "packages/react/src/components/Drawer/Drawer.types.ts::DrawerClose": "sha256:36a696a8661c284e",
     "packages/react/src/components/Drawer/Drawer.types.ts::DrawerContent": "sha256:35db4ed976096d5a",
@@ -7072,12 +7072,6 @@
         "type": "readonly ChartSeries[]",
         "required": true,
         "description": "The series to plot, in colour and legend order."
-      },
-      {
-        "name": "syncId",
-        "type": "string",
-        "required": false,
-        "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
       },
       {
         "name": "tableToggle",

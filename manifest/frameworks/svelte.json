@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-15T17:51:32.164Z",
+  "generatedAt": "2026-12-15T18:19:30.004Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -9357,12 +9357,6 @@
           "required": true
         },
         {
-          "name": "syncId",
-          "type": "string",
-          "required": false,
-          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
-        },
-        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -9411,8 +9405,8 @@
         }
       ],
       "usageSnippet": "<DotChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:919f787e090f2ec3",
-      "lastSyncedAt": "2026-12-15T17:51:32.164Z",
+      "propSignatureHash": "sha256:289d5a8c4e0bf4bc",
+      "lastSyncedAt": "2026-12-15T18:19:30.004Z",
       "status": "draft",
       "slots": [
         "description",
