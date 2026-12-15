@@ -7,7 +7,11 @@ import type { BlockHeadingLevel } from "./types";
 @Directive({ selector: "[uioHeroBadge]", standalone: true })
 export class UioHeroBadge {}
 
-/** Hero's actions: buttons or links in a row under the description. */
+/**
+ * Hero's actions: mark each button or link, and they sit in a row under the
+ * description with a gap between them. A wrapper marked instead is one item
+ * of the row, so its buttons touch.
+ */
 @Directive({ selector: "[uioHeroActions]", standalone: true })
 export class UioHeroActions {}
 
@@ -34,7 +38,8 @@ export class UioHeroContent {}
  * ```html
  * <section uioHero title="Every order in one place" description="Live totals, nothing to refresh.">
  *   <div uioHeroBadge><span uioTag>New</span></div>
- *   <div uioHeroActions><a uioButton href="/start">Get started</a></div>
+ *   <a uioButton uioHeroActions href="/start">Get started</a>
+ *   <a uioButton uioHeroActions intent="secondary" href="/blocks">See every block</a>
  *   <img uioHeroMedia src="/product.png" alt="The dashboard" />
  * </section>
  * ```

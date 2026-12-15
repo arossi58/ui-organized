@@ -6,6 +6,9 @@ import { UioFeatureGrid, UioHero, UioHeroActions } from '@ui-organized/angular-b
 @Component({
   selector: 'app-blocks-demo',
   imports: [UioButton, UioFeatureGrid, UioHero, UioHeroActions],
+  // The two sections sit in the page's column as its own children, with its gap
+  // between them, as React's fragment does.
+  host: { style: 'display: contents' },
   template: `
     <section
       uioHero
@@ -14,10 +17,8 @@ import { UioFeatureGrid, UioHero, UioHeroActions } from '@ui-organized/angular-b
       title="Pages from UI Organized blocks"
       description="Hero and FeatureGrid are two of the page sections in @ui-organized/angular-blocks."
     >
-      <div uioHeroActions>
-        <button uioButton intent="primary">Get started</button>
-        <button uioButton intent="secondary">See every block</button>
-      </div>
+      <button uioButton uioHeroActions intent="primary">Get started</button>
+      <button uioButton uioHeroActions intent="secondary">See every block</button>
     </section>
     <section
       uioFeatureGrid
