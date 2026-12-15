@@ -13,12 +13,23 @@ import { defineConfig } from "tsup";
  *   `@ui-organized/charts-core/maps`. Those two are devDependencies, so tsup
  *   bundles their JSON in, and no consumer resolves them; nothing in `index`
  *   imports this entry, so map data reaches only a page that asks for it.
+ * - `zoom`: brush and zoom (Unovis' Brush, the range math, the strip), published
+ *   as `@ui-organized/charts-core/zoom`. Nothing in `index` imports it either:
+ *   an adapter loads it with `import()` when a chart turns `zoom` on, so a
+ *   consumer's bundler makes it a chunk only a zooming page fetches. It
+ *   carries its own copy of the few modules it shares with `index` (`format`,
+ *   `frame`); what holds state it borrows from the loader (`ChartZoomHost`).
  *
  * `@unovis/ts` stays external. Its deep entry points (never its root barrel,
  * see CHARTS.md) are resolved and tree-shaken by the consumer's bundler.
  */
 export default defineConfig((options) => ({
-  entry: { index: "src/index.ts", testing: "src/testing.ts", maps: "src/maps.ts" },
+  entry: {
+    index: "src/index.ts",
+    testing: "src/testing.ts",
+    maps: "src/maps.ts",
+    zoom: "src/zoom/index.ts",
+  },
   format: ["esm", "cjs"],
   dts: true,
   splitting: false,

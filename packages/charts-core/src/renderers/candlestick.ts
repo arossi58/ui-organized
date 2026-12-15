@@ -48,6 +48,7 @@ import { PlacedTooltip } from "./held-tooltip.js";
 import { markActive, muteAllBut } from "./mark-state.js";
 import { referenceParts, zeroLinePart } from "./reference-parts.js";
 import { build_, duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
+import type { ChartZoomSpec } from "../zoom/spec.js";
 import { signedFormat } from "./waterfall.js";
 
 /** What a candlestick calls its kinds of candle and its four values, in the legend, the readout and the table. */
@@ -77,7 +78,7 @@ export const CANDLESTICK_FIELDS = {
   close: "close",
 } as const;
 
-export interface CandlestickChartSpec extends ChartSpecBase {
+export interface CandlestickChartSpec extends ChartSpecBase, ChartZoomSpec {
   kind: "candlestick";
   /** The field each candle is named by: its day, week or other period. */
   index: string;

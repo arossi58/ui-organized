@@ -4,6 +4,7 @@ import type { XYChartSpec } from "../renderers/xy.js";
 import { divergingSeries } from "../scales.js";
 import { resolveSeries, toggleHidden, windowRows } from "../series.js";
 import { chartTable } from "../table.js";
+import { zoomEnabled, zoomSpecOf, zoomStripHeight } from "../zoom/spec.js";
 import type { ChartModel } from "./model.js";
 
 export interface XYChartInput extends Omit<XYChartSpec, "hidden"> {
@@ -49,10 +50,13 @@ export function xyChartModel(
       yReverse: input.yReverse,
       window: input.window,
       bands: input.bands,
+      ...zoomSpecOf(input),
     },
-    height: input.height,
+    // A zoomable chart's box holds its brush strip under the plot.
+    height: input.height + zoomStripHeight(input),
     // The rows the plot draws: a windowed chart's table keeps to its window.
-    table: chartTable(windowRows(data, input.window), index, resolved, {
+    // A zoomable chart's table keeps every row, whatever the range or window.
+    table: chartTable(zoomEnabled(input) ? data : windowRows(data, input.window), index, resolved, {
       indexLabel: input.indexLabel ?? index,
       valueFormat,
       indexFormat,

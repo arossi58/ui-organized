@@ -54,6 +54,7 @@ import type {
   ChartSeries,
   ChartValueFormat,
 } from "../types.js";
+import type { ChartZoomSpec } from "../zoom/spec.js";
 import { muteAllBut } from "./mark-state.js";
 import { referenceParts, zeroLinePart, type PlotPart } from "./reference-parts.js";
 import {
@@ -80,7 +81,7 @@ export interface ChartComposedSeries extends ChartSeries {
   axis?: "primary" | "secondary";
 }
 
-export interface ComposedChartSpec extends ChartSpecBase {
+export interface ComposedChartSpec extends ChartSpecBase, ChartZoomSpec {
   kind: "composed";
   index: string;
   series: readonly ChartComposedSeries[];

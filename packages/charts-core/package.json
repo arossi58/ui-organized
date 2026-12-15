@@ -42,6 +42,11 @@
       "import": "./dist/maps.mjs",
       "require": "./dist/maps.js"
     },
+    "./zoom": {
+      "types": "./dist/zoom.d.ts",
+      "import": "./dist/zoom.mjs",
+      "require": "./dist/zoom.js"
+    },
     "./styles": {
       "types": "./styles.d.ts",
       "default": "./dist/index.css"

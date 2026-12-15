@@ -101,6 +101,19 @@ export interface ChartSeriesBand {
 /** What a chart's index holds, decided from the data (`inferIndexType`). */
 export type ChartIndexType = "category" | "number" | "date";
 
+/** A value on a chart's index, as the rows hold it: a category, a number or a `Date`. */
+export type ChartIndexValue = string | number | Date;
+
+/**
+ * The stretch of the index a zoomed chart shows, both ends included, written
+ * as the rows hold their index values: `{ from: "Mar", to: "Aug" }`, or two
+ * dates. `null` stands for every row.
+ */
+export interface ChartZoomRange<V extends ChartIndexValue = ChartIndexValue> {
+  from: V;
+  to: V;
+}
+
 export type ChartKind =
   | "line"
   | "area"

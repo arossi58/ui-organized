@@ -174,7 +174,8 @@
   min-width: 0;
 }
 
-.chart__view-toggle {
+.chart__view-toggle,
+.chart__zoom-reset {
   /* Right-aligned, even when a long legend wraps it onto a row of its own. */
   margin-inline-start: auto;
   display: inline-flex;
@@ -193,7 +194,13 @@
   cursor: pointer;
 }
 
-.chart__view-toggle:hover {
+/* Reset zoom sits just before the Table toggle, the two right-aligned together. */
+.chart__zoom-reset + .chart__view-toggle {
+  margin-inline-start: 0;
+}
+
+.chart__view-toggle:hover,
+.chart__zoom-reset:hover {
   background-color: var(--color-interactive-ui-hover);
   color: var(--color-content-primary);
 }
@@ -203,7 +210,8 @@
   color: var(--color-content-primary);
 }
 
-.chart__view-toggle:focus-visible {
+.chart__view-toggle:focus-visible,
+.chart__zoom-reset:focus-visible {
   outline: 2px solid var(--color-interactive-focus);
   outline-offset: 2px;
 }
@@ -219,4 +227,18 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* A zoomable chart's plot box holds the plot (`.chart__zoom-view`, at the
+   plot's height) and under it the brush strip, both drawn by charts-core. The
+   strip sets its own height and gap, which ZOOM_STRIP_HEIGHT reserves. */
+.chart__zoom-view {
+  position: relative;
+  min-width: 0;
+}
+
+.chart__brush {
+  position: relative;
+  min-width: 0;
+  touch-action: none;
 }

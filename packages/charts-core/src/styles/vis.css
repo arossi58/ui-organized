@@ -127,6 +127,26 @@
   --vis-donut-central-sub-label-text-color: var(--color-content-secondary);
   --vis-dark-donut-central-sub-label-text-color: var(--color-content-secondary);
   --vis-donut-segment-stroke-width: 0;
+
+  /* A zoomable chart's brush strip: outside the selection the overview is
+     washed out by the surface, the selection is outlined in the axis colour,
+     and its handles are axis-coloured bars. */
+  --vis-brush-unselected-fill-color: var(--chart-surface);
+  --vis-dark-brush-unselected-fill-color: var(--chart-surface);
+  --vis-brush-unselected-opacity: 0.7;
+  --vis-dark-brush-unselected-opacity: 0.7;
+  --vis-brush-selection-fill-color: transparent;
+  --vis-dark-brush-selection-fill-color: transparent;
+  --vis-brush-selection-stroke-color: var(--color-chart-axis);
+  --vis-dark-brush-selection-stroke-color: var(--color-chart-axis);
+  --vis-brush-selection-stroke-width: 1px;
+  --vis-dark-brush-selection-stroke-width: 1px;
+  --vis-brush-selection-opacity: 1;
+  --vis-dark-brush-selection-opacity: 1;
+  --vis-brush-handle-fill-color: var(--color-chart-axis);
+  --vis-dark-brush-handle-fill-color: var(--color-chart-axis);
+  --vis-brush-handle-stroke-color: var(--chart-surface);
+  --vis-dark-brush-handle-stroke-color: var(--chart-surface);
 }
 
 /* A sparkline's columns (`variant="bar"`) never touch: one series, with a gap

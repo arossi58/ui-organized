@@ -15,6 +15,7 @@ import {
 import { toggleHidden, type ResolvedSeries } from "../series.js";
 import type { ChartTableModel } from "../table.js";
 import type { ChartCandlestickKind } from "../types.js";
+import { zoomSpecOf, zoomStripHeight } from "../zoom/spec.js";
 import type { ChartModel } from "./model.js";
 
 export interface CandlestickChartInput extends Omit<
@@ -107,8 +108,11 @@ export function candlestickChartModel(
       grid: input.grid,
       references: input.references,
       labels,
+      ...zoomSpecOf(input),
     },
-    height: input.height,
+    // A zoomable chart's box holds its brush strip under the plot; its table
+    // keeps every period, whatever the range.
+    height: input.height + zoomStripHeight(input),
     table,
     // Each kind keyed as its candles' bodies are drawn: hollow up, filled down.
     legendItems: showLegend(input.legend ?? "auto", kinds.length)
