@@ -201,7 +201,7 @@ describe("a zoomable chart", () => {
       [candlestickChartModel, candlestickRenderer, {}],
     ] as const) {
       const { plot } = stage();
-      const model = (build as typeof xyChartModel)(
+      const model = (build as unknown as typeof xyChartModel)(
         {
           kind: "line",
           data: DATA,
