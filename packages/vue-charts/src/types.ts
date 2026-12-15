@@ -26,6 +26,7 @@ import type {
   ChartSeriesBand,
   ChartSparklineVariant,
   ChartTextSize,
+  ChartPalette,
   ChartTopology,
   ChartValueFormat,
   ChartView,
@@ -57,6 +58,15 @@ export interface ChartFrameProps {
    * caption, readout and table keep their sizes. Default "md".
    */
   textSize?: ChartTextSize;
+  /**
+   * Which colours the series take. `"categorical"`, the default, is the
+   * fourteen-colour palette, led by the brand. `"brand"` is four shades of the
+   * brand, for a chart that should read as the brand: a fifth series and on
+   * are grey, a donut folds past its fourth slice, and a chart coloured by
+   * value uses the brand's hue. Keep to `"categorical"` when the reader
+   * compares more than four series.
+   */
+  palette?: ChartPalette;
   legend?: boolean | "auto";
   legendLabel?: string;
   view?: ChartView;

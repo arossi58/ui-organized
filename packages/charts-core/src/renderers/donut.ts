@@ -11,7 +11,7 @@ import { formatValue } from "../format.js";
 import { CHART_MARKS } from "../marks.js";
 import { readChartTheme } from "../theme.js";
 import { readoutElement, readoutText, type ReadoutRow } from "../readout.js";
-import { donutCategories, type DonutCategory } from "../series.js";
+import { donutCategories, paletteSlots, type DonutCategory } from "../series.js";
 import type { ChartInstance, ChartInteraction, ChartRenderer } from "../renderer.js";
 import type { ChartDonutAngle, ChartDonutShape } from "../types.js";
 import { HeldTooltip } from "./held-tooltip.js";
@@ -52,6 +52,7 @@ function buildDonut(element: HTMLElement, spec: DonutChartSpec) {
     spec.value,
     spec.hidden,
     spec.otherLabel,
+    paletteSlots(spec.palette),
   );
   const total = categories.filter((c) => !c.hidden).reduce((sum, c) => sum + c.value, 0);
   const share = new Intl.NumberFormat(spec.locale, { style: "percent", maximumFractionDigits: 1 });

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  BRAND_SLOTS,
   CHART_SLOTS,
   DONUT_SLOTS,
   chartColorVar,
   donutCategories,
+  paletteSlots,
   resolveSeries,
   toggleHidden,
   visibleSeries,
@@ -76,6 +78,17 @@ describe("donutCategories", () => {
       value: 3 + 2 + 1,
     });
     expect(cats.slice(0, 7).map((c) => c.color)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  it("folds past the palette's size when it has fewer than eight: four in the brand palette", () => {
+    expect(paletteSlots("brand")).toBe(BRAND_SLOTS);
+    expect(paletteSlots("categorical")).toBe(CHART_SLOTS);
+    expect(paletteSlots(undefined)).toBe(CHART_SLOTS);
+    const cats = donutCategories(rows(6), "name", "v", [], "Other", BRAND_SLOTS);
+    expect(cats.map((c) => c.color)).toEqual([1, 2, 3, "other"]);
+    expect(cats.at(-1)!.value).toBe(3 + 2 + 1);
+    expect(donutCategories(rows(4), "name", "v", [], "Other", BRAND_SLOTS)).toHaveLength(4);
+    expect(donutCategories(rows(10), "name", "v", [], "Other", CHART_SLOTS)).toHaveLength(8);
   });
 
   it("keeps slots when a category is hidden", () => {

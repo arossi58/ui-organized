@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-14T18:02:41.925Z",
+  "generatedAt": "2026-12-15T17:26:38.661Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -7998,6 +7998,12 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "references",
           "type": "readonly ChartReference[]",
           "required": false,
@@ -8051,8 +8057,8 @@
         }
       ],
       "usageSnippet": "<AreaChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:18b347cb2aa83976",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:1ff4426f15e26774",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -8202,6 +8208,12 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "references",
           "type": "readonly ChartReference[]",
           "required": false,
@@ -8261,8 +8273,8 @@
         }
       ],
       "usageSnippet": "<BarChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:9f672497e13bca66",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:3f4fcd584456c369",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -8464,6 +8476,12 @@
           "description": "What the table and the readout call a period's first value."
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "references",
           "type": "readonly ChartReference[]",
           "required": false,
@@ -8519,8 +8537,8 @@
         }
       ],
       "usageSnippet": "<CandlestickChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} />",
-      "propSignatureHash": "sha256:d1cc4c6d27759d3d",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:dd065a96b0bef114",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -8669,6 +8687,12 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "references",
           "type": "readonly ChartReference[]",
           "required": false,
@@ -8735,8 +8759,8 @@
         }
       ],
       "usageSnippet": "<ComposedChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartComposedSeries[] */} />",
-      "propSignatureHash": "sha256:d7a10e5b71160ca5",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:9c1203cfe403ce63",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -8860,6 +8884,12 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "summaryLabels",
           "type": "Partial<DistributionLabels>",
           "required": false,
@@ -8922,8 +8952,8 @@
         }
       ],
       "usageSnippet": "<DistributionChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:497961628be23ffe",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:2e44b6a248e29956",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -9077,6 +9107,12 @@
           "defaultValue": "OTHER_LABEL"
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "shape",
           "type": "ChartDonutShape",
           "required": false,
@@ -9130,8 +9166,8 @@
         }
       ],
       "usageSnippet": "<DonutChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:c602d55df3fb3c14",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:25ee9059116b96b5",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -9280,6 +9316,12 @@
           "description": "`horizontal` (the default) lists rows down the plot with values across, which keeps long category names readable; `vertical` puts rows across."
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "references",
           "type": "readonly ChartReference[]",
           "required": false,
@@ -9339,8 +9381,8 @@
         }
       ],
       "usageSnippet": "<DotChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:0d0b74192d1448ca",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:289d5a8c4e0bf4bc",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -9488,6 +9530,12 @@
           "description": "What they call the share of the first stage that reached it."
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -9543,8 +9591,8 @@
         }
       ],
       "usageSnippet": "<FunnelChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:6a2fcf8518f57b51",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:b2bb2b9517fba66c",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -9720,6 +9768,12 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "references",
           "type": "readonly ChartReference[]",
           "required": false,
@@ -9774,8 +9828,8 @@
         }
       ],
       "usageSnippet": "<GanttChart data={/* readonly ChartDatum[] */} end={/* string */} index={/* string */} label={/* string */} start={/* string */} />",
-      "propSignatureHash": "sha256:0c5ce6d4f7e876c0",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:1d889046fad6847d",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -9934,6 +9988,12 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "shape",
           "type": "ChartGaugeShape",
           "required": false,
@@ -9995,8 +10055,8 @@
         }
       ],
       "usageSnippet": "<GaugeChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:487fd4a2e76ed26f",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:1c1a33208dcd5c73",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -10108,6 +10168,12 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -10193,8 +10259,8 @@
         }
       ],
       "usageSnippet": "<HeatmapChart data={/* readonly ChartDatum[] */} label={/* string */} value={/* string */} x={/* string */} y={/* string */} />",
-      "propSignatureHash": "sha256:571853d5d90417af",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:f6b7cce21ccd401f",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -10348,6 +10414,12 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false,
@@ -10403,8 +10475,8 @@
         }
       ],
       "usageSnippet": "<HistogramChart data={/* readonly ChartDatum[] */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:716a4b5329117699",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:fd0d673a849a7f15",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -10560,6 +10632,12 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "points",
           "type": "boolean",
           "required": false,
@@ -10631,8 +10709,8 @@
         }
       ],
       "usageSnippet": "<LineChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:8e5fdb56896669fb",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:59d6490626a6426b",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -10820,6 +10898,12 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "places",
           "type": "Readonly<Record<string, readonly [number, number]>>",
           "required": false,
@@ -10903,8 +10987,8 @@
         }
       ],
       "usageSnippet": "<MapChart data={/* readonly ChartDatum[] */} label={/* string */} topology={/* ChartTopology */} value={/* string */} />",
-      "propSignatureHash": "sha256:7adaa7e1d02fb7d7",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:2755dbf4a0deae28",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -11064,6 +11148,12 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "series",
           "type": "readonly ChartSeries[]",
           "required": true,
@@ -11125,8 +11215,8 @@
         }
       ],
       "usageSnippet": "<MarimekkoChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:6b8a53f67e678e2b",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:05b1f2452dac34e2",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -11292,6 +11382,12 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "source",
           "type": "string",
           "required": true,
@@ -11353,8 +11449,8 @@
         }
       ],
       "usageSnippet": "<NetworkChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} links={/* readonly ChartDatum[] */} source={/* string */} target={/* string */} />",
-      "propSignatureHash": "sha256:36cf5b63927aee91",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:4da3bd5831324608",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -11502,6 +11598,12 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "series",
           "type": "readonly ChartSeries[]",
           "required": true,
@@ -11545,8 +11647,8 @@
         }
       ],
       "usageSnippet": "<RadarChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:ce79f7efc8788093",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:be42db45a5d651a1",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -11694,6 +11796,12 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "series",
           "type": "readonly ChartSeries[]",
           "required": true,
@@ -11743,8 +11851,8 @@
         }
       ],
       "usageSnippet": "<RadialChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} series={/* readonly ChartSeries[] */} />",
-      "propSignatureHash": "sha256:847ce3dfe4aed0c4",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:3c2d2c90a9aa5218",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -11868,6 +11976,12 @@
           "description": "What it calls what flows out of it."
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "source",
           "type": "string",
           "required": true,
@@ -11941,8 +12055,8 @@
         }
       ],
       "usageSnippet": "<SankeyChart data={/* readonly ChartDatum[] */} label={/* string */} source={/* string */} target={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:836d54fa0cc9b5bb",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:b13b7965b8ffc9b8",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -12106,6 +12220,12 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "size",
           "type": "string",
           "required": false,
@@ -12206,8 +12326,8 @@
         }
       ],
       "usageSnippet": "<ScatterChart data={/* readonly ChartDatum[] */} label={/* string */} x={/* string */} y={/* string */} />",
-      "propSignatureHash": "sha256:dfd0f2de278489e5",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:f9328ada9a571db3",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -12422,6 +12542,12 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "parent",
           "type": "string",
           "required": false,
@@ -12495,8 +12621,8 @@
         }
       ],
       "usageSnippet": "<SunburstChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:46717d9dd549ad61",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:046dacd4db246ded",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -12626,6 +12752,12 @@
           "description": "`horizontal` (the default) runs the levels left to right, each node a dot with its name beside it."
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "parent",
           "type": "string",
           "required": false,
@@ -12687,8 +12819,8 @@
         }
       ],
       "usageSnippet": "<TreeChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} />",
-      "propSignatureHash": "sha256:6995584786055899",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:1a7dbd62cde0bbf4",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -12836,6 +12968,12 @@
           "required": false
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "parent",
           "type": "string",
           "required": false,
@@ -12909,8 +13047,8 @@
         }
       ],
       "usageSnippet": "<TreemapChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:fd77906c8f4be657",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:c3fc81842a193cde",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -13053,6 +13191,12 @@
           "defaultValue": "OTHER_LABEL"
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "shareLabel",
           "type": "string",
           "required": false,
@@ -13114,8 +13258,8 @@
         }
       ],
       "usageSnippet": "<WaffleChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:8cb12ef9e873295e",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:98aa8c6e2c312f8b",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",
@@ -13281,6 +13425,12 @@
           "description": "`vertical` (the default) runs steps across with values up; `horizontal` lists them down the plot, which keeps long step names readable."
         },
         {
+          "name": "palette",
+          "type": "ChartPalette",
+          "required": false,
+          "description": "Which colours the series take."
+        },
+        {
           "name": "references",
           "type": "readonly ChartReference[]",
           "required": false,
@@ -13360,8 +13510,8 @@
         }
       ],
       "usageSnippet": "<WaterfallChart data={/* readonly ChartDatum[] */} index={/* string */} label={/* string */} value={/* string */} />",
-      "propSignatureHash": "sha256:17c2955c7999401e",
-      "lastSyncedAt": "2026-12-12T17:18:22.268Z",
+      "propSignatureHash": "sha256:1745c13808c5d029",
+      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
       "status": "draft",
       "slots": [
         "description",

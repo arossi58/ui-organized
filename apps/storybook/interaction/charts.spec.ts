@@ -904,6 +904,42 @@ storyTest("components-charts-sparkline--brand", "draws in the brand colour", asy
   expect(line).toBe(brand);
 });
 
+storyTest(
+  "components-charts-bar-chart--brand-palette",
+  "paints its series and their keys in the four brand shades",
+  async (page) => {
+    await expect(page.locator(BARS).first()).toBeVisible();
+    const [fills, keys, shades] = await page.evaluate((selector) => {
+      const figure = document.querySelector("figure.chart")!;
+      const probe = document.createElement("span");
+      figure.appendChild(probe);
+      const shades = [1, 2, 3, 4].map((n) => {
+        probe.style.color = `var(--color-chart-brand-${n})`;
+        return getComputedStyle(probe).color;
+      });
+      probe.remove();
+      const fills = [...figure.querySelectorAll(selector)].map((b) => getComputedStyle(b).fill);
+      const keys = [...figure.querySelectorAll(".chart__legend-item .chart__key")].map(
+        (k) => getComputedStyle(k).backgroundColor,
+      );
+      return [[...new Set(fills)], keys, shades];
+    }, BARS);
+    expect(new Set(shades).size).toBe(4);
+    expect(new Set(fills)).toEqual(new Set(shades));
+    expect(keys).toEqual(shades);
+  },
+);
+
+storyTest(
+  "components-charts-donut-chart--brand-palette",
+  "keeps three slices and folds the rest into Other",
+  async (page) => {
+    const items = page.locator(".chart__legend-item");
+    await expect(items).toHaveCount(4);
+    await expect(items.last()).toContainText("Other");
+  },
+);
+
 const POINTS = '.chart__plot g[class*="-point"]:not([class*="-point-group"])';
 
 /** Each drawn point: its row's name, its centre in the viewport, its diameter and its fill opacity. */

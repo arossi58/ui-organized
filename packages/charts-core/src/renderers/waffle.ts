@@ -27,7 +27,7 @@ import { GridCells, type GridCell } from "../custom/cells.js";
 import { formatValue } from "../format.js";
 import { readoutElement, readoutText, type ReadoutRow } from "../readout.js";
 import type { ChartInstance, ChartInteraction, ChartRenderer } from "../renderer.js";
-import { donutCategories, type DonutCategory } from "../series.js";
+import { donutCategories, paletteSlots, type DonutCategory } from "../series.js";
 import { readChartTheme } from "../theme.js";
 import { CHART_CLASS } from "../frame.js";
 import { PlacedTooltip } from "./held-tooltip.js";
@@ -89,7 +89,10 @@ export interface WaffleLayout {
 
 /** The parts, the whole and each part's squares, as the model's table reads them too. */
 export function waffleLayout(
-  spec: Pick<WaffleChartSpec, "data" | "index" | "value" | "hidden" | "total" | "otherLabel">,
+  spec: Pick<
+    WaffleChartSpec,
+    "data" | "index" | "value" | "hidden" | "total" | "otherLabel" | "palette"
+  >,
 ): WaffleLayout {
   const categories = donutCategories(
     spec.data,
@@ -97,6 +100,7 @@ export function waffleLayout(
     spec.value,
     spec.hidden,
     spec.otherLabel,
+    paletteSlots(spec.palette),
   );
   const sizes = categories.map((c) => (c.hidden ? 0 : Math.max(0, c.value)));
   const sum = sizes.reduce((a, b) => a + b, 0);

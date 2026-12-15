@@ -5,6 +5,7 @@ import {
   DAILY,
   REVENUE,
   REVENUE_SERIES,
+  PALETTE_ARG,
   TEXT_SIZE_ARG,
   TRAFFIC,
   TRAFFIC_SERIES,
@@ -25,6 +26,7 @@ const meta: Meta<typeof AreaChart> = {
   },
   argTypes: {
     textSize: TEXT_SIZE_ARG,
+    palette: PALETTE_ARG,
     curve: { control: "inline-radio", options: ["monotone", "linear", "step"] },
     layout: { control: "inline-radio", options: ["overlap", "stacked", "expanded", "stream"] },
   },
@@ -131,6 +133,24 @@ export const Stream: Story = {
         index="month"
         series={TRAFFIC_SERIES}
         layout="stream"
+        locale="en-US"
+      />
+    </Card>
+  ),
+};
+
+/** `palette="brand"`: four stacked bands in four shades of the brand. */
+export const BrandPalette: Story = {
+  render: ({ textSize }) => (
+    <Card padding="md" style={{ maxWidth: 720 }}>
+      <AreaChart
+        textSize={textSize}
+        palette="brand"
+        label="Visits by source"
+        data={TRAFFIC}
+        index="month"
+        series={TRAFFIC_SERIES}
+        layout="stacked"
         locale="en-US"
       />
     </Card>

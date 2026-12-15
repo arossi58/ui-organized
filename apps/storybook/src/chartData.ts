@@ -7,6 +7,9 @@
  */
 export const TEXT_SIZE_ARG = { control: "inline-radio", options: ["sm", "md", "lg"] } as const;
 
+/** The control for every chart's `palette`, for the same reason. */
+export const PALETTE_ARG = { control: "inline-radio", options: ["categorical", "brand"] } as const;
+
 export const MONTHS = [
   "Jan",
   "Feb",

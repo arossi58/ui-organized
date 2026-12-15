@@ -31,7 +31,8 @@
  * Type is named by value (`attribute`). The chart on the page is never
  * touched.
  */
-import { CHART_SLOTS } from "../series.js";
+import { CHART_BRAND_PALETTE_CLASS } from "../frame.js";
+import { BRAND_SLOTS, CHART_SLOTS } from "../series.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -47,14 +48,20 @@ export interface SerializeChartSvgOptions {
  * The colour tokens a chart paints with: its palette and scales, the surface
  * and the text colours. Made when asked for: built at the top of the module,
  * a bundler would keep it in every page that imports charts-core.
+ *
+ * A chart in the brand palette re-points its slots and sequential steps at the
+ * brand tokens on its root, so a mark painted with a slot changes with both.
+ * Its list names the brand tokens in their place, so each mark has one.
  */
-const colorTokens = () => [
-  ...Array.from({ length: CHART_SLOTS }, (_, i) => `--color-chart-${i + 1}`),
+const colorTokens = (brand: boolean) => [
+  ...(brand
+    ? Array.from({ length: BRAND_SLOTS }, (_, i) => `--color-chart-brand-${i + 1}`)
+    : Array.from({ length: CHART_SLOTS }, (_, i) => `--color-chart-${i + 1}`)),
   "--color-chart-other",
   "--color-chart-brand",
   "--color-chart-grid",
   "--color-chart-axis",
-  ...Array.from({ length: 7 }, (_, i) => `--color-chart-seq-${i + 1}`),
+  ...Array.from({ length: 7 }, (_, i) => `--color-chart-${brand ? "brand-seq" : "seq"}-${i + 1}`),
   ...Array.from({ length: 9 }, (_, i) => `--color-chart-div-${i + 1}`),
   "--color-surface-primary",
   "--color-content-primary",
@@ -529,7 +536,7 @@ function attribute(shell: HTMLElement, targets: Target[], color: ColorReader) {
   const paints = ["fill", "stroke"] as const;
   const base = targets.map((t) => paints.map((p) => t.style.getPropertyValue(p)));
   const hits = targets.map(() => paints.map(() => [] as string[]));
-  for (const token of colorTokens()) {
+  for (const token of colorTokens(shell.classList.contains(CHART_BRAND_PALETTE_CLASS))) {
     const previous = shell.style.getPropertyValue(token);
     const priority = shell.style.getPropertyPriority(token);
     shell.style.setProperty(token, PROBE, "important");

@@ -61,6 +61,7 @@ export class UioDonutChart extends UioSeriesChartBase {
         shape: this.shape(),
         angle: this.angle(),
         otherLabel: this.otherLabel(),
+        palette: this.palette(),
         legend: this.legend(),
         valueFormat: this.valueFormat(),
         locale: this.locale(),

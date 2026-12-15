@@ -9,10 +9,22 @@ import type { CurveType } from "@unovis/ts/types/curve";
 
 import { CHART_MARKS } from "../marks.js";
 import { prefersReducedMotion } from "../motion.js";
-import type { ChartCurve, ChartDatum, ChartIndexType, ChartValueFormat } from "../types.js";
+import type {
+  ChartCurve,
+  ChartDatum,
+  ChartIndexType,
+  ChartPalette,
+  ChartValueFormat,
+} from "../types.js";
 
 export interface ChartSpecBase {
   data: readonly ChartDatum[];
+  /**
+   * The palette the chart's frame colours it in. The root's class does the
+   * colouring, so only a chart that folds its categories to the palette's
+   * size (a donut, a waffle) reads it. Default "categorical".
+   */
+  palette?: ChartPalette;
   /** Plot height in px. The frame's box already has it before this runs. */
   height: number;
   valueFormat?: ChartValueFormat;

@@ -11,6 +11,7 @@
     chartScaleClass,
     type ChartFrameKind,
     type ChartTextSize,
+    type ChartPalette,
     type ChartLegendItem,
     type ChartRenderer,
     type ChartScaleLegend,
@@ -28,6 +29,7 @@
     captionVisible?: boolean;
     height: number;
     textSize?: ChartTextSize;
+    palette?: ChartPalette;
     legendLabel?: string;
     view: ChartView;
     onViewChange: (view: ChartView) => void;
@@ -56,6 +58,7 @@
     captionVisible = true,
     height,
     textSize,
+    palette,
     legendLabel = CHART_TEXT.legendLabel,
     view,
     onViewChange,
@@ -82,7 +85,7 @@
 
 <figure
   {...rest}
-  class={clsx(chartRootClass(kind, textSize), className)}
+  class={clsx(chartRootClass(kind, textSize, palette), className)}
   data-view={view}
   aria-busy={loading ? "true" : undefined}
   style="--chart-height: {height}px"

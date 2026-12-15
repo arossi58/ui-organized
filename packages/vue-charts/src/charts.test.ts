@@ -134,6 +134,43 @@ describe("textSize", () => {
   });
 });
 
+describe("palette", () => {
+  it("marks the figure for the brand palette, through the XY charts' wrapper and the others", async () => {
+    const rootClass = async (component: unknown, props: Record<string, unknown>) => {
+      const html = await renderToString(
+        createSSRApp({ render: () => h(component as never, props) }),
+      );
+      return new DOMParser().parseFromString(html, "text/html").querySelector("figure")!.className;
+    };
+    const line = { label: "Revenue", data: DATA, index: "month", series: SERIES };
+    expect(await rootClass(LineChart, { ...line, palette: "categorical" })).toBe(
+      "chart chart--line",
+    );
+    expect(await rootClass(BarChart, { ...line, palette: "brand" })).toBe(
+      "chart chart--bar chart--palette-brand",
+    );
+  });
+
+  it("folds a branded donut past its fourth slice", async () => {
+    const el = await render(DonutChart, {
+      label: "Visits",
+      data: ["Direct", "Search", "Social", "Email", "Referral", "Display"].map((channel, i) => ({
+        channel,
+        visits: 60 - i * 10,
+      })),
+      index: "channel",
+      value: "visits",
+      palette: "brand",
+    });
+    expect([...el.querySelectorAll(".chart__table tbody th")].map((th) => th.textContent)).toEqual([
+      "Direct",
+      "Search",
+      "Social",
+      "Other",
+    ]);
+  });
+});
+
 describe("legend", () => {
   it("hides a series on click, keeps the other's colour, and emits for v-model", async () => {
     const onUpdate = vi.fn();

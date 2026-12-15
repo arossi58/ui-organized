@@ -1,5 +1,11 @@
 import type { ChartScaleKind } from "./scales.js";
-import type { ChartFrameKind, ChartLegendShape, ChartTextSize, ChartView } from "./types.js";
+import type {
+  ChartFrameKind,
+  ChartLegendShape,
+  ChartPalette,
+  ChartTextSize,
+  ChartView,
+} from "./types.js";
 
 /**
  * The frame every chart renders around its plot, as a class contract.
@@ -110,14 +116,23 @@ export const CHART_CLASS = {
 
 /**
  * The figure's classes. A text size other than the default `"md"` adds its own
- * modifier, which re-points the chart's text variables (see `styles/chart.css`);
- * an unknown size is the default.
+ * modifier, which re-points the chart's text variables, and the brand palette
+ * adds one that re-points its colours (see `styles/chart.css`). An unknown size
+ * or palette is the default.
  */
-export function chartRootClass(kind: ChartFrameKind, textSize?: ChartTextSize): string {
-  return textSize === "sm" || textSize === "lg"
-    ? `chart chart--${kind} chart--text-${textSize}`
-    : `chart chart--${kind}`;
+export function chartRootClass(
+  kind: ChartFrameKind,
+  textSize?: ChartTextSize,
+  palette?: ChartPalette,
+): string {
+  let name = `chart chart--${kind}`;
+  if (textSize === "sm" || textSize === "lg") name += ` chart--text-${textSize}`;
+  if (palette === "brand") name += ` ${CHART_BRAND_PALETTE_CLASS}`;
+  return name;
 }
+
+/** The root class that recolours a chart in the brand palette (`styles/chart.css`). */
+export const CHART_BRAND_PALETTE_CLASS = "chart--palette-brand";
 
 export function chartKeyClass(shape: ChartLegendShape): string {
   return `chart__key chart__key--${shape}`;

@@ -121,8 +121,30 @@ function aliasOf(call: ts.CallExpression, required: boolean): string | undefined
   return undefined;
 }
 
+/**
+ * The literals a type node names, in the order its source writes them, through
+ * the aliases it refers to: `SparklineColor`, which is `ChartColor | "brand"`,
+ * gives `1` to `14`, `"other"`, then `"brand"`.
+ */
+function sourceOrder(node: ts.TypeNode, checker: ts.TypeChecker, out: string[] = [], seen = new Set<ts.Node>()): string[] {
+  if (seen.has(node)) return out;
+  seen.add(node);
+  if (ts.isUnionTypeNode(node)) for (const member of node.types) sourceOrder(member, checker, out, seen);
+  else if (ts.isParenthesizedTypeNode(node)) sourceOrder(node.type, checker, out, seen);
+  else if (ts.isLiteralTypeNode(node)) out.push(checker.typeToString(checker.getTypeFromTypeNode(node)));
+  else if (node.kind === ts.SyntaxKind.BooleanKeyword) out.push("false", "true");
+  else if (ts.isTypeReferenceNode(node) && !node.typeArguments) {
+    let symbol = checker.getSymbolAtLocation(node.typeName);
+    if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+    for (const decl of symbol?.declarations ?? []) {
+      if (ts.isTypeAliasDeclaration(decl)) sourceOrder(decl.type, checker, out, seen);
+    }
+  }
+  return out;
+}
+
 /** A type as an agent should read it: literal unions spelled out, `undefined` dropped. */
-function formatType(type: ts.Type, checker: ts.TypeChecker): string {
+function formatType(type: ts.Type, checker: ts.TypeChecker, node?: ts.TypeNode): string {
   const members = type.isUnion() ? type.types : [type];
   const kept = members.filter((t) => !(t.flags & ts.TypeFlags.Undefined));
   const literal = (t: ts.Type) => t.isStringLiteral() || t.isNumberLiteral() || !!(t.flags & ts.TypeFlags.BooleanLiteral);
@@ -133,6 +155,16 @@ function formatType(type: ts.Type, checker: ts.TypeChecker): string {
     const numbers = kept.filter((t) => t.isNumberLiteral()).sort((a, b) => (a as ts.NumberLiteralType).value - (b as ts.NumberLiteralType).value);
     let next = 0;
     const texts = kept.map((t) => checker.typeToString(t.isNumberLiteral() ? numbers[next++]! : t));
+    // Where the source is at hand, its order wins outright: a string the checker
+    // met early (`"brand"`, once another type used it) would otherwise lead.
+    const order = node ? sourceOrder(node, checker) : [];
+    if (order.length) {
+      const at = (text: string) => {
+        const i = order.indexOf(text);
+        return i < 0 ? order.length : i;
+      };
+      texts.sort((a, b) => at(a) - at(b));
+    }
     // `true | false` is how the checker spells `boolean`.
     if (texts.length === 2 && texts.includes("true") && texts.includes("false")) return "boolean";
     return texts.join(" | ");
@@ -201,7 +233,7 @@ function memberText(member: ts.TypeElement, checker: ts.TypeChecker): string {
   const optional = member.questionToken ? "?" : "";
   if (ts.isPropertySignature(member) && member.type) {
     const readonly = member.modifiers?.some((m) => m.kind === ts.SyntaxKind.ReadonlyKeyword) ? "readonly " : "";
-    return `${readonly}${name}${optional}: ${formatType(checker.getTypeFromTypeNode(member.type), checker)}`;
+    return `${readonly}${name}${optional}: ${formatType(checker.getTypeFromTypeNode(member.type), checker, member.type)}`;
   }
   if (ts.isMethodSignature(member)) {
     return `${name}${optional}: ${checker.typeToString(checker.getTypeAtLocation(member), undefined, SHAPE_FLAGS)}`;
@@ -414,7 +446,7 @@ function propsOf(members: readonly ts.PropertyDeclaration[], checker: ts.TypeChe
 
     const typeArg = call.typeArguments?.[0];
     const type = typeArg
-      ? formatType(checker.getTypeFromTypeNode(typeArg), checker)
+      ? formatType(checker.getTypeFromTypeNode(typeArg), checker, typeArg)
       : call.arguments[0] && !required
         ? checker.typeToString(checker.getBaseTypeOfLiteralType(checker.getTypeAtLocation(call.arguments[0])))
         : "unknown";
