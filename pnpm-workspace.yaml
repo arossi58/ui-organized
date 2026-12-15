@@ -7,6 +7,9 @@ packages:
   # rendered output is asserted, which is the only way to catch tree-shaking
   # regressions that unit tests and `vite dev` both miss.
   - 'examples/*'
+  # The starters `uiorg create` copies out (see templates/README.md). Workspace
+  # packages so CI builds them against this checkout's libraries.
+  - 'templates/*'
   # Paused, in-progress projects (see .gitignore). They are not in the repo, but
   # they do still exist on maintainer machines where they match the globs above.
   # Excluding them keeps a local `pnpm install` from writing importers into

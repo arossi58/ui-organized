@@ -722,7 +722,11 @@ custom property the components read, that the typefaces below can actually load,
 and that nothing in your own CSS will silently override them. Add \`--dry-run\`
 to see the plan and the findings without touching your files.
 
-The rest of this file is what it does, in case you'd rather do it by hand.
+In an app made with \`npm create @ui-organized\`, there is less still: replace
+the app's \`src/theme/\` folder with this one and restart \`dev\`. Its \`dev\` and
+\`build\` scripts write the fonts and default mode into the page for you.
+
+The rest of this file is what the CLI does, in case you'd rather do it by hand.
 
 ## Use in code (web)
 

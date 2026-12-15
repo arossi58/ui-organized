@@ -1,0 +1,20 @@
+{
+  "framework": "react",
+  "extras": {
+    "table": {
+      "description": "A data table: sorting, selection and column settings (@ui-organized/react-table)",
+      "dependencies": ["@ui-organized/react-table"],
+      "files": ["src/extras/TableDemo.tsx"]
+    },
+    "charts": {
+      "description": "Charts drawn with your theme's chart colours (@ui-organized/react-charts)",
+      "dependencies": ["@ui-organized/react-charts"],
+      "files": ["src/extras/ChartsDemo.tsx"]
+    },
+    "blocks": {
+      "description": "Page sections: a hero and a feature grid, in your theme (@ui-organized/react-blocks)",
+      "dependencies": ["@ui-organized/react-blocks"],
+      "files": ["src/extras/BlocksDemo.tsx"]
+    }
+  }
+}

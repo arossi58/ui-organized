@@ -10,6 +10,14 @@ import {
   type Framework,
   type Project,
 } from "./project.js";
+import {
+  angularStylesInOrder,
+  fileImporting,
+  fileImportingFrom,
+  importsInOrder,
+  sourceFiles,
+} from "./done.js";
+import { pageFile } from "./page.js";
 import { SETUP, THEME_NOTE, type IconLibrary } from "./setup.js";
 
 /**
@@ -43,46 +51,87 @@ export interface StepsInput {
    * Light/Dark theme gets `modeStep`'s data-theme pin instead.
    */
   modes?: readonly ModeGroup[];
+  /**
+   * The page whose head `uiorg theme sync` writes, when it has the markers.
+   * Its font links and mode attributes are then done, not steps.
+   */
+  headPage?: string;
 }
 
-/** One string per step: a sentence, then code indented six spaces. */
-export function nextSteps(input: StepsInput): string[] {
-  const { project, framework, icons, fonts, modes } = input;
-  // A theme with mode groups gets one attribute per group below, data-theme
-  // (the colour group) among them, in place of the Light/Dark pin.
-  const steps = [stylesheetStep(input), ...(modes ? [] : [modeStep(input)])];
+/**
+ * What's left to do, one string per step (a sentence, then code indented six
+ * spaces), and what the project already has, one line each.
+ *
+ * A step is only ever moved to `done` on positive evidence (see `done.ts`);
+ * anything that can't be confirmed is printed as a step.
+ */
+export interface Steps {
+  todo: string[];
+  done: string[];
+}
 
-  if (modes) {
+export function nextSteps(input: StepsInput): Steps {
+  const { project, framework, icons, fonts, modes, headPage, iconsTsPath } = input;
+  const todo: string[] = [];
+  const done: string[] = [];
+  const files = sourceFiles(project);
+
+  const styled = stylesheetsDone(input);
+  if (styled) done.push(styled);
+  else todo.push(stylesheetStep(input));
+
+  if (headPage) {
+    done.push(`Font links and the mode on <html>, in ${headPage}: uiorg theme sync writes them`);
+  } else if (modes) {
+    // A theme with mode groups gets one attribute per group, data-theme (the
+    // colour group) among them, in place of the Light/Dark pin.
     const { html, js } = modeSwitchSnippet(modes);
-    steps.push(
+    todo.push(
       `Pick the modes with one attribute per group, on <html> or on any element for that part of the page.\n` +
         `    Without one, a group takes its default:\n` +
         code([...html.split("\n").slice(1), "", ...js.split("\n")]),
     );
+  } else {
+    todo.push(modeStep(input));
   }
 
   const pkg = icons ? SETUP[framework].iconPackages[icons.library as IconLibrary] : undefined;
   // No adapter for the theme's set: a warning above says so, and a step here
   // would name a subpath that doesn't exist.
   if (icons && pkg) {
-    const where =
-      framework === "angular" && project.angularJson
-        ? ` (${entryName(project) ?? "src/main.ts"})`
-        : "";
-    steps.push(
-      `Install the icon set, and register it at your app entry${where}. ${LIBRARIES[framework]} imports none itself:\n` +
-        code([
-          ...(project.dependencies[pkg]
-            ? []
-            : [installCommand(project, `${pkg}${ngIconsPin(project, framework)}`)]),
-          `import '${LIBRARIES[framework]}/icons/${icons.library}'`,
-        ]),
-    );
-    steps.push(providerStep(input, icons));
+    const subpath = `${LIBRARIES[framework]}/icons/${icons.library}`;
+    const registered = fileImporting(files, subpath);
+    if (registered && project.dependencies[pkg]) {
+      done.push(`${pkg} installed, and registered in ${display(project, registered)}`);
+    } else {
+      const where =
+        framework === "angular" && project.angularJson
+          ? ` (${entryName(project) ?? "src/main.ts"})`
+          : "";
+      todo.push(
+        `Install the icon set, and register it at your app entry${where}. ${LIBRARIES[framework]} imports none itself:\n` +
+          code([
+            ...(project.dependencies[pkg]
+              ? []
+              : [installCommand(project, `${pkg}${ngIconsPin(project, framework)}`)]),
+            `import '${subpath}'`,
+          ]),
+      );
+    }
+
+    const reader = iconsTsPath ? fileImportingFrom(files, "iconConfig", iconsTsPath) : undefined;
+    if (reader && iconsTsPath) {
+      const provider = framework === "angular" ? "provideIconConfig" : "IconProvider";
+      done.push(
+        `${provider} reads ${display(project, iconsTsPath)}, in ${display(project, reader)}`,
+      );
+    } else {
+      todo.push(providerStep(input, icons));
+    }
   }
 
-  if (fonts.length > 0) {
-    steps.push(
+  if (fonts.length > 0 && !headPage) {
+    todo.push(
       `Add the font links to your document head — a stylesheet can name a\n` +
         `    typeface but not efficiently load one:\n` +
         code([
@@ -92,7 +141,21 @@ export function nextSteps(input: StepsInput): string[] {
         ]),
     );
   }
-  return steps;
+  return { todo, done };
+}
+
+/** "Stylesheets imported in order, in <entry>", when they are. */
+function stylesheetsDone({ project, framework, themeCssPath }: StepsInput): string | undefined {
+  const paths = SETUP[framework].stylesheets.map((s) => s.path);
+  if (framework === "angular" && project.angularJson) {
+    return angularStylesInOrder(project.angularJson, [...paths, display(project, themeCssPath)])
+      ? `Stylesheets listed in order, in ${display(project, project.angularJson)}`
+      : undefined;
+  }
+  return project.entry &&
+    importsInOrder(project.entry, [...paths, importSpecifier(project, themeCssPath)])
+    ? `Stylesheets imported in order, in ${display(project, project.entry)}`
+    : undefined;
 }
 
 const ORDER =
@@ -173,21 +236,6 @@ function modeStep({ project, framework, defaultMode = "light" }: StepsInput): st
     `
     To switch modes at runtime, use document.documentElement.setAttribute('data-theme', '${other}').`
   );
-}
-
-/**
- * The HTML page the root element is in: the Angular CLI's `src/index.html`,
- * SvelteKit's `src/app.html`, otherwise Vite's `index.html` at the root.
- */
-function pageFile(project: Project, framework: Framework): string {
-  const candidates =
-    framework === "angular" && project.angularJson
-      ? ["src/index.html"]
-      : project.dependencies["@sveltejs/kit"]
-        ? ["src/app.html"]
-        : ["index.html", "src/index.html", "public/index.html"];
-  const found = candidates.find((file) => existsSync(join(project.root, file)));
-  return found ?? candidates[0]!;
 }
 
 /**

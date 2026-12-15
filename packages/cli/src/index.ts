@@ -1,6 +1,6 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname } from "node:path";
-import { commit, describeWrite, planApply } from "./apply.js";
+import { commit, describeWrite, planApply, planWrite } from "./apply.js";
 import {
   BundleError,
   FONTS_TS,
@@ -20,12 +20,26 @@ import {
   targetFramework,
   type Finding,
 } from "./checks.js";
+import { CreateUsageError, runCreate } from "./create.js";
 import { commitInit, describePin, InitError, planInit } from "./init.js";
 import { MergeUsageError, runMerge } from "./merge.js";
 import { ModeArgError, prepareTheme, type PreparedTheme } from "./modes.js";
 import { nextSteps } from "./next-steps.js";
-import { bold, dim, report, yellow } from "./output.js";
+import { bold, dim, green, report, yellow } from "./output.js";
+import { markedPage } from "./page.js";
 import { display, FRAMEWORKS, inspectProject, LABELS, LIBRARIES, type Framework } from "./project.js";
+import { pageForTheme, runSync, SyncUsageError } from "./sync.js";
+
+/** For `uiorg create` (and the starter gate, which renders the minimal variant itself). */
+export {
+  readManifest,
+  renderTemplate,
+  stripBlocks,
+  TemplateError,
+  type RenderOptions,
+  type TemplateExtra,
+  type TemplateManifest,
+} from "./template.js";
 
 /**
  * `uiorg` — apply a UI Organized theme bundle, and check it actually works.
@@ -40,10 +54,13 @@ import { display, FRAMEWORKS, inspectProject, LABELS, LIBRARIES, type Framework 
 const USAGE = `uiorg — UI Organized command line
 
 Usage
+  uiorg create [dir]            A new app from a starter, UI Organized set up
   uiorg theme <bundle>          Apply a theme bundle (.zip, or an unzipped folder)
   uiorg theme <bundle> --check  Report only; write nothing
   uiorg theme merge <a> <b> [<c> …] --group <id>
                                 Merge themes into one, each a mode of a new group
+  uiorg theme sync              Write the theme's font links and mode into the
+                                page between its uiorg:head markers
   uiorg init                    Set up AI agents: rules plus the MCP server
   uiorg init --check            Report only; write nothing
 
@@ -68,6 +85,16 @@ Options
   -h, --help      Show this
   -v, --version   Show the version
 
+Create options
+  --framework <f> react, svelte, vue or angular. Asked for on a terminal
+  --with <list>   Extras to include: table, charts, blocks. Asked for on a
+                  terminal; otherwise none
+  --theme <bundle>
+                  Apply this theme bundle to the new app
+  --agents        Set up AI agents too (uiorg init)
+  --no-install    Write the files only
+  -y, --yes       Ask nothing: my-app, and no extras unless --with says
+
 Merge options
   --group <id>    The new group's id, which names its attribute: brand gives
                   data-brand. Required
@@ -79,10 +106,13 @@ Merge options
   --force         Write into a folder that isn't empty
 
 Examples
+  npm create @ui-organized@latest
+  npx @ui-organized/cli create my-app --framework vue --with table
   npx @ui-organized/cli theme ~/Downloads/my-theme.zip
   npx @ui-organized/cli theme ./my-theme --dry-run
   npx @ui-organized/cli theme ~/Downloads/my-theme.zip --out src/theme
   npx @ui-organized/cli theme merge acme-theme.zip globex-theme.zip --group brand
+  npx @ui-organized/cli theme sync
   npx @ui-organized/cli theme ./acme-globex-theme --default brand:globex
   npx @ui-organized/cli init
 `;
@@ -118,6 +148,15 @@ interface Options {
   framework?: Framework;
 }
 
+/**
+ * A usage mistake: the one line that says what's wrong, and where the rest is.
+ * The whole help screen used to follow it, which buried that line.
+ */
+function usageError(message: string): number {
+  process.stderr.write(`${message}\nRun uiorg --help for every command and option.\n`);
+  return 2;
+}
+
 export async function run(argv: string[]): Promise<number> {
   // Asking for help is a success; being given nothing to do is not. The two used
   // to share an exit code, which meant a CLI that ran but did nothing was
@@ -138,9 +177,34 @@ export async function run(argv: string[]): Promise<number> {
 
   const [command, ...rest] = argv;
   if (command === "init") return runInit(rest);
+  if (command === "create") {
+    try {
+      return await runCreate(rest, run);
+    } catch (error) {
+      if (!(error instanceof CreateUsageError)) throw error;
+      return usageError(error.message);
+    }
+  }
   if (command !== "theme") {
-    process.stderr.write(`Unknown command "${command}".\n\n${USAGE}`);
-    return 2;
+    return usageError(`Unknown command "${command}".`);
+  }
+
+  if (rest[0] === "sync") {
+    // As with merge: a bundle folder called sync is the likelier meaning when
+    // the project has no markers to sync into.
+    if (existsSync("sync") && statSync("sync").isDirectory()) {
+      process.stderr.write(
+        `"sync" is both a command and a path here. To apply the bundle at ./sync, run:\n` +
+          `  uiorg theme ./sync\n`,
+      );
+      return 2;
+    }
+    try {
+      return runSync(rest.slice(1));
+    } catch (error) {
+      if (!(error instanceof SyncUsageError)) throw error;
+      return usageError(error.message);
+    }
   }
 
   if (rest[0] === "merge") {
@@ -158,8 +222,7 @@ export async function run(argv: string[]): Promise<number> {
       return await runMerge(rest.slice(1));
     } catch (error) {
       if (!(error instanceof MergeUsageError)) throw error;
-      process.stderr.write(`${error.message}\n\n${USAGE}`);
-      return 2;
+      return usageError(error.message);
     }
   }
 
@@ -167,13 +230,11 @@ export async function run(argv: string[]): Promise<number> {
   try {
     options = parseOptions(rest);
   } catch (error) {
-    process.stderr.write(`${(error as Error).message}\n\n${USAGE}`);
-    return 2;
+    return usageError((error as Error).message);
   }
 
   if (!options.bundle) {
-    process.stderr.write(`Which bundle? Pass the zip you exported.\n\n${USAGE}`);
-    return 2;
+    return usageError("Which bundle? Pass the zip you exported.");
   }
 
   return applyTheme(options);
@@ -241,8 +302,7 @@ function runInit(args: string[]): number {
       else throw new Error(`Unknown option "${arg}" for init.`);
     }
   } catch (error) {
-    process.stderr.write(`${(error as Error).message}\n\n${USAGE}`);
-    return 2;
+    return usageError((error as Error).message);
   }
 
   let plan;
@@ -315,6 +375,15 @@ async function applyTheme(options: Options): Promise<number> {
 
   const plan = planApply(bundle, project, options.out ? { out: options.out } : {});
 
+  // A page with the uiorg:head markers gets its font links and mode written
+  // too, as part of the same plan: listed, held to the same dirty-tree rule,
+  // and skipped by --check.
+  const page = markedPage(project, framework);
+  if (page) {
+    const landed = { source: dirname(plan.themeCssPath), files: bundle.files };
+    plan.writes.push(planWrite(page.path, pageForTheme(project, page, landed, model)));
+  }
+
   // Checks run before anything is written, so `--check` and a real run report
   // identically — and a failing theme is reported before it lands on disk.
   const findings: Finding[] = [
@@ -374,7 +443,7 @@ async function applyTheme(options: Options): Promise<number> {
       : `\n✓ Applied ${changed.length} file${changed.length > 1 ? "s" : ""}.\n`,
   );
 
-  const steps = nextSteps({
+  const { todo, done } = nextSteps({
     project,
     framework,
     themeCssPath: plan.themeCssPath,
@@ -383,9 +452,18 @@ async function applyTheme(options: Options): Promise<number> {
     ...(icons ? { icons } : {}),
     fonts,
     ...(model?.version === 2 ? { modes: model.groups } : {}),
+    ...(page ? { headPage: page.file } : {}),
   });
-  process.stdout.write(`\n${bold("Next")} ${dim(`(${LABELS[framework]})`)}\n`);
-  steps.forEach((step, i) => process.stdout.write(`  ${i + 1}. ${step}\n`));
+  if (done.length > 0) {
+    process.stdout.write(`\n${bold("Already set up")}\n`);
+    for (const line of done) process.stdout.write(`  ${green("✓")} ${line}\n`);
+  }
+  if (todo.length > 0) {
+    process.stdout.write(`\n${bold("Next")} ${dim(`(${LABELS[framework]})`)}\n`);
+    todo.forEach((step, i) => process.stdout.write(`  ${i + 1}. ${step}\n`));
+  } else {
+    process.stdout.write(`\n${dim("Nothing else to do: restart your dev server to load the new theme's fonts.")}\n`);
+  }
   process.stdout.write("\n");
   return blocking.length > 0 ? 1 : 0;
 }

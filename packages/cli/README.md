@@ -31,7 +31,11 @@ When it's done it prints the rest of the setup for your library: the stylesheet
 imports in order (or, in an Angular CLI project, the `angular.json` `"styles"`
 list), the `data-theme` attribute that pins your theme's default mode on the
 page's `<html>`, the icon set to install and register, the icon provider with
-your theme's settings, and the font links for your document head.
+your theme's settings, and the font links for your document head. A step your
+project already has is listed under **Already set up** instead, but only when
+the CLI can see it: the imports in that order, the icon set's import and
+package, a file importing `iconConfig` from the `icons.ts` it wrote. Anything it
+can't confirm is printed as a step.
 
 `icons.ts` holds the icon provider's settings and imports nothing, so every
 library takes it: the printed step imports its `iconConfig` into React's or
@@ -130,6 +134,68 @@ mode uses, the first theme's `icons.ts` (icons can't differ by mode), and a READ
 Multi-group stylesheets need browsers from 2021 on (`:is()` and `:not()` with
 complex selectors). A Light/Dark theme's stylesheet is unchanged.
 
+## Keep the page's head in step
+
+A stylesheet can name a typeface but can't load one, and it can't choose the
+mode a page starts in. Both live in your HTML. A page can hand them to the CLI
+with two comments in its `<head>`:
+
+```html
+<head>
+  <!-- uiorg:head -->
+  <!-- /uiorg:head -->
+</head>
+```
+
+Then `uiorg theme` writes the theme's font links between them, and the mode
+attributes on `<html>` (`data-theme="light"`, or one attribute per group for a
+theme with modes), as part of applying the theme. To do it for the theme the
+project already has, say one pasted into `src/theme/` by hand:
+
+```sh
+uiorg theme sync          # write the page's head from the installed theme
+uiorg theme sync --check  # exit 1 if it's out of step, write nothing
+```
+
+`sync` finds the theme where `uiorg theme` puts it, runs the same checks
+offline, and exits 1 on a blocking one, so a theme that leaves out tokens stops
+there with the reason. It is quiet when nothing changed. The starters run it
+before `dev` and `build`, which is what makes pasting a theme the only step.
+
+Without the markers, nothing in your HTML is touched, and the font links and
+mode are printed as steps, as before.
+
+## Start a new app
+
+```sh
+npm create @ui-organized@latest          # the same command, under the name npm create looks for
+npx @ui-organized/cli create my-app --framework vue --with table
+```
+
+`uiorg create` writes a React, Svelte, Vue or Angular app with UI Organized set
+up the way Get Started describes. The stylesheets are imported in order, Lucide
+is registered, and the provider reads `icons.ts`. The page's head carries the
+`uiorg:head` markers, and `dev` and `build` run `uiorg theme sync` first. The
+Theme Builder's default export sits whole in `src/theme/`, and nothing outside
+that folder depends on which theme it is. To change the theme, replace the
+folder with another export, or run `uiorg theme <zip>`, which reports every step
+as already set up.
+
+On a terminal it asks for the folder, the library and the extras. Anywhere
+else, pass `--framework`.
+
+| Option | |
+| --- | --- |
+| `--framework <f>` | `react`, `svelte`, `vue` or `angular` |
+| `--with <list>` | Extras: `table` (the data table), `charts`, `blocks` (page sections). Each brings its package, its stylesheet and a demo file in `src/extras/` |
+| `--theme <bundle>` | Apply a Theme Builder export to the new app, with `uiorg theme` |
+| `--agents` | Set up AI agents in it, with `uiorg init` |
+| `--no-install` | Write the files only. Otherwise it installs with the package manager that ran it |
+| `-y`, `--yes` | Ask nothing |
+
+The folder must be new or empty (a `.git` is fine). The app depends on the
+`@ui-organized` versions this CLI was released with.
+
 ## Set up AI agents
 
 ```sh
@@ -160,11 +226,13 @@ UI Organized library installed chooses with `--framework react|svelte|vue|angula
 
 - **Where your files go.** `src/styles/theme.css` is one project's convention,
   not a standard. It looks for an existing `theme.css` first, falls back to a
-  documented default, and takes `--out`.
+  documented default, and takes `--out`. `fonts.ts` and `icons.ts` go beside
+  your entry, unless you already keep them beside `theme.css`.
 - **That overwriting is safe.** With uncommitted changes it refuses rather than
   overwrite work you can't `git diff` back. `--force` overrides.
 - **Your bundler or framework.** Import sites differ, and your document head
-  isn't ours to edit — so it prints the lines for your library and where they go.
+  isn't ours to edit — so it prints the lines for your library and where they go,
+  unless the page's `uiorg:head` markers say otherwise.
 - **npm.** It reads your lockfile and suggests pnpm, Yarn or Bun commands to match.
 - **That `unzip` is on your PATH.** The zip reader is built on Node's `zlib`,
   so it works the same on Windows.

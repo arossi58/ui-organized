@@ -88,6 +88,17 @@ jobs:
       - name: Check that the gates tested the Ark UI users install
         run: node scripts/check-ark-current.mjs
 
+      # What a user does first: `npm create @ui-organized`, then install, build
+      # and run the app. Against the packages this run is about to publish, put
+      # on a throwaway registry on 127.0.0.1 (scripts/local-registry.mjs; it
+      # never reads a token, so nothing here can reach npm), for every starter
+      # with and without its extras. Only this sees the published CLI pin the
+      # versions released with it, and a starter install with nothing from the
+      # workspace. Too slow for every PR, so it runs here, before a publish.
+      - name: Rehearse npm create against what is about to publish
+        if: steps.mode.outputs.pending == '0'
+        run: pnpm smoke:registry
+
       - name: Create Release PR or publish to npm
         id: changesets
         uses: changesets/action@v1
@@ -114,6 +125,27 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: node scripts/check-published.mjs
+
+      # `npx degit arossi58/ui-organized/<framework>#starters my-app` (Get
+      # Started's third way in) reads this branch: each starter as `npm create`
+      # writes it with no extras, pinned to what this run published. One orphan
+      # commit, force-pushed, since degit reads only the tip and the history
+      # would be nothing but version bumps. `pnpm release` built the CLI it
+      # renders with.
+      - name: Update the starters branch for degit
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          out="$RUNNER_TEMP/starters"
+          node scripts/build-starters.mjs --tree "$out"
+          cd "$out"
+          git init -q -b starters
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Starters for ${GITHUB_SHA::8}"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" starters
 
   # Production follows the publish, from the artifact staging was given. It
   # runs only once check-published (above) has confirmed npm has everything. If

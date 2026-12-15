@@ -1,6 +1,6 @@
 # @ui-organized/react-blocks
 
-React marketing blocks for the ui-organized design system, built from its
+React blocks for the ui-organized design system, marketing and app sections built from its
 components through [`@ui-organized/blocks-core`](../blocks-core):
 
 - **`Section`**: a full-width band with a surface (`tone`), vertical padding and
@@ -45,6 +45,27 @@ components through [`@ui-organized/blocks-core`](../blocks-core):
   links and the actions. Where it has room the links are a navigation menu of
   links and panels; where it hasn't, they fold with the actions behind a menu
   button into a sheet.
+
+And 42 more, each one component with options (`variant`, `layout`, `columns`)
+rather than numbered copies:
+
+- **Marketing:** `FeatureTabs`, `Team`, `Timeline`, `Gallery`, `Banner`,
+  `Awards`, `Integrations`, `Contact` (and `ContactDialog`), `Locations`,
+  `Wizard`, `CookieConsent`, `StatusPage` and `Reviews`.
+- **Content:** `CollectionHeader`, `DetailHeader`, `BlogPosts`, `Portfolio`,
+  `Careers`, `Events`, `Changelog`, `LinkPage` and `PageLoader`.
+- **Commerce:** `ProductCard`, `ProductGrid`, `ProductHeader`,
+  `CategoryFilters`, `Cart` and `Checkout`, which holds your payment provider's
+  form as one of its sections and never draws card fields of its own.
+- **App:** `AuthForm`, `SettingsSection`, `BillingOverview`, `ProfileHeader`,
+  `ResourcePage`, `DashboardPanel`, `ServiceStatus`, `ActivityFeed`,
+  `CommentThread`, `ChatPanel`, `KanbanBoard`, `TodoList`, `EventCalendar` and
+  `OnboardingChecklist`.
+
+State is the caller's: each block takes its data as props and reports changes
+through callbacks (`onCardMove`, `onFiltersChange`), and routing, auth,
+persistence and payments stay in your app. Every block has a page, with its
+props and examples, at [uiorganized.com/docs](https://uiorganized.com/docs).
 
 They all lay out against their container, not the window, so a section in a
 narrow frame takes its narrow layout.

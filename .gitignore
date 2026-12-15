@@ -112,3 +112,8 @@ graphify-out/
 /tooling/figma-component-bridge/
 # Local-only Figma plugin, never published or committed.
 /tooling/figma-component-organizer/
+
+# The starters' local state: the Angular CLI's cache, and the variants
+# scripts/smoke-starters.mjs renders (templates/<framework>/.variants/).
+templates/*/.angular/
+templates/*/.variants/

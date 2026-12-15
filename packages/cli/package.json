@@ -23,7 +23,7 @@
   "type": "module",
   "sideEffects": false,
   "bin": {
-    "uiorg": "./dist/cli.js"
+    "uiorg": "./bin/uiorg.js"
   },
   "exports": {
     ".": {
@@ -32,6 +32,7 @@
     }
   },
   "files": [
+    "bin",
     "dist",
     "README.md",
     "LICENSE"

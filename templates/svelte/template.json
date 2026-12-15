@@ -1,0 +1,20 @@
+{
+  "framework": "svelte",
+  "extras": {
+    "table": {
+      "description": "A data table: sorting, selection and column settings (@ui-organized/svelte-table)",
+      "dependencies": ["@ui-organized/svelte-table"],
+      "files": ["src/extras/TableDemo.svelte"]
+    },
+    "charts": {
+      "description": "Charts drawn with your theme's chart colours (@ui-organized/svelte-charts)",
+      "dependencies": ["@ui-organized/svelte-charts"],
+      "files": ["src/extras/ChartsDemo.svelte"]
+    },
+    "blocks": {
+      "description": "Page sections: a hero and a feature grid, in your theme (@ui-organized/svelte-blocks)",
+      "dependencies": ["@ui-organized/svelte-blocks"],
+      "files": ["src/extras/BlocksDemo.svelte"]
+    }
+  }
+}

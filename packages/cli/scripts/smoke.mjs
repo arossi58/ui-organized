@@ -177,6 +177,24 @@ try {
     reapplied.code === 0 && reapplied.stdout.includes("Modes: Brand (teal*, violet)") && !reapplied.stdout.includes("doesn't match"),
     `exit ${reapplied.code}`,
   );
+
+  // `uiorg create` from the tarball: the starters must ship in dist/templates/,
+  // and every workspace range must become a published one, or the new app's
+  // `npm install` fails on a protocol npm doesn't know.
+  const versions = JSON.parse(readFileSync(join(installed, "templates", "versions.json"), "utf8"));
+  for (const framework of ["react", "svelte", "vue", "angular"]) {
+    const dir = join(work, `made-${framework}`);
+    const made = attempt(bin, ["create", dir, "--framework", framework, "--with", "table", "--no-install", "--yes"]);
+    const pkgPath = join(dir, "package.json");
+    const pkg = existsSync(pkgPath) ? JSON.parse(readFileSync(pkgPath, "utf8")) : {};
+    const ours = Object.entries({ ...pkg.dependencies, ...pkg.devDependencies }).filter(([name]) => name.startsWith("@ui-organized/"));
+    const wrong = ours.filter(([name, range]) => range !== versions[name]).map(([name, range]) => `${name}@${range}`);
+    check(
+      `\`uiorg create --framework ${framework}\` writes an app pinned to published versions`,
+      made.code === 0 && ours.length > 0 && wrong.length === 0 && existsSync(join(dir, ".gitignore")),
+      `exit ${made.code}${made.stderr ? `: ${made.stderr.trim()}` : ""}${wrong.length ? `; ${wrong.join(", ")}` : ""}`,
+    );
+  }
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

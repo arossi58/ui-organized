@@ -35,3 +35,10 @@ examples/svelte-table-smoke/src/main.ts
 examples/vue-table-smoke/src/main.ts
 examples/angular-cli-smoke/src/main.ts
 examples/angular-cli-smoke/src/app/app.config.ts
+
+# ── The starters ─────────────────────────────────────────────────────────────
+# What `uiorg create` hands a new project, written in Get Started's style
+# (single quotes, no semicolons) throughout, so a starter reads like the page
+# it was set up from. getStartedSnippets.test.ts compares their entries with
+# the page; formatting them would make every starter half one style.
+templates/
