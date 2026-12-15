@@ -161,3 +161,23 @@ export const BrandPalette: Story = {
     </Card>
   ),
 };
+
+/** `exportable`: SVG and PNG buttons that save the ring with its title and legend. */
+export const Exportable: Story = {
+  render: ({ textSize }) => (
+    <Card padding="md" style={{ maxWidth: 480 }}>
+      <DonutChart
+        textSize={textSize}
+        exportable
+        label="Visits by channel"
+        description="Last 30 days"
+        data={CHANNELS}
+        index="channel"
+        value="visits"
+        indexLabel="Channel"
+        valueLabel="Visits"
+        locale="en-US"
+      />
+    </Card>
+  ),
+};

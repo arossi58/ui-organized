@@ -29,6 +29,22 @@ const scenarios: BrowserScenario[] = [
     steps: [DRAWN],
     regions: ["#mount"],
   },
+  // The Download group with its own text, and the table toggle off: the
+  // controls row stays for the group alone.
+  {
+    component: "DonutChart",
+    name: "exportable without a table toggle, drawn",
+    props: {
+      ...DONUT,
+      tableToggle: false,
+      exportable: true,
+      exportLabel: "Herunterladen",
+      exportSvgLabel: "Als SVG",
+      exportPngLabel: "Als PNG",
+    },
+    steps: [DRAWN],
+    regions: ["#mount"],
+  },
   // The brand palette has four slots, so ten countries fold to three and Other.
   {
     component: "DonutChart",
