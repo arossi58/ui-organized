@@ -24,6 +24,7 @@ import {
   tickPrecision,
   VALUE_TICKS,
   valueTicks,
+  wholeValues,
 } from "../format.js";
 import {
   LabelledGroupedBar,
@@ -334,6 +335,12 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
   // too, so a target above every mark is still drawn. A stream has no value
   // axis, and fills the plot; a diverging stack is even either side of zero, so
   // the two sides compare at a glance.
+  // Values that are all whole numbers (ranks, counts) tick on whole numbers
+  // only. Shares and a stream's offsets never do.
+  const whole =
+    layout !== "expanded" &&
+    layout !== "stream" &&
+    wholeValues(data, keys, [...referenceValues(placed), ...bandValues, ...(spec.yDomain ?? [])]);
   let valueDomain: [number, number] | null;
   if (layout === "stream") {
     valueDomain = stack?.extent && stack.extent[1] > stack.extent[0] ? [...stack.extent] : null;
@@ -344,7 +351,7 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
       max = Math.max(max, v);
     }
     if (layout === "diverging") max = -(min = -Math.max(Math.abs(min), Math.abs(max)));
-    valueDomain = niceDomain(Math.min(min, 0), Math.max(max, 0), spec.yDomain);
+    valueDomain = niceDomain(Math.min(min, 0), Math.max(max, 0), spec.yDomain, whole);
   } else {
     valueDomain = niceValueDomain(
       data,
@@ -353,6 +360,7 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
         stacked: layout === "stacked",
         zero: spec.kind !== "line",
         include: [...referenceValues(placed), ...bandValues],
+        whole,
       },
       spec.yDomain,
     );
@@ -361,7 +369,7 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
   // the labelled ticks and nothing between them; and written with as many
   // digits as it takes to tell them apart. Shares are written as percentages,
   // and a diverging axis counts away from zero both ways.
-  const ticks = valueDomain ? valueTicks(valueDomain) : undefined;
+  const ticks = valueDomain ? valueTicks(valueDomain, whole) : undefined;
   const tickFormat: ChartValueFormat | undefined =
     layout === "expanded" ? { style: "percent" } : spec.valueFormat;
   const writeTick = axisValueFormatter(
@@ -638,11 +646,7 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
     widen: spec.kind === "bar" && type === "category" ? 0.5 : 0,
     endRoom,
   });
-  const zero = zeroLinePart(
-    x,
-    horizontal ? "x" : "y",
-    layout === "stream" ? null : valueDomain,
-  );
+  const zero = zeroLinePart(x, horizontal ? "x" : "y", layout === "stream" ? null : valueDomain);
   return {
     structure: xyStructure(spec),
     data,
