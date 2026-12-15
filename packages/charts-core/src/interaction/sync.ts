@@ -171,7 +171,6 @@ export function bindSync(
         get count() {
           return target.count;
         },
-        valueAt: target.valueAt && ((i) => target.valueAt!(i)),
         stepAt: (t) => target.stepAt(t),
         show(i) {
           driving = true;
