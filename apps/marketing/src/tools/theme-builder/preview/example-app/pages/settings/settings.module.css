@@ -1,13 +1,13 @@
-/* Shared layout for the five Settings pages: a page header over a readable
-   column of cards, each card a section with a header, a body and an optional
-   footer of actions. */
+/* Shared layout for the five Settings pages: a page header over a column of
+   SettingsSection blocks. The column is wide enough for a section to set its
+   heading beside its controls (the block steps at 45rem of its own width). */
 
 .root {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-space-06);
   box-sizing: border-box;
-  max-width: calc(720px + 2 * var(--spacing-space-08));
+  max-width: calc(1080px + 2 * var(--spacing-space-08));
   padding: var(--spacing-space-08);
   padding-bottom: var(--spacing-space-12);
 }
@@ -17,35 +17,6 @@
     padding: var(--spacing-space-06);
     padding-bottom: var(--spacing-space-10);
   }
-}
-
-/* ── Section card ──────────────────────────────────────────────────────── */
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-05);
-  min-width: 0;
-}
-
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--spacing-space-02);
-}
-
-/* A status line at the start of a footer pushes the actions to the end. */
-.footerNote {
-  flex: 1 1 16rem;
-  margin: 0;
-  color: var(--color-content-secondary);
-  font-size: var(--type-size-body-small);
-  line-height: var(--type-leading-body-small);
-}
-
-.danger.danger {
-  border-color: color-mix(in srgb, var(--color-status-error) 45%, var(--color-border-primary));
 }
 
 /* ── Form helpers ──────────────────────────────────────────────────────── */
@@ -97,11 +68,13 @@
   color: var(--color-content-primary);
 }
 
-/* Page-level actions under the last card, for a page that is one form. */
-.pageActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--spacing-space-02);
+/* A field or two that would look lost at the section's full width. */
+.narrow {
+  max-width: 26rem;
+}
+
+/* A Section-based block inside the settings column: the column already keeps
+   it off the page's edges, so the block's own gutter would inset it twice. */
+.flush {
+  --block-gutter: 0px;
 }

@@ -3,11 +3,15 @@
   max-width: 26rem;
 }
 
-.formError {
-  align-self: flex-start;
+/* ── Two-factor ────────────────────────────────────────────────────────── */
+.stepsTrack {
+  min-width: 0;
+  overflow-x: auto;
+  /* Room for a step's focus ring, which the scroll box would clip. */
+  padding: var(--spacing-space-01);
+  margin: calc(-1 * var(--spacing-space-01));
 }
 
-/* ── Two-factor ────────────────────────────────────────────────────────── */
 .scan {
   display: flex;
   align-items: flex-start;

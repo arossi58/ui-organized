@@ -2,15 +2,15 @@
 
 Marketing sections built from the component library: a section band, a centred
 column, a grid, a split section, a hero, a feature grid, pricing, metrics, a
-call to action, an FAQ, a logo cloud, testimonials, a comparison table, type for rich text, a footer and a header nav. One core and, for now, one adapter:
+call to action, an FAQ, a logo cloud, testimonials, a comparison table, type for rich text, a footer and a header nav; then feature tabs, a team, a timeline, a gallery, a banner, awards and integrations; then a contact form, locations, a wizard, cookie consent, a status page and reviews; then a collection header, a detail header, blog posts, a portfolio, careers, events, a changelog, a link page and a page loader; then a product card, a product grid, a product header, category filters, a cart and a checkout; then the app blocks: an auth form, a settings section, a billing overview, a profile header, a resource page, a dashboard panel and a service status; then an activity feed, a comment thread, a chat panel, a kanban board, a todo list, an event calendar and an onboarding checklist. One core and four adapters:
 
 | Package                        | What it holds                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@ui-organized/blocks-core`    | The whole stylesheet, the class recipes (`blockSectionStyles`, `blockContainerStyles`, `blockGridStyles`, `blockSplitStyles`, `blockHeroStyles`, `blockFeatureGridStyles`, `featureSpanClass`, `blockPricingStyles`, `pricingColumns`, `blockMetricsStyles`, `metricsColumns`, `blockCallToActionStyles`, `blockFaqStyles`, `blockLogoCloudStyles`, `logoCloudColumns`, `blockTestimonialsStyles`, `testimonialsColumns`, `testimonialStars`, `testimonialRating`, `blockComparisonStyles`, `comparisonValue`, `blockProseStyles`, `blockFooterStyles`, `blockHeaderNavStyles`), `resolveTierPrice`, the breakpoints, widths and hooks, and the shared types. No framework. |
 | `@ui-organized/react-blocks`   | `Section`, `Container`, `Grid`, `SplitSection`, `Hero`, `FeatureGrid`, `Pricing`, `Metrics`, `CallToAction`, `FAQ`, `LogoCloud`, `Testimonials`, `ComparisonTable`, `Prose`, `Footer`, `HeaderNav`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `@ui-organized/svelte-blocks`  | The same blocks in Svelte 5, as they are ported: `Section`, `Container`, `Grid` so far.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `@ui-organized/vue-blocks`     | The same blocks in Vue 3.5, as they are ported: `Section`, `Container`, `Grid` so far.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `@ui-organized/angular-blocks` | The same blocks in Angular 21 as standalone attribute components, as they are ported: `UioSection`, `UioContainer`, `UioGrid` so far.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `@ui-organized/svelte-blocks`  | The same blocks in Svelte 5, every one of React's.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `@ui-organized/vue-blocks`     | The same blocks in Vue 3.5, every one of React's.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `@ui-organized/angular-blocks` | The same blocks in Angular 21 as standalone attribute components, every one, each `Uio`-prefixed (`UioHero`, `UioPricing`, `UioHeaderNav`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 Svelte, Vue and Angular have their own adapters, `@ui-organized/svelte-blocks`,
 `@ui-organized/vue-blocks` and `@ui-organized/angular-blocks`. Each renders the
@@ -199,3 +199,43 @@ Port rules:
 - **Parity cases** go beside the library's in `tooling/parity`, with the same
   names as the React stories' variants, and an `rtl` scenario for any block with
   a direction.
+- **Case data and slots.** A block's cases live in a shared, import-free list
+  (`browser/fixtures/blockLayout.ts`, `blockMarketing.ts`) with framework-neutral
+  data from blocks-core's shapes (`BlockLinkData`, `BlockFeatureItemData`,
+  `BlockMetricItemData`, `BlockFooterColumnData`). A slot in a case is text, and
+  every framework renders it as `<div class="parity-slot" data-slot="<name>">`;
+  an absent slot passes nothing. The convention is spelled out at the top of
+  `blockMarketing.ts`.
+
+Each port has the same internals, so a new block reuses them rather than
+writing its own:
+
+| Concern                                                                                 | Svelte                                                   | Vue                                  | Angular                                                                  |
+| --------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------ |
+| A section header whose title carries the block's `aria-labelledby` id                   | `internal/BlockHeader.svelte`                            | `internal/BlockHeader.vue`           | `block-heading.ts` (`BlockHeading`)                                      |
+| A `BlockLink` as the library Button (`link-neutral`, `aria-current`, `data-block-link`) | `internal/BlockLinkButton.svelte`                        | `internal/BlockLink.vue`             | `UioBlockLinkButton` (exported, for `ng-template[uioBlockLink]`)         |
+| The Section's classes, tone and inner column on a block's own host                      | composes `Section`                                       | composes `Section`                   | `BlockSection` / `TitledBlockSection` base classes in `block-section.ts` |
+| Per-item media                                                                          | `itemMedia` snippet, run for items whose `media` is set  | `#item-media` scoped slot, same rule | `ng-template[uio<Block>ItemMedia]`, same rule                            |
+| A slot a component draws once per item or copy (Marquee, Carousel, Accordion `content`) | `internal/EachSnippet.svelte` binds one snippet per item | the scoped slot, rendered per copy   | `ng-template[uioBlockItemView]` per item (`block-item-view.ts`)          |
+| A slot the block draws twice (HeaderNav's actions: the bar and the sheet's foot)        | the snippet, rendered twice                              | the slot, rendered twice             | an `ng-template`, since `ng-content` fills one place                     |
+
+The header exists because each library's SectionHeader takes its title as a
+plain string, so nothing can wrap it in the `<span id>` React's title gets. It
+writes SectionHeader's `lg` markup out, and a test in each package renders the
+library's SectionHeader beside it and fails on any difference but the span. A
+`title` slot on the libraries' SectionHeader would let it compose instead.
+
+The commerce blocks (ProductCard, ProductHeader, Cart, Checkout) share one
+price and one rating: blocks-core's `product.ts` holds their recipes
+(`blockProductPriceStyles`, `blockProductRatingStyles`), labels and logic,
+`styles/product.css` their markup and CSS under `block-product__*`, and React
+draws them from `internal/product.tsx` (`ProductPrice`, `ProductRating`). A
+port writes those two internals once. A block picks the size of the type with
+the recipe's `size`, and never restyles the pieces under a class of its own
+name.
+
+Angular specifics a later block meets: a static `title` on a host is a real
+tooltip, so titled blocks bind `[attr.title]="null"`; a slot used in more than
+one `@if` branch goes through an `ng-template`, because a repeated
+`ng-content` selector fills only its first slot; and `aria-labelledby` is read
+off the host in the host binding, so a bound `[attr.aria-label]` counts too.

@@ -1,0 +1,261 @@
+/*
+ * Timeline: a heading over what happened when, each entry on a line.
+ *
+ *   section.block-section.block-timeline.block-timeline--{orientation}(.block-timeline--alternate).block-timeline--align-{align}
+ *     div.block-section__inner
+ *       div.block-timeline__layout
+ *         SectionHeader (lg)                                   (if a title)
+ *         div.block-timeline__scroller[role=group][tabindex=0]  (horizontal only)
+ *           ol.block-timeline__list([data-revealing])
+ *             li.block-timeline__entry([data-revealed])
+ *               div.block-timeline__marker                     (a dot, or a FeaturedIcon)
+ *               div.block-timeline__body
+ *                 time.block-timeline__date
+ *                 h{n}.block-timeline__title
+ *                 p.block-timeline__description                 (if any)
+ *                 div.block-timeline__media                     (if any)
+ *
+ * The line is drawn a piece at a time: each entry but the last draws the stretch
+ * from its own marker to the next one, a little short of both. Nothing has to
+ * paint over it, so a marker can be a tint (FeaturedIcon's subtle disc) on any
+ * tone, `none` included.
+ *
+ * Vertical runs down the column at a reading width. `alternate` moves the line
+ * to the centre from 45rem and sets the entries either side of it, the first
+ * at the start. Horizontal lays the entries along the line from 45rem, each at
+ * least 14rem wide, and scrolls sideways when they don't fit; narrower, it is
+ * the vertical layout.
+ *
+ * The reveal (`observeTimelineReveal` in timeline.ts) marks the list
+ * `data-revealing` once the page has loaded, and each entry `data-revealed`
+ * once it has been seen. Until both, every entry shows: the server's markup and
+ * a page with no script show the lot. For readers who prefer less motion,
+ * nothing moves and nothing hides.
+ */
+
+.block-timeline__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-timeline__list {
+  /* The marker's box (a small FeaturedIcon's), the line's weight, and the
+     space between one entry and the next. */
+  --block-timeline-marker: var(--spacing-space-08);
+  --block-timeline-line: 2px;
+  --block-timeline-gap: var(--spacing-space-08);
+
+  display: flex;
+  flex-direction: column;
+  max-inline-size: 48rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-timeline--align-center .block-timeline__list {
+  margin-inline: auto;
+}
+
+/* ─── an entry ─────────────────────────────────────────────────────────── */
+
+.block-timeline__entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--block-timeline-marker) minmax(0, 1fr);
+  column-gap: var(--spacing-space-04);
+  padding-block-end: var(--block-timeline-gap);
+}
+
+.block-timeline__entry:last-child {
+  padding-block-end: 0;
+}
+
+/* The stretch of line to the next entry's marker. */
+.block-timeline__entry::before {
+  content: "";
+  position: absolute;
+  inset-block: calc(var(--block-timeline-marker) + var(--spacing-space-02)) var(--spacing-space-02);
+  inset-inline-start: calc((var(--block-timeline-marker) - var(--block-timeline-line)) / 2);
+  inline-size: var(--block-timeline-line);
+  border-radius: var(--border-radius-full);
+  background-color: var(--color-border-primary);
+}
+
+.block-timeline__entry:last-child::before {
+  display: none;
+}
+
+.block-timeline__marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--block-timeline-marker);
+  block-size: var(--block-timeline-marker);
+}
+
+.block-timeline__dot {
+  inline-size: var(--spacing-space-03);
+  block-size: var(--spacing-space-03);
+  border-radius: var(--border-radius-full);
+  background-color: var(--color-interactive-primary-default);
+  box-shadow: 0 0 0 var(--spacing-space-015)
+    color-mix(in srgb, var(--color-interactive-primary-default) 20%, transparent);
+}
+
+/* Down a little, so the date's line sits on the marker's centre. */
+.block-timeline__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+  min-inline-size: 0;
+  padding-block-start: calc((var(--block-timeline-marker) - var(--type-leading-body-small)) / 2);
+}
+
+.block-timeline__date {
+  color: var(--color-content-secondary);
+}
+
+.block-timeline__title,
+.block-timeline__description {
+  margin: 0;
+}
+
+.block-timeline__title {
+  color: var(--color-content-primary);
+}
+
+.block-timeline__description {
+  color: var(--color-content-secondary);
+}
+
+.block-timeline__media {
+  margin-block-start: var(--spacing-space-02);
+  min-inline-size: 0;
+}
+
+.block-timeline__media :where(img, picture, video, iframe, svg) {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--border-radius-05);
+}
+
+/* ─── horizontal ───────────────────────────────────────────────────────── */
+
+/* Focusable, so a keyboard can scroll a row wider than the column; its ring
+   is drawn inside, where the section can't clip it. */
+.block-timeline__scroller {
+  min-inline-size: 0;
+  border-radius: var(--border-radius-05);
+}
+
+.block-timeline__scroller:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: -2px;
+}
+
+/* ─── reveal ───────────────────────────────────────────────────────────── */
+
+/* An entry shown by the reveal rises into place. One hidden as the reveal
+   starts goes at once: it is out of sight, below the fold. */
+.block-timeline__list[data-revealing] > .block-timeline__entry:not([data-revealed]) {
+  opacity: 0;
+  transform: translateY(var(--spacing-space-06));
+}
+
+.block-timeline__list[data-revealing] > .block-timeline__entry[data-revealed] {
+  transition:
+    opacity 600ms ease,
+    transform 600ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block-timeline__list[data-revealing] > .block-timeline__entry:not([data-revealed]) {
+    opacity: 1;
+    transform: none;
+  }
+
+  .block-timeline__list[data-revealing] > .block-timeline__entry[data-revealed] {
+    transition: none;
+  }
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-timeline__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  /* Alternate: the line down the centre, the entries either side of it, the
+     first at the start. */
+  .block-timeline--alternate .block-timeline__list {
+    max-inline-size: none;
+  }
+
+  .block-timeline--alternate .block-timeline__entry {
+    grid-template-columns: minmax(0, 1fr) var(--block-timeline-marker) minmax(0, 1fr);
+    column-gap: var(--spacing-space-06);
+  }
+
+  .block-timeline--alternate .block-timeline__entry::before {
+    inset-inline-start: calc(50% - var(--block-timeline-line) / 2);
+  }
+
+  .block-timeline--alternate .block-timeline__marker {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .block-timeline--alternate .block-timeline__entry:nth-child(odd) > .block-timeline__body {
+    grid-column: 1;
+    grid-row: 1;
+    align-items: flex-end;
+    text-align: end;
+  }
+
+  .block-timeline--alternate .block-timeline__entry:nth-child(even) > .block-timeline__body {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  /* Horizontal: the entries along the line, scrolling sideways past the
+     column's edge. */
+  .block-timeline--horizontal .block-timeline__scroller {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+
+  .block-timeline--horizontal .block-timeline__list {
+    display: grid;
+    grid-auto-columns: minmax(14rem, 1fr);
+    grid-auto-flow: column;
+    max-inline-size: none;
+  }
+
+  .block-timeline--horizontal .block-timeline__entry {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--spacing-space-04);
+    align-content: start;
+    padding-block-end: 0;
+    padding-inline-end: var(--block-timeline-gap);
+  }
+
+  .block-timeline--horizontal .block-timeline__entry:last-child {
+    padding-inline-end: 0;
+  }
+
+  .block-timeline--horizontal .block-timeline__entry::before {
+    inset-block: calc((var(--block-timeline-marker) - var(--block-timeline-line)) / 2) auto;
+    inset-inline: calc(var(--block-timeline-marker) + var(--spacing-space-02))
+      var(--spacing-space-02);
+    inline-size: auto;
+    block-size: var(--block-timeline-line);
+  }
+
+  .block-timeline--horizontal .block-timeline__body {
+    padding-block-start: 0;
+  }
+}

@@ -1,0 +1,346 @@
+/*
+ * Careers: a company's open roles, grouped by department, with a filter to
+ * narrow them to one.
+ *
+ *   section.block-section.block-careers.block-careers--filter-{filter}.block-careers--align-{align}
+ *     div.block-section__inner
+ *       div.block-careers__layout
+ *         SectionHeader (lg)                                  (if a title)
+ *         div.block-careers__body
+ *           tabs:   div.tabs.block-careers__tabs              (Tabs, underline; "all" first)
+ *                     div.tabs__list                          (scrolls when the tabs overflow)
+ *                     div.tabs__panels > div.tabs__panel      (one per tab; only the chosen one is filled)
+ *                       the openings
+ *           select: div.block-careers__controls
+ *                     div.block-careers__filter
+ *                       div.select-field                      (Select; its label is visually hidden)
+ *           p.block-careers__status[role=status]              (if a filter; visually hidden)
+ *           select, none: the openings
+ *         div.block-careers__footer                           (if any)
+ *
+ * The openings, when there are any:
+ *
+ *   div.block-careers__groups
+ *     div.block-careers__group
+ *       div.block-careers__group-header                       (if the group has a name)
+ *         h3.block-careers__department
+ *         span.block-careers__count
+ *           span.tag[aria-hidden]                             (the number)
+ *           span.block-careers__count-label                   (visually hidden: "Openings: 3")
+ *       ul.block-careers__list
+ *         li.block-careers__job[.block-careers__job--linked]
+ *           div.block-careers__main
+ *             div.block-careers__heading
+ *               h4.block-careers__title                       (its text, or a.btn.block-careers__link)
+ *               div.block-careers__tags > span.tag            (if any)
+ *             p.block-careers__description                    (if any)
+ *           ul.block-careers__facts                           (if a location or a type)
+ *             li.block-careers__fact.block-careers__fact--location
+ *             li.block-careers__fact.block-careers__fact--type
+ *
+ * and div.block-careers__empty in their place when there are none.
+ *
+ * A job is a row: its title, tags and description, then where and how. From
+ * 45rem the facts sit at the row's end, beside the text. A job with a link is
+ * one link, its title, stretched over the whole row by its `::after`, so a
+ * click anywhere follows it and a screen reader hears the title alone as the
+ * link's name.
+ */
+
+.block-careers__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-careers__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  min-inline-size: 0;
+}
+
+/* ─── the filter ───────────────────────────────────────────────────────── */
+
+/* As FeatureTabs: the tabs keep to one line and the list scrolls when they
+   don't fit. Its rule is drawn inside the list, so the selected tab's bar
+   still covers it, and a focus ring is drawn inside the tab, where the list's
+   clipping can't cut it. */
+.block-careers .tabs__list {
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-block-end: none;
+  box-shadow: inset 0 -1px 0 var(--color-border-primary);
+  scrollbar-width: thin;
+}
+
+.block-careers .tabs__tab {
+  flex: none;
+  margin-block-end: 0;
+}
+
+.block-careers .tabs__tab:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Centred while the tabs fit, and from the start once they scroll. */
+.block-careers--align-center .tabs__tab:first-child {
+  margin-inline-start: auto;
+}
+
+.block-careers--align-center .tabs__tab:last-child {
+  margin-inline-end: auto;
+}
+
+.block-careers .tabs__panel {
+  padding-block: var(--spacing-space-06) 0;
+}
+
+/* The panels that aren't chosen are empty and hidden; the chosen one's ring
+   is drawn inside it, clear of the rows' rules. */
+.block-careers .tabs__panel:focus-visible {
+  outline-offset: var(--spacing-space-01);
+}
+
+.block-careers__controls {
+  display: flex;
+}
+
+.block-careers--align-center .block-careers__controls {
+  justify-content: center;
+}
+
+.block-careers__filter {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  max-inline-size: 20rem;
+}
+
+/* The Select's label names it for a screen reader, and the chosen department
+   says what it is to everyone else. Two classes, over Field's own. */
+.block-careers__filter .field__label,
+.block-careers__status,
+.block-careers__count-label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ─── groups ───────────────────────────────────────────────────────────── */
+
+.block-careers__groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+  min-inline-size: 0;
+}
+
+.block-careers__group {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.block-careers__group-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-03);
+  min-inline-size: 0;
+  padding-block-end: var(--spacing-space-04);
+}
+
+.block-careers__department {
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--color-content-primary);
+  overflow-wrap: anywhere;
+}
+
+.block-careers__count {
+  display: inline-flex;
+  flex: none;
+  position: relative;
+}
+
+/* ─── a job ────────────────────────────────────────────────────────────── */
+
+.block-careers__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--color-border-primary);
+}
+
+.block-careers__job {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+  min-inline-size: 0;
+  padding-block: var(--spacing-space-05);
+  border-block-end: 1px solid var(--color-border-primary);
+}
+
+.block-careers__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+  min-inline-size: 0;
+}
+
+.block-careers__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02) var(--spacing-space-03);
+  min-inline-size: 0;
+}
+
+.block-careers__title,
+.block-careers__description {
+  margin: 0;
+}
+
+.block-careers__title {
+  min-inline-size: 0;
+  color: var(--color-content-primary);
+  overflow-wrap: anywhere;
+}
+
+.block-careers__description {
+  color: var(--color-content-secondary);
+}
+
+.block-careers__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-02);
+}
+
+.block-careers__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-01) var(--spacing-space-04);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  color: var(--color-content-secondary);
+}
+
+/* A dot between two facts on one line, in the middle of the gap. Drawn, not
+   written, so it is never read out. It hangs in the gap before its fact, so
+   on a fact that wraps to a new line it falls outside the list, which clips
+   it. In the flow, not positioned: a positioned fact would paint over the
+   stretched link and take its clicks. */
+.block-careers__fact + .block-careers__fact::before {
+  display: inline-block;
+  inline-size: var(--spacing-space-01);
+  block-size: var(--spacing-space-01);
+  margin-inline: calc((var(--spacing-space-04) + var(--spacing-space-01)) / -2)
+    calc((var(--spacing-space-04) - var(--spacing-space-01)) / 2);
+  border-radius: var(--border-radius-full);
+  background-color: var(--color-content-tertiary);
+  vertical-align: middle;
+  content: "";
+}
+
+/* ─── a linked job ─────────────────────────────────────────────────────── */
+
+.block-careers__job--linked {
+  position: relative;
+}
+
+/* The title is the link, set as the title rather than as a button: it wraps,
+   and keeps the title's type and colour. Two classes, over Button's own. */
+.block-careers .block-careers__link {
+  display: inline;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  white-space: normal;
+}
+
+.block-careers__link::after {
+  position: absolute;
+  inset: 0 calc(var(--spacing-space-03) * -1);
+  border-radius: var(--border-radius-04);
+  content: "";
+}
+
+.block-careers__job--linked:hover .block-careers__link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The focus ring goes round the whole row the link covers. */
+.block-careers .block-careers__link:focus-visible {
+  outline: none;
+}
+
+.block-careers__link:focus-visible::after {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: -2px;
+}
+
+/* ─── empty, footer ────────────────────────────────────────────────────── */
+
+.block-careers__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-space-03);
+  padding-block: var(--spacing-space-08);
+  color: var(--color-content-secondary);
+  text-align: center;
+}
+
+.block-careers__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+  min-inline-size: 0;
+}
+
+.block-careers--align-center .block-careers__footer {
+  align-items: center;
+  text-align: center;
+}
+
+.block-careers__footer > :where(p, h2, h3, h4, h5, h6),
+.block-careers__empty > :where(p, h2, h3, h4, h5, h6) {
+  margin: 0;
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-careers__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-careers__job {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-space-08);
+  }
+
+  .block-careers__main {
+    flex: 1;
+  }
+
+  .block-careers__facts {
+    flex: none;
+    justify-content: flex-end;
+    max-inline-size: 40%;
+  }
+}

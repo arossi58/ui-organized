@@ -89,7 +89,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Testimonials",
     title: "Loved by product teams",
     description: "What the people who build with it say.",
     items,
@@ -101,7 +100,6 @@ export const Default: Story = {
   render: () => (
     <Testimonials
       data-testid="testimonials-grid"
-      eyebrow="Testimonials"
       title="Loved by product teams"
       description="What the people who build with it say."
       items={items}

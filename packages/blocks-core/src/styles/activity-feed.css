@@ -1,0 +1,331 @@
+/*
+ * ActivityFeed: things that happened, newest first, grouped by day.
+ *
+ *   section.block-activity-feed.block-activity-feed--{feed|timeline}[aria-labelledby]
+ *     div.block-activity-feed__header
+ *       div.block-activity-feed__heading
+ *         div.block-activity-feed__title-row
+ *           h*.block-activity-feed__title > span#id          (the title)
+ *           span.tag.block-activity-feed__count                (if unreadCount > 0)
+ *             span[aria-hidden] (the number) + span.block-activity-feed__sr ("Unread: 3")
+ *         p.block-activity-feed__description                 (if any)
+ *       div.block-activity-feed__actions                     (if mark-all-read shows, or actions)
+ *         button.block-activity-feed__mark-read              (if markAllReadLabel and anything unread)
+ *         (actions)
+ *     div.block-activity-feed__body[aria-busy]               (always; aria-busy only while loading)
+ *       section.block-activity-feed__group[aria-labelledby]  (per group)
+ *         h*.block-activity-feed__group-title#id
+ *         ul.block-activity-feed__list
+ *       div.block-activity-feed__ungrouped > ul.block-activity-feed__list   (flat items)
+ *         li.block-activity-feed__item(--unread)(--linked)
+ *           div.block-activity-feed__media > Avatar (aria-hidden) | FeaturedIcon     (feed)
+ *           div.block-timeline__marker > FeaturedIcon | span.block-timeline__dot.block-activity-feed__dot--{tone}   (timeline)
+ *           div.block-activity-feed__content
+ *             p.block-activity-feed__text > (text, or a.block-activity-feed__link / button.block-activity-feed__link)
+ *             p.block-activity-feed__detail                  (if any)
+ *             time.block-activity-feed__date[datetime]
+ *           span.block-activity-feed__unread > span.block-activity-feed__sr   (if unread)
+ *       div.block-activity-feed__loading                     (while loading: three skeleton rows)
+ *         div.block-activity-feed__skeleton > Skeleton (circle) + Skeleton (two lines)
+ *       div.block-activity-feed__empty                       (no items, not loading, an empty slot)
+ *     div.block-activity-feed__footer                        (if a footer)
+ *
+ * Not a section band: the root is the size container (`block-content`), so
+ * the header steps against the feed's own width. Narrow, the heading sits over
+ * its actions; from 30rem they share a row.
+ *
+ * The timeline's marker is Timeline's own (`block-timeline__marker` and
+ * `__dot`, sized by `--block-timeline-marker`, set on the list here), with the
+ * line drawn a piece at a time from each marker to the next, as Timeline does.
+ *
+ * A linked item is one link or button, its sentence, stretched over the whole
+ * row by its `::after`, as an entry card's title is.
+ */
+
+.block-activity-feed {
+  container: block-content / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+  min-inline-size: 0;
+}
+
+.block-activity-feed__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+}
+
+.block-activity-feed__heading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  min-inline-size: 0;
+}
+
+.block-activity-feed__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02);
+}
+
+.block-activity-feed__title,
+.block-activity-feed__description,
+.block-activity-feed__group-title,
+.block-activity-feed__text,
+.block-activity-feed__detail {
+  margin: 0;
+}
+
+.block-activity-feed__title {
+  color: var(--color-content-primary);
+}
+
+.block-activity-feed__description,
+.block-activity-feed__detail {
+  color: var(--color-content-secondary);
+}
+
+.block-activity-feed__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02);
+}
+
+.block-activity-feed__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+  min-inline-size: 0;
+}
+
+.block-activity-feed__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-02);
+}
+
+.block-activity-feed__group-title {
+  color: var(--color-content-secondary);
+}
+
+.block-activity-feed__list {
+  /* Timeline's marker box and line weight, for the timeline variant. */
+  --block-timeline-marker: var(--spacing-space-08);
+  --block-timeline-line: 2px;
+
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ─── an item ──────────────────────────────────────────────────────────── */
+
+.block-activity-feed__item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+  min-inline-size: 0;
+}
+
+.block-activity-feed--feed .block-activity-feed__list {
+  gap: var(--spacing-space-01);
+  margin-inline: calc(var(--spacing-space-02) * -1);
+}
+
+.block-activity-feed--feed .block-activity-feed__item {
+  padding: var(--spacing-space-02);
+  border-radius: var(--border-radius-03);
+}
+
+.block-activity-feed--feed .block-activity-feed__item--linked:hover {
+  background-color: var(--color-interactive-ghost-hover);
+}
+
+.block-activity-feed__media {
+  display: flex;
+  flex: none;
+}
+
+.block-activity-feed__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-space-005);
+  min-inline-size: 0;
+}
+
+.block-activity-feed__text {
+  color: var(--color-content-primary);
+  overflow-wrap: anywhere;
+}
+
+.block-activity-feed__date {
+  color: var(--color-content-tertiary);
+}
+
+/* The unread dot, at the row's end, on the sentence's first line. */
+.block-activity-feed__unread {
+  flex: none;
+  inline-size: var(--spacing-space-02);
+  block-size: var(--spacing-space-02);
+  margin-block-start: calc((var(--type-leading-body-medium) - var(--spacing-space-02)) / 2);
+  border-radius: var(--border-radius-full);
+  background-color: var(--color-interactive-primary-default);
+}
+
+.block-activity-feed__sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ─── a linked item ────────────────────────────────────────────────────── */
+
+/* The sentence is the link, set as the sentence rather than as a button: it
+   wraps, and keeps the sentence's type and colour. Two classes, over Button's own. */
+.block-activity-feed .block-activity-feed__link {
+  display: inline;
+  block-size: auto;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: none;
+  white-space: normal;
+}
+
+.block-activity-feed__link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--border-radius-03);
+  content: "";
+}
+
+.block-activity-feed .block-activity-feed__link:focus-visible {
+  outline: none;
+}
+
+.block-activity-feed__link:focus-visible::after {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+/* ─── timeline ─────────────────────────────────────────────────────────── */
+
+.block-activity-feed--timeline .block-activity-feed__item {
+  padding-block-end: var(--spacing-space-05);
+}
+
+.block-activity-feed--timeline .block-activity-feed__item:last-child {
+  padding-block-end: 0;
+}
+
+/* The stretch of line to the next item's marker, as Timeline draws it. */
+.block-activity-feed--timeline .block-activity-feed__item::before {
+  content: "";
+  position: absolute;
+  inset-block: calc(var(--block-timeline-marker) + var(--spacing-space-01)) var(--spacing-space-01);
+  inset-inline-start: calc((var(--block-timeline-marker) - var(--block-timeline-line)) / 2);
+  inline-size: var(--block-timeline-line);
+  border-radius: var(--border-radius-full);
+  background-color: var(--color-border-primary);
+}
+
+.block-activity-feed--timeline .block-activity-feed__item:last-child::before {
+  display: none;
+}
+
+.block-activity-feed--timeline .block-timeline__marker {
+  flex: none;
+}
+
+/* Down a little, so the sentence's first line sits on the marker's centre. */
+.block-activity-feed--timeline .block-activity-feed__content {
+  padding-block-start: calc((var(--block-timeline-marker) - var(--type-leading-body-medium)) / 2);
+}
+
+.block-activity-feed--timeline .block-activity-feed__unread {
+  margin-block-start: calc((var(--block-timeline-marker) - var(--spacing-space-02)) / 2);
+}
+
+/* A dot in its tone's colour. Neutral keeps Timeline's own. */
+.block-timeline__dot.block-activity-feed__dot--info {
+  background-color: var(--color-status-info);
+  box-shadow: 0 0 0 var(--spacing-space-015)
+    color-mix(in srgb, var(--color-status-info) 20%, transparent);
+}
+
+.block-timeline__dot.block-activity-feed__dot--success {
+  background-color: var(--color-status-success);
+  box-shadow: 0 0 0 var(--spacing-space-015)
+    color-mix(in srgb, var(--color-status-success) 20%, transparent);
+}
+
+.block-timeline__dot.block-activity-feed__dot--caution {
+  background-color: var(--color-status-caution);
+  box-shadow: 0 0 0 var(--spacing-space-015)
+    color-mix(in srgb, var(--color-status-caution) 20%, transparent);
+}
+
+.block-timeline__dot.block-activity-feed__dot--error {
+  background-color: var(--color-status-error);
+  box-shadow: 0 0 0 var(--spacing-space-015)
+    color-mix(in srgb, var(--color-status-error) 20%, transparent);
+}
+
+/* ─── loading, empty, footer ───────────────────────────────────────────── */
+
+.block-activity-feed__loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+}
+
+.block-activity-feed__skeleton {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+}
+
+.block-activity-feed__skeleton > :last-child {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.block-activity-feed__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02) var(--spacing-space-04);
+}
+
+@container block-content (min-width: 30rem) {
+  .block-activity-feed__header {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-space-03) var(--spacing-space-05);
+  }
+
+  .block-activity-feed__actions {
+    flex: none;
+    justify-content: flex-end;
+    max-inline-size: 100%;
+  }
+}

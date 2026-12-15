@@ -209,5 +209,13 @@ export function gapFor(
   const props = unsupportedArgs(target, story.args, propOrderOf(component));
   if (!props.length) return undefined;
 
-  return { reason: "unsupported-props", framework, label, packageName, symbol: target.symbol, props };
+  return {
+    reason: "unsupported-props",
+    framework,
+    label,
+    // The package the symbol really comes from: a block is in `-blocks`.
+    packageName: target.packageName ?? packageName,
+    symbol: target.symbol,
+    props,
+  };
 }

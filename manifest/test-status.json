@@ -6823,6 +6823,1182 @@
       "crossBrowser": {
         "status": "none"
       }
+    },
+    "feature-tabs": {
+      "name": "FeatureTabs",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "team": {
+      "name": "Team",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "timeline": {
+      "name": "Timeline",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "gallery": {
+      "name": "Gallery",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "banner": {
+      "name": "Banner",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "awards": {
+      "name": "Awards",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "integrations": {
+      "name": "Integrations",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "contact": {
+      "name": "Contact",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "locations": {
+      "name": "Locations",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "wizard": {
+      "name": "Wizard",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "cookie-consent": {
+      "name": "CookieConsent",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "status-page": {
+      "name": "StatusPage",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "reviews": {
+      "name": "Reviews",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "collection-header": {
+      "name": "CollectionHeader",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "detail-header": {
+      "name": "DetailHeader",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "blog-posts": {
+      "name": "BlogPosts",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "portfolio": {
+      "name": "Portfolio",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "careers": {
+      "name": "Careers",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "events": {
+      "name": "Events",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "changelog": {
+      "name": "Changelog",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "link-page": {
+      "name": "LinkPage",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "page-loader": {
+      "name": "PageLoader",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "product-card": {
+      "name": "ProductCard",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "product-grid": {
+      "name": "ProductGrid",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "product-header": {
+      "name": "ProductHeader",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "category-filters": {
+      "name": "CategoryFilters",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "cart": {
+      "name": "Cart",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "checkout": {
+      "name": "Checkout",
+      "category": "Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "auth-form": {
+      "name": "AuthForm",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "settings-section": {
+      "name": "SettingsSection",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "billing-overview": {
+      "name": "BillingOverview",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "profile-header": {
+      "name": "ProfileHeader",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "resource-page": {
+      "name": "ResourcePage",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "dashboard-panel": {
+      "name": "DashboardPanel",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "service-status": {
+      "name": "ServiceStatus",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "activity-feed": {
+      "name": "ActivityFeed",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "comment-thread": {
+      "name": "CommentThread",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "chat-panel": {
+      "name": "ChatPanel",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "kanban-board": {
+      "name": "KanbanBoard",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "todo-list": {
+      "name": "TodoList",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "event-calendar": {
+      "name": "EventCalendar",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
+    },
+    "onboarding-checklist": {
+      "name": "OnboardingChecklist",
+      "category": "App Blocks",
+      "visual": {
+        "status": "none"
+      },
+      "interaction": {
+        "status": "none"
+      },
+      "a11y": {
+        "status": "none"
+      },
+      "frameworkA11y": {
+        "status": "none"
+      },
+      "frameworkVisual": {
+        "status": "none"
+      },
+      "frameworkInteraction": {
+        "status": "none"
+      },
+      "tokens": {
+        "status": "none"
+      },
+      "crossBrowser": {
+        "status": "none"
+      }
     }
   }
 }

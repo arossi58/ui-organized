@@ -46,7 +46,7 @@ export const splitSectionUsage: UsageGuide = {
     'Give an image an `alt` that says what it shows, or `alt=""` when the text already says everything it does.',
   ],
   content: [
-    "Write the title as what the reader gets, and let the eyebrow name the feature.",
+    "Write the title as what the reader gets.",
     "Keep each point under the heading to one line.",
   ],
   related: [

@@ -97,7 +97,10 @@ const FANOUT = [
   [/^packages\/core\//, "@ui-organized/core, the shared source of truth"],
   [/^apps\/storybook\/src\/stories\//, null], // handled as a component path below
   [/^apps\/storybook\//, "the Storybook harness"],
-  [/^tooling\/parity\/browser\/(scenarios|fixtures)\//, null], // component paths below
+  // Component paths below. A file directly in `browser/fixtures/` (a shared
+  // `.svelte` fixture, a case list) is no one component's, so it falls through
+  // to the harness rule after this one.
+  [/^tooling\/parity\/browser\/(scenarios\/|fixtures\/[^/]+\/)/, null],
   [/^tooling\/parity\//, "the parity harness"],
   [/^tooling\/(eslint-config|tsconfig)\//, "the shared lint/TS configuration"],
   [
@@ -184,6 +187,21 @@ const CHARTS = [
  * `examples/blocks-smoke` is: no component gate, but the smoke gate runs.
  */
 const BLOCKS = /^packages\/(blocks-core|react-blocks|svelte-blocks|vue-blocks|angular-blocks)\//;
+
+/**
+ * The block parity cases' shared data and slot helper
+ * (`browser/fixtures/blockMarketing.ts`, `src/fixtures/blockSlots.ts`). Every
+ * block's parity case reads them, and nothing else does.
+ */
+const BLOCK_PARITY = /^tooling\/parity\/(browser|src)\/fixtures\/block[A-Z][^/]*\.tsx?$/;
+
+/**
+ * The parity harness's own modules, named where a component's file would be.
+ * COMPONENT would read `scenarios/scenario.ts` as a component called
+ * "scenario" and test nothing; they reach every scenario, so they run all.
+ */
+const PARITY_SHARED =
+  /^tooling\/parity\/(browser\/scenarios\/(index|scenario)|src\/cases\/(index|spec))\.tsx?$/;
 const BLOCK_SLUGS = [
   "section",
   "split-section",
@@ -199,6 +217,48 @@ const BLOCK_SLUGS = [
   "pricing",
   "footer",
   "header-nav",
+  "feature-tabs",
+  "team",
+  "timeline",
+  "gallery",
+  "banner",
+  "awards",
+  "integrations",
+  "contact",
+  "locations",
+  "wizard",
+  "cookie-consent",
+  "status-page",
+  "reviews",
+  "collection-header",
+  "detail-header",
+  "blog-posts",
+  "portfolio",
+  "careers",
+  "events",
+  "changelog",
+  "link-page",
+  "page-loader",
+  "product-card",
+  "product-grid",
+  "product-header",
+  "category-filters",
+  "cart",
+  "checkout",
+  "auth-form",
+  "settings-section",
+  "billing-overview",
+  "profile-header",
+  "resource-page",
+  "dashboard-panel",
+  "service-status",
+  "activity-feed",
+  "comment-thread",
+  "chat-panel",
+  "kanban-board",
+  "todo-list",
+  "event-calendar",
+  "onboarding-checklist",
 ];
 
 /**
@@ -241,9 +301,13 @@ function classify(files) {
       continue;
     }
 
-    if (BLOCKS.test(file)) {
+    if (BLOCKS.test(file) || BLOCK_PARITY.test(file)) {
       for (const slug of BLOCK_SLUGS) components.add(slug);
       continue;
+    }
+
+    if (PARITY_SHARED.test(file)) {
+      return { mode: "full", components: [], reason: `${file} — the parity harness` };
     }
 
     // Skipped for the component gates, but `touchedPackages` below still sees

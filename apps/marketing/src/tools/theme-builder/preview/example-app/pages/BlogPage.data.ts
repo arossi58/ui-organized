@@ -1,11 +1,16 @@
 /**
- * The Mossway Journal: the post on screen, its comments, and the rest of the
- * Journal for "More from the Journal". The article is a list of blocks so the
- * public page and the editor render the same words.
+ * The Mossway Journal: the post the editor has open, its comments, and the
+ * rest of the Journal for the index and "More from the Journal". That post's
+ * article is a list of blocks so the public page and the editor render the
+ * same words; the others are a couple of paragraphs each.
  */
 
 export const POST = {
+  id: "basil",
   slug: "basil-all-winter",
+  /** The post's name where its whole title won't fit, as in a breadcrumb. */
+  shortTitle: "Basil all winter",
+  tags: ["Growing guides", "Herbs", "Lighting", "Pruning"],
   title: "Basil all winter: a growing guide for short days",
   dek: "Basil is a summer plant that hates a dim, cold windowsill. Here is how to keep a pot of it bushy and sweet from November to March, with or without a Pod.",
   section: "Growing guides",
@@ -125,13 +130,18 @@ export interface BlogComment {
   customerId?: string;
   teamId?: string;
   when: string;
+  /** The same moment, as a machine reads it. */
+  at: string;
   text: string;
   likes: number;
+  /** The comment this answers. Replies go one level deep. */
+  replyTo?: string;
 }
 
 export const COMMENTS: BlogComment[] = [
   {
     id: "k1",
+    at: "2026-11-30T08:12",
     customerId: "c08",
     when: "2 hours ago",
     text: "Aarhus gets about seven hours of daylight in December, so this is very timely. I moved my Pod off the windowsill after reading this and the cold glass explains a lot.",
@@ -139,6 +149,8 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k2",
+    at: "2026-11-30T09:05",
+    replyTo: "k1",
     teamId: "christopher",
     when: "1 hour ago",
     text: "Artie, that move alone should help within a week. If the top leaves stay pale after that, bump the intensity to 90% in the app.",
@@ -146,6 +158,7 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k3",
+    at: "2026-11-29T18:40",
     customerId: "c05",
     when: "Yesterday",
     text: "My nonna would say the same about pinching out the flowers, only louder. Genovese from the Herb Seed Pods has been the best I've grown indoors.",
@@ -153,6 +166,7 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k4",
+    at: "2026-11-29T15:22",
     customerId: "c03",
     when: "Yesterday",
     text: "Does follow sunrise still work in Toronto in January, when sunrise is close to 8am? I'd rather the light was on when I make breakfast.",
@@ -160,6 +174,8 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k5",
+    at: "2026-11-29T16:03",
+    replyTo: "k4",
     teamId: "meadow",
     when: "Yesterday",
     text: "It does, and that's what earliestStart is for. Set it to 06:30 and the day starts then even when the sun is later. The 14 hours still count from that start.",
@@ -167,6 +183,7 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k6",
+    at: "2026-11-28T21:47",
     customerId: "c09",
     when: "28 Nov",
     text: "Reading this in a Melbourne summer, where my basil is trying to flower every other day. The pruning routine works just as well in reverse.",
@@ -174,6 +191,7 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k7",
+    at: "2026-11-28T12:30",
     customerId: "c12",
     when: "28 Nov",
     text: "Halved my watering on the strength of the light-before-water section. Two weeks on, no more yellow bottom leaves.",
@@ -181,6 +199,7 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k8",
+    at: "2026-11-27T19:15",
     customerId: "c06",
     when: "27 Nov",
     text: "Any advice for Thai basil? Mine grows twice as fast and goes woody by week five.",
@@ -188,6 +207,7 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k9",
+    at: "2026-11-27T10:02",
     customerId: "c01",
     when: "27 Nov",
     text: "Can confirm the Leeds windowsill figure. Mine looked exactly like the left half of Figure 1 before I bought the Pod.",
@@ -195,6 +215,7 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k10",
+    at: "2026-11-26T08:44",
     customerId: "c10",
     when: "26 Nov",
     text: "A cup a week from three plants matches what I get. I'd add: pick in the morning, the leaves are sweeter.",
@@ -202,15 +223,23 @@ export const COMMENTS: BlogComment[] = [
   },
   {
     id: "k11",
+    at: "2026-11-26T07:31",
     customerId: "c02",
     when: "26 Nov",
     text: "Would love the same guide for coriander. It bolts in my kitchen no matter what I do.",
     likes: 12,
   },
+  {
+    id: "k12",
+    teamId: "vinny",
+    when: "26 Nov",
+    at: "2026-11-26T09:10",
+    replyTo: "k11",
+    text: "Furio, coriander is next on the Journal's list. Short version until then: sow every three weeks and keep the light at 12 hours, not 14.",
+    likes: 4,
+  },
 ];
 
-/** Comments shown before "Show more". */
-export const COMMENTS_SHOWN = 3;
 
 // ─── The rest of the Journal ──────────────────────────────────────────────────
 
@@ -221,7 +250,11 @@ export interface JournalPost {
   section: "Growing guides" | "Recipes" | "Product news" | "Field notes";
   authorId: string;
   date: string;
+  /** The same date for machines, for the `<time>` element. */
+  dateTime: string;
   minutes: number;
+  /** The post itself, a paragraph each, under its excerpt. */
+  body: string[];
 }
 
 export const MORE_POSTS: JournalPost[] = [
@@ -233,6 +266,11 @@ export const MORE_POSTS: JournalPost[] = [
     authorId: "christopher",
     date: "24 Nov 2026",
     minutes: 4,
+    dateTime: "2026-11-24",
+    body: [
+      "Chili plants are greedy for light. Basil is content with fourteen hours of it, but a Scotch bonnet wants sixteen before it sets fruit, so the new pods ship with a schedule of their own that the app offers the first time you slot one in.",
+      "The four varieties run from Padrón, which is mild nine times out of ten, through jalapeño and cayenne to the Scotch bonnet. Start them all on the same day and you will be picking Padróns in week eight and still waiting on the bonnets in week fourteen. They are worth it.",
+    ],
   },
   {
     id: "sensor",
@@ -242,6 +280,11 @@ export const MORE_POSTS: JournalPost[] = [
     authorId: "meadow",
     date: "17 Nov 2026",
     minutes: 7,
+    dateTime: "2026-11-17",
+    body: [
+      "The probe wakes every ten minutes, takes three readings in under a second and goes back to sleep. Almost all of its life is spent doing nothing, which is how one AA battery lasts a year.",
+      "Moisture is measured by capacitance, not by passing a current through the soil, so there is no metal to corrode. The light reading comes from the same kind of sensor a phone uses to dim its screen, tuned to the wavelengths a leaf cares about.",
+    ],
   },
   {
     id: "salads",
@@ -251,6 +294,11 @@ export const MORE_POSTS: JournalPost[] = [
     authorId: "silvio",
     date: "10 Nov 2026",
     minutes: 5,
+    dateTime: "2026-11-10",
+    body: [
+      "The trick is to stagger. Sow butterhead in two pods on day one, rocket in two more a week later and mizuna a week after that, and something is always at the cut-and-come-again stage.",
+      "Take the outer leaves and leave the heart, and a butterhead will give you three or four bowls before it bolts. Rocket turns peppery as it ages, so pick it young for salads and let one plant run on for pizza.",
+    ],
   },
   {
     id: "pod-max",
@@ -260,6 +308,11 @@ export const MORE_POSTS: JournalPost[] = [
     authorId: "vinny",
     date: "3 Nov 2026",
     minutes: 6,
+    dateTime: "2026-11-03",
+    body: [
+      "Six pods is not just more basil. It is enough room to grow something tall beside something bushy without one shading the other, which the three-pod garden never managed.",
+      "The arm lifts another 14 cm, so a dwarf tomato can reach its full height under the light. The tank holds four litres, which is about three weeks between top-ups with a full garden in midsummer.",
+    ],
   },
   {
     id: "mint",
@@ -269,6 +322,11 @@ export const MORE_POSTS: JournalPost[] = [
     authorId: "christopher",
     date: "27 Oct 2026",
     minutes: 5,
+    dateTime: "2026-10-27",
+    body: [
+      "Mint spreads by runners, and in a shared tank those runners go looking for every other plant's roots. Left alone, it will have the whole garden in about two months.",
+      "Give it the end pod, trim the roots that leave its basket once a month, and cut it hard every time you make tea. A mint plant that is harvested often puts its energy into leaves instead of conquest.",
+    ],
   },
   {
     id: "pesto",
@@ -278,6 +336,11 @@ export const MORE_POSTS: JournalPost[] = [
     authorId: "adriana",
     date: "20 Oct 2026",
     minutes: 6,
+    dateTime: "2026-10-20",
+    body: [
+      "One good harvest from a mature Pod is about 60 grams of leaves, which is exactly one jar. Pick in the morning, when the leaves are at their sweetest, and make it the same day.",
+      "The walnut version is rounder and a little bitter, and it keeps its colour longer. The winter one swaps half the basil for flat-leaf parsley, for the weeks when the plant is growing slower than you are eating.",
+    ],
   },
   {
     id: "spectrum",
@@ -287,6 +350,11 @@ export const MORE_POSTS: JournalPost[] = [
     authorId: "meadow",
     date: "13 Oct 2026",
     minutes: 8,
+    dateTime: "2026-10-13",
+    body: [
+      "Red and blue light is what a plant uses most, and LEDs that make only those two colours are cheap and efficient. They also turn a kitchen the colour of a nightclub and make every leaf look black.",
+      "Full-spectrum white costs about eight percent more power for the same growth. In return you can see that your basil is green, spot a yellowing leaf the day it starts, and leave the garden on while you eat.",
+    ],
   },
   {
     id: "holiday",
@@ -296,6 +364,11 @@ export const MORE_POSTS: JournalPost[] = [
     authorId: "carmela",
     date: "6 Oct 2026",
     minutes: 4,
+    dateTime: "2026-10-06",
+    body: [
+      "Fill the tank to the line, cut everything back by a third and turn on holiday mode in the app. The light shortens its day by two hours, the plants slow down, and the water lasts roughly twice as long.",
+      "What not to do is switch the garden off. A week of darkness will not kill basil, but it will stretch it thin and pale, and it takes about as long again to recover.",
+    ],
   },
   {
     id: "chives",
@@ -305,9 +378,18 @@ export const MORE_POSTS: JournalPost[] = [
     authorId: "christopher",
     date: "29 Sep 2026",
     minutes: 3,
+    dateTime: "2026-09-29",
+    body: [
+      "Chives are up in five days and ready to cut in twenty one. They are also nearly impossible to kill, which makes them the pod we suggest to anyone who has lost a basil.",
+      "Cut them two centimetres above the base, a whole clump at a time, instead of snipping the tips. The plant regrows from the bottom, so a blunt haircut leaves brown ends that never recover.",
+    ],
   },
 ];
 
-export const POSTS_PER_PAGE = 3;
+/** A page of the Journal's index: six cards, two rows of three. */
+export const POSTS_PER_PAGE = 6;
+
+/** The index's first page with nothing narrowing it: the newest post large, then six. */
+export const POSTS_ON_FRONT_PAGE = 7;
 
 export const JOURNAL_SECTIONS = ["Growing guides", "Recipes", "Product news", "Field notes"] as const;

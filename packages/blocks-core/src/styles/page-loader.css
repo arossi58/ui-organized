@@ -1,0 +1,129 @@
+/*
+ * PageLoader: what a route, or one region of it, shows while it loads.
+ *
+ *   div.block-page-loader.block-page-loader--{variant}(.block-page-loader--fill)
+ *       (.block-page-loader--wrapping)(.block-page-loader--active)
+ *     div.block-page-loader__content([aria-busy=true][inert])   (if it wraps children)
+ *     div.block-page-loader__indicator[role=status]              (while it shows)
+ *       spinner:
+ *         span.spinner[aria-hidden]
+ *         span.block-page-loader__label                          (if the label shows)
+ *       bar:
+ *         div.block-page-loader__bar[aria-hidden] > div.progress
+ *
+ * On its own it is the whole area: at least 12rem tall and as tall as its
+ * container when that has a height, or the whole window with `fill`, on the
+ * page's surface, once it shows (`--active`). A spinner sits in the middle of the area, a bar along its
+ * top edge.
+ *
+ * Wrapping children it is their box, no more: the indicator lies over them
+ * (over the window, with `fill`) while it shows, and they dim under it. Not
+ * loading, the wrapper and the content's box stay, so nothing the children
+ * hold is thrown away when the load ends.
+ *
+ * The indicator is not rendered until it shows: after the delay, and never on
+ * the server when there is one.
+ */
+
+.block-page-loader {
+  position: relative;
+  box-sizing: border-box;
+  color: var(--color-content-primary);
+}
+
+/* ─── on its own ───────────────────────────────────────────────────────── */
+
+.block-page-loader:not(.block-page-loader--wrapping) {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 12rem;
+}
+
+.block-page-loader--bar:not(.block-page-loader--wrapping) {
+  place-items: start stretch;
+}
+
+/* Over the window, but only once it shows: a loader still waiting out its
+   delay must not blank the page it is about to cover. */
+.block-page-loader--fill:not(.block-page-loader--wrapping) {
+  display: none;
+}
+
+.block-page-loader--fill.block-page-loader--active:not(.block-page-loader--wrapping) {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-index-dialog);
+  display: grid;
+  min-block-size: 0;
+  background-color: var(--color-surface-primary);
+}
+
+/* ─── over its children ────────────────────────────────────────────────── */
+
+.block-page-loader__content {
+  transition: opacity 150ms ease;
+}
+
+.block-page-loader--active > .block-page-loader__content {
+  opacity: 0.4;
+}
+
+.block-page-loader--wrapping > .block-page-loader__indicator {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.block-page-loader--wrapping.block-page-loader--fill > .block-page-loader__indicator {
+  position: fixed;
+  z-index: var(--z-index-dialog);
+}
+
+.block-page-loader--wrapping.block-page-loader--bar > .block-page-loader__indicator {
+  inset-block-end: auto;
+}
+
+/* ─── the indicator ────────────────────────────────────────────────────── */
+
+.block-page-loader__indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-space-03);
+}
+
+.block-page-loader--bar > .block-page-loader__indicator {
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+/* A label long enough to wrap stays under the spinner. */
+.block-page-loader__label {
+  color: var(--color-content-secondary);
+  text-align: center;
+}
+
+.block-page-loader__bar {
+  inline-size: 100%;
+}
+
+/* Square ends, edge to edge: a bar along the top of a page, not a control in
+   it. Two classes, to hold over Progress's own in either import order. */
+.block-page-loader__bar .progress__track {
+  border-radius: 0;
+}
+
+/* Progress stills its own sweep; this holds that inside a loader whatever the
+   import order, and stops the children's dimming from fading. */
+@media (prefers-reduced-motion: reduce) {
+  .block-page-loader__bar .progress__indicator {
+    animation: none;
+  }
+
+  .block-page-loader__content {
+    transition: none;
+  }
+}

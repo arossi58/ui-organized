@@ -1,35 +1,38 @@
 import { useRef, useState, type FormEvent } from "react";
 import {
   Button,
+  EmptyState,
   Icon,
   Input,
   SectionFooter,
-  SectionHeader,
-  Tabs,
   Tag,
   VideoEmbed,
   useToastManager,
-  type TabItem,
 } from "@ui-organized/react";
 import {
+  Banner,
   CallToAction,
   ComparisonTable,
+  CookieConsent,
   FAQ,
   FeatureGrid,
+  FeatureTabs,
   Footer,
-  Grid,
   HeaderNav,
   Hero,
+  Integrations,
   LogoCloud,
   Metrics,
   Pricing,
-  Section,
   SplitSection,
   Testimonials,
   type ComparisonGroup,
+  type ConsentCategory,
   type FAQItem,
+  type FeatureTabsItem,
   type FooterColumn,
   type HeaderNavItem,
+  type IntegrationsFilter,
   type LogoCloudItem,
   type PricingPeriod,
   type PricingTier,
@@ -47,10 +50,12 @@ import styles from "./LandingPage.module.css";
  * or opens another of Mossway's pages in the app.
  *
  * Built from the design system's blocks, the way a team would build it: a
- * HeaderNav, a Hero, a LogoCloud, a SplitSection, Metrics, a FeatureGrid,
- * Pricing and a ComparisonTable, Testimonials, an FAQ, a CallToAction and a
- * Footer, with plain Sections for the parts no block covers. What is left in the CSS
- * module is Mossway's own: its wordmark, the hero art, the tour's app screens.
+ * Banner over a HeaderNav, a Hero, a LogoCloud, a SplitSection, Metrics, a
+ * FeatureGrid, FeatureTabs for the tour, Integrations, Pricing and a
+ * ComparisonTable, Testimonials, an FAQ, a CallToAction and a Footer, with a
+ * CookieConsent banner riding the foot of the page until it is answered. What
+ * is left in the CSS module is Mossway's own: its wordmark, the hero art, the
+ * tour's app screens.
  */
 
 const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
@@ -94,7 +99,7 @@ function scrollIntoMain(el: HTMLElement | null | undefined, offset: number) {
   scroller.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
 }
 
-type SectionId = "top" | "film" | "features" | "tour" | "pricing" | "reviews" | "faq";
+type SectionId = "top" | "film" | "features" | "tour" | "integrations" | "pricing" | "reviews" | "faq";
 
 // ─── Content ──────────────────────────────────────────────────────────────────
 
@@ -324,6 +329,75 @@ const REVIEWS: TestimonialItem[] = TESTIMONIALS.map((t) => {
   };
 });
 
+/** What a Pod connects to. Capabilities, not logos: each is drawn with one of the app's icons. */
+const CONNECTS: IntegrationsFilter = {
+  allLabel: "All",
+  categories: [
+    { id: "home", label: "Smart home" },
+    { id: "automation", label: "Automation" },
+    { id: "developers", label: "Developers" },
+  ],
+};
+
+const CONNECTIONS: { name: string; body: string; icon: AppIcon; categories: string[]; docs?: string }[] = [
+  {
+    name: "Apple Home",
+    body: "Add a Pod with the code under its tank, then dim the light or check the water from Control Centre.",
+    icon: "home",
+    categories: ["home"],
+  },
+  {
+    name: "Google Home",
+    body: "See every Pod beside your lamps and speakers, and ask how the basil is doing.",
+    icon: "home",
+    categories: ["home"],
+  },
+  {
+    name: "Matter",
+    body: "Pod 2 and Pod Max are Matter devices over Wi-Fi, so they join whichever hub you already have.",
+    icon: "wifi",
+    categories: ["home"],
+  },
+  {
+    name: "Voice assistants",
+    body: "\"Is the tank low?\" gets a straight answer, and \"goodnight\" dims the light early.",
+    icon: "chat",
+    categories: ["home", "automation"],
+  },
+  {
+    name: "Sunrise schedules",
+    body: "The light follows your local sunrise by default. Shift it later for a bedroom, or earlier for a head start.",
+    icon: "sun",
+    categories: ["automation"],
+  },
+  {
+    name: "Calendar",
+    body: "Harvest days and top-up reminders land in the calendar you already use.",
+    icon: "schedule",
+    categories: ["automation"],
+  },
+  {
+    name: "Holiday mode",
+    body: "Share your trip dates and the Pod slows growth while you're away, then picks back up the day you land.",
+    icon: "clock",
+    categories: ["automation"],
+  },
+  {
+    name: "Webhooks",
+    body: "Hear the moment a tank runs low or a sensor's battery does, on a URL of your own.",
+    icon: "zap",
+    categories: ["automation", "developers"],
+    docs: "Read the webhook guide",
+  },
+  {
+    name: "Mossway API",
+    body: "Read soil, light and water for every Pod and Soil Sensor, with a JavaScript SDK to start from.",
+    icon: "code",
+    categories: ["developers"],
+    docs: "Open the docs",
+  },
+];
+
 const QUESTIONS: FAQItem[] = [
   {
     id: "harvest",
@@ -476,37 +550,30 @@ function TourVisual({ step }: { step: "grow" | "monitor" | "harvest" }) {
   );
 }
 
-/** The text and the picture side by side where the section has room, a Grid of two. */
-function TourPanel({
-  step,
-  title,
-  body,
-  points,
-}: {
-  step: "grow" | "monitor" | "harvest";
-  title: string;
-  body: string;
-  points: string[];
-}) {
-  const icon = useAppIcon();
-  return (
-    <Grid columns={2} gap="lg" className={styles.tourPanel}>
-      <div className={styles.tourText}>
-        <h3 className={styles.tourTitle}>{title}</h3>
-        <p className={styles.tourBody}>{body}</p>
-        <ul className={styles.checks}>
-          {points.map((p) => (
-            <li key={p}>
-              <Icon name={icon("check")} size={16} />
-              {p}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <TourVisual step={step} />
-    </Grid>
-  );
-}
+/** What the site would set, one switch each. Only the first is needed to shop. */
+const COOKIES: ConsentCategory[] = [
+  {
+    id: "necessary",
+    label: "Strictly necessary",
+    description: "Your cart, your sign-in and this choice. The shop can't run without them.",
+    required: true,
+  },
+  {
+    id: "preferences",
+    label: "Preferences",
+    description: "Your currency, your units and the garden you last looked at.",
+  },
+  {
+    id: "analytics",
+    label: "Analytics",
+    description: "Which pages get read and where people give up, counted without names.",
+  },
+  {
+    id: "marketing",
+    label: "Marketing",
+    description: "Lets us show Mossway ads on other sites to people who have visited.",
+  },
+];
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
@@ -522,6 +589,9 @@ export function LandingPage() {
   const [period, setPeriod] = useState("yearly");
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string | undefined>();
+  // The cookie banner shows until it is answered, and again from the footer's
+  // link. The answer lives here and nowhere else: no cookie is ever set.
+  const [cookiesOpen, setCookiesOpen] = useState(true);
 
   const jump = (id: SectionId) => {
     const target = rootRef.current?.querySelector<HTMLElement>(`[data-section="${id}"]`);
@@ -601,6 +671,8 @@ export function LandingPage() {
       ],
     },
     { label: "Pricing", onClick: () => jump("pricing") },
+    { label: "About", onClick: () => go("about") },
+    { label: "Contact", onClick: () => go("contact") },
     { label: "Blog", onClick: () => go("blog") },
     { label: "Docs", onClick: () => go("docs") },
   ];
@@ -618,6 +690,7 @@ export function LandingPage() {
     {
       title: "Learn",
       links: [
+        { label: "Set up your Pod", onClick: () => go("get-started") },
         { label: "Growing guides", onClick: () => go("blog") },
         { label: "Help centre", onClick: () => go("docs") },
         { label: "FAQ", onClick: () => jump("faq") },
@@ -626,58 +699,61 @@ export function LandingPage() {
     {
       title: "Company",
       links: [
+        { label: "About", onClick: () => go("about") },
+        { label: "Contact", onClick: () => go("contact") },
         { label: "Journal", onClick: () => go("blog") },
         { label: "Brand and press", onClick: () => go("style-guide") },
         { label: "Reviews", onClick: () => jump("reviews") },
+        { label: "Cookie settings", onClick: () => setCookiesOpen(true) },
       ],
     },
   ];
 
-  const tourTabs: TabItem[] = [
+  const tour: FeatureTabsItem[] = [
     {
-      value: "grow",
+      id: "grow",
       label: "Grow",
-      content: (
-        <TourPanel
-          step="grow"
-          title="Drop in a pod and press start"
-          body="Each pod holds its seeds, nutrients and a plant-based grow sponge. Fill the tank, click a pod into place, and the light sets a schedule for whatever you planted."
-          points={["Sprouts in five to ten days", "Light follows your local sunrise and sunset", "A pump quieter than a fridge"]}
-        />
-      ),
+      icon: icon("leaf"),
+      title: "Drop in a pod and press start",
+      description:
+        "Each pod holds its seeds, nutrients and a plant-based grow sponge. Fill the tank, click a pod into place, and the light sets a schedule for whatever you planted. Sprouts show in five to ten days, behind a pump quieter than a fridge.",
+      action: { label: "See all 40 varieties", onClick: () => go("store") },
+      media: <TourVisual step="grow" />,
     },
     {
-      value: "monitor",
+      id: "monitor",
       label: "Monitor",
-      content: (
-        <TourPanel
-          step="monitor"
-          title="Your garden, on your phone"
-          body="The Mossway app shows water, light and growth for every pod, and only nudges you when something needs a hand."
-          points={["Low-water alert two days ahead", "Holiday mode slows growth while you're away", "Works with Apple Home and Google Home"]}
-        />
-      ),
+      icon: icon("smartphone"),
+      title: "Your garden, on your phone",
+      description:
+        "The Mossway app shows water, light and growth for every pod, and only nudges you when something needs a hand: a low-water alert two days ahead, and Holiday mode to slow growth while you're away.",
+      action: { label: "What it connects to", onClick: () => jump("integrations") },
+      media: <TourVisual step="monitor" />,
     },
     {
-      value: "harvest",
+      id: "harvest",
       label: "Harvest",
-      content: (
-        <TourPanel
-          step="harvest"
-          title="Cut it, cook it, and it grows back"
-          body="Most herbs are ready in about four weeks. Trim from the top and they keep coming for months, and the app tells you which pod to cut first."
-          points={[
-            "About 40 g of basil a week from six pods",
-            "A reminder when each pod is ready",
-            `Fresh pods from ${usd.format(HERBS.price)} a pack, or on a plan`,
-          ]}
-        />
-      ),
+      icon: icon("check"),
+      title: "Cut it, cook it, and it grows back",
+      description: `Most herbs are ready in about four weeks. Trim from the top and they keep coming for months, about 40 g of basil a week from six pods, and the app tells you which pod to cut first. Fresh pods are ${usd.format(HERBS.price)} a pack, or less on a plan.`,
+      action: { label: "Compare pod plans", onClick: () => jump("pricing") },
+      media: <TourVisual step="harvest" />,
     },
   ];
 
   return (
     <div className={styles.landing} ref={rootRef}>
+      <Banner
+        tone="subtle"
+        dismissible
+        icon={icon("tag")}
+        title="Winter sale:"
+        message="up to 20% off lighting and chili pods, today only."
+        action={{ label: "Shop the sale", onClick: () => go("store") }}
+        renderLink={asButton}
+        regionLabel="Winter sale"
+      />
+
       <HeaderNav
         ref={headerRef}
         sticky
@@ -759,7 +835,6 @@ export function LandingPage() {
 
       <Metrics
         data-section="numbers"
-        eyebrow="Mossway in numbers"
         title="Growing in kitchens everywhere"
         items={[
           { id: "gardens", label: "Gardens growing", value: "48,200", delta: "+31%", trend: "up", description: "since last spring" },
@@ -797,17 +872,48 @@ export function LandingPage() {
         }
       />
 
-      <Section data-section="tour">
-        <div className={styles.stack}>
-          <SectionHeader
-            size="lg"
-            align="center"
-            title="How Pod Max works"
-            description="Three steps, and the app keeps track of the timing."
+      <FeatureTabs
+        data-section="tour"
+        align="center"
+        title="How Pod Max works"
+        description="Three steps, and the app keeps track of the timing."
+        items={tour}
+        renderLink={asButton}
+      />
+
+      <Integrations
+        data-section="integrations"
+        variant="cards"
+        align="center"
+        title="At home in the home you have"
+        description="A Pod joins your smart home in a minute, runs on schedules of its own, and has an API for everything else."
+        filter={CONNECTS}
+        filterLabel="Kind of connection"
+        search={{ placeholder: "Search connections", label: "Search connections" }}
+        resultsLabel="{count} connections"
+        items={CONNECTIONS.map((c) => ({
+          id: c.name,
+          name: c.name,
+          description: c.body,
+          categories: c.categories,
+          icon: icon(c.icon),
+          action: c.docs ? { label: c.docs, onClick: () => go("docs") } : undefined,
+        }))}
+        renderLink={asButton}
+        noResults={
+          <EmptyState
+            size="sm"
+            icon={icon("search")}
+            title="Nothing by that name yet"
+            description="Tell us what you'd like a Pod to talk to and we'll add it to the list."
+            actions={
+              <Button intent="secondary" onClick={() => go("docs")}>
+                See what the API can do
+              </Button>
+            }
           />
-          <Tabs className={styles.tabs} tabs={tourTabs} variant="bordered" />
-        </div>
-      </Section>
+        }
+      />
 
       <Pricing
         data-section="pricing"
@@ -912,6 +1018,44 @@ export function LandingPage() {
         legal={`© 2026 ${COMPANY.name}. All rights reserved.`}
         social={<span className={styles.domain}>{COMPANY.domain}</span>}
       />
+
+      {/* Last in the page, and held to the foot of the scrolling area by the dock (see the CSS). */}
+      <div className={styles.cookieDock}>
+        <CookieConsent
+          className={styles.cookies}
+          variant="banner"
+          open={cookiesOpen}
+          onOpenChange={setCookiesOpen}
+          title="A few cookies, if that's all right"
+          message={
+            <>
+              We use them to keep your cart, and with your say-so to see which pages help.{" "}
+              {/* A button, since no link leaves the preview; the block styles only an `<a>` here. */}
+              <button type="button" className={styles.cookieLink} onClick={() => go("docs")}>
+                Read the cookie policy
+              </button>
+            </>
+          }
+          categories={COOKIES}
+          acceptLabel="Accept all"
+          rejectLabel="Only necessary"
+          customizeLabel="Choose"
+          saveLabel="Save my choices"
+          preferencesTitle="Choose your cookies"
+          regionLabel="Cookie consent"
+          onConsentSave={(consent, source) => {
+            const allowed = COOKIES.filter((c) => !c.required && consent[c.id]).map((c) => c.label.toLowerCase());
+            toast.add({
+              title: source === "reject" ? "Only the necessary cookies" : "Cookie choices saved",
+              description:
+                allowed.length === 0
+                  ? "Nothing optional is switched on. Change it any time from the footer."
+                  : `Switched on: ${allowed.join(", ")}. Change it any time from the footer.`,
+              type: "success",
+            });
+          }}
+        />
+      </div>
     </div>
   );
 }

@@ -1,0 +1,195 @@
+/*
+ * SettingsSection: one titled group of settings.
+ *
+ *   section.block-settings-section.block-settings-section--{variant}
+ *       .block-settings-section--{layout}
+ *     div.block-settings-section__layout             (default)
+ *     div.card.block-settings-section__layout        (card, danger: a Card, padding none)
+ *       div.block-settings-section__header
+ *         div.block-settings-section__heading
+ *           h2.block-settings-section__title
+ *           p.block-settings-section__description    (if any)
+ *         div.block-settings-section__actions        (if any)
+ *       div.block-settings-section__main             (a form with `form`)
+ *         div.block-settings-section__controls       (the block's children, if any)
+ *         div.block-settings-section__footer         (if it saves, or has a footer)
+ *           div.block-settings-section__note
+ *             div.block-settings-section__footer-content   (if a footer)
+ *             p.block-settings-section__status[role=status]            (if it saves)
+ *             p.block-settings-section__status
+ *                 .block-settings-section__status--error[role=alert]   (if it saves)
+ *           div.block-settings-section__buttons      (if it saves)
+ *             button.btn.btn--secondary              (if a reset label)
+ *             button.btn                             (save)
+ *
+ * Not a section band: it has no tone, padding or width of its own, and sits in
+ * whatever column the page gives it. Its root is a `block-content` container,
+ * so `side` sets the heading beside the controls once the section itself is
+ * 45rem wide, and above them narrower; `stacked` always sets it above.
+ *
+ * The two status lines are live regions that are always there, and empty until
+ * they have something to say, so a line is announced when it arrives.
+ */
+
+.block-settings-section {
+  container: block-content / inline-size;
+  display: block;
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--color-content-primary);
+}
+
+.block-settings-section__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-space-06);
+}
+
+/* Two classes, over the Card's own padding and gap in either import order. */
+.block-settings-section .block-settings-section__layout.card {
+  padding: var(--spacing-space-06);
+  /* The Card clips its content, which would cut a focus ring at its edge. */
+  overflow: visible;
+}
+
+.block-settings-section--danger .block-settings-section__layout.card {
+  border-color: color-mix(in srgb, var(--color-status-error) 45%, var(--color-border-primary));
+}
+
+/* ─── header ───────────────────────────────────────────────────────────── */
+
+.block-settings-section__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-space-03) var(--spacing-space-04);
+  min-inline-size: 0;
+}
+
+.block-settings-section__heading {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  min-inline-size: 0;
+}
+
+.block-settings-section__title,
+.block-settings-section__description {
+  margin: 0;
+}
+
+.block-settings-section__title {
+  color: var(--color-content-primary);
+}
+
+.block-settings-section__description {
+  color: var(--color-content-secondary);
+}
+
+.block-settings-section__actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  max-inline-size: 100%;
+}
+
+/* ─── main ─────────────────────────────────────────────────────────────── */
+
+.block-settings-section__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.block-settings-section__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-05);
+  min-inline-size: 0;
+}
+
+/* The libraries' textarea is as wide as its field plus its own padding unless
+   the page resets box-sizing, which a block can't count on. */
+.block-settings-section__controls .textarea-field__control {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+}
+
+/* ─── footer ───────────────────────────────────────────────────────────── */
+
+.block-settings-section__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-space-03) var(--spacing-space-04);
+  min-inline-size: 0;
+}
+
+/* The note and the status line start the footer, and push the buttons to its
+   end; where the two don't fit one row, the buttons take the next. */
+.block-settings-section__note {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-01);
+  min-inline-size: 0;
+}
+
+.block-settings-section__footer-content {
+  max-inline-size: 100%;
+  color: var(--color-content-secondary);
+}
+
+.block-settings-section__footer-content > :where(p) {
+  margin: 0;
+}
+
+/* Empty, a line takes no room: it has no text to give it a height. */
+.block-settings-section__status {
+  margin: 0;
+  color: var(--color-content-secondary);
+}
+
+.block-settings-section__status--error {
+  color: var(--color-status-error-message);
+}
+
+.block-settings-section__buttons {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-space-02);
+  max-inline-size: 100%;
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 45rem) {
+  .block-settings-section--side .block-settings-section__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    column-gap: calc(var(--spacing-space-06) * 2);
+    align-items: start;
+  }
+
+  /* Beside the controls the heading is a narrow column: its actions go under
+     its text. */
+  .block-settings-section--side .block-settings-section__header {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+
+  .block-settings-section--side .block-settings-section__heading {
+    flex: none;
+  }
+}

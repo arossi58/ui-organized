@@ -2,6 +2,7 @@ import { defineConfig, type PluginOption } from "vite";
 import react from "@vitejs/plugin-react";
 import { copyEditor } from "./copy-editor/plugin.ts";
 import { contributorsManager } from "./contributors-manager/plugin.ts";
+import { frameworkSlots } from "./framework-slots.ts";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -118,6 +119,8 @@ export default defineConfig({
     react(),
     serveStorybook(),
     contributorsManager(),
+    // The docs' samples read each library's slots out of its scan; see framework-slots.ts.
+    frameworkSlots(),
     process.env.COPY_EDITOR === "1" && copyEditor(),
   ],
   esbuild: {

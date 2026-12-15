@@ -211,7 +211,6 @@ describe("SplitSection", () => {
   it("puts the text first and the media after it", async () => {
     const el = await render(
       <SplitSection
-        eyebrow="Analytics"
         title="See every order"
         description="Live."
         actions={<button type="button">Start</button>}
@@ -232,9 +231,6 @@ describe("SplitSection", () => {
       "block-split__media",
     ]);
     const body = layout.querySelector(".block-split__body")!;
-    expect(body.querySelector(".section-header--lg .section-header__eyebrow")!.textContent).toBe(
-      "Analytics",
-    );
     // The actions sit in their own row under the header, not inside it.
     expect([...body.children].map((c) => c.className.split(" ")[0])).toEqual([
       "section-header",
@@ -494,9 +490,7 @@ describe("FeatureGrid", () => {
   ];
 
   it("lists its features under a heading that names the section", async () => {
-    const el = await render(
-      <FeatureGrid eyebrow="Features" title="Everything in one place" items={items} />,
-    );
+    const el = await render(<FeatureGrid title="Everything in one place" items={items} />);
     const section = el.querySelector("section")!;
     expect(section.className).toBe(
       "block-section block-section--default block-section--padding-md block-feature-grid block-feature-grid--plain block-feature-grid--align-start",
@@ -631,9 +625,7 @@ describe("Metrics", () => {
   ];
 
   it("lists its numbers as Stats under a heading that names the section", async () => {
-    const el = await render(
-      <Metrics eyebrow="By the numbers" title="Built to last" items={items} />,
-    );
+    const el = await render(<Metrics title="Built to last" items={items} />);
     const section = el.querySelector("section")!;
     expect(section.className).toBe(
       "block-section block-section--default block-section--padding-md block-metrics block-metrics--plain block-metrics--align-start",
@@ -765,9 +757,7 @@ describe("Pricing", () => {
     el.querySelector<HTMLInputElement>(`.block-pricing__period input[value="${value}"]`)!;
 
   it("lists its tiers as cards under a heading that names the section", async () => {
-    const el = await render(
-      <Pricing eyebrow="Pricing" title="Plans for every shop" tiers={tiers} />,
-    );
+    const el = await render(<Pricing title="Plans for every shop" tiers={tiers} />);
     const section = el.querySelector("section")!;
     expect(section.className).toBe(
       "block-section block-section--default block-section--padding-md block-pricing block-pricing--align-center",
@@ -914,7 +904,6 @@ describe("CallToAction", () => {
   it("centres a heading that names the section over its actions", async () => {
     const el = await render(
       <CallToAction
-        eyebrow="Ready?"
         title="Start building today"
         description="Free for your first project."
         actions={actions}
@@ -1033,7 +1022,6 @@ describe("FAQ", () => {
   it("centres a heading that names the section over its questions", async () => {
     const el = await render(
       <FAQ
-        eyebrow="Support"
         title="Questions, answered"
         description="The things people ask first."
         items={items}

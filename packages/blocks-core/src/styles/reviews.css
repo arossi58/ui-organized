@@ -1,0 +1,297 @@
+/*
+ * Reviews: what customers scored something, and what they said.
+ *
+ *   section.block-section.block-reviews.block-reviews--{layout}.block-reviews--align-{align}
+ *     div.block-section__inner
+ *       div.block-reviews__layout
+ *         SectionHeader (lg)                                   (if a title)
+ *         div.block-reviews__body
+ *           div.block-reviews__summary                         (if a summary)
+ *             div.block-reviews__score
+ *               p.block-reviews__average[aria-hidden]          (the average, one decimal)
+ *               div.block-reviews__rating
+ *                 span.block-reviews__stars[aria-hidden][inert] > div.rating-group   (RatingGroup: read-only, halves, lg)
+ *                 span.block-reviews__sr                       (the rating in words)
+ *               p.block-reviews__count                         (if a summaryLabel)
+ *             ul.block-reviews__distribution                   (if the summary has a distribution)
+ *               li.block-reviews__row                          (one a score, from max down)
+ *                 span.block-reviews__row-label[aria-hidden]   (the row's label, which also names the bar)
+ *                 div.meter.block-reviews__bar                 (Meter, sm: the score's share, 0 to 100)
+ *                 span.block-reviews__row-count
+ *             div.block-reviews__action                        (if an action)
+ *           div.block-reviews__main                            (if any reviews, a noReviews or a footer)
+ *             ul.block-reviews__list                           (if any reviews)
+ *               li.block-review
+ *                 article.block-review__article
+ *                   div.block-review__header
+ *                     div.avatar-label.block-review__author    (AvatarLabel, md)
+ *                     span.tag.block-review__badge             (if a badge: Tag, neutral, subtle, sm)
+ *                   div.block-review__meta
+ *                     div.block-reviews__rating                (stars as above, sm, and the rating in words)
+ *                     time.block-review__date                  (if a date)
+ *                   h3.block-review__title                     (if a title; one level below the section's)
+ *                   div.block-review__body                     (a string is one p)
+ *             div.block-reviews__empty                         (if no reviews, and a noReviews)
+ *             div.block-reviews__footer                        (if a footer)
+ *
+ * The stars are RatingGroup's, shown and never operated: `inert` takes them
+ * out of the tab order and `aria-hidden` out of the accessibility tree, and
+ * the words beside them say the rating once. `stacked` holds the summary and
+ * the list to a reading column. `split` sets the summary beside the list from
+ * 45rem and keeps it in view as the list scrolls; below that it stacks.
+ */
+
+.block-reviews__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-reviews__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+  min-inline-size: 0;
+}
+
+/* A review is read, so a stacked block keeps to a reading column, under the
+   heading wherever that is. */
+.block-reviews--stacked .block-reviews__body {
+  inline-size: 100%;
+  max-inline-size: 48rem;
+}
+
+.block-reviews--stacked.block-reviews--align-center .block-reviews__body {
+  margin-inline: auto;
+}
+
+.block-reviews__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  min-inline-size: 0;
+}
+
+/* ─── summary ──────────────────────────────────────────────────────────── */
+
+.block-reviews__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  min-inline-size: 0;
+}
+
+.block-reviews__score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-02);
+}
+
+.block-reviews__average {
+  margin: 0;
+  color: var(--color-content-primary);
+  font-family: var(--type-font-heading);
+  font-weight: var(--type-weight-heading-strong);
+  font-size: var(--type-size-display-medium);
+  line-height: var(--type-leading-display-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.block-reviews__count {
+  margin: 0;
+  color: var(--color-content-secondary);
+}
+
+/* Positioned, so the rating's hidden words are clipped where they are. */
+.block-reviews__rating {
+  position: relative;
+  display: flex;
+}
+
+.block-reviews__stars {
+  display: inline-flex;
+}
+
+/* The stars are shown, never set: no pointer, as on any picture. Two classes,
+   over RatingGroup's own cursor in either import order. */
+.block-reviews__stars .rating-group__item {
+  cursor: default;
+}
+
+.block-reviews__sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* One grid for every row, so the labels, the bars and the counts each line up
+   in a column as wide as its widest. */
+.block-reviews__distribution {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: var(--spacing-space-02) var(--spacing-space-03);
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-reviews__row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.block-reviews__row-label,
+.block-reviews__row-count {
+  color: var(--color-content-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.block-reviews__row-count {
+  text-align: end;
+}
+
+.block-reviews__action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-03);
+}
+
+/* ─── list ─────────────────────────────────────────────────────────────── */
+
+.block-reviews__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-end: 1px solid var(--color-border-primary);
+}
+
+.block-review {
+  padding-block: var(--spacing-space-06);
+  border-block-start: 1px solid var(--color-border-primary);
+}
+
+.block-review__article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+  min-inline-size: 0;
+}
+
+.block-review__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-space-02) var(--spacing-space-04);
+  inline-size: 100%;
+}
+
+.block-review__header > .block-review__author {
+  min-inline-size: 0;
+}
+
+.block-review__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-02) var(--spacing-space-03);
+}
+
+.block-review__date {
+  color: var(--color-content-secondary);
+}
+
+.block-review__title {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.block-review__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-03);
+  color: var(--color-content-primary);
+  overflow-wrap: anywhere;
+}
+
+.block-review__body > :where(p) {
+  margin: 0;
+}
+
+.block-reviews__empty {
+  color: var(--color-content-secondary);
+}
+
+.block-reviews__empty > :where(p) {
+  margin: 0;
+}
+
+.block-reviews__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-space-03);
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+/* Stacked, with room: the score, then the bars beside it. */
+@container block-content (min-width: 30rem) {
+  .block-reviews--stacked .block-reviews__summary {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: var(--spacing-space-06) var(--spacing-space-08);
+  }
+
+  .block-reviews--stacked .block-reviews__score {
+    flex: none;
+  }
+
+  .block-reviews--stacked .block-reviews__distribution {
+    flex: 1 1 14rem;
+  }
+
+  .block-reviews--stacked .block-reviews__action {
+    flex: 0 0 100%;
+  }
+}
+
+@container block-content (min-width: 45rem) {
+  .block-reviews__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-reviews--split .block-reviews__body {
+    display: grid;
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    align-items: start;
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  /* In view as the list scrolls. */
+  .block-reviews--split .block-reviews__summary {
+    position: sticky;
+    inset-block-start: var(--spacing-space-06);
+  }
+
+  /* The list's first rule lines up with the top of the summary. */
+  .block-reviews--split .block-review:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+}

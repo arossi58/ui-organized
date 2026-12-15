@@ -84,6 +84,61 @@ import { SparklineFixture } from "./sparkline.fixture.js";
 import { ContainerFixture } from "./container.fixture.js";
 import { GridFixture } from "./grid.fixture.js";
 import { SectionFixture } from "./section.fixture.js";
+import { SplitSectionFixture } from "./split-section.fixture.js";
+import { HeroFixture } from "./hero.fixture.js";
+import { FeatureGridFixture } from "./feature-grid.fixture.js";
+import { MetricsFixture } from "./metrics.fixture.js";
+import { CallToActionFixture } from "./call-to-action.fixture.js";
+import { ProseFixture } from "./prose.fixture.js";
+import { FooterFixture } from "./footer.fixture.js";
+import { PricingFixture } from "./pricing.fixture.js";
+import { FAQFixture } from "./faq.fixture.js";
+import { LogoCloudFixture } from "./logo-cloud.fixture.js";
+import { TestimonialsFixture } from "./testimonials.fixture.js";
+import { ComparisonTableFixture } from "./comparison-table.fixture.js";
+import { HeaderNavFixture } from "./header-nav.fixture.js";
+import { FeatureTabsFixture } from "./feature-tabs.fixture.js";
+import { TeamFixture } from "./team.fixture.js";
+import { TimelineFixture } from "./timeline.fixture.js";
+import { GalleryFixture } from "./gallery.fixture.js";
+import { BannerFixture } from "./banner.fixture.js";
+import { AwardsFixture } from "./awards.fixture.js";
+import { IntegrationsFixture } from "./integrations.fixture.js";
+import { ContactFixture } from "./contact.fixture.js";
+import { LocationsFixture } from "./locations.fixture.js";
+import { WizardFixture } from "./wizard.fixture.js";
+import { CookieConsentFixture } from "./cookie-consent.fixture.js";
+import { StatusPageFixture } from "./status-page.fixture.js";
+import { ReviewsFixture } from "./reviews.fixture.js";
+import { CollectionHeaderFixture } from "./collection-header.fixture.js";
+import { DetailHeaderFixture } from "./detail-header.fixture.js";
+import { BlogPostsFixture } from "./blog-posts.fixture.js";
+import { PortfolioFixture } from "./portfolio.fixture.js";
+import { CareersFixture } from "./careers.fixture.js";
+import { EventsFixture } from "./events.fixture.js";
+import { ChangelogFixture } from "./changelog.fixture.js";
+import { LinkPageFixture } from "./link-page.fixture.js";
+import { PageLoaderFixture } from "./page-loader.fixture.js";
+import { ProductCardFixture } from "./product-card.fixture.js";
+import { ProductGridFixture } from "./product-grid.fixture.js";
+import { ProductHeaderFixture } from "./product-header.fixture.js";
+import { CategoryFiltersFixture } from "./category-filters.fixture.js";
+import { CartFixture } from "./cart.fixture.js";
+import { CheckoutFixture } from "./checkout.fixture.js";
+import { AuthFormFixture } from "./auth-form.fixture.js";
+import { SettingsSectionFixture } from "./settings-section.fixture.js";
+import { BillingOverviewFixture } from "./billing-overview.fixture.js";
+import { ProfileHeaderFixture } from "./profile-header.fixture.js";
+import { ResourcePageFixture } from "./resource-page.fixture.js";
+import { DashboardPanelFixture } from "./dashboard-panel.fixture.js";
+import { ServiceStatusFixture } from "./service-status.fixture.js";
+import { ActivityFeedFixture } from "./activity-feed.fixture.js";
+import { OnboardingChecklistFixture } from "./onboarding-checklist.fixture.js";
+import { CommentThreadFixture } from "./comment-thread.fixture.js";
+import { TodoListFixture } from "./todo-list.fixture.js";
+import { ChatPanelFixture } from "./chat-panel.fixture.js";
+import { KanbanBoardFixture } from "./kanban-board.fixture.js";
+import { EventCalendarFixture } from "./event-calendar.fixture.js";
 import { ItemFixture, ItemGroupFixture } from "./item.fixture.js";
 import { BubbleFixture, MessageFixture, MessageGroupFixture } from "./message.fixture.js";
 import { MarkerFixture } from "./marker.fixture.js";
@@ -288,6 +343,61 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   Section: SectionFixture,
   Container: ContainerFixture,
   Grid: GridFixture,
+  SplitSection: SplitSectionFixture,
+  Hero: HeroFixture,
+  FeatureGrid: FeatureGridFixture,
+  Metrics: MetricsFixture,
+  CallToAction: CallToActionFixture,
+  Prose: ProseFixture,
+  Footer: FooterFixture,
+  Pricing: PricingFixture,
+  FAQ: FAQFixture,
+  LogoCloud: LogoCloudFixture,
+  Testimonials: TestimonialsFixture,
+  ComparisonTable: ComparisonTableFixture,
+  HeaderNav: HeaderNavFixture,
+  FeatureTabs: FeatureTabsFixture,
+  Team: TeamFixture,
+  Timeline: TimelineFixture,
+  Gallery: GalleryFixture,
+  Banner: BannerFixture,
+  Awards: AwardsFixture,
+  Integrations: IntegrationsFixture,
+  Contact: ContactFixture,
+  Locations: LocationsFixture,
+  Wizard: WizardFixture,
+  CookieConsent: CookieConsentFixture,
+  StatusPage: StatusPageFixture,
+  Reviews: ReviewsFixture,
+  CollectionHeader: CollectionHeaderFixture,
+  DetailHeader: DetailHeaderFixture,
+  BlogPosts: BlogPostsFixture,
+  Portfolio: PortfolioFixture,
+  Careers: CareersFixture,
+  Events: EventsFixture,
+  Changelog: ChangelogFixture,
+  LinkPage: LinkPageFixture,
+  PageLoader: PageLoaderFixture,
+  ProductCard: ProductCardFixture,
+  ProductGrid: ProductGridFixture,
+  ProductHeader: ProductHeaderFixture,
+  CategoryFilters: CategoryFiltersFixture,
+  Cart: CartFixture,
+  Checkout: CheckoutFixture,
+  AuthForm: AuthFormFixture,
+  SettingsSection: SettingsSectionFixture,
+  BillingOverview: BillingOverviewFixture,
+  ProfileHeader: ProfileHeaderFixture,
+  ResourcePage: ResourcePageFixture,
+  DashboardPanel: DashboardPanelFixture,
+  ServiceStatus: ServiceStatusFixture,
+  ActivityFeed: ActivityFeedFixture,
+  OnboardingChecklist: OnboardingChecklistFixture,
+  CommentThread: CommentThreadFixture,
+  TodoList: TodoListFixture,
+  ChatPanel: ChatPanelFixture,
+  KanbanBoard: KanbanBoardFixture,
+  EventCalendar: EventCalendarFixture,
 };
 
 export function angularFixtureFor(component: string): Type<unknown> {

@@ -141,6 +141,15 @@ export class UioMenu implements OnInit, OnDestroy {
    * scrollable height.
    */
   readonly contentClass = input<string | undefined>(undefined);
+  /**
+   * Put the surface in the document only while the menu is open, as React's
+   * `{open && <MenuContent>}` does (and Ark's `lazyMount` with
+   * `unmountOnExit`). By default it is attached once and hidden while closed,
+   * which is what Ark's Menu renders. A page of many menus, such as a board's
+   * per-card Move menus, then carries no closed popups, and the trigger's
+   * `data-controls` resolves to nothing until it opens.
+   */
+  readonly lazy = input(false, { transform: booleanAttribute });
   /** The value of the item that was chosen. */
   readonly select = output<string>();
 
@@ -206,6 +215,12 @@ export class UioMenu implements OnInit, OnDestroy {
    * browser's top layer both work from what is already there.
    */
   ngOnInit(): void {
+    if (!this.lazy()) this.mount();
+    this.presence.hide();
+  }
+
+  /** Create the overlay and attach the surface: once, or on every open when `lazy`. */
+  private mount(): void {
     const ref = this.anchored.create(
       this.opener ?? this.document.body,
       anchoredPositions(this.side(), this.align(), this.sideOffset(), this.alignOffset()),
@@ -215,7 +230,6 @@ export class UioMenu implements OnInit, OnDestroy {
     ) as EmbeddedViewRef<unknown>;
     applySurfaceStacking(ref);
     setSurfaceInteractive(ref, false);
-    this.presence.hide();
   }
 
   ngOnDestroy(): void {
@@ -294,6 +308,7 @@ export class UioMenu implements OnInit, OnDestroy {
 
   private applyOpen(): void {
     this.applied = true;
+    if (this.lazy() && !this.anchored.overlayRef) this.mount();
     const ref = this.anchored.overlayRef;
     if (!ref) return;
     this.surfaceView?.detectChanges();
@@ -314,6 +329,10 @@ export class UioMenu implements OnInit, OnDestroy {
     const ref = this.anchored.overlayRef;
     if (ref) setSurfaceInteractive(ref, false);
     restoreFocus(this.opener);
+    if (this.lazy()) {
+      this.anchored.dispose();
+      this.surfaceView = undefined;
+    }
   }
 
   private ordered(): MenuItemHandle[] {

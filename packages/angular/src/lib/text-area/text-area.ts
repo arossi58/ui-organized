@@ -5,6 +5,7 @@ import {
   forwardRef,
   inject,
   input,
+  model,
   numberAttribute,
   signal,
   type Signal,
@@ -58,6 +59,7 @@ export type TextAreaResize = "none" | "vertical" | "horizontal" | "both";
       [attr.name]="name()"
       [attr.placeholder]="placeholder()"
       [attr.rows]="rows()"
+      [attr.maxlength]="maxLength() ?? null"
       [attr.data-resize]="resize()"
       [attr.required]="required() ? '' : null"
       [attr.readonly]="readOnly() ? '' : null"
@@ -107,6 +109,16 @@ export class UioTextArea extends UioPart implements ControlValueAccessor {
   readonly readOnly = input(false, { transform: booleanAttribute });
   readonly name = input<string | undefined>(undefined);
   readonly placeholder = input<string | undefined>(undefined);
+  /** The most characters the control takes, as the native `maxlength`. */
+  readonly maxLength = input<number | undefined>(undefined, { transform: optionalNumber });
+  /**
+   * The control's text, two-way: `[(value)]`.
+   *
+   * A `model()`, as on `UioInput`, so it is uncontrolled until something binds
+   * it, and a reactive form can keep driving it through the value accessor
+   * either way.
+   */
+  readonly value = model<string>("");
 
   /** `disabled` comes from the caller *or* from a reactive form's disabled state. */
   protected readonly disabledInput = input(false, {
@@ -124,7 +136,6 @@ export class UioTextArea extends UioPart implements ControlValueAccessor {
 
   protected readonly field = inject(UioFieldContext);
   protected readonly hostClass = computed(() => textAreaFieldStyles({ size: this.size() }));
-  protected readonly value = signal("");
 
   constructor() {
     super();

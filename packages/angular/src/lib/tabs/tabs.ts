@@ -29,7 +29,12 @@ export type TabsVariant = NonNullable<TabsVariants["variant"]>;
 export interface TabItem {
   /** Identifies the tab. Coerced to a string at the boundary, as Zag does. */
   value: string | number;
-  label: string;
+  /**
+   * The tab's label: a string, or a template for one with more in it, such as
+   * an icon before the text. A template is rendered inside the trigger, before
+   * the `count`, and its text is the tab's accessible name.
+   */
+  label: string | TemplateRef<unknown>;
   /**
    * A string, or a template for anything richer.
    *
@@ -122,7 +127,7 @@ export interface TabItem {
           (click)="choose(keyOf(tab))"
           (focus)="onTriggerFocus(keyOf(tab))"
           (blur)="onTriggerBlur($event)"
-        >{{ tab.label }}@if (tab.count != null) {<span
+        >@if (asTemplate(tab.label); as own) {<ng-container [ngTemplateOutlet]="own" />} @else { {{ tab.label }} }@if (tab.count != null) {<span
             uioTag
             variant="neutral"
             appearance="subtle"
@@ -256,7 +261,9 @@ export class UioTabs extends UioPart {
   protected isSelected(value: string): boolean {
     return this.selectedValue() === value;
   }
-  protected asTemplate(content: TabItem["content"]): TemplateRef<unknown> | null {
+  protected asTemplate(
+    content: TabItem["content"] | TabItem["label"],
+  ): TemplateRef<unknown> | null {
     return content instanceof TemplateRef ? content : null;
   }
 

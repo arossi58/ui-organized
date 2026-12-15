@@ -696,6 +696,36 @@ describe("resolveFrame — other libraries' markup", () => {
     expect(out.imports).toEqual(["UioButton"]);
   });
 
+  it("imports the marker of an Angular slot the content goes in", () => {
+    // A host that projects only its `Uio<Host>Content` marker drops loose
+    // content, so the text goes in the marker, and the marker is imported.
+    const withContent: ResolveContext = {
+      ...ctx,
+      markup: {
+        framework: "angular",
+        targetOf: (name) =>
+          name === "Button"
+            ? {
+                framework: "angular",
+                symbol: "UioButton",
+                selector: SELECTORS.Button,
+                slots: {
+                  children: {
+                    name: "children",
+                    marker: "UioButtonContent",
+                    selector: { element: "span", attribute: "uioButtonContent" },
+                  },
+                },
+              }
+            : undefined,
+      },
+    };
+    const out = resolveFrame(doc(instance({ intent: "ghost" })), withContent);
+    expect(out.code).toMatch(/<span uioButtonContent>\s*Save\s*<\/span>/);
+    expect(out.code).toContain('import { UioButton, UioButtonContent } from "@ui-organized/angular";');
+    expect(out.imports).toEqual(["UioButton", "UioButtonContent"]);
+  });
+
   it("reports a component the library doesn't ship instead of writing React", () => {
     const out = resolveFrame(doc(instance({ intent: "ghost" })), markupCtx("svelte", []));
     expect(out.code).not.toContain("<Button");

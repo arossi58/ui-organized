@@ -65,10 +65,22 @@ const PAGE_COMPONENTS: Record<ExampleId, ComponentType> = {
   orders: named(() => import("./pages/OrdersPage"), "OrdersPage"),
   inbox: named(() => import("./pages/InboxPage"), "InboxPage"),
   schedule: named(() => import("./pages/SchedulePage"), "SchedulePage"),
+  projects: named(() => import("./pages/ProjectsPage"), "ProjectsPage"),
   store: named(() => import("./pages/StorePage"), "StorePage"),
   landing: named(() => import("./pages/LandingPage"), "LandingPage"),
+  about: named(() => import("./pages/AboutPage"), "AboutPage"),
+  contact: named(() => import("./pages/ContactPage"), "ContactPage"),
+  "get-started": named(() => import("./pages/GetStartedPage"), "GetStartedPage"),
   blog: named(() => import("./pages/BlogPage"), "BlogPage"),
+  work: named(() => import("./pages/WorkPage"), "WorkPage"),
+  events: named(() => import("./pages/EventsPage"), "EventsPage"),
+  careers: named(() => import("./pages/CareersPage"), "CareersPage"),
+  changelog: named(() => import("./pages/ChangelogPage"), "ChangelogPage"),
+  links: named(() => import("./pages/LinksPage"), "LinksPage"),
+  status: named(() => import("./pages/StatusPage"), "StatusPage"),
+  "sign-in": named(() => import("./pages/SignInPage"), "SignInPage"),
   docs: named(() => import("./pages/DocsPage"), "DocsPage"),
+  "not-found": named(() => import("./pages/NotFoundPage"), "NotFoundPage"),
   "style-guide": named(() => import("./pages/StyleGuidePage"), "StyleGuidePage"),
   "settings-profile": named(() => import("./pages/settings/ProfileSettings"), "ProfileSettings"),
   "settings-workspace": named(() => import("./pages/settings/WorkspaceSettings"), "WorkspaceSettings"),
@@ -254,7 +266,9 @@ function AppTopBar({ onSearch, onTour }: { onSearch: () => void; onTour: () => v
                 </MenuItem>
               </MenuGroup>
               <MenuSeparator />
-              <MenuItem icon={icon("logout")}>Sign out</MenuItem>
+              <MenuItem icon={icon("logout")} onSelect={() => go("sign-in")}>
+                Sign out
+              </MenuItem>
             </MenuContent>
           </Menu>
         </div>
@@ -359,7 +373,9 @@ function ExampleShell({ frame }: { frame: HTMLElement }) {
     document.getElementById(mainId)?.scrollTo({ top: 0 });
   }, [active, mainId]);
 
-  const Page = PAGE_COMPONENTS[active];
+  // An id the app has no page for (a stale link, a command it no longer has)
+  // gets the site's own "page not found", as a route that matches nothing would.
+  const Page = PAGE_COMPONENTS[active] ?? PAGE_COMPONENTS["not-found"];
 
   return (
     <AppShell

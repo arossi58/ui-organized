@@ -131,7 +131,6 @@ export const Default: Story = {
   render: () => (
     <ComparisonTable
       data-testid="comparison-default"
-      eyebrow="Plans"
       title="Compare plans"
       description="Every plan includes the full component library. Pick the one that fits how many people share it."
       plans={plans}

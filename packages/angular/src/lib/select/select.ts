@@ -120,11 +120,11 @@ export interface SelectOption {
           [attr.data-invalid]="flag(invalid())"
           [attr.data-disabled]="flag(isDisabled())"
           [attr.data-required]="flag(required())"
-          >{{ text }}@if (required() && !isGhost()) {<span
-            class="field__required"
-            aria-hidden="true"
-          ></span>}</label
-        >
+          >{{ text }}
+          @if (required() && !isGhost()) {
+            <span class="field__required" aria-hidden="true"></span>
+          }
+        </label>
       }
       <!--
         With multiple, the chosen values are tags, which hold buttons and so cannot
@@ -155,11 +155,14 @@ export interface SelectOption {
                   [attr.aria-label]="'Remove ' + option.label"
                   (pointerdown)="$event.preventDefault()"
                   (click)="removeValue(option.value)"
-                ><span uioIcon [name]="glyph('close')" [size]="12"></span></button
+                >
+                  <span uioIcon [name]="glyph('close')" [size]="12"></span></button
               ></span>
             }
             @if (more() > 0) {
-              <span [class]="TAG_MORE"><span class="tag__label">+{{ more() }}</span></span>
+              <span [class]="TAG_MORE"
+                ><span class="tag__label">+{{ more() }}</span></span
+              >
             }
           </div>
           <button
@@ -268,7 +271,9 @@ export interface SelectOption {
             [value]="option.value"
             [disabled]="!!option.disabled"
             [selected]="multiple() && isChosen(option.value)"
-          >{{ option.label }}</option>
+          >
+            {{ option.label }}
+          </option>
         }
       </select>
     </div>
@@ -355,7 +360,10 @@ export interface SelectOption {
     "[id]": "field.rootId",
   },
 })
-export class UioSelect extends UioPart implements OnInit, AfterViewInit, OnDestroy, ControlValueAccessor {
+export class UioSelect
+  extends UioPart
+  implements OnInit, AfterViewInit, OnDestroy, ControlValueAccessor
+{
   protected readonly glyph = glyph;
   readonly scope = "field";
   readonly part = "root";
@@ -440,14 +448,23 @@ export class UioSelect extends UioPart implements OnInit, AfterViewInit, OnDestr
       .map((v) => this.options().find((option) => option.value === v))
       .filter((option): option is SelectOption => option != null);
   });
-  protected readonly hasValue = computed(() => (this.multiple() ? this.values().length > 0 : !!this.chosen()));
+  protected readonly hasValue = computed(() =>
+    this.multiple() ? this.values().length > 0 : !!this.chosen(),
+  );
   protected readonly valueText = computed(() =>
     this.multiple()
-      ? this.chosenOptions().map((option) => option.label).join(", ") || this.placeholder() || ""
+      ? this.chosenOptions()
+          .map((option) => option.label)
+          .join(", ") ||
+        this.placeholder() ||
+        ""
       : (this.chosen()?.label ?? this.placeholder() ?? ""),
   );
   protected readonly valueClass = computed(() =>
-    clsx("select-field__value", this.multiple() && this.hasValue() && "select-field__value--hidden"),
+    clsx(
+      "select-field__value",
+      this.multiple() && this.hasValue() && "select-field__value--hidden",
+    ),
   );
   protected isChosen(value: string): boolean {
     return this.multiple() ? this.values().includes(value) : this.value() === value;
@@ -514,7 +531,8 @@ export class UioSelect extends UioPart implements OnInit, AfterViewInit, OnDestr
       const row = this.tagRow?.nativeElement;
       this.tagObserver?.disconnect();
       if (!row) return;
-      const measure = () => this.fits.set(measureTagRow(row, Number.parseFloat(getComputedStyle(row).columnGap) || 0));
+      const measure = () =>
+        this.fits.set(measureTagRow(row, Number.parseFloat(getComputedStyle(row).columnGap) || 0));
       measure();
       if (typeof ResizeObserver === "undefined") return;
       this.tagObserver = new ResizeObserver(measure);
@@ -554,7 +572,7 @@ export class UioSelect extends UioPart implements OnInit, AfterViewInit, OnDestr
       trigger ?? this.host.nativeElement,
       // Ark's Select positions itself bottom-start with a 4px gutter; the popup
       // is as wide as the trigger, so there is no centring to do.
-      anchoredPositions("bottom", "start", 4),
+      anchoredPositions("bottom", "start", 4, 0, { flipAlignment: true }),
     );
     this.surfaceView = ref.attach(
       new TemplatePortal(this.surface, this.anchor),
@@ -597,7 +615,11 @@ export class UioSelect extends UioPart implements OnInit, AfterViewInit, OnDestr
     if (this.multiple()) {
       // Toggles, and keeps the list open: zag's closeOnSelect is !multiple.
       const current = this.values();
-      this.setValues(current.includes(option.value) ? current.filter((v) => v !== option.value) : [...current, option.value]);
+      this.setValues(
+        current.includes(option.value)
+          ? current.filter((v) => v !== option.value)
+          : [...current, option.value],
+      );
       return;
     }
     this.value.set(option.value);
@@ -624,7 +646,12 @@ export class UioSelect extends UioPart implements OnInit, AfterViewInit, OnDestr
 
   protected onTriggerKeydown(event: KeyboardEvent): void {
     if (this.open()) return;
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Enter" && event.key !== " ") {
+    if (
+      event.key !== "ArrowDown" &&
+      event.key !== "ArrowUp" &&
+      event.key !== "Enter" &&
+      event.key !== " "
+    ) {
       return;
     }
     event.preventDefault();
@@ -673,8 +700,9 @@ export class UioSelect extends UioPart implements OnInit, AfterViewInit, OnDestr
   }
   private contentElement(): HTMLElement | null {
     return (
-      this.anchored.overlayRef?.overlayElement.querySelector<HTMLElement>('[data-part="content"]') ??
-      null
+      this.anchored.overlayRef?.overlayElement.querySelector<HTMLElement>(
+        '[data-part="content"]',
+      ) ?? null
     );
   }
 

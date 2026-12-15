@@ -17,7 +17,6 @@ const questionLevel = (title: 1 | 2 | 3 | 4 | 5 | 6) => Math.min(title + 1, 6) a
  */
 export const FAQ = forwardRef<HTMLElement, FAQProps>(function FAQ(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -50,7 +49,6 @@ export const FAQ = forwardRef<HTMLElement, FAQProps>(function FAQ(
           <SectionHeader
             size="lg"
             align={layout === "split" ? "start" : "center"}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             headingLevel={headingLevel}

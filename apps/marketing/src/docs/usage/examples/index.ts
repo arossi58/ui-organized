@@ -30,6 +30,7 @@ import { sectionExamples } from "./section";
 import { splitSectionExamples } from "./split-section";
 import { heroExamples } from "./hero";
 import { featureGridExamples } from "./feature-grid";
+import { featureTabsExamples } from "./feature-tabs";
 import { metricsExamples } from "./metrics";
 import { callToActionExamples } from "./call-to-action";
 import { pricingExamples } from "./pricing";
@@ -78,6 +79,7 @@ import { segmentedControlExamples } from "./segmented-control";
 import { selectExamples } from "./select";
 import { comboboxExamples } from "./combobox";
 import { inputExamples } from "./input";
+import { integrationsExamples } from "./integrations";
 import { searchInputExamples } from "./search-input";
 import { passwordInputExamples } from "./password-input";
 import { textAreaExamples } from "./text-area";
@@ -103,16 +105,22 @@ import { breadcrumbExamples } from "./breadcrumb";
 import { paginationExamples } from "./pagination";
 import { navigationExamples } from "./navigation";
 import { cardExamples } from "./card";
+import { careersExamples } from "./careers";
 import { dividerExamples } from "./divider";
 import { scrollAreaExamples } from "./scroll-area";
 import { avatarExamples } from "./avatar";
 import { avatarGroupExamples } from "./avatar-group";
 import { avatarLabelExamples } from "./avatar-label";
+import { awardsExamples } from "./awards";
 import { iconExamples } from "./icon";
 import { pinInputExamples } from "./pin-input";
 import { tagsInputExamples } from "./tags-input";
+import { teamExamples } from "./team";
+import { locationsExamples } from "./locations";
+import { reviewsExamples } from "./reviews";
 import { editableExamples } from "./editable";
 import { emptyStateExamples } from "./empty-state";
+import { eventsExamples } from "./events";
 import { faqExamples } from "./faq";
 import { featuredIconExamples } from "./featured-icon";
 import { ratingGroupExamples } from "./rating-group";
@@ -132,12 +140,46 @@ import { chipExamples } from "./chip";
 import { clipboardExamples } from "./clipboard";
 import { qrCodeExamples } from "./qr-code";
 import { timerExamples } from "./timer";
+import { timelineExamples } from "./timeline";
+import { bannerExamples } from "./banner";
 import { marqueeExamples } from "./marquee";
 import { fileUploadExamples } from "./file-upload";
 import { imageCropperExamples } from "./image-cropper";
 import { floatingPanelExamples } from "./floating-panel";
 import { splitterExamples } from "./splitter";
 import { tourExamples } from "./tour";
+import { galleryExamples } from "./gallery";
+import { contactExamples } from "./contact";
+import { wizardExamples } from "./wizard";
+import { cookieConsentExamples } from "./cookie-consent";
+import { statusPageExamples } from "./status-page";
+import { collectionHeaderExamples } from "./collection-header";
+import { detailHeaderExamples } from "./detail-header";
+import { blogPostsExamples } from "./blog-posts";
+import { portfolioExamples } from "./portfolio";
+import { changelogExamples } from "./changelog";
+import { linkPageExamples } from "./link-page";
+import { pageLoaderExamples } from "./page-loader";
+import { productCardExamples } from "./product-card";
+import { productGridExamples } from "./product-grid";
+import { cartExamples } from "./cart";
+import { checkoutExamples } from "./checkout";
+import { authFormExamples } from "./auth-form";
+import { settingsSectionExamples } from "./settings-section";
+import { productHeaderExamples } from "./product-header";
+import { categoryFiltersExamples } from "./category-filters";
+import { billingOverviewExamples } from "./billing-overview";
+import { profileHeaderExamples } from "./profile-header";
+import { dashboardPanelExamples } from "./dashboard-panel";
+import { resourcePageExamples } from "./resource-page";
+import { serviceStatusExamples } from "./service-status";
+import { kanbanBoardExamples } from "./kanban-board";
+import { todoListExamples } from "./todo-list";
+import { eventCalendarExamples } from "./event-calendar";
+import { onboardingChecklistExamples } from "./onboarding-checklist";
+import { activityFeedExamples } from "./activity-feed";
+import { commentThreadExamples } from "./comment-thread";
+import { chatPanelExamples } from "./chat-panel";
 
 const EXAMPLES: Record<string, UsageExampleSet> = {
   button: buttonExamples,
@@ -164,6 +206,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   "split-section": splitSectionExamples,
   hero: heroExamples,
   "feature-grid": featureGridExamples,
+  "feature-tabs": featureTabsExamples,
   metrics: metricsExamples,
   "call-to-action": callToActionExamples,
   pricing: pricingExamples,
@@ -212,6 +255,7 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   select: selectExamples,
   combobox: comboboxExamples,
   input: inputExamples,
+  integrations: integrationsExamples,
   "search-input": searchInputExamples,
   "password-input": passwordInputExamples,
   "text-area": textAreaExamples,
@@ -237,16 +281,22 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   pagination: paginationExamples,
   navigation: navigationExamples,
   card: cardExamples,
+  careers: careersExamples,
   divider: dividerExamples,
   "scroll-area": scrollAreaExamples,
   avatar: avatarExamples,
   "avatar-group": avatarGroupExamples,
   "avatar-label": avatarLabelExamples,
+  awards: awardsExamples,
   icon: iconExamples,
   "pin-input": pinInputExamples,
   "tags-input": tagsInputExamples,
+  team: teamExamples,
+  locations: locationsExamples,
+  reviews: reviewsExamples,
   editable: editableExamples,
   "empty-state": emptyStateExamples,
+  events: eventsExamples,
   faq: faqExamples,
   "featured-icon": featuredIconExamples,
   "rating-group": ratingGroupExamples,
@@ -266,12 +316,46 @@ const EXAMPLES: Record<string, UsageExampleSet> = {
   clipboard: clipboardExamples,
   "qr-code": qrCodeExamples,
   timer: timerExamples,
+  timeline: timelineExamples,
+  banner: bannerExamples,
   marquee: marqueeExamples,
   "file-upload": fileUploadExamples,
   "image-cropper": imageCropperExamples,
   "floating-panel": floatingPanelExamples,
   splitter: splitterExamples,
   tour: tourExamples,
+  gallery: galleryExamples,
+  contact: contactExamples,
+  wizard: wizardExamples,
+  "cookie-consent": cookieConsentExamples,
+  "status-page": statusPageExamples,
+  "collection-header": collectionHeaderExamples,
+  "detail-header": detailHeaderExamples,
+  "blog-posts": blogPostsExamples,
+  portfolio: portfolioExamples,
+  changelog: changelogExamples,
+  "link-page": linkPageExamples,
+  "page-loader": pageLoaderExamples,
+  "product-card": productCardExamples,
+  "product-grid": productGridExamples,
+  cart: cartExamples,
+  checkout: checkoutExamples,
+  "product-header": productHeaderExamples,
+  "category-filters": categoryFiltersExamples,
+  "billing-overview": billingOverviewExamples,
+  "profile-header": profileHeaderExamples,
+  "dashboard-panel": dashboardPanelExamples,
+  "auth-form": authFormExamples,
+  "settings-section": settingsSectionExamples,
+  "resource-page": resourcePageExamples,
+  "service-status": serviceStatusExamples,
+  "kanban-board": kanbanBoardExamples,
+  "todo-list": todoListExamples,
+  "event-calendar": eventCalendarExamples,
+  "onboarding-checklist": onboardingChecklistExamples,
+  "activity-feed": activityFeedExamples,
+  "comment-thread": commentThreadExamples,
+  "chat-panel": chatPanelExamples,
 };
 
 /** Empty for a component whose guidance is all text pairs. */

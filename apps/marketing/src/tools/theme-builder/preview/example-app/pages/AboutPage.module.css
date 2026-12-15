@@ -1,0 +1,93 @@
+/* mossway.co/about, on the design system's blocks.
+
+   The blocks own every section. This file keeps what is Mossway's own: the
+   wordmark, the story's photo and the founder's note. */
+
+.about {
+  min-height: 100%;
+  background: var(--color-surface-primary);
+  color: var(--color-content-primary);
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-body-large);
+  line-height: var(--type-leading-body-large);
+}
+
+.wordmark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--spacing-space-02);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-interactive);
+  background: none;
+  color: var(--color-content-primary);
+  cursor: pointer;
+}
+
+.wordmark:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
+}
+
+.wordmarkMark {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  border-radius: var(--border-radius-full);
+  background: var(--color-interactive-primary-default);
+  color: var(--color-interactive-contents);
+}
+
+.wordmarkText {
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-heading-small);
+  line-height: var(--type-leading-heading-small);
+  font-weight: var(--type-weight-heading-heavy);
+  letter-spacing: -0.01em;
+}
+
+/* The story's photo, rounded with the page's larger surfaces. */
+.introPhoto {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 520px;
+  object-fit: cover;
+  border-radius: var(--border-radius-08);
+  background: var(--color-surface-secondary);
+}
+
+/* The founder's note: one line set large, beside the letter it sums up. Two
+   classes, so the alignment outweighs the Grid's own whichever sheet loads last. */
+.about .note {
+  align-items: start;
+}
+
+.noteLine {
+  margin: 0;
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-heading-large);
+  line-height: var(--type-leading-heading-large);
+  font-weight: var(--type-weight-heading-strong);
+  text-wrap: balance;
+}
+
+.noteLetter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-04);
+  color: var(--color-content-secondary);
+}
+
+.noteLetter p {
+  margin: 0;
+}
+
+/* The site's address, at the end of the Footer's legal row. */
+.domain {
+  color: var(--color-content-tertiary);
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+}

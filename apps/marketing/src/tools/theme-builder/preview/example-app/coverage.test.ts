@@ -38,6 +38,25 @@ const RENDERED_BY: Record<string, { pkg: string; name: string }> = {
   "react/NavigationMenu": { pkg: "@ui-organized/react-blocks", name: "HeaderNav" },
   "react/FeaturedIcon": { pkg: "@ui-organized/react-blocks", name: "FeatureGrid" },
   "react/Marquee": { pkg: "@ui-organized/react-blocks", name: "LogoCloud" },
+  "react/Timer": { pkg: "@ui-organized/react-blocks", name: "Banner" },
+  // The Store's product list is a ProductGrid, which draws a ProductCard for each product.
+  "react-blocks/ProductCard": { pkg: "@ui-organized/react-blocks", name: "ProductGrid" },
+  // A product's gallery is ProductHeader's Carousel.
+  "react/Carousel": { pkg: "@ui-organized/react-blocks", name: "ProductHeader" },
+  // The Store's price filter is CategoryFilters' pair of Ranges.
+  "react/Range": { pkg: "@ui-organized/react-blocks", name: "CategoryFilters" },
+  // The stars on every product card are ProductGrid's read-only RatingGroup.
+  "react/RatingGroup": { pkg: "@ui-organized/react-blocks", name: "ProductGrid" },
+  // The message under the Sign in page's code boxes (verify mode) is the
+  // FieldError AuthForm draws beside its PinInput. Security settings no
+  // longer draws one of its own: the Password section's errors are its fields'.
+  "react/FieldError": { pkg: "@ui-organized/react-blocks", name: "AuthForm" },
+  // The Inbox and the Store's support chat are ChatPanels. Each thread is the
+  // panel's MessageScroller, its system lines and "is typing" row are Markers,
+  // and its composer is a PromptInput; neither page draws them itself.
+  "react/MessageScroller": { pkg: "@ui-organized/react-blocks", name: "ChatPanel" },
+  "react/Marker": { pkg: "@ui-organized/react-blocks", name: "ChatPanel" },
+  "react/PromptInput": { pkg: "@ui-organized/react-blocks", name: "ChatPanel" },
 };
 
 const PACKAGES = ["react", "react-charts", "react-blocks"] as const;

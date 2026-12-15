@@ -1,0 +1,26 @@
+/* mossway.co/careers, on the design system's blocks. The blocks own every
+   section; this keeps the page filling the window and sets two notes. */
+
+.careers {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--color-surface-primary);
+  color: var(--color-content-primary);
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-body-large);
+  line-height: var(--type-leading-body-large);
+}
+
+/* A block, not a flex or grid box: see NotFoundPage.module.css. */
+.main {
+  flex: 1 0 auto;
+}
+
+.empty,
+.note {
+  margin: 0;
+  color: var(--color-content-secondary);
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+}

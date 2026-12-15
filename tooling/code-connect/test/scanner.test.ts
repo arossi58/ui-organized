@@ -1,7 +1,15 @@
 import { describe, it, expect } from "vitest";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { scanReact, scanLibrary, LIBRARIES, firstSentence, joinTypes, mergeUnionProps, unionParts } from "../src/scanner/scan-react.js";
+import {
+  scanReact,
+  scanLibrary,
+  LIBRARIES,
+  firstSentence,
+  joinTypes,
+  mergeUnionProps,
+  unionParts,
+} from "../src/scanner/scan-react.js";
 import { reconcile } from "../src/scanner/manifest-writer.js";
 import { hashProps } from "../src/hash.js";
 import type { ComponentManifest } from "../src/schema.js";
@@ -31,20 +39,37 @@ describe("scanReact", () => {
   });
 
   it("lists `render` where a component declares it, and only there", () => {
-    expect(button!.props.find((p) => p.name === "render")).toMatchObject({ type: "React.ReactElement", required: false });
-    const declaring = scanned.filter((s) => s.props.some((p) => p.name === "render")).map((s) => s.codeName);
-    expect(declaring).toEqual(expect.arrayContaining(["Button", "DialogTrigger", "PopoverTrigger", "MenuTrigger", "SheetTrigger"]));
+    expect(button!.props.find((p) => p.name === "render")).toMatchObject({
+      type: "React.ReactElement",
+      required: false,
+    });
+    const declaring = scanned
+      .filter((s) => s.props.some((p) => p.name === "render"))
+      .map((s) => s.codeName);
+    expect(declaring).toEqual(
+      expect.arrayContaining([
+        "Button",
+        "DialogTrigger",
+        "PopoverTrigger",
+        "MenuTrigger",
+        "SheetTrigger",
+      ]),
+    );
     expect(declaring).not.toContain("Card");
     expect(declaring).not.toContain("DialogContent");
   });
 
   it("keeps a note whole through an `e.g.`, and still ends it at the first sentence", () => {
-    expect(firstSentence("Locks the crop box to a ratio, e.g. `1` for square. Omit it for freeform.")).toBe(
-      "Locks the crop box to a ratio, e.g. `1` for square.",
-    );
+    expect(
+      firstSentence("Locks the crop box to a ratio, e.g. `1` for square. Omit it for freeform."),
+    ).toBe("Locks the crop box to a ratio, e.g. `1` for square.");
     expect(firstSentence("The value, i.e. a string. More.")).toBe("The value, i.e. a string.");
-    const meter = scanned.find((s) => s.codeName === "Meter")!.props.find((p) => p.name === "format")!;
-    expect(meter.description).toBe('Options to format the displayed value (e.g. `{ style: "percent" }`).');
+    const meter = scanned
+      .find((s) => s.codeName === "Meter")!
+      .props.find((p) => p.name === "format")!;
+    expect(meter.description).toBe(
+      'Options to format the displayed value (e.g. `{ style: "percent" }`).',
+    );
   });
 });
 
@@ -88,7 +113,9 @@ describe("props declared as a union of branches", () => {
       "((value: string) => void) | ((value: string[]) => void)",
     );
     // `never` says "not in this branch", which is no part of what the prop takes.
-    expect(joinTypes(["never", "(value: DateRangeValue) => void"])).toBe("(value: DateRangeValue) => void");
+    expect(joinTypes(["never", "(value: DateRangeValue) => void"])).toBe(
+      "(value: DateRangeValue) => void",
+    );
   });
 
   it("lists each prop once, required only when every branch requires it", () => {
@@ -117,6 +144,16 @@ describe("props declared as a union of branches", () => {
     expect(prop("value")?.type).toBe("string | string[]");
     expect(prop("options")?.required).toBe(true);
     expect(prop("variant")?.type).toBe('"default" | "ghost"');
+  });
+
+  it("reads a base intersected with a parenthesized union of branches", () => {
+    // `type CareersProps = CareersBaseProps & (CareersWithFilter | CareersWithoutFilter)`
+    const careers = scanned.find((s) => s.codeName === "Careers")!;
+    const prop = (name: string) => careers.props.find((p) => p.name === name);
+    expect(prop("jobs")?.required).toBe(true);
+    expect(prop("filter")?.type).toContain('"none"');
+    expect(prop("filter")?.required).toBe(false);
+    expect(prop("allLabel")?.required).toBe(false);
   });
 
   it("follows Partial<Pick<…>> as well as Omit<…> on a local interface", () => {
@@ -158,12 +195,16 @@ describe("referencedTypes — what a prop's named types are", () => {
   it("follows a type a shape names, one level at a time", () => {
     const tour = byName("Tour");
     expect(Object.keys(tour.referencedTypes!)).toEqual(["TourStep", "TourStepAction"]);
-    expect(tour.referencedTypes!.TourStepAction).toBe('{ label: string; action?: "next" | "prev" | "dismiss" | "skip" }');
+    expect(tour.referencedTypes!.TourStepAction).toBe(
+      '{ label: string; action?: "next" | "prev" | "dismiss" | "skip" }',
+    );
   });
 
   it("finds table types in table-core and leaves TanStack's alone", () => {
     const table = byName("DataTable");
-    expect(table.referencedTypes!.DataTableQuery).toMatch(/^\{ sorting: TableSortSpec\[\]; filters: TableFilterCondition\[\];/);
+    expect(table.referencedTypes!.DataTableQuery).toMatch(
+      /^\{ sorting: TableSortSpec\[\]; filters: TableFilterCondition\[\];/,
+    );
     expect(table.referencedTypes!.TableSize).toBe('"sm" | "md" | "lg"');
     // `TableColumn` renames table-core's, which is TanStack's `ColumnDef`.
     expect(table.referencedTypes).not.toHaveProperty("TableColumn");
@@ -185,7 +226,12 @@ describe("referencedTypes — what a prop's named types are", () => {
     const later = "2026-07-03T00:00:00.000Z";
     const widened = scanned.map((s) =>
       s.codeName === "Select"
-        ? { ...s, referencedTypes: { SelectOption: "{ value: string; label: string; disabled?: boolean; group?: string }" } }
+        ? {
+            ...s,
+            referencedTypes: {
+              SelectOption: "{ value: string; label: string; disabled?: boolean; group?: string }",
+            },
+          }
         : s,
     );
     const { manifest, latestHashes, changes } = reconcile(old, widened, later);
@@ -275,7 +321,9 @@ describe("scanLibrary — Svelte and Vue, from their own source", () => {
     // The marketing blocks ship for React first (BLOCKS.md); each block PR adds
     // its components here, and each port (svelte-blocks, vue-blocks) takes its
     // blocks out as it ships them, until the list is empty.
-    const REACT_ONLY = ["SplitSection", "Hero", "FeatureGrid", "Metrics", "CallToAction", "FAQ", "LogoCloud", "Testimonials", "ComparisonTable", "Prose", "Pricing", "Footer", "HeaderNav"];
+    // The blocks not yet ported to Svelte and Vue (BLOCKS.md, "Ports"). Empty
+    // once a wave's ports land; a wave's React blocks go in until they do.
+    const REACT_ONLY: string[] = [];
     for (const list of [svelte, vue]) {
       const missing = [...react].filter((n) => !list.some((s) => s.codeName === n));
       expect(missing.sort()).toEqual(["TableProvider", ...REACT_ONLY].sort());
@@ -286,7 +334,9 @@ describe("scanLibrary — Svelte and Vue, from their own source", () => {
     const names = byName(vue, "Button")!.props.map((p) => p.name);
     expect(names).toContain("asChild");
     expect(names).toContain("intent");
-    expect(byName(vue, "Button")!.importStatement).toBe("import { Button } from '@ui-organized/vue';");
+    expect(byName(vue, "Button")!.importStatement).toBe(
+      "import { Button } from '@ui-organized/vue';",
+    );
   });
 
   it("reports Vue's v-model prop, not React's", () => {
@@ -316,6 +366,41 @@ describe("scanLibrary — Svelte and Vue, from their own source", () => {
     expect(header.codePath).toMatch(/CardHeader\.vue$/);
     expect(header.props).toEqual([]);
   });
+
+  it("records the slots each takes content in, by its own name for them", () => {
+    // Svelte's are `Snippet` props; Vue's are `<slot>` tags, the unnamed one `default`.
+    expect(byName(svelte, "CallToAction")!.slots).toEqual(expect.arrayContaining(["actions"]));
+    expect(byName(vue, "CallToAction")!.slots).toEqual(expect.arrayContaining(["actions"]));
+    expect(byName(vue, "Footer")!.slots).toEqual(expect.arrayContaining(["brand", "social"]));
+    // Divider's props live in `Divider.types.ts`; its slot is read from `Divider.vue`.
+    expect(byName(vue, "Divider")!.codePath).toMatch(/Divider\.types\.ts$/);
+    expect(byName(vue, "Divider")!.slots).toEqual(["default"]);
+    // A per-item template takes the item it is handed, so it isn't recorded.
+    expect(byName(svelte, "FeatureGrid")!.slots ?? []).not.toContain("itemMedia");
+    expect(byName(vue, "FeatureGrid")!.slots ?? []).not.toContain("item-media");
+    // A component that takes no content records no field at all.
+    expect(byName(svelte, "Spinner")!.slots).toBeUndefined();
+    // React's content is a prop: it records none.
+    expect(scanned.some((s) => s.slots)).toBe(false);
+  });
+
+  it("keeps slots out of the prop signature, and never carries old ones over", () => {
+    const now = "2026-07-02T00:00:00.000Z";
+    const first = reconcile(null, vue, now).manifest;
+    const later = "2026-07-03T00:00:00.000Z";
+    const fewer = vue.map((s) => (s.codeName === "CallToAction" ? { ...s, slots: ["actions"] } : s));
+    const { manifest, changes } = reconcile(first, fewer, later);
+    const entry = manifest.components.find((c) => c.codeName === "CallToAction")!;
+
+    expect(entry.slots).toEqual(["actions"]);
+    expect(entry.propSignatureHash).toBe(byName(vue, "CallToAction")!.propSignatureHash);
+    expect(entry.lastSyncedAt).toBe(now);
+    expect(changes.every((c) => c.kind === "unchanged")).toBe(true);
+    // Written last, after `referencedTypes`, the same on a created entry and a rewritten one.
+    expect(Object.keys(entry)).toEqual(Object.keys(first.components.find((c) => c.codeName === "CallToAction")!));
+    const gone = reconcile(first, vue.map(({ slots: _, ...s }) => s), later).manifest;
+    expect(gone.components.some((c) => c.slots)).toBe(false);
+  });
 });
 
 describe("scanAngular — signal inputs, through the type checker", async () => {
@@ -333,9 +418,15 @@ describe("scanAngular — signal inputs, through the type checker", async () => 
     // Members, not spelling: the checker prints a union in the order it first
     // met each literal anywhere in the program, so a new component that uses
     // "caution" earlier reorders Tag's union without changing it.
-    expect(variant.type.split(" | ").sort()).toEqual(
-      ['"brand"', '"caution"', '"error"', '"info"', '"info-secondary"', '"neutral"', '"success"'],
-    );
+    expect(variant.type.split(" | ").sort()).toEqual([
+      '"brand"',
+      '"caution"',
+      '"error"',
+      '"info"',
+      '"info-secondary"',
+      '"neutral"',
+      '"success"',
+    ]);
     expect(variant.defaultValue).toBe("success");
     const intent = byName("UioButton")!.props.find((p) => p.name === "intent")!;
     expect(intent.type).toContain('"destructive-ghost"');
@@ -348,11 +439,15 @@ describe("scanAngular — signal inputs, through the type checker", async () => 
   it("marks input.required as required and imports from the table package", () => {
     const table = byName("UioDataTable")!;
     expect(table.props.find((p) => p.name === "columns")!.required).toBe(true);
-    expect(table.importStatement).toBe("import { UioDataTable } from '@ui-organized/angular-table';");
+    expect(table.importStatement).toBe(
+      "import { UioDataTable } from '@ui-organized/angular-table';",
+    );
   });
 
   it("never leaves a type unresolved", () => {
-    expect(angular.flatMap((c) => c.props).filter((p) => p.type === "unknown" || p.type === "any")).toEqual([]);
+    expect(
+      angular.flatMap((c) => c.props).filter((p) => p.type === "unknown" || p.type === "any"),
+    ).toEqual([]);
   });
 
   it("reads the inputs a class inherits from a base of ours", () => {
@@ -367,7 +462,9 @@ describe("scanAngular — signal inputs, through the type checker", async () => 
       expect.arrayContaining(["curve", "data", "series", "label", "hiddenSeries"]),
     );
     expect(line.props.find((p) => p.name === "label")!.required).toBe(true);
-    expect(line.importStatement).toBe("import { UioLineChart } from '@ui-organized/angular-charts';");
+    expect(line.importStatement).toBe(
+      "import { UioLineChart } from '@ui-organized/angular-charts';",
+    );
   });
 
   it("prints a union of numbers in order, whatever order the checker met them in", () => {

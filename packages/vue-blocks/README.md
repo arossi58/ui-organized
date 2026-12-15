@@ -6,7 +6,7 @@ Vue blocks for the ui-organized design system: marketing and app sections built 
 [`@ui-organized/blocks-core`](../blocks-core); see [BLOCKS.md](../../BLOCKS.md).
 
 ```sh
-npm install @ui-organized/vue @ui-organized/vue-blocks
+npm install @ui-organized/vue @ui-organized/vue-blocks @ui-organized/tokens
 ```
 
 ```ts

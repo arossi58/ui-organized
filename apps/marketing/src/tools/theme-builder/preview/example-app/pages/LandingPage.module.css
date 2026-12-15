@@ -17,13 +17,6 @@
   line-height: var(--type-leading-body-large);
 }
 
-/* A plain Section's column: its header over what it introduces. */
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-10);
-}
-
 .wordmark {
   display: inline-flex;
   flex: none;
@@ -245,61 +238,6 @@
 
 /* ── Tour ──────────────────────────────────────────────────────────────── */
 
-.tabs :global(.tabs__list) {
-  align-self: center;
-  margin-inline: auto;
-}
-
-/* Each panel is a Grid of two, the text and the picture on their centres. Two
-   classes, so the margin outweighs the Grid's own reset whichever stylesheet
-   loads last. */
-.tabs .tourPanel {
-  align-items: center;
-  margin-top: var(--spacing-space-08);
-}
-
-.tourText {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-04);
-}
-
-.tourTitle {
-  margin: 0;
-  font-family: var(--type-font-heading);
-  font-size: var(--type-size-heading-large);
-  line-height: var(--type-leading-heading-large);
-  font-weight: var(--type-weight-heading-strong);
-}
-
-.tourBody {
-  margin: 0;
-  color: var(--color-content-secondary);
-}
-
-.checks {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-space-02);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--type-size-body-medium);
-  line-height: var(--type-leading-body-medium);
-}
-
-.checks li {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-space-02);
-}
-
-.checks li > :first-child {
-  flex: none;
-  margin-top: 2px;
-  color: var(--color-status-success);
-}
-
 .tourVisual {
   --corner-clear: calc(var(--border-radius-08) * 0.3);
   position: relative;
@@ -445,6 +383,47 @@
   color: var(--color-content-tertiary);
   font-size: var(--type-size-body-medium);
   line-height: var(--type-leading-body-medium);
+}
+
+/* ── Cookie consent ────────────────────────────────────────────────────────
+   The banner positions nothing itself. The dock is a zero-height sticky strip
+   at the end of the page, so the banner rides the foot of the scrolling area
+   (the app's main area, inside the preview's frame) and never the window's.
+   It takes no room in the page and lets clicks through beside the banner. */
+
+.cookieDock {
+  position: sticky;
+  bottom: 0;
+  z-index: 15;
+  height: 0;
+  pointer-events: none;
+}
+
+.landing .cookies {
+  position: absolute;
+  bottom: var(--spacing-space-05);
+  left: 50%;
+  width: min(100% - 2 * var(--spacing-space-05), 60rem);
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+/* The policy link in the banner's message, drawn as the block draws an `<a>` there. */
+.cookieLink {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-interactive);
+  background: none;
+  color: var(--color-interactive-primary-default);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.cookieLink:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: 2px;
 }
 
 /* ── Reflow ────────────────────────────────────────────────────────────── */

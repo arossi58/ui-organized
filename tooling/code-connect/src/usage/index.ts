@@ -45,6 +45,7 @@ import { sectionUsage } from "./guides/section.js";
 import { splitSectionUsage } from "./guides/split-section.js";
 import { heroUsage } from "./guides/hero.js";
 import { featureGridUsage } from "./guides/feature-grid.js";
+import { featureTabsUsage } from "./guides/feature-tabs.js";
 import { metricsUsage } from "./guides/metrics.js";
 import { callToActionUsage } from "./guides/call-to-action.js";
 import { pricingUsage } from "./guides/pricing.js";
@@ -88,6 +89,7 @@ import { segmentedControlUsage } from "./guides/segmented-control.js";
 import { selectUsage } from "./guides/select.js";
 import { comboboxUsage } from "./guides/combobox.js";
 import { inputUsage } from "./guides/input.js";
+import { integrationsUsage } from "./guides/integrations.js";
 import { searchInputUsage } from "./guides/search-input.js";
 import { passwordInputUsage } from "./guides/password-input.js";
 import { textAreaUsage } from "./guides/text-area.js";
@@ -118,16 +120,22 @@ import { breadcrumbUsage } from "./guides/breadcrumb.js";
 import { paginationUsage } from "./guides/pagination.js";
 import { navigationUsage } from "./guides/navigation.js";
 import { cardUsage } from "./guides/card.js";
+import { careersUsage } from "./guides/careers.js";
 import { dividerUsage } from "./guides/divider.js";
 import { scrollAreaUsage } from "./guides/scroll-area.js";
 import { avatarUsage } from "./guides/avatar.js";
 import { avatarGroupUsage } from "./guides/avatar-group.js";
 import { avatarLabelUsage } from "./guides/avatar-label.js";
+import { awardsUsage } from "./guides/awards.js";
 import { iconUsage } from "./guides/icon.js";
 import { pinInputUsage } from "./guides/pin-input.js";
 import { tagsInputUsage } from "./guides/tags-input.js";
+import { teamUsage } from "./guides/team.js";
+import { locationsUsage } from "./guides/locations.js";
+import { reviewsUsage } from "./guides/reviews.js";
 import { editableUsage } from "./guides/editable.js";
 import { emptyStateUsage } from "./guides/empty-state.js";
+import { eventsUsage } from "./guides/events.js";
 import { faqUsage } from "./guides/faq.js";
 import { featuredIconUsage } from "./guides/featured-icon.js";
 import { ratingGroupUsage } from "./guides/rating-group.js";
@@ -147,12 +155,46 @@ import { chipUsage } from "./guides/chip.js";
 import { clipboardUsage } from "./guides/clipboard.js";
 import { qrCodeUsage } from "./guides/qr-code.js";
 import { timerUsage } from "./guides/timer.js";
+import { timelineUsage } from "./guides/timeline.js";
+import { bannerUsage } from "./guides/banner.js";
 import { marqueeUsage } from "./guides/marquee.js";
 import { fileUploadUsage } from "./guides/file-upload.js";
 import { imageCropperUsage } from "./guides/image-cropper.js";
 import { floatingPanelUsage } from "./guides/floating-panel.js";
 import { splitterUsage } from "./guides/splitter.js";
 import { tourUsage } from "./guides/tour.js";
+import { galleryUsage } from "./guides/gallery.js";
+import { contactUsage } from "./guides/contact.js";
+import { wizardUsage } from "./guides/wizard.js";
+import { cookieConsentUsage } from "./guides/cookie-consent.js";
+import { statusPageUsage } from "./guides/status-page.js";
+import { collectionHeaderUsage } from "./guides/collection-header.js";
+import { detailHeaderUsage } from "./guides/detail-header.js";
+import { blogPostsUsage } from "./guides/blog-posts.js";
+import { portfolioUsage } from "./guides/portfolio.js";
+import { changelogUsage } from "./guides/changelog.js";
+import { linkPageUsage } from "./guides/link-page.js";
+import { pageLoaderUsage } from "./guides/page-loader.js";
+import { productCardUsage } from "./guides/product-card.js";
+import { productGridUsage } from "./guides/product-grid.js";
+import { cartUsage } from "./guides/cart.js";
+import { checkoutUsage } from "./guides/checkout.js";
+import { authFormUsage } from "./guides/auth-form.js";
+import { settingsSectionUsage } from "./guides/settings-section.js";
+import { productHeaderUsage } from "./guides/product-header.js";
+import { categoryFiltersUsage } from "./guides/category-filters.js";
+import { billingOverviewUsage } from "./guides/billing-overview.js";
+import { profileHeaderUsage } from "./guides/profile-header.js";
+import { dashboardPanelUsage } from "./guides/dashboard-panel.js";
+import { resourcePageUsage } from "./guides/resource-page.js";
+import { serviceStatusUsage } from "./guides/service-status.js";
+import { kanbanBoardUsage } from "./guides/kanban-board.js";
+import { todoListUsage } from "./guides/todo-list.js";
+import { eventCalendarUsage } from "./guides/event-calendar.js";
+import { onboardingChecklistUsage } from "./guides/onboarding-checklist.js";
+import { activityFeedUsage } from "./guides/activity-feed.js";
+import { commentThreadUsage } from "./guides/comment-thread.js";
+import { chatPanelUsage } from "./guides/chat-panel.js";
 
 /**
  * Keyed on `WrittenUsageSlug`, not `ComponentSlug` — every component that has a
@@ -186,6 +228,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   "split-section": splitSectionUsage,
   hero: heroUsage,
   "feature-grid": featureGridUsage,
+  "feature-tabs": featureTabsUsage,
   metrics: metricsUsage,
   "call-to-action": callToActionUsage,
   pricing: pricingUsage,
@@ -229,6 +272,7 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   select: selectUsage,
   combobox: comboboxUsage,
   input: inputUsage,
+  integrations: integrationsUsage,
   "search-input": searchInputUsage,
   "password-input": passwordInputUsage,
   "text-area": textAreaUsage,
@@ -259,16 +303,22 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   pagination: paginationUsage,
   navigation: navigationUsage,
   card: cardUsage,
+  careers: careersUsage,
   divider: dividerUsage,
   "scroll-area": scrollAreaUsage,
   avatar: avatarUsage,
   "avatar-group": avatarGroupUsage,
   "avatar-label": avatarLabelUsage,
+  awards: awardsUsage,
   icon: iconUsage,
   "pin-input": pinInputUsage,
   "tags-input": tagsInputUsage,
+  team: teamUsage,
+  locations: locationsUsage,
+  reviews: reviewsUsage,
   editable: editableUsage,
   "empty-state": emptyStateUsage,
+  events: eventsUsage,
   faq: faqUsage,
   "featured-icon": featuredIconUsage,
   "rating-group": ratingGroupUsage,
@@ -288,12 +338,46 @@ export const USAGE_GUIDES: Record<WrittenUsageSlug, UsageGuide> = {
   clipboard: clipboardUsage,
   "qr-code": qrCodeUsage,
   timer: timerUsage,
+  timeline: timelineUsage,
+  banner: bannerUsage,
   marquee: marqueeUsage,
   "file-upload": fileUploadUsage,
   "image-cropper": imageCropperUsage,
   "floating-panel": floatingPanelUsage,
   splitter: splitterUsage,
   tour: tourUsage,
+  gallery: galleryUsage,
+  contact: contactUsage,
+  wizard: wizardUsage,
+  "cookie-consent": cookieConsentUsage,
+  "status-page": statusPageUsage,
+  "collection-header": collectionHeaderUsage,
+  "detail-header": detailHeaderUsage,
+  "blog-posts": blogPostsUsage,
+  portfolio: portfolioUsage,
+  changelog: changelogUsage,
+  "link-page": linkPageUsage,
+  "page-loader": pageLoaderUsage,
+  "product-card": productCardUsage,
+  "product-grid": productGridUsage,
+  cart: cartUsage,
+  checkout: checkoutUsage,
+  "product-header": productHeaderUsage,
+  "category-filters": categoryFiltersUsage,
+  "billing-overview": billingOverviewUsage,
+  "profile-header": profileHeaderUsage,
+  "dashboard-panel": dashboardPanelUsage,
+  "auth-form": authFormUsage,
+  "settings-section": settingsSectionUsage,
+  "resource-page": resourcePageUsage,
+  "service-status": serviceStatusUsage,
+  "kanban-board": kanbanBoardUsage,
+  "todo-list": todoListUsage,
+  "event-calendar": eventCalendarUsage,
+  "onboarding-checklist": onboardingChecklistUsage,
+  "activity-feed": activityFeedUsage,
+  "comment-thread": commentThreadUsage,
+  "chat-panel": chatPanelUsage,
 };
 
 export function getUsageGuide(slug: string | undefined): UsageGuide | undefined {

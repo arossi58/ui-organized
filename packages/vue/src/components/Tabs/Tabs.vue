@@ -38,7 +38,7 @@ const resolvedDefault = computed(() =>
 );
 const rootProps = computed(() =>
   definedOnly({
-    value: props.modelValue != null ? String(props.modelValue) : undefined,
+    modelValue: props.modelValue != null ? String(props.modelValue) : undefined,
     defaultValue: resolvedDefault.value,
   }),
 );

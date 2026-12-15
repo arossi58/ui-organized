@@ -21,7 +21,6 @@ type Level = 1 | 2 | 3 | 4 | 5 | 6;
  */
 export const FeatureGrid = forwardRef<HTMLElement, FeatureGridProps>(function FeatureGrid(
   {
-    eyebrow,
     title,
     description,
     actions,
@@ -56,7 +55,6 @@ export const FeatureGrid = forwardRef<HTMLElement, FeatureGridProps>(function Fe
           <SectionHeader
             size="lg"
             align={align}
-            eyebrow={eyebrow}
             title={<span id={titleId}>{title}</span>}
             description={description}
             actions={actions}

@@ -1,4 +1,10 @@
-import { Component, ViewChild, provideZonelessChangeDetection, signal } from "@angular/core";
+import {
+  Component,
+  TemplateRef,
+  ViewChild,
+  provideZonelessChangeDetection,
+  signal,
+} from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { UioAccordion, type AccordionItem } from "./accordion.js";
@@ -39,7 +45,12 @@ describe("UioAccordion", () => {
   afterEach(() => TestBed.resetTestingModule());
 
   const render = (
-    options: { items?: AccordionItem[]; multiple?: boolean; open?: string[]; disabled?: boolean } = {},
+    options: {
+      items?: AccordionItem[];
+      multiple?: boolean;
+      open?: string[];
+      disabled?: boolean;
+    } = {},
   ) => {
     const fixture = TestBed.createComponent(Host);
     const instance = fixture.componentInstance.accordion as unknown as Record<string, unknown>;
@@ -51,9 +62,7 @@ describe("UioAccordion", () => {
 
     const host = fixture.nativeElement as HTMLElement;
     const root = host.querySelector<HTMLElement>('[data-part="root"]')!;
-    const triggers = () => [
-      ...host.querySelectorAll<HTMLElement>('[data-part="item-trigger"]'),
-    ];
+    const triggers = () => [...host.querySelectorAll<HTMLElement>('[data-part="item-trigger"]')];
     const panels = () => [...host.querySelectorAll<HTMLElement>('[data-part="item-content"]')];
     const press = (from: number, key: string) => {
       triggers()[from]!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
@@ -176,5 +185,52 @@ describe("UioAccordion", () => {
     fixture.detectChanges();
     expect(host.querySelectorAll("[data-focus]").length).toBe(0);
     fixture.destroy();
+  });
+});
+
+/** A title as a template: the Angular way to hand an Accordion markup for a trigger. */
+@Component({
+  standalone: true,
+  imports: [UioAccordion],
+  template: `
+    <ng-template #rich
+      ><span class="rich"><i class="mark"></i>Rich</span></ng-template
+    >
+    <div uioAccordion></div>
+  `,
+})
+class TemplateTitleHost {
+  @ViewChild(UioAccordion, { static: true }) accordion!: UioAccordion;
+  @ViewChild("rich", { static: true }) rich!: TemplateRef<unknown>;
+}
+
+describe("UioAccordion titles", () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+  });
+  afterEach(() => TestBed.resetTestingModule());
+
+  it("renders a template title inside the trigger, and a string title as text", () => {
+    const fixture = TestBed.createComponent(TemplateTitleHost);
+    const { accordion, rich } = fixture.componentInstance;
+    (accordion as unknown as Record<string, unknown>)["items"] = signal<AccordionItem[]>([
+      { value: "one", title: rich, content: "First" },
+      { value: "two", title: "Plain", content: "Second" },
+    ]);
+    fixture.detectChanges();
+
+    const [first, second] = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+        '[data-part="item-trigger"] .accordion__title',
+      ),
+    ];
+    const title = first!.querySelector(".rich");
+    expect(title).not.toBeNull();
+    expect(title!.querySelector(".mark")).not.toBeNull();
+    expect(title!.textContent).toBe("Rich");
+
+    // A string is unchanged: text, and no element around it.
+    expect(second!.textContent?.trim()).toBe("Plain");
+    expect(second!.childElementCount).toBe(0);
   });
 });

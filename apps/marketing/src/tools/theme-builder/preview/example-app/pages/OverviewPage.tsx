@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   DateRangeInput,
+  EmptyState,
   Icon,
   Item,
   ItemGroup,
@@ -22,8 +23,6 @@ import {
   Meter,
   PageHeader,
   Progress,
-  SectionHeader,
-  SegmentedControl,
   Skeleton,
   Stat,
   Tag,
@@ -31,10 +30,18 @@ import {
   useToastManager,
   type DateRangeValue,
 } from "@ui-organized/react";
+import {
+  ActivityFeed,
+  DashboardPanel,
+  OnboardingChecklist,
+  type ActivityFeedGroup,
+  type DashboardPanelStat,
+  type OnboardingChecklistTask,
+} from "@ui-organized/react-blocks";
 import { AreaChart, BarChart, DonutChart, LineChart, Sparkline, type ChartValueFormat } from "@ui-organized/react-charts";
-import { useBuilderStore } from "../../../state/themeState";
+import { useBuilderStore, type ExampleId } from "../../../state/themeState";
 import { useAppIcon } from "../icons";
-import { ME, ORDERS, TEAM, customerById, shortDate, usd, usdCents, type OrderStatus } from "../data";
+import { ME, ORDERS, TEAM, customerById, shortDate, usd, usdCents, type Order, type OrderStatus } from "../data";
 import { personPhoto } from "../photos";
 import {
   CHANNELS,
@@ -56,8 +63,10 @@ import styles from "./OverviewPage.module.css";
 
 /**
  * Mossway's dashboard, and the app's front door: how the business is doing over
- * a period, with the goals, capacity and people behind it. The period control
- * really changes every figure on the page, through a short reload.
+ * a period, with the goals, capacity and people behind it. Every card is a
+ * DashboardPanel around the page's own chart or list. The period control on
+ * the sessions panel really changes every figure on the page, through a short
+ * reload that the panels show as their loading state.
  */
 
 // ─── Period ───────────────────────────────────────────────────────────────────
@@ -67,6 +76,10 @@ const PRESETS = [
   { value: "30d", label: "30d", days: 30 },
   { value: "90d", label: "90d", days: 90 },
 ] as const;
+
+/** The presets as a panel's range control takes them. */
+const PERIODS = PRESETS.map(({ value, label }) => ({ value, label }));
+const CUSTOM_PERIOD = { value: "custom", label: "Custom" };
 
 const lastDays = (days: number): DateRangeValue => ({ start: addDays(TODAY, -(days - 1)), end: TODAY });
 
@@ -94,6 +107,7 @@ const RELOAD_MS = 600;
 const USD_WHOLE = { style: "currency", currency: "USD", maximumFractionDigits: 0 } as const;
 const USD_COMPACT = { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 } as const;
 const PERCENT = { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 } as const;
+const PERCENT_WHOLE = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 0 });
 const DAY_AXIS = { month: "short", day: "numeric" } as const;
 const compactUsd = new Intl.NumberFormat("en-US", USD_COMPACT);
 const count = new Intl.NumberFormat("en-US");
@@ -112,6 +126,22 @@ function pointChange(now: number, before: number): { delta: string; trend: Trend
   if (Math.abs(pts) < 0.005) return { delta: "0.00 pts", trend: "flat" };
   return { delta: `${pts > 0 ? "+" : "-"}${Math.abs(pts).toFixed(2)} pts`, trend: pts > 0 ? "up" : "down" };
 }
+
+/** A change as a panel's stat takes it. `upIsBad` is for a cost. */
+function moved(
+  { delta, trend }: { delta: string; trend: Trend },
+  upIsBad = false,
+): Pick<DashboardPanelStat, "change" | "trend" | "sentiment"> {
+  const good = upIsBad ? "down" : "up";
+  return {
+    change: delta,
+    trend,
+    sentiment: trend === "flat" ? "neutral" : trend === good ? "positive" : "negative",
+  };
+}
+
+const ratio = (part: number, whole: number) => (whole ? part / whole : 0);
+const rate = (part: number, whole: number) => `${(ratio(part, whole) * 100).toFixed(2)}%`;
 
 function rangeLabel(r: DateRangeValue): string {
   return r.start === r.end ? shortDay(r.start) : `${shortDay(r.start)} – ${shortDay(r.end)}`;
@@ -262,8 +292,12 @@ const GOALS = [
 
 function GoalsCard() {
   return (
-    <Card padding="lg" className={styles.goals}>
-      <SectionHeader title="Q4 goals" description="October to December, 31 days left" size="sm" />
+    <DashboardPanel
+      className={styles.goals}
+      headingLevel={2}
+      title="Q4 goals"
+      description="October to December, 31 days left"
+    >
       <div className={styles.goalList}>
         {GOALS.map((goal) => (
           <div key={goal.id} className={styles.goal}>
@@ -272,7 +306,7 @@ function GoalsCard() {
           </div>
         ))}
       </div>
-    </Card>
+    </DashboardPanel>
   );
 }
 
@@ -283,60 +317,150 @@ const PAYMENT_TAG: Record<OrderStatus, "success" | "caution" | "neutral" | "erro
   Failed: "error",
 };
 
-function RecentOrdersCard() {
-  const go = useBuilderStore((s) => s.setActiveExample);
+function OrderItem({ order }: { order: Order }) {
+  const customer = customerById(order.customerId);
   return (
-    <Card padding="lg" className={styles.recent}>
-      <SectionHeader
-        title="Recent orders"
-        description="The latest five, from every channel"
-        size="sm"
-        actions={
-          <Button intent="link" size="sm" onClick={() => go("orders")}>
-            View all
-          </Button>
-        }
-      />
-      <ItemGroup>
-        {ORDERS.slice(0, 5).map((order) => {
-          const customer = customerById(order.customerId);
-          return (
-            <Item
-              key={order.id}
-              size="sm"
-              media={<Avatar name={customer.name} src={personPhoto(customer.name)} size="sm" />}
-              title={customer.name}
-              description={`${order.id} · ${shortDate(order.date)}`}
-              actions={
-                <span className={styles.orderEnd}>
-                  <span className={styles.orderTotal}>{usd.format(order.total)}</span>
-                  <Tag variant={PAYMENT_TAG[order.payment]} appearance="subtle" size="sm">
-                    {order.payment}
-                  </Tag>
-                </span>
-              }
-            />
-          );
-        })}
-      </ItemGroup>
-    </Card>
+    <Item
+      size="sm"
+      media={<Avatar name={customer.name} src={personPhoto(customer.name)} size="sm" />}
+      title={customer.name}
+      description={`${order.id} · ${shortDate(order.date)}`}
+      actions={
+        <span className={styles.orderEnd}>
+          <span className={styles.orderTotal}>{usd.format(order.total)}</span>
+          <Tag variant={PAYMENT_TAG[order.payment]} appearance="subtle" size="sm">
+            {order.payment}
+          </Tag>
+        </span>
+      }
+    />
   );
 }
 
-function CloudCard() {
+function RecentOrdersCard() {
   const go = useBuilderStore((s) => s.setActiveExample);
   return (
-    <Card padding="lg">
-      <SectionHeader
-        title="Device cloud"
-        description="This month's usage, resets Dec 1"
-        size="sm"
-        actions={
-          <Button intent="link" size="sm" onClick={() => go("settings-billing")}>
-            Billing
-          </Button>
-        }
-      />
+    <DashboardPanel
+      className={styles.recent}
+      headingLevel={2}
+      title="Recent orders"
+      description="The latest five, from every channel"
+      footer={
+        <Button intent="link" size="sm" onClick={() => go("orders")}>
+          View all orders
+        </Button>
+      }
+    >
+      <ItemGroup>
+        {ORDERS.slice(0, 5).map((order) => (
+          <OrderItem key={order.id} order={order} />
+        ))}
+      </ItemGroup>
+    </DashboardPanel>
+  );
+}
+
+const RETURN_RANGES = [
+  { value: "1", label: "Today" },
+  { value: "7", label: "7 days" },
+  { value: "30", label: "30 days" },
+];
+
+/**
+ * Returns over a period of its own, which the panel's control picks and this
+ * card holds. Nothing came back today, so it opens on its empty state; seven
+ * days shows one return and thirty shows two.
+ */
+function ReturnsCard() {
+  const icon = useAppIcon();
+  const [days, setDays] = useState("1");
+  const since = addDays(TODAY, -(Number(days) - 1));
+  const returned = ORDERS.filter((o) => o.fulfilment === "Returned" && o.date >= since);
+  const refunded = returned.reduce((sum, o) => sum + o.total, 0);
+
+  return (
+    <DashboardPanel
+      className={styles.returns}
+      headingLevel={2}
+      title="Returns"
+      description="Parcels that came back to the warehouse"
+      range={{ label: "Returns period", options: RETURN_RANGES }}
+      rangeValue={days}
+      onRangeChange={setDays}
+      stats={
+        returned.length
+          ? [
+              { label: "Returned", value: String(returned.length) },
+              { label: "Refunded", value: usd.format(refunded) },
+            ]
+          : undefined
+      }
+      state={returned.length ? "ready" : "empty"}
+      empty={
+        <EmptyState
+          size="sm"
+          headingLevel={3}
+          icon={icon("undo")}
+          title={days === "1" ? "No returns today" : `No returns in ${days} days`}
+          description="A parcel shows up here when the warehouse scans it back in."
+        />
+      }
+    >
+      <ItemGroup>
+        {returned.map((order) => (
+          <OrderItem key={order.id} order={order} />
+        ))}
+      </ItemGroup>
+    </DashboardPanel>
+  );
+}
+
+/**
+ * The device cloud's usage, which this card "fetches" by itself. The first
+ * request fails, and only the first, so the panel's error state and its retry
+ * can be seen: Try again loads for a moment and then shows the meters.
+ */
+function CloudCard() {
+  const go = useBuilderStore((s) => s.setActiveExample);
+  const [state, setState] = useState<"error" | "loading" | "ready">("error");
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const panelRef = useRef<HTMLElement>(null);
+
+  const retry = () => {
+    // The button goes with the error it sits in: keep focus on the panel.
+    panelRef.current?.focus();
+    setState("loading");
+    timer.current = window.setTimeout(() => setState("ready"), RELOAD_MS);
+  };
+
+  return (
+    <DashboardPanel
+      ref={panelRef}
+      tabIndex={-1}
+      className={styles.cloud}
+      headingLevel={2}
+      title="Device cloud"
+      description="This month's usage, resets Dec 1"
+      actions={
+        <Button intent="link" size="sm" onClick={() => go("settings-billing")}>
+          Billing
+        </Button>
+      }
+      state={state}
+      skeletonHeight={112}
+      error={
+        <Alert variant="error" title="We couldn't reach the device cloud">
+          <span className={styles.retry}>
+            The usage figures did not load. Your gardens are still connected.
+            <Button intent="secondary" size="sm" onClick={retry}>
+              Try again
+            </Button>
+          </span>
+        </Alert>
+      }
+    >
       <div className={styles.goalList}>
         <div className={styles.goal}>
           <Meter label="Connected gardens" value={3_412} max={4_000} variant="warning" />
@@ -347,7 +471,7 @@ function CloudCard() {
           <p className={styles.note}>41.2 million of 60 million</p>
         </div>
       </div>
-    </Card>
+    </DashboardPanel>
   );
 }
 
@@ -357,22 +481,282 @@ function TeamCard() {
   const online = here.filter((m) => m.status === "online").map((m) => firstName(m.name));
   const elsewhere = here.filter((m) => m.status !== "online").map((m) => `${firstName(m.name)} is ${m.status}`);
   return (
-    <Card padding="lg">
-      <SectionHeader
-        title="Team online"
-        description={`${here.length} of ${TEAM.length} signed in`}
-        size="sm"
-        actions={
-          <Button intent="link" size="sm" onClick={() => go("settings-workspace")}>
-            Invite
-          </Button>
-        }
+    <DashboardPanel
+      headingLevel={2}
+      title="Team online"
+      description={`${here.length} of ${TEAM.length} signed in`}
+      actions={
+        <Button intent="link" size="sm" onClick={() => go("settings-workspace")}>
+          Invite
+        </Button>
+      }
+    >
+      <div className={styles.goal}>
+        <AvatarGroup items={here.map((m) => ({ name: m.name, src: personPhoto(m.name) }))} max={5} size="md" label="Teammates signed in" />
+        <p className={styles.note}>
+          {listNames(online)} are online. {elsewhere.join(", ")}.
+        </p>
+      </div>
+    </DashboardPanel>
+  );
+}
+
+// ─── Activity ─────────────────────────────────────────────────────────────────
+
+/** Where each kind of thing that happened is dealt with. */
+interface Happening {
+  id: string;
+  /** A TEAM id, or a customer id from `data.ts`. */
+  actor?: string;
+  icon?: "orders" | "warning" | "truck" | "star" | "sparkles";
+  tone?: "neutral" | "info" | "success" | "caution" | "error";
+  text: string;
+  detail?: string;
+  /** `HH:MM`, shown as is under its day. */
+  time: string;
+  dateTime: string;
+  page: ExampleId;
+  unread?: boolean;
+}
+
+/** Monday 30 November, the app's today, and the two days before it. */
+const ACTIVITY: { id: string; title: string; items: Happening[] }[] = [
+  {
+    id: "today",
+    title: "Today",
+    items: [
+      {
+        id: "a1",
+        actor: "c01",
+        text: "Livia Soprano replied to ticket MW-2291",
+        detail: "Tried the reset. The ring blinked twice but the light is still off.",
+        time: "10:18",
+        dateTime: "2026-11-30T10:18",
+        page: "inbox",
+        unread: true,
+      },
+      {
+        id: "a2",
+        icon: "warning",
+        tone: "caution",
+        text: "Soil Sensor is out of stock in the Store",
+        time: "09:42",
+        dateTime: "2026-11-30T09:42",
+        page: "store",
+        unread: true,
+      },
+      {
+        id: "a3",
+        actor: "adriana",
+        text: "Adriana La Cerva moved Final pick counts to In progress",
+        time: "09:15",
+        dateTime: "2026-11-30T09:15",
+        page: "projects",
+        unread: true,
+      },
+      {
+        id: "a4",
+        icon: "orders",
+        tone: "success",
+        text: "Order #10482 was paid: two Pod 2 gardens",
+        time: "08:03",
+        dateTime: "2026-11-30T08:03",
+        page: "orders",
+      },
+    ],
+  },
+  {
+    id: "yesterday",
+    title: "Yesterday",
+    items: [
+      {
+        id: "a5",
+        actor: "christopher",
+        text: "Christopher Moltisanti scheduled the press briefing for Tuesday",
+        time: "17:30",
+        dateTime: "2026-11-29T17:30",
+        page: "schedule",
+      },
+      {
+        id: "a6",
+        actor: "c05",
+        text: "Rosalie Aprile commented on Basil all winter",
+        detail: "Genovese from the Herb Seed Pods has been the best I've grown indoors.",
+        time: "14:06",
+        dateTime: "2026-11-29T14:06",
+        page: "blog",
+      },
+    ],
+  },
+  {
+    id: "saturday",
+    title: "Saturday 28 November",
+    items: [
+      {
+        id: "a7",
+        icon: "star",
+        tone: "info",
+        text: "Pod Max pre-orders passed 200",
+        time: "11:52",
+        dateTime: "2026-11-28T11:52",
+        page: "analytics",
+      },
+      {
+        id: "a8",
+        actor: "meadow",
+        text: "Meadow Soprano published firmware 3.1 to every Pod 2",
+        time: "09:00",
+        dateTime: "2026-11-28T09:00",
+        page: "changelog",
+      },
+    ],
+  },
+];
+
+function actorOf(id: string | undefined) {
+  if (!id) return undefined;
+  const member = TEAM.find((m) => m.id === id);
+  const name = member?.name ?? customerById(id).name;
+  return { name, avatar: personPhoto(member?.id ?? name) };
+}
+
+/**
+ * What happened across the business since Saturday. Every row opens the page
+ * that deals with it, and opening an unread one reads it, as "Mark all read"
+ * reads them all.
+ */
+function ActivityCard() {
+  const icon = useAppIcon();
+  const go = useBuilderStore((s) => s.setActiveExample);
+  const [read, setRead] = useState<Set<string>>(() => new Set());
+
+  const all = ACTIVITY.flatMap((g) => g.items);
+  const unread = all.filter((item) => item.unread && !read.has(item.id)).length;
+
+  const groups: ActivityFeedGroup[] = ACTIVITY.map((group) => ({
+    id: group.id,
+    title: group.title,
+    items: group.items.map((item) => ({
+      id: item.id,
+      actor: actorOf(item.actor),
+      icon: item.icon && icon(item.icon),
+      tone: item.tone,
+      text: item.text,
+      detail: item.detail,
+      date: item.time,
+      dateTime: item.dateTime,
+      unread: item.unread && !read.has(item.id),
+    })),
+  }));
+
+  return (
+    <Card className={styles.activity} padding="lg">
+      <ActivityFeed
+        title="Activity"
+        description="Orders, tickets, the board and the blog, newest first"
+        groups={groups}
+        unreadCount={unread}
+        markAllReadLabel="Mark all read"
+        onMarkAllRead={() => setRead(new Set(all.map((item) => item.id)))}
+        onItemActivate={(id) => {
+          const item = all.find((i) => i.id === id);
+          if (!item) return;
+          setRead((r) => new Set(r).add(id));
+          go(item.page);
+        }}
       />
-      <AvatarGroup items={here.map((m) => ({ name: m.name, src: personPhoto(m.name) }))} max={5} size="md" label="Teammates signed in" />
-      <p className={styles.note}>
-        {listNames(online)} are online. {elsewhere.join(", ")}.
-      </p>
     </Card>
+  );
+}
+
+// ─── Setup ────────────────────────────────────────────────────────────────────
+
+interface SetupStep extends OnboardingChecklistTask {
+  /** The page its action opens. */
+  page: ExampleId;
+}
+
+const SETUP: SetupStep[] = [
+  {
+    id: "products",
+    title: "Add the Pod Max to the Store",
+    description: "Photos, price and the six-pod bundle.",
+    completed: true,
+    actionLabel: "Open the Store",
+    page: "store",
+  },
+  {
+    id: "payouts",
+    title: "Set up payouts",
+    description: "Sales land in the business account every Friday.",
+    completed: true,
+    actionLabel: "Open billing",
+    page: "settings-billing",
+  },
+  {
+    id: "team",
+    title: "Invite the team",
+    description: "Five of six have joined. Silvio's invite is waiting.",
+    completed: true,
+    actionLabel: "Open the workspace",
+    page: "settings-workspace",
+  },
+  {
+    id: "notifications",
+    title: "Choose who hears about new orders",
+    description: "Launch day brings ten times the usual orders. Send them to the warehouse, not to everyone.",
+    actionLabel: "Set up notifications",
+    page: "settings-notifications",
+  },
+  {
+    id: "post",
+    title: "Write the launch post",
+    description: "The Journal goes out to 18,000 readers on Tuesday morning.",
+    actionLabel: "Open the blog",
+    page: "blog",
+  },
+  {
+    id: "brand",
+    title: "Check the brand on the new pages",
+    description: "Tick this off yourself once the colours and type look right.",
+    checkable: true,
+    actionLabel: "Open the style guide",
+    page: "style-guide",
+  },
+];
+
+/**
+ * The launch setup guide. Its actions open the page where the step is done,
+ * and never tick the step: only finishing the work there would. "Check the
+ * brand" is the one step there is no page to finish, so it is ticked by hand.
+ */
+function SetupChecklist({ onDismiss }: { onDismiss: () => void }) {
+  const go = useBuilderStore((s) => s.setActiveExample);
+  const [ticked, setTicked] = useState<Record<string, boolean>>({});
+
+  const tasks: OnboardingChecklistTask[] = SETUP.map(({ page: _page, ...task }) => ({
+    ...task,
+    completed: task.checkable ? (ticked[task.id] ?? false) : task.completed,
+  }));
+
+  return (
+    <OnboardingChecklist
+      title="Get ready for launch day"
+      headingLevel={2}
+      description="Six steps before the Pod Max goes on sale on Tuesday 8 December."
+      tasks={tasks}
+      progressLabel="{completed} of {total} done"
+      onTaskAction={(id) => {
+        const step = SETUP.find((s) => s.id === id);
+        if (step) go(step.page);
+      }}
+      onTaskCheckedChange={(id, completed) => setTicked((t) => ({ ...t, [id]: completed }))}
+      defaultOpen
+      toggleLabel="Show the steps"
+      dismissLabel="Hide the setup guide"
+      onDismiss={onDismiss}
+      complete={<p className={styles.note}>Everything's ready. See you on launch day.</p>}
+    />
   );
 }
 
@@ -386,7 +770,18 @@ export function OverviewPage() {
   const [shown, setShown] = useState<DateRangeValue>(range);
   const [loading, setLoading] = useState(false);
   const [bannerOpen, setBannerOpen] = useState(true);
+  // The setup guide's close button hides it for this visit to the page; the
+  // header's "Setup guide" button, drawn only while it is hidden, is the way
+  // back. (A real product would remember the choice per person.) Focus moves
+  // to that button, since the one pressed is gone.
+  const [guideShown, setGuideShown] = useState(true);
+  const guideButton = useRef<HTMLButtonElement>(null);
+  const guideHidden = useRef(false);
   const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    if (!guideShown && guideHidden.current) guideButton.current?.focus();
+  }, [guideShown]);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -443,6 +838,12 @@ export function OverviewPage() {
   ];
 
   const channels = CHANNELS.map((channel) => ({ channel, revenue: now.byChannel[channel] }));
+  const topChannel = channels.reduce((top, c) => (c.revenue > top.revenue ? c : top));
+  const preset = presetOf(range);
+  const custom = preset === "";
+  const panelState = loading ? "loading" : "ready";
+  const lastMonth = MONTHS[MONTHS.length - 1]!;
+  const monthBefore = MONTHS[MONTHS.length - 2]!;
 
   return (
     <div className={styles.root}>
@@ -451,16 +852,6 @@ export function OverviewPage() {
         description="How Mossway is selling across the store, retail partners, marketplaces and wholesale."
         actions={
           <div className={styles.actions}>
-            <SegmentedControl
-              aria-label="Reporting period"
-              size="sm"
-              items={PRESETS.map(({ value, label }) => ({ value, label }))}
-              value={presetOf(range)}
-              onValueChange={(value) => {
-                const preset = PRESETS.find((p) => p.value === value);
-                if (preset) apply(lastDays(preset.days));
-              }}
-            />
             <DateRangeInput
               className={styles.range}
               size="sm"
@@ -473,6 +864,19 @@ export function OverviewPage() {
               presetsLabel="Periods"
               onChange={(next) => (isComplete(next) ? apply(next) : setDraft(next))}
             />
+            {!guideShown && (
+              <Button
+                ref={guideButton}
+                intent="secondary"
+                size="sm"
+                onClick={() => {
+                  guideHidden.current = false;
+                  setGuideShown(true);
+                }}
+              >
+                Setup guide
+              </Button>
+            )}
             <ExportMenu period={period} />
           </div>
         }
@@ -482,6 +886,15 @@ export function OverviewPage() {
         <Alert variant="info" title="Pod Max ships Tuesday, December 8" onDismiss={() => setBannerOpen(false)}>
           214 pre-orders are waiting to go out. Adriana needs final pick counts from the warehouse by Friday, December 4.
         </Alert>
+      )}
+
+      {guideShown && (
+        <SetupChecklist
+          onDismiss={() => {
+            guideHidden.current = true;
+            setGuideShown(false);
+          }}
+        />
       )}
 
       <section className={styles.stats} aria-label={`Key figures, ${period}`} aria-busy={loading}>
@@ -519,26 +932,62 @@ export function OverviewPage() {
       </section>
 
       <div className={styles.grid}>
-        <Card padding="lg" className={styles.sessions}>
+        <DashboardPanel
+          className={styles.sessions}
+          headingLevel={2}
+          title="Store sessions"
+          description={`Visits to mossway.co, ${period}. ${grain}.`}
+          // The page's period, which the date inputs in the header set too. A
+          // range typed there matches none of the presets, so it gets a choice
+          // of its own for as long as it lasts.
+          range={{ label: "Reporting period", options: custom ? [...PERIODS, CUSTOM_PERIOD] : PERIODS }}
+          rangeValue={custom ? CUSTOM_PERIOD.value : preset}
+          onRangeChange={(value) => {
+            const next = PRESETS.find((p) => p.value === value);
+            if (next) apply(lastDays(next.days));
+          }}
+          stats={[
+            { label: "Sessions", value: count.format(now.sessions), ...moved(change(now.sessions, before.sessions)) },
+            { label: "A day", value: count.format(Math.round(now.sessions / length)) },
+            {
+              label: "On a phone",
+              value: PERCENT_WHOLE.format(now.sessions ? now.mobileSessions / now.sessions : 0),
+            },
+          ]}
+          state={panelState}
+          skeletonHeight={240}
+        >
           <AreaChart
             label="Store sessions"
-            description={`Visits to mossway.co, ${period}. ${grain}.`}
+            captionVisible={false}
             data={points}
             index="date"
             indexLabel={weekly ? "Week of" : "Day"}
             indexFormat={DAY_AXIS}
             series={[{ key: "sessions", label: "Sessions" }]}
             valueFormat={{ maximumFractionDigits: 0 }}
-            loading={loading}
             locale="en-US"
             height={240}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.channels}>
+        <DashboardPanel
+          className={styles.channels}
+          headingLevel={2}
+          title="Sales by channel"
+          description={`Revenue, ${period}`}
+          stats={[
+            {
+              label: topChannel.channel,
+              value: PERCENT_WHOLE.format(now.revenue ? topChannel.revenue / now.revenue : 0),
+            },
+          ]}
+          state={panelState}
+          skeletonHeight={200}
+        >
           <DonutChart
             label="Sales by channel"
-            description={`Revenue, ${period}`}
+            captionVisible={false}
             data={channels}
             index="channel"
             value="revenue"
@@ -547,16 +996,26 @@ export function OverviewPage() {
             centerValue={compactUsd.format(now.revenue)}
             centerLabel="Revenue"
             valueFormat={USD_WHOLE}
-            loading={loading}
             locale="en-US"
             height={200}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.conversion}>
+        <DashboardPanel
+          className={styles.conversion}
+          headingLevel={2}
+          title="Conversion rate"
+          description={`Online store orders per session, by device. ${grain}.`}
+          stats={[
+            { label: "Desktop", value: rate(now.desktopOrders, now.desktopSessions), ...moved(pointChange(ratio(now.desktopOrders, now.desktopSessions), ratio(before.desktopOrders, before.desktopSessions))) },
+            { label: "Mobile", value: rate(now.mobileOrders, now.mobileSessions), ...moved(pointChange(ratio(now.mobileOrders, now.mobileSessions), ratio(before.mobileOrders, before.mobileSessions))) },
+          ]}
+          state={panelState}
+          skeletonHeight={200}
+        >
           <LineChart
             label="Conversion rate"
-            description={`Online store orders per session, by device. ${grain}.`}
+            captionVisible={false}
             data={points}
             index="date"
             indexLabel={weekly ? "Week of" : "Day"}
@@ -566,16 +1025,25 @@ export function OverviewPage() {
               { key: "mobile", label: "Mobile" },
             ]}
             valueFormat={PERCENT}
-            loading={loading}
             locale="en-US"
             height={200}
           />
-        </Card>
+        </DashboardPanel>
 
-        <Card padding="lg" className={styles.revenue}>
+        <DashboardPanel
+          className={styles.revenue}
+          headingLevel={2}
+          title="Revenue and costs"
+          description="By month since June. Costs are goods, fulfilment and ads."
+          stats={[
+            { label: `${lastMonth.month} revenue`, value: compactUsd.format(lastMonth.revenue), ...moved(change(lastMonth.revenue, monthBefore.revenue)) },
+            // Costs going up is the bad direction, so the same arrow reads as bad news.
+            { label: `${lastMonth.month} costs`, value: compactUsd.format(lastMonth.costs), ...moved(change(lastMonth.costs, monthBefore.costs), true) },
+          ]}
+        >
           <BarChart
             label="Revenue and costs"
-            description="By month since June. Costs are goods, fulfilment and ads."
+            captionVisible={false}
             data={MONTHS}
             index="month"
             indexLabel="Month"
@@ -587,10 +1055,12 @@ export function OverviewPage() {
             locale="en-US"
             height={200}
           />
-        </Card>
+        </DashboardPanel>
 
         <GoalsCard />
         <RecentOrdersCard />
+        <ReturnsCard />
+        <ActivityCard />
         <div className={styles.side}>
           <CloudCard />
           <TeamCard />

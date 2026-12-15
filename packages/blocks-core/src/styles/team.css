@@ -1,0 +1,248 @@
+/*
+ * Team: the people behind a product.
+ *
+ *   section.block-section.block-team.block-team--{variant}.block-team--align-{align}
+ *     div.block-section__inner
+ *       div.block-team__layout
+ *         SectionHeader (lg)                               (if a title)
+ *         ul.block-team__list                              (grid, cards: also block-grid.block-grid--cols-{n})
+ *           li.block-team__item                            (a member)
+ *           li.block-team__item.block-team__item--invite   (if an invite: div.block-team__invite)
+ *
+ * Each member, by variant:
+ *
+ *   grid    div.avatar.block-team__avatar, div.block-team__text (p.block-team__name, p.block-team__role)
+ *   cards   div.card.block-team__card > div.block-team__body
+ *             div.avatar.block-team__avatar, div.block-team__text, p.block-team__bio, ul.block-team__links
+ *   list    div.avatar-label.block-team__person, p.block-team__bio, ul.block-team__links
+ *   wall    a.btn.block-team__wall-link > div.avatar     (the member's first link, in a Tooltip)
+ *           div.block-team__wall-avatar[role=img] > div.avatar   (no link)
+ *
+ * In `cards` the invite sits in a Card too: div.card.block-team__card >
+ * div.block-team__invite.
+ *
+ * `grid` is a column of faces, two across at first, three from 30rem and its
+ * `columns` from 45rem: a face is narrower than a feature, so it steps a
+ * breakpoint ahead of Grid, as Metrics does. `cards` take Grid's own steps.
+ * A `list` is a row a person, which from 45rem sets who they are, their bio and
+ * their links side by side. A `wall` packs avatars as tight as they fit.
+ */
+
+.block-team__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-08);
+}
+
+.block-team__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-team__item {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.block-team__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  min-inline-size: 0;
+}
+
+.block-team__name,
+.block-team__role,
+.block-team__bio {
+  margin: 0;
+}
+
+.block-team__role,
+.block-team__bio {
+  color: var(--color-content-secondary);
+}
+
+.block-team__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-01) var(--spacing-space-03);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Text the caller puts in the invite: paragraphs lose their margins, and its
+   parts stack with room between them, each its own width, so a button in it
+   stays a button's width. */
+.block-team__invite {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+  min-inline-size: 0;
+}
+
+.block-team__invite > :where(p, h2, h3, h4, h5, h6) {
+  margin: 0;
+}
+
+/* ─── grid ─────────────────────────────────────────────────────────────── */
+
+/* Two across from the start: two classes, so they outweigh Grid's own steps,
+   which go one across below 30rem. */
+.block-team--grid .block-team__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.block-team--grid .block-team__item {
+  align-items: center;
+  gap: var(--spacing-space-04);
+  text-align: center;
+}
+
+.block-team--grid .block-team__invite {
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+/* A face at 96px, three times the logo row's height. Two classes, over
+   Avatar's own xl size whatever order the stylesheets load in. */
+.block-team--grid .block-team__avatar {
+  inline-size: calc(var(--spacing-space-08) * 3);
+  block-size: calc(var(--spacing-space-08) * 3);
+  font-size: var(--type-size-heading-large);
+}
+
+/* ─── cards ────────────────────────────────────────────────────────────── */
+
+/* The Card fills its cell, so a row of cards shares one height. Two classes,
+   to hold in either import order. */
+.block-team .block-team__card {
+  flex: 1;
+}
+
+.block-team__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-space-03);
+  padding: var(--spacing-space-06);
+}
+
+.block-team__body > .block-team__avatar {
+  margin-block-end: var(--spacing-space-02);
+}
+
+/* Last in the card, and pushed to its foot, so the links of a row of cards
+   line up whatever the length of the bio above them. */
+.block-team__body > .block-team__links {
+  margin-block-start: auto;
+  padding-block-start: var(--spacing-space-02);
+}
+
+.block-team--cards .block-team__invite {
+  flex: 1;
+  justify-content: center;
+  padding: var(--spacing-space-06);
+}
+
+/* ─── list ─────────────────────────────────────────────────────────────── */
+
+.block-team--list .block-team__list {
+  border-block-start: 1px solid var(--color-border-primary);
+}
+
+.block-team--list .block-team__item {
+  gap: var(--spacing-space-03);
+  padding-block: var(--spacing-space-06);
+  border-block-end: 1px solid var(--color-border-primary);
+}
+
+/* Who they are is the row's title, so the name and role wrap rather than
+   trail off, as in a quote's attribution. */
+.block-team__person .avatar-label__name,
+.block-team__person .avatar-label__description {
+  overflow: visible;
+  white-space: normal;
+}
+
+/* ─── wall ─────────────────────────────────────────────────────────────── */
+
+.block-team--wall .block-team__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-space-03);
+}
+
+.block-team--wall.block-team--align-start .block-team__list {
+  justify-content: flex-start;
+}
+
+.block-team--wall .block-team__item {
+  flex-direction: row;
+  align-items: center;
+}
+
+.block-team--wall .block-team__item--invite {
+  padding-inline: var(--spacing-space-03);
+}
+
+/* A linked avatar is a Button with no box, so its focus ring follows the
+   avatar's circle rather than the button's corners. */
+.block-team .block-team__wall-link {
+  border-radius: var(--border-radius-full);
+}
+
+.block-team__wall-avatar {
+  display: inline-flex;
+  border-radius: var(--border-radius-full);
+}
+
+/* ─── steps ────────────────────────────────────────────────────────────── */
+
+@container block-content (min-width: 30rem) {
+  .block-team--grid .block-team__list:where(.block-grid--cols-3, .block-grid--cols-4) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container block-content (min-width: 45rem) {
+  .block-team__layout {
+    gap: calc(var(--spacing-space-06) * 2);
+  }
+
+  .block-team--grid .block-team__list.block-grid--cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* Who they are, then the bio, then the links at the end. Each has its own
+     column, so a row with no bio still puts its links at the end. */
+  .block-team--list .block-team__item {
+    display: grid;
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: var(--spacing-space-08);
+  }
+
+  .block-team--list .block-team__person {
+    grid-column: 1;
+  }
+
+  .block-team--list .block-team__bio {
+    grid-column: 2;
+  }
+
+  .block-team--list .block-team__links {
+    grid-column: 3;
+  }
+
+  .block-team--list .block-team__invite {
+    grid-column: 1 / -1;
+  }
+}

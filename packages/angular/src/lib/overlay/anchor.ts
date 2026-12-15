@@ -102,12 +102,36 @@ export function anchoredPositions(
   align: OverlayAlign,
   sideOffset: number,
   alignOffset = 0,
+  { flipAlignment = false }: AnchoredPositionsOptions = {},
 ): AnchoredPosition[] {
   const perpendicular: OverlaySide[] = isVertical(side) ? ["right", "left"] : ["bottom", "top"];
-  return [side, OPPOSITE[side], ...perpendicular].map((candidate) => ({
-    placement: toPlacement(candidate, align),
-    position: positionFor(candidate, align, sideOffset, alignOffset),
-  }));
+  const candidate = (s: OverlaySide, a: OverlayAlign): AnchoredPosition => ({
+    placement: toPlacement(s, a),
+    position: positionFor(s, a, sideOffset, alignOffset),
+  });
+  if (!flipAlignment || align === "center") {
+    return [side, OPPOSITE[side], ...perpendicular].map((s) => candidate(s, align));
+  }
+  // floating-ui's `flip()` with `flipAlignment` (its default, and Ark's): the
+  // other alignment on the same side, then the opposite side with each.
+  const other: OverlayAlign = align === "start" ? "end" : "start";
+  return [
+    candidate(side, align),
+    candidate(side, other),
+    candidate(OPPOSITE[side], align),
+    candidate(OPPOSITE[side], other),
+    ...perpendicular.map((s) => candidate(s, align)),
+  ];
+}
+
+export interface AnchoredPositionsOptions {
+  /**
+   * Also try the opposite alignment before changing side, so a `bottom-start`
+   * surface under a trigger at the viewport's end lands `bottom-end`, as Ark's
+   * Select does. Off by default: the other surfaces were matched to Ark
+   * without it.
+   */
+  flipAlignment?: boolean;
 }
 
 /**

@@ -82,7 +82,6 @@ export const Inspect: Story = {
     tone: "default",
     padding: "md",
     width: "lg",
-    eyebrow: "Analytics",
     title: "See every order as it happens",
     description: "Orders, refunds and payouts update live, with nothing to refresh.",
   },
@@ -107,7 +106,6 @@ export const Default: Story = {
   render: () => (
     <SplitSection
       data-testid="split-end"
-      eyebrow="Analytics"
       title="See every order as it happens"
       description="Orders, refunds and payouts update live, with nothing to refresh."
       media={<Screen />}
@@ -133,7 +131,6 @@ export const MediaStart: Story = {
       data-testid="split-start"
       tone="subtle"
       mediaPosition="start"
-      eyebrow="Exports"
       title="Your data, on your schedule"
       description="Send a CSV to your inbox or a bucket every morning, or pull it from the API."
       media={<Screen />}
@@ -149,7 +146,6 @@ export const MediaTop: Story = {
       data-testid="split-top"
       mediaPosition="top"
       width="md"
-      eyebrow="Overview"
       title="One screen for the whole shop"
       description="Totals at the top, the trend under them, and every order a click away."
       media={<Screen />}
@@ -165,7 +161,6 @@ export const WithAccordion: Story = {
   render: () => (
     <SplitSection
       align="start"
-      eyebrow="Questions"
       title="Before you sign up"
       description="The answers people ask for most. Anything else, ask us."
       actions={<Button intent="secondary">Contact us</Button>}
@@ -180,7 +175,6 @@ export const Inverse: Story = {
     <SplitSection
       data-testid="split-inverse"
       tone="inverse"
-      eyebrow="Newsletter"
       title="Hear about new releases"
       description="One email when a version ships. Nothing else."
       media={

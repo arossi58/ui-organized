@@ -44,14 +44,41 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
  * three more (the NavigationMenu, the Sheet's dialog with its focus trap, and
  * the sheet's Accordion), so it went to 112; at 102 KB when LogoCloud
  * brought Marquee's, so it went to 117; and at 111 KB when Testimonials
- * brought Carousel's, so it went to 128.
+ * brought Carousel's, so it went to 128; and at 137 KB when Wave 1's seven
+ * (FeatureTabs through Integrations) brought Tabs, Tooltip and Timer's
+ * machines with Avatar and SearchInput, so it went to 158; and at 163 KB when
+ * Wave 2's six (Contact through Reviews) brought Steps, Switch, Select and
+ * RatingGroup's machines with the Field controls, so it went to 188; and at
+ * 172 KB when Wave 3's nine (CollectionHeader through PageLoader) brought Tabs'
+ * filters, Breadcrumb and Progress, so it went to 198; and at 199 KB when
+ * Wave 4's six (ProductCard through Checkout) brought NumberField, Range,
+ * Checkbox, RadioGroup and RadioCardGroup's machines, so it went to 229; and
+ * at 212 KB when Wave 5's seven (AuthForm through ServiceStatus) brought
+ * PasswordInput, PinInput, Meter and AlertDialog, so it went to 244; and at
+ * 239 KB when Wave 6's seven (ActivityFeed through OnboardingChecklist)
+ * brought the chat family (MessageScroller, Message, Bubble, Marker and
+ * PromptInput), Menu's and Collapsible's machines and AvatarGroup, so it went
+ * to 275.
  *
- * The ports' were measured with Section, Container and Grid, which use none of
- * the library's components, so each is little more than its framework's
- * runtime: Svelte 18, Vue 26 and Angular 37 KB, so their budgets are 21, 30
- * and 43 KB. A port's first block that brings a library component (Hero's
- * SectionHeader and Buttons) re-measures its budget and says why here, as
- * React's did.
+ * The ports' were first measured with Section, Container and Grid, which use
+ * none of the library's components: Svelte 18, Vue 26 and Angular 37 KB. The
+ * next seven blocks (P1: SplitSection through Footer) brought the library's
+ * Button, Card, FeaturedIcon, Icon, Stat and Tag. Measured with them after
+ * utils' palette was marked pure (it had shipped every hex and its OKLCH maths
+ * to any app that drew an icon, which took React from 115 to 109 KB): Svelte
+ * 29, Vue 35 and Angular 64 KB, so their budgets are 33, 40 and 74 KB.
+ * Angular's runtime and its icon code (core, then utils' stroke maths) are most
+ * of its lead. The last six (P2: Pricing through HeaderNav) brought the six zag
+ * machines React's budget grew for (segment group, accordion, navigation menu,
+ * dialog, marquee and carousel), and Vue's and Angular's apps now register an
+ * icon set as React's does: Svelte 91, Vue 98 and Angular 111 KB, so their
+ * budgets are 105, 113 and 128 KB. Wave 1's seven brought Tabs, Tooltip and
+ * Timer's machines with Avatar and SearchInput, as they did to React: Svelte
+ * 124, Vue 128 and Angular 128 KB, so their budgets are 143, 147 and 147 KB.
+ * Wave 4's six (ProductCard through Checkout) brought NumberField, Range,
+ * Checkbox, RadioGroup and RadioCardGroup, as they did to React: Svelte 206,
+ * Vue 200 and Angular 190 KB, so their budgets are 237, 230 and 219 KB.
+ * A block that brings a zag machine re-measures here and says why.
  *
  * `markup` is the set of rendering checks for that app, below.
  */
@@ -60,21 +87,21 @@ const FRAMEWORKS = {
     example: "blocks-smoke",
     pkg: "packages/react-blocks",
     adapterDist: "dist/index.mjs",
-    budgetKb: 128,
+    budgetKb: 275,
     markup: reactMarkup,
   },
   svelte: {
     example: "svelte-blocks-smoke",
     pkg: "packages/svelte-blocks",
     adapterDist: "dist/index.js",
-    budgetKb: 21,
+    budgetKb: 299,
     markup: portMarkup,
   },
   vue: {
     example: "vue-blocks-smoke",
     pkg: "packages/vue-blocks",
     adapterDist: "dist/index.js",
-    budgetKb: 30,
+    budgetKb: 284,
     markup: portMarkup,
   },
   angular: {
@@ -85,7 +112,7 @@ const FRAMEWORKS = {
     // <outputPath>/browser and keeps its JS and CSS beside index.html.
     dist: "dist/angular-blocks-smoke/browser",
     assets: ".",
-    budgetKb: 43,
+    budgetKb: 280,
     markup: portMarkup,
   },
 };
@@ -168,8 +195,9 @@ const jsFiles = files.filter((f) => f.endsWith(".js"));
 const js = jsFiles.map((f) => readFileSync(join(assetsDir, f), "utf8"));
 // Class names of components the app never renders. Present, they mean the
 // component library arrived whole rather than tree-shaken.
-const MARKERS = ["color-picker__", "data-table", "calendar__"];
-const leaked = MARKERS.filter((m) => js.some((source) => source.includes(m)));
+// The library Calendar's `calendar__`, not EventCalendar's `block-event-calendar__`.
+const MARKERS = [/color-picker__/, /data-table/, /(?<![\w-])calendar__/];
+const leaked = MARKERS.filter((m) => js.some((source) => m.test(source))).map((m) => m.source);
 check(
   "only the components the app uses are in the bundle",
   leaked.length === 0,
@@ -280,7 +308,7 @@ process.exit(failures === 0 ? 0 : 1);
  */
 function reactMarkup(doc) {
   const sections = [...doc.querySelectorAll("section.block-section")];
-  check("every Section renders as a section", sections.length === 13, `${sections.length} of 13`);
+  check("every Section renders as a section", sections.length === 39, `${sections.length} of 39`);
   check(
     "each around a centred inner column",
     sections.every((s) => s.firstElementChild?.matches(".block-container.block-section__inner")),
@@ -300,7 +328,8 @@ function reactMarkup(doc) {
   );
   check(
     "the library's components render inside",
-    doc.querySelectorAll(".section-header").length === 10 && !!doc.querySelector("button.btn"),
+    doc.querySelectorAll(".section-header").length === 35 && !!doc.querySelector("button.btn"),
+    `${doc.querySelectorAll(".section-header").length} section headers of 35`,
   );
   const hero = doc.querySelector("section.block-hero.block-hero--center");
   const h1 = doc.querySelectorAll("h1");
@@ -503,6 +532,509 @@ function reactMarkup(doc) {
     "with a named menu button for the sheet, which starts shut",
     header?.querySelector(".block-header-nav__toggle button")?.getAttribute("aria-label") ===
       "Open navigation" && !doc.querySelector("[role='dialog'][data-state='open']"),
+  );
+  const banner = doc.querySelector(".block-banner.block-banner--card[role='region']");
+  check(
+    "a Banner is a region named for what it is, with its title, its link and a named dismiss button",
+    banner?.getAttribute("aria-label") === "Announcement" &&
+      banner.querySelector("h2.block-banner__title")?.textContent === "Winter sale" &&
+      banner.querySelector("a[data-block-link]")?.getAttribute("href") === "/pricing" &&
+      banner.querySelector("button[aria-label='Dismiss']") !== null,
+  );
+  const featureTabs = doc.querySelector("section.block-feature-tabs");
+  check(
+    "a FeatureTabs is a tab list, the first tab chosen and its panel one heading below the title",
+    [...(featureTabs?.querySelectorAll("[role='tab']") ?? [])]
+      .map((t) => `${t.textContent}:${t.getAttribute("aria-selected")}`)
+      .join() === "Tokens:true,Themes:false" &&
+      featureTabs.querySelector("[role='tabpanel']:not([hidden]) h3")?.textContent ===
+        "Every value has a name",
+  );
+  const integrations = doc.querySelector("section.block-integrations");
+  check(
+    "an Integrations lists every tool under a named filter and search, with a status region",
+    integrations?.querySelectorAll("li.block-integration").length === 2 &&
+      integrations.querySelector("[role='radiogroup'][aria-label='Category']") !== null &&
+      integrations.querySelector("input[aria-label='Search']") !== null &&
+      integrations.querySelector("p.block-integrations__status[role='status']") !== null &&
+      integrations.querySelector("a.block-integration__tile")?.getAttribute("href") ===
+        "/integrations/github",
+  );
+  const team = doc.querySelector("section.block-team");
+  check(
+    "a Team lists its members by name, each avatar hidden from assistive tech",
+    [...(team?.querySelectorAll("li.block-team__item .block-team__name") ?? [])]
+      .map((n) => n.textContent)
+      .join() === "Rowan Hale,Iris Okafor" &&
+      [...team.querySelectorAll(".block-team__avatar")].every(
+        (a) => a.getAttribute("aria-hidden") === "true",
+      ),
+  );
+  const timeline = doc.querySelector("section.block-timeline");
+  check(
+    "a Timeline is an ordered list, each entry a machine-readable date over its heading",
+    [...(timeline?.querySelectorAll("ol.block-timeline__list > li") ?? [])]
+      .map(
+        (li) =>
+          `${li.querySelector("time")?.getAttribute("datetime")}:${li.querySelector("h3")?.textContent}`,
+      )
+      .join() === "2024:First release,2026:Four frameworks",
+  );
+  const gallery = doc.querySelector("section.block-gallery");
+  check(
+    "a Gallery is a list of figures, each image a button that opens the viewer, which starts shut",
+    gallery?.querySelectorAll("ul.block-gallery__list > li figure.block-gallery__figure").length ===
+      2 &&
+      [...gallery.querySelectorAll("button.block-gallery__open")]
+        .map((b) => `${b.getAttribute("aria-haspopup")}:${b.querySelector("img")?.alt}`)
+        .join() === "dialog:A dashboard,dialog:A storefront" &&
+      gallery.querySelector("figcaption")?.textContent === "Dashboard" &&
+      !doc.querySelector(".block-gallery__lightbox"),
+  );
+  const awards = doc.querySelector("section.block-awards");
+  check(
+    "an Awards lists each award with its issuer and year, a linked one through its title",
+    [...(awards?.querySelectorAll("ul.block-awards__list > li") ?? [])]
+      .map(
+        (li) =>
+          `${li.querySelector(".block-awards__title")?.textContent}|${li.querySelector(".block-awards__issuer")?.textContent}|${li.querySelector(".block-awards__year")?.textContent}`,
+      )
+      .join() === "Best design system|Pixel Awards|2026,Top library|DevWeekly|2025" &&
+      awards.querySelector("li.block-awards__item--linked a")?.getAttribute("href") === "/press",
+  );
+  const contact = doc.querySelector("section.block-contact.block-contact--split");
+  const contactForm = contact?.querySelector("form.block-contact__form");
+  check(
+    "a Contact is a form that validates itself, with a named topic group and a labelled control per field",
+    contactForm?.hasAttribute("novalidate") &&
+      contactForm.querySelector("[role='radiogroup'][aria-label='What is this about?']") !== null &&
+      ["name", "email", "message"].every((name) => {
+        const control = contactForm.querySelector(`[name='${name}']`);
+        return control?.id && contactForm.querySelector(`label[for='${control.id}']`);
+      }) &&
+      contactForm.querySelector("textarea[name='message']") !== null &&
+      contactForm.querySelector("button[type='submit']")?.textContent === "Send message",
+  );
+  const trap = contactForm?.querySelector("input[name='company']");
+  check(
+    "with its honeypot out of sight and out of the tab order, and its methods as links",
+    trap?.getAttribute("tabindex") === "-1" &&
+      trap.closest("[aria-hidden='true']") !== null &&
+      contact
+        .querySelector("ul.block-contact__methods a[data-block-link]")
+        ?.getAttribute("href") === "mailto:hello@example.com",
+  );
+  const locations = doc.querySelector("section.block-locations");
+  check(
+    "a Locations lists each place with its address, the chosen one pressed, beside a named map",
+    [...(locations?.querySelectorAll("ul.block-locations__list > li") ?? [])]
+      .map(
+        (li) =>
+          `${li.querySelector("button")?.textContent}:${li.querySelector("button")?.getAttribute("aria-pressed")}:${li.querySelectorAll("address .block-location__line").length}`,
+      )
+      .join() === "Lisbon:true:2,Oslo:false:2" &&
+      locations.querySelector(".block-locations__map[role='group']")?.getAttribute("aria-label") ===
+        "Map" &&
+      locations.querySelector("a[href='tel:+351210000000']") !== null,
+  );
+  const wizard = doc.querySelector("section.block-wizard");
+  check(
+    "a Wizard shows its first step in a form, with no way back and a status region that starts empty",
+    wizard?.querySelector("form.block-wizard__form")?.hasAttribute("novalidate") &&
+      wizard.querySelector(".block-wizard__content")?.textContent === "Your details." &&
+      [...wizard.querySelectorAll(".block-wizard__buttons button")]
+        .map((b) => b.textContent)
+        .join() === "Continue" &&
+      wizard.querySelector("p.block-wizard__status[role='status']")?.textContent === "" &&
+      wizard.querySelectorAll(".steps__trigger").length === 3,
+  );
+  const reviewsBlock = doc.querySelector("section.block-reviews");
+  check(
+    "a Reviews says its average once in words, and lists a distribution row per score",
+    reviewsBlock?.querySelector(".block-reviews__average")?.textContent === "4.5" &&
+      reviewsBlock.querySelector(".block-reviews__average").getAttribute("aria-hidden") ===
+        "true" &&
+      reviewsBlock.querySelectorAll("ul.block-reviews__distribution > li").length === 5 &&
+      reviewsBlock.querySelector(".block-reviews__count")?.textContent === "Based on 4 reviews",
+  );
+  check(
+    "with each review an article under a dated heading, its stars a picture",
+    [...(reviewsBlock?.querySelectorAll("ul.block-reviews__list > li > article") ?? [])].length ===
+      2 &&
+      reviewsBlock.querySelector("article time")?.getAttribute("datetime") === "2026-03-03" &&
+      [...reviewsBlock.querySelectorAll(".block-reviews__stars")].every(
+        (s) => s.getAttribute("aria-hidden") === "true" && s.hasAttribute("inert"),
+      ),
+  );
+  const statusPage = doc.querySelector("section.block-status-page.block-status-page--success");
+  check(
+    "a StatusPage announces a success politely, its code hidden and its first action primary",
+    statusPage?.getAttribute("role") === "status" &&
+      statusPage.querySelector(".block-status-page__code")?.getAttribute("aria-hidden") ===
+        "true" &&
+      [...statusPage.querySelectorAll(".block-status-page__actions a")]
+        .map((a) => `${a.getAttribute("href")}:${a.classList.contains("btn--primary")}`)
+        .join() === "/app:true,/guide:false",
+  );
+  const consent = doc.querySelector(".block-cookie-consent--banner[role='region']");
+  const consentButtons = [...(consent?.querySelectorAll("button") ?? [])];
+  check(
+    "a CookieConsent is a named region that offers reject and accept with equal weight",
+    consent?.getAttribute("aria-label") === "Cookie consent" &&
+      consentButtons
+        .map((b) => b.textContent)
+        .sort()
+        .join() === "Accept all,Customize,Reject all" &&
+      consent.querySelectorAll(".block-cookie-consent__choices .btn--primary").length === 2 &&
+      consent.querySelector(".block-cookie-consent__message a")?.getAttribute("href") ===
+        "/cookies" &&
+      !doc.querySelector("[role='dialog'][data-state='open']"),
+  );
+  const collection = doc.querySelector("section.block-collection-header");
+  check(
+    "a CollectionHeader names its filter, starts on all, and labels its search",
+    collection?.querySelector("[role='group'][aria-label='Category']") !== null &&
+      [...collection.querySelectorAll("[role='tab']")]
+        .map((t) => `${t.textContent}:${t.getAttribute("aria-selected")}`)
+        .join() === "All:true,Guides:false,News:false" &&
+      collection.querySelector("input[aria-label='Search']") !== null,
+  );
+  const posts = doc.querySelector("section.block-blog-posts");
+  check(
+    "a BlogPosts draws each post as an article in a list, the first one featured, dated for machines",
+    posts?.querySelectorAll("ul > li > article.block-entry").length === 2 &&
+      posts.querySelector("li.block-blog-posts__item--featured a")?.getAttribute("href") ===
+        "/blog/basil" &&
+      posts.querySelector("time")?.getAttribute("datetime") === "2026-03-03" &&
+      posts.querySelector("img")?.getAttribute("loading") === "lazy",
+  );
+  const detail = doc.querySelector("section.block-detail-header.block-detail-header--stacked");
+  check(
+    "a DetailHeader has a named trail that ends on the current page, a byline and its facts",
+    detail?.querySelector("nav[aria-label='Breadcrumb'] [aria-current='page']")?.textContent ===
+      "Growing basil indoors" &&
+      detail.querySelector("nav a")?.getAttribute("href") === "/blog" &&
+      detail.querySelector("time")?.getAttribute("datetime") === "2026-03-03" &&
+      detail.querySelector("dl.block-detail-header__meta dt")?.textContent === "Level",
+  );
+  const portfolio = doc.querySelector("section.block-portfolio");
+  check(
+    "a Portfolio shows every project under all, with a status region that starts empty",
+    portfolio?.querySelectorAll("article.block-entry").length === 2 &&
+      portfolio.querySelector("[role='status']")?.textContent === "" &&
+      portfolio.querySelector("article a")?.getAttribute("href") === "/work/ottermill",
+  );
+  const careers = doc.querySelector("section.block-careers");
+  check(
+    "a Careers groups its openings by department, each count said in words",
+    [...(careers?.querySelectorAll(".block-careers__group") ?? [])].length === 2 &&
+      careers.textContent.includes("Openings: 1") &&
+      careers.querySelector("a[href='/jobs/fe']") !== null &&
+      careers.querySelector("[role='status']")?.textContent === "",
+  );
+  const events = doc.querySelector("section.block-events");
+  check(
+    "an Events hides its date block and says the whole date in a time element",
+    events?.querySelector(".block-event__date")?.getAttribute("aria-hidden") === "true" &&
+      events.querySelector("time")?.getAttribute("datetime") === "2026-03-14T18:00" &&
+      events.querySelector("time").textContent === "14 March 2026, 18:00" &&
+      events.querySelector("a.btn[href='/events/spring/register']") !== null,
+  );
+  const changelog = doc.querySelector("section.block-changelog");
+  check(
+    "a Changelog anchors each release by its version and groups its changes in the vocabulary's order",
+    [...(changelog?.querySelectorAll("ol > li > article") ?? [])].map((a) => a.id).join() ===
+      "6.4.0,6.3.0" &&
+      changelog.querySelector("article a[href='#6.4.0']") !== null &&
+      [...changelog.querySelectorAll("article[id='6.4.0'] .tag")]
+        .map((t) => t.textContent)
+        .join() === "Latest,Added,Fixed" &&
+      changelog.querySelector("a[aria-label='View change: A feature.']") !== null,
+  );
+  const linkPage = doc.querySelector(".block-link-page");
+  check(
+    "a LinkPage stacks its links in a named nav, the featured one primary, and names each social link",
+    [...(linkPage?.querySelectorAll("nav[aria-label='Links'] a") ?? [])]
+      .map((a) => `${a.getAttribute("href")}:${a.classList.contains("btn--primary")}`)
+      .join() === "/newsletter:true,/shop:false" &&
+      linkPage.querySelector("ul[aria-label='Social profiles'] a")?.getAttribute("aria-label") ===
+        "Mastodon",
+  );
+  const loader = doc.querySelector(".block-page-loader");
+  check(
+    "a PageLoader marks its content busy and inert under a named status",
+    loader?.querySelector(".block-page-loader__content")?.getAttribute("aria-busy") === "true" &&
+      loader.querySelector(".block-page-loader__content").hasAttribute("inert") &&
+      loader.querySelector("[role='status']")?.getAttribute("aria-label") === "Loading posts",
+  );
+  const card = doc.querySelector(".block-product-card");
+  check(
+    "a ProductCard says its price in words once, the old price struck through, and its rating beside a picture",
+    card
+      ?.querySelector(".block-product__price s.block-product__compare")
+      ?.textContent.includes("£150") &&
+      card.querySelector(".block-product__amount")?.textContent.includes("£120") &&
+      card.querySelector(".block-product__stars")?.getAttribute("aria-hidden") === "true" &&
+      card.querySelector(".block-product__stars").hasAttribute("inert") &&
+      card.querySelector(".block-product__rating .block-product__sr")?.textContent ===
+        "4.5 out of 5 stars",
+    card?.querySelector(".block-product__price")?.outerHTML,
+  );
+  const productGrid = doc.querySelector(".block-product-grid");
+  const gridCount = productGrid?.querySelector(".block-product-grid__count");
+  check(
+    "a ProductGrid lists its products, its count plain text, and a sold-out one's button disabled",
+    productGrid?.querySelectorAll(".block-product-card").length === 2 &&
+      gridCount?.textContent === "Products: 2" &&
+      !gridCount.hasAttribute("role") &&
+      [...productGrid.querySelectorAll(".block-product-card button.btn")]
+        .map((b) => `${b.textContent}:${b.disabled}`)
+        .join() === "Add to cart:false,Sold out:true",
+    [...(productGrid?.querySelectorAll(".block-product-card button.btn") ?? [])]
+      .map((b) => `${b.textContent}:${b.disabled}`)
+      .join(),
+  );
+  const productHeader = doc.querySelector(".block-product-header");
+  check(
+    "a ProductHeader's buy box is a form with its options, a quantity and one submit",
+    productHeader
+      ?.querySelector("form button[type='submit']")
+      ?.textContent.includes("Add to cart") &&
+      productHeader.querySelector("form [data-scope='segment-group'], form .segmented") !== null &&
+      productHeader.querySelector("form [data-scope='number-input'] input") !== null &&
+      productHeader.querySelector(".block-product__price--lg") !== null,
+  );
+  const filters = doc.querySelector(".block-category-filters");
+  check(
+    "CategoryFilters names its panel by its title, checks what the value says and lists it as a chip",
+    filters?.querySelector("[aria-labelledby] h2, h2[id]")?.textContent === "Filters" &&
+      filters.querySelectorAll(
+        "input[type='checkbox']:checked, [data-scope='checkbox'][data-state='checked'] input",
+      ).length >= 1 &&
+      [...filters.querySelectorAll("button[aria-label]")].some(
+        (b) => b.getAttribute("aria-label") === "Remove filter: Pods",
+      ) &&
+      filters.querySelectorAll("[role='slider'], input[type='range']").length >= 2,
+    [...(filters?.querySelectorAll("button[aria-label]") ?? [])]
+      .map((b) => b.getAttribute("aria-label"))
+      .join(),
+  );
+  const cart = doc.querySelector(".block-cart");
+  check(
+    "a Cart page names each line's quantity and remove button, keeps a status line, and links to checkout",
+    cart?.querySelector("button[aria-label='Remove Pod One']") !== null &&
+      cart.querySelector("p[role='status']") !== null &&
+      cart.querySelector("a[href='/checkout']")?.textContent.includes("Check out") &&
+      cart.textContent.includes("Quantity: Pod One"),
+    [...(cart?.querySelectorAll("button[aria-label]") ?? [])]
+      .map((b) => b.getAttribute("aria-label"))
+      .join(),
+  );
+  const checkout = doc.querySelector(".block-checkout");
+  const checkoutForm = checkout?.querySelector("form");
+  check(
+    "a Checkout's summary comes before its form, each section a fieldset, the choice's price in its label, payment a slot",
+    !!checkoutForm &&
+      !!(
+        checkout.querySelector(".block-checkout__summary").compareDocumentPosition(checkoutForm) & 4
+      ) &&
+      checkoutForm.querySelectorAll("fieldset").length >= 2 &&
+      checkoutForm.textContent.includes("Standard, £5") &&
+      checkoutForm.textContent.includes("Payment element") &&
+      checkoutForm.querySelector("input[autocomplete^='cc-']") === null &&
+      checkoutForm.querySelector("button[type='submit']")?.textContent.includes("Pay now"),
+    `${checkoutForm?.querySelectorAll("fieldset").length} fieldsets`,
+  );
+  const auth = doc.querySelector(".block-auth-form");
+  check(
+    "an AuthForm's sign-in form asks for an email and a current password, with its link and one submit",
+    auth?.querySelector("form input[type='email']") !== null &&
+      auth.querySelector("form input[autocomplete='current-password']") !== null &&
+      auth.querySelector("form a[href='/forgot']")?.textContent === "Forgot password?" &&
+      auth.querySelector("form button[type='submit']")?.textContent.includes("Sign in"),
+    [...(auth?.querySelectorAll("form input") ?? [])]
+      .map((i) => `${i.type}:${i.autocomplete}`)
+      .join(),
+  );
+  const settings = doc.querySelector(".block-settings-section");
+  check(
+    "a SettingsSection keeps both status lines in the page and enables save when there are changes",
+    settings?.tagName === "SECTION" &&
+      settings.querySelector("p[role='status']") !== null &&
+      settings.querySelector("p[role='alert']") !== null &&
+      [...settings.querySelectorAll("button")].some(
+        (b) => b.textContent.includes("Save") && !b.disabled,
+      ),
+  );
+  const billing = doc.querySelector(".block-billing-overview");
+  check(
+    "a BillingOverview names each meter, says its value in words, and draws no field",
+    billing?.querySelector("[role='meter']")?.getAttribute("aria-label") === "Seats" &&
+      billing.textContent.includes("10 of 10 seats") &&
+      billing.textContent.includes("Visa ending 4242") &&
+      billing.querySelector("input") === null,
+    billing?.querySelector("[role='meter']")?.outerHTML.slice(0, 200),
+  );
+  const profile = doc.querySelector(".block-profile-header");
+  check(
+    "a ProfileHeader is a header with the name as its heading, a decorative avatar and its stats in a named group",
+    profile?.tagName === "HEADER" &&
+      profile.querySelector("h2")?.textContent.includes("Rowan Hale") &&
+      profile.querySelector("[role='group'][aria-label='Stats'] dl a[href='/orders']") !== null,
+  );
+  const resource = doc.querySelector(".block-resource-page");
+  check(
+    "a ResourcePage names its table region by its title, lists its views as tabs and announces the selection",
+    resource?.querySelector("section[aria-label='Orders'] table") !== null &&
+      resource.querySelectorAll("[role='tab']").length === 2 &&
+      resource.textContent.includes("Selected: 2") &&
+      [...resource.querySelectorAll("button")].some((b) => b.textContent === "Clear selection"),
+    resource?.querySelector("section[aria-label]")?.getAttribute("aria-label"),
+  );
+  const panel = doc.querySelector(".block-dashboard-panel");
+  check(
+    "a loading DashboardPanel marks its body busy, holds back its content and keeps its range control",
+    panel?.querySelector("[aria-busy='true']") !== null &&
+      !panel.textContent.includes("Chart") &&
+      panel.querySelector("[aria-label='Range']") !== null &&
+      panel.querySelector("h3")?.textContent.includes("Revenue"),
+  );
+  const status = doc.querySelector(".block-service-status");
+  const ticks = [...(status?.querySelectorAll("ol button") ?? [])];
+  check(
+    "a ServiceStatus says each service's state in words and gives a row of ticks one tab stop",
+    status?.textContent.includes("Degraded") &&
+      status.textContent.includes("Operational") &&
+      ticks.length === 2 &&
+      ticks.filter((t) => t.tabIndex === 0).length === 1 &&
+      ticks.some((t) =>
+        (t.getAttribute("aria-label") ?? t.textContent).includes("14 minutes degraded"),
+      ),
+    ticks.map((t) => `${t.tabIndex}:${t.getAttribute("aria-label")}`).join(),
+  );
+  const feed = doc.querySelector("section.block-activity-feed");
+  const feedTitleId = feed?.getAttribute("aria-labelledby");
+  check(
+    "an ActivityFeed is named by its title, groups its days as named sections and says its unread count in words",
+    feedTitleId != null &&
+      doc.getElementById(feedTitleId)?.textContent === "Activity" &&
+      [...feed.querySelectorAll("section.block-activity-feed__group > h3")]
+        .map((h) => h.textContent)
+        .join() === "Today,Yesterday" &&
+      feed.querySelector(".block-activity-feed__count")?.textContent.includes("Unread: 2") &&
+      [...feed.querySelectorAll("button")].some((b) => b.textContent === "Mark all as read"),
+    [...(feed?.querySelectorAll("h3") ?? [])].map((h) => h.textContent).join(),
+  );
+  check(
+    "with each actor's avatar decorative, an item with a target one link, and unread in words too",
+    feed?.querySelectorAll(".block-activity-feed__media [aria-hidden='true']").length === 3 &&
+      feed.querySelector("a.block-activity-feed__link")?.getAttribute("href") === "/orders/1042" &&
+      feed.querySelectorAll(".block-activity-feed__unread .block-activity-feed__sr").length === 2,
+  );
+  const thread = doc.querySelector("section.block-comment-thread");
+  check(
+    "a CommentThread lists its comments, names each list of replies and each delete by its author",
+    thread?.querySelectorAll("ol.block-comment-thread__list > li").length === 1 &&
+      thread.querySelector("ul.block-comment-thread__replies")?.getAttribute("aria-label") ===
+        "Replies to Rowan Hale" &&
+      thread.querySelector(".block-comment-thread__delete")?.getAttribute("aria-label") ===
+        "Delete comment by Ada Lin",
+  );
+  const commentField = thread?.querySelector("textarea");
+  check(
+    "with a labelled composer that can't send nothing, and its characters left empty at first",
+    commentField != null &&
+      thread.querySelector(`label[for='${commentField.id}']`)?.textContent === "Add a comment" &&
+      thread.querySelector("button.block-comment-thread__submit")?.disabled === true &&
+      thread.querySelector(".block-comment-thread__remaining[role='status']")?.textContent === "",
+  );
+  const chat = doc.querySelector("section.block-chat-panel.block-chat-panel--split");
+  const chatLog = chat?.querySelector("[role='log']");
+  check(
+    "a ChatPanel opens its first conversation, names its log by the thread and starts its alert empty",
+    chat?.querySelector(".block-chat-panel__conversation-button[aria-current='true']")
+      ?.textContent === "Order 1042" &&
+      chatLog?.closest("[role='region']")?.getAttribute("aria-label") === "Messages: Order 1042" &&
+      chatLog.querySelectorAll("[data-message-id]").length === 2 &&
+      chat.querySelector(".block-chat-panel__error[role='alert']")?.textContent === "",
+    chatLog?.closest("[role='region']")?.getAttribute("aria-label"),
+  );
+  check(
+    "with the unread count in words, a named composer and its suggestions in a named group",
+    chat?.querySelector(".block-chat-panel__unread")?.textContent.includes("Unread: 2") &&
+      chat.querySelector("textarea")?.getAttribute("placeholder") === "Write a reply" &&
+      chat.querySelector("[role='group'][aria-label='Suggested replies'] button")?.textContent ===
+        "Thanks!",
+  );
+  const board = doc.querySelector("section.block-kanban-board");
+  const lanes = [...(board?.querySelectorAll("ul.block-kanban-board__columns > li") ?? [])];
+  check(
+    "a KanbanBoard lists its columns, each a section named by its heading and its count",
+    lanes.length === 3 &&
+      lanes.every((lane) => {
+        const ids = lane.querySelector("section")?.getAttribute("aria-labelledby")?.split(" ");
+        return ids?.length === 2 && ids.every((id) => doc.getElementById(id) !== null);
+      }) &&
+      lanes[1].querySelector("section")?.hasAttribute("data-over-limit") &&
+      lanes[2].querySelector(".block-kanban-board__empty")?.textContent === "Nothing here yet",
+    lanes.map((lane) => lane.querySelector("h3")?.textContent).join(),
+  );
+  check(
+    "with a Move button named for each card, its cards draggable, and its live region empty at first",
+    [...(board?.querySelectorAll("button.block-kanban-board__move") ?? [])]
+      .map((b) => b.getAttribute("aria-label"))
+      .join() ===
+      "Move Write the docs,Move Fix the build,Move Ship the board,Move Review the copy" &&
+      board.querySelectorAll("li[draggable='true'][data-kanban-card]").length === 4 &&
+      board.querySelector(".block-kanban-board__status[role='status']")?.textContent === "",
+  );
+  const todo = doc.querySelector("section.block-todo-list");
+  const todoTicks = [
+    ...(todo?.querySelectorAll("li.block-todo-list__item input[type='checkbox']") ?? []),
+  ];
+  check(
+    "a TodoList gives each task a checkbox, done ones checked, and counts what is left",
+    todoTicks.length === 3 &&
+      todoTicks.filter((t) => t.checked).length === 1 &&
+      todo.querySelector(".block-todo-list__remaining")?.textContent === "Tasks left: 2" &&
+      todo.querySelector("[role='radiogroup'][aria-label='Show']") !== null,
+    `${todoTicks.length} checkboxes`,
+  );
+  check(
+    "with each remove button named by its task, a field to add one, and its live region empty at first",
+    todo?.querySelector(".block-todo-list__remove")?.getAttribute("aria-label") ===
+      "Remove Invite the team" &&
+      todo.querySelector("form input[aria-label='New task']") !== null &&
+      todo.querySelector(".block-todo-list__status[role='status']")?.textContent === "",
+  );
+  const calendar = doc.querySelector("section.block-event-calendar.block-event-calendar--month");
+  const month = calendar?.querySelector("table.block-event-calendar__month");
+  check(
+    "an EventCalendar's month is a table captioned by its range, with a column per weekday",
+    month?.querySelector("caption")?.textContent === "March 2026" &&
+      month.querySelectorAll("thead th[scope='col']").length === 7 &&
+      month.querySelector("thead th .block-event-calendar__weekday-long")?.textContent === "Monday",
+    month?.querySelector("caption")?.textContent,
+  );
+  check(
+    "with each event a button named by its times, today marked, and its live region empty at first",
+    [...(month?.querySelectorAll("button.block-event-calendar__event") ?? [])].some((b) =>
+      b.textContent.includes("Standup, 09:00 to 09:30"),
+    ) &&
+      month.querySelector("td[data-today] [aria-current='date']") !== null &&
+      calendar.querySelector(".block-event-calendar__status[role='status']")?.textContent === "",
+  );
+  const onboarding = doc.querySelector("section.block-onboarding-checklist");
+  check(
+    "an OnboardingChecklist shows its progress in words, says each step's state, and opens the first one left",
+    onboarding
+      ?.querySelector(".block-onboarding-checklist__progress")
+      ?.textContent.includes("1 of 3 done") &&
+      [...onboarding.querySelectorAll("ol.block-onboarding-checklist__tasks > li")]
+        .map((li) => li.querySelector(".block-onboarding-checklist__state")?.textContent)
+        .join() === "Completed,Not completed,Not completed" &&
+      onboarding.querySelector("a[href='/invite']")?.textContent === "Invite people" &&
+      onboarding.querySelector("button[aria-label='Dismiss']") !== null,
   );
   const footer = doc.querySelector("footer.block-section.block-footer.block-footer--columns");
   const footerNav = footer?.querySelector("nav");

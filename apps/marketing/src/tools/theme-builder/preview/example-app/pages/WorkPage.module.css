@@ -1,0 +1,36 @@
+/* mossway.co/work, on the design system's blocks. The blocks own every
+   section; this keeps the page filling the window and sizes one photo. */
+
+.work {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--color-surface-primary);
+  color: var(--color-content-primary);
+  font-family: var(--type-font-body);
+  font-size: var(--type-size-body-large);
+  line-height: var(--type-leading-body-large);
+}
+
+/* The page takes the room the footer leaves. It stays a block: a section's
+   inner column is a size container with auto margins, which a flex or grid
+   parent would shrink to nothing. */
+.main {
+  flex: 1 0 auto;
+}
+
+/* The case study's photo, in the DetailHeader's media slot. */
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--border-radius-08);
+  background: var(--color-surface-secondary);
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-content-secondary);
+}

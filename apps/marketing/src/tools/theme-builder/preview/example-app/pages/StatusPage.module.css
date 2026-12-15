@@ -1,0 +1,80 @@
+/* status.mossway.co. The ServiceStatus block is the page; this keeps it
+   filling the window and lays out the subscribe form in its footer. */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--color-surface-primary);
+  color: var(--color-content-primary);
+  font-family: var(--type-font-body);
+}
+
+/* The block takes the room the site's footer leaves. It stays a block: its
+   inner column is a size container with auto margins, which a flex or grid
+   parent would shrink to nothing. */
+.main {
+  flex: 1 0 auto;
+}
+
+/* ── Subscribe ─────────────────────────────────────────────────────────── */
+.subscribe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--spacing-space-04) var(--spacing-space-08);
+}
+
+.subscribeText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-01);
+  min-width: 0;
+}
+
+.subscribeTitle {
+  margin: 0;
+  font-family: var(--type-font-heading);
+  font-size: var(--type-size-heading-small);
+  line-height: var(--type-leading-heading-small);
+  font-weight: var(--type-weight-heading-strong);
+}
+
+.subscribeNote {
+  margin: 0;
+  color: var(--color-content-secondary);
+  font-size: var(--type-size-body-medium);
+  line-height: var(--type-leading-body-medium);
+}
+
+/* The button lines up with the control, not with the label over it. */
+.subscribeForm {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-space-02);
+  min-width: 0;
+}
+
+.subscribeField {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.subscribeButton {
+  flex: none;
+  margin-top: calc(var(--type-leading-body-small) + var(--spacing-space-01));
+}
+
+.subscribeResult {
+  grid-column: 1 / -1;
+}
+
+.subscribeResult:empty {
+  display: none;
+}
+
+@container page (max-width: 760px) {
+  .subscribe {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
