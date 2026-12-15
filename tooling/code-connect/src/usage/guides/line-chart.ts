@@ -62,6 +62,10 @@ export const lineChartUsage: UsageGuide = {
       dont: "Draw the range's bounds as two more series, which take colours and legend entries as if they were data.",
       example: "range",
     },
+    {
+      do: "Turn on `exportable` where readers take the chart elsewhere, such as into a report or a slide. The SVG and PNG files carry the label, the legend and the plot.",
+      dont: "Turn on downloads for every chart on a dashboard, so each one carries two more buttons that few readers use.",
+    },
   ],
   accessibility: CHART_ACCESSIBILITY,
   content: [
@@ -70,6 +74,7 @@ export const lineChartUsage: UsageGuide = {
     "Name series the way readers know them, not by their field names.",
     "Name a reference for what it marks, such as Target, since the axis already says its value.",
     "Name a band for what it holds, such as 80% interval: the readout and the table list it by that name.",
+    "A downloaded file is named after the label (revenue-by-month.svg), so keep it short. Set `exportFilename` when it should say more.",
   ],
   related: [
     { slug: "area-chart", when: "the volume under the line matters as much as its shape." },

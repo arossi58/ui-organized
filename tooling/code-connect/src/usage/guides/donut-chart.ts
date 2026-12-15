@@ -47,6 +47,10 @@ export const donutChartUsage: UsageGuide = {
       dont: "Choose the brand palette for a long breakdown, which it folds to three parts and Other.",
       example: "palette",
     },
+    {
+      do: "Turn on `exportable` where readers take the chart elsewhere, such as into a report or a slide. The SVG and PNG files carry the label, the legend and the plot.",
+      dont: "Turn on downloads for every chart on a dashboard, so each one carries two more buttons that few readers use.",
+    },
   ],
   accessibility: CHART_ACCESSIBILITY,
   content: [

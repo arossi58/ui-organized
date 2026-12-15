@@ -336,6 +336,66 @@ Its limits:
   `--color-surface-primary` and the three content colours). A chart whose
   `--chart-surface` is set to another surface keeps that colour unbound.
 
+### Saving a chart: `exportable`
+
+A framed chart with `exportable` (all four libraries; off by default) ends its
+controls row in a Download group after the table toggle:
+
+```html
+<div class="chart__export" role="group" aria-label="Download">
+  <button type="button" class="chart__export-button" data-format="svg">SVG</button>
+  <button type="button" class="chart__export-button" data-format="png">PNG</button>
+</div>
+```
+
+Two plain buttons in the tab order after the toggle, in a named group. The
+text comes from `CHART_TEXT` (`exportLabel`, `exportSvgLabel`,
+`exportPngLabel`) and each library takes the same three as props, for
+translation. The group shows with `tableToggle` off too. `exportFilename`
+names the file (no extension); left out, it is the label slugified
+(`chartFileName`: `Revenue by month` is `revenue-by-month.svg`). The Sparkline
+has no frame and no group.
+
+**What is saved** is the chart as a reader sees it, composed by
+`chartToSvg(figure)` (`src/interaction/download.ts`): the label as a title,
+the legend entries shown (or the scale legend: its name, steps and end values),
+and the plot from `serializeChartSvg`, nested whole so its grown viewBox holds,
+on the chart's surface (`--chart-surface`). The legend is drawn again as SVG
+from the HTML one, each key in the shape and colour the page computed, and
+wraps at the plot's width. A hidden series is out of the plot and out of the
+legend. The caption's description, the toggle and the Download buttons are
+left behind. The file has a `<title>`, the label, and no ids but the plot's
+definitions'.
+
+`chartToPng(figure, { scale })` draws that SVG through an `<img>` onto a canvas
+filled with the surface, at the screen's `devicePixelRatio` and never under 2,
+and `downloadChart(figure, format, filename?)` saves either through a link.
+
+**Table view.** The plot is still what is saved. A chart that has been drawn is
+read with its stage shown for the length of the synchronous read, so the page
+never paints it. A chart mounted in table view has never been drawn at a
+width: Unovis lays a hidden plot out in none, and draws it when its box is
+shown. So `downloadChart` shows the stage offscreen, at the figure's width,
+until Unovis has drawn it and faded its axis labels in (half a second or so),
+then puts it back. The table never moves, and the plot is drawn for when the
+reader shows it.
+
+**Fonts.** Text keeps the font stack the page computed (`Inter, system-ui, …`).
+An SVG opened where the font is installed draws in it. A PNG is drawn through
+an `<img>`, which loads no webfonts, so its text falls to the first font of the
+stack the machine has, usually the system's sans serif. Nothing is embedded: a
+font file outweighs the chart.
+
+**Cost.** The download code is its own entry, `@ui-organized/charts-core/download`,
+and each adapter's click handler reaches it through a dynamic `import()`. Every
+bundler the smokes use (Vite for React, Svelte and Vue; the Angular CLI's
+esbuild) splits it into a lazy chunk of about 6 KB gzip that a page loads on
+the first click. The smoke allows that one lazy chunk, told by a message only
+it has, and weighs what the page loads. What every page pays is the buttons'
+markup and the `import()` call, with Vite's preload helper: under 1 KB gzip
+(React 0.7, Svelte 0.8, Vue 0.8, Angular 0.6, the last a chunk of esbuild's
+helpers split out to share with the lazy one).
+
 ### The keyboard and pinned readouts
 
 Every framed chart with readouts is one tab stop. A focus surface lies over the
