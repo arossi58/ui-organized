@@ -1,5 +1,5 @@
 import type { UsageGuide } from "../types.js";
-import { CHART_ACCESSIBILITY } from "./line-chart.js";
+import { ZOOM_CHART_ACCESSIBILITY, ZOOM_GUIDANCE } from "./line-chart.js";
 
 export const barChartUsage: UsageGuide = {
   slug: "bar-chart",
@@ -12,6 +12,7 @@ export const barChartUsage: UsageGuide = {
     "Category names are long, which horizontal bars leave room for.",
     "Shares of a whole are compared across periods, with each bar expanded to 100%.",
     "Answers on a scale, from disagree to agree, are compared across questions, with the diverging layout.",
+    "Many vertical bars, such as a year of weeks, where the reader picks the stretch to compare: turn on zoom.",
   ],
   avoid: [
     {
@@ -49,8 +50,9 @@ export const barChartUsage: UsageGuide = {
       dont: "Choose the brand palette for five or more series, where every series after the fourth takes the same grey.",
       example: "palette",
     },
+    ZOOM_GUIDANCE,
   ],
-  accessibility: CHART_ACCESSIBILITY,
+  accessibility: ZOOM_CHART_ACCESSIBILITY,
   content: [
     "Write the label in sentence case, without a trailing colon.",
     "Put the unit in the description, such as millions of US dollars.",

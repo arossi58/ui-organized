@@ -387,6 +387,58 @@ buttons; each carries its series' key in `data-series`. The renderer's
 `colorKeys` tags each series' marks with its key, and keys its joins by series
 so a hidden series never hands its marks to the next one.
 
+### Brush and zoom
+
+`zoom` lets the reader pick the stretch of the index a line, area, vertical
+bar, composed or candlestick chart draws. Horizontal bars ignore it: their
+index runs down the plot, and a strip beside it would read as a bar. The range
+is `zoomRange` (controlled: React `onZoomRangeChange`, Svelte
+`bind:zoomRange`, Vue `v-model:zoom-range`, Angular `[(zoomRange)]`) or
+`defaultZoomRange` (uncontrolled), both ends included, in index values as the
+rows hold them: `{ from: "Mar", to: "Aug" }`, or two dates. `null` is every
+row. Three ways in, each asking for a range that the chart then draws:
+
+- the brush strip under the plot: a faint overview of the first shown series
+  (the close, on a candlestick) with Unovis' Brush over it, whose handles and
+  selection drag; it snaps to whole rows;
+- Ctrl or Cmd with the wheel over the plot, around the pointer. A plain wheel
+  is never taken, so the page still scrolls past a chart;
+- on the focus surface, `+` or `=` zooms in around the step shown (the middle
+  when none is), `-` zooms out, `0` shows every row, and the arrow keys past
+  either end of the range move it by a row, so a step can walk the whole data.
+  Each new range is said in the live region ("Mar–Aug").
+
+While zoomed, Reset zoom (`zoomResetLabel`) joins the controls, before the
+table toggle. It moves focus to the focus surface before it goes, so focus is
+never dropped to the page.
+
+**Keyboard.** The strip lives inside the plot box, which is `aria-hidden`, so
+its handles are not tab stops: Unovis' Brush has no keyboard support, and a
+pair of focusable handles inside a hidden subtree would be focusable but
+unnamed. The keyboard path is the focus surface's keys and Reset zoom, which do
+everything the handles do. The hint names the keys
+(`CHART_TEXT.zoomKeyboardHint`) unless `keyboardHint` is given.
+
+**What follows the range.** The axes, the crosshair, the readouts and the
+keyboard steps work within it: the zoomed plot is the same renderer given the
+rows in range. The table keeps every row, as it does for hidden series: it is
+the data, not the view. The figure grows by the strip's 48px
+(`ZOOM_STRIP_HEIGHT`), so `height` stays the plot's.
+
+**`window`.** Without `zoom`, `window` is unchanged. With it, the window is
+where the chart starts: a null range draws the last `window` rows and follows
+live rows as they arrive, while the brush and the table reach every row. A
+range the reader picks holds still; Reset zoom goes back to the window.
+
+**Cost.** `@ui-organized/charts-core/zoom` is its own entry, and each library
+loads it with `import()` the first time a chart turns `zoom` on, so a page
+whose charts never zoom never fetches Brush or the range code (about 9 KB
+gzip). The chart's first draw waits for it, so a zooming chart never draws
+twice. The core smoke reports the chunk beside the budget and leaves it out.
+The renderers are untouched: `zoom/zoomable.ts` wraps any index-axis renderer,
+slicing its rows and offsetting its keyboard steps, and a range change redraws
+without motion so the plot moves with the brush.
+
 ### References and the zero line
 
 `references` on a line, area, bar or dot chart marks values to read the data

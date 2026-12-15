@@ -1,5 +1,5 @@
 import type { UsageGuide } from "../types.js";
-import { CHART_ACCESSIBILITY } from "./line-chart.js";
+import { ZOOM_CHART_ACCESSIBILITY, ZOOM_GUIDANCE } from "./line-chart.js";
 
 export const areaChartUsage: UsageGuide = {
   slug: "area-chart",
@@ -11,6 +11,7 @@ export const areaChartUsage: UsageGuide = {
     "Two series are compared and their overlap is worth seeing.",
     "Parts of a total change over time, and the total, the top edge of the stack, matters too.",
     "How a mix shifts matters more than its size: expanded to 100%, or as a stream.",
+    "Many rows, such as a year of days, where the reader picks the stretch to read closely: turn on zoom.",
   ],
   avoid: [
     {
@@ -33,8 +34,9 @@ export const areaChartUsage: UsageGuide = {
       dont: "Start the axis above zero, which makes a small change look large.",
       example: "baseline",
     },
+    ZOOM_GUIDANCE,
   ],
-  accessibility: CHART_ACCESSIBILITY,
+  accessibility: ZOOM_CHART_ACCESSIBILITY,
   content: [
     "Write the label in sentence case, without a trailing colon.",
     "Put the unit or the period in the description.",

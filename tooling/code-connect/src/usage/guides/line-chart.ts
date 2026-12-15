@@ -8,6 +8,23 @@ export const CHART_ACCESSIBILITY = [
   "Colour never carries meaning alone: every series is named in the legend, the hover readout and the table.",
 ];
 
+/**
+ * The shared notes for a chart that can zoom: the keyboard note names the zoom
+ * keys, so the list stays at four.
+ */
+export const ZOOM_CHART_ACCESSIBILITY = [
+  CHART_ACCESSIBILITY[0]!,
+  CHART_ACCESSIBILITY[1]!,
+  "The plot is one tab stop: the arrow keys step through its readouts and each step is announced; with zoom on, plus and minus zoom, 0 shows every row, and each new range is announced.",
+  CHART_ACCESSIBILITY[3]!,
+];
+
+/** The do and don't every zoomable chart shares. */
+export const ZOOM_GUIDANCE = {
+  do: "Turn on zoom when the rows are too many to read at once, and start from the stretch that matters with a default range.",
+  dont: "Turn on zoom for a dozen rows, which adds a brush strip and nothing the reader needs.",
+};
+
 export const lineChartUsage: UsageGuide = {
   slug: "line-chart",
   codeName: "LineChart",
@@ -19,6 +36,7 @@ export const lineChartUsage: UsageGuide = {
     "The shape of the trend matters more than any single value.",
     "Several series change between two points, or swap ranks over time: a slope or a bump chart, each line named at its end.",
     "A forecast or an estimate is shown with the range it may fall in.",
+    "Many rows, such as a year of days, where the reader picks the stretch to read closely: turn on zoom.",
   ],
   avoid: [
     {
@@ -62,8 +80,9 @@ export const lineChartUsage: UsageGuide = {
       dont: "Draw the range's bounds as two more series, which take colours and legend entries as if they were data.",
       example: "range",
     },
+    ZOOM_GUIDANCE,
   ],
-  accessibility: CHART_ACCESSIBILITY,
+  accessibility: ZOOM_CHART_ACCESSIBILITY,
   content: [
     "Write the label in sentence case, without a trailing colon.",
     "Put the unit or the period in the description, such as 2026, in US dollars.",
