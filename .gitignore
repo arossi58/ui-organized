@@ -112,6 +112,8 @@ graphify-out/
 /tooling/figma-component-bridge/
 # Local-only Figma plugin, never published or committed.
 /tooling/figma-component-organizer/
+# Local-only brand asset generator (SVG, PNG, MP4), never published or committed.
+/tooling/brand-studio/
 
 # The starters' local state: the Angular CLI's cache, and the variants
 # scripts/smoke-starters.mjs renders (templates/<framework>/.variants/).

@@ -5,6 +5,11 @@
   /* Wide diagrams scroll inside their own frame; the docs column never scrolls
      sideways (see docs.css). */
   overflow-x: auto;
+  /* Report no width of its own. The docs scroll area sizes its content to fit
+     (`min-width: fit-content`), so the diagram's 42rem floor otherwise leaked
+     out through this frame and widened the whole page between 860px and the
+     floor: the column ran off the right edge instead of this frame scrolling. */
+  contain: inline-size;
   margin: 0;
   padding: var(--spacing-space-05);
   border: 1px solid var(--color-border-secondary);

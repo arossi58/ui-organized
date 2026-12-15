@@ -33,7 +33,7 @@ export interface Pillar {
 }
 
 /** The live tools, read from the registry. Planned ones stay in the /tools gallery. */
-const TOOL_LINKS: PillarLink[] = TOOLS.filter((tool) => tool.status !== "planned").map((tool) => ({
+const TOOL_LINKS: PillarLink[] = TOOLS.filter((tool) => tool.status !== "planned" && !tool.hidden).map((tool) => ({
   icon: tool.icon,
   title: tool.name,
   to: `/tools/${tool.id}`,

@@ -238,7 +238,10 @@
   height: 100%;
   border: 1px solid var(--color-border-secondary);
   border-radius: var(--border-radius-06, 16px);
-  background: var(--color-interactive-secondary-default);
+  background: var(--color-surface-primary);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 2px 6px rgba(0, 0, 0, 0.04);
   color: inherit;
   text-decoration: none;
   transition:
@@ -253,7 +256,6 @@
 @media (hover: hover) {
   .ov-panel__link:hover,
   .ov-panel__framework:hover {
-    background: var(--color-interactive-secondary-hover);
     border-color: color-mix(in srgb, var(--site-orange) 45%, transparent);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
   }

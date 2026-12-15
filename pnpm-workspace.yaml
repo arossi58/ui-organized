@@ -19,3 +19,5 @@ packages:
   - '!tooling/figma-component-bridge'
   # Local-only Figma plugin (gitignored), installed on its own.
   - '!tooling/figma-component-organizer'
+  # Local-only brand asset generator (gitignored), installed on its own.
+  - '!tooling/brand-studio'

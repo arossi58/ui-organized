@@ -17,7 +17,7 @@ export { InlineMarkdown, renderInline } from "./InlineMarkdown";
 export { MarkdownBlocks, parseBlocks } from "./MarkdownBlocks";
 export { CodeBlock } from "./CodeBlock";
 export { EcosystemDiagram } from "./EcosystemDiagram";
-export { PreviewSurface } from "./PreviewSurface";
+export { PreviewSurface, PreviewThumbnail } from "./PreviewSurface";
 export type { PreviewViewport } from "./PreviewSurface";
 export { PrimaryExample } from "./PrimaryExample";
 export { StoryExample } from "./StoryExample";
