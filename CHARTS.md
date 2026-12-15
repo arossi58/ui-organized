@@ -165,7 +165,9 @@ whole sphere.
   globe takes both. Equal Earth and the globe are fitted to the sphere, so the
   world sits the same way whatever the data covers. Mercator and Albers are
   fitted to the shapes, because a Mercator world fitted to its poles would be
-  infinitely tall. A route that crosses the edge of a flat world breaks there,
+  infinitely tall. Mercator takes the shapes' latitudes only from 56°S to 84°N
+  and clips the rest at the plot's edge, so Antarctica's coast doesn't shrink
+  the world to half the plot. A route that crosses the edge of a flat world breaks there,
   and one that crosses a globe's horizon breaks at it.
 - **Colour:** a choropleth's area takes one of the seven equal steps of the
   sequential scale (`--color-chart-seq-1..7`), from the least value drawn to

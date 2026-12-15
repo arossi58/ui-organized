@@ -24,6 +24,7 @@ import type { ComponentConfigInterface } from "@unovis/ts/core/component/config"
 import { smartTransition } from "@unovis/ts/utils/d3";
 import {
   geoAlbersUsa,
+  geoBounds,
   geoDistance,
   geoEqualEarth,
   geoGraticule10,
@@ -151,6 +152,9 @@ const S = {
  * centre. A whole-sphere projection is fitted to the sphere, so the world sits
  * the same way whatever the data covers; the others are fitted to the shapes
  * themselves (a Mercator world fitted to its poles would be infinitely tall).
+ * Mercator is fitted to the shapes' latitudes within `MERCATOR_LATITUDES`, and
+ * clipped to the plot: fitted to Antarctica's coast, near the pole, a world
+ * was drawn at half the plot's width, under a band of ice.
  */
 const PROJECTIONS: Record<
   ChartMapProjection,
@@ -169,6 +173,11 @@ const PROJECTIONS: Record<
 };
 
 const SPHERE = { type: "Sphere" } as const;
+/**
+ * The latitudes a Mercator map is fitted to, at most: from just past Cape Horn
+ * to the north of Greenland. Shapes beyond them are cut at the plot's edge.
+ */
+const MERCATOR_LATITUDES = [-56, 84] as const;
 const RADIANS = Math.PI / 180;
 /** Points along a route, for finding the one nearest the pointer. */
 const ROUTE_SAMPLES = 48;
@@ -247,13 +256,12 @@ export class Geo extends ComponentCore<GeoMarks, GeoConfigInterface> {
     const width = Math.max(0, this._width - padding * 2);
     const height = Math.max(0, this._height - padding * 2);
     if (width && height) {
-      projection.fitExtent(
-        [
-          [padding, padding],
-          [padding + width, padding + height],
-        ],
-        target,
-      );
+      const extent: [[number, number], [number, number]] = [
+        [padding, padding],
+        [padding + width, padding + height],
+      ];
+      projection.fitExtent(extent, target);
+      if (name === "mercator") fitLatitudes(projection, target, extent, this._width, this._height);
     }
     return projection;
   }
@@ -487,4 +495,39 @@ export class Geo extends ComponentCore<GeoMarks, GeoConfigInterface> {
       .attr("d", (v) => this.arrowPath(v))
       .style("stroke", (v) => v.colorVar);
   }
+}
+
+/**
+ * Refits a Mercator projection, already fitted to `target`, to the shapes'
+ * latitudes within `MERCATOR_LATITUDES`, and clips it to the plot. The shapes'
+ * width is kept: Mercator's x depends on longitude alone, its y on latitude.
+ * Shapes all beyond those latitudes keep the plain fit.
+ */
+function fitLatitudes(
+  projection: GeoProjection,
+  target: GeoPermissibleObjects,
+  [[x0, y0], [x1, y1]]: [[number, number], [number, number]],
+  plotWidth: number,
+  plotHeight: number,
+) {
+  const [[, south], [, north]] = geoBounds(target as ExtendedFeature);
+  const top = Math.min(north, MERCATOR_LATITUDES[1]);
+  const bottom = Math.max(south, MERCATOR_LATITUDES[0]);
+  if (!(top > bottom) || (top === north && bottom === south)) return;
+  const [[left], [right]] = geoPath(projection).bounds(target);
+  const yTop = projection([0, top])?.[1];
+  const yBottom = projection([0, bottom])?.[1];
+  if (yTop === undefined || yBottom === undefined || !(right > left) || !(yBottom > yTop)) return;
+  const k = Math.min((x1 - x0) / (right - left), (y1 - y0) / (yBottom - yTop));
+  const [tx, ty] = projection.translate();
+  // Scale about the fitted box's centre, then move that centre to the plot's.
+  const cx = (left + right) / 2;
+  const cy = (yTop + yBottom) / 2;
+  projection
+    .scale(projection.scale() * k)
+    .translate([(x0 + x1) / 2 + (tx - cx) * k, (y0 + y1) / 2 + (ty - cy) * k])
+    .clipExtent([
+      [0, 0],
+      [plotWidth, plotHeight],
+    ]);
 }

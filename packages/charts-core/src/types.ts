@@ -305,7 +305,8 @@ export type ChartMapVariant = "choropleth" | "bubble" | "routes" | "vectors";
  * How a map lays the sphere flat.
  *
  * - `equalEarth`: the whole world, each area at its true size.
- * - `mercator`: the world as web maps show it, fitted to the shapes.
+ * - `mercator`: the world as web maps show it, fitted to the shapes between
+ *   56°S and 84°N, and cut at the plot's edge beyond them.
  * - `albersUsa`: the United States, Alaska and Hawaii inset.
  * - `globe`: an orthographic globe the reader turns by dragging, by the
  *   keyboard, or by stepping to a value on its far side.
