@@ -1364,7 +1364,8 @@ describe("UioEvents", () => {
       "tag--neutral tag--pill tag--sm",
     );
     expect(first!.querySelector("time")!.getAttribute("datetime")).toBe("2026-03-14T18:00");
-    expect(text(first!.querySelector(".block-event__fact--location"))).toBe("Lisbon studio");
+    // Untrimmed: a leading space would sit between the separator dot and the text.
+    expect(first!.querySelector(".block-event__fact--location")!.textContent).toBe("Lisbon studio");
     expect(text(first!.querySelector(".block-event__description"))).toBe(
       "A day on design systems.",
     );

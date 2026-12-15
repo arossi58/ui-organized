@@ -236,9 +236,11 @@ interface EventEntry {
             <time [attr.datetime]="entry.event.dateTime ?? null">{{ entry.event.date }}</time>
           </li>
           @if (entry.event.location != null) {
-            <li class="block-event__fact block-event__fact--location">
-              {{ entry.event.location }}
-            </li>
+            <!-- [textContent]: a space here would sit between the dot before it and the text. -->
+            <li
+              class="block-event__fact block-event__fact--location"
+              [textContent]="entry.event.location"
+            ></li>
           }
         </ul>
         @if (entry.event.description != null) {
