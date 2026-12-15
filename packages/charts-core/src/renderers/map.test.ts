@@ -7,7 +7,7 @@
  * projections are plain arithmetic, so jsdom draws them exactly; what jsdom
  * can't say is how a real map reads, which the browser check covers.
  */
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { installChartTestDom } from "../testing.js";
 import { mountChart } from "../mount.js";
 import { Geo } from "../custom/geo.js";
@@ -324,10 +324,13 @@ describe("map", () => {
     const first = plot.querySelector("svg");
     plot.style.setProperty("--spacing-space-02", "12px");
     theme.setAttribute("style", "--spacing-space-02: 12px");
-    await settle();
-    expect(plot.querySelector("svg")).not.toBe(first);
-    expect(plot.querySelectorAll(`.${S.root}`)).toHaveLength(1);
-    expect(areas(plot)).toHaveLength(4);
+    // The redraw lands after a frame and a draw of its own: waited for, not
+    // timed, since a loaded runner can take longer than any fixed pause.
+    await vi.waitFor(() => {
+      expect(plot.querySelector("svg")).not.toBe(first);
+      expect(plot.querySelectorAll(`.${S.root}`)).toHaveLength(1);
+      expect(areas(plot)).toHaveLength(4);
+    });
     chart.destroy();
   });
 });
