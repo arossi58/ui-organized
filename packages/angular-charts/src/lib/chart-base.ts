@@ -22,6 +22,7 @@ import {
   chartRootClass,
   chartScaleClass,
   mountChart,
+  type ChartFileFormat,
   type ChartFrameKind,
   type ChartLegendItem,
   type ChartModel,
@@ -50,7 +51,7 @@ export const CHART_FRAME_TEMPLATE = `
       <span class="chart__description">{{ text }}</span>
     }
   </figcaption>
-  @if (legendItems() || scale() || tableToggle()) {
+  @if (legendItems() || scale() || tableToggle() || exportable()) {
     <div class="chart__controls">
       @if (legendItems(); as items) {
         <ul class="chart__legend" [attr.aria-label]="legendLabel()">
@@ -93,6 +94,12 @@ export const CHART_FRAME_TEMPLATE = `
           [attr.aria-pressed]="shownView() === 'table'"
           (click)="toggleView()"
         >{{ tableToggleLabel() }}</button>
+      }
+      @if (exportable()) {
+        <div class="chart__export" role="group" [attr.aria-label]="exportLabel()">
+          <button type="button" class="chart__export-button" data-format="svg" (click)="save('svg', $event)">{{ exportSvgLabel() }}</button>
+          <button type="button" class="chart__export-button" data-format="png" (click)="save('png', $event)">{{ exportPngLabel() }}</button>
+        </div>
       }
     </div>
   }
@@ -204,6 +211,21 @@ export abstract class UioChartBase {
   readonly tableToggle = input(true, { transform: booleanAttribute });
   readonly tableToggleLabel = input<string>(CHART_TEXT.tableToggleLabel);
   /**
+   * Offer a Download group after the table toggle: an SVG and a PNG button
+   * that save the chart as a reader sees it, its label as a title, its legend
+   * and its plot (the plot even in table view). Its code loads on the first
+   * click. Default false.
+   */
+  readonly exportable = input(false, { transform: booleanAttribute });
+  /** The saved file's name, without its extension. Default: the label, slugified (`revenue-by-month`). */
+  readonly exportFilename = input<string | undefined>(undefined);
+  /** The Download group's accessible name. Default "Download". */
+  readonly exportLabel = input<string>(CHART_TEXT.exportLabel);
+  /** The SVG button's text. Default "SVG". */
+  readonly exportSvgLabel = input<string>(CHART_TEXT.exportSvgLabel);
+  /** The PNG button's text. Default "PNG". */
+  readonly exportPngLabel = input<string>(CHART_TEXT.exportPngLabel);
+  /**
    * Make the plot a tab stop whose readouts the keyboard steps through: arrows,
    * Home and End move, Enter pins, Escape clears, and each step is announced.
    * Off, or with `tooltip` off, the plot takes no focus. Default true.
@@ -263,6 +285,19 @@ export abstract class UioChartBase {
   /** Take the series the legend leaves hidden. A chart with nothing to hide has none to take. */
   protected setHidden(next: readonly string[]): void {
     void next;
+  }
+
+  /**
+   * Save the chart as a file. The download code loads on the first click, so
+   * a page whose charts aren't exportable never ships it.
+   */
+  protected save(format: ChartFileFormat, event: MouseEvent): void {
+    const figure = (event.currentTarget as HTMLElement).closest("figure");
+    if (!figure) return;
+    const filename = this.exportFilename();
+    void import("@ui-organized/charts-core/download").then(({ downloadChart }) =>
+      downloadChart(figure, format, filename),
+    );
   }
 
   protected toggleView(): void {

@@ -32,6 +32,11 @@ const props = withDefaults(
     defaultView?: ChartView;
     tableToggle?: boolean;
     tableToggleLabel?: string;
+    exportable?: boolean;
+    exportFilename?: string;
+    exportLabel?: string;
+    exportSvgLabel?: string;
+    exportPngLabel?: string;
     keyboard?: boolean;
     keyboardHint?: string;
     loading?: boolean;
@@ -48,6 +53,11 @@ const props = withDefaults(
     defaultView: "chart",
     tableToggle: true,
     tableToggleLabel: CHART_TEXT.tableToggleLabel,
+    exportable: false,
+    exportFilename: undefined,
+    exportLabel: CHART_TEXT.exportLabel,
+    exportSvgLabel: CHART_TEXT.exportSvgLabel,
+    exportPngLabel: CHART_TEXT.exportPngLabel,
     keyboard: true,
     keyboardHint: CHART_TEXT.keyboardHint,
     loading: false,
@@ -102,6 +112,11 @@ function toggle(key: string) {
     :view="view"
     :table-toggle="props.tableToggle"
     :table-toggle-label="props.tableToggleLabel"
+    :exportable="props.exportable"
+    :export-filename="props.exportFilename"
+    :export-label="props.exportLabel"
+    :export-svg-label="props.exportSvgLabel"
+    :export-png-label="props.exportPngLabel"
     :keyboard="props.keyboard"
     :keyboard-hint="props.keyboardHint"
     :loading="props.loading"

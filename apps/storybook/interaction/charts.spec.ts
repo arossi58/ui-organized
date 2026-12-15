@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
 
@@ -4061,5 +4062,153 @@ storyTest(
     await expect(line.locator(".chart-readout")).toBeHidden();
     await expect(traffic.locator(".chart-readout")).toBeHidden();
     await expect(bars.locator(".chart__mark--active")).toHaveCount(0);
+  },
+);
+
+/** Click one of a chart's Download buttons and read the file it saves. */
+async function download(page: Page, format: "SVG" | "PNG", figure = "figure.chart") {
+  const saved = page.waitForEvent("download");
+  await page.locator(`${figure} .chart__export`).getByRole("button", { name: format }).click();
+  const file = await saved;
+  const path = await file.path();
+  return { name: file.suggestedFilename(), body: readFileSync(path) };
+}
+
+/** An SVG file parsed in the page: whether it parsed, and its text, title and size. */
+function readSvg(page: Page, markup: string) {
+  return page.evaluate((source) => {
+    const svg = new DOMParser().parseFromString(source, "image/svg+xml").documentElement;
+    return {
+      parsed: svg.localName === "svg" && !svg.querySelector("parsererror"),
+      title: svg.querySelector(":scope > title")?.textContent,
+      texts: [...svg.querySelectorAll("text")].map((t) => t.textContent),
+      width: Number(svg.getAttribute("width")),
+      height: Number(svg.getAttribute("height")),
+      marks: svg.querySelectorAll(":scope > svg path").length,
+    };
+  }, markup);
+}
+
+/** A PNG's width and height, from its IHDR chunk; null if it is not a PNG. */
+function pngSize(body: Buffer) {
+  const signature = "89504e470d0a1a0a";
+  if (body.subarray(0, 8).toString("hex") !== signature) return null;
+  return { width: body.readUInt32BE(16), height: body.readUInt32BE(20) };
+}
+
+storyTest(
+  "components-charts-line-chart--exportable",
+  "saves the chart as an SVG with its title and legend, and as a PNG",
+  async (page) => {
+    await expect(page.locator(LINES)).toHaveCount(3);
+    const group = page.getByRole("group", { name: "Download" });
+    await expect(group.getByRole("button")).toHaveText(["SVG", "PNG"]);
+
+    const svg = await download(page, "SVG");
+    expect(svg.name).toBe("revenue-by-month.svg");
+    const read = await readSvg(page, svg.body.toString("utf8"));
+    expect(read.parsed).toBe(true);
+    expect(read.title).toBe("Revenue by month");
+    expect(read.texts).toContain("Revenue by month");
+    for (const name of ["Subscriptions", "Services", "Refunds"]) expect(read.texts).toContain(name);
+    // The axis labels come with the plot; the controls stay behind.
+    expect(read.texts).toContain("Jan");
+    expect(read.texts).not.toContain("Table");
+    expect(read.texts).not.toContain("SVG");
+    expect(read.marks).toBeGreaterThan(0);
+
+    const png = await download(page, "PNG");
+    expect(png.name).toBe("revenue-by-month.png");
+    const size = pngSize(png.body);
+    expect(size).not.toBeNull();
+    // At twice the SVG's size or more (the screen's pixel ratio, at least 2).
+    expect(size!.width).toBeGreaterThanOrEqual(read.width * 2);
+    expect(size!.height).toBeGreaterThanOrEqual(read.height * 2);
+    expect(png.body.length).toBeGreaterThan(5_000);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--exportable",
+  "leaves a hidden series out, and still saves the chart in table view",
+  async (page) => {
+    await expect(page.locator(LINES)).toHaveCount(3);
+    await page.locator('.chart__legend-item[data-series="refunds"]').click();
+    await expect(page.locator(LINES)).toHaveCount(2);
+    let read = await readSvg(page, (await download(page, "SVG")).body.toString("utf8"));
+    expect(read.texts).toContain("Subscriptions");
+    expect(read.texts).not.toContain("Refunds");
+
+    await page.locator(".chart__view-toggle").click();
+    await expect(page.locator("figure.chart")).toHaveAttribute("data-view", "table");
+    read = await readSvg(page, (await download(page, "SVG")).body.toString("utf8"));
+    expect(read.marks).toBeGreaterThan(0);
+    expect(read.texts).toContain("Jan");
+    await expect(page.locator("figure.chart")).toHaveAttribute("data-view", "table");
+    await expect(plot(page)).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--exportable",
+  "draws and saves a chart mounted in table view, which never showed its plot",
+  async (page) => {
+    await page.goto(`${page.url()}&args=defaultView:table`);
+    const figure = page.locator("figure.chart");
+    await expect(figure).toHaveAttribute("data-view", "table");
+    await expect(page.locator(".chart__table")).toBeVisible();
+    const read = await readSvg(page, (await download(page, "SVG")).body.toString("utf8"));
+    expect(read.marks).toBeGreaterThan(0);
+    expect(read.width).toBeGreaterThan(300);
+    expect(read.texts).toContain("Dec");
+    await expect(figure).toHaveAttribute("data-view", "table");
+    await expect(plot(page)).toBeHidden();
+    await expect(page.locator(".chart__stage")).not.toHaveAttribute("style", /./);
+    // And the chart on the page is drawn whole for when the reader shows it.
+    await page.locator(".chart__view-toggle").click();
+    await expect
+      .poll(() =>
+        page
+          .locator(".chart__plot svg text")
+          .evaluateAll(
+            (texts) =>
+              texts.filter(
+                (t) =>
+                  /^[A-Z][a-z]{2}$/.test(t.textContent ?? "") &&
+                  getComputedStyle(t).opacity === "1",
+              ).length,
+          ),
+      )
+      .toBe(12);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--exportable",
+  "puts the Download buttons in the tab order after the table toggle",
+  async (page) => {
+    test.skip(page.context().browser()?.browserType().name() === "webkit", WEBKIT_TAB_ORDER);
+    await page.locator(".chart__view-toggle").focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "SVG" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "PNG" })).toBeFocused();
+  },
+);
+
+storyTest(
+  "components-charts-donut-chart--exportable",
+  "saves a donut with its slices' legend",
+  async (page) => {
+    await expect(page.locator(".chart__legend-item")).toHaveCount(4);
+    const svg = await download(page, "SVG");
+    expect(svg.name).toBe("visits-by-channel.svg");
+    const read = await readSvg(page, svg.body.toString("utf8"));
+    expect(read.parsed).toBe(true);
+    for (const name of ["Visits by channel", "Organic search", "Direct", "Referral", "Social"]) {
+      expect(read.texts).toContain(name);
+    }
+    const png = await download(page, "PNG");
+    expect(pngSize(png.body)?.width).toBeGreaterThan(0);
   },
 );

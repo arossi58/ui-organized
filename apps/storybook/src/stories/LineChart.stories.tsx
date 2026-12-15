@@ -39,6 +39,7 @@ const meta: Meta<typeof LineChart> = {
     curve: { control: "inline-radio", options: ["monotone", "linear", "step"] },
     legend: { control: "inline-radio", options: ["auto", true, false] },
     view: { control: "inline-radio", options: ["chart", "table"] },
+    defaultView: { control: "inline-radio", options: ["chart", "table"] },
   },
 };
 
@@ -410,5 +411,32 @@ export const LinkedCursors: Story = {
         />
       </Card>
     </div>
+  ),
+};
+
+/**
+ * `exportable`: SVG and PNG buttons after the table toggle save the chart as a
+ * reader sees it, its label as a title, its legend and its plot. The file is
+ * named after the label (`revenue-by-month.svg`) unless `exportFilename` says
+ * otherwise.
+ */
+export const Exportable: Story = {
+  args: { defaultView: "chart" },
+  render: ({ textSize, defaultView }) => (
+    <Card padding="md" style={{ maxWidth: 720 }}>
+      <LineChart
+        textSize={textSize}
+        defaultView={defaultView}
+        exportable
+        label="Revenue by month"
+        description="2026, in US dollars"
+        data={REVENUE}
+        index="month"
+        indexLabel="Month"
+        series={REVENUE_SERIES}
+        valueFormat={USD}
+        locale="en-US"
+      />
+    </Card>
   ),
 };

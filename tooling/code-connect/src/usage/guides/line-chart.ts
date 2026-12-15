@@ -70,6 +70,7 @@ export const lineChartUsage: UsageGuide = {
     "Name series the way readers know them, not by their field names.",
     "Name a reference for what it marks, such as Target, since the axis already says its value.",
     "Name a band for what it holds, such as 80% interval: the readout and the table list it by that name.",
+    "With `exportable`, a saved file is named after the label (revenue-by-month.svg), so keep the label short or set `exportFilename`.",
   ],
   related: [
     { slug: "area-chart", when: "the volume under the line matters as much as its shape." },

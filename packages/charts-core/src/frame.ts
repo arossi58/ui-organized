@@ -36,6 +36,10 @@ import type {
  *       <span class="chart__scale-high">1,200</span>
  *     </div>
  *     <button class="chart__view-toggle" aria-pressed="false">Table</button>
+ *     <div class="chart__export" role="group" aria-label="Download">  ← with `exportable`
+ *       <button type="button" class="chart__export-button" data-format="svg">SVG</button>
+ *       <button type="button" class="chart__export-button" data-format="png">PNG</button>
+ *     </div>
  *   </div>
  *   <div class="chart__stage">
  *     <div class="chart__plot" aria-hidden="true"></div>   ← mountChart draws here
@@ -68,6 +72,11 @@ import type {
  * so browse mode never reads it twice. mountChart finds all three from the
  * plot box (`interaction/steps.ts`), so no adapter wires a key.
  *
+ * With `exportable`, the controls end in a group of two plain buttons that
+ * save the chart as a file (`interaction/download.ts`, which each adapter
+ * loads with a dynamic `import()` on the first click). The group shows even
+ * with the table toggle off, so the controls row is there whenever it is.
+ *
  * Each legend button carries its series' key in `data-series`: a legend entry
  * under the pointer or keyboard focus sets the other series back
  * (`interaction/legend.ts`). The table's `<tfoot>` lists the chart's
@@ -92,6 +101,9 @@ export const CHART_CLASS = {
   legendItem: "chart__legend-item",
   legendLabel: "chart__legend-label",
   viewToggle: "chart__view-toggle",
+  /** The Download group (`exportable`): an SVG and a PNG button. */
+  export: "chart__export",
+  exportButton: "chart__export-button",
   /** Holds the plot and what lies over it: the focus surface and the live region. */
   stage: "chart__stage",
   plot: "chart__plot",
@@ -147,6 +159,10 @@ export const CHART_TEXT = {
   legendLabel: "Series",
   tableToggleLabel: "Table",
   keyboardHint: "Use the arrow keys to step through the values. Enter pins one, Escape clears it.",
+  /** The Download group's accessible name (`exportable`). */
+  exportLabel: "Download",
+  exportSvgLabel: "SVG",
+  exportPngLabel: "PNG",
 } as const;
 
 /** The root's `data-view`, which the stylesheet reads to show the plot or the table. */

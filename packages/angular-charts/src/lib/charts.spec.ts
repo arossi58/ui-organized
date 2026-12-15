@@ -12,7 +12,7 @@
  */
 import { Component, provideZonelessChangeDetection, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { scaleLegend } from "@ui-organized/charts-core";
 import { installChartTestDom } from "@ui-organized/charts-core/testing";
 import {
@@ -39,6 +39,10 @@ import {
   UioTreemapChart,
   UioWaterfallChart,
 } from "../../dist/fesm2022/ui-organized-angular-charts.mjs";
+
+// The Download buttons load this on click; the files themselves are charts-core's to test.
+const downloadChart = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock("@ui-organized/charts-core/download", () => ({ downloadChart }));
 
 beforeAll(() => installChartTestDom(window));
 // Vitest has no TestBed integration of its own, so each test starts a fresh module.
@@ -689,6 +693,91 @@ describe("palette", () => {
         th.textContent?.trim(),
       ),
     ).toEqual(["Direct", "Search", "Social", "Other"]);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [UioLineChart, UioDonutChart],
+  template: `
+    <figure
+      uioLineChart
+      id="plain"
+      label="Revenue"
+      [data]="data"
+      index="month"
+      [series]="series"
+    ></figure>
+    <figure
+      uioLineChart
+      id="line"
+      label="Revenue by month"
+      [data]="data"
+      index="month"
+      [series]="series"
+      exportable
+    ></figure>
+    <figure
+      uioDonutChart
+      id="donut"
+      label="Visits"
+      [data]="visits"
+      index="channel"
+      value="visits"
+      [tableToggle]="false"
+      exportable
+      exportFilename="visits-q1"
+      exportLabel="Herunterladen"
+      exportSvgLabel="Als SVG"
+      exportPngLabel="Als PNG"
+    ></figure>
+  `,
+})
+class ExportHost {
+  data = DATA;
+  series = SERIES;
+  visits = CHANNELS;
+}
+
+describe("exportable", () => {
+  it("adds a named Download group after the table toggle only when asked, and saves the figure on click", async () => {
+    downloadChart.mockClear();
+    TestBed.configureTestingModule({
+      imports: [ExportHost],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const fixture = TestBed.createComponent(ExportHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector("#plain .chart__export")).toBeNull();
+
+    const line = root.querySelector("#line")!;
+    const group = line.querySelector(".chart__controls")!.lastElementChild!;
+    expect(group.className).toBe("chart__export");
+    expect(group.getAttribute("role")).toBe("group");
+    expect(group.getAttribute("aria-label")).toBe("Download");
+    expect(group.previousElementSibling!.className).toBe("chart__view-toggle");
+    const [svg, png] = [...group.querySelectorAll("button")];
+    expect([svg!.textContent, png!.textContent]).toEqual(["SVG", "PNG"]);
+    svg!.click();
+    await vi.waitFor(() => expect(downloadChart).toHaveBeenCalledTimes(1));
+    png!.click();
+    await vi.waitFor(() => expect(downloadChart).toHaveBeenCalledTimes(2));
+    expect(downloadChart.mock.calls).toEqual([
+      [line, "svg", undefined],
+      [line, "png", undefined],
+    ]);
+
+    const donut = root.querySelector("#donut")!;
+    const named = donut.querySelector(".chart__export")!;
+    expect(named.getAttribute("aria-label")).toBe("Herunterladen");
+    expect([...named.querySelectorAll("button")].map((b) => b.textContent)).toEqual([
+      "Als SVG",
+      "Als PNG",
+    ]);
+    named.querySelector("button")!.click();
+    await vi.waitFor(() => expect(downloadChart).toHaveBeenCalledWith(donut, "svg", "visits-q1"));
   });
 });
 

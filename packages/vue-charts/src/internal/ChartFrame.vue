@@ -8,6 +8,7 @@ import {
   chartKeyClass,
   chartRootClass,
   chartScaleClass,
+  type ChartFileFormat,
   type ChartFrameKind,
   type ChartLegendItem,
   type ChartRenderer,
@@ -34,6 +35,11 @@ const props = withDefaults(
     view: ChartView;
     tableToggle?: boolean;
     tableToggleLabel?: string;
+    exportable?: boolean;
+    exportFilename?: string;
+    exportLabel?: string;
+    exportSvgLabel?: string;
+    exportPngLabel?: string;
     keyboard?: boolean;
     keyboardHint?: string;
     loading?: boolean;
@@ -49,6 +55,11 @@ const props = withDefaults(
     legendLabel: CHART_TEXT.legendLabel,
     tableToggle: true,
     tableToggleLabel: CHART_TEXT.tableToggleLabel,
+    exportable: false,
+    exportFilename: undefined,
+    exportLabel: CHART_TEXT.exportLabel,
+    exportSvgLabel: CHART_TEXT.exportSvgLabel,
+    exportPngLabel: CHART_TEXT.exportPngLabel,
     keyboard: true,
     keyboardHint: CHART_TEXT.keyboardHint,
     loading: false,
@@ -64,6 +75,16 @@ defineSlots<{ description?: () => unknown; empty?: () => unknown }>();
 const plotEl = usePlot(toRef(props, "spec"), props.renderer);
 // React uses useId(); this is Vue's equivalent.
 const hintId = `${useId()}hint`;
+
+// The download code loads on the first click, so a page whose charts aren't
+// exportable never ships it.
+function save(format: ChartFileFormat, event: MouseEvent) {
+  const figure = (event.currentTarget as HTMLElement).closest("figure");
+  if (!figure) return;
+  void import("@ui-organized/charts-core/download").then(({ downloadChart }) =>
+    downloadChart(figure, format, props.exportFilename),
+  );
+}
 </script>
 
 <template>
@@ -83,7 +104,10 @@ const hintId = `${useId()}hint`;
         <slot name="description">{{ props.description }}</slot>
       </span>
     </figcaption>
-    <div v-if="props.legendItems || props.scale || props.tableToggle" :class="CHART_CLASS.controls">
+    <div
+      v-if="props.legendItems || props.scale || props.tableToggle || props.exportable"
+      :class="CHART_CLASS.controls"
+    >
       <ul v-if="props.legendItems" :class="CHART_CLASS.legend" :aria-label="props.legendLabel">
         <li v-for="item in props.legendItems" :key="item.key">
           <button
@@ -128,6 +152,29 @@ const hintId = `${useId()}hint`;
       >
         {{ props.tableToggleLabel }}
       </button>
+      <div
+        v-if="props.exportable"
+        :class="CHART_CLASS.export"
+        role="group"
+        :aria-label="props.exportLabel"
+      >
+        <button
+          type="button"
+          :class="CHART_CLASS.exportButton"
+          data-format="svg"
+          @click="save('svg', $event)"
+        >
+          {{ props.exportSvgLabel }}
+        </button>
+        <button
+          type="button"
+          :class="CHART_CLASS.exportButton"
+          data-format="png"
+          @click="save('png', $event)"
+        >
+          {{ props.exportPngLabel }}
+        </button>
+      </div>
     </div>
     <div v-if="props.loading && props.isEmpty" :class="CHART_CLASS.status">
       <Skeleton variant="rounded" width="100%" height="100%" />

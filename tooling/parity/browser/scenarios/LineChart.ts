@@ -23,6 +23,14 @@ const DRAWN = { do: "wait", target: '.chart__plot path[class*="-linePath"]' } as
 
 const scenarios: BrowserScenario[] = [
   { component: "LineChart", name: "drawn", props: XY, steps: [DRAWN], regions: ["#mount"] },
+  // The Download group: two buttons after the table toggle, named as a group.
+  {
+    component: "LineChart",
+    name: "exportable, drawn",
+    props: { ...XY, exportable: true },
+    steps: [DRAWN],
+    regions: ["#mount"],
+  },
   // A line, a band and an index line, each labelled in the gutter or the row
   // above the plot, and listed under the table.
   {

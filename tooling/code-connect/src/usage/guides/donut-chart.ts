@@ -52,6 +52,7 @@ export const donutChartUsage: UsageGuide = {
   content: [
     "Name slices the way readers know them.",
     "Keep the label in the middle to a word or two.",
+    "With `exportable`, the saved file carries the chart's label as its title and its name, so write a label that reads on its own.",
   ],
   related: [
     { slug: "bar-chart", when: "the parts are close in size, or compared across periods." },
