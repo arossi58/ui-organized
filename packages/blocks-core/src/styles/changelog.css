@@ -309,7 +309,7 @@
   /* In view while its release scrolls past, and no further than its end. */
   .block-changelog--rail .block-changelog__meta {
     position: sticky;
-    inset-block-start: var(--spacing-space-06);
+    inset-block-start: calc(var(--block-sticky-offset, 0px) + var(--spacing-space-06));
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: flex-start;

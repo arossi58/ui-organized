@@ -84,6 +84,7 @@
   ],
   "hooks": [
     "--block-gutter",
+    "--block-header-nav-bar-size",
     "--block-padding-lg",
     "--block-padding-md",
     "--block-padding-sm",

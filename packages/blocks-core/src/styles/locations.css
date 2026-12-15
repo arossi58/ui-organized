@@ -213,7 +213,7 @@
 
   .block-locations--split .block-locations__map {
     position: sticky;
-    inset-block-start: var(--spacing-space-06);
+    inset-block-start: calc(var(--block-sticky-offset, 0px) + var(--spacing-space-06));
     aspect-ratio: 4 / 3;
   }
 }

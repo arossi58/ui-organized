@@ -88,6 +88,9 @@ import {
   toBulkSelection,
   toColumnFilters,
   watchWidth,
+  watchCells,
+  floorColumns,
+  type CellMetrics,
   type FilterChangeKind,
   type GridCursor,
   type RowData,
@@ -285,6 +288,18 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
     { immediate: true },
   );
   const mode = computed(() => resolveMode(options.responsive, width.value));
+  // The cells' real padding and header widths, which a theme's spacing scale
+  // can grow past what the column widths assumed. See `floorColumns`.
+  const cellMetrics = ref<CellMetrics | undefined>(undefined);
+  watch(
+    [viewportRef, mode],
+    ([element, current], _old, onCleanup) => {
+      if (element && current === "table") {
+        onCleanup(watchCells(element, (value) => (cellMetrics.value = value)));
+      }
+    },
+    { immediate: true },
+  );
   const scroll = useHorizontalScroll(viewportRef);
 
   // ── Columns ───────────────────────────────────────────────────────────────
@@ -297,7 +312,7 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
     const out: TableColumn<T>[] = [...userColumns.value];
     if (selectionMode.value !== "none") out.unshift(selectionColumn<T>());
     if (options.rowActions?.length) out.push(actionsColumn<T>());
-    return out;
+    return floorColumns(out, cellMetrics.value);
   });
 
   const primaryId = computed(() => primaryColumnId(userColumns.value));

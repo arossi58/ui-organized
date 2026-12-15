@@ -296,6 +296,9 @@
    widens the scroll/clip box just enough that item focus rings aren't clipped,
    while the matching padding keeps items aligned with the logo. */
 .sidebar__nav {
+  /* How far each edge fades while there is more to scroll to past it. */
+  --sidebar-nav-fade: var(--spacing-space-06);
+
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
@@ -304,6 +307,56 @@
   margin: 0 calc(-1 * var(--spacing-space-01));
   padding: 0 var(--spacing-space-01);
   overflow-y: auto;
+  /* No scrollbar: a classic one takes its width out of the rail, which in the
+     collapsed state is exactly one icon square wide, so it squeezed the items
+     and clipped the selected one. The faded edges below say there is more. */
+  scrollbar-width: none;
+  /* Each edge fades out only while there is more past it: the top once it has
+     scrolled, the bottom until it reaches the end. Driven by the nav's own
+     scroll position, so it needs no script; a nav that doesn't scroll has an
+     inactive timeline and no fade, and so does a browser without scroll-driven
+     animations. */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(0 0 0) var(--sidebar-nav-fade-start),
+    rgb(0 0 0) calc(100% - var(--sidebar-nav-fade-end)),
+    transparent
+  );
+  animation: sidebar-nav-fade linear both;
+  animation-timeline: scroll(self);
+}
+
+.sidebar__nav::-webkit-scrollbar {
+  display: none;
+}
+
+@property --sidebar-nav-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --sidebar-nav-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes sidebar-nav-fade {
+  0% {
+    --sidebar-nav-fade-start: 0px;
+    --sidebar-nav-fade-end: var(--sidebar-nav-fade);
+  }
+  10%,
+  90% {
+    --sidebar-nav-fade-start: var(--sidebar-nav-fade);
+    --sidebar-nav-fade-end: var(--sidebar-nav-fade);
+  }
+  100% {
+    --sidebar-nav-fade-start: var(--sidebar-nav-fade);
+    --sidebar-nav-fade-end: 0px;
+  }
 }
 
 /* Footer — pinned to the bottom, separated by a divider */

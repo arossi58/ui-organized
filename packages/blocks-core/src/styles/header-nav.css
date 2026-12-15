@@ -39,11 +39,31 @@
   inset-block-start: 0;
 }
 
+/* What a sticky header covers, for the blocks after it that stick too: the
+   Changelog's version column, Checkout's summary, the Locations map and the
+   Reviews summary add this to their own offset, so they stop below the header
+   rather than under it. Set on what follows the header, and inherited from
+   there, in step with the bar's height below. A page whose header is taller
+   (an announcement above it, or a two-row bar) sets --block-sticky-offset on
+   what follows it. */
+.block-header-nav--sticky ~ :where(*) {
+  /* The bar's height: its minimum, or a menu trigger (a line of text and its
+     padding) plus the bar's own padding once a spacing scale outgrows that,
+     and the border under it. */
+  --block-sticky-offset: calc(
+    max(
+        var(--block-header-nav-bar-size, 4rem),
+        var(--type-leading-body-medium) + 2 * var(--spacing-space-02) + 2 * var(--spacing-space-03)
+      ) +
+      1px
+  );
+}
+
 .block-header-nav__bar {
   display: flex;
   align-items: center;
   gap: var(--spacing-space-06);
-  min-block-size: 4rem;
+  min-block-size: var(--block-header-nav-bar-size, 4rem);
   padding-block: var(--spacing-space-03);
 }
 
