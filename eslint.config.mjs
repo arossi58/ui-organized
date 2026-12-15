@@ -31,8 +31,15 @@ export default [
      * `.angular/` is the Angular CLI's build cache (examples/angular-cli-smoke).
      * `ng serve` pre-bundles dependencies into it as minified JS, gitignored
      * and invisible to flat config for the same reason as the temp files above.
+     * So are the starters' rendered variants, which include their builds.
      */
-    ignores: ["**/*.timestamp-*.mjs", "tooling/code-connect/eval/results/**", "**/.angular/**"],
+    ignores: [
+      "**/*.timestamp-*.mjs",
+      "tooling/code-connect/eval/results/**",
+      "**/.angular/**",
+      // scripts/smoke-starters.mjs renders each starter here and builds it.
+      "templates/*/.variants/**",
+    ],
   },
 
   {

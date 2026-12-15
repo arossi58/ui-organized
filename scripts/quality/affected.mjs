@@ -128,6 +128,7 @@ const DOCS_ONLY = [
   /^apps\/figma-plugin\//,
   /^tooling\/(code-connect|storybook-inspector|figma-)/,
   /^examples\//,
+  /^templates\//,
   /^manifest\//,
   /\.md$/,
   // Nothing here is shipped, imported or executed by a gate: editor and agent
@@ -284,7 +285,7 @@ const SHARED_STYLES = [
  * `schema` looked like it belonged here and does not, which is why it is in
  * FANOUT above.
  */
-const NON_COMPONENT = /^packages\/(cli|mcp|export|token-io|resolver|react-vite)\//;
+const NON_COMPONENT = /^packages\/(cli|create|mcp|export|token-io|resolver|react-vite)\//;
 
 function classify(files) {
   const components = new Set();
@@ -358,9 +359,10 @@ function classify(files) {
     // gate builds those apps, and three of them are Get Started's snippets, so
     // a change to one is a change to what the smoke measures. pnpm's answer
     // below already says so (every example is an `@ui-organized/` package);
-    // this keeps `--paths` agreeing with it.
+    // this keeps `--paths` agreeing with it. `templates/` is the same: the
+    // starters are workspace packages the smoke gate builds and renders.
     touchedPackages: files.some((f) =>
-      /^(packages|tooling\/code-connect|manifest|examples)\//.test(f),
+      /^(packages|tooling\/code-connect|manifest|examples|templates)\//.test(f),
     ),
   };
 }

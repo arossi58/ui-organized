@@ -1,0 +1,56 @@
+{
+  "name": "@ui-organized/create",
+  "version": "0.0.0",
+  "description": "Start a new app with UI Organized already set up: `npm create @ui-organized@latest`. React, Svelte, Vue or Angular, with your theme in one folder.",
+  "keywords": [
+    "create",
+    "starter",
+    "template",
+    "design-system",
+    "ui-organized"
+  ],
+  "license": "Apache-2.0",
+  "author": "arossi58 <arossi5861@gmail.com>",
+  "homepage": "https://github.com/arossi58/ui-organized/tree/main/packages/create#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arossi58/ui-organized.git",
+    "directory": "packages/create"
+  },
+  "bugs": {
+    "url": "https://github.com/arossi58/ui-organized/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "bin": {
+    "create-ui-organized": "./dist/index.js"
+  },
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup",
+    "lint": "eslint src/",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ui-organized/cli": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@ui-organized/tsconfig": "workspace:*",
+    "tsup": "^8.0.0",
+    "typescript": "^5.4.0"
+  }
+}

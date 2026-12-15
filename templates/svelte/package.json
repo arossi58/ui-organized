@@ -1,0 +1,28 @@
+{
+  "name": "@ui-organized/template-svelte",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "uiorg theme sync && vite",
+    "build": "uiorg theme sync && svelte-check --tsconfig ./tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "@lucide/svelte": "^1.33.0",
+    "@ui-organized/svelte": "workspace:*",
+    "@ui-organized/svelte-blocks": "workspace:*",
+    "@ui-organized/svelte-charts": "workspace:*",
+    "@ui-organized/svelte-table": "workspace:*",
+    "@ui-organized/tokens": "workspace:*",
+    "svelte": "^5.56.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^4.0.4",
+    "@ui-organized/cli": "workspace:*",
+    "svelte-check": "^4.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^5.4.0"
+  }
+}

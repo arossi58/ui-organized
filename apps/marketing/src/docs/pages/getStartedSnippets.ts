@@ -56,7 +56,7 @@ export interface FrameworkSetup {
   /** The charts' install and stylesheet, as `examples/*charts-smoke` set them up. */
   charts: { install: string; styles: string; stylesLanguage?: string; note?: string };
   /**
-   * The marketing blocks' install and stylesheet, as `examples/blocks-smoke`
+   * The blocks' install and stylesheet, as `examples/blocks-smoke`
    * and `examples/*-blocks-smoke` set them up.
    */
   blocks: { install: string; styles: string; stylesLanguage?: string };

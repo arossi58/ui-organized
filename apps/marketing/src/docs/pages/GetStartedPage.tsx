@@ -58,6 +58,17 @@ const TOGGLE = `document.documentElement.setAttribute('data-theme', 'dark')`;
 
 const CLI_APPLY = `npx @ui-organized/cli theme ~/Downloads/my-theme.zip`;
 
+/**
+ * The starters (templates/ in the repo). The zips are built with the site
+ * (scripts/build-starters.mjs) and the degit copies are pushed to the
+ * `starters` branch on each release, so both pin what is on npm.
+ */
+const createCommand = (framework: string) =>
+  `npm create @ui-organized@latest my-app -- --framework ${framework}`;
+const degitCommand = (framework: string) =>
+  `npx degit arossi58/ui-organized/${framework}#starters my-app`;
+const starterZip = (framework: string) => `/starters/ui-organized-${framework}-starter.zip`;
+
 export function GetStartedPage() {
   const { framework } = useDocsFramework();
   const setup = SETUP[framework];
@@ -82,6 +93,33 @@ export function GetStartedPage() {
       <DocsProse>
         <FrameworkSwitcher label="Framework" />
 
+        <DocsSection title="Start from a template">
+          <p>
+            A new {label} app with everything on this page already done. Your theme lives in{" "}
+            <code>src/theme/</code>, and nothing outside that folder depends on which theme it is.
+          </p>
+          <CodeBlock title="Create an app" code={createCommand(framework)} language="sh" />
+          <p>
+            Add <code>--with table,charts,blocks</code> for the data table, charts and page
+            sections, or leave the options off to be asked. <code>--theme</code> applies a Theme
+            Builder export as it creates the app, and <code>--agents</code> sets up AI coding
+            agents too (see <Link to="/docs/use-with-ai">Use with AI</Link>). It installs the
+            packages for you. You can also{" "}
+            <a href={starterZip(framework)} download>
+              download the {label} starter
+            </a>{" "}
+            as a zip, or copy it with degit:
+          </p>
+          <CodeBlock code={degitCommand(framework)} language="sh" />
+          <p>
+            A download or a degit copy needs <code>npm install</code> first. Then run{" "}
+            <code>{isAngular ? "npm start" : "npm run dev"}</code>. To change the theme, replace{" "}
+            <code>src/theme/</code> with a <Link to="/tools/theme-builder">Theme Builder</Link>{" "}
+            export, or run <code>{CLI_APPLY}</code>. The rest of this page is what the template
+            already did, for adding UI Organized to an app you have.
+          </p>
+        </DocsSection>
+
         <DocsSection title="Install">
           <CodeBlock title={`Install the ${label} library`} code={setup.install} language="sh" />
           <p>{PEERS[framework]}</p>
@@ -105,7 +143,7 @@ export function GetStartedPage() {
           />
           {setup.charts.note && <p>{setup.charts.note}</p>}
           <CodeBlock
-            title="Install the marketing blocks (optional)"
+            title="Install the blocks (optional)"
             code={setup.blocks.install}
             language="sh"
           />
@@ -150,7 +188,9 @@ export function GetStartedPage() {
             covers every token the
             components read. It finishes by printing the stylesheet, mode, icon and font steps
             for {label}, with your theme's values filled in. Add <code>--dry-run</code> to see the
-            plan without writing.
+            plan without writing. If the project has more than one <code>theme.css</code> and
+            nothing shows which one the app loads, it stops and asks for{" "}
+            <code>--out &lt;dir&gt;</code> instead of guessing.
           </p>
           {framework !== "react" && (
             <p className={styles.propNote}>

@@ -667,17 +667,49 @@ export function unsupportedArgs(
   return normalizeArgs(args, propOrder)
     .attrs.filter((attr) => !slotFor(target, attr))
     .map((attr) => attr.name)
-    .filter((name) => !target.inputs!.includes(propName(target, name)));
+    .filter((name) => !accepts(target, name));
 }
 
 /**
- * The slot an arg fills, if it fills one: its React value is a node, and the
- * target takes content under that name. A string stays a prop even where a
- * slot of the same name exists — `title="Pricing"` is text, not content.
+ * The native attributes of the elements an Angular directive is written on.
+ * `UioTagGroup` is the caller's own `<a>`, so its `href` is the anchor's, not an
+ * input, and a sample carrying it is the same example React's is.
+ */
+const NATIVE_ATTRIBUTES: Record<string, ReadonlySet<string>> = {
+  a: new Set(["href", "target", "rel", "download"]),
+  button: new Set(["type", "disabled"]),
+  img: new Set(["src", "alt", "width", "height"]),
+};
+
+/** Whether the target takes an arg: an input, or its Angular host's own attribute. */
+function accepts(target: FrameworkTarget, name: string): boolean {
+  if (target.inputs?.includes(propName(target, name))) return true;
+  const element = target.framework === "angular" ? target.selector?.element : undefined;
+  return element !== undefined && (NATIVE_ATTRIBUTES[element]?.has(name) ?? false);
+}
+
+/**
+ * The slot an arg fills, if it fills one: the target takes content under that
+ * name, and either the arg's React value is a node, or it is text the target
+ * has no input for. A string stays a prop wherever the target takes it as one
+ * (`title="Pricing"` is text, not content), but Angular's KanbanBoard takes
+ * `emptyColumn` only as a template, so there "No cards" is the template's text.
  */
 function slotFor(target: FrameworkTarget, attr: MarkupAttr): FrameworkSlot | undefined {
-  if (attr.name === "children" || !isNode(attr.value)) return undefined;
-  return target.slots?.[attr.name];
+  if (attr.name === "children") return undefined;
+  const slot = target.slots?.[attr.name];
+  if (!slot) return undefined;
+  if (isNode(attr.value)) return slot;
+  const textOnlySlot =
+    typeof attr.value === "string" &&
+    target.inputs !== undefined &&
+    !target.inputs.includes(propName(target, attr.name));
+  return textOnlySlot ? slot : undefined;
+}
+
+/** What goes inside a slot: the arg's own text, or the placeholder for a node. */
+function slotContent(attr: MarkupAttr): string {
+  return typeof attr.value === "string" ? attr.value : CONTENT_PLACEHOLDER;
 }
 
 // ─── Prop names ──────────────────────────────────────────────────────────────
@@ -841,7 +873,7 @@ export function frameworkMarkup(
   // element. React has no slots, so its args are never split.
   const slotted = attrs.flatMap((attr) => {
     const filled = react ? undefined : slotFor(target, attr);
-    return filled ? [filled] : [];
+    return filled ? [{ filled, content: slotContent(attr) }] : [];
   });
   const props = attrs.filter((attr) => react || !slotFor(target, attr));
 
@@ -850,12 +882,12 @@ export function frameworkMarkup(
   // carrying a prop that does nothing; `unsupportedArgs()` is how the drift gets
   // noticed.
   const supported = target.inputs
-    ? props.filter((attr) => target.inputs!.includes(propName(target, attr.name)))
+    ? props.filter((attr) => accepts(target, attr.name))
     : props;
   const formatted = supported.map((attr) => attrFor(target, attr));
 
-  const parts = slotted.map((filled) => slotMarkup(target, filled, CONTENT_PLACEHOLDER));
-  const markers = slotted.flatMap((filled) => (filled.marker ? [filled.marker] : []));
+  const parts = slotted.map(({ filled, content }) => slotMarkup(target, filled, content));
+  const markers = slotted.flatMap(({ filled }) => (filled.marker ? [filled.marker] : []));
   // Svelte and Vue take default content as-is. An Angular block projects only
   // what its `Uio<Block>Content` marker carries, so content left loose in the
   // host would never render.

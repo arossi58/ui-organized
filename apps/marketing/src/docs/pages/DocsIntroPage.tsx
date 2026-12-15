@@ -13,9 +13,9 @@ import { LINKS } from "../../lib/links";
 import styles from "../components/content.module.css";
 
 // The ones an app installs, grouped the way a reader picks them: one library,
-// optionally its table, plus the shared token and tooling packages. Internal
-// packages (resolver, export, token-io) are published as dependencies of these
-// and left out on purpose.
+// optionally its table, charts and blocks, plus the shared token and tooling
+// packages. Internal packages (resolver, export, token-io) are published as
+// dependencies of these and left out on purpose.
 const PACKAGES: Array<[string, string]> = [
   ["@ui-organized/react", "React component library, built on Ark UI"],
   ["@ui-organized/svelte", "Svelte 5 component library, built on Ark UI"],
@@ -25,8 +25,19 @@ const PACKAGES: Array<[string, string]> = [
     "@ui-organized/{react,svelte,vue,angular}-table",
     "The data table for each library, installed alongside it",
   ],
+  [
+    "@ui-organized/{react,svelte,vue,angular}-charts",
+    "Charts for each library, built on Unovis, installed alongside it",
+  ],
+  [
+    "@ui-organized/{react,svelte,vue,angular}-blocks",
+    "Page sections for each library: heroes, pricing, sign-in, settings and more",
+  ],
+  ["@ui-organized/create", "npm create @ui-organized: a new app with all of this set up"],
   ["@ui-organized/core", "The framework-neutral stylesheets and variant recipes all four share"],
   ["@ui-organized/table-core", "The framework-neutral table engine the four table packages share"],
+  ["@ui-organized/charts-core", "The framework-neutral chart engine the four chart packages share"],
+  ["@ui-organized/blocks-core", "The framework-neutral styles and logic the four blocks packages share"],
   ["@ui-organized/tokens", "Design tokens: typed exports and generated CSS variables"],
   ["@ui-organized/schema", "Zod schemas / types for DTCG token documents"],
   ["@ui-organized/utils", "Color, type-scale, spacing & semantic-token utilities"],
@@ -34,7 +45,7 @@ const PACKAGES: Array<[string, string]> = [
     "@ui-organized/react-vite",
     "Vite plugin that builds a Theme Builder theme.json into your CSS (any framework)",
   ],
-  ["@ui-organized/cli", "uiorg: applies a theme bundle, and sets up AI coding agents"],
+  ["@ui-organized/cli", "uiorg: starts an app, applies a theme bundle, and sets up AI coding agents"],
   ["@ui-organized/mcp", "MCP server giving AI agents each library's real components and tokens"],
 ];
 
@@ -96,6 +107,11 @@ export function DocsIntroPage() {
               applies an export. Before it writes, it checks that the theme covers every token
               the components read, that its typefaces load, and that your own CSS doesn't
               override it. See <Link to="/docs/theming">Theming</Link>.
+            </li>
+            <li>
+              <strong>Starters.</strong> <code>npm create @ui-organized@latest</code> makes a new
+              React, Svelte, Vue or Angular app with all of this set up and your theme in one
+              folder. See <Link to="/docs/get-started#start-from-a-template">Get started</Link>.
             </li>
             <li>
               <strong>AI agents.</strong> Run <code>npx @ui-organized/cli init</code> once, then

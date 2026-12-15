@@ -7,7 +7,14 @@
  * keeps it running, so an app outside this repo can `npm install` the packages
  * exactly as a user would install them from npm. Ctrl+C stops it.
  *
- * Usage: pnpm local-registry [--skip-build] [--port <n>]
+ * Usage: pnpm local-registry [--skip-build] [--port <n>] [--exec "<command>"]
+ *
+ * `--exec` runs the command once everything is published, instead of serving,
+ * then stops the registry and exits with the command's code. The command runs
+ * from the repo root with the same isolated config as the publish, so npm and
+ * pnpm inside it install from the local registry (and through it from npm),
+ * and with UIORG_REGISTRY set to its URL. `pnpm smoke:registry` is the one
+ * that matters: it runs `npm create @ui-organized` against what was published.
  *
  * ── Why a registry, not `workspace:*` or a tarball ──────────────────────────
  *
@@ -47,7 +54,7 @@
  * version numbers.
  */
 
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import {
   appendFileSync,
   chmodSync,
@@ -69,16 +76,22 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const argv = process.argv.slice(2);
 let skipBuild = false;
 let port = 4873;
+/** @type {string | undefined} */
+let exec;
 for (let i = 0; i < argv.length; i++) {
   if (argv[i] === "--skip-build") skipBuild = true;
   else if (argv[i] === "--port") port = Number(argv[++i]);
+  else if (argv[i] === "--exec") {
+    exec = argv[++i];
+    if (!exec) usage("--exec needs a command");
+  }
   else usage(`unknown option ${argv[i]}`);
 }
 if (!Number.isInteger(port) || port < 1 || port > 65535) usage("--port needs a port number");
 
 function usage(problem) {
   process.stderr.write(
-    `\n✗ ${problem}\n  Usage: pnpm local-registry [--skip-build] [--port <n>]\n\n`,
+    `\n✗ ${problem}\n  Usage: pnpm local-registry [--skip-build] [--port <n>] [--exec "<command>"]\n\n`,
   );
   process.exit(1);
 }
@@ -516,7 +529,24 @@ const width = Math.max(...packages.map((p) => p.name.length));
 for (const { name, version } of packages)
   process.stdout.write(`  ✓ ${name.padEnd(width)}  ${version}\n`);
 
-// ── 8. Serve until Ctrl+C ───────────────────────────────────────────────────
+// ── 8. Run a command against it, or serve until Ctrl+C ──────────────────────
+
+if (exec) {
+  step(`Running ${exec}`);
+  const result = spawnSync("sh", ["-c", exec], {
+    cwd: repoRoot,
+    env: isolatedEnv({ UIORG_REGISTRY: registry }),
+    stdio: "inherit",
+  });
+  // Stopping it is expected now, not the crash the exit listener reports.
+  verdaccio.removeAllListeners("exit");
+  stopVerdaccio();
+  const code = result.status ?? 1;
+  process.stdout.write(
+    `\n${code === 0 ? "✓" : "✗"} ${exec} exited ${result.signal ?? code}. Local registry stopped; nothing was sent to npm.\n\n`,
+  );
+  process.exit(code);
+}
 
 const strayCopies = join(homedir(), "node_modules", "@ui-organized");
 const strayWarning = existsSync(strayCopies)

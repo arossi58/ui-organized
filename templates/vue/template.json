@@ -1,0 +1,20 @@
+{
+  "framework": "vue",
+  "extras": {
+    "table": {
+      "description": "A data table: sorting, selection and column settings (@ui-organized/vue-table)",
+      "dependencies": ["@ui-organized/vue-table"],
+      "files": ["src/extras/TableDemo.vue"]
+    },
+    "charts": {
+      "description": "Charts drawn with your theme's chart colours (@ui-organized/vue-charts)",
+      "dependencies": ["@ui-organized/vue-charts"],
+      "files": ["src/extras/ChartsDemo.vue"]
+    },
+    "blocks": {
+      "description": "Page sections: a hero and a feature grid, in your theme (@ui-organized/vue-blocks)",
+      "dependencies": ["@ui-organized/vue-blocks"],
+      "files": ["src/extras/BlocksDemo.vue"]
+    }
+  }
+}

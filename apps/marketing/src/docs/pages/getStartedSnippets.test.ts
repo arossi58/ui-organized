@@ -18,6 +18,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SETUP } from "./getStartedSnippets";
 
+type Framework = "react" | "svelte" | "vue" | "angular";
+
 const read = (path: string) =>
   readFileSync(new URL(`../../../../../${path}`, import.meta.url), "utf8");
 
@@ -44,7 +46,7 @@ function after(lines: string[], anchor: string, insert: string[]): string[] {
 }
 
 /** The documented import line for a path the "why it sits there" table lists. */
-function importOf(framework: "svelte" | "vue" | "angular", matches: (path: string) => boolean) {
+function importOf(framework: Framework, matches: (path: string) => boolean) {
   const row = SETUP[framework].imports.find((r) => matches(r.path));
   expect(row, `${framework}'s import table has no such row`).toBeDefined();
   return `import '${row!.path}'`;
@@ -56,7 +58,7 @@ function importOf(framework: "svelte" | "vue" | "angular", matches: (path: strin
  * table step says to put it), and the icon registration below the icon-set
  * import (where "Set up icons" says to put it).
  */
-function documentedEntry(framework: "svelte" | "vue" | "angular"): string[] {
+function documentedEntry(framework: Framework): string[] {
   const setup = SETUP[framework];
   let lines = code(setup.entry);
   if (framework !== "angular") {
@@ -215,5 +217,96 @@ describe("the blocks step is the blocks smokes' setup", () => {
     expect(options.styles[at + 1]).toBe(sheetOf(SETUP.angular.blocks.styles));
     const pkg = SETUP.angular.blocks.install.replace("npm install ", "");
     expect(Object.keys(JSON.parse(read(`${dir}/package.json`)).dependencies)).toContain(pkg);
+  });
+});
+
+/**
+ * The starters `uiorg create` copies out (`templates/*`), against the same
+ * snippets. A starter is a reader who followed the page and then took the two
+ * extras, with its theme bundle kept whole in `src/theme/`. So its entry is
+ * the documented one with three differences, and nothing else:
+ *
+ * - `./styles/theme.css` and `./icons` are `./theme/theme.css` and
+ *   `./theme/icons`, the bundle's folder.
+ * - The table's and the charts' stylesheets follow the component styles. The
+ *   `uiorg:with` marker lines around them are comments, so `code()` drops them.
+ * - It registers the two icons its page draws (moon and sun), not the
+ *   snippet's examples, so the lines naming icons are compared apart.
+ */
+describe("the starters' entries are Get Started's, from src/theme/", () => {
+  const ENTRIES: Record<Framework, string> = {
+    react: "templates/react/src/main.tsx",
+    svelte: "templates/svelte/src/main.ts",
+    vue: "templates/vue/src/main.ts",
+    angular: "templates/angular/src/main.ts",
+  };
+
+  /** `lines` without the two that name icons, which every app chooses for itself. */
+  const withoutIconNames = (lines: string[]) =>
+    lines.filter(
+      (line) =>
+        !/^registerIcons\(/.test(line) &&
+        !/^import \{[^}]+\} from '(lucide-react|@lucide\/\w+|@ng-icons\/lucide)'$/.test(line),
+    );
+
+  function starterEntry(framework: Framework): string[] {
+    const setup = SETUP[framework];
+    let lines = documentedEntry(framework).map((line) =>
+      line
+        .replace("'./styles/theme.css'", "'./theme/theme.css'")
+        .replace("'./icons'", "'./theme/icons'"),
+    );
+    if (framework !== "angular") {
+      lines = after(lines, code(setup.table.styles)[0]!, [
+        ...code(setup.charts.styles),
+        ...code(setup.blocks.styles),
+      ]);
+    }
+    return withoutIconNames(lines);
+  }
+
+  it.each(Object.entries(ENTRIES) as [Framework, string][])("%s", (framework, file) => {
+    const source = code(read(file));
+    expect(withoutIconNames(source)).toEqual(starterEntry(framework));
+    expect(source.find((line) => line.startsWith("registerIcons("))).toMatch(
+      /^registerIcons\(\{ (lucide)?Moon, (lucide)?Sun \}\)$/,
+    );
+  });
+
+  it("angular's app.config.ts is the provideIconConfig step, reading src/theme/icons.ts", () => {
+    const documented = code(SETUP.angular.iconConfig);
+    const call = documented.findIndex((line) => line === "provideIconConfig({");
+    const close = documented.indexOf("}),", call);
+    expect(call).toBeGreaterThan(-1);
+    const expected = [
+      ...documented.slice(0, call),
+      "provideIconConfig(iconConfig),",
+      ...documented.slice(close + 1),
+    ];
+    const routes = expected.indexOf("import { routes } from './app.routes'");
+    expected.splice(routes, 0, "import { iconConfig } from '../theme/icons'");
+    expect(code(read("templates/angular/src/app/app.config.ts"))).toEqual(expected);
+  });
+
+  it("angular.json lists the documented stylesheets, from src/theme/, with every extra after overlay.css", () => {
+    const documented: string[] = JSON.parse(`{${SETUP.angular.stylesConfig!.code}}`).styles;
+    const sheet = (snippet: string) => /"([^"]+)"/.exec(snippet)![1]!;
+    const overlay = documented.findIndex((path) => path.endsWith("/overlay.css"));
+    const workspace = JSON.parse(read("templates/angular/angular.json"));
+    const options = Object.values<{
+      architect: {
+        build: { options: { styles: string[]; allowedCommonJsDependencies?: string[] } };
+      };
+    }>(workspace.projects)[0]!.architect.build.options;
+    expect(options.styles).toEqual(
+      [
+        ...documented.slice(0, overlay + 1),
+        sheet(SETUP.angular.table.styles),
+        sheet(SETUP.angular.charts.styles),
+        sheet(SETUP.angular.blocks.styles),
+        ...documented.slice(overlay + 1),
+      ].map((path) => (path === "src/styles/theme.css" ? "src/theme/theme.css" : path)),
+    );
+    expect(options.allowedCommonJsDependencies).toEqual(["striptags"]);
   });
 });
