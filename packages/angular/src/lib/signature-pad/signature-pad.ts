@@ -110,12 +110,11 @@ export function signatureDataUrl(
  * ── The odd attributes are zag's ────────────────────────────────────────────
  *
  * `aria-disabled` is written on the control **always**, `"false"` and all, and
- * the control carries `data-disabled` but never `data-invalid` or
- * `data-readonly` — even though `SignaturePad.css` has rules for both. That is a
- * gap between the machine and the stylesheet rather than something this port may
- * fix: emitting the attributes the CSS wants would give Angular an invalid state
- * the other three libraries do not render, and fail the parity gate for being
- * right.
+ * the control carries `data-disabled` and, since zag 1.49.2, `data-readonly`
+ * (on the root, the control and the clear trigger too). It still never carries
+ * `data-invalid`: zag would, but none of the other three libraries passes
+ * `invalid` to the machine, so emitting it would give Angular an invalid state
+ * the other three do not render, and fail the parity gate for being right.
  */
 @Component({
   selector: "div[uioSignaturePad]",
@@ -148,6 +147,7 @@ export function signatureDataUrl(
       [attr.tabindex]="disabled() ? null : 0"
       [attr.aria-disabled]="disabled()"
       [attr.data-disabled]="flag(disabled())"
+      [attr.data-readonly]="flag(readOnly())"
       [attr.style]="controlStyle"
       (pointerdown)="onPointerDown($event)"
       (pointerup)="onPointerUp($event)"
@@ -189,8 +189,9 @@ export function signatureDataUrl(
         aria-label="clear signature"
         [size]="size()"
         [disabled]="disabled()"
+        [attr.data-readonly]="flag(readOnly())"
         [attr.hidden]="clearHidden() ? '' : null"
-        (click)="clear()"
+        (click)="interactive() && clear()"
       >{{ clearLabel() }}</button>
     }
 
@@ -219,18 +220,14 @@ export function signatureDataUrl(
     "[class]": "hostClass()",
     "[id]": "rootId",
     /**
-     * The root carries `data-disabled` and nothing else.
+     * The root carries `data-disabled` and `data-readonly`, never `data-invalid`.
      *
-     * `UioPart` binds the whole state vocabulary on every part, which is what
-     * turns "nobody thought about this state" into a visible omission. Here the
-     * machine genuinely emits neither: a read-only or invalid signature pad
-     * renders exactly the same root as a valid one, so the two bindings are
-     * cleared rather than left to report inputs this component does have. Adding
-     * them would give Angular attributes the other three libraries do not, and
-     * `SignaturePad.css` would then style an invalid state only one library
-     * could ever reach.
+     * `UioPart` binds the whole state vocabulary on every part. zag 1.49.2 marks
+     * a read-only pad's root, but the other three libraries never hand the
+     * machine `invalid`, so an invalid pad renders the same root as a valid one
+     * there and the binding is cleared here to match.
      */
-    "[attr.data-readonly]": "null",
+    "[attr.data-readonly]": "flag(readOnly())",
     "[attr.data-invalid]": "null",
   },
 })
@@ -284,7 +281,7 @@ export class UioSignaturePad extends UioPart {
     signaturePadStyles({ size: this.size(), variant: this.variant() }),
   );
 
-  private readonly interactive = computed(() => !this.disabled() && !this.readOnly());
+  protected readonly interactive = computed(() => !this.disabled() && !this.readOnly());
 
   /** The stroke under the pointer, if there is one. */
   private readonly currentPath = signal<string | null>(null);
