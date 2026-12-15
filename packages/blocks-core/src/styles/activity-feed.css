@@ -134,9 +134,10 @@
   min-inline-size: 0;
 }
 
+/* The items' hover fill stays inside the block: drawn past its edges, it
+   widened the page by 8px wherever the block met the edge of the screen. */
 .block-activity-feed--feed .block-activity-feed__list {
   gap: var(--spacing-space-01);
-  margin-inline: calc(var(--spacing-space-02) * -1);
 }
 
 .block-activity-feed--feed .block-activity-feed__item {
