@@ -47,6 +47,10 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [yReverse]="p['yReverse']"
       [window]="p['window']"
       [bands]="p['bands']"
+      [zoom]="p['zoom'] ?? false"
+      [zoomRange]="p['zoomRange']"
+      [defaultZoomRange]="p['defaultZoomRange'] ?? null"
+      [zoomResetLabel]="p['zoomResetLabel'] ?? 'Reset zoom'"
     ></figure>
   `,
 })

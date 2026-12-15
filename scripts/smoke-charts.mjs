@@ -184,14 +184,42 @@ check(
 );
 const workers = files.filter((f) => /worker/i.test(f));
 check("no orphan worker asset is emitted", workers.length === 0, workers.join(", "));
-// Nothing here loads lazily, so a second JS file is a chunk the build split off
-// a dynamic import: how `@unovis/angular` ships its map and graph code.
-check("and no lazy chunks", jsFiles.length === 1, jsFiles.join(", "));
-const gzipKb = Math.round(js.reduce((sum, source) => sum + gzipSync(source).length, 0) / 1024);
+// Brush and zoom are the one lazy chunk: the charts load
+// `@ui-organized/charts-core/zoom` with `import()` only when a chart turns
+// `zoom` on (CHARTS.md, "Brush and zoom"). Unovis' Brush is in it, and only in
+// it, so its style label marks it. It is reported and left out of the budget,
+// since a page whose charts never zoom never fetches it. Any other chunk
+// reached only by `import()` is one the build split off some other dynamic
+// import: how `@unovis/angular` ships its map and graph code. A chunk the page
+// imports statically (esbuild puts what the page and the zoom chunk share in
+// one) loads with the page, so it counts.
+const ZOOM_MARKER = "brush-component";
+const zoomChunks = jsFiles.filter((_, i) => js[i].includes(ZOOM_MARKER));
+const lazyChunks = [
+  ...new Set(
+    js.flatMap((source) =>
+      [...source.matchAll(/import\(\s*["']\.\/([^"']+\.js)["']\s*\)/g)].map((m) => m[1]),
+    ),
+  ),
+];
+const pageJs = js.filter((_, i) => !zoomChunks.includes(jsFiles[i]));
+check(
+  "and no lazy chunks but brush and zoom",
+  zoomChunks.length <= 1 && lazyChunks.every((file) => zoomChunks.includes(file)),
+  jsFiles.join(", "),
+);
+const gzipOf = (sources) =>
+  Math.round(sources.reduce((sum, source) => sum + gzipSync(source).length, 0) / 1024);
+const gzipKb = gzipOf(pageJs);
 check(
   `the bundle stays inside its budget`,
   gzipKb <= build.budgetKb,
-  `${gzipKb} KB gzip of ${build.budgetKb} KB`,
+  `${gzipKb} KB gzip of ${build.budgetKb} KB` +
+    (zoomChunks.length
+      ? `; brush and zoom, fetched only by a zooming chart, ${gzipOf(
+          js.filter((_, i) => zoomChunks.includes(jsFiles[i])),
+        )} KB more`
+      : ""),
 );
 
 // ── The markup ───────────────────────────────────────────────────────────────

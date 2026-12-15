@@ -43,6 +43,20 @@ const spec: ParitySpec = {
     // A column after revenue's, "–" where January has no range.
     { name: "a band, as a table column", props: { ...XY, data: BANDED, bands: BANDS } },
     { name: "large text", props: { ...XY, textSize: "lg" } },
+    // Zoom grows the figure by the strip, names the zoom keys in the hint, and
+    // keeps every row in the table; a range adds Reset zoom to the controls.
+    { name: "zoom on", props: { ...XY, zoom: true } },
+    { name: "a zoom range", props: { ...XY, zoom: true, zoomRange: { from: "Feb", to: "Mar" } } },
+    {
+      name: "a zoom range in a window",
+      props: {
+        ...XY,
+        zoom: true,
+        window: 2,
+        defaultZoomRange: { from: "Jan", to: "Feb" },
+        zoomResetLabel: "Alles zeigen",
+      },
+    },
   ],
 };
 

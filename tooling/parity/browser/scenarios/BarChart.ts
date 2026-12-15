@@ -119,6 +119,17 @@ const scenarios: BrowserScenario[] = [
     exclude: ".chart__plot",
     visibilityMatches: [".chart-readout", ".chart__mark--active"],
   },
+  // Brush and zoom: two of the four months, wider, over the brush strip.
+  {
+    component: "BarChart",
+    name: "a zoom range, drawn",
+    props: { ...XY, zoom: true, zoomRange: { from: "Feb", to: "Mar" } },
+    steps: [
+      { do: "wait", target: '.chart__zoom-view path[class*="-bar"]' },
+      { do: "wait", target: ".chart__brush .selection" },
+    ],
+    regions: ["#mount"],
+  },
 ];
 
 export default scenarios;

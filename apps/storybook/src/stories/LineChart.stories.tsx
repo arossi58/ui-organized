@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useMemo, useState } from "react";
 import { Button, Card } from "@ui-organized/react";
-import { LineChart, type LineChartProps } from "@ui-organized/react-charts";
+import { LineChart, type ChartZoomRange, type LineChartProps } from "@ui-organized/react-charts";
 import {
   DAILY,
   FORECAST,
@@ -346,4 +346,78 @@ export const BrandPalette: Story = {
       />
     </Card>
   ),
+};
+
+const DAY = { month: "short", day: "numeric", timeZone: "UTC" } as const;
+const dayText = (d: unknown) => new Intl.DateTimeFormat("en-US", DAY).format(d as Date);
+
+/**
+ * `zoom`: drag the brush strip's handles or its selection, hold Ctrl or Cmd and
+ * turn the wheel over the plot, or focus the plot and press `+`, `-` and `0`.
+ * Reset zoom shows every day again; the table keeps all thirty.
+ */
+export const Zoom: Story = {
+  render: ({ textSize }) => (
+    <Card padding="md" style={{ maxWidth: 720 }}>
+      <LineChart
+        textSize={textSize}
+        label="Daily visits"
+        description="November 2026"
+        data={DAILY}
+        index="day"
+        indexLabel="Day"
+        indexFormat={DAY}
+        series={[{ key: "visits", label: "Visits" }]}
+        locale="en-US"
+        zoom
+        defaultZoomRange={{ from: DAILY[9]!.day, to: DAILY[23]!.day }}
+      />
+    </Card>
+  ),
+};
+
+function ControlledZoom({ textSize }: Pick<LineChartProps, "textSize">) {
+  const [range, setRange] = useState<ChartZoomRange | null>(null);
+  const last = (days: number) => ({ from: DAILY[DAILY.length - days]!.day, to: DAILY.at(-1)!.day });
+  return (
+    <Card padding="md" style={{ maxWidth: 720, display: "grid", gap: 12 }}>
+      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <Button intent="secondary" size="sm" onClick={() => setRange(last(7))}>
+          Last 7 days
+        </Button>
+        <Button intent="secondary" size="sm" onClick={() => setRange(last(14))}>
+          Last 14 days
+        </Button>
+        <Button intent="secondary" size="sm" onClick={() => setRange(null)}>
+          All
+        </Button>
+        <output data-testid="zoom-range" style={{ marginInlineStart: "auto" }}>
+          {range ? `${dayText(range.from)} to ${dayText(range.to)}` : "Every day"}
+        </output>
+      </div>
+      <LineChart
+        textSize={textSize}
+        label="Daily visits"
+        description="November 2026"
+        data={DAILY}
+        index="day"
+        indexLabel="Day"
+        indexFormat={DAY}
+        series={[{ key: "visits", label: "Visits" }]}
+        locale="en-US"
+        zoom
+        zoomRange={range}
+        onZoomRangeChange={setRange}
+      />
+    </Card>
+  );
+}
+
+/**
+ * A controlled range: `zoomRange` and `onZoomRangeChange`, here also set from
+ * buttons beside the chart. The brush, the wheel and the keys ask; the page
+ * decides.
+ */
+export const ZoomControlled: Story = {
+  render: ({ textSize }) => <ControlledZoom textSize={textSize} />,
 };
