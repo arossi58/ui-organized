@@ -184,19 +184,45 @@ check(
 );
 const workers = files.filter((f) => /worker/i.test(f));
 check("no orphan worker asset is emitted", workers.length === 0, workers.join(", "));
-// Nothing here loads lazily, so a second JS file is a chunk the build split off
-// a dynamic import: how `@unovis/angular` ships its map and graph code.
-check("and no lazy chunks", jsFiles.length === 1, jsFiles.join(", "));
-const gzipKb = Math.round(js.reduce((sum, source) => sum + gzipSync(source).length, 0) / 1024);
+// What the page loads: the entry, and the chunks it imports statically (the
+// Angular builder moves its runtime helpers into one). Any other JS file is a
+// chunk the build split off a dynamic import, how `@unovis/angular` ships its
+// map and graph code. One lazy chunk is expected: every adapter's Download
+// buttons (`exportable`) import `@ui-organized/charts-core/download` on click,
+// so the build emits it, and a page loads it only when a chart is saved. It
+// is told by an error message only that module has, and it is left out of
+// the budget, which weighs what the page loads.
+const html = readFileSync(join(distDir, "index.html"), "utf8");
+const entry = /<script[^>]+src="([^"]+\.js)"/.exec(html)?.[1];
+const eager = new Set();
+const reach = (file) => {
+  if (eager.has(file) || !jsFiles.includes(file)) return;
+  eager.add(file);
+  const source = readFileSync(join(assetsDir, file), "utf8");
+  for (const [, to] of source.matchAll(/(?:from|import)\s*["']\.\/([^"']+\.js)["']/g)) reach(to);
+};
+if (entry) reach(entry.split("/").pop());
+const lazy = jsFiles.filter((f) => !eager.has(f));
+const download = lazy.filter((f) =>
+  readFileSync(join(assetsDir, f), "utf8").includes("chartToPng: "),
+);
+check(
+  "and no lazy chunks but the chart download",
+  lazy.length === download.length && download.length <= 1,
+  lazy.join(", "),
+);
+const gzip = (list) =>
+  list.reduce((sum, f) => sum + gzipSync(readFileSync(join(assetsDir, f))).length, 0);
+const gzipKb = Math.round(gzip([...eager]) / 1024);
 check(
   `the bundle stays inside its budget`,
   gzipKb <= build.budgetKb,
-  `${gzipKb} KB gzip of ${build.budgetKb} KB`,
+  `${gzipKb} KB gzip of ${build.budgetKb} KB${
+    download.length ? `, and ${(gzip(download) / 1024).toFixed(1)} KB loaded on download` : ""
+  }`,
 );
 
 // ── The markup ───────────────────────────────────────────────────────────────
-const html = readFileSync(join(distDir, "index.html"), "utf8");
-const entry = /<script[^>]+src="([^"]+\.js)"/.exec(html)?.[1];
 if (!entry) {
   process.stderr.write("\n✗ No module script found in the built index.html.\n\n");
   process.exit(1);
