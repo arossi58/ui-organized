@@ -453,11 +453,10 @@ const rtl = (scenarios: BrowserScenario[], name: string): BrowserScenario => {
   return { ...scenario, name: `rtl: ${name}`, dir: "rtl" };
 };
 
-test("rtl: surfaces land where their side says in every library", async ({ page }) => {
+// One test per surface: each mounts in all four libraries, and the three
+// together outgrew Playwright's 30s budget on a busy CI shard.
+test("rtl: a popover lands on the side it reports in every library", async ({ page }) => {
   const popover = rtl(popoverScenarios, "open with side and offset");
-  const sheet = rtl(sheetScenarios, "open from the left");
-  const toast = rtl(toastScenarios, "created");
-
   for (const framework of ["react", ...comparedIn(popover)] as Framework[]) {
     await run(page, framework, popover);
     // A popover asking for `right` may flip for lack of room; whichever side it
@@ -483,7 +482,10 @@ test("rtl: surfaces land where their side says in every library", async ({ page 
         throw new Error(`${framework}: the popover is not drawn on the side it reports`);
       });
   }
+});
 
+test("rtl: a start sheet lands against the right edge in every library", async ({ page }) => {
+  const sheet = rtl(sheetScenarios, "open from the left");
   for (const framework of ["react", ...comparedIn(sheet)] as Framework[]) {
     await run(page, framework, sheet);
     // `start` is the right edge under rtl. Polled, because the panel slides in.
@@ -500,7 +502,10 @@ test("rtl: surfaces land where their side says in every library", async ({ page 
         throw new Error(`${framework}: a start sheet is not against the right edge`);
       });
   }
+});
 
+test("rtl: a bottom-end toast lands in the bottom left in every library", async ({ page }) => {
+  const toast = rtl(toastScenarios, "created");
   for (const framework of ["react", ...comparedIn(toast)] as Framework[]) {
     await run(page, framework, toast);
     // `bottom-end` is the bottom left under rtl.
@@ -730,6 +735,8 @@ function sidebarLinks(): string[] {
 }
 
 test("sidebar links carry their href in every library", async ({ page }) => {
+  // Twelve mounts (three scenarios in four libraries): past 20s on a busy shard.
+  test.setTimeout(90_000);
   const expected: Record<string, string[]> = {
     links: ["a /", "button (no href)", "a /reports/weekly", "a /reports/monthly"],
     "collapsed item links": ["button (no href)", "a /reports"],
