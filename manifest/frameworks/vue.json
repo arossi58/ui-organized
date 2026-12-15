@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-15T17:26:38.661Z",
+  "generatedAt": "2026-12-15T18:56:47.636Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -7054,9 +7054,45 @@
           "required": false
         },
         {
+          "name": "defaultZoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range to start from when `zoomRange` is not bound."
+        },
+        {
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -7151,6 +7187,12 @@
           "required": true
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false
@@ -7185,11 +7227,29 @@
           "name": "yDomain",
           "type": "[number | undefined, number | undefined]",
           "required": false
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<AreaChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</AreaChart>",
-      "propSignatureHash": "sha256:135a343d96af9735",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:f9f5c3d770e605a0",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
       "slots": [
         "description",
@@ -7227,9 +7287,45 @@
           "required": false
         },
         {
+          "name": "defaultZoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range to start from when `zoomRange` is not bound."
+        },
+        {
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -7329,6 +7425,12 @@
           "required": true
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false
@@ -7369,11 +7471,29 @@
           "name": "yDomain",
           "type": "[number | undefined, number | undefined]",
           "required": false
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<BarChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</BarChart>",
-      "propSignatureHash": "sha256:87e675f717d08dcd",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:b497c4cb90bc802f",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
       "slots": [
         "description",
@@ -7425,6 +7545,12 @@
           "required": false
         },
         {
+          "name": "defaultZoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range to start from when `zoomRange` is not bound."
+        },
+        {
           "name": "description",
           "type": "string",
           "required": false
@@ -7434,6 +7560,36 @@
           "type": "string",
           "required": false,
           "description": "What they call one that closed below."
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -7558,6 +7714,12 @@
           "description": "Lines and bands to read the prices against: a target, a range."
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false
@@ -7599,11 +7761,29 @@
           "type": "[number | undefined, number | undefined]",
           "required": false,
           "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<CandlestickChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\">…</CandlestickChart>",
-      "propSignatureHash": "sha256:4c94d13b22a27434",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:989a91755ec4daed",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
       "slots": [
         "description",
@@ -7647,9 +7827,45 @@
           "required": false
         },
         {
+          "name": "defaultZoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range to start from when `zoomRange` is not bound."
+        },
+        {
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -7751,6 +7967,12 @@
           "description": "The series to plot, in colour and legend order."
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false
@@ -7785,11 +8007,29 @@
           "name": "yDomain",
           "type": "[number | undefined, number | undefined]",
           "required": false
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<ComposedChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartComposedSeries[] */\">…</ComposedChart>",
-      "propSignatureHash": "sha256:2a75d111c42c6545",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:e5bca24f1d5c7944",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
       "slots": [
         "description",
@@ -7826,6 +8066,36 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -7953,8 +8223,8 @@
         }
       ],
       "usageSnippet": "<DistributionChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</DistributionChart>",
-      "propSignatureHash": "sha256:ed83cbf93bf1062b",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:572d32ff1025f4b0",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -8012,6 +8282,36 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -8133,8 +8433,8 @@
         }
       ],
       "usageSnippet": "<DonutChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</DonutChart>",
-      "propSignatureHash": "sha256:ec6bd8fca898b25d",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:3419423ffab9828b",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -8175,6 +8475,36 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -8312,8 +8642,8 @@
         }
       ],
       "usageSnippet": "<DotChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</DotChart>",
-      "propSignatureHash": "sha256:999f282c4fc387c7",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:e2b444ac186da9c4",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -8362,6 +8692,36 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -8494,8 +8854,8 @@
         }
       ],
       "usageSnippet": "<FunnelChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</FunnelChart>",
-      "propSignatureHash": "sha256:a538b464a26fa305",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:7ce558e6dee36fca",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -8560,6 +8920,36 @@
           "name": "endLabel",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -8697,8 +9087,8 @@
         }
       ],
       "usageSnippet": "<GanttChart :data=\"/* readonly ChartDatum[] */\" :end=\"/* string */\" :index=\"/* string */\" :label=\"/* string */\" :start=\"/* string */\">…</GanttChart>",
-      "propSignatureHash": "sha256:a8e5acfaf94924c4",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:55cca7ebe69d307a",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -8752,6 +9142,36 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -8889,8 +9309,8 @@
         }
       ],
       "usageSnippet": "<GaugeChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</GaugeChart>",
-      "propSignatureHash": "sha256:3a8cb027eae400fa",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:6e642237afa20df0",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -8933,6 +9353,36 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -9065,8 +9515,8 @@
         }
       ],
       "usageSnippet": "<HeatmapChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :value=\"/* string */\" :x=\"/* string */\" :y=\"/* string */\">…</HeatmapChart>",
-      "propSignatureHash": "sha256:63722c7e0b4cbe74",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:892b0ed828610d72",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -9120,6 +9570,36 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -9246,8 +9726,8 @@
         }
       ],
       "usageSnippet": "<HistogramChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :value=\"/* string */\">…</HistogramChart>",
-      "propSignatureHash": "sha256:9bdcea7046d5dd1f",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:7f776a5fee7f536e",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -9296,6 +9776,12 @@
           "required": false
         },
         {
+          "name": "defaultZoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range to start from when `zoomRange` is not bound."
+        },
+        {
           "name": "description",
           "type": "string",
           "required": false
@@ -9305,6 +9791,36 @@
           "type": "boolean",
           "required": false,
           "description": "Name each series, with its last value, beside its line's last point."
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -9399,6 +9915,12 @@
           "required": true
         },
         {
+          "name": "syncId",
+          "type": "string",
+          "required": false,
+          "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
+        },
+        {
           "name": "tableToggle",
           "type": "boolean",
           "required": false
@@ -9445,11 +9967,29 @@
           "type": "boolean",
           "required": false,
           "description": "Run the value axis downwards, so the least value is at the top: a rank, first place highest."
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "required": false,
+          "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+        },
+        {
+          "name": "zoomRange",
+          "type": "ChartZoomRange | null",
+          "required": false,
+          "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+        },
+        {
+          "name": "zoomResetLabel",
+          "type": "string",
+          "required": false,
+          "description": "The button shown while zoomed, which shows every row again."
         }
       ],
       "usageSnippet": "<LineChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</LineChart>",
-      "propSignatureHash": "sha256:012fb30db0e08302",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:917581691c7b2ece",
+      "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
       "slots": [
         "description",
@@ -9504,6 +10044,36 @@
           "type": "string",
           "required": false,
           "description": "What the table and the readout call the direction."
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "from",
@@ -9698,8 +10268,8 @@
         }
       ],
       "usageSnippet": "<MapChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :topology=\"/* ChartTopology */\" :value=\"/* string */\">…</MapChart>",
-      "propSignatureHash": "sha256:528702ad73713e3c",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:fe883400bd7013c9",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -9747,6 +10317,36 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -9891,8 +10491,8 @@
         }
       ],
       "usageSnippet": "<MarimekkoChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</MarimekkoChart>",
-      "propSignatureHash": "sha256:be7cab6b2e11f85e",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:3e384dac41a91488",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -9935,6 +10535,36 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "group",
@@ -10091,8 +10721,8 @@
         }
       ],
       "usageSnippet": "<NetworkChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :links=\"/* readonly ChartDatum[] */\" :source=\"/* string */\" :target=\"/* string */\">…</NetworkChart>",
-      "propSignatureHash": "sha256:000a49b78554502b",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:c903e349c6b9f62d",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -10135,6 +10765,36 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -10254,8 +10914,8 @@
         }
       ],
       "usageSnippet": "<RadarChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</RadarChart>",
-      "propSignatureHash": "sha256:f3e196c95cb56017",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:4ee53d3d6a593327",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -10298,6 +10958,36 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -10423,8 +11113,8 @@
         }
       ],
       "usageSnippet": "<RadialChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :series=\"/* readonly ChartSeries[] */\">…</RadialChart>",
-      "propSignatureHash": "sha256:f0a8392aba6a9094",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:c0975ba916cccb22",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -10461,6 +11151,36 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -10599,8 +11319,8 @@
         }
       ],
       "usageSnippet": "<SankeyChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :source=\"/* string */\" :target=\"/* string */\" :value=\"/* string */\">…</SankeyChart>",
-      "propSignatureHash": "sha256:abb88169c864d34e",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:1945746210a44c99",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -10647,6 +11367,36 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -10835,8 +11585,8 @@
         }
       ],
       "usageSnippet": "<ScatterChart :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :x=\"/* string */\" :y=\"/* string */\">…</ScatterChart>",
-      "propSignatureHash": "sha256:6215eafe3bafc9bd",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:1c78532ebd0b4850",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -10947,6 +11697,36 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -11091,8 +11871,8 @@
         }
       ],
       "usageSnippet": "<SunburstChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</SunburstChart>",
-      "propSignatureHash": "sha256:e776f7705bde884a",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:5c6f0bff4d692c1f",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -11129,6 +11909,36 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -11261,8 +12071,8 @@
         }
       ],
       "usageSnippet": "<TreeChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\">…</TreeChart>",
-      "propSignatureHash": "sha256:8d3b5e0b5c162a77",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:efaeae3265449589",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -11305,6 +12115,36 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -11455,8 +12295,8 @@
         }
       ],
       "usageSnippet": "<TreemapChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</TreemapChart>",
-      "propSignatureHash": "sha256:438f9933c2987006",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:dde97c2b37805d61",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -11499,6 +12339,36 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -11632,8 +12502,8 @@
         }
       ],
       "usageSnippet": "<WaffleChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</WaffleChart>",
-      "propSignatureHash": "sha256:4f4bd7fdd082b1eb",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:63aed3845f21324c",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",
@@ -11682,6 +12552,36 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -11850,8 +12750,8 @@
         }
       ],
       "usageSnippet": "<WaterfallChart :data=\"/* readonly ChartDatum[] */\" :index=\"/* string */\" :label=\"/* string */\" :value=\"/* string */\">…</WaterfallChart>",
-      "propSignatureHash": "sha256:fc3e8964c2313213",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:8af1137012bc89e6",
+      "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
       "slots": [
         "description",

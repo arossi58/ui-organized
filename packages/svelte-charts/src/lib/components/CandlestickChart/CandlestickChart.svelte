@@ -27,10 +27,12 @@
     onHiddenSeriesChange,
     view = $bindable(),
     defaultView = "chart",
+    zoomRange = $bindable(),
     legend = "auto",
     valueFormat,
     locale,
     tooltip,
+    syncId,
     height = CHART_HEIGHT,
     ...rest
   }: CandlestickChartProps = $props();
@@ -57,6 +59,7 @@
     valueFormat,
     locale,
     tooltip,
+    syncId,
     height,
   });
 </script>
@@ -68,6 +71,7 @@
   onHiddenSeriesChange={onHiddenSeriesChange as ((hidden: string[]) => void) | undefined}
   bind:view
   {defaultView}
+  bind:zoomRange
   kind="candlestick"
   build={candlestickChartModel}
   renderer={candlestickRenderer}

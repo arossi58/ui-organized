@@ -8,6 +8,23 @@ export const CHART_ACCESSIBILITY = [
   "Colour never carries meaning alone: every series is named in the legend, the hover readout and the table.",
 ];
 
+/**
+ * The shared notes for a chart that can zoom: the keyboard note names the zoom
+ * keys, so the list stays at four.
+ */
+export const ZOOM_CHART_ACCESSIBILITY = [
+  CHART_ACCESSIBILITY[0]!,
+  CHART_ACCESSIBILITY[1]!,
+  "The plot is one tab stop: the arrow keys step through its readouts; with zoom on, plus and minus zoom, 0 shows every row, and each range is announced.",
+  CHART_ACCESSIBILITY[3]!,
+];
+
+/** The do and don't every zoomable chart shares. */
+export const ZOOM_GUIDANCE = {
+  do: "Turn on zoom when the rows are too many to read at once, and start from the stretch that matters with a default range.",
+  dont: "Turn on zoom for a dozen rows, which adds a brush strip and nothing the reader needs.",
+};
+
 export const lineChartUsage: UsageGuide = {
   slug: "line-chart",
   codeName: "LineChart",
@@ -30,10 +47,13 @@ export const lineChartUsage: UsageGuide = {
       instead: ["bar-chart"],
     },
     {
-      text: "For more than fourteen series, which run out of distinct colours; split them across several charts.",
+      text: "For more than fourteen series, which run out of distinct colours; split them across several charts that share a syncId, so their cursors move together.",
     },
     {
       text: "For values that update on their own, unless a control beside the chart pauses them; keep a live chart to its latest rows.",
+    },
+    {
+      text: "For a long run of rows squeezed into one view; turn on zoom so the reader can pick the stretch to read.",
     },
   ],
   guidance: [
@@ -63,13 +83,14 @@ export const lineChartUsage: UsageGuide = {
       example: "range",
     },
   ],
-  accessibility: CHART_ACCESSIBILITY,
+  accessibility: ZOOM_CHART_ACCESSIBILITY,
   content: [
     "Write the label in sentence case, without a trailing colon.",
     "Put the unit or the period in the description, such as 2026, in US dollars.",
     "Name series the way readers know them, not by their field names.",
     "Name a reference for what it marks, such as Target, since the axis already says its value.",
     "Name a band for what it holds, such as 80% interval: the readout and the table list it by that name.",
+    "With `exportable`, a saved file is named after the label (revenue-by-month.svg), so keep the label short or set `exportFilename`.",
   ],
   related: [
     { slug: "area-chart", when: "the volume under the line matters as much as its shape." },

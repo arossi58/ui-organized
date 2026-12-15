@@ -1,7 +1,7 @@
 import type { ChartCurve, ChartSeriesBand } from "@ui-organized/charts-core";
-import type { XYChartProps } from "../../types.js";
+import type { ChartZoomProps, XYChartProps } from "../../types.js";
 
-export interface LineChartProps extends XYChartProps {
+export interface LineChartProps extends XYChartProps, ChartZoomProps {
   /** How points join: `monotone` (the default) curves without overshooting, `linear` is straight, `step` holds each value. */
   curve?: ChartCurve;
   /** Mark every value with a dot, for few rows whose values matter one by one: a slope or a rank. */
@@ -20,7 +20,8 @@ export interface LineChartProps extends XYChartProps {
   /**
    * Draw only the last `window` rows, so a live chart keeps a fixed span as rows
    * arrive; the table holds the same rows. A chart that updates on its own needs
-   * a control to pause it.
+   * a control to pause it. With `zoom`, the window is where the chart starts:
+   * the brush reaches every row, and so does the table.
    */
   window?: number;
   /**

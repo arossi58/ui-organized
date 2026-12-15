@@ -4,9 +4,9 @@ import type {
   ChartIndexFormat,
   ChartReference,
 } from "@ui-organized/charts-core";
-import type { ChartFrameProps } from "../../types.js";
+import type { ChartFrameProps, ChartZoomProps } from "../../types.js";
 
-export interface CandlestickChartProps extends ChartFrameProps {
+export interface CandlestickChartProps extends ChartFrameProps, ChartZoomProps {
   /** One row per period (a day, a week), in order. A row missing any of its four values has no candle. */
   data: readonly ChartDatum[];
   /** The field naming each period. */
@@ -53,4 +53,11 @@ export interface CandlestickChartProps extends ChartFrameProps {
   hiddenSeries?: readonly ChartCandlestickKind[];
   defaultHiddenSeries?: readonly ChartCandlestickKind[];
   onHiddenSeriesChange?: (hidden: ChartCandlestickKind[]) => void;
+  /**
+   * Link this chart's cursor to every chart on the page with the same id:
+   * hovering or stepping one reads out the same index value on the others, by
+   * value, so small multiples can be read across. A chart without that value
+   * shows nothing. Pinning and the spoken readout stay with the chart driven.
+   */
+  syncId?: string;
 }

@@ -42,6 +42,10 @@ import {
 } from "./index.js";
 import Chart from "./internal/Chart.vue";
 
+// The Download buttons load this on click; the files themselves are charts-core's to test.
+const downloadChart = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock("@ui-organized/charts-core/download", () => ({ downloadChart }));
+
 beforeAll(() => installChartTestDom(window));
 
 const DATA = [
@@ -134,6 +138,73 @@ describe("textSize", () => {
   });
 });
 
+describe("exportable", () => {
+  it("adds nothing unless asked", async () => {
+    const el = await render(LineChart, {
+      label: "Revenue",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+    });
+    expect(el.querySelector(".chart__export")).toBeNull();
+  });
+
+  it("puts a named Download group after the table toggle, and saves the figure on click", async () => {
+    downloadChart.mockClear();
+    const el = await render(LineChart, {
+      label: "Revenue by month",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+      exportable: true,
+    });
+    const group = el.querySelector(".chart__controls")!.lastElementChild!;
+    expect(group.className).toBe("chart__export");
+    expect(group.getAttribute("role")).toBe("group");
+    expect(group.getAttribute("aria-label")).toBe("Download");
+    expect(group.previousElementSibling!.className).toBe("chart__view-toggle");
+    const [svg, png] = [...group.querySelectorAll("button")];
+    expect([svg!.textContent, png!.textContent]).toEqual(["SVG", "PNG"]);
+    svg!.click();
+    await nextTick();
+    await vi.waitFor(() => expect(downloadChart).toHaveBeenCalledTimes(1));
+    png!.click();
+    await vi.waitFor(() => expect(downloadChart).toHaveBeenCalledTimes(2));
+    const figure = el.querySelector("figure");
+    expect(downloadChart.mock.calls).toEqual([
+      [figure, "svg", undefined],
+      [figure, "png", undefined],
+    ]);
+  });
+
+  it("takes a file name and translated labels, and shows with the table toggle off", async () => {
+    downloadChart.mockClear();
+    const el = await render(DonutChart, {
+      label: "Visits",
+      data: [{ channel: "Direct", visits: 3 }],
+      index: "channel",
+      value: "visits",
+      tableToggle: false,
+      exportable: true,
+      exportFilename: "visits-q1",
+      exportLabel: "Herunterladen",
+      exportSvgLabel: "Als SVG",
+      exportPngLabel: "Als PNG",
+    });
+    const group = el.querySelector(".chart__export")!;
+    expect(group.getAttribute("aria-label")).toBe("Herunterladen");
+    expect([...group.querySelectorAll("button")].map((b) => b.textContent)).toEqual([
+      "Als SVG",
+      "Als PNG",
+    ]);
+    group.querySelector("button")!.click();
+    await vi.waitFor(() =>
+      expect(downloadChart).toHaveBeenCalledWith(el.querySelector("figure"), "svg", "visits-q1"),
+    );
+    expect(el.querySelector("figure")!.hasAttribute("exportable")).toBe(false);
+  });
+});
+
 describe("palette", () => {
   it("marks the figure for the brand palette, through the XY charts' wrapper and the others", async () => {
     const rootClass = async (component: unknown, props: Record<string, unknown>) => {
@@ -168,6 +239,124 @@ describe("palette", () => {
       "Social",
       "Other",
     ]);
+  });
+});
+
+describe("zoom", () => {
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"].map((month, i) => ({
+    month,
+    revenue: 1000 + i * 100,
+    open: 10 + i,
+    high: 14 + i,
+    low: 8 + i,
+    close: 12 + i,
+  }));
+  /** Until the zoom chunk is in and the plot drawn under the strip. */
+  const zoomDrawn = async () => {
+    for (let i = 0; i < 120 && !host.querySelector(".chart__zoom-view svg"); i++) {
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    expect(host.querySelector(".chart__zoom-view svg")).not.toBeNull();
+  };
+  const plot = () => host.querySelector<HTMLElement>(".chart__plot")!;
+  const reset = () => host.querySelector<HTMLButtonElement>(".chart__zoom-reset");
+  const settle = async () => {
+    await nextTick();
+    await new Promise((r) => setTimeout(r, 50));
+  };
+  const press = (key: string) =>
+    host
+      .querySelector(".chart__focus")!
+      .dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+
+  it("draws a range over a brush strip, keeps every row in the table, and resets", async () => {
+    const onUpdate = vi.fn();
+    await render(LineChart, {
+      label: "Revenue",
+      data: MONTHS,
+      index: "month",
+      series: SERIES.slice(0, 1),
+      zoom: true,
+      defaultZoomRange: { from: "Feb", to: "Apr" },
+      "onUpdate:zoomRange": onUpdate,
+    });
+    await zoomDrawn();
+    const figure = host.querySelector<HTMLElement>("figure")!;
+    expect(figure.style.getPropertyValue("--chart-height")).toBe("288px");
+    expect(plot().getAttribute("data-zoom-span")).toBe("1-3");
+    expect(plot().querySelector(".chart__brush svg")).not.toBeNull();
+    expect(host.querySelectorAll(".chart__table tbody tr")).toHaveLength(6);
+    expect(host.querySelector('.chart__stage [id$="hint"]')!.textContent).toMatch(/Plus and minus/);
+    expect(reset()!.textContent!.trim()).toBe("Reset zoom");
+    expect(reset()!.type).toBe("button");
+    reset()!.click();
+    await settle();
+    expect(onUpdate).toHaveBeenLastCalledWith(null);
+    expect(reset()).toBeNull();
+    expect(plot().getAttribute("data-zoom-span")).toBe("0-5");
+    expect(document.activeElement?.className).toBe("chart__focus");
+  });
+
+  it("emits a range from the keys and draws only what a bound parent passes", async () => {
+    const onUpdate = vi.fn();
+    await render(LineChart, {
+      label: "Revenue",
+      data: MONTHS,
+      index: "month",
+      series: SERIES.slice(0, 1),
+      zoom: true,
+      zoomRange: null,
+      "onUpdate:zoomRange": onUpdate,
+      zoomResetLabel: "Show all",
+    });
+    await zoomDrawn();
+    press("+");
+    await settle();
+    expect(onUpdate).toHaveBeenCalledTimes(1);
+    expect(onUpdate.mock.calls[0]![0]).toMatchObject({ from: expect.any(String) });
+    expect(plot().getAttribute("data-zoom-span")).toBe("0-5");
+    expect(reset()).toBeNull();
+  });
+
+  it("zooms composed and candlestick charts, and never horizontal bars", async () => {
+    const range = { from: "Mar", to: "May" };
+    await render(ComposedChart, {
+      label: "Revenue",
+      data: MONTHS,
+      index: "month",
+      series: [{ key: "revenue", label: "Revenue", type: "bar" }],
+      zoom: true,
+      defaultZoomRange: range,
+    });
+    await zoomDrawn();
+    expect(plot().getAttribute("data-zoom-span")).toBe("2-4");
+    app?.unmount();
+    host.remove();
+    await render(CandlestickChart, {
+      label: "Price",
+      data: MONTHS,
+      index: "month",
+      zoom: true,
+      defaultZoomRange: range,
+    });
+    await zoomDrawn();
+    expect(plot().getAttribute("data-zoom-span")).toBe("2-4");
+    app?.unmount();
+    host.remove();
+    await render(BarChart, {
+      label: "Revenue",
+      data: MONTHS,
+      index: "month",
+      series: SERIES.slice(0, 1),
+      orientation: "horizontal",
+      zoom: true,
+      defaultZoomRange: range,
+    });
+    expect(plot().querySelector(".chart__brush")).toBeNull();
+    expect(reset()).toBeNull();
+    expect(
+      host.querySelector<HTMLElement>("figure")!.style.getPropertyValue("--chart-height"),
+    ).toBe("240px");
   });
 });
 
@@ -1163,5 +1352,53 @@ describe("NetworkChart", () => {
     expect(onUpdate).toHaveBeenCalledWith(["Docs"]);
     expect(el.querySelectorAll(".chart__network-dot")).toHaveLength(3);
     expect(el.querySelectorAll(".chart__network-link")).toHaveLength(2);
+  });
+});
+
+describe("syncId", () => {
+  const step = (figure: Element, key: string) =>
+    figure
+      .querySelector(".chart__focus")!
+      .dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+  const active = (figure: Element) => figure.querySelectorAll(".chart__mark--active").length;
+
+  it("links the cursors of the charts that share it, and of no others", async () => {
+    const candles = [
+      { month: "Feb", open: 1, high: 4, low: 0, close: 3 },
+      { month: "Mar", open: 3, high: 5, low: 2, close: 2 },
+    ];
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    app = createApp({
+      render: () => [
+        h(LineChart, { label: "A", data: DATA, index: "month", series: SERIES, syncId: "m" }),
+        h(BarChart, { label: "B", data: DATA, index: "month", series: SERIES, syncId: "m" }),
+        h(CandlestickChart, { label: "C", data: candles, index: "month", syncId: "m" }),
+        h(ComposedChart, {
+          label: "D",
+          data: DATA,
+          index: "month",
+          series: [{ key: "revenue", label: "Revenue", type: "bar" }],
+          syncId: "m",
+        }),
+        h(BarChart, { label: "E", data: DATA, index: "month", series: SERIES }),
+      ],
+    });
+    app.mount(host);
+    await nextTick();
+    await new Promise((r) => setTimeout(r, 50));
+    const [line, bars, candle, composed, alone] = [...host.querySelectorAll("figure")];
+    expect(line!.hasAttribute("syncid")).toBe(false);
+    expect(line!.hasAttribute("sync-id")).toBe(false);
+    step(line!, "ArrowRight");
+    step(line!, "ArrowRight");
+    expect(active(bars!)).toBe(1);
+    expect(active(candle!)).toBe(1);
+    expect(active(alone!)).toBe(0);
+    expect(bars!.querySelector(".chart__live")!.textContent).toBe("");
+    step(line!, "Escape");
+    expect(active(bars!)).toBe(0);
+    step(composed!, "End");
+    expect(active(bars!)).toBe(1);
   });
 });

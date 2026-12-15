@@ -336,6 +336,66 @@ Its limits:
   `--color-surface-primary` and the three content colours). A chart whose
   `--chart-surface` is set to another surface keeps that colour unbound.
 
+### Saving a chart: `exportable`
+
+A framed chart with `exportable` (all four libraries; off by default) ends its
+controls row in a Download group after the table toggle:
+
+```html
+<div class="chart__export" role="group" aria-label="Download">
+  <button type="button" class="chart__export-button" data-format="svg">SVG</button>
+  <button type="button" class="chart__export-button" data-format="png">PNG</button>
+</div>
+```
+
+Two plain buttons in the tab order after the toggle, in a named group. The
+text comes from `CHART_TEXT` (`exportLabel`, `exportSvgLabel`,
+`exportPngLabel`) and each library takes the same three as props, for
+translation. The group shows with `tableToggle` off too. `exportFilename`
+names the file (no extension); left out, it is the label slugified
+(`chartFileName`: `Revenue by month` is `revenue-by-month.svg`). The Sparkline
+has no frame and no group.
+
+**What is saved** is the chart as a reader sees it, composed by
+`chartToSvg(figure)` (`src/interaction/download.ts`): the label as a title,
+the legend entries shown (or the scale legend: its name, steps and end values),
+and the plot from `serializeChartSvg`, nested whole so its grown viewBox holds,
+on the chart's surface (`--chart-surface`). The legend is drawn again as SVG
+from the HTML one, each key in the shape and colour the page computed, and
+wraps at the plot's width. A hidden series is out of the plot and out of the
+legend. The caption's description, the toggle and the Download buttons are
+left behind. The file has a `<title>`, the label, and no ids but the plot's
+definitions'.
+
+`chartToPng(figure, { scale })` draws that SVG through an `<img>` onto a canvas
+filled with the surface, at the screen's `devicePixelRatio` and never under 2,
+and `downloadChart(figure, format, filename?)` saves either through a link.
+
+**Table view.** The plot is still what is saved. A chart that has been drawn is
+read with its stage shown for the length of the synchronous read, so the page
+never paints it. A chart mounted in table view has never been drawn at a
+width: Unovis lays a hidden plot out in none, and draws it when its box is
+shown. So `downloadChart` shows the stage offscreen, at the figure's width,
+until Unovis has drawn it and faded its axis labels in (half a second or so),
+then puts it back. The table never moves, and the plot is drawn for when the
+reader shows it.
+
+**Fonts.** Text keeps the font stack the page computed (`Inter, system-ui, …`).
+An SVG opened where the font is installed draws in it. A PNG is drawn through
+an `<img>`, which loads no webfonts, so its text falls to the first font of the
+stack the machine has, usually the system's sans serif. Nothing is embedded: a
+font file outweighs the chart.
+
+**Cost.** The download code is its own entry, `@ui-organized/charts-core/download`,
+and each adapter's click handler reaches it through a dynamic `import()`. Every
+bundler the smokes use (Vite for React, Svelte and Vue; the Angular CLI's
+esbuild) splits it into a lazy chunk of about 6.5 KB gzip that a page loads on
+the first click. The smoke allows that one lazy chunk, told by a message only
+it has, and weighs what the page loads. What every page pays is the buttons'
+markup and the `import()` call, with Vite's preload helper: under 1 KB gzip
+(React 0.7, Svelte 0.8, Vue 0.8, Angular 0.6, the last a chunk of esbuild's
+helpers split out to share with the lazy one).
+
 ### The keyboard and pinned readouts
 
 Every framed chart with readouts is one tab stop. A focus surface lies over the
@@ -386,6 +446,99 @@ buttons; each carries its series' key in `data-series`. The renderer's
 `highlight(key)` sets the other marks back (`.chart__mark--muted`); Unovis'
 `colorKeys` tags each series' marks with its key, and keys its joins by series
 so a hidden series never hands its marks to the next one.
+
+### Linked cursors
+
+Charts with an index axis and a readout (`LineChart`, `AreaChart`,
+`BarChart`, `ComposedChart` and `CandlestickChart`) take a `syncId`. Charts
+on the page that share one move together, so a row of small multiples reads
+across:
+
+```tsx
+<LineChart syncId="months" label="Revenue" data={revenue} index="month" series={…} />
+<BarChart syncId="months" label="Sessions" data={sessions} index="month" series={…} />
+```
+
+- Hovering or stepping through one shows the same index value's readout, and
+  its mark (the crosshair, the bar group, the candle), on every other chart in
+  the group. They match by **value**, never by position or row number: a
+  chart whose data starts later still lines up, and a chart without that value
+  shows nothing. Dates match by their time.
+- Leaving the plot, Escape, or letting go of a pin clears the others.
+- Only the chart driven is driven: its pin and its live region are its own.
+  A follower is not pinned and says nothing, and a chart showing a step of its
+  own (a keyboard step, a pin) ignores the group until it lets that go. The
+  pointer on a follower takes it back for its own hover at once.
+
+`interaction/sync.ts` holds it. The groups are one module-level `Map`, made
+the first time a chart joins one, so nothing runs at import and a server
+render never touches it; a chart leaves its group when it unmounts or its
+`syncId` changes. Each renderer's `interaction` gains `valueAt(i)`, a step's
+index value, which is how a follower finds its step. `mountRenderer` hands the
+keyboard driver (`steps.ts`) the interaction wrapped, so each step it shows or
+clears is passed on, and reads hover from the plot: after a mouse move, in an
+animation frame queued behind the crosshair's own (Unovis' crosshair finds
+its row in one), the renderer's `stepAt` is the hovered step. Touch drags
+send no mouse moves, so they drive only their own chart.
+
+A linked chart with `zoom` on follows only the values inside its range: a
+value the brush has scrolled out of view shows nothing, as a value the chart
+has no row for does. Its zoom keys and panning work as they do unlinked.
+
+It is in every page that mounts a chart, whether or not any sets a `syncId`:
+about 0.65 KB gzip in each library's core smoke bundle.
+
+### Brush and zoom
+
+`zoom` lets the reader pick the stretch of the index a line, area, vertical
+bar, composed or candlestick chart draws. Horizontal bars ignore it: their
+index runs down the plot, and a strip beside it would read as a bar. The range
+is `zoomRange` (controlled: React `onZoomRangeChange`, Svelte
+`bind:zoomRange`, Vue `v-model:zoom-range`, Angular `[(zoomRange)]`) or
+`defaultZoomRange` (uncontrolled), both ends included, in index values as the
+rows hold them: `{ from: "Mar", to: "Aug" }`, or two dates. `null` is every
+row. Three ways in, each asking for a range that the chart then draws:
+
+- the brush strip under the plot: a faint overview of the first shown series
+  (the close, on a candlestick) with Unovis' Brush over it, whose handles and
+  selection drag; it snaps to whole rows;
+- Ctrl or Cmd with the wheel over the plot, around the pointer. A plain wheel
+  is never taken, so the page still scrolls past a chart;
+- on the focus surface, `+` or `=` zooms in around the step shown (the middle
+  when none is), `-` zooms out, `0` shows every row, and the arrow keys past
+  either end of the range move it by a row, so a step can walk the whole data.
+  Each new range is said in the live region ("Mar–Aug").
+
+While zoomed, Reset zoom (`zoomResetLabel`) joins the controls, before the
+table toggle. It moves focus to the focus surface before it goes, so focus is
+never dropped to the page.
+
+**Keyboard.** The strip lives inside the plot box, which is `aria-hidden`, so
+its handles are not tab stops: Unovis' Brush has no keyboard support, and a
+pair of focusable handles inside a hidden subtree would be focusable but
+unnamed. The keyboard path is the focus surface's keys and Reset zoom, which do
+everything the handles do. The hint names the keys
+(`CHART_TEXT.zoomKeyboardHint`) unless `keyboardHint` is given.
+
+**What follows the range.** The axes, the crosshair, the readouts and the
+keyboard steps work within it: the zoomed plot is the same renderer given the
+rows in range. The table keeps every row, as it does for hidden series: it is
+the data, not the view. The figure grows by the strip's 48px
+(`ZOOM_STRIP_HEIGHT`), so `height` stays the plot's.
+
+**`window`.** Without `zoom`, `window` is unchanged. With it, the window is
+where the chart starts: a null range draws the last `window` rows and follows
+live rows as they arrive, while the brush and the table reach every row. A
+range the reader picks holds still; Reset zoom goes back to the window.
+
+**Cost.** `@ui-organized/charts-core/zoom` is its own entry, and each library
+loads it with `import()` the first time a chart turns `zoom` on, so a page
+whose charts never zoom never fetches Brush or the range code (about 9 KB
+gzip). The chart's first draw waits for it, so a zooming chart never draws
+twice. The core smoke reports the chunk beside the budget and leaves it out.
+The renderers are untouched: `zoom/zoomable.ts` wraps any index-axis renderer,
+slicing its rows and offsetting its keyboard steps, and a range change redraws
+without motion so the plot moves with the brush.
 
 ### References and the zero line
 

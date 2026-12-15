@@ -20,6 +20,11 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [height]="p['height'] ?? 240"
       [textSize]="p['textSize'] ?? 'md'"
       [palette]="p['palette'] ?? 'categorical'"
+      [exportable]="p['exportable'] ?? false"
+      [exportFilename]="p['exportFilename']"
+      [exportLabel]="p['exportLabel'] ?? 'Download'"
+      [exportSvgLabel]="p['exportSvgLabel'] ?? 'SVG'"
+      [exportPngLabel]="p['exportPngLabel'] ?? 'PNG'"
       [legend]="p['legend'] ?? 'auto'"
       [legendLabel]="p['legendLabel'] ?? 'Series'"
       [defaultView]="p['defaultView'] ?? 'chart'"
@@ -44,6 +49,10 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [layout]="p['layout']"
       [orientation]="p['orientation']"
       [valueLabels]="p['valueLabels']"
+      [zoom]="p['zoom'] ?? false"
+      [zoomRange]="p['zoomRange']"
+      [defaultZoomRange]="p['defaultZoomRange'] ?? null"
+      [zoomResetLabel]="p['zoomResetLabel'] ?? 'Reset zoom'"
     ></figure>
   `,
 })

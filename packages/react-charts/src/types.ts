@@ -27,6 +27,7 @@ import type {
   ChartValueFormat,
   ChartView,
   ChartWaterfallKind,
+  ChartZoomRange,
   GanttDateFormat,
   SparklineColor,
 } from "@ui-organized/charts-core";
@@ -79,6 +80,21 @@ export interface ChartFrameProps extends Omit<
   tableToggle?: boolean;
   /** The toggle's text. Default "Table". */
   tableToggleLabel?: string;
+  /**
+   * Offer a Download group after the table toggle: an SVG and a PNG button
+   * that save the chart as a reader sees it, its label as a title, its legend
+   * and its plot (the plot even in table view). Its code loads on the first
+   * click. Default false.
+   */
+  exportable?: boolean;
+  /** The saved file's name, without its extension. Default: the label, slugified (`revenue-by-month`). */
+  exportFilename?: string;
+  /** The Download group's accessible name. Default "Download". */
+  exportLabel?: string;
+  /** The SVG button's text. Default "SVG". */
+  exportSvgLabel?: string;
+  /** The PNG button's text. Default "PNG". */
+  exportPngLabel?: string;
   /** Shows a skeleton in the plot's place and marks the figure busy. */
   loading?: boolean;
   /** Shown in the plot's place when `data` is empty. Default: a small "No data" empty state. */
@@ -99,6 +115,32 @@ export interface ChartFrameProps extends Omit<
   keyboard?: boolean;
   /** What a screen reader says the keys do when the plot takes focus. Default: an English sentence. */
   keyboardHint?: string;
+}
+
+/**
+ * Brush and zoom, on line, area, vertical bar, composed and candlestick
+ * charts. The same names in Svelte, Vue and Angular.
+ */
+export interface ChartZoomProps {
+  /**
+   * Let the reader zoom into a stretch of the index: a brush strip under the
+   * plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the
+   * focused plot. The axes, readouts and keyboard steps follow the range; the
+   * table keeps every row. Not on horizontal bars. Default false.
+   */
+  zoom?: boolean;
+  /**
+   * The range shown, both ends included, in index values as the rows hold
+   * them (`{ from: "Mar", to: "Aug" }`, or two dates), or null for every row.
+   * With a line chart's `window`, null shows the window.
+   */
+  zoomRange?: ChartZoomRange | null;
+  /** The range to start from when `zoomRange` is not controlled. Default null. */
+  defaultZoomRange?: ChartZoomRange | null;
+  /** Called with the range the brush, the wheel, the keys or Reset zoom asked for. */
+  onZoomRangeChange?: (range: ChartZoomRange | null) => void;
+  /** The button shown while zoomed, which shows every row again. Default "Reset zoom". */
+  zoomResetLabel?: string;
 }
 
 /** Charts plotted against an index: line, area and bar. */
@@ -126,6 +168,13 @@ export interface XYChartProps extends ChartFrameProps {
    * by default; `axis: "index"` places one at an index value instead.
    */
   references?: readonly ChartReference[];
+  /**
+   * Link this chart's cursor to every chart on the page with the same id:
+   * hovering or stepping one reads out the same index value on the others, by
+   * value, so small multiples can be read across. A chart without that value
+   * shows nothing. Pinning and the spoken readout stay with the chart driven.
+   */
+  syncId?: string;
 }
 
 export type {
@@ -154,6 +203,7 @@ export type {
   ChartValueFormat,
   ChartView,
   ChartWaterfallKind,
+  ChartZoomRange,
   GanttDateFormat,
   SparklineColor,
 };

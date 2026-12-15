@@ -20,9 +20,19 @@ const XY = {
   locale: "en-US",
 };
 const DRAWN = { do: "wait", target: '.chart__plot path[class*="-linePath"]' } as const;
+const ZOOM_DRAWN = { do: "wait", target: '.chart__zoom-view path[class*="-linePath"]' } as const;
+const BRUSH_DRAWN = { do: "wait", target: ".chart__brush .selection" } as const;
 
 const scenarios: BrowserScenario[] = [
   { component: "LineChart", name: "drawn", props: XY, steps: [DRAWN], regions: ["#mount"] },
+  // The Download group: two buttons after the table toggle, named as a group.
+  {
+    component: "LineChart",
+    name: "exportable, drawn",
+    props: { ...XY, exportable: true },
+    steps: [DRAWN],
+    regions: ["#mount"],
+  },
   // A line, a band and an index line, each labelled in the gutter or the row
   // above the plot, and listed under the table.
   {
@@ -96,6 +106,57 @@ const scenarios: BrowserScenario[] = [
     regions: ["#mount"],
     exclude: ".chart__plot",
     visibilityMatches: [".chart-readout"],
+  },
+  // Linked cursors: a step on the lines marks February on the bars, matched by
+  // value (it is the bars' first group). The plots are left out, as after any
+  // interaction; what is compared is that every library marks and reads out
+  // the same group, and that only the lines' live region speaks.
+  {
+    component: "LinkedCharts",
+    name: "linked cursors, a step followed by value",
+    steps: [
+      DRAWN,
+      { do: "wait", target: '.chart--bar path[class*="-bar"]' },
+      { do: "focus", target: ".chart--line .chart__focus" },
+      { do: "press", key: "ArrowRight" },
+      { do: "press", key: "ArrowRight" },
+      { do: "wait", target: ".chart--bar .chart__mark--active" },
+    ],
+    regions: ["#mount"],
+    exclude: ".chart__plot",
+    visibilityMatches: [".chart-readout", ".chart__mark--active"],
+  },
+  // Brush and zoom: the plot over its brush strip, every month and then a
+  // range. The zoom chunk loads after the first render, so the wait is for the
+  // line inside the zoom view and the brush's selection.
+  {
+    component: "LineChart",
+    name: "zoom on, drawn",
+    props: { ...XY, zoom: true },
+    steps: [ZOOM_DRAWN, BRUSH_DRAWN],
+    regions: ["#mount"],
+  },
+  {
+    component: "LineChart",
+    name: "a zoom range, drawn",
+    props: { ...XY, zoom: true, zoomRange: { from: "Feb", to: "Mar" } },
+    steps: [ZOOM_DRAWN, BRUSH_DRAWN, { do: "wait", target: ".chart__zoom-reset" }],
+    regions: ["#mount"],
+  },
+  // Reset zoom goes once every month is back, leaving focus on the plot.
+  {
+    component: "LineChart",
+    name: "Reset zoom shows every month",
+    props: { ...XY, zoom: true, defaultZoomRange: { from: "Feb", to: "Mar" } },
+    steps: [
+      ZOOM_DRAWN,
+      BRUSH_DRAWN,
+      { do: "click", target: ".chart__zoom-reset" },
+      { do: "wait", target: '.chart__plot[data-zoom-span="0-3"]' },
+      { do: "awaitFocus", target: ".chart__focus" },
+    ],
+    regions: ["#mount"],
+    exclude: ".chart__plot",
   },
 ];
 

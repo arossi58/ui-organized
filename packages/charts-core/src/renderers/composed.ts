@@ -54,6 +54,7 @@ import type {
   ChartSeries,
   ChartValueFormat,
 } from "../types.js";
+import type { ChartZoomSpec } from "../zoom/spec.js";
 import { muteAllBut } from "./mark-state.js";
 import { referenceParts, zeroLinePart, type PlotPart } from "./reference-parts.js";
 import {
@@ -80,7 +81,7 @@ export interface ChartComposedSeries extends ChartSeries {
   axis?: "primary" | "secondary";
 }
 
-export interface ComposedChartSpec extends ChartSpecBase {
+export interface ComposedChartSpec extends ChartSpecBase, ChartZoomSpec {
   kind: "composed";
   index: string;
   series: readonly ChartComposedSeries[];
@@ -387,6 +388,7 @@ function createComposed(
   element: HTMLElement,
   first: ComposedChartSpec,
 ): ChartInstance<ComposedChartSpec> {
+  let index = first.index;
   let build = buildComposed(element, first);
   const marks = build.marks.map((m) => m.make(build_(m.config)));
   const parts = build.parts.map((p) => p.make(build_(p.config) as never));
@@ -444,6 +446,7 @@ function createComposed(
       redrawCrosshair();
       return readoutText(build.title(row), build.rows(row));
     },
+    valueAt: (i) => build.data[i]?.[index],
     stepAt() {
       return hovered;
     },
@@ -461,6 +464,7 @@ function createComposed(
     },
     update(spec) {
       build = buildComposed(element, spec);
+      index = spec.index;
       build.marks.forEach((m, i) => marks[i]!.setConfig(build_(m.config)));
       build.parts.forEach((p, i) => parts[i]!.setConfig(build_(p.config)));
       xAxis.setConfig(build.xAxis as never);

@@ -48,6 +48,7 @@ import { PlacedTooltip } from "./held-tooltip.js";
 import { markActive, muteAllBut } from "./mark-state.js";
 import { referenceParts, zeroLinePart } from "./reference-parts.js";
 import { build_, duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
+import type { ChartZoomSpec } from "../zoom/spec.js";
 import { signedFormat } from "./waterfall.js";
 
 /** What a candlestick calls its kinds of candle and its four values, in the legend, the readout and the table. */
@@ -77,7 +78,7 @@ export const CANDLESTICK_FIELDS = {
   close: "close",
 } as const;
 
-export interface CandlestickChartSpec extends ChartSpecBase {
+export interface CandlestickChartSpec extends ChartSpecBase, ChartZoomSpec {
   kind: "candlestick";
   /** The field each candle is named by: its day, week or other period. */
   index: string;
@@ -360,6 +361,7 @@ function createCandlestick(
   element: HTMLElement,
   first: CandlestickChartSpec,
 ): ChartInstance<CandlestickChartSpec> {
+  let index = first.index;
   const doc = element.ownerDocument;
   let build = buildCandlestick(element, first);
   const marks = new Candles(build_(build.marks));
@@ -432,6 +434,7 @@ function createCandlestick(
       const candle = build.candles[i]!;
       return readoutText(build.title(candle.row), build.readout(candle.position));
     },
+    valueAt: (i) => build.candles[i]?.row[index],
     stepAt() {
       // A click pins the candle the pointer is reading, wherever in its column.
       return hovered;
@@ -451,6 +454,7 @@ function createCandlestick(
     },
     update(spec) {
       build = buildCandlestick(element, spec);
+      index = spec.index;
       marks.setConfig(build_(build.marks));
       build.parts.forEach((p, i) => parts[i]!.setConfig(build_(p.config)));
       xAxis.setConfig(build_(build.xAxis));

@@ -30,6 +30,7 @@ export type {
   ChartScatterVariant,
   ChartIndexFormat,
   ChartIndexType,
+  ChartIndexValue,
   ChartKind,
   ChartLegendShape,
   ChartMapProjection,
@@ -46,6 +47,7 @@ export type {
   ChartTopology,
   ChartValueFormat,
   ChartView,
+  ChartZoomRange,
   SparklineColor,
 } from "./types.js";
 
@@ -95,7 +97,9 @@ export { prefersReducedMotion } from "./motion.js";
 export {
   CHART_CLASS,
   CHART_TEXT,
+  chartKeyboardHint,
   chartKeyClass,
+  focusChartSurface,
   chartRootClass,
   chartScaleClass,
   type ChartFrameView,
@@ -109,6 +113,14 @@ export {
   type XYChartSpec,
 } from "./mount.js";
 export { type ChartInstance, type ChartInteraction, type ChartRenderer } from "./renderer.js";
+export {
+  ZOOM_STRIP_HEIGHT,
+  zoomEnabled,
+  type ChartZoomHost,
+  type ChartZoomLoader,
+  type ChartZoomModule,
+  type ChartZoomSpec,
+} from "./zoom/spec.js";
 export { donutRenderer } from "./renderers/donut.js";
 export { dotRenderer, type DotChartSpec } from "./renderers/dot.js";
 export { sparklineRenderer } from "./renderers/sparkline.js";
@@ -166,6 +178,14 @@ export { sunburstChartModel, type SunburstChartInput } from "./models/sunburst.j
 export { marimekkoChartModel, type MarimekkoChartInput } from "./models/marimekko.js";
 export { sparklineModel, type SparklineInput, type SparklineModel } from "./models/sparkline.js";
 export { serializeChartSvg, type SerializeChartSvgOptions } from "./interaction/export.js";
+export {
+  chartFileName,
+  chartToPng,
+  chartToSvg,
+  downloadChart,
+  type ChartFileFormat,
+  type ChartToPngOptions,
+} from "./interaction/download.js";
 export {
   HIERARCHY_PARENT,
   hierarchyOf,

@@ -1,5 +1,5 @@
 import type { UsageGuide } from "../types.js";
-import { CHART_ACCESSIBILITY } from "./line-chart.js";
+import { ZOOM_CHART_ACCESSIBILITY, ZOOM_GUIDANCE } from "./line-chart.js";
 
 export const composedChartUsage: UsageGuide = {
   slug: "composed-chart",
@@ -9,6 +9,7 @@ export const composedChartUsage: UsageGuide = {
   useWhen: [
     "Two measures of the same periods are read together, such as a count and the rate that goes with it.",
     "Amounts in each period are read against a rate or an average that runs through them, drawn as a line over the bars.",
+    "Many rows, where the reader picks the stretch to read closely: turn on zoom.",
   ],
   avoid: [
     {
@@ -40,8 +41,9 @@ export const composedChartUsage: UsageGuide = {
       dont: "Draw both as bars, where the rate's bars crowd the amounts' and the two read as one kind of thing.",
       example: "marks",
     },
+    ZOOM_GUIDANCE,
   ],
-  accessibility: CHART_ACCESSIBILITY,
+  accessibility: ZOOM_CHART_ACCESSIBILITY,
   content: [
     'Name each series in the words readers use. The legend adds "(right axis)" to a series on the right, and `secondaryAxisLabel` changes those words.',
     "Put both measures' units in the description, such as sessions and conversion rate, by month.",

@@ -1,7 +1,7 @@
 import type { ChartComposedSeries, ChartCurve, ChartValueFormat } from "@ui-organized/charts-core";
-import type { XYChartProps } from "../../types.js";
+import type { ChartZoomProps, XYChartProps } from "../../types.js";
 
-export interface ComposedChartProps extends Omit<XYChartProps, "series"> {
+export interface ComposedChartProps extends Omit<XYChartProps, "series">, ChartZoomProps {
   /**
    * The series to plot, in colour and legend order. Each says how it is drawn
    * (`type`: `bar`, `line` or `area`) and, with `axis: "secondary"`, that it is

@@ -31,6 +31,12 @@ export interface ChartSpecBase {
   locale?: string;
   /** Hover readouts. They only ever repeat what the table view holds. */
   tooltip?: boolean;
+  /**
+   * Charts with an index axis and a readout (line, area, bar, composed,
+   * candlestick) that share an id read out the same index value together:
+   * see `interaction/sync.ts`. Other kinds ignore it.
+   */
+  syncId?: string;
 }
 
 /**
@@ -99,7 +105,22 @@ export const CURVES: Record<ChartCurve, `${CurveType}`> = {
   step: "step",
 };
 
-export const duration = () => (prefersReducedMotion() ? 0 : CHART_MARKS.duration);
+let still = false;
+
+export const duration = () => (still || prefersReducedMotion() ? 0 : CHART_MARKS.duration);
+
+/**
+ * Run `draw` with `duration()` at 0: a zoomed chart's new range is drawn at
+ * once, since sliding marks between two ranges of rows only smears them.
+ */
+export function withoutMotion(draw: () => void): void {
+  still = true;
+  try {
+    draw();
+  } finally {
+    still = false;
+  }
+}
 
 /**
  * The first frame is drawn at once; only updates animate.

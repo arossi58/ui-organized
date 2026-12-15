@@ -20,10 +20,12 @@
     defaultHiddenSeries = [],
     view = $bindable(),
     defaultView = "chart",
+    zoomRange = $bindable(),
     legend = "auto",
     valueFormat,
     locale,
     tooltip,
+    syncId,
     height = CHART_HEIGHT,
     ...rest
   }: ComposedChartProps = $props();
@@ -44,6 +46,7 @@
     valueFormat,
     locale,
     tooltip,
+    syncId,
     height,
   });
 </script>
@@ -54,6 +57,7 @@
   {defaultHiddenSeries}
   bind:view
   {defaultView}
+  bind:zoomRange
   kind="composed"
   build={composedChartModel}
   renderer={composedRenderer}

@@ -44,6 +44,20 @@ const spec: ParitySpec = {
     // A class on the figure; the plot reads its sizes from the tokens it sets.
     { name: "small text", props: { ...XY, textSize: "sm" } },
     { name: "large text", props: { ...XY, textSize: "lg" } },
+    {
+      name: "a zoom range",
+      props: { ...XY, zoom: true, defaultZoomRange: { from: "Feb", to: "Mar" } },
+    },
+    // Horizontal bars take no zoom: no strip, no Reset zoom.
+    {
+      name: "zoom on horizontal bars is ignored",
+      props: {
+        ...XY,
+        orientation: "horizontal",
+        zoom: true,
+        defaultZoomRange: { from: "Feb", to: "Mar" },
+      },
+    },
   ],
 };
 

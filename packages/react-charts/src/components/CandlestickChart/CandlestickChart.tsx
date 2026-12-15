@@ -34,6 +34,7 @@ export function CandlestickChart({
   valueFormat,
   locale,
   tooltip,
+  syncId,
   height = CHART_HEIGHT,
   onHiddenSeriesChange,
   ...rest
@@ -68,6 +69,7 @@ export function CandlestickChart({
         valueFormat,
         locale,
         tooltip,
+        syncId,
         height,
       }}
     />

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
 
@@ -11,6 +12,8 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  *   one, and a pinned readout stays when the pointer leaves.
  * - A legend entry under the pointer, or under keyboard focus, sets every
  *   other series back.
+ * - Charts that share a `syncId` read out the month hovered or stepped on
+ *   one, by value, and mark it; only the chart driven speaks or pins.
  * - References are drawn on the plot and listed under the table; a plot that
  *   crosses 0 draws its zero line.
  * - A line's end labels stay whole and apart, a reversed axis puts first
@@ -97,6 +100,11 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  *   shares, steps through every cell drawn, sizes each column by its total
  *   and each cell by its share of the column with a gap round it, and writes
  *   a share only where it fits whole.
+ * - Zoom: dragging the brush's handle or selection, Ctrl or Cmd with the
+ *   wheel over the plot, and `+`, `-` and `0` on the focused plot each set the
+ *   range the plot draws; the axis follows it and the table keeps every row;
+ *   a plain wheel scrolls the page; Reset zoom shows every row and leaves
+ *   focus on the plot; a controlled range follows the page's buttons.
  * - The marks keep to their specs once drawn.
  *
  * Unovis draws after mount, so each test first waits for the marks.
@@ -3997,5 +4005,416 @@ storyTest(
         ...new Set(groups.map((g) => g.getAttribute("unovis-series-key"))),
       ]);
     expect(muted.sort()).toEqual(["key:accessories", "key:gardens", "key:lighting"]);
+  },
+);
+
+/** The Linked cursors story's three charts: revenue lines, session bars, and traffic from July. */
+const linked = (page: Page) => {
+  const figures = page.locator("figure.chart");
+  return [figures.nth(0), figures.nth(1), figures.nth(2)] as const;
+};
+
+storyTest(
+  "components-charts-line-chart--linked-cursors",
+  "shows a hovered month's readout and mark on the charts that share its syncId",
+  async (page) => {
+    const [line, bars, traffic] = linked(page);
+    await expect(bars.locator(BARS)).toHaveCount(12);
+    await expect(line.locator(LINES)).toHaveCount(2);
+    const box = (await line.locator(".chart__plot").boundingBox())!;
+    // Early in the year: the traffic chart, which starts in July, has no such month.
+    await page.mouse.move(box.x + box.width * 0.4, box.y + box.height / 2);
+    const title = line.locator(".chart-readout__title");
+    await expect(title).toBeVisible();
+    const month = (await title.textContent())!;
+    await expect(bars.locator(".chart-readout__title")).toHaveText(month);
+    await expect(bars.locator(".chart__mark--active")).toHaveCount(1);
+    await expect(traffic.locator(".chart-readout")).toBeHidden();
+    // Late in the year, all three read the same month.
+    await page.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2);
+    await expect(title).not.toHaveText(month);
+    const late = (await title.textContent())!;
+    await expect(bars.locator(".chart-readout__title")).toHaveText(late);
+    await expect(traffic.locator(".chart-readout__title")).toHaveText(late);
+    // Only the chart driven speaks.
+    await expect(bars.locator(".chart__live")).toHaveText("");
+    await page.mouse.move(0, 0);
+    await expect(bars.locator(".chart-readout")).toBeHidden();
+    await expect(traffic.locator(".chart-readout")).toBeHidden();
+    await expect(bars.locator(".chart__mark--active")).toHaveCount(0);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--linked-cursors",
+  "follows a keyboard step on another chart, and leaves the pin to it",
+  async (page) => {
+    const [line, bars, traffic] = linked(page);
+    await expect(bars.locator(BARS)).toHaveCount(12);
+    await bars.locator(".chart__focus").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(bars.locator(".chart__live")).toHaveText("Jan. Sessions: 42,000");
+    await expect(line.locator(".chart-readout__title")).toHaveText("Jan");
+    await expect(traffic.locator(".chart-readout")).toBeHidden();
+    await page.keyboard.press("End");
+    await expect(line.locator(".chart-readout__title")).toHaveText("Dec");
+    await expect(traffic.locator(".chart-readout__title")).toHaveText("Dec");
+    await expect(line.locator(".chart__live")).toHaveText("");
+    await page.keyboard.press("Enter");
+    await expect(bars.locator(".chart__plot")).toHaveAttribute("data-pinned", "");
+    await expect(line.locator(".chart__plot")).not.toHaveAttribute("data-pinned", "");
+    await page.keyboard.press("Escape");
+    await expect(line.locator(".chart-readout")).toBeHidden();
+    await expect(traffic.locator(".chart-readout")).toBeHidden();
+    await expect(bars.locator(".chart__mark--active")).toHaveCount(0);
+  },
+);
+
+/** Click one of a chart's Download buttons and read the file it saves. */
+async function download(page: Page, format: "SVG" | "PNG", figure = "figure.chart") {
+  const saved = page.waitForEvent("download");
+  await page.locator(`${figure} .chart__export`).getByRole("button", { name: format }).click();
+  const file = await saved;
+  const path = await file.path();
+  return { name: file.suggestedFilename(), body: readFileSync(path) };
+}
+
+/** An SVG file parsed in the page: whether it parsed, and its text, title and size. */
+function readSvg(page: Page, markup: string) {
+  return page.evaluate((source) => {
+    const svg = new DOMParser().parseFromString(source, "image/svg+xml").documentElement;
+    return {
+      parsed: svg.localName === "svg" && !svg.querySelector("parsererror"),
+      title: svg.querySelector(":scope > title")?.textContent,
+      texts: [...svg.querySelectorAll("text")].map((t) => t.textContent),
+      width: Number(svg.getAttribute("width")),
+      height: Number(svg.getAttribute("height")),
+      marks: svg.querySelectorAll(":scope > svg path").length,
+    };
+  }, markup);
+}
+
+/** A PNG's width and height, from its IHDR chunk; null if it is not a PNG. */
+function pngSize(body: Buffer) {
+  const signature = "89504e470d0a1a0a";
+  if (body.subarray(0, 8).toString("hex") !== signature) return null;
+  return { width: body.readUInt32BE(16), height: body.readUInt32BE(20) };
+}
+
+storyTest(
+  "components-charts-line-chart--exportable",
+  "saves the chart as an SVG with its title and legend, and as a PNG",
+  async (page) => {
+    await expect(page.locator(LINES)).toHaveCount(3);
+    const group = page.getByRole("group", { name: "Download" });
+    await expect(group.getByRole("button")).toHaveText(["SVG", "PNG"]);
+
+    const svg = await download(page, "SVG");
+    expect(svg.name).toBe("revenue-by-month.svg");
+    const read = await readSvg(page, svg.body.toString("utf8"));
+    expect(read.parsed).toBe(true);
+    expect(read.title).toBe("Revenue by month");
+    expect(read.texts).toContain("Revenue by month");
+    for (const name of ["Subscriptions", "Services", "Refunds"]) expect(read.texts).toContain(name);
+    // The axis labels come with the plot; the controls stay behind.
+    expect(read.texts).toContain("Jan");
+    expect(read.texts).not.toContain("Table");
+    expect(read.texts).not.toContain("SVG");
+    expect(read.marks).toBeGreaterThan(0);
+
+    const png = await download(page, "PNG");
+    expect(png.name).toBe("revenue-by-month.png");
+    const size = pngSize(png.body);
+    expect(size).not.toBeNull();
+    // At twice the SVG's size or more (the screen's pixel ratio, at least 2).
+    expect(size!.width).toBeGreaterThanOrEqual(read.width * 2);
+    expect(size!.height).toBeGreaterThanOrEqual(read.height * 2);
+    expect(png.body.length).toBeGreaterThan(5_000);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--exportable",
+  "leaves a hidden series out, and still saves the chart in table view",
+  async (page) => {
+    await expect(page.locator(LINES)).toHaveCount(3);
+    await page.locator('.chart__legend-item[data-series="refunds"]').click();
+    await expect(page.locator(LINES)).toHaveCount(2);
+    let read = await readSvg(page, (await download(page, "SVG")).body.toString("utf8"));
+    expect(read.texts).toContain("Subscriptions");
+    expect(read.texts).not.toContain("Refunds");
+
+    await page.locator(".chart__view-toggle").click();
+    await expect(page.locator("figure.chart")).toHaveAttribute("data-view", "table");
+    read = await readSvg(page, (await download(page, "SVG")).body.toString("utf8"));
+    expect(read.marks).toBeGreaterThan(0);
+    expect(read.texts).toContain("Jan");
+    await expect(page.locator("figure.chart")).toHaveAttribute("data-view", "table");
+    await expect(plot(page)).toBeHidden();
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--exportable",
+  "draws and saves a chart mounted in table view, which never showed its plot",
+  async (page) => {
+    await page.goto(`${page.url()}&args=defaultView:table`);
+    const figure = page.locator("figure.chart");
+    await expect(figure).toHaveAttribute("data-view", "table");
+    await expect(page.locator(".chart__table")).toBeVisible();
+    const read = await readSvg(page, (await download(page, "SVG")).body.toString("utf8"));
+    expect(read.marks).toBeGreaterThan(0);
+    expect(read.width).toBeGreaterThan(300);
+    expect(read.texts).toContain("Dec");
+    await expect(figure).toHaveAttribute("data-view", "table");
+    await expect(plot(page)).toBeHidden();
+    await expect(page.locator(".chart__stage")).not.toHaveAttribute("style", /./);
+    // And the chart on the page is drawn whole for when the reader shows it.
+    await page.locator(".chart__view-toggle").click();
+    await expect
+      .poll(() =>
+        page
+          .locator(".chart__plot svg text")
+          .evaluateAll(
+            (texts) =>
+              texts.filter(
+                (t) =>
+                  /^[A-Z][a-z]{2}$/.test(t.textContent ?? "") &&
+                  getComputedStyle(t).opacity === "1",
+              ).length,
+          ),
+      )
+      .toBe(12);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--exportable",
+  "puts the Download buttons in the tab order after the table toggle",
+  async (page) => {
+    test.skip(page.context().browser()?.browserType().name() === "webkit", WEBKIT_TAB_ORDER);
+    await page.locator(".chart__view-toggle").focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "SVG" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "PNG" })).toBeFocused();
+  },
+);
+
+storyTest(
+  "components-charts-donut-chart--exportable",
+  "saves a donut with its slices' legend",
+  async (page) => {
+    await expect(page.locator(".chart__legend-item")).toHaveCount(4);
+    const svg = await download(page, "SVG");
+    expect(svg.name).toBe("visits-by-channel.svg");
+    const read = await readSvg(page, svg.body.toString("utf8"));
+    expect(read.parsed).toBe(true);
+    for (const name of ["Visits by channel", "Organic search", "Direct", "Referral", "Social"]) {
+      expect(read.texts).toContain(name);
+    }
+    const png = await download(page, "PNG");
+    expect(pngSize(png.body)?.width).toBeGreaterThan(0);
+  },
+);
+
+// ── Zoom ────────────────────────────────────────────────────────────────────
+
+/** The rows the plot draws, as `first-last` row numbers. */
+const zoomSpan = (page: Page) => plot(page).getAttribute("data-zoom-span");
+const spanOf = async (page: Page) => {
+  const [from, to] = (await zoomSpan(page))!.split("-").map(Number);
+  return { from: from!, to: to! };
+};
+/** The brush strip's svg, once Unovis has drawn its selection. */
+const brushSelection = (page: Page) => page.locator(".chart__brush .selection").first();
+const zoomReady = async (page: Page) => {
+  await expect(page.locator(".chart__zoom-view svg").first()).toBeAttached();
+  await expect(brushSelection(page)).toBeVisible();
+};
+/** The index axis' tick labels, as drawn. */
+const indexTicks = (page: Page) =>
+  page
+    .locator('.chart__zoom-view [class*="-axis"] text')
+    .evaluateAll((texts) => texts.map((t) => t.textContent ?? ""));
+
+storyTest(
+  "components-charts-line-chart--zoom",
+  "draws its range over a brush strip, and the table keeps every day",
+  async (page) => {
+    await zoomReady(page);
+    await expect(plot(page)).toHaveAttribute("data-zoomed", "");
+    expect(await zoomSpan(page)).toBe("9-23");
+    // The axis names only days inside the range.
+    const ticks = (await indexTicks(page)).filter((t) => /Nov \d+/.test(t));
+    expect(ticks.length).toBeGreaterThan(0);
+    for (const tick of ticks) {
+      const day = Number(tick.replace("Nov ", ""));
+      expect(day).toBeGreaterThanOrEqual(10);
+      expect(day).toBeLessThanOrEqual(24);
+    }
+    // The strip sits under the plot, inside the figure, as wide as the plot.
+    const view = (await page.locator(".chart__zoom-view").boundingBox())!;
+    const strip = (await page.locator(".chart__brush").boundingBox())!;
+    expect(strip.y).toBeGreaterThanOrEqual(view.y + view.height - 1);
+    await page.locator(".chart__view-toggle").click();
+    await expect(page.locator(".chart__table tbody tr")).toHaveCount(30);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--zoom",
+  "narrows and moves the range by dragging the brush",
+  async (page) => {
+    await zoomReady(page);
+    const before = await spanOf(page);
+    // Drag the right handle a quarter of the strip to the left.
+    const strip = (await page.locator(".chart__brush svg").boundingBox())!;
+    const handle = (await page.locator(".chart__brush .handle--e").boundingBox())!;
+    const y = handle.y + handle.height / 2;
+    await page.mouse.move(handle.x + handle.width / 2, y);
+    await page.mouse.down();
+    await page.mouse.move(handle.x + handle.width / 2 - strip.width / 4, y, { steps: 8 });
+    await page.mouse.up();
+    await expect.poll(async () => (await spanOf(page)).to).toBeLessThan(before.to);
+    const narrowed = await spanOf(page);
+    expect(narrowed.from).toBe(before.from);
+    // Drag the selection itself to the right: the range moves and keeps its length.
+    const selection = (await brushSelection(page).boundingBox())!;
+    const middle = { x: selection.x + selection.width / 2, y: selection.y + selection.height / 2 };
+    await page.mouse.move(middle.x, middle.y);
+    await page.mouse.down();
+    await page.mouse.move(middle.x + strip.width / 6, middle.y, { steps: 8 });
+    await page.mouse.up();
+    await expect.poll(async () => (await spanOf(page)).from).toBeGreaterThan(narrowed.from);
+    const moved = await spanOf(page);
+    expect(moved.to - moved.from).toBe(narrowed.to - narrowed.from);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--zoom",
+  "zooms with Ctrl and the wheel, and leaves a plain wheel to the page",
+  async (page) => {
+    await zoomReady(page);
+    const box = (await page.locator(".chart__zoom-view").boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    // A plain wheel never zooms.
+    await page.mouse.wheel(0, -200);
+    await page.waitForTimeout(150);
+    expect(await zoomSpan(page)).toBe("9-23");
+    // Ctrl and the wheel up zoom in around the pointer; down zooms out.
+    await page.keyboard.down("Control");
+    await page.mouse.wheel(0, -200);
+    await page.keyboard.up("Control");
+    await expect
+      .poll(async () => {
+        const { from, to } = await spanOf(page);
+        return to - from;
+      })
+      .toBeLessThan(14);
+    const inner = await spanOf(page);
+    expect(inner.from).toBeGreaterThanOrEqual(9);
+    expect(inner.to).toBeLessThanOrEqual(23);
+    await page.keyboard.down("Control");
+    await page.mouse.wheel(0, 400);
+    await page.keyboard.up("Control");
+    await expect
+      .poll(async () => {
+        const { from, to } = await spanOf(page);
+        return to - from;
+      })
+      .toBeGreaterThan(inner.to - inner.from);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--zoom",
+  "Reset zoom shows every day and leaves focus on the plot",
+  async (page) => {
+    await zoomReady(page);
+    const reset = page.locator(".chart__zoom-reset");
+    await expect(reset).toHaveText("Reset zoom");
+    await reset.click();
+    await expect(reset).toHaveCount(0);
+    expect(await zoomSpan(page)).toBe("0-29");
+    await expect(plot(page)).not.toHaveAttribute("data-zoomed", "");
+    await expect(page.locator(".chart__focus")).toBeFocused();
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--zoom",
+  "zooms in, out and back with +, - and 0, and says the range",
+  async (page) => {
+    await zoomReady(page);
+    const focus = page.locator(".chart__focus");
+    await focus.focus();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("0");
+    await expect.poll(() => zoomSpan(page)).toBe("0-29");
+    await expect(page.locator(".chart__live")).toHaveText(/Nov 1.+Nov 30/);
+    await page.keyboard.press("+");
+    await expect
+      .poll(async () => {
+        const { from, to } = await spanOf(page);
+        return to - from;
+      })
+      .toBeLessThan(29);
+    const zoomed = await spanOf(page);
+    await expect(page.locator(".chart__zoom-reset")).toBeVisible();
+    await page.keyboard.press("-");
+    await expect
+      .poll(async () => {
+        const { from, to } = await spanOf(page);
+        return to - from;
+      })
+      .toBeGreaterThan(zoomed.to - zoomed.from);
+    await page.keyboard.press("0");
+    await expect.poll(() => zoomSpan(page)).toBe("0-29");
+    await expect(page.locator(".chart__zoom-reset")).toHaveCount(0);
+    await expect(focus).toBeFocused();
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--zoom-controlled",
+  "follows the page's range, and the page follows the chart's",
+  async (page) => {
+    await zoomReady(page);
+    const output = page.getByTestId("zoom-range");
+    await expect(output).toHaveText("Every day");
+    await page.getByRole("button", { name: "Last 7 days" }).click();
+    await expect.poll(() => zoomSpan(page)).toBe("23-29");
+    await expect(output).toHaveText("Nov 24 to Nov 30");
+    await page.locator(".chart__zoom-reset").click();
+    await expect(output).toHaveText("Every day");
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("+");
+    await expect(output).not.toHaveText("Every day");
+  },
+);
+
+storyTest(
+  "components-charts-bar-chart--zoom",
+  "draws only the months in range, wider, and the table keeps all twelve",
+  async (page) => {
+    await zoomReady(page);
+    expect(await zoomSpan(page)).toBe("3-8");
+    // Three series stacked over six months.
+    await expect(page.locator(`.chart__zoom-view ${BARS}`)).toHaveCount(18);
+    const width = await page
+      .locator(`.chart__zoom-view ${BARS}`)
+      .first()
+      .evaluate((b) => (b as SVGGraphicsElement).getBBox().width);
+    await page.locator(".chart__zoom-reset").click();
+    await expect(page.locator(`.chart__zoom-view ${BARS}`)).toHaveCount(36);
+    const whole = await page
+      .locator(`.chart__zoom-view ${BARS}`)
+      .first()
+      .evaluate((b) => (b as SVGGraphicsElement).getBBox().width);
+    expect(width).toBeGreaterThanOrEqual(whole);
+    await page.locator(".chart__view-toggle").click();
+    await expect(page.locator(".chart__table tbody tr")).toHaveCount(12);
   },
 );

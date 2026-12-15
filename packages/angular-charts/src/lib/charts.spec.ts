@@ -12,7 +12,7 @@
  */
 import { Component, provideZonelessChangeDetection, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { scaleLegend } from "@ui-organized/charts-core";
 import { installChartTestDom } from "@ui-organized/charts-core/testing";
 import {
@@ -39,6 +39,10 @@ import {
   UioTreemapChart,
   UioWaterfallChart,
 } from "../../dist/fesm2022/ui-organized-angular-charts.mjs";
+
+// The Download buttons load this on click; the files themselves are charts-core's to test.
+const downloadChart = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock("@ui-organized/charts-core/download", () => ({ downloadChart }));
 
 beforeAll(() => installChartTestDom(window));
 // Vitest has no TestBed integration of its own, so each test starts a fresh module.
@@ -692,6 +696,206 @@ describe("palette", () => {
   });
 });
 
+@Component({
+  standalone: true,
+  imports: [UioLineChart, UioDonutChart],
+  template: `
+    <figure
+      uioLineChart
+      id="plain"
+      label="Revenue"
+      [data]="data"
+      index="month"
+      [series]="series"
+    ></figure>
+    <figure
+      uioLineChart
+      id="line"
+      label="Revenue by month"
+      [data]="data"
+      index="month"
+      [series]="series"
+      exportable
+    ></figure>
+    <figure
+      uioDonutChart
+      id="donut"
+      label="Visits"
+      [data]="visits"
+      index="channel"
+      value="visits"
+      [tableToggle]="false"
+      exportable
+      exportFilename="visits-q1"
+      exportLabel="Herunterladen"
+      exportSvgLabel="Als SVG"
+      exportPngLabel="Als PNG"
+    ></figure>
+  `,
+})
+class ExportHost {
+  data = DATA;
+  series = SERIES;
+  visits = CHANNELS;
+}
+
+describe("exportable", () => {
+  it("adds a named Download group after the table toggle only when asked, and saves the figure on click", async () => {
+    downloadChart.mockClear();
+    TestBed.configureTestingModule({
+      imports: [ExportHost],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const fixture = TestBed.createComponent(ExportHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector("#plain .chart__export")).toBeNull();
+
+    const line = root.querySelector("#line")!;
+    const group = line.querySelector(".chart__controls")!.lastElementChild!;
+    expect(group.className).toBe("chart__export");
+    expect(group.getAttribute("role")).toBe("group");
+    expect(group.getAttribute("aria-label")).toBe("Download");
+    expect(group.previousElementSibling!.className).toBe("chart__view-toggle");
+    const [svg, png] = [...group.querySelectorAll("button")];
+    expect([svg!.textContent, png!.textContent]).toEqual(["SVG", "PNG"]);
+    svg!.click();
+    await vi.waitFor(() => expect(downloadChart).toHaveBeenCalledTimes(1));
+    png!.click();
+    await vi.waitFor(() => expect(downloadChart).toHaveBeenCalledTimes(2));
+    expect(downloadChart.mock.calls).toEqual([
+      [line, "svg", undefined],
+      [line, "png", undefined],
+    ]);
+
+    const donut = root.querySelector("#donut")!;
+    const named = donut.querySelector(".chart__export")!;
+    expect(named.getAttribute("aria-label")).toBe("Herunterladen");
+    expect([...named.querySelectorAll("button")].map((b) => b.textContent)).toEqual([
+      "Als SVG",
+      "Als PNG",
+    ]);
+    named.querySelector("button")!.click();
+    await vi.waitFor(() => expect(downloadChart).toHaveBeenCalledWith(donut, "svg", "visits-q1"));
+  });
+});
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"].map((month, i) => ({
+  month,
+  revenue: 1000 + i * 100,
+  open: 10 + i,
+  high: 14 + i,
+  low: 8 + i,
+  close: 12 + i,
+}));
+
+@Component({
+  standalone: true,
+  imports: [UioLineChart, UioBarChart, UioComposedChart, UioCandlestickChart],
+  template: `
+    <figure
+      uioLineChart
+      id="line"
+      label="Revenue"
+      [data]="months"
+      index="month"
+      [series]="series"
+      zoom
+      [(zoomRange)]="range"
+      (zoomRangeChange)="asked.push($event)"
+    ></figure>
+    <figure
+      uioComposedChart
+      id="composed"
+      label="Revenue"
+      [data]="months"
+      index="month"
+      [series]="composed"
+      zoom
+      [defaultZoomRange]="span"
+      zoomResetLabel="Show all"
+    ></figure>
+    <figure
+      uioCandlestickChart
+      id="candles"
+      label="Price"
+      [data]="months"
+      index="month"
+      zoom
+      [defaultZoomRange]="span"
+    ></figure>
+    <figure
+      uioBarChart
+      id="bars"
+      label="Revenue"
+      [data]="months"
+      index="month"
+      [series]="series"
+      orientation="horizontal"
+      zoom
+      [defaultZoomRange]="span"
+    ></figure>
+  `,
+})
+class ZoomHost {
+  months = MONTHS;
+  series = SERIES.slice(0, 1);
+  composed = [{ key: "revenue", label: "Revenue", type: "bar" as const }];
+  span = { from: "Mar", to: "May" };
+  range = signal<{ from: unknown; to: unknown } | null>({ from: "Feb", to: "Apr" });
+  asked: unknown[] = [];
+}
+
+describe("zoom", () => {
+  it("draws a range over a brush strip, follows [(zoomRange)], keeps every row, and resets", async () => {
+    TestBed.configureTestingModule({
+      imports: [ZoomHost],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const fixture = TestBed.createComponent(ZoomHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    for (let i = 0; i < 120 && root.querySelectorAll(".chart__zoom-view svg").length < 3; i++) {
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    const plot = (id: string) => root.querySelector<HTMLElement>(`#${id} .chart__plot`)!;
+    const reset = (id: string) =>
+      root.querySelector<HTMLButtonElement>(`#${id} .chart__zoom-reset`);
+    const line = root.querySelector<HTMLElement>("#line")!;
+    expect(line.style.getPropertyValue("--chart-height")).toBe("288px");
+    expect(plot("line").getAttribute("data-zoom-span")).toBe("1-3");
+    expect(plot("line").querySelector(".chart__brush svg")).not.toBeNull();
+    expect(line.querySelectorAll(".chart__table tbody tr")).toHaveLength(6);
+    expect(line.querySelector(".chart__stage [hidden]")!.textContent).toMatch(/Plus and minus/);
+    expect(reset("line")!.textContent!.trim()).toBe("Reset zoom");
+    expect(plot("composed").getAttribute("data-zoom-span")).toBe("2-4");
+    expect(reset("composed")!.textContent!.trim()).toBe("Show all");
+    expect(plot("candles").getAttribute("data-zoom-span")).toBe("2-4");
+    expect(plot("bars").querySelector(".chart__brush")).toBeNull();
+    expect(reset("bars")).toBeNull();
+
+    // A key asks for a range, which the binding takes and the plot draws.
+    line
+      .querySelector(".chart__focus")!
+      .dispatchEvent(new KeyboardEvent("keydown", { key: "-", bubbles: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.asked).toHaveLength(1);
+    expect(fixture.componentInstance.range()).toEqual(fixture.componentInstance.asked[0]);
+    expect(plot("line").getAttribute("data-zoom-span")).not.toBe("1-3");
+
+    reset("line")!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.range()).toBeNull();
+    expect(reset("line")).toBeNull();
+    expect(plot("line").getAttribute("data-zoom-span")).toBe("0-5");
+    expect(document.activeElement?.className).toBe("chart__focus");
+  });
+});
+
 /** Two boxes, by id, each named: the least a map needs. */
 const BOXES = {
   type: "Topology",
@@ -1049,5 +1253,102 @@ describe("UioNetworkChart", () => {
     expect(fixture.componentInstance.hidden()).toEqual(["Docs"]);
     expect(root.querySelectorAll("#network .chart__network-dot")).toHaveLength(3);
     expect(root.querySelectorAll("#network .chart__network-link")).toHaveLength(2);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [UioLineChart, UioBarChart, UioCandlestickChart, UioComposedChart],
+  template: `
+    <figure
+      uioLineChart
+      id="line"
+      label="A"
+      [data]="data"
+      index="month"
+      [series]="series"
+      [syncId]="id()"
+    ></figure>
+    <figure
+      uioBarChart
+      id="bars"
+      label="B"
+      [data]="data"
+      index="month"
+      [series]="series"
+      [syncId]="'m'"
+    ></figure>
+    <figure
+      uioCandlestickChart
+      id="candle"
+      label="C"
+      [data]="candles"
+      index="month"
+      [syncId]="'m'"
+    ></figure>
+    <figure
+      uioComposedChart
+      id="composed"
+      label="D"
+      [data]="data"
+      index="month"
+      [series]="composed"
+      [syncId]="'m'"
+    ></figure>
+    <figure uioBarChart id="alone" label="E" [data]="data" index="month" [series]="series"></figure>
+  `,
+})
+class SyncHost {
+  data = DATA;
+  series = SERIES;
+  composed = [{ key: "revenue", label: "Revenue", type: "bar" as const }];
+  candles = [
+    { month: "Feb", open: 1, high: 4, low: 0, close: 3 },
+    { month: "Mar", open: 3, high: 5, low: 2, close: 2 },
+  ];
+  id = signal<string | undefined>("m");
+}
+
+describe("syncId", () => {
+  const step = (figure: Element, key: string) =>
+    figure
+      .querySelector(".chart__focus")!
+      .dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+  const active = (figure: Element) => figure.querySelectorAll(".chart__mark--active").length;
+
+  it("links the cursors of the charts that share it, and lets one go when its id changes", async () => {
+    TestBed.configureTestingModule({
+      imports: [SyncHost],
+      providers: [provideZonelessChangeDetection()],
+    });
+    const fixture = TestBed.createComponent(SyncHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    const root = fixture.nativeElement as HTMLElement;
+    const [line, bars, candle, composed, alone] = [
+      "line",
+      "bars",
+      "candle",
+      "composed",
+      "alone",
+    ].map((id) => root.querySelector(`#${id}`)!);
+    expect(line!.hasAttribute("syncid")).toBe(false);
+    step(line!, "ArrowRight");
+    step(line!, "ArrowRight");
+    expect(active(bars!)).toBe(1);
+    expect(active(candle!)).toBe(1);
+    expect(active(alone!)).toBe(0);
+    expect(bars!.querySelector(".chart__live")!.textContent).toBe("");
+    step(line!, "Escape");
+    expect(active(bars!)).toBe(0);
+    step(composed!, "End");
+    expect(active(bars!)).toBe(1);
+    step(composed!, "Escape");
+    fixture.componentInstance.id.set(undefined);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    step(line!, "ArrowRight");
+    expect(active(bars!)).toBe(0);
   });
 });

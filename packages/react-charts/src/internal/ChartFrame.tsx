@@ -6,6 +6,8 @@ import {
   chartKeyClass,
   chartRootClass,
   chartScaleClass,
+  type ChartFileFormat,
+  focusChartSurface,
   type ChartFrameKind,
   type ChartLegendItem,
   type ChartScaleLegend,
@@ -31,6 +33,10 @@ interface FrameProps extends Omit<
   /** The plot has readouts the keyboard can step through. */
   readouts: boolean;
   plotRef: React.Ref<HTMLDivElement>;
+  /** A zoomable chart is zoomed: the controls offer Reset zoom. */
+  zoomed?: boolean;
+  onZoomReset?: () => void;
+  zoomResetLabel?: string;
 }
 
 /**
@@ -51,6 +57,11 @@ export function ChartFrame({
   onViewChange,
   tableToggle = true,
   tableToggleLabel = CHART_TEXT.tableToggleLabel,
+  exportable = false,
+  exportFilename,
+  exportLabel = CHART_TEXT.exportLabel,
+  exportSvgLabel = CHART_TEXT.exportSvgLabel,
+  exportPngLabel = CHART_TEXT.exportPngLabel,
   keyboard = true,
   keyboardHint = CHART_TEXT.keyboardHint,
   loading,
@@ -62,12 +73,24 @@ export function ChartFrame({
   isEmpty,
   readouts,
   plotRef,
+  zoomed = false,
+  onZoomReset,
+  zoomResetLabel = CHART_TEXT.zoomResetLabel,
   className,
   style,
   legend: _legend,
   ...rest
 }: FrameProps) {
   const hintId = `${React.useId()}hint`;
+  // The download code loads on the first click, so a page whose charts aren't
+  // exportable never ships it.
+  const save = (format: ChartFileFormat) => (event: React.MouseEvent<HTMLButtonElement>) => {
+    const figure = event.currentTarget.closest("figure");
+    if (!figure) return;
+    void import("@ui-organized/charts-core/download").then(({ downloadChart }) =>
+      downloadChart(figure, format, exportFilename),
+    );
+  };
   // A reload keeps the chart already drawn, dimmed by the stylesheet; only a
   // first load, with no data yet, shows a skeleton in the plot's place.
   const status =
@@ -97,7 +120,7 @@ export function ChartFrame({
         <span className={CHART_CLASS.label}>{label}</span>
         {description ? <span className={CHART_CLASS.description}>{description}</span> : null}
       </figcaption>
-      {legendItems || scale || tableToggle ? (
+      {legendItems || scale || zoomed || tableToggle || exportable ? (
         <div className={CHART_CLASS.controls}>
           {legendItems ? (
             <ul className={CHART_CLASS.legend} aria-label={legendLabel}>
@@ -143,6 +166,19 @@ export function ChartFrame({
               <span className="chart__scale-high">{scale.high}</span>
             </div>
           ) : null}
+          {zoomed ? (
+            <button
+              type="button"
+              className={CHART_CLASS.zoomReset}
+              onClick={(event) => {
+                // The button goes once the chart is whole again; focus stays on the chart.
+                focusChartSurface(event.currentTarget);
+                onZoomReset?.();
+              }}
+            >
+              {zoomResetLabel}
+            </button>
+          ) : null}
           {tableToggle ? (
             <button
               type="button"
@@ -152,6 +188,26 @@ export function ChartFrame({
             >
               {tableToggleLabel}
             </button>
+          ) : null}
+          {exportable ? (
+            <div className={CHART_CLASS.export} role="group" aria-label={exportLabel}>
+              <button
+                type="button"
+                className={CHART_CLASS.exportButton}
+                data-format="svg"
+                onClick={save("svg")}
+              >
+                {exportSvgLabel}
+              </button>
+              <button
+                type="button"
+                className={CHART_CLASS.exportButton}
+                data-format="png"
+                onClick={save("png")}
+              >
+                {exportPngLabel}
+              </button>
+            </div>
           ) : null}
         </div>
       ) : null}

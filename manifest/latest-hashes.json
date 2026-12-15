@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T17:26:38.661Z",
+  "generatedAt": "2026-12-15T18:56:47.636Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts::ActivityFeed": "sha256:4352ce3473bec7c4",
@@ -15,7 +15,7 @@
     "packages/react/src/components/AngleSlider/AngleSlider.types.ts::AngleSlider": "sha256:ef1fcefb10a0ea3f",
     "packages/react/src/components/AppShell/AppShell.types.ts::AppHeader": "sha256:198971d5fe03e80a",
     "packages/react/src/components/AppShell/AppShell.types.ts::AppShell": "sha256:7f9152a514815127",
-    "packages/react-charts/src/components/AreaChart/AreaChart.types.ts::AreaChart": "sha256:8b5998a59262dad5",
+    "packages/react-charts/src/components/AreaChart/AreaChart.types.ts::AreaChart": "sha256:376f909a9bdc8ae7",
     "packages/react/src/components/Attachment/Attachment.types.ts::Attachment": "sha256:b3d681e3d3ab6771",
     "packages/react-blocks/src/components/AuthForm/AuthForm.types.ts::AuthForm": "sha256:5ee5022b64495c63",
     "packages/react/src/components/Avatar/Avatar.types.ts::Avatar": "sha256:e833306dff1f0246",
@@ -23,7 +23,7 @@
     "packages/react/src/components/AvatarLabel/AvatarLabel.types.ts::AvatarLabel": "sha256:a19a50ab3cf8d601",
     "packages/react-blocks/src/components/Awards/Awards.types.ts::Awards": "sha256:c8a1c7f287c3df07",
     "packages/react-blocks/src/components/Banner/Banner.types.ts::Banner": "sha256:bd2e0caef0b03c1e",
-    "packages/react-charts/src/components/BarChart/BarChart.types.ts::BarChart": "sha256:925dd7c15d6bc85b",
+    "packages/react-charts/src/components/BarChart/BarChart.types.ts::BarChart": "sha256:b1845d13c2a76f74",
     "packages/react-blocks/src/components/BillingOverview/BillingOverview.types.ts::BillingOverview": "sha256:9857d0436d16b68e",
     "packages/react-blocks/src/components/BlogPosts/BlogPosts.types.ts::BlogPosts": "sha256:6206125330e0d2fb",
     "packages/react/src/components/Breadcrumb/Breadcrumb.types.ts::Breadcrumb": "sha256:9ec3fcb8186f9831",
@@ -31,7 +31,7 @@
     "packages/react/src/components/Button/Button.types.ts::Button": "sha256:f004b79877fd0a17",
     "packages/react/src/components/Calendar/Calendar.types.ts::Calendar": "sha256:442a5b39c1f980ce",
     "packages/react-blocks/src/components/CallToAction/CallToAction.types.ts::CallToAction": "sha256:abe7f32c254d02b0",
-    "packages/react-charts/src/components/CandlestickChart/CandlestickChart.types.ts::CandlestickChart": "sha256:5cc7caa421b276e8",
+    "packages/react-charts/src/components/CandlestickChart/CandlestickChart.types.ts::CandlestickChart": "sha256:436f1442ccf4d0c8",
     "packages/react/src/components/Card/Card.types.ts::Card": "sha256:520564c416c01667",
     "packages/react/src/components/Card/Card.types.ts::CardBody": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/Card/Card.types.ts::CardFooter": "sha256:8e43c867ebd12f85",
@@ -58,7 +58,7 @@
     "packages/react/src/components/CommandMenu/CommandMenu.types.ts::CommandMenu": "sha256:ee936c7daf517091",
     "packages/react-blocks/src/components/CommentThread/CommentThread.types.ts::CommentThread": "sha256:29cf76d8008742de",
     "packages/react-blocks/src/components/ComparisonTable/ComparisonTable.types.ts::ComparisonTable": "sha256:298f9a03d8fb314f",
-    "packages/react-charts/src/components/ComposedChart/ComposedChart.types.ts::ComposedChart": "sha256:7d5b13792e8c72d4",
+    "packages/react-charts/src/components/ComposedChart/ComposedChart.types.ts::ComposedChart": "sha256:44008387d0dcb2de",
     "packages/react-blocks/src/components/Contact/Contact.types.ts::Contact": "sha256:beb5402fd9570fca",
     "packages/react-blocks/src/components/Contact/Contact.types.ts::ContactDialog": "sha256:40fd1ac7f10eaf94",
     "packages/react-blocks/src/components/Container/Container.types.ts::Container": "sha256:269a603ea6d2f9b2",
@@ -90,10 +90,10 @@
     "packages/react/src/components/Dialog/Dialog.types.ts::DialogTitle": "sha256:4f53cda18c2baa0c",
     "packages/react/src/components/Dialog/Dialog.types.ts::DialogTrigger": "sha256:36a696a8661c284e",
     "packages/react/src/context/DirectionContext.tsx::DirectionProvider": "sha256:e70c72cc3fcc0033",
-    "packages/react-charts/src/components/DistributionChart/DistributionChart.types.ts::DistributionChart": "sha256:1c50367d9d1b2c9e",
+    "packages/react-charts/src/components/DistributionChart/DistributionChart.types.ts::DistributionChart": "sha256:c3ea2f6a62133b00",
     "packages/react/src/components/Divider/Divider.types.ts::Divider": "sha256:61b596398a2dcd45",
-    "packages/react-charts/src/components/DonutChart/DonutChart.types.ts::DonutChart": "sha256:8579960310e6149a",
-    "packages/react-charts/src/components/DotChart/DotChart.types.ts::DotChart": "sha256:916066d164b0ac3c",
+    "packages/react-charts/src/components/DonutChart/DonutChart.types.ts::DonutChart": "sha256:43851fb46d84f5cb",
+    "packages/react-charts/src/components/DotChart/DotChart.types.ts::DotChart": "sha256:1912e24ec9f72d16",
     "packages/react/src/components/Drawer/Drawer.types.ts::Drawer": "sha256:8e605567ead9a6fd",
     "packages/react/src/components/Drawer/Drawer.types.ts::DrawerClose": "sha256:36a696a8661c284e",
     "packages/react/src/components/Drawer/Drawer.types.ts::DrawerContent": "sha256:35db4ed976096d5a",
@@ -126,15 +126,15 @@
     "packages/react/src/components/FloatingPanel/FloatingPanel.types.ts::FloatingPanelTitle": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/FloatingPanel/FloatingPanel.types.ts::FloatingPanelTrigger": "sha256:1ed85a7a7ad25c81",
     "packages/react-blocks/src/components/Footer/Footer.types.ts::Footer": "sha256:5dc2e599787b541d",
-    "packages/react-charts/src/components/FunnelChart/FunnelChart.types.ts::FunnelChart": "sha256:9a28cd00327e4103",
+    "packages/react-charts/src/components/FunnelChart/FunnelChart.types.ts::FunnelChart": "sha256:8f85f31f9a8ad491",
     "packages/react-blocks/src/components/Gallery/Gallery.types.ts::Gallery": "sha256:7b0471b5fd7d9043",
-    "packages/react-charts/src/components/GanttChart/GanttChart.types.ts::GanttChart": "sha256:fb1d6a183778eb1f",
-    "packages/react-charts/src/components/GaugeChart/GaugeChart.types.ts::GaugeChart": "sha256:5a6642feba155b88",
+    "packages/react-charts/src/components/GanttChart/GanttChart.types.ts::GanttChart": "sha256:200e63d2120b09c3",
+    "packages/react-charts/src/components/GaugeChart/GaugeChart.types.ts::GaugeChart": "sha256:a53b498a8f950683",
     "packages/react-blocks/src/components/Grid/Grid.types.ts::Grid": "sha256:a3f9fdb1fb65921c",
     "packages/react-blocks/src/components/HeaderNav/HeaderNav.types.ts::HeaderNav": "sha256:ef65995d512c4ae0",
-    "packages/react-charts/src/components/HeatmapChart/HeatmapChart.types.ts::HeatmapChart": "sha256:25308e22642174b4",
+    "packages/react-charts/src/components/HeatmapChart/HeatmapChart.types.ts::HeatmapChart": "sha256:dbf97cec44e356e6",
     "packages/react-blocks/src/components/Hero/Hero.types.ts::Hero": "sha256:6ec08d911c1d6dbb",
-    "packages/react-charts/src/components/HistogramChart/HistogramChart.types.ts::HistogramChart": "sha256:cb73e56ebb7d0e29",
+    "packages/react-charts/src/components/HistogramChart/HistogramChart.types.ts::HistogramChart": "sha256:844edaa08f3e07fa",
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCard": "sha256:79017ced95806657",
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCardContent": "sha256:86cfcb7831e4bad1",
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCardTrigger": "sha256:36a696a8661c284e",
@@ -147,13 +147,13 @@
     "packages/react/src/components/Item/Item.types.ts::ItemGroup": "sha256:a3d721ccef08a163",
     "packages/react-blocks/src/components/KanbanBoard/KanbanBoard.types.ts::KanbanBoard": "sha256:fbaabaaf128bc200",
     "packages/react/src/components/Kbd/Kbd.types.ts::Kbd": "sha256:628ccf7b274eeef5",
-    "packages/react-charts/src/components/LineChart/LineChart.types.ts::LineChart": "sha256:b627b26851a48734",
+    "packages/react-charts/src/components/LineChart/LineChart.types.ts::LineChart": "sha256:2bfa9ee803b53fef",
     "packages/react-blocks/src/components/LinkPage/LinkPage.types.ts::LinkPage": "sha256:b4cdeed445e22bae",
     "packages/react/src/components/Listbox/Listbox.types.ts::Listbox": "sha256:c4aac84c484bb4e8",
     "packages/react-blocks/src/components/Locations/Locations.types.ts::Locations": "sha256:132742ddf932166e",
     "packages/react-blocks/src/components/LogoCloud/LogoCloud.types.ts::LogoCloud": "sha256:4256bf8bddfdd0d9",
-    "packages/react-charts/src/components/MapChart/MapChart.types.ts::MapChart": "sha256:93c60dc9254ea00e",
-    "packages/react-charts/src/components/MarimekkoChart/MarimekkoChart.types.ts::MarimekkoChart": "sha256:a35f8e0e9558be57",
+    "packages/react-charts/src/components/MapChart/MapChart.types.ts::MapChart": "sha256:da5f0d09f58d138a",
+    "packages/react-charts/src/components/MarimekkoChart/MarimekkoChart.types.ts::MarimekkoChart": "sha256:043d038adf1bee1f",
     "packages/react/src/components/Marker/Marker.types.ts::Marker": "sha256:c60933c586c0ad7e",
     "packages/react/src/components/Marquee/Marquee.types.ts::Marquee": "sha256:8cda7b98b25bbee8",
     "packages/react/src/components/Menu/Menu.types.ts::Menu": "sha256:45d508fd30c96523",
@@ -178,7 +178,7 @@
     "packages/react/src/components/Navigation/Navigation.types.ts::NavItem": "sha256:2b82cba802e18467",
     "packages/react/src/components/Navigation/NavContext.tsx::NavProvider": "sha256:c3f9c36951922c79",
     "packages/react/src/components/Navigation/Navigation.types.ts::NavSubItem": "sha256:71a4c5933abab159",
-    "packages/react-charts/src/components/NetworkChart/NetworkChart.types.ts::NetworkChart": "sha256:cb2f0de3dfeb746c",
+    "packages/react-charts/src/components/NetworkChart/NetworkChart.types.ts::NetworkChart": "sha256:ddf3e500b2e5521f",
     "packages/react/src/components/NumberField/NumberField.types.ts::NumberField": "sha256:b91cfb22028b086d",
     "packages/react-blocks/src/components/OnboardingChecklist/OnboardingChecklist.types.ts::OnboardingChecklist": "sha256:132965af6a7c7ed1",
     "packages/react/src/components/PageHeader/PageHeader.types.ts::PageHeader": "sha256:a0a571d42ff635a8",
@@ -202,16 +202,16 @@
     "packages/react/src/components/PromptInput/PromptInput.types.ts::PromptInput": "sha256:aa72319dd812a7ee",
     "packages/react-blocks/src/components/Prose/Prose.types.ts::Prose": "sha256:30c7bce1c7fccd62",
     "packages/react/src/components/QRCode/QRCode.types.ts::QRCode": "sha256:651243f891e80bbe",
-    "packages/react-charts/src/components/RadarChart/RadarChart.types.ts::RadarChart": "sha256:57537852887814b0",
-    "packages/react-charts/src/components/RadialChart/RadialChart.types.ts::RadialChart": "sha256:1b44c7e73c5fb111",
+    "packages/react-charts/src/components/RadarChart/RadarChart.types.ts::RadarChart": "sha256:4bbac6985e2113fa",
+    "packages/react-charts/src/components/RadialChart/RadialChart.types.ts::RadialChart": "sha256:99158574e401c811",
     "packages/react/src/components/RadioCardGroup/RadioCardGroup.types.ts::RadioCardGroup": "sha256:bb87d95212f5c458",
     "packages/react/src/components/Radio/Radio.types.ts::RadioGroup": "sha256:6b1a92c950305c6c",
     "packages/react/src/components/Range/Range.types.ts::Range": "sha256:0ffbd394cc54fdad",
     "packages/react/src/components/RatingGroup/RatingGroup.types.ts::RatingGroup": "sha256:f91adc6c16e05917",
     "packages/react-blocks/src/components/ResourcePage/ResourcePage.types.ts::ResourcePage": "sha256:703845401c18232f",
     "packages/react-blocks/src/components/Reviews/Reviews.types.ts::Reviews": "sha256:8508bf7f87c50715",
-    "packages/react-charts/src/components/SankeyChart/SankeyChart.types.ts::SankeyChart": "sha256:32063bae7e4fb07b",
-    "packages/react-charts/src/components/ScatterChart/ScatterChart.types.ts::ScatterChart": "sha256:9454624365a8b2a8",
+    "packages/react-charts/src/components/SankeyChart/SankeyChart.types.ts::SankeyChart": "sha256:fa27cda111ece6bb",
+    "packages/react-charts/src/components/ScatterChart/ScatterChart.types.ts::ScatterChart": "sha256:fd8e82bb3af086e2",
     "packages/react/src/components/ScrollArea/ScrollArea.types.ts::ScrollArea": "sha256:206685e02d9d0872",
     "packages/react/src/components/SearchInput/SearchInput.types.ts::SearchInput": "sha256:102ee6860f02c5fa",
     "packages/react-blocks/src/components/Section/Section.types.ts::Section": "sha256:888ad1c9fb86ba5f",
@@ -238,7 +238,7 @@
     "packages/react/src/components/Stat/Stat.types.ts::Stat": "sha256:e89222de7ac9455f",
     "packages/react-blocks/src/components/StatusPage/StatusPage.types.ts::StatusPage": "sha256:288339c098c3e0e3",
     "packages/react/src/components/Steps/Steps.types.ts::Steps": "sha256:ba967994bcab4048",
-    "packages/react-charts/src/components/SunburstChart/SunburstChart.types.ts::SunburstChart": "sha256:ae9a9d447e4c0f6c",
+    "packages/react-charts/src/components/SunburstChart/SunburstChart.types.ts::SunburstChart": "sha256:390d0bb26a368ab6",
     "packages/react/src/components/Switch/Switch.types.ts::Switch": "sha256:42ffb8903433d9dc",
     "packages/react-table/src/components/Table/Table.types.ts::Table": "sha256:2f00c389ec961ef4",
     "packages/react-table/src/components/TableToolbar/TableToolbar.types.ts::TableActions": "sha256:b512149875b19a53",
@@ -296,12 +296,12 @@
     "packages/react/src/components/Tour/Tour.types.ts::Tour": "sha256:ddac531493a6a344",
     "packages/react/src/components/Trace/Trace.types.ts::Trace": "sha256:8e43c867ebd12f85",
     "packages/react/src/components/Trace/Trace.types.ts::TraceStep": "sha256:a3caac60c459be1d",
-    "packages/react-charts/src/components/TreeChart/TreeChart.types.ts::TreeChart": "sha256:d4f0155cbd860fe4",
-    "packages/react-charts/src/components/TreemapChart/TreemapChart.types.ts::TreemapChart": "sha256:047d37a237bd8a0c",
+    "packages/react-charts/src/components/TreeChart/TreeChart.types.ts::TreeChart": "sha256:91aa2cf415718005",
+    "packages/react-charts/src/components/TreemapChart/TreemapChart.types.ts::TreemapChart": "sha256:a0fb8262568dbd5a",
     "packages/react/src/components/TreeView/TreeView.types.ts::TreeView": "sha256:6fa3af288f279d38",
     "packages/react/src/components/VideoEmbed/VideoEmbed.types.ts::VideoEmbed": "sha256:ce5dc23be5f9ffe5",
-    "packages/react-charts/src/components/WaffleChart/WaffleChart.types.ts::WaffleChart": "sha256:00c3806cb63ed696",
-    "packages/react-charts/src/components/WaterfallChart/WaterfallChart.types.ts::WaterfallChart": "sha256:b88702b43e0b5d1e",
+    "packages/react-charts/src/components/WaffleChart/WaffleChart.types.ts::WaffleChart": "sha256:268101c947448da2",
+    "packages/react-charts/src/components/WaterfallChart/WaterfallChart.types.ts::WaterfallChart": "sha256:a3d7ac1c919de11b",
     "packages/react-blocks/src/components/Wizard/Wizard.types.ts::Wizard": "sha256:5035cff77705c0e3"
   },
   "props": {
@@ -824,6 +824,12 @@
         "required": false
       },
       {
+        "name": "defaultZoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range to start from when `zoomRange` is not controlled."
+      },
+      {
         "name": "description",
         "type": "React.ReactNode",
         "required": false,
@@ -834,6 +840,36 @@
         "type": "React.ReactNode",
         "required": false,
         "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
       },
       {
         "name": "grid",
@@ -930,6 +966,12 @@
         "required": false
       },
       {
+        "name": "onZoomRangeChange",
+        "type": "(range: ChartZoomRange | null) => void",
+        "required": false,
+        "description": "Called with the range the brush, the wheel, the keys or Reset zoom asked for."
+      },
+      {
         "name": "palette",
         "type": "ChartPalette",
         "required": false,
@@ -946,6 +988,12 @@
         "type": "readonly ChartSeries[]",
         "required": true,
         "description": "The series to plot, in colour and legend order."
+      },
+      {
+        "name": "syncId",
+        "type": "string",
+        "required": false,
+        "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
       },
       {
         "name": "tableToggle",
@@ -988,6 +1036,24 @@
         "type": "[number | undefined, number | undefined]",
         "required": false,
         "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+      },
+      {
+        "name": "zoom",
+        "type": "boolean",
+        "required": false,
+        "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+      },
+      {
+        "name": "zoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+      },
+      {
+        "name": "zoomResetLabel",
+        "type": "string",
+        "required": false,
+        "description": "The button shown while zoomed, which shows every row again."
       }
     ],
     "packages/react/src/components/Attachment/Attachment.types.ts::Attachment": [
@@ -1665,6 +1731,12 @@
         "required": false
       },
       {
+        "name": "defaultZoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range to start from when `zoomRange` is not controlled."
+      },
+      {
         "name": "description",
         "type": "React.ReactNode",
         "required": false,
@@ -1675,6 +1747,36 @@
         "type": "React.ReactNode",
         "required": false,
         "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
       },
       {
         "name": "grid",
@@ -1771,6 +1873,12 @@
         "required": false
       },
       {
+        "name": "onZoomRangeChange",
+        "type": "(range: ChartZoomRange | null) => void",
+        "required": false,
+        "description": "Called with the range the brush, the wheel, the keys or Reset zoom asked for."
+      },
+      {
         "name": "orientation",
         "type": "ChartOrientation",
         "required": false,
@@ -1793,6 +1901,12 @@
         "type": "readonly ChartSeries[]",
         "required": true,
         "description": "The series to plot, in colour and legend order."
+      },
+      {
+        "name": "syncId",
+        "type": "string",
+        "required": false,
+        "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
       },
       {
         "name": "tableToggle",
@@ -1841,6 +1955,24 @@
         "type": "[number | undefined, number | undefined]",
         "required": false,
         "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+      },
+      {
+        "name": "zoom",
+        "type": "boolean",
+        "required": false,
+        "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+      },
+      {
+        "name": "zoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+      },
+      {
+        "name": "zoomResetLabel",
+        "type": "string",
+        "required": false,
+        "description": "The button shown while zoomed, which shows every row again."
       }
     ],
     "packages/react-blocks/src/components/BillingOverview/BillingOverview.types.ts::BillingOverview": [
@@ -2363,6 +2495,12 @@
         "required": false
       },
       {
+        "name": "defaultZoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range to start from when `zoomRange` is not controlled."
+      },
+      {
         "name": "description",
         "type": "React.ReactNode",
         "required": false,
@@ -2379,6 +2517,36 @@
         "type": "React.ReactNode",
         "required": false,
         "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
       },
       {
         "name": "grid",
@@ -2493,6 +2661,12 @@
         "required": false
       },
       {
+        "name": "onZoomRangeChange",
+        "type": "(range: ChartZoomRange | null) => void",
+        "required": false,
+        "description": "Called with the range the brush, the wheel, the keys or Reset zoom asked for."
+      },
+      {
         "name": "open",
         "type": "string",
         "required": false,
@@ -2515,6 +2689,12 @@
         "type": "readonly ChartReference[]",
         "required": false,
         "description": "Lines and bands to read the prices against: a target, a range."
+      },
+      {
+        "name": "syncId",
+        "type": "string",
+        "required": false,
+        "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
       },
       {
         "name": "tableToggle",
@@ -2563,6 +2743,24 @@
         "type": "[number | undefined, number | undefined]",
         "required": false,
         "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+      },
+      {
+        "name": "zoom",
+        "type": "boolean",
+        "required": false,
+        "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+      },
+      {
+        "name": "zoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+      },
+      {
+        "name": "zoomResetLabel",
+        "type": "string",
+        "required": false,
+        "description": "The button shown while zoomed, which shows every row again."
       }
     ],
     "packages/react/src/components/Card/Card.types.ts::Card": [
@@ -4816,6 +5014,12 @@
         "required": false
       },
       {
+        "name": "defaultZoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range to start from when `zoomRange` is not controlled."
+      },
+      {
         "name": "description",
         "type": "React.ReactNode",
         "required": false,
@@ -4826,6 +5030,36 @@
         "type": "React.ReactNode",
         "required": false,
         "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
       },
       {
         "name": "grid",
@@ -4916,6 +5150,12 @@
         "required": false
       },
       {
+        "name": "onZoomRangeChange",
+        "type": "(range: ChartZoomRange | null) => void",
+        "required": false,
+        "description": "Called with the range the brush, the wheel, the keys or Reset zoom asked for."
+      },
+      {
         "name": "palette",
         "type": "ChartPalette",
         "required": false,
@@ -4944,6 +5184,12 @@
         "type": "readonly ChartComposedSeries[]",
         "required": true,
         "description": "The series to plot, in colour and legend order."
+      },
+      {
+        "name": "syncId",
+        "type": "string",
+        "required": false,
+        "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
       },
       {
         "name": "tableToggle",
@@ -4986,6 +5232,24 @@
         "type": "[number | undefined, number | undefined]",
         "required": false,
         "description": "Fix either end of the value axis; leave an end `undefined` for the data to set it, rounded out to a tick."
+      },
+      {
+        "name": "zoom",
+        "type": "boolean",
+        "required": false,
+        "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+      },
+      {
+        "name": "zoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+      },
+      {
+        "name": "zoomResetLabel",
+        "type": "string",
+        "required": false,
+        "description": "The button shown while zoomed, which shows every row again."
       }
     ],
     "packages/react-blocks/src/components/Contact/Contact.types.ts::Contact": [
@@ -6547,6 +6811,36 @@
         "description": "Shown in the plot's place when `data` is empty."
       },
       {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
+      },
+      {
         "name": "height",
         "type": "number",
         "required": false,
@@ -6761,6 +7055,36 @@
         "description": "Shown in the plot's place when `data` is empty."
       },
       {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
+      },
+      {
         "name": "height",
         "type": "number",
         "required": false,
@@ -6936,6 +7260,36 @@
         "type": "React.ReactNode",
         "required": false,
         "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
       },
       {
         "name": "grid",
@@ -8495,6 +8849,36 @@
         "description": "Shown in the plot's place when `data` is empty."
       },
       {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
+      },
+      {
         "name": "height",
         "type": "number",
         "required": false,
@@ -8798,6 +9182,36 @@
         "required": false
       },
       {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
+      },
+      {
         "name": "grid",
         "type": "boolean",
         "required": false,
@@ -8996,6 +9410,36 @@
         "type": "React.ReactNode",
         "required": false,
         "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
       },
       {
         "name": "height",
@@ -9307,6 +9751,36 @@
         "description": "Shown in the plot's place when `data` is empty."
       },
       {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
+      },
+      {
         "name": "height",
         "type": "number",
         "required": false,
@@ -9571,6 +10045,36 @@
         "type": "React.ReactNode",
         "required": false,
         "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
       },
       {
         "name": "grid",
@@ -10497,6 +11001,12 @@
         "required": false
       },
       {
+        "name": "defaultZoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range to start from when `zoomRange` is not controlled."
+      },
+      {
         "name": "description",
         "type": "React.ReactNode",
         "required": false,
@@ -10513,6 +11023,36 @@
         "type": "boolean",
         "required": false,
         "description": "Name each series, with its last value, beside its line's last point."
+      },
+      {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
       },
       {
         "name": "grid",
@@ -10603,6 +11143,12 @@
         "required": false
       },
       {
+        "name": "onZoomRangeChange",
+        "type": "(range: ChartZoomRange | null) => void",
+        "required": false,
+        "description": "Called with the range the brush, the wheel, the keys or Reset zoom asked for."
+      },
+      {
         "name": "palette",
         "type": "ChartPalette",
         "required": false,
@@ -10625,6 +11171,12 @@
         "type": "readonly ChartSeries[]",
         "required": true,
         "description": "The series to plot, in colour and legend order."
+      },
+      {
+        "name": "syncId",
+        "type": "string",
+        "required": false,
+        "description": "Link this chart's cursor to every chart on the page with the same id: hovering or stepping one reads out the same index value on the others, by value, so small multiples can be read across."
       },
       {
         "name": "tableToggle",
@@ -10679,6 +11231,24 @@
         "type": "boolean",
         "required": false,
         "description": "Run the value axis downwards, so the least value is at the top: a rank, first place highest."
+      },
+      {
+        "name": "zoom",
+        "type": "boolean",
+        "required": false,
+        "description": "Let the reader zoom into a stretch of the index: a brush strip under the plot, Ctrl or Cmd with the wheel over it, and `+`, `-` and `0` on the focused plot."
+      },
+      {
+        "name": "zoomRange",
+        "type": "ChartZoomRange | null",
+        "required": false,
+        "description": "The range shown, both ends included, in index values as the rows hold them (`{ from: \"Mar\", to: \"Aug\" }`, or two dates), or null for every row."
+      },
+      {
+        "name": "zoomResetLabel",
+        "type": "string",
+        "required": false,
+        "description": "The button shown while zoomed, which shows every row again."
       }
     ],
     "packages/react-blocks/src/components/LinkPage/LinkPage.types.ts::LinkPage": [
@@ -11077,6 +11647,36 @@
         "description": "Shown in the plot's place when `data` is empty."
       },
       {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
+      },
+      {
         "name": "from",
         "type": "string",
         "required": false,
@@ -11322,6 +11922,36 @@
         "type": "React.ReactNode",
         "required": false,
         "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
       },
       {
         "name": "grid",
@@ -12340,6 +12970,36 @@
         "type": "React.ReactNode",
         "required": false,
         "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
       },
       {
         "name": "group",
@@ -14286,6 +14946,36 @@
         "description": "Shown in the plot's place when `data` is empty."
       },
       {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
+      },
+      {
         "name": "height",
         "type": "number",
         "required": false,
@@ -14456,6 +15146,36 @@
         "type": "React.ReactNode",
         "required": false,
         "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
       },
       {
         "name": "height",
@@ -15344,6 +16064,36 @@
         "description": "Shown in the plot's place when `data` is empty."
       },
       {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
+      },
+      {
         "name": "height",
         "type": "number",
         "required": false,
@@ -15533,6 +16283,36 @@
         "type": "React.ReactNode",
         "required": false,
         "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
       },
       {
         "name": "grid",
@@ -17085,6 +17865,36 @@
         "type": "React.ReactNode",
         "required": false,
         "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
       },
       {
         "name": "height",
@@ -19185,6 +19995,36 @@
         "description": "Shown in the plot's place when `data` is empty."
       },
       {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
+      },
+      {
         "name": "height",
         "type": "number",
         "required": false,
@@ -19362,6 +20202,36 @@
         "type": "React.ReactNode",
         "required": false,
         "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
       },
       {
         "name": "height",
@@ -19713,6 +20583,36 @@
         "description": "Shown in the plot's place when `data` is empty."
       },
       {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
+      },
+      {
         "name": "height",
         "type": "number",
         "required": false,
@@ -19901,6 +20801,36 @@
         "type": "React.ReactNode",
         "required": false,
         "description": "Shown in the plot's place when `data` is empty."
+      },
+      {
+        "name": "exportable",
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+      },
+      {
+        "name": "exportFilename",
+        "type": "string",
+        "required": false,
+        "description": "The saved file's name, without its extension."
+      },
+      {
+        "name": "exportLabel",
+        "type": "string",
+        "required": false,
+        "description": "The Download group's accessible name."
+      },
+      {
+        "name": "exportPngLabel",
+        "type": "string",
+        "required": false,
+        "description": "The PNG button's text."
+      },
+      {
+        "name": "exportSvgLabel",
+        "type": "string",
+        "required": false,
+        "description": "The SVG button's text."
       },
       {
         "name": "grid",

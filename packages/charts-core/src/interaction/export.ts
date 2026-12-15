@@ -584,14 +584,14 @@ function attribute(shell: HTMLElement, targets: Target[], color: ColorReader) {
   sample.remove();
 }
 
-type ColorReader = (value: string) => { hex: string; alpha: number } | null;
+export type ColorReader = (value: string) => { hex: string; alpha: number } | null;
 
 /**
  * Reads a computed colour as sRGB hex and an alpha. `rgb()` is read as is;
  * anything else a browser may compute (`color(srgb …)`, `oklab(…)` from a
  * `color-mix`) is painted on a pixel and read back.
  */
-function colorReader(doc: Document): ColorReader {
+export function colorReader(doc: Document): ColorReader {
   let context: CanvasRenderingContext2D | null | undefined;
   const hex = (n: number) =>
     Math.round(Math.min(255, Math.max(0, n)))

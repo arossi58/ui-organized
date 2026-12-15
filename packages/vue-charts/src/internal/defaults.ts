@@ -16,6 +16,7 @@ export const FRAME_DEFAULTS = {
   view: undefined,
   defaultView: "chart",
   tableToggle: true,
+  exportable: false,
   keyboard: true,
   loading: false,
   tooltip: undefined,
@@ -27,4 +28,12 @@ export const XY_DEFAULTS = {
   hiddenSeries: undefined,
   defaultHiddenSeries: () => [],
   grid: undefined,
+} as const;
+
+/** Brush and zoom: off, and with no range bound (null is a range, "every row"). */
+export const ZOOM_DEFAULTS = {
+  zoom: false,
+  zoomRange: undefined,
+  defaultZoomRange: null,
+  zoomResetLabel: undefined,
 } as const;

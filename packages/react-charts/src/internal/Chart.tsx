@@ -1,17 +1,27 @@
 import * as React from "react";
-import type {
-  ChartFrameKind,
-  ChartModelBuilder,
-  ChartRenderer,
-  ChartView,
+import {
+  chartKeyboardHint,
+  zoomEnabled,
+  type ChartFrameKind,
+  type ChartModelBuilder,
+  type ChartRenderer,
+  type ChartView,
+  type ChartZoomLoader,
+  type ChartZoomRange,
 } from "@ui-organized/charts-core";
-import type { ChartFrameProps } from "../types.js";
+import type { ChartFrameProps, ChartZoomProps } from "../types.js";
 import { ChartFrame } from "./ChartFrame.js";
 import { useControlled } from "./useControlled.js";
 import { usePlot } from "./usePlot.js";
 import { useStable } from "./useStable.js";
 
 const NO_KEYS: readonly string[] = [];
+
+/**
+ * Brush and zoom live in a chunk of their own, fetched the first time a chart
+ * turns `zoom` on; a page whose charts never zoom never loads it.
+ */
+const LOAD_ZOOM: ChartZoomLoader = () => import("@ui-organized/charts-core/zoom");
 
 /** What the frame takes as it is; the rest of a chart's props feed its model. */
 type FramePassThrough = Omit<
@@ -26,7 +36,7 @@ type FramePassThrough = Omit<
   | "onViewChange"
 >;
 
-export interface ChartProps<I, S> extends FramePassThrough {
+export interface ChartProps<I, S> extends FramePassThrough, ChartZoomProps {
   kind: ChartFrameKind;
   /** charts-core's model for this kind. */
   build: ChartModelBuilder<I, S>;
@@ -58,6 +68,11 @@ export function Chart<I extends object, S>({
   view: viewProp,
   defaultView = "chart",
   onViewChange,
+  zoom = false,
+  zoomRange,
+  defaultZoomRange = null,
+  onZoomRangeChange,
+  zoomResetLabel,
   ...frame
 }: ChartProps<I, S>) {
   const [hidden, setHidden] = useControlled<readonly string[]>(
@@ -66,14 +81,34 @@ export function Chart<I extends object, S>({
     onHiddenSeriesChange as ((value: readonly string[]) => void) | undefined,
   );
   const [view, setView] = useControlled<ChartView>(viewProp, defaultView, onViewChange);
+  const [range, setRange] = useControlled<ChartZoomRange | null>(
+    zoomRange,
+    defaultZoomRange,
+    onZoomRangeChange,
+  );
+  // One function for the chart's life: the spec holds it, and a new one would
+  // redraw the plot on every render.
+  const setRangeRef = React.useRef(setRange);
+  setRangeRef.current = setRange;
+  const askRange = React.useCallback(
+    (next: ChartZoomRange | null) => setRangeRef.current(next),
+    [],
+  );
   const stableInput = useStable(input);
   // The palette is a frame prop, but a chart that folds its categories to the
   // palette's size (a donut, a waffle) reads it in its model too.
   const { palette } = frame;
-  const model = React.useMemo(
-    () => build(palette ? { ...stableInput, palette } : stableInput, hidden),
-    [build, stableInput, hidden, palette],
-  );
+  const model = React.useMemo(() => {
+    let next: I = palette ? { ...stableInput, palette } : stableInput;
+    if (zoom) {
+      next = { ...next, zoom, zoomRange: range, onZoomRangeChange: askRange, loadZoom: LOAD_ZOOM };
+    }
+    return build(next, hidden);
+  }, [build, stableInput, hidden, palette, zoom, range, askRange]);
+  const zoomable = zoomEnabled({
+    zoom,
+    orientation: (input as { orientation?: unknown }).orientation,
+  });
   const plotRef = usePlot(model.spec, renderer);
 
   return (
@@ -93,6 +128,10 @@ export function Chart<I extends object, S>({
       isEmpty={model.isEmpty}
       readouts={model.readouts}
       plotRef={plotRef}
+      keyboardHint={chartKeyboardHint(frame.keyboardHint, zoomable)}
+      zoomed={zoomable && range !== null}
+      onZoomReset={() => setRange(null)}
+      zoomResetLabel={zoomResetLabel}
     />
   );
 }

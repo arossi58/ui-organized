@@ -1,7 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useMemo, useState } from "react";
 import { Button, Card } from "@ui-organized/react";
-import { LineChart, type LineChartProps } from "@ui-organized/react-charts";
+import {
+  AreaChart,
+  BarChart,
+  LineChart,
+  type ChartZoomRange,
+  type LineChartProps,
+} from "@ui-organized/react-charts";
 import {
   DAILY,
   FORECAST,
@@ -13,6 +19,8 @@ import {
   REVENUE_SERIES,
   SLOPE,
   SLOPE_SERIES,
+  SESSIONS,
+  TRAFFIC,
   PALETTE_ARG,
   TEXT_SIZE_ARG,
   USD,
@@ -37,6 +45,7 @@ const meta: Meta<typeof LineChart> = {
     curve: { control: "inline-radio", options: ["monotone", "linear", "step"] },
     legend: { control: "inline-radio", options: ["auto", true, false] },
     view: { control: "inline-radio", options: ["chart", "table"] },
+    defaultView: { control: "inline-radio", options: ["chart", "table"] },
   },
 };
 
@@ -346,4 +355,168 @@ export const BrandPalette: Story = {
       />
     </Card>
   ),
+};
+
+/**
+ * `syncId`: three small multiples over the same months. Hover or step through
+ * one and the others read out the same month; the traffic chart starts in
+ * July, so before then it shows nothing.
+ */
+export const LinkedCursors: Story = {
+  render: ({ textSize }) => (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+        gap: 16,
+        maxWidth: 1080,
+      }}
+    >
+      <Card padding="md">
+        <LineChart
+          textSize={textSize}
+          syncId="linked-months"
+          label="Revenue"
+          data={REVENUE}
+          index="month"
+          indexLabel="Month"
+          series={REVENUE_SERIES.slice(0, 2)}
+          valueFormat={USD}
+          locale="en-US"
+          height={200}
+        />
+      </Card>
+      <Card padding="md">
+        <BarChart
+          textSize={textSize}
+          syncId="linked-months"
+          label="Sessions"
+          data={SESSIONS}
+          index="month"
+          indexLabel="Month"
+          series={[{ key: "sessions", label: "Sessions" }]}
+          locale="en-US"
+          height={200}
+        />
+      </Card>
+      <Card padding="md">
+        <AreaChart
+          textSize={textSize}
+          syncId="linked-months"
+          label="Traffic"
+          description="From July"
+          data={TRAFFIC.slice(6)}
+          index="month"
+          indexLabel="Month"
+          series={[
+            { key: "search", label: "Search" },
+            { key: "email", label: "Email" },
+          ]}
+          locale="en-US"
+          height={200}
+        />
+      </Card>
+    </div>
+  ),
+};
+
+/**
+ * `exportable`: SVG and PNG buttons after the table toggle save the chart as a
+ * reader sees it, its label as a title, its legend and its plot. The file is
+ * named after the label (`revenue-by-month.svg`) unless `exportFilename` says
+ * otherwise.
+ */
+export const Exportable: Story = {
+  args: { defaultView: "chart" },
+  render: ({ textSize, defaultView }) => (
+    <Card padding="md" style={{ maxWidth: 720 }}>
+      <LineChart
+        textSize={textSize}
+        defaultView={defaultView}
+        exportable
+        label="Revenue by month"
+        description="2026, in US dollars"
+        data={REVENUE}
+        index="month"
+        indexLabel="Month"
+        series={REVENUE_SERIES}
+        valueFormat={USD}
+        locale="en-US"
+      />
+    </Card>
+  ),
+};
+
+const DAY = { month: "short", day: "numeric", timeZone: "UTC" } as const;
+const dayText = (d: unknown) => new Intl.DateTimeFormat("en-US", DAY).format(d as Date);
+
+/**
+ * `zoom`: drag the brush strip's handles or its selection, hold Ctrl or Cmd and
+ * turn the wheel over the plot, or focus the plot and press `+`, `-` and `0`.
+ * Reset zoom shows every day again; the table keeps all thirty.
+ */
+export const Zoom: Story = {
+  render: ({ textSize }) => (
+    <Card padding="md" style={{ maxWidth: 720 }}>
+      <LineChart
+        textSize={textSize}
+        label="Daily visits"
+        description="November 2026"
+        data={DAILY}
+        index="day"
+        indexLabel="Day"
+        indexFormat={DAY}
+        series={[{ key: "visits", label: "Visits" }]}
+        locale="en-US"
+        zoom
+        defaultZoomRange={{ from: DAILY[9]!.day, to: DAILY[23]!.day }}
+      />
+    </Card>
+  ),
+};
+
+function ControlledZoom({ textSize }: Pick<LineChartProps, "textSize">) {
+  const [range, setRange] = useState<ChartZoomRange | null>(null);
+  const last = (days: number) => ({ from: DAILY[DAILY.length - days]!.day, to: DAILY.at(-1)!.day });
+  return (
+    <Card padding="md" style={{ maxWidth: 720, display: "grid", gap: 12 }}>
+      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <Button intent="secondary" size="sm" onClick={() => setRange(last(7))}>
+          Last 7 days
+        </Button>
+        <Button intent="secondary" size="sm" onClick={() => setRange(last(14))}>
+          Last 14 days
+        </Button>
+        <Button intent="secondary" size="sm" onClick={() => setRange(null)}>
+          All
+        </Button>
+        <output data-testid="zoom-range" style={{ marginInlineStart: "auto" }}>
+          {range ? `${dayText(range.from)} to ${dayText(range.to)}` : "Every day"}
+        </output>
+      </div>
+      <LineChart
+        textSize={textSize}
+        label="Daily visits"
+        description="November 2026"
+        data={DAILY}
+        index="day"
+        indexLabel="Day"
+        indexFormat={DAY}
+        series={[{ key: "visits", label: "Visits" }]}
+        locale="en-US"
+        zoom
+        zoomRange={range}
+        onZoomRangeChange={setRange}
+      />
+    </Card>
+  );
+}
+
+/**
+ * A controlled range: `zoomRange` and `onZoomRangeChange`, here also set from
+ * buttons beside the chart. The brush, the wheel and the keys ask; the page
+ * decides.
+ */
+export const ZoomControlled: Story = {
+  render: ({ textSize }) => <ControlledZoom textSize={textSize} />,
 };

@@ -184,19 +184,55 @@ check(
 );
 const workers = files.filter((f) => /worker/i.test(f));
 check("no orphan worker asset is emitted", workers.length === 0, workers.join(", "));
-// Nothing here loads lazily, so a second JS file is a chunk the build split off
-// a dynamic import: how `@unovis/angular` ships its map and graph code.
-check("and no lazy chunks", jsFiles.length === 1, jsFiles.join(", "));
-const gzipKb = Math.round(js.reduce((sum, source) => sum + gzipSync(source).length, 0) / 1024);
+// What the page loads: the entry, and the chunks it imports statically (the
+// Angular builder moves its runtime helpers into one, and esbuild puts what
+// the page and the zoom chunk share in one). Any other JS file is a chunk the
+// build split off a dynamic import, how `@unovis/angular` ships its map and
+// graph code, and fails. Two are expected, each loaded only when a chart
+// asks for it and each left out of the budget, which weighs what the page
+// loads:
+// - the chart download: every adapter's Download buttons (`exportable`)
+//   import `@ui-organized/charts-core/download` on click. It is told by an
+//   error message only that module has.
+// - brush and zoom: the charts import `@ui-organized/charts-core/zoom` only
+//   when a chart turns `zoom` on (CHARTS.md, "Brush and zoom"). Unovis' Brush
+//   is in it, and only in it, so its style label marks it.
+const html = readFileSync(join(distDir, "index.html"), "utf8");
+const entry = /<script[^>]+src="([^"]+\.js)"/.exec(html)?.[1];
+const eager = new Set();
+const reach = (file) => {
+  if (eager.has(file) || !jsFiles.includes(file)) return;
+  eager.add(file);
+  const source = readFileSync(join(assetsDir, file), "utf8");
+  for (const [, to] of source.matchAll(/(?:from|import)\s*["']\.\/([^"']+\.js)["']/g)) reach(to);
+};
+if (entry) reach(entry.split("/").pop());
+const lazy = jsFiles.filter((f) => !eager.has(f));
+const marked = (marker) =>
+  lazy.filter((f) => readFileSync(join(assetsDir, f), "utf8").includes(marker));
+const download = marked("chartToPng: ");
+const zoom = marked("brush-component");
+check(
+  "and no lazy chunks but the chart download and brush and zoom",
+  download.length <= 1 &&
+    zoom.length <= 1 &&
+    lazy.every((f) => download.includes(f) !== zoom.includes(f)),
+  lazy.join(", "),
+);
+const gzip = (list) =>
+  list.reduce((sum, f) => sum + gzipSync(readFileSync(join(assetsDir, f))).length, 0);
+const gzipKb = Math.round(gzip([...eager]) / 1024);
+const later = [
+  download.length && `${(gzip(download) / 1024).toFixed(1)} KB loaded on download`,
+  zoom.length && `${(gzip(zoom) / 1024).toFixed(1)} KB by a zooming chart`,
+].filter(Boolean);
 check(
   `the bundle stays inside its budget`,
   gzipKb <= build.budgetKb,
-  `${gzipKb} KB gzip of ${build.budgetKb} KB`,
+  `${gzipKb} KB gzip of ${build.budgetKb} KB${later.length ? `; ${later.join(", ")}` : ""}`,
 );
 
 // ── The markup ───────────────────────────────────────────────────────────────
-const html = readFileSync(join(distDir, "index.html"), "utf8");
-const entry = /<script[^>]+src="([^"]+\.js)"/.exec(html)?.[1];
 if (!entry) {
   process.stderr.write("\n✗ No module script found in the built index.html.\n\n");
   process.exit(1);

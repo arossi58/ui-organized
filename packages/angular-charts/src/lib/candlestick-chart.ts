@@ -7,7 +7,7 @@ import {
   type ChartIndexFormat,
   type ChartReference,
 } from "@ui-organized/charts-core";
-import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioSeriesChartBase } from "./chart-base.js";
+import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioZoomChartBase } from "./chart-base.js";
 
 /**
  * How a price moved in each period: a candle per row, its body from the open
@@ -22,7 +22,7 @@ import { CHART_FRAME_HOST, CHART_FRAME_TEMPLATE, UioSeriesChartBase } from "./ch
   template: CHART_FRAME_TEMPLATE,
   host: CHART_FRAME_HOST,
 })
-export class UioCandlestickChart extends UioSeriesChartBase {
+export class UioCandlestickChart extends UioZoomChartBase {
   protected readonly kind = "candlestick" as const;
   protected readonly renderer = candlestickRenderer;
   /** One row per period (a day, a week), in order. A row missing any of its four values has no candle. */
@@ -60,6 +60,13 @@ export class UioCandlestickChart extends UioSeriesChartBase {
    * default; `axis: "index"` places one at a period instead.
    */
   readonly references = input<readonly ChartReference[] | undefined>(undefined);
+  /**
+   * Link this chart's cursor to every chart on the page with the same id:
+   * hovering or stepping one reads out the same index value on the others, by
+   * value, so small multiples can be read across. A chart without that value
+   * shows nothing. Pinning and the spoken readout stay with the chart driven.
+   */
+  readonly syncId = input<string | undefined>(undefined);
 
   protected readonly model = computed(() =>
     candlestickChartModel(
@@ -85,7 +92,9 @@ export class UioCandlestickChart extends UioSeriesChartBase {
         valueFormat: this.valueFormat(),
         locale: this.locale(),
         tooltip: this.tooltip(),
+        syncId: this.syncId(),
         height: this.height(),
+        ...this.zoomInput(),
       },
       this.hidden(),
     ),

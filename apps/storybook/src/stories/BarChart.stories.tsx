@@ -253,3 +253,27 @@ export const BrandPalette: Story = {
     </Card>
   ),
 };
+
+/**
+ * `zoom` on a bar chart: the brush strip under the plot picks the months
+ * drawn, and the bars widen to fill it. The table keeps all twelve.
+ */
+export const Zoom: Story = {
+  render: ({ textSize }) => (
+    <Card padding="md" style={{ maxWidth: 720 }}>
+      <BarChart
+        textSize={textSize}
+        label="Revenue by month"
+        description="2026, in US dollars"
+        data={REVENUE}
+        index="month"
+        series={REVENUE_SERIES}
+        layout="stacked"
+        valueFormat={USD}
+        locale="en-US"
+        zoom
+        defaultZoomRange={{ from: "Apr", to: "Sep" }}
+      />
+    </Card>
+  ),
+};
