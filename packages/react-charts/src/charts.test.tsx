@@ -42,6 +42,10 @@ import {
   WaterfallChart,
 } from "./index.js";
 
+// The Download buttons load this on click; the files themselves are charts-core's to test.
+const downloadChart = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock("@ui-organized/charts-core/download", () => ({ downloadChart }));
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 beforeAll(() => installChartTestDom(window));
 
@@ -138,6 +142,68 @@ describe("textSize", () => {
     const figure = new DOMParser().parseFromString(html, "text/html").querySelector("figure")!;
     expect(figure.className).toBe("chart chart--scatter chart--text-lg");
     expect([...figure.querySelectorAll(".chart__table thead th")].map((th) => th.textContent)).toContain("orders");
+  });
+});
+
+describe("exportable", () => {
+  it("adds nothing unless asked", () => {
+    const html = renderToString(
+      <LineChart label="Revenue" data={DATA} index="month" series={SERIES} />,
+    );
+    expect(html).not.toContain("chart__export");
+  });
+
+  it("puts a named Download group after the table toggle, and saves the figure on click", async () => {
+    downloadChart.mockClear();
+    await render(
+      <LineChart label="Revenue by month" data={DATA} index="month" series={SERIES} exportable />,
+    );
+    const group = host.querySelector(".chart__controls")!.lastElementChild!;
+    expect(group.className).toBe("chart__export");
+    expect(group.getAttribute("role")).toBe("group");
+    expect(group.getAttribute("aria-label")).toBe("Download");
+    expect(group.previousElementSibling!.className).toBe("chart__view-toggle");
+    const [svg, png] = [...group.querySelectorAll("button")];
+    expect([svg!.textContent, png!.textContent]).toEqual(["SVG", "PNG"]);
+    expect(svg!.type).toBe("button");
+    await act(async () => svg!.click());
+    await vi.waitFor(() => expect(downloadChart).toHaveBeenCalledTimes(1));
+    await act(async () => png!.click());
+    await vi.waitFor(() => expect(downloadChart).toHaveBeenCalledTimes(2));
+    const figure = host.querySelector("figure");
+    expect(downloadChart.mock.calls).toEqual([
+      [figure, "svg", undefined],
+      [figure, "png", undefined],
+    ]);
+  });
+
+  it("takes a file name and translated labels, and shows with the table toggle off", async () => {
+    downloadChart.mockClear();
+    await render(
+      <DonutChart
+        label="Visits"
+        data={[{ channel: "Direct", visits: 3 }]}
+        index="channel"
+        value="visits"
+        tableToggle={false}
+        exportable
+        exportFilename="visits-q1"
+        exportLabel="Herunterladen"
+        exportSvgLabel="Als SVG"
+        exportPngLabel="Als PNG"
+      />,
+    );
+    const group = host.querySelector(".chart__export")!;
+    expect(group.getAttribute("aria-label")).toBe("Herunterladen");
+    expect([...group.querySelectorAll("button")].map((b) => b.textContent)).toEqual([
+      "Als SVG",
+      "Als PNG",
+    ]);
+    await act(async () => group.querySelector("button")!.click());
+    await vi.waitFor(() =>
+      expect(downloadChart).toHaveBeenCalledWith(host.querySelector("figure"), "svg", "visits-q1"),
+    );
+    expect(host.querySelector("figure")!.hasAttribute("exportable")).toBe(false);
   });
 });
 

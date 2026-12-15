@@ -73,6 +73,21 @@ export interface ChartFrameProps {
   defaultView?: ChartView;
   tableToggle?: boolean;
   tableToggleLabel?: string;
+  /**
+   * Offer a Download group after the table toggle: an SVG and a PNG button
+   * that save the chart as a reader sees it, its label as a title, its legend
+   * and its plot (the plot even in table view). Its code loads on the first
+   * click. Default false.
+   */
+  exportable?: boolean;
+  /** The saved file's name, without its extension. Default: the label, slugified (`revenue-by-month`). */
+  exportFilename?: string;
+  /** The Download group's accessible name. Default "Download". */
+  exportLabel?: string;
+  /** The SVG button's text. Default "SVG". */
+  exportSvgLabel?: string;
+  /** The PNG button's text. Default "PNG". */
+  exportPngLabel?: string;
   loading?: boolean;
   valueFormat?: ChartValueFormat;
   locale?: string;

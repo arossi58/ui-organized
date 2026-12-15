@@ -42,6 +42,10 @@ import {
 } from "./index.js";
 import Chart from "./internal/Chart.vue";
 
+// The Download buttons load this on click; the files themselves are charts-core's to test.
+const downloadChart = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock("@ui-organized/charts-core/download", () => ({ downloadChart }));
+
 beforeAll(() => installChartTestDom(window));
 
 const DATA = [
@@ -131,6 +135,73 @@ describe("textSize", () => {
     expect(
       [...doc.querySelectorAll(".chart__table thead th")].map((th) => th.textContent?.trim()),
     ).toContain("orders");
+  });
+});
+
+describe("exportable", () => {
+  it("adds nothing unless asked", async () => {
+    const el = await render(LineChart, {
+      label: "Revenue",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+    });
+    expect(el.querySelector(".chart__export")).toBeNull();
+  });
+
+  it("puts a named Download group after the table toggle, and saves the figure on click", async () => {
+    downloadChart.mockClear();
+    const el = await render(LineChart, {
+      label: "Revenue by month",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+      exportable: true,
+    });
+    const group = el.querySelector(".chart__controls")!.lastElementChild!;
+    expect(group.className).toBe("chart__export");
+    expect(group.getAttribute("role")).toBe("group");
+    expect(group.getAttribute("aria-label")).toBe("Download");
+    expect(group.previousElementSibling!.className).toBe("chart__view-toggle");
+    const [svg, png] = [...group.querySelectorAll("button")];
+    expect([svg!.textContent, png!.textContent]).toEqual(["SVG", "PNG"]);
+    svg!.click();
+    await nextTick();
+    await vi.waitFor(() => expect(downloadChart).toHaveBeenCalledTimes(1));
+    png!.click();
+    await vi.waitFor(() => expect(downloadChart).toHaveBeenCalledTimes(2));
+    const figure = el.querySelector("figure");
+    expect(downloadChart.mock.calls).toEqual([
+      [figure, "svg", undefined],
+      [figure, "png", undefined],
+    ]);
+  });
+
+  it("takes a file name and translated labels, and shows with the table toggle off", async () => {
+    downloadChart.mockClear();
+    const el = await render(DonutChart, {
+      label: "Visits",
+      data: [{ channel: "Direct", visits: 3 }],
+      index: "channel",
+      value: "visits",
+      tableToggle: false,
+      exportable: true,
+      exportFilename: "visits-q1",
+      exportLabel: "Herunterladen",
+      exportSvgLabel: "Als SVG",
+      exportPngLabel: "Als PNG",
+    });
+    const group = el.querySelector(".chart__export")!;
+    expect(group.getAttribute("aria-label")).toBe("Herunterladen");
+    expect([...group.querySelectorAll("button")].map((b) => b.textContent)).toEqual([
+      "Als SVG",
+      "Als PNG",
+    ]);
+    group.querySelector("button")!.click();
+    await vi.waitFor(() =>
+      expect(downloadChart).toHaveBeenCalledWith(el.querySelector("figure"), "svg", "visits-q1"),
+    );
+    expect(el.querySelector("figure")!.hasAttribute("exportable")).toBe(false);
   });
 });
 

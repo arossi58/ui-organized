@@ -9,6 +9,7 @@
     chartKeyClass,
     chartRootClass,
     chartScaleClass,
+    type ChartFileFormat,
     type ChartFrameKind,
     type ChartTextSize,
     type ChartPalette,
@@ -35,6 +36,11 @@
     onViewChange: (view: ChartView) => void;
     tableToggle?: boolean;
     tableToggleLabel?: string;
+    exportable?: boolean;
+    exportFilename?: string;
+    exportLabel?: string;
+    exportSvgLabel?: string;
+    exportPngLabel?: string;
     keyboard?: boolean;
     keyboardHint?: string;
     loading?: boolean;
@@ -64,6 +70,11 @@
     onViewChange,
     tableToggle = true,
     tableToggleLabel = CHART_TEXT.tableToggleLabel,
+    exportable = false,
+    exportFilename,
+    exportLabel = CHART_TEXT.exportLabel,
+    exportSvgLabel = CHART_TEXT.exportSvgLabel,
+    exportPngLabel = CHART_TEXT.exportPngLabel,
     keyboard = true,
     keyboardHint = CHART_TEXT.keyboardHint,
     loading = false,
@@ -81,6 +92,16 @@
   // React uses useId() here; this is Svelte's equivalent.
   const uid = $props.id();
   const hintId = `${uid}hint`;
+
+  // The download code loads on the first click, so a page whose charts aren't
+  // exportable never ships it.
+  function save(format: ChartFileFormat, event: MouseEvent) {
+    const figure = (event.currentTarget as HTMLElement).closest("figure");
+    if (!figure) return;
+    void import("@ui-organized/charts-core/download").then(({ downloadChart }) =>
+      downloadChart(figure, format, exportFilename),
+    );
+  }
 </script>
 
 <figure
@@ -98,7 +119,7 @@
       </span>
     {/if}
   </figcaption>
-  {#if legendItems || scale || tableToggle}
+  {#if legendItems || scale || tableToggle || exportable}
     <div class={CHART_CLASS.controls}>
       {#if legendItems}
         <ul class={CHART_CLASS.legend} aria-label={legendLabel}>
@@ -143,6 +164,12 @@
           aria-pressed={view === "table"}
           onclick={() => onViewChange(view === "table" ? "chart" : "table")}
         >{tableToggleLabel}</button>
+      {/if}
+      {#if exportable}
+        <div class={CHART_CLASS.export} role="group" aria-label={exportLabel}>
+          <button type="button" class={CHART_CLASS.exportButton} data-format="svg" onclick={(event) => save("svg", event)}>{exportSvgLabel}</button>
+          <button type="button" class={CHART_CLASS.exportButton} data-format="png" onclick={(event) => save("png", event)}>{exportPngLabel}</button>
+        </div>
       {/if}
     </div>
   {/if}
