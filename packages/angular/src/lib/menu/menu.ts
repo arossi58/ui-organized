@@ -53,6 +53,17 @@ import type { IconName } from "../icons/icon.js";
 /** The check glyph matches the standalone Checkbox. */
 const CHECK_ICON_SIZE = 16;
 
+/** Which end of a menu a keyboard open highlights. */
+type MenuEdge = "first" | "last";
+
+/** The keys that open a menu from its trigger, and the end each highlights. */
+const TRIGGER_KEYS: Partial<Record<string, MenuEdge>> = {
+  Enter: "first",
+  " ": "first",
+  ArrowDown: "first",
+  ArrowUp: "last",
+};
+
 interface MenuItemHandle {
   readonly element: HTMLElement;
   value(): string;
@@ -177,6 +188,7 @@ export class UioMenu implements OnInit, OnDestroy {
   private items: MenuItemHandle[] = [];
   private opener: HTMLElement | null = null;
   private applied = false;
+  private openEdge: MenuEdge | null = null;
 
   private readonly layer: DismissibleLayer = {
     surface: () => this.contentElement(),
@@ -252,13 +264,20 @@ export class UioMenu implements OnInit, OnDestroy {
     return this.opener ? this.partId("trigger") : null;
   }
 
-  show(): void {
+  /**
+   * Open the menu. `edge` is for a keyboard open: zag highlights the first item
+   * on Enter, Space or ArrowDown and the last on ArrowUp. A click passes none,
+   * and the menu opens with nothing highlighted.
+   */
+  show(edge: MenuEdge | null = null): void {
+    this.openEdge = edge;
     this.setOpen(true);
   }
   hide(): void {
     this.setOpen(false);
   }
   toggle(): void {
+    this.openEdge = null;
     this.setOpen(!this.open());
   }
 
@@ -316,9 +335,32 @@ export class UioMenu implements OnInit, OnDestroy {
     raiseSurface(ref);
     setSurfaceInteractive(ref, true);
     // Ark opens a menu with nothing highlighted; the first arrow key chooses.
+    // Opened from the keyboard, it highlights an end instead (see `show`).
     this.highlighted.set(null);
     this.contentElement()?.focus({ preventScroll: true });
     pushLayer(this.document, this.layer);
+    const edge = this.openEdge;
+    this.openEdge = null;
+    if (edge) this.highlightEdgeWhenRendered(edge);
+  }
+
+  /**
+   * A frame later, as zag does: a caller that renders its items only while the
+   * menu is open (`@if (menu.open())`, as a lazy menu's often do) has not
+   * rendered them yet when the menu opens.
+   */
+  private highlightEdgeWhenRendered(edge: MenuEdge): void {
+    const view = this.document.defaultView;
+    if (!view) return;
+    view.requestAnimationFrame(() => {
+      if (!this.open() || this.highlighted() !== null) return;
+      const items = this.ordered();
+      const navigable = items.map((item) => ({ disabled: item.disabled() }));
+      const next = items[moveHighlight(navigable, -1, edge === "first" ? 1 : -1)];
+      if (!next) return;
+      this.highlighted.set(next.value());
+      flushNow(this.appRef);
+    });
   }
 
   private applyClose(): void {
@@ -406,6 +448,7 @@ export class UioMenu implements OnInit, OnDestroy {
     "[attr.data-menubar-item]": "flag(inMenubar)",
     "(click)": "activate()",
     "(keydown)": "onKeydown($event)",
+    "(keyup)": "onKeyup($event)",
   },
 })
 export class UioMenuTrigger extends UioPart implements OnInit {
@@ -445,14 +488,21 @@ export class UioMenuTrigger extends UioPart implements OnInit {
   }
 
   /**
-   * Arrow keys open the menu, which is the APG behaviour and the one thing a
-   * click handler alone cannot give a keyboard user.
+   * Enter, Space and the arrow keys open the menu with an end highlighted, as
+   * zag's trigger does: the first item, or the last for ArrowUp. Prevented, so
+   * Enter and Space do not also click the button and toggle it shut.
    */
   protected onKeydown(event: KeyboardEvent): void {
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const edge = TRIGGER_KEYS[event.key];
+    if (!edge) return;
     event.preventDefault();
     this.menu?.rememberOpener(this.host.nativeElement);
-    this.menu?.show();
+    this.menu?.show(edge);
+  }
+
+  /** Space clicks a button on keyup, which the keydown above has already handled. */
+  protected onKeyup(event: KeyboardEvent): void {
+    if (event.key === " ") event.preventDefault();
   }
 }
 

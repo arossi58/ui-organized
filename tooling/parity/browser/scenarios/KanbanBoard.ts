@@ -64,6 +64,18 @@ const scenarios: BrowserScenario[] = [
     regions: [part("menu", "positioner")],
   }),
   board({
+    // Opened with Enter, the menu highlights its first item, as zag does.
+    name: "Move menu opened from the keyboard",
+    props: HELD,
+    steps: [
+      { do: "focus", target: move("venue") },
+      { do: "press", key: "Enter" },
+      { do: "awaitFocus", target: part("menu", "content") },
+      { do: "wait", target: `${part("menu", "item")}[data-highlighted]` },
+    ],
+    regions: [part("menu", "positioner")],
+  }),
+  board({
     name: "Move menu highlighted from the keyboard",
     props: HELD,
     steps: [
