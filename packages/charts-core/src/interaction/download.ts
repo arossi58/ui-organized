@@ -314,9 +314,6 @@ async function drawnSvg(figure: Element): Promise<string> {
   const plotWidth = () =>
     Number(figure.querySelector(`.${CHART_CLASS.plot} svg`)?.getAttribute("width")) || 0;
   const stage = figure.querySelector<HTMLElement>(`.${CHART_CLASS.stage}`);
-  if (figure.getAttribute("data-view") !== "table" || plotWidth() > 0 || !stage) {
-    return chartToSvg(figure);
-  }
   const view = figure.ownerDocument.defaultView!;
   const frame = () =>
     new Promise<void>((resolve) =>
@@ -324,6 +321,10 @@ async function drawnSvg(figure: Element): Promise<string> {
         ? view.requestAnimationFrame(() => resolve())
         : view.setTimeout(resolve, 16),
     );
+  if (figure.getAttribute("data-view") !== "table" || plotWidth() > 0 || !stage) {
+    await settled(figure, frame);
+    return chartToSvg(figure);
+  }
   const previous = stage.getAttribute("style");
   const width = figure.getBoundingClientRect().width;
   for (const [name, value] of [
@@ -356,6 +357,24 @@ async function drawnSvg(figure: Element): Promise<string> {
   } finally {
     if (previous === null) stage.removeAttribute("style");
     else stage.setAttribute("style", previous);
+  }
+}
+
+/**
+ * Wait until the plot's marks stop moving. A series hidden just before an
+ * export is still fading out for half a second, and a copy taken then draws
+ * it. d3 keeps a transition running or due on its element (`__transition`)
+ * and takes it off at the end. Unovis draws a change in the next frame, so
+ * that frame passes first. Two seconds at most: a live chart may never rest.
+ */
+async function settled(figure: Element, frame: () => Promise<void>): Promise<void> {
+  const moving = () =>
+    [...figure.querySelectorAll(`.${CHART_CLASS.plot} svg *`)].some(
+      (el) => (el as { __transition?: object }).__transition !== undefined,
+    );
+  for (let i = 0; i < 120; i++) {
+    await frame();
+    if (!moving()) return;
   }
 }
 

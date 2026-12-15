@@ -4418,3 +4418,29 @@ storyTest(
     await expect(page.locator(".chart__table tbody tr")).toHaveCount(12);
   },
 );
+
+// ── Interaction fixes (6.4.0) ───────────────────────────────────────────────
+
+storyTest(
+  "components-charts-line-chart--exportable",
+  "leaves out a series hidden just before the export, while it is still fading",
+  async (page) => {
+    await expect(page.locator(LINES)).toHaveCount(3);
+    const saved = page.waitForEvent("download");
+    await page.evaluate(() => {
+      document.querySelector<HTMLElement>('.chart__legend-item[data-series="refunds"]')!.click();
+      // Well inside the lines' transition.
+      setTimeout(
+        () =>
+          [...document.querySelectorAll<HTMLElement>(".chart__export button")]
+            .find((b) => b.textContent === "SVG")!
+            .click(),
+        60,
+      );
+    });
+    const early = await readSvg(page, readFileSync(await (await saved).path()).toString("utf8"));
+    await expect(page.locator(LINES)).toHaveCount(2);
+    const settled = await readSvg(page, (await download(page, "SVG")).body.toString("utf8"));
+    expect(early.marks).toBe(settled.marks);
+  },
+);
