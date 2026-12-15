@@ -396,11 +396,11 @@ interface IncidentGroup {
     <ng-template #stateTag let-state>
       <span
         uioTag
-        [variant]="tones[$any(state)]"
+        [variant]="tones[asState(state)]"
         [appearance]="'subtle'"
         [size]="'sm'"
-        [icon]="glyphs[$any(state)]"
-        >{{ stateLabels()[$any(state)] }}</span
+        [icon]="glyphs[asState(state)]"
+        >{{ stateLabels()[asState(state)] }}</span
       >
     </ng-template>
 
@@ -465,6 +465,10 @@ export class UioServiceStatus extends TitledBlockSection {
 
   protected readonly glyphs = STATE_GLYPHS;
   protected readonly tones = SERVICE_STATE_TONES;
+  /** The outlet's context is untyped: every caller passes a service state. */
+  protected asState(state: unknown): BlockServiceState {
+    return state as BlockServiceState;
+  }
   protected readonly groupTitleClass =
     "block-service-status__group-title text-strong-heading-small";
   protected readonly incidentTitleClass =

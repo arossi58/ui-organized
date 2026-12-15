@@ -251,7 +251,7 @@ export class UioListbox extends UioPart implements ControlValueAccessor {
   readonly valueChange = output<string[]>();
 
   /** `disabled` comes from the caller *or* from a reactive form's disabled state. */
-  protected readonly disabledInput = input(false, {
+  readonly disabledInput = input(false, {
     alias: "disabled",
     transform: booleanAttribute,
   });

@@ -97,7 +97,7 @@ import { internalGlyph as glyph } from "@ui-organized/angular";
               label="Sort by"
               [options]="columnOptions()"
               [value]="activeId()"
-              (valueChange)="chooseColumn($event)"
+              (valueChange)="$event !== undefined && chooseColumn($event)"
             ></div>
             <!--
               Disabled rather than hidden, as in the desktop menu: the sheet
@@ -113,7 +113,7 @@ import { internalGlyph as glyph } from "@ui-organized/angular";
               [disabled]="!activeId()"
               [options]="DIRECTIONS"
               [value]="activeId() ? direction() : ''"
-              (valueChange)="chooseDirection($event)"
+              (valueChange)="$event !== undefined && chooseDirection($event)"
             ></div>
           </div>
           <div uioSheetFooter>
@@ -317,7 +317,7 @@ export class UioTableSheetSection {
               class="data-table__sheet-sections"
               [items]="sections()"
               [value]="expanded() ?? []"
-              (valueChange)="expanded.set($event)"
+              (valueChange)="expanded.set($event ?? null)"
             ></div>
           </div>
           <div uioSheetFooter>

@@ -106,7 +106,7 @@ export class UioPricingFooter {}
               [aria-label]="periodLabel()"
               [items]="items"
               [value]="currentPeriod()"
-              (valueChange)="choose($event)"
+              (valueChange)="$event !== undefined && choose($event)"
             ></div>
             @if (currentBadge() != null) {
               <span uioTag variant="brand" appearance="subtle" shape="pill" size="sm">{{

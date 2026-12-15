@@ -228,7 +228,7 @@ export class UioProductHeaderContent {}
                           [label]="entry.option.label"
                           [options]="entry.option.values"
                           [value]="entry.value ?? ''"
-                          (valueChange)="choose(entry.option.name, $event)"
+                          (valueChange)="$event !== undefined && choose(entry.option.name, $event)"
                           [disabled]="unavailable()"
                         ></div>
                       </div>
@@ -288,7 +288,7 @@ export class UioProductHeaderContent {}
                           [aria-label]="entry.option.label"
                           [items]="entry.option.values"
                           [value]="entry.value ?? ''"
-                          (valueChange)="choose(entry.option.name, $event)"
+                          (valueChange)="$event !== undefined && choose(entry.option.name, $event)"
                           [disabled]="unavailable()"
                         ></div>
                       </div>
@@ -305,7 +305,7 @@ export class UioProductHeaderContent {}
                   [label]="quantityLabel()"
                   [size]="'lg'"
                   [value]="emptied() ? null : count()"
-                  (valueChange)="changeQuantity($event)"
+                  (valueChange)="$event !== undefined && changeQuantity($event)"
                   [min]="1"
                   [max]="most()"
                   [disabled]="unavailable()"

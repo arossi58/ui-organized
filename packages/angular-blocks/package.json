@@ -43,7 +43,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "ng-packagr -p ng-package.json && node scripts/copy-styles.mjs",
+    "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json && node scripts/copy-styles.mjs",
     "test": "vitest run",
     "test:smoke": "node ../../scripts/smoke-blocks.mjs angular",
     "lint": "eslint src/",

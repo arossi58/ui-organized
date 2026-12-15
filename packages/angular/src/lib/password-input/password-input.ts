@@ -141,7 +141,7 @@ export class UioPasswordInput extends UioPart implements ControlValueAccessor {
   readonly showToggle = input(true, { transform: booleanAttribute });
 
   /** `disabled` comes from the caller *or* from a reactive form's disabled state. */
-  protected readonly disabledInput = input(false, {
+  readonly disabledInput = input(false, {
     alias: "disabled",
     transform: booleanAttribute,
   });

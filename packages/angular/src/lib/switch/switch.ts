@@ -153,7 +153,7 @@ export class UioSwitch extends UioPart implements ControlValueAccessor {
   readonly checkedChange = output<boolean>();
 
   /** `disabled` comes from the caller *or* from a reactive form's disabled state. */
-  protected readonly disabledInput = input(false, { alias: "disabled" });
+  readonly disabledInput = input(false, { alias: "disabled" });
   private readonly formDisabled = signal(false);
   override readonly disabled: Signal<boolean> = computed(
     () => this.disabledInput() || this.formDisabled(),

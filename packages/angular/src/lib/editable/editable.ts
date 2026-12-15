@@ -242,11 +242,11 @@ export class UioEditable extends UioPart implements ControlValueAccessor {
    * overriding the base signals would put attributes on the root that no other
    * library emits. Same split as `readOnlyInput` on `UioNumberField`.
    */
-  protected readonly readOnlyInput = input(false, {
+  readonly readOnlyInput = input(false, {
     alias: "readOnly",
     transform: booleanAttribute,
   });
-  protected readonly disabledInput = input(false, {
+  readonly disabledInput = input(false, {
     alias: "disabled",
     transform: booleanAttribute,
   });

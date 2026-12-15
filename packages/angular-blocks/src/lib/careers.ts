@@ -139,7 +139,7 @@ interface GroupEntry {
               class="block-careers__tabs"
               [tabs]="tabs()"
               [value]="choice.selected()"
-              (valueChange)="choice.choose($event)"
+              (valueChange)="$event !== undefined && choice.choose($event)"
             ></div>
           }
           @if (drawn() === "select") {
@@ -150,7 +150,7 @@ interface GroupEntry {
                   [label]="filterLabel()"
                   [options]="choice.options()"
                   [value]="choice.selected()"
-                  (valueChange)="choice.choose($event)"
+                  (valueChange)="$event !== undefined && choice.choose($event)"
                 ></div>
               </div>
             </div>

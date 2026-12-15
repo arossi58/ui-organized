@@ -679,7 +679,9 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
     return draft?.key === field.key ? draft.text : readField(field, this.color());
   }
 
-  protected onFormatChange(next: string): void {
+  protected onFormatChange(next: string | undefined): void {
+    // The Select's `value` is a model that can be cleared; the notation can't.
+    if (next === undefined) return;
     this.draft.set(null);
     this.inputFormat.set(next as ColorNotation);
   }
@@ -750,14 +752,14 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
 
   protected readonly areaChannels = computed(() => {
     const channels = colorChannels(this.areaValue().format);
-    return [channels[1]!, channels[2]!];
+    return [channels[1]!, channels[2]!] as const;
   });
   protected readonly areaLabel = computed(
     () => `${this.areaChannels()[0]} and ${this.areaChannels()[1]}`,
   );
   protected readonly areaValueText = computed(() => {
     const [x, y] = this.areaChannels();
-    return `${x} ${this.channel(x!)}, ${y} ${this.channel(y!)}`;
+    return `${x} ${this.channel(x)}, ${y} ${this.channel(y)}`;
   });
 
   /** Every channel the DOM reports comes from the converted color. */

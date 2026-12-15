@@ -73,7 +73,7 @@ export class UioField extends UioPart {
    * computed below reads this one. See `withFieldsetDisabled` for why the
    * inheritance matters rather than merely being tidy.
    */
-  protected readonly disabledInput = input(false, {
+  readonly disabledInput = input(false, {
     alias: "disabled",
     transform: booleanAttribute,
   });
@@ -192,15 +192,15 @@ export class UioFieldControl extends UioPart implements ControlValueAccessor {
    * the point — a plain `disabled` written on the element would otherwise be
    * wiped by the host binding above on the first change-detection pass.
    */
-  protected readonly disabledInput = input(false, {
+  readonly disabledInput = input(false, {
     alias: "disabled",
     transform: booleanAttribute,
   });
-  protected readonly requiredInput = input(false, {
+  readonly requiredInput = input(false, {
     alias: "required",
     transform: booleanAttribute,
   });
-  protected readonly readOnlyInput = input(false, {
+  readonly readOnlyInput = input(false, {
     alias: "readOnly",
     transform: booleanAttribute,
   });

@@ -103,7 +103,7 @@ export class UioCollectionHeaderFeatured {}
                   uioTabs
                   [tabs]="tabs()"
                   [value]="filter.selected()"
-                  (valueChange)="filter.choose($event)"
+                  (valueChange)="$event !== undefined && filter.choose($event)"
                 ></div>
               </div>
             }

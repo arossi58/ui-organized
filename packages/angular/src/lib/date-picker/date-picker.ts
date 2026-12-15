@@ -412,7 +412,7 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy {
   readonly variant = input<DatePickerVariant>("default");
   readonly required = input(false, { transform: booleanAttribute });
   readonly readOnlyInput = input(false, { alias: "readOnly", transform: booleanAttribute });
-  protected readonly disabledInput = input(false, {
+  readonly disabledInput = input(false, {
     alias: "disabled",
     transform: booleanAttribute,
   });

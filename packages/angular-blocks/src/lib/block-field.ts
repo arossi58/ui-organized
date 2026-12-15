@@ -59,7 +59,7 @@ const PIN_PLACEHOLDER = "○";
           [disabled]="disabled()"
           [options]="options()"
           [value]="value()"
-          (valueChange)="valueChange.emit($event)"
+          (valueChange)="$event !== undefined && valueChange.emit($event)"
         ></div>
       }
       @case ("textarea") {

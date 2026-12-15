@@ -244,7 +244,7 @@ export class UioTagsInput extends UioPart implements ControlValueAccessor {
   override readonly readOnly = input(false, { transform: booleanAttribute });
 
   /** `disabled` comes from the caller *or* from a reactive form's disabled state. */
-  protected readonly disabledInput = input(false, {
+  readonly disabledInput = input(false, {
     alias: "disabled",
     transform: booleanAttribute,
   });

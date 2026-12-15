@@ -228,7 +228,7 @@ import type { IconName } from "@ui-organized/angular";
           <uio-menu #sortMenuSurface="uioMenu" align="end" class="data-table__sort-menu">
             <div uioMenuGroup>
               <div uioMenuGroupLabel>Sort by</div>
-              <div uioMenuRadioGroup [value]="activeSortId()" (valueChange)="chooseColumn($event)">
+              <div uioMenuRadioGroup [value]="activeSortId()" (valueChange)="$event !== null && chooseColumn($event)">
                 @for (column of sortableColumns(); track column.id) {
                   <div uioMenuRadioItem [value]="column.id">{{ headerOf(column) }}</div>
                 }
@@ -240,7 +240,7 @@ import type { IconName } from "@ui-organized/angular";
               <div
                 uioMenuRadioGroup
                 [value]="sortDirection()"
-                (valueChange)="chooseDirection($event)"
+                (valueChange)="$event !== null && chooseDirection($event)"
               >
                 <!--
                   Disabled rather than hidden: the choice is always part of the

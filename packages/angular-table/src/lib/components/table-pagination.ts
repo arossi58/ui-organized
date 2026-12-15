@@ -36,7 +36,7 @@ import { injectDataTable } from "../core/table-context.js";
           label="Rows per page"
           [value]="pageSizeValue()"
           [options]="sizeOptions()"
-          (valueChange)="table.table.setPageSize(+$event)"
+          (valueChange)="$event !== undefined && table.table.setPageSize(+$event)"
         ></div>
       </div>
     }

@@ -97,7 +97,7 @@ export function focusAfterRemoval(removedId: string): void {
           ariaLabel="Value"
           [items]="BOOLEAN_ITEMS"
           [value]="booleanValue()"
-          (valueChange)="setBoolean($event)"
+          (valueChange)="$event !== undefined && setBoolean($event)"
         ></div>
       }
       @case ("enum") {
@@ -136,7 +136,7 @@ export function focusAfterRemoval(removedId: string): void {
             label="Amount"
             [min]="1"
             [value]="numberAt(0)"
-            (valueChange)="setAt(0, $event)"
+            (valueChange)="$event !== undefined && setAt(0, $event)"
           ></div>
           <div
             uioSelect
@@ -144,7 +144,7 @@ export function focusAfterRemoval(removedId: string): void {
             label="Unit"
             [value]="condition().unit ?? 'day'"
             [options]="UNITS"
-            (valueChange)="setUnit($event)"
+            (valueChange)="$event !== undefined && setUnit($event)"
           ></div>
         </div>
       }
@@ -177,7 +177,7 @@ export function focusAfterRemoval(removedId: string): void {
             [size]="table.size()"
             [label]="arity() === 'two' ? 'Minimum' : 'Value'"
             [value]="numberAt(0)"
-            (valueChange)="setAt(0, $event)"
+            (valueChange)="$event !== undefined && setAt(0, $event)"
           ></div>
           @if (arity() === "two") {
             <div
@@ -185,7 +185,7 @@ export function focusAfterRemoval(removedId: string): void {
               [size]="table.size()"
               label="Maximum"
               [value]="numberAt(1)"
-              (valueChange)="setAt(1, $event)"
+              (valueChange)="$event !== undefined && setAt(1, $event)"
             ></div>
           }
         </div>
@@ -404,7 +404,7 @@ type ChipMenu = "field" | "operator";
       <div
         uioMenuRadioGroup
         [value]="condition().columnId"
-        (valueChange)="table.filters.changeField(condition().id, $event)"
+        (valueChange)="$event !== null && table.filters.changeField(condition().id, $event)"
       >
         @for (field of table.filters.fields(); track field.columnId) {
           <div uioMenuRadioItem [value]="field.columnId">{{ field.label }}</div>
@@ -423,7 +423,7 @@ type ChipMenu = "field" | "operator";
       <div
         uioMenuRadioGroup
         [value]="condition().operator"
-        (valueChange)="table.filters.update(condition().id, { operator: $event })"
+        (valueChange)="$event !== null && table.filters.update(condition().id, { operator: $event })"
       >
         @for (operator of operators(); track operator.id) {
           <div uioMenuRadioItem [value]="operator.id">{{ operator.label }}</div>

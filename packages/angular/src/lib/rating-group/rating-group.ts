@@ -200,11 +200,11 @@ export class UioRatingGroup extends UioPart implements ControlValueAccessor {
    * library emits. Same split, for the same reason, as `readOnlyInput` on
    * `UioNumberField`.
    */
-  protected readonly readOnlyInput = input(false, {
+  readonly readOnlyInput = input(false, {
     alias: "readOnly",
     transform: booleanAttribute,
   });
-  protected readonly disabledInput = input(false, {
+  readonly disabledInput = input(false, {
     alias: "disabled",
     transform: booleanAttribute,
   });

@@ -166,7 +166,7 @@ export class UioCheckboxCardGroup implements ControlValueAccessor {
   readonly ariaLabel = input<string | undefined>(undefined, { alias: "aria-label" });
   readonly valueChange = output<string[]>();
 
-  protected readonly disabledInput = input(false, { alias: "disabled", transform: booleanAttribute });
+  readonly disabledInput = input(false, { alias: "disabled", transform: booleanAttribute });
   private readonly formDisabled = signal(false);
   protected readonly disabled = computed(() => this.disabledInput() || this.formDisabled());
   protected readonly invalid = computed(() => !!this.error());

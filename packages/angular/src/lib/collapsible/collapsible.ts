@@ -63,7 +63,7 @@ export class UioCollapsible extends UioPart implements OnInit {
    * **root** reports no such attribute — only the trigger and the panel do.
    * Same split, for the same reason, as `UioAccordion`'s.
    */
-  protected readonly disabledInput = input(false, {
+  readonly disabledInput = input(false, {
     alias: "disabled",
     transform: booleanAttribute,
   });

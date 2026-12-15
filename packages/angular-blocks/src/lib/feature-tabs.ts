@@ -144,7 +144,7 @@ export class UioFeatureTabsItemMedia {
               [multiple]="false"
               [headingLevel]="triggerLevel()"
               [value]="openValue()"
-              (valueChange)="onOpenChange($event)"
+              (valueChange)="$event !== undefined && onOpenChange($event)"
               [items]="accordionItems()"
             ></div>
             @if (hasMedia()) {
@@ -220,7 +220,7 @@ export class UioFeatureTabsItemMedia {
             uioTabs
             class="block-feature-tabs__tabs"
             [value]="selectedKey()"
-            (valueChange)="select(+$event)"
+            (valueChange)="$event !== undefined && select(+$event)"
             [tabs]="tabItems()"
           ></div>
         }

@@ -157,7 +157,7 @@ interface TaskEntry {
           [aria-label]="filterLabel()"
           [items]="segments"
           [value]="chosen()"
-          (valueChange)="choose($event)"
+          (valueChange)="$event !== undefined && choose($event)"
         ></div>
       </div>
     }
