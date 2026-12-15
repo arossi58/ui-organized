@@ -106,6 +106,7 @@ function starter({
     "node_modules/@ui-organized/core/token-contract.json",
     JSON.stringify({ tokens: contract }),
   );
+  write("node_modules/lucide-react/package.json", JSON.stringify({ name: "lucide-react" }));
   write("index.html", PAGE);
   write("src/main.tsx", ENTRY);
   write("src/index.css", "body { margin: 0; }\n");
@@ -299,6 +300,7 @@ describe("uiorg theme, into a starter", () => {
       "node_modules/@ui-organized/angular/package.json",
       JSON.stringify({ name: "@ui-organized/angular", version: "6.1.0" }),
     );
+    write("node_modules/@ng-icons/lucide/package.json", JSON.stringify({ name: "@ng-icons/lucide" }));
     write(
       "angular.json",
       JSON.stringify({

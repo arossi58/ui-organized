@@ -209,7 +209,10 @@ describe("uiorg create", () => {
     expect(await create(dir, "--framework", "react", "--theme", TEAL, "--offline")).toBe(0);
     expect(read(dir, "src/theme/theme.css")).toContain("Kitchen Sink Teal");
     expect(read(dir, "index.html")).toContain("family=Oswald");
-    expect(out.join("")).toContain("Nothing else to do");
+    // --no-install: the icon set is in package.json, not node_modules.
+    expect(out.join("")).not.toContain("lucide-react installed");
+    expect(out.join("")).toContain("lucide-react is in package.json");
+    expect(out.join("")).toContain("but not installed yet");
   });
 
   it("writes into a folder that holds only .git", async () => {
