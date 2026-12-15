@@ -136,7 +136,8 @@ export const barChartExamples: UsageExampleSet = {
         locale="en-US"
       />
     ),
-    // Six series in four shades: fees and tax both take Other's grey.
+    // Six series: fees and tax leave the brand's shades for the categorical palette,
+    // so the chart no longer reads as the brand.
     Dont: () => (
       <BarChart
         label="Revenue and deductions"

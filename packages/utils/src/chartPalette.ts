@@ -37,7 +37,7 @@ export interface ModePair {
 export const CHART_SLOT_COUNT = 14;
 /** Slices a donut keeps before the rest fold into Other (charts-core's `DONUT_SLOTS`). */
 export const CHART_DONUT_SLOTS = 8;
-/** Shades in the branded palette. A fifth series takes `--color-chart-other`. */
+/** Shades in the branded palette. A fifth series continues the categorical palette at slot 5. */
 export const CHART_BRAND_SHADES = 4;
 /** Steps in a sequential scale. */
 export const CHART_SEQ_STEPS = 7;

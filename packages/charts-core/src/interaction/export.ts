@@ -51,11 +51,14 @@ export interface SerializeChartSvgOptions {
  *
  * A chart in the brand palette re-points its slots and sequential steps at the
  * brand tokens on its root, so a mark painted with a slot changes with both.
- * Its list names the brand tokens in their place, so each mark has one.
+ * Its list names the brand tokens in the first four slots' place and the
+ * categorical slots after them, so each mark has one.
  */
 const colorTokens = (brand: boolean) => [
   ...(brand
-    ? Array.from({ length: BRAND_SLOTS }, (_, i) => `--color-chart-brand-${i + 1}`)
+    ? Array.from({ length: CHART_SLOTS }, (_, i) =>
+        i < BRAND_SLOTS ? `--color-chart-brand-${i + 1}` : `--color-chart-${i + 1}`,
+      )
     : Array.from({ length: CHART_SLOTS }, (_, i) => `--color-chart-${i + 1}`)),
   "--color-chart-other",
   "--color-chart-brand",

@@ -136,8 +136,9 @@ export const HalfDonut: Story = {
 };
 
 /**
- * `palette="brand"`: slices in four shades of the brand. Past four, the
- * smallest fold into Other, so the ring keeps three slices of its own.
+ * `palette="brand"`: slices in four shades of the brand. A fifth slice and on
+ * continue the categorical palette, and past eight the smallest fold into
+ * Other, as in the categorical palette.
  */
 export const BrandPalette: Story = {
   render: ({ textSize }) => (

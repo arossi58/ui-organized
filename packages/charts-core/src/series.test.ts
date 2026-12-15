@@ -80,15 +80,22 @@ describe("donutCategories", () => {
     expect(cats.slice(0, 7).map((c) => c.color)).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 
-  it("folds past the palette's size when it has fewer than eight: four in the brand palette", () => {
-    expect(paletteSlots("brand")).toBe(BRAND_SLOTS);
+  it("gives the brand palette the categorical palette's size: it carries on past the four shades", () => {
+    expect(paletteSlots("brand")).toBe(CHART_SLOTS);
     expect(paletteSlots("categorical")).toBe(CHART_SLOTS);
     expect(paletteSlots(undefined)).toBe(CHART_SLOTS);
+    const cats = donutCategories(rows(6), "name", "v", [], "Other", paletteSlots("brand"));
+    expect(cats.map((c) => c.color)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(donutCategories(rows(10), "name", "v", [], "Other", paletteSlots("brand"))).toHaveLength(
+      8,
+    );
+  });
+
+  it("still folds past the palette's size when it has fewer than eight", () => {
     const cats = donutCategories(rows(6), "name", "v", [], "Other", BRAND_SLOTS);
     expect(cats.map((c) => c.color)).toEqual([1, 2, 3, "other"]);
     expect(cats.at(-1)!.value).toBe(3 + 2 + 1);
     expect(donutCategories(rows(4), "name", "v", [], "Other", BRAND_SLOTS)).toHaveLength(4);
-    expect(donutCategories(rows(10), "name", "v", [], "Other", CHART_SLOTS)).toHaveLength(8);
   });
 
   it("keeps slots when a category is hidden", () => {

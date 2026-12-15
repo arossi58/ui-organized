@@ -170,7 +170,7 @@ describe("exportable", () => {
 });
 
 describe("palette", () => {
-  it("marks the figure for the brand palette, and folds a branded donut past its fourth slice", async () => {
+  it("marks the figure for the brand palette, and keeps a branded donut's slices past the fourth", async () => {
     let el = await render(LineChart as never, {
       label: "Revenue",
       data: DATA,
@@ -195,7 +195,9 @@ describe("palette", () => {
       "Direct",
       "Search",
       "Social",
-      "Other",
+      "Email",
+      "Referral",
+      "Display",
     ]);
   });
 });

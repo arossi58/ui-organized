@@ -673,7 +673,7 @@ class PaletteHost {
 }
 
 describe("palette", () => {
-  it("marks the figure for the brand palette, follows the input, and folds a branded donut past its fourth slice", async () => {
+  it("marks the figure for the brand palette, follows the input, and keeps a branded donut's slices past the fourth", async () => {
     TestBed.configureTestingModule({
       imports: [PaletteHost],
       providers: [provideZonelessChangeDetection()],
@@ -692,7 +692,7 @@ describe("palette", () => {
       [...root.querySelectorAll("#donut .chart__table tbody th")].map((th) =>
         th.textContent?.trim(),
       ),
-    ).toEqual(["Direct", "Search", "Social", "Other"]);
+    ).toEqual(["Direct", "Search", "Social", "Email", "Referral", "Display"]);
   });
 });
 

@@ -9,12 +9,19 @@ import type {
 /** How many categorical slots the palette has. A fifteenth series folds into "other". */
 export const CHART_SLOTS = 14;
 
-/** How many shades the brand palette has. A fifth series takes the "other" grey. */
+/**
+ * How many shades the brand palette has. A fifth series and on continue the
+ * categorical palette from slot 5.
+ */
 export const BRAND_SLOTS = 4;
 
-/** How many colours `palette` has before a series takes the "other" grey. */
-export function paletteSlots(palette: ChartPalette | undefined): number {
-  return palette === "brand" ? BRAND_SLOTS : CHART_SLOTS;
+/**
+ * How many colours `palette` has before a series takes the "other" grey. The
+ * same in both: the brand palette replaces only slots 1 to 4, and the
+ * categorical palette carries on past them.
+ */
+export function paletteSlots(_palette?: ChartPalette): number {
+  return CHART_SLOTS;
 }
 
 /**

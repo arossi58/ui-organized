@@ -940,11 +940,11 @@ storyTest(
 
 storyTest(
   "components-charts-donut-chart--brand-palette",
-  "keeps three slices and folds the rest into Other",
+  "keeps every slice: four brand shades, then the categorical palette",
   async (page) => {
     const items = page.locator(".chart__legend-item");
-    await expect(items).toHaveCount(4);
-    await expect(items.last()).toContainText("Other");
+    await expect(items).toHaveCount(6);
+    await expect(items.last()).toContainText("Japan");
   },
 );
 

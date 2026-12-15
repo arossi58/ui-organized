@@ -125,7 +125,8 @@ export const donutChartExamples: UsageExampleSet = {
         locale="en-US"
       />
     ),
-    // Eleven sources in four shades: eight of them fold into Other.
+    // Eleven sources: four in the brand's shades, three in the categorical palette
+    // and four folded into Other, so the ring no longer reads as the brand.
     Dont: () => (
       <DonutChart
         label="Visits by source"

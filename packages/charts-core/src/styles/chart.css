@@ -49,8 +49,9 @@
   --chart-leading-legend: var(--type-leading-body-large);
 }
 
-/* The brand palette (palette="brand"): four shades of the brand, then Other's
-   grey, and the sequential scale in the brand's hue. It re-points the slots on
+/* The brand palette (palette="brand"): four shades of the brand in slots 1 to
+   4, then the categorical palette from slot 5 on, and the sequential scale in
+   the brand's hue. It re-points the slots on
    the root, where vis.css hands them to Unovis, so every mark, legend key and
    scale step follows with no change to how a chart picks its colours. The
    diverging scale is the same in both palettes. */
@@ -59,16 +60,6 @@
   --color-chart-2: var(--color-chart-brand-2);
   --color-chart-3: var(--color-chart-brand-3);
   --color-chart-4: var(--color-chart-brand-4);
-  --color-chart-5: var(--color-chart-other);
-  --color-chart-6: var(--color-chart-other);
-  --color-chart-7: var(--color-chart-other);
-  --color-chart-8: var(--color-chart-other);
-  --color-chart-9: var(--color-chart-other);
-  --color-chart-10: var(--color-chart-other);
-  --color-chart-11: var(--color-chart-other);
-  --color-chart-12: var(--color-chart-other);
-  --color-chart-13: var(--color-chart-other);
-  --color-chart-14: var(--color-chart-other);
   --color-chart-seq-1: var(--color-chart-brand-seq-1);
   --color-chart-seq-2: var(--color-chart-brand-seq-2);
   --color-chart-seq-3: var(--color-chart-brand-seq-3);

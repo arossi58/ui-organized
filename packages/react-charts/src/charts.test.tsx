@@ -221,7 +221,7 @@ describe("palette", () => {
     expect(figure({ palette: "brand" })).toBe("chart chart--line chart--palette-brand");
   });
 
-  it("folds a branded donut past its fourth slice, where the brand palette ends", async () => {
+  it("keeps a branded donut's slices past the fourth, in the categorical palette", async () => {
     const data = ["Direct", "Search", "Social", "Email", "Referral", "Display"].map((channel, i) => ({
       channel,
       visits: 60 - i * 10,
@@ -233,7 +233,9 @@ describe("palette", () => {
       "Direct",
       "Search",
       "Social",
-      "Other",
+      "Email",
+      "Referral",
+      "Display",
     ]);
   });
 });

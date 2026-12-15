@@ -63,7 +63,7 @@ export interface ChartFrameProps {
    * Which colours the series take. `"categorical"`, the default, is the
    * fourteen-colour palette, led by the brand. `"brand"` is four shades of the
    * brand, for a chart that should read as the brand: a fifth series and on
-   * are grey, a donut folds past its fourth slice, and a chart coloured by
+   * continue the categorical palette from slot 5, and a chart coloured by
    * value uses the brand's hue. Keep to `"categorical"` when the reader
    * compares more than four series.
    */

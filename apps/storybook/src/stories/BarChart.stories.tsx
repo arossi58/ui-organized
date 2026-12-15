@@ -235,7 +235,7 @@ export const TextSizes: Story = {
 
 /**
  * `palette="brand"`: four shades of the brand, for a chart that should read as
- * the brand. A fifth series would be grey.
+ * the brand. A fifth series would continue the categorical palette.
  */
 export const BrandPalette: Story = {
   render: ({ textSize }) => (

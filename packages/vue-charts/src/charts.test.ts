@@ -222,7 +222,7 @@ describe("palette", () => {
     );
   });
 
-  it("folds a branded donut past its fourth slice", async () => {
+  it("keeps a branded donut's slices past the fourth", async () => {
     const el = await render(DonutChart, {
       label: "Visits",
       data: ["Direct", "Search", "Social", "Email", "Referral", "Display"].map((channel, i) => ({
@@ -237,7 +237,9 @@ describe("palette", () => {
       "Direct",
       "Search",
       "Social",
-      "Other",
+      "Email",
+      "Referral",
+      "Display",
     ]);
   });
 });
