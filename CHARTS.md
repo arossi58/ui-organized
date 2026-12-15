@@ -389,7 +389,7 @@ font file outweighs the chart.
 **Cost.** The download code is its own entry, `@ui-organized/charts-core/download`,
 and each adapter's click handler reaches it through a dynamic `import()`. Every
 bundler the smokes use (Vite for React, Svelte and Vue; the Angular CLI's
-esbuild) splits it into a lazy chunk of about 6 KB gzip that a page loads on
+esbuild) splits it into a lazy chunk of about 6.5 KB gzip that a page loads on
 the first click. The smoke allows that one lazy chunk, told by a message only
 it has, and weighs what the page loads. What every page pays is the buttons'
 markup and the `import()` call, with Vite's preload helper: under 1 KB gzip
