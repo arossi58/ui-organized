@@ -221,11 +221,46 @@ export function floorColumns<T extends RowData>(
 }
 
 /**
+ * A label's text at its full width, in fractional pixels, or 0 where there is no
+ * layout to ask. A range over the text measures the text itself, which keeps its
+ * whole width under an ellipsis, so it reads past the truncation.
+ */
+function textWidth(label: HTMLElement): number {
+  const doc = label.ownerDocument;
+  if (!doc || typeof doc.createRange !== "function") return 0;
+  const range = doc.createRange();
+  range.selectNodeContents(label);
+  const width =
+    typeof range.getBoundingClientRect === "function" ? range.getBoundingClientRect().width : 0;
+  range.detach?.();
+  return Number.isFinite(width) ? width : 0;
+}
+
+const rectWidth = (element: HTMLElement): number =>
+  typeof element.getBoundingClientRect === "function" ? element.getBoundingClientRect().width : 0;
+
+/**
+ * A header's content at its natural width: the inner wrapper with the label's
+ * shortfall added back. Read in fractional pixels as well as whole ones, and the
+ * larger kept. `scrollWidth` and `clientWidth` round, so a label 63.4px wide read
+ * as 63, the floor came out 0.4px short, and the header showed "Stat…".
+ */
+function headerWidth(inner: HTMLElement, label: HTMLElement): number {
+  const whole = inner.scrollWidth + label.scrollWidth - label.clientWidth;
+  const text = textWidth(label);
+  const box = rectWidth(inner);
+  // No layout (a DOM without one), or a transformed ancestor scaling the
+  // rects but not the whole-pixel sizes: keep to the whole-pixel reading.
+  if (!(text > 0) || Math.abs(box - inner.offsetWidth) > 1) return whole;
+  const fractional = box + Math.max(0, text - rectWidth(label));
+  return Math.max(whole, fractional);
+}
+
+/**
  * The cells' padding and each header's natural width, read from the rendered
  * table in `root`, or undefined when there is no cell yet (card mode, or before
- * the first render). A truncated label reports its full width as `scrollWidth`,
- * so the natural width is the header's content with the label's shortfall
- * added back.
+ * the first render). Widths round up to whole pixels, never down, so a floor is
+ * never a fraction too narrow for its header.
  */
 export function measureCells(root: Element | null | undefined): CellMetrics | undefined {
   const cell = root?.querySelector(".data-table__head-cell, .data-table__cell");
@@ -238,9 +273,8 @@ export function measureCells(root: Element | null | undefined): CellMetrics | un
     const inner = th.querySelector<HTMLElement>(".data-table__head-inner");
     const label = th.querySelector<HTMLElement>(".data-table__head-label");
     if (!inner || !label) continue;
-    headers[th.dataset.columnId!] = Math.ceil(
-      inner.scrollWidth + label.scrollWidth - label.clientWidth,
-    );
+    // Less a hair of float noise, so a width that is whole already stays put.
+    headers[th.dataset.columnId!] = Math.ceil(headerWidth(inner, label) - 0.001);
   }
   return { paddingX, headers };
 }
@@ -249,6 +283,9 @@ export function measureCells(root: Element | null | undefined): CellMetrics | un
  * Calls `onChange` with the table's cell metrics now and whenever they change.
  * Observed through the header row's size, which changes with the padding (a
  * theme's spacing scale moves its height too) and the type, and the root's.
+ * A web font that loads after the first measure changes the labels' widths but
+ * neither of those sizes, so the metrics are read again once the document's
+ * fonts are ready and whenever more of them finish loading.
  * Returns the cleanup.
  */
 export function watchCells(
@@ -265,11 +302,21 @@ export function watchCells(
     last = key;
     onChange(next);
   };
+  let live = true;
+  const reread = () => {
+    if (live) read();
+  };
   read();
-  if (typeof ResizeObserver === "undefined") return () => {};
-  const observer = new ResizeObserver(read);
-  observer.observe(root);
+  const fonts = root.ownerDocument?.fonts;
+  fonts?.ready?.then(reread, () => {});
+  fonts?.addEventListener?.("loadingdone", reread);
+  const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(reread);
+  observer?.observe(root);
   const head = root.querySelector("thead");
-  if (head) observer.observe(head);
-  return () => observer.disconnect();
+  if (head) observer?.observe(head);
+  return () => {
+    live = false;
+    observer?.disconnect();
+    fonts?.removeEventListener?.("loadingdone", reread);
+  };
 }
