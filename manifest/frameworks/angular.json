@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-15T17:26:38.661Z",
+  "generatedAt": "2026-12-15T18:13:19.212Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -8877,6 +8877,40 @@
           "description": "What they call one that closed below."
         },
         {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
+        },
+        {
           "name": "grid",
           "type": "boolean",
           "required": false
@@ -9050,8 +9084,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioCandlestickChart] -->",
-      "propSignatureHash": "sha256:4c0e3e746f1b4f52",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:f477208ad506dfb5",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -9117,6 +9151,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -9267,8 +9335,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioComposedChart] -->",
-      "propSignatureHash": "sha256:a2b437bd6af1de39",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:0cf8a13d261fbb63",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -9310,6 +9378,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -9446,8 +9548,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioDistributionChart] -->",
-      "propSignatureHash": "sha256:5dc8a950d5b09cec",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:e386e2350dad3a45",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -9507,6 +9609,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -9641,8 +9777,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioDonutChart] -->",
-      "propSignatureHash": "sha256:ca1ecee25a86d753",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:968d5823416c678c",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -9685,6 +9821,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -9835,8 +10005,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioDotChart] -->",
-      "propSignatureHash": "sha256:abfb487ad80cdd05",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:f388753942b549d5",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -9890,6 +10060,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -10032,8 +10236,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioFunnelChart] -->",
-      "propSignatureHash": "sha256:9e4ef3a23137d6ca",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:25d6e722fe30804c",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -10099,6 +10303,40 @@
           "name": "endLabel",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -10246,8 +10484,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioGanttChart] -->",
-      "propSignatureHash": "sha256:ff1c48fef9615472",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:e6d1832c00ce3a6e",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -10305,6 +10543,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -10453,8 +10725,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioGaugeChart] -->",
-      "propSignatureHash": "sha256:e0191a8980582cc5",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:2c0023d58f949ea8",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -10498,6 +10770,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -10640,8 +10946,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioHeatmapChart] -->",
-      "propSignatureHash": "sha256:b47275a6df83e8fc",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:dcb6cf50e2ed7a1f",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -10697,6 +11003,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -10833,8 +11173,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioHistogramChart] -->",
-      "propSignatureHash": "sha256:87e44c8d662a1c6f",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:54fba3d99208fc28",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -10890,6 +11230,40 @@
           "type": "string",
           "required": false,
           "description": "What the table and the readout call the direction."
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "from",
@@ -11098,8 +11472,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioMapChart] -->",
-      "propSignatureHash": "sha256:5da73206a7a79792",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:a43dd0ba8ec258fc",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartTopology": "{ type: string; objects: Record<string, { type: string }>; arcs: readonly unknown[]; transform?: { scale: readonly number[]; translate: readonly number[] }; bbox?: readonly number[] }",
@@ -11150,6 +11524,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -11304,8 +11712,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioMarimekkoChart] -->",
-      "propSignatureHash": "sha256:93d6dcd4dc4a047c",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:b5feb8d1f47e4809",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -11350,6 +11758,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "group",
@@ -11516,8 +11958,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioNetworkChart] -->",
-      "propSignatureHash": "sha256:82c6e6f9dbb2e921",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:50c5bbb6f0243ca2",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -11561,6 +12003,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -11691,8 +12167,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioRadarChart] -->",
-      "propSignatureHash": "sha256:d7d1be693b628d3c",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:aff937575fc00b69",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -11737,6 +12213,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -11873,8 +12383,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioRadialChart] -->",
-      "propSignatureHash": "sha256:47c9aa3032f7aa10",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:1872c393d444ead3",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -11913,6 +12423,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -12061,8 +12605,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioSankeyChart] -->",
-      "propSignatureHash": "sha256:0dcb9518d8f027b4",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:4532bcbb56bb2e8f",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -12111,6 +12655,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -12309,8 +12887,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioScatterChart] -->",
-      "propSignatureHash": "sha256:59548da68ab2ab28",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:3ff60065df731f78",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -12427,6 +13005,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -12581,8 +13193,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioSunburstChart] -->",
-      "propSignatureHash": "sha256:d84ee15e9fc90f36",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:bc94408ee1b7ce31",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -12620,6 +13232,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -12762,8 +13408,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioTreeChart] -->",
-      "propSignatureHash": "sha256:f648bf4691d2fdb1",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:11b5e71736055f5a",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -12807,6 +13453,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -12967,8 +13647,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioTreemapChart] -->",
-      "propSignatureHash": "sha256:c47d18aa9365e1bd",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:f1311e8ebea1c47b",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -13012,6 +13692,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "height",
@@ -13155,8 +13869,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioWaffleChart] -->",
-      "propSignatureHash": "sha256:b64467e2a6726ef6",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:eeced3258c0678ed",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>"
@@ -13206,6 +13920,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -13380,8 +14128,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioWaterfallChart] -->",
-      "propSignatureHash": "sha256:6510445bfefb39b0",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:76699140b6cc29a5",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -13432,6 +14180,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -13576,8 +14358,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioAreaChart] -->",
-      "propSignatureHash": "sha256:654d87238d4a7ea5",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:0fe891fe7121ffc5",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -13624,6 +14406,40 @@
           "name": "description",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -13780,8 +14596,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioBarChart] -->",
-      "propSignatureHash": "sha256:9217e510f9655a99",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:db51631e5333c96d",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
@@ -13846,6 +14662,40 @@
           "required": false,
           "defaultValue": "false",
           "description": "Name each series, with its last value, beside its line's last point."
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false",
+          "description": "Offer a Download group after the table toggle: an SVG and a PNG button that save the chart as a reader sees it, its label as a title, its legend and its plot (the plot even in table view)."
+        },
+        {
+          "name": "exportFilename",
+          "type": "string",
+          "required": false,
+          "description": "The saved file's name, without its extension."
+        },
+        {
+          "name": "exportLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportLabel",
+          "description": "The Download group's accessible name."
+        },
+        {
+          "name": "exportPngLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportPngLabel",
+          "description": "The PNG button's text."
+        },
+        {
+          "name": "exportSvgLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "CHART_TEXT.exportSvgLabel",
+          "description": "The SVG button's text."
         },
         {
           "name": "grid",
@@ -14004,8 +14854,8 @@
         }
       ],
       "usageSnippet": "<!-- figure[uioLineChart] -->",
-      "propSignatureHash": "sha256:266d5953a233daa8",
-      "lastSyncedAt": "2026-12-15T17:26:38.661Z",
+      "propSignatureHash": "sha256:23373edc7fb9ff8a",
+      "lastSyncedAt": "2026-12-15T18:13:19.212Z",
       "status": "draft",
       "referencedTypes": {
         "ChartDatum": "Record<string, unknown>",
