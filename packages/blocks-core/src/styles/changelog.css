@@ -219,9 +219,9 @@
 }
 
 /* The link at the end of a line: a 24px square in the text's line, so a line
-   with one is no taller than one without. Two classes, to hold over Button's
-   own size in either import order. */
-.block-changelog .block-changelog__change-link {
+   with one is no taller than one without. Three classes, to hold over Button's
+   own size (`.btn--icon-only.btn--sm`, two) in either import order. */
+.block-changelog .block-changelog__change .block-changelog__change-link {
   inline-size: var(--spacing-space-06);
   block-size: var(--spacing-space-06);
   margin-block: calc((var(--type-leading-body-medium) - var(--spacing-space-06)) / 2);

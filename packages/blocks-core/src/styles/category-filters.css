@@ -134,17 +134,24 @@
 }
 
 /* The groups sit flush with the title: the accordion's own inline padding
-   would indent them. Two classes, over Accordion's in either import order. */
-.block-category-filters__groups .accordion__trigger {
+   would indent them. Three classes, over Accordion's two (`.accordion--md
+   .accordion__trigger`) in either import order. The body is in the block, or
+   in the Sheet it is portalled to. */
+.block-category-filters .block-category-filters__groups .accordion__trigger,
+.block-category-filters__sheet .block-category-filters__groups .accordion__trigger {
   padding-inline: 0;
 }
 
-.block-category-filters__groups .accordion__content {
+.block-category-filters .block-category-filters__groups .accordion__content,
+.block-category-filters__sheet .block-category-filters__groups .accordion__content {
   padding-inline: 0;
 }
 
-/* The checkboxes sit as far apart as RadioGroup sets its radios. */
-.block-category-filters__options {
+/* The checkboxes sit as far apart as RadioGroup sets its radios. Two classes:
+   the radios' list is a RadioGroup, whose own gap must lose in either import
+   order. */
+.block-category-filters .block-category-filters__options,
+.block-category-filters__sheet .block-category-filters__options {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-space-02);

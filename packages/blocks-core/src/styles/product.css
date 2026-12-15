@@ -51,13 +51,21 @@
   gap: var(--spacing-space-02);
 }
 
+/* A rating that is a link is a Button too, whose own display and gap must
+   lose in either import order. */
+.block-product__rating.btn {
+  display: flex;
+  gap: var(--spacing-space-02);
+}
+
 .block-product__stars {
   display: inline-flex;
 }
 
-/* The stars are shown, never set: no pointer of their own. Two classes, over
-   RatingGroup's cursor in either import order. */
-.block-product__stars .rating-group__item {
+/* The stars are shown, never set: no pointer of their own. Three classes,
+   over RatingGroup's two (`.rating-group__item[data-readonly]`) in either
+   import order. */
+.block-product__rating .block-product__stars .rating-group__item {
   cursor: inherit;
 }
 
