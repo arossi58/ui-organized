@@ -15,7 +15,7 @@ export const CHART_ACCESSIBILITY = [
 export const ZOOM_CHART_ACCESSIBILITY = [
   CHART_ACCESSIBILITY[0]!,
   CHART_ACCESSIBILITY[1]!,
-  "The plot is one tab stop: the arrow keys step through its readouts and each step is announced; with zoom on, plus and minus zoom, 0 shows every row, and each new range is announced.",
+  "The plot is one tab stop: the arrow keys step through its readouts; with zoom on, plus and minus zoom, 0 shows every row, and each range is announced.",
   CHART_ACCESSIBILITY[3]!,
 ];
 
@@ -36,7 +36,6 @@ export const lineChartUsage: UsageGuide = {
     "The shape of the trend matters more than any single value.",
     "Several series change between two points, or swap ranks over time: a slope or a bump chart, each line named at its end.",
     "A forecast or an estimate is shown with the range it may fall in.",
-    "Many rows, such as a year of days, where the reader picks the stretch to read closely: turn on zoom.",
   ],
   avoid: [
     {
@@ -52,6 +51,9 @@ export const lineChartUsage: UsageGuide = {
     },
     {
       text: "For values that update on their own, unless a control beside the chart pauses them; keep a live chart to its latest rows.",
+    },
+    {
+      text: "For a long run of rows squeezed into one view; turn on zoom so the reader can pick the stretch to read.",
     },
   ],
   guidance: [
@@ -80,7 +82,6 @@ export const lineChartUsage: UsageGuide = {
       dont: "Draw the range's bounds as two more series, which take colours and legend entries as if they were data.",
       example: "range",
     },
-    ZOOM_GUIDANCE,
   ],
   accessibility: ZOOM_CHART_ACCESSIBILITY,
   content: [
