@@ -74,7 +74,7 @@ export interface ChartSync {
 
 /**
  * Bind `plot`'s chart to its sync group. Hover is read from the plot: after a
- * mouse move, once the renderer has found the row under the pointer, its step
+ * mouse move, in the next animation frame, the step under the pointer
  * (`stepAt`) is passed on; leaving the plot clears the group.
  */
 export function bindSync(
@@ -126,10 +126,10 @@ export function bindSync(
       target.clear();
       following = false;
     }
-    // A crosshair finds its row in an animation frame of its own, asked for in
-    // this same move; this one runs after it.
+    // The row is read from the move's point where the chart can (a
+    // crosshair's), so it never waits on the frame Unovis takes it in.
     const read = () => {
-      if (!driving) send(valueOf(target, target.stepAt(event.target)));
+      if (!driving) send(valueOf(target, target.stepAt(event.target, event)));
     };
     if (!view?.requestAnimationFrame) return read();
     view.cancelAnimationFrame(frame);
@@ -154,10 +154,12 @@ export function bindSync(
     followed = undefined;
     if (next) {
       leave = joinSyncGroup(next, member);
-      plot.addEventListener("mousemove", onMouseMove);
+      // In the capture phase: Unovis' tooltip stops a move over a bar from
+      // reaching the plot.
+      plot.addEventListener("mousemove", onMouseMove, true);
       plot.addEventListener("mouseleave", onMouseLeave);
     } else {
-      plot.removeEventListener("mousemove", onMouseMove);
+      plot.removeEventListener("mousemove", onMouseMove, true);
       plot.removeEventListener("mouseleave", onMouseLeave);
     }
   };
@@ -177,7 +179,7 @@ export function bindSync(
         },
         zoom: target.zoom && ((action, at) => target.zoom!(action, at)),
         valueAt: target.valueAt && ((i) => target.valueAt!(i)),
-        stepAt: (t) => target.stepAt(t),
+        stepAt: (t, point) => target.stepAt(t, point),
         show(i) {
           driving = true;
           following = false;

@@ -77,6 +77,30 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
+describe("bindSync's hover", () => {
+  it("reads a move that a mark stops on its way to the plot, as Unovis' tooltip does on a bar", () => {
+    const a = chart(["Jan", "Feb", "Mar"]);
+    const b = chart(["Jan", "Feb", "Mar"]);
+    a.marks[1]!.addEventListener("mousemove", (event) => event.stopPropagation());
+    hover(a.marks[1]!);
+    expect(b.log).toEqual(["show Feb"]);
+  });
+
+  it("passes the move's point to stepAt, for a chart that reads the row from it", () => {
+    const a = chart(["Jan", "Feb", "Mar"]);
+    chart(["Jan", "Feb", "Mar"]);
+    const points: unknown[] = [];
+    const own = a.sync.wrap({
+      count: 3,
+      show: () => "",
+      clear() {},
+      stepAt: (_t, point) => (points.push(point), undefined),
+    })!;
+    own.stepAt(null, { clientX: 4, clientY: 5 });
+    expect(points).toEqual([{ clientX: 4, clientY: 5 }]);
+  });
+});
+
 describe("sameIndexValue", () => {
   it("matches dates by their time and anything else as it is", () => {
     expect(sameIndexValue("Mar", "Mar")).toBe(true);

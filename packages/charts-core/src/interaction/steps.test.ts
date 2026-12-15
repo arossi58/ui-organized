@@ -159,6 +159,51 @@ describe("bindSteps", () => {
     expect(log).toEqual(["show 2", "clear", "show 2", "clear"]);
   });
 
+  it("reads a click's step at its point, for a chart that finds the row nearest the pointer", () => {
+    const { plot } = frame();
+    const { interaction, log } = fake();
+    interaction.stepAt = (_target, point) => (point && point.clientX > 50 ? 3 : 1);
+    bindSteps(plot, () => interaction);
+    plot.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: 80, clientY: 10 }));
+    expect(log).toEqual(["show 3"]);
+  });
+
+  it("leaves another chart's pin alone, and clears its own step, on Escape at its surface", () => {
+    const a = frame();
+    const fakeA = fake();
+    bindSteps(a.plot, () => fakeA.interaction);
+    const b = frame();
+    const fakeB = fake();
+    bindSteps(b.plot, () => fakeB.interaction);
+    a.mark.click();
+    expect(a.plot.hasAttribute("data-pinned")).toBe(true);
+    // Nothing shown on B: its Escape is no one's.
+    b.surface!.focus();
+    press(b.surface!, "Escape");
+    expect(a.plot.hasAttribute("data-pinned")).toBe(true);
+    // A step on B: Escape there clears B only.
+    press(b.surface!, "ArrowRight");
+    press(b.surface!, "Escape");
+    expect(fakeB.log).toEqual(["show 0", "clear"]);
+    expect(b.plot.hasAttribute("data-active")).toBe(false);
+    expect(fakeA.log).toEqual(["show 2"]);
+    expect(a.plot.hasAttribute("data-pinned")).toBe(true);
+  });
+
+  it("takes keys only from its own surface, even one inside its stage", () => {
+    const outer = frame();
+    const { interaction, log } = fake();
+    bindSteps(outer.plot, () => interaction);
+    // Another chart's stage and surface, nested in this one's.
+    const inner = outer.stage.appendChild(document.createElement("div"));
+    inner.className = "chart__stage";
+    const surface = inner.appendChild(document.createElement("div"));
+    surface.className = "chart__focus";
+    surface.tabIndex = 0;
+    press(surface, "ArrowRight");
+    expect(log).toEqual([]);
+  });
+
   it("never pins from a click inside the pinned readout, which is selecting its text", () => {
     const { plot, mark } = frame();
     const { interaction, log } = fake();

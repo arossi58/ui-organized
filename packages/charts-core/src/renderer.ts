@@ -21,6 +21,12 @@ import { watchChartTheme } from "./theme.js";
 import { withoutMotion } from "./renderers/shared.js";
 import { zoomEnabled, type ChartZoomModule, type ChartZoomSpec } from "./zoom/spec.js";
 
+/** A point on the page, as a pointer event gives it. */
+export interface ChartPoint {
+  clientX: number;
+  clientY: number;
+}
+
 /**
  * What the keyboard and a click can do with a drawn chart: show the readout a
  * pointer would, one step at a time, and hold it there.
@@ -44,8 +50,14 @@ export interface ChartInteraction {
    * charts with an index axis, which can follow a linked cursor (`syncId`).
    */
   valueAt?(i: number): unknown;
-  /** The step a click on `target` picked, or undefined when it picked none. */
-  stepAt(target: EventTarget | null): number | undefined;
+  /**
+   * The step a click on `target` picked, or undefined when it picked none.
+   * `point` is where on the page, for a renderer that reads the row nearest
+   * the pointer: read from the point, the step never lags the pointer, as one
+   * read from the last hover can (a tap clicks before Unovis has taken in the
+   * move that came with it).
+   */
+  stepAt(target: EventTarget | null, point?: ChartPoint): number | undefined;
   /** Hide what `show` drew, and give the plot back to the pointer. */
   clear(): void;
   /**

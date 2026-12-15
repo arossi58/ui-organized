@@ -250,10 +250,10 @@ function createZoomable(
     // Linked cursors match by value (`interaction/sync.ts`), over the rows in view.
     valueAt: (i) => drawn.interaction?.valueAt?.(i),
     // A press on the strip is the brush's, never a step.
-    stepAt: (target) =>
+    stepAt: (target, point) =>
       target instanceof Node && stripBox.contains(target)
         ? undefined
-        : drawn.interaction?.stepAt(target),
+        : drawn.interaction?.stepAt(target, point),
     clear: () => drawn.interaction?.clear(),
     zoom,
   };

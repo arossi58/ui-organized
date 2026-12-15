@@ -59,6 +59,7 @@ import { muteAllBut } from "./mark-state.js";
 import { referenceParts, zeroLinePart, type PlotPart } from "./reference-parts.js";
 import {
   build_,
+  crosshairRowAt,
   CURVES,
   duration,
   FIRST_FRAME,
@@ -447,8 +448,9 @@ function createComposed(
       return readoutText(build.title(row), build.rows(row));
     },
     valueAt: (i) => build.data[i]?.[index],
-    stepAt() {
-      return hovered;
+    stepAt(_target, point) {
+      const at = point ? crosshairRowAt(crosshair, build.data, build.x, point) : null;
+      return at === null ? hovered : at;
     },
     clear() {
       shown = undefined;

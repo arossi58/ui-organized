@@ -435,9 +435,14 @@ function createCandlestick(
       return readoutText(build.title(candle.row), build.readout(candle.position));
     },
     valueAt: (i) => build.candles[i]?.row[index],
-    stepAt() {
-      // A click pins the candle the pointer is reading, wherever in its column.
-      return hovered;
+    stepAt(_target, point) {
+      // A click pins the candle in the pointer's column, wherever along it.
+      // Read from the point: a tap moves no pointer first, and its touch
+      // leaves the plot before the click.
+      if (!point) return hovered;
+      const position = marks.candleAt(point.clientX, point.clientY);
+      const i = build.candles.findIndex((c) => c.position === position);
+      return i < 0 ? hovered : i;
     },
     clear() {
       shown = undefined;

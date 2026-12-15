@@ -63,6 +63,7 @@ import type {
 } from "../types.js";
 import {
   build_,
+  crosshairRowAt,
   CURVES,
   duration,
   FIRST_FRAME,
@@ -738,12 +739,20 @@ function createXY(element: HTMLElement, first: XYChartSpec): ChartInstance<XYCha
   const makeTooltip = () => (build.tooltip ? new HeldTooltip(build.tooltip as never) : undefined);
   let crosshair = makeCrosshair();
   let tooltip = makeTooltip();
+  // A bar shown is held on its row's group. Unovis draws a new range or new
+  // data in a frame of its own, after the driver has shown the step again, and
+  // that draw makes or rebinds the groups: so the bar is held again once each
+  // draw is done.
+  const onRenderComplete = () => {
+    if (shown !== undefined && !crosshair) holdBar(shown);
+  };
   const container = holder(
     new XYContainer<ChartDatum>(
       element,
       {
         ...build.container,
         ...FIRST_FRAME,
+        onRenderComplete,
         components: marks,
         xAxis,
         yAxis,
@@ -760,6 +769,15 @@ function createXY(element: HTMLElement, first: XYChartSpec): ChartInstance<XYCha
       ? [...element.querySelectorAll(`.${build.barGroup}`)].find((g) => boundDatum(g) === row)
       : undefined;
 
+  /** Hold step `i`'s readout on its bars, and mark them. */
+  function holdBar(i: number) {
+    const row = build.data[i];
+    if (!row || !tooltip) return;
+    const group = groupOf(row);
+    if (group) tooltip.hold(readoutElement(doc, build.title(row), build.rows(row)), group);
+    markActive(element, group ?? null);
+  }
+
   const interaction: ChartInteraction = {
     get count() {
       return build.crosshair || build.tooltip ? build.data.length : 0;
@@ -770,16 +788,17 @@ function createXY(element: HTMLElement, first: XYChartSpec): ChartInstance<XYCha
       if (crosshair) {
         crosshair.setConfig(crosshairConfig() as never);
         crosshair.render(0);
-      } else if (tooltip) {
-        const group = groupOf(row);
-        if (group) tooltip.hold(readoutElement(doc, build.title(row), build.rows(row)), group);
-        markActive(element, group ?? null);
+      } else {
+        holdBar(i);
       }
       return readoutText(build.title(row), build.rows(row));
     },
     valueAt: (i) => build.data[i]?.[index],
-    stepAt(target) {
-      if (build.crosshair) return hovered;
+    stepAt(target, point) {
+      if (build.crosshair) {
+        const at = point ? crosshairRowAt(crosshair, build.data, build.x, point) : null;
+        return at === null ? hovered : at;
+      }
       const group =
         build.barGroup && target instanceof Element ? target.closest(`.${build.barGroup}`) : null;
       const i = group ? build.data.indexOf(boundDatum(group) as ChartDatum) : -1;
@@ -818,7 +837,15 @@ function createXY(element: HTMLElement, first: XYChartSpec): ChartInstance<XYCha
       crosshair = makeCrosshair();
       tooltip = makeTooltip();
       container.updateContainer(
-        { ...build.container, components: marks, xAxis, yAxis, crosshair, tooltip } as never,
+        {
+          ...build.container,
+          onRenderComplete,
+          components: marks,
+          xAxis,
+          yAxis,
+          crosshair,
+          tooltip,
+        } as never,
         true,
       );
       container.setData(build.data as never);
