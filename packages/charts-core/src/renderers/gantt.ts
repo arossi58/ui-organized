@@ -454,9 +454,13 @@ function createGantt(element: HTMLElement, first: GanttChartSpec): ChartInstance
       const task = steps()[i]!;
       return readoutText(task.name, build.readout(task));
     },
-    stepAt() {
-      // A click pins the task whose row the pointer is in.
-      return hovered;
+    stepAt(_target, point) {
+      // A click pins the task whose row the pointer is in. Read from the
+      // point: a tap moves no pointer first.
+      const row = point && bars.rowAt(point.clientX, point.clientY);
+      const task = row == null ? undefined : build.layout.tasks[row];
+      const at = task ? steps().indexOf(task) : -1;
+      return at < 0 ? hovered : at;
     },
     clear() {
       shown = undefined;

@@ -442,9 +442,12 @@ function createWaterfall(
       const bar = build.bars[i]!;
       return readoutText(build.title(bar.row), build.readout(bar.position));
     },
-    stepAt() {
+    stepAt(_target, point) {
       // A click pins the step the pointer is reading, wherever along it.
-      return hovered;
+      // Read from the point: a tap moves no pointer first.
+      const position = point && marks.stepAt(point.clientX, point.clientY);
+      const i = position == null ? -1 : build.bars.findIndex((b) => b.position === position);
+      return i < 0 ? hovered : i;
     },
     clear() {
       shown = undefined;
