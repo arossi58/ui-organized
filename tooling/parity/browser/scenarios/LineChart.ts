@@ -97,6 +97,25 @@ const scenarios: BrowserScenario[] = [
     exclude: ".chart__plot",
     visibilityMatches: [".chart-readout"],
   },
+  // Linked cursors: a step on the lines marks February on the bars, matched by
+  // value (it is the bars' first group). The plots are left out, as after any
+  // interaction; what is compared is that every library marks and reads out
+  // the same group, and that only the lines' live region speaks.
+  {
+    component: "LinkedCharts",
+    name: "linked cursors, a step followed by value",
+    steps: [
+      DRAWN,
+      { do: "wait", target: '.chart--bar path[class*="-bar"]' },
+      { do: "focus", target: ".chart--line .chart__focus" },
+      { do: "press", key: "ArrowRight" },
+      { do: "press", key: "ArrowRight" },
+      { do: "wait", target: ".chart--bar .chart__mark--active" },
+    ],
+    regions: ["#mount"],
+    exclude: ".chart__plot",
+    visibilityMatches: [".chart-readout", ".chart__mark--active"],
+  },
 ];
 
 export default scenarios;

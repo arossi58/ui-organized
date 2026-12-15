@@ -11,6 +11,8 @@ import { WEBKIT_TAB_ORDER, storyTest } from "../shared/interaction";
  *   one, and a pinned readout stays when the pointer leaves.
  * - A legend entry under the pointer, or under keyboard focus, sets every
  *   other series back.
+ * - Charts that share a `syncId` read out the month hovered or stepped on
+ *   one, by value, and mark it; only the chart driven speaks or pins.
  * - References are drawn on the plot and listed under the table; a plot that
  *   crosses 0 draws its zero line.
  * - A line's end labels stay whole and apart, a reversed axis puts first
@@ -3997,5 +3999,67 @@ storyTest(
         ...new Set(groups.map((g) => g.getAttribute("unovis-series-key"))),
       ]);
     expect(muted.sort()).toEqual(["key:accessories", "key:gardens", "key:lighting"]);
+  },
+);
+
+/** The Linked cursors story's three charts: revenue lines, session bars, and traffic from July. */
+const linked = (page: Page) => {
+  const figures = page.locator("figure.chart");
+  return [figures.nth(0), figures.nth(1), figures.nth(2)] as const;
+};
+
+storyTest(
+  "components-charts-line-chart--linked-cursors",
+  "shows a hovered month's readout and mark on the charts that share its syncId",
+  async (page) => {
+    const [line, bars, traffic] = linked(page);
+    await expect(bars.locator(BARS)).toHaveCount(12);
+    await expect(line.locator(LINES)).toHaveCount(2);
+    const box = (await line.locator(".chart__plot").boundingBox())!;
+    // Early in the year: the traffic chart, which starts in July, has no such month.
+    await page.mouse.move(box.x + box.width * 0.4, box.y + box.height / 2);
+    const title = line.locator(".chart-readout__title");
+    await expect(title).toBeVisible();
+    const month = (await title.textContent())!;
+    await expect(bars.locator(".chart-readout__title")).toHaveText(month);
+    await expect(bars.locator(".chart__mark--active")).toHaveCount(1);
+    await expect(traffic.locator(".chart-readout")).toBeHidden();
+    // Late in the year, all three read the same month.
+    await page.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2);
+    await expect(title).not.toHaveText(month);
+    const late = (await title.textContent())!;
+    await expect(bars.locator(".chart-readout__title")).toHaveText(late);
+    await expect(traffic.locator(".chart-readout__title")).toHaveText(late);
+    // Only the chart driven speaks.
+    await expect(bars.locator(".chart__live")).toHaveText("");
+    await page.mouse.move(0, 0);
+    await expect(bars.locator(".chart-readout")).toBeHidden();
+    await expect(traffic.locator(".chart-readout")).toBeHidden();
+    await expect(bars.locator(".chart__mark--active")).toHaveCount(0);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--linked-cursors",
+  "follows a keyboard step on another chart, and leaves the pin to it",
+  async (page) => {
+    const [line, bars, traffic] = linked(page);
+    await expect(bars.locator(BARS)).toHaveCount(12);
+    await bars.locator(".chart__focus").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(bars.locator(".chart__live")).toHaveText("Jan. Sessions: 42,000");
+    await expect(line.locator(".chart-readout__title")).toHaveText("Jan");
+    await expect(traffic.locator(".chart-readout")).toBeHidden();
+    await page.keyboard.press("End");
+    await expect(line.locator(".chart-readout__title")).toHaveText("Dec");
+    await expect(traffic.locator(".chart-readout__title")).toHaveText("Dec");
+    await expect(line.locator(".chart__live")).toHaveText("");
+    await page.keyboard.press("Enter");
+    await expect(bars.locator(".chart__plot")).toHaveAttribute("data-pinned", "");
+    await expect(line.locator(".chart__plot")).not.toHaveAttribute("data-pinned", "");
+    await page.keyboard.press("Escape");
+    await expect(line.locator(".chart-readout")).toBeHidden();
+    await expect(traffic.locator(".chart-readout")).toBeHidden();
+    await expect(bars.locator(".chart__mark--active")).toHaveCount(0);
   },
 );
