@@ -11,6 +11,7 @@ import { Link } from "react-router-dom";
 import { DocsPageHeader, DocsProse, DocsSection, EcosystemDiagram } from "../components";
 import { LINKS } from "../../lib/links";
 import styles from "../components/content.module.css";
+import { SectionCardGrid } from "../sections/SectionCards";
 
 // The ones an app installs, grouped the way a reader picks them: one library,
 // optionally its table, charts and blocks, plus the shared token and tooling
@@ -63,6 +64,11 @@ export function DocsIntroPage() {
           </>
         }
       />
+
+      {/* Outside the prose column: its link colour and list padding are for
+          running text, and the grid wants the page's full width. No section wrapper:
+          its top margin opened too wide a gap under the lede. */}
+      <SectionCardGrid label="Docs sections" />
 
       <DocsProse>
         <DocsSection title="The ecosystem">

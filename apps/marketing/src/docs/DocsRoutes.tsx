@@ -24,6 +24,7 @@ import { ComponentUsagePage } from "./pages/ComponentUsagePage";
 import { ComponentInspectPage } from "./pages/ComponentInspectPage";
 import { ComponentPreviewPage } from "./pages/ComponentPreviewPage";
 import { DocsNotFound } from "./pages/DocsNotFound";
+import { DocsSectionPage } from "./pages/DocsSectionPage";
 import "./docs.css";
 
 export default function DocsRoutes() {
@@ -75,6 +76,8 @@ function DocsRouteTree({ overlayHost }: { overlayHost: RefObject<HTMLDivElement 
         <Route path="foundations/right-to-left" element={<FoundationsDirectionPage />} />
         <Route path="foundations/changelog" element={<FoundationsChangelogPage />} />
         <Route path="foundations/quality" element={<FoundationsQualityPage />} />
+        {/* One page per sidebar section, reached from Get started's card grid. */}
+        <Route path="components/:section" element={<DocsSectionPage />} />
         {/* Every component view is a real route so they're linkable and the
             browser's back button works — the thing the old iframe couldn't do. */}
         <Route path=":slug" element={<ComponentDocsPage />} />

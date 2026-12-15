@@ -337,3 +337,23 @@ function WidthControls({ stage }: { stage: StageWidth }) {
     </>
   );
 }
+
+/**
+ * A story rendered as a still: no frame, no toolbar, overlays kept in place.
+ *
+ * For thumbnails (the section pages' cards), where the component is a picture
+ * of itself. It keeps the three things a story needs to render at all, the
+ * icon provider, the error boundary and overlay containment, and leaves the
+ * caller to size it and to make it inert.
+ */
+export function PreviewThumbnail({ children, label }: { children: ReactNode; label: string }) {
+  return (
+    <div data-preview-stage>
+      <PreviewBoundary label={label}>
+        <IconProvider library="lucide" style="outline" strokeAdjustment>
+          <PreviewOverlayProvider contain>{children}</PreviewOverlayProvider>
+        </IconProvider>
+      </PreviewBoundary>
+    </div>
+  );
+}

@@ -23,7 +23,9 @@ export function FrameworkSwitcher({
   const { framework, setFramework } = useDocsFramework();
 
   return (
-    <div className={styles.switcher}>
+    // The attribute lets prose space it after a code block (content.module.css),
+    // which can't name this module's class.
+    <div className={styles.switcher} data-framework-switcher="">
       <SegmentedControl
         size="sm"
         aria-label={label}

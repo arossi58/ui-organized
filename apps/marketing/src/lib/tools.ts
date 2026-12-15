@@ -97,6 +97,8 @@ export const TOOLS: ToolDef[] = [
     icon: ScanEye,
     status: "live",
     group: "Dev tools",
+    // Hidden for now (2026-12-14); its route still resolves.
+    hidden: true,
   },
 ];
 

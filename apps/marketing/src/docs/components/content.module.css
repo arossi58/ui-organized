@@ -133,7 +133,9 @@ div.prose {
 /* Whatever follows a snippet or a table needs the same gap a paragraph leaves
    below itself. Neither block has a margin of its own, since they also sit in
    grids and preview footers where a margin would be wrong. */
-.prose :is(.code, .tableWrap) + :is(p, ul, ol, h3, .code, .tableWrap):not([data-preview-stage] *) {
+.prose
+  :is(.code, .tableWrap)
+  + :is(p, ul, ol, h3, .code, .tableWrap, [data-framework-switcher]):not([data-preview-stage] *) {
   margin-top: var(--spacing-space-04);
 }
 

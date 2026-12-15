@@ -96,7 +96,21 @@
   gap: var(--spacing-space-01);
   margin-bottom: var(--spacing-space-01);
   padding: var(--spacing-space-02);
+  border-radius: var(--radius-interactive);
   color: var(--color-content-tertiary);
+  text-decoration: none;
+  transition: color 120ms ease;
+}
+
+/* A link to the section's page of cards. */
+.groupLabel:hover,
+.groupLabel[aria-current="page"] {
+  color: var(--color-content-primary);
+}
+
+.groupLabel:focus-visible {
+  outline: 2px solid var(--color-interactive-focus);
+  outline-offset: -2px;
 }
 
 .groupDivider {
@@ -172,8 +186,20 @@
 
 /* The strip itself is the design system's `Tabs`; this only owns the gap
    between the page header and it. */
+/* Component pages pass an actions slot that can render nothing; an empty row
+   still took the header's gap plus its own margin, 20px of air under the lede. */
+.actions:empty {
+  display: none;
+}
+
+/* The view tabs belong to the page they switch, so they sit close under the
+   lede rather than a full header's padding away from it. */
+.header:has(+ .tabs) {
+  padding-bottom: var(--spacing-space-03);
+}
+
 .tabs {
-  margin-top: var(--spacing-space-02);
+  margin-top: 0;
 }
 
 /* ── Compact nav: sticky bar + left sheet ─────────────────────────────────────

@@ -7,7 +7,7 @@
  * home and the `navigation` landmark isn't duplicated.
  */
 import { useMemo, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Button,
   Divider,
@@ -33,7 +33,7 @@ import {
   Table2,
   TextCursorInput,
 } from "lucide-react";
-import { getDocsCategories } from "../registry";
+import { getDocsCategories, kebab } from "../registry";
 import { useOpenDocsSearch } from "./DocsSearch";
 import styles from "./layout.module.css";
 
@@ -93,17 +93,34 @@ const CATEGORY_ICONS: Record<string, typeof Layers> = {
 };
 
 /**
- * Section heading. `text-default-body-medium` and the 18px glyph are the same
- * type utility and icon size `NavItem` uses, so a heading and the rows under it
- * sit on one baseline grid; only the color separates them, and the divider
- * above does the rest of the work of setting sections apart.
+ * Section heading, and the link to that section's page of cards
+ * (`/docs/components/<section>`). `text-default-body-medium` and the 18px glyph
+ * are the same type utility and icon size `NavItem` uses, so a heading and the
+ * rows under it sit on one baseline grid; only the color separates them, and
+ * the divider above does the rest of the work of setting sections apart.
+ *
+ * The path is built here rather than imported from `../sections`, which imports
+ * this module for `FIXED_LINKS`.
  */
-function GroupLabel({ name }: { name: string }) {
+function GroupLabel({
+  name,
+  active,
+  onNavigate,
+}: {
+  name: string;
+  active: boolean;
+  onNavigate?: () => void;
+}) {
   return (
-    <span className={`${styles.groupLabel} text-default-body-medium`}>
+    <Link
+      to={`/docs/components/${kebab(name)}`}
+      className={`${styles.groupLabel} text-default-body-medium`}
+      aria-current={active ? "page" : undefined}
+      onClick={onNavigate}
+    >
       <Icon name={CATEGORY_ICONS[name] ?? Boxes} size={18} />
       {name}
-    </span>
+    </Link>
   );
 }
 
@@ -238,7 +255,11 @@ export function DocsNav({ onNavigate }: DocsNavProps) {
                 {/* Between sections, not above the first — a rule under the
                     search field would read as chrome rather than as a break. */}
                 {index > 0 && <Divider className={styles.groupDivider} />}
-                <GroupLabel name={section.name} />
+                <GroupLabel
+                  name={section.name}
+                  active={pathname === `/docs/components/${kebab(section.name)}`}
+                  onNavigate={onNavigate}
+                />
                 <div className={styles.groupList}>
                   {section.links.map((link) => (
                     <NavItem

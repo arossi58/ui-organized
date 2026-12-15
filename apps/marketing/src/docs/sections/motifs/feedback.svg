@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Motif/Feedback">
+<rect id="Vector" x="20" y="30" width="160" height="52" stroke="#FFF8F2"/>
+<circle id="Vector_2" cx="46" cy="56" r="9" fill="#1A0B02"/>
+<line id="Vector_3" x1="67" y1="48.5" x2="152" y2="48.5" stroke="#FFF8F2"/>
+<line id="Vector_4" x1="67" y1="62.5" x2="122" y2="62.5" stroke="#FFF8F2"/>
+<line id="Vector_5" x1="162.854" y1="51.6464" x2="170.632" y2="59.4246" stroke="#FFF8F2"/>
+<line id="Vector_6" x1="162.146" y1="59.6464" x2="169.925" y2="51.8683" stroke="#FFF8F2"/>
+<rect id="Vector_7" x="20" y="107" width="160" height="10" stroke="#FFF8F2"/>
+<rect id="Vector_8" x="20" y="107" width="102" height="10" fill="#1A0B02"/>
+<path id="Vector_9" d="M20 144.5H21.4907M180 144.5H178.509M25.4658 144.5H28.4472M32.4224 144.5H35.4037M39.3789 144.5H42.3602M46.3354 144.5H49.3168M53.2919 144.5H56.2733M60.2484 144.5H63.2298M67.205 144.5H70.1863M74.1615 144.5H77.1429M81.118 144.5H84.0994M88.0745 144.5H91.0559M95.0311 144.5H98.0124M101.988 144.5H104.969M108.944 144.5H111.925M115.901 144.5H118.882M122.857 144.5H125.839M129.814 144.5H132.795M136.77 144.5H139.752M143.727 144.5H146.708M150.683 144.5H153.665M157.64 144.5H160.621M164.596 144.5H167.578M171.553 144.5H174.534" stroke="#FFF8F2" stroke-opacity="0.38"/>
+<circle id="Vector_10" cx="20" cy="145" r="4" fill="#1A0B02"/>
+<circle id="Vector_11" cx="100" cy="145" r="4" fill="#BC4900" stroke="#FFF8F2"/>
+<circle id="Vector_12" cx="180" cy="145" r="4" fill="#BC4900" stroke="#FFF8F2"/>
+</g>
+</svg>

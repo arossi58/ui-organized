@@ -1,0 +1,17 @@
+<svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M200 40V42.9814M200 360V357.019M200 50.9317V56.8944M200 64.8447V70.8075M200 78.7578V84.7205M200 92.6708V98.6335M200 106.584V112.547M200 120.497V126.46M200 134.41V140.373M200 148.323V154.286M200 162.236V168.199M200 176.149V182.112M200 190.062V196.025M200 203.975V209.938M200 217.888V223.851M200 231.801V237.764M200 245.714V251.677M200 259.627V265.59M200 273.54V279.503M200 287.453V293.416M200 301.367V307.329M200 315.28V321.242M200 329.193V335.155M200 343.106V349.068" stroke-width="2" stroke="#0A0A0A" stroke-opacity="0.22"/>
+<rect x="30" y="90" width="150" height="220" stroke-width="2" stroke="#0A0A0A"/>
+<rect x="220" y="90" width="150" height="220" stroke-width="2" stroke="#0A0A0A"/>
+<path d="M50 70H160" stroke-width="2" stroke="#0A0A0A"/>
+<path d="M150 62L160 70L150 78" stroke-width="2" stroke="#0A0A0A"/>
+<path d="M50 122H160" stroke-width="2" stroke="#0A0A0A"/>
+<path d="M50 150H130" stroke-width="2" stroke="#0A0A0A"/>
+<path d="M50 178H146" stroke-width="2" stroke="#0A0A0A"/>
+<rect x="50" y="232" width="56" height="28" stroke-width="2" stroke="#0A0A0A"/>
+<path d="M350 70H240" stroke-width="3" stroke="#BC4900"/>
+<path d="M250 62L240 70L250 78" stroke-width="3" stroke="#BC4900"/>
+<path d="M350 122H240" stroke-width="2" stroke="#0A0A0A"/>
+<path d="M350 150H270" stroke-width="2" stroke="#0A0A0A"/>
+<path d="M350 178H254" stroke-width="2" stroke="#0A0A0A"/>
+<rect x="294" y="232" width="56" height="28" fill="#BC4900"/>
+</svg>

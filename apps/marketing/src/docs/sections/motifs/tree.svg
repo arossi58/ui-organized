@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Motif/Tree">
+<path id="Vector" d="M100 45V100" stroke="#0A0A0A"/>
+<path id="Vector_2" d="M32.5 100H167.5" stroke="#0A0A0A"/>
+<path id="Vector_3" d="M32.5 100V140" stroke="#0A0A0A"/>
+<path id="Vector_4" d="M47.5 140H17.5V170H47.5V140Z" fill="#FCFCFC" stroke="#0A0A0A"/>
+<path id="Vector_5" d="M77.5 100V140" stroke="#0A0A0A"/>
+<path id="Vector_6" d="M92.5 140H62.5V170H92.5V140Z" fill="#FCFCFC" stroke="#0A0A0A"/>
+<path id="Vector_7" d="M122.5 100V140" stroke="#0A0A0A"/>
+<path id="Vector_8" d="M137.5 140H107.5V170H137.5V140Z" fill="#FCFCFC" stroke="#0A0A0A"/>
+<path id="Vector_9" d="M167.5 100V140" stroke="#0A0A0A"/>
+<path id="Vector_10" d="M182.5 140H152.5V170H182.5V140Z" fill="#FCFCFC" stroke="#0A0A0A"/>
+<path id="Vector_11" d="M125 20H75V45H125V20Z" fill="#BC4900"/>
+</g>
+</svg>
