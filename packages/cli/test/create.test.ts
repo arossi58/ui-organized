@@ -74,6 +74,9 @@ afterEach(() => {
 /** `uiorg create`, from the copied templates, never installing. */
 const create = (...args: string[]) => {
   vi.stubEnv("UIORG_TEMPLATES", templates);
+  // The next steps name the package manager that ran create. Under `pnpm
+  // quality:unit` that is pnpm, so pin npm, which these tests expect.
+  vi.stubEnv("npm_config_user_agent", "npm/10.9.0 node/v20.19.0 darwin arm64");
   return run(["create", ...args, "--no-install"]);
 };
 const read = (dir: string, rel: string) => readFileSync(join(dir, rel), "utf8");
