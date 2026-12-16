@@ -231,6 +231,40 @@ describe("bindSteps", () => {
     expect(plot.hasAttribute("data-active")).toBe(false);
   });
 
+  it("shows the step under a dragged finger, follows it, and hides it on lift", () => {
+    const { plot } = frame();
+    const log: string[] = [];
+    const interaction: ChartInteraction = {
+      count: 10,
+      show(i) {
+        log.push(`show ${i}`);
+        return `step ${i}`;
+      },
+      stepAt: (_t, point) => (point ? Math.floor(point.clientX / 10) : undefined),
+      clear: () => log.push("clear"),
+    };
+    bindSteps(plot, () => interaction);
+    const touch = (type: string, clientX: number) => {
+      const event = new MouseEvent(type, { bubbles: true, clientX, clientY: 5 });
+      Object.defineProperties(event, {
+        pointerType: { value: "touch" },
+        pointerId: { value: 7 },
+        isPrimary: { value: true },
+      });
+      plot.dispatchEvent(event);
+    };
+    touch("pointerdown", 12);
+    touch("pointermove", 14);
+    expect(log).toEqual([]);
+    touch("pointermove", 25);
+    touch("pointermove", 41);
+    expect(plot.hasAttribute("data-active")).toBe(true);
+    expect(plot.hasAttribute("data-pinned")).toBe(false);
+    touch("pointerup", 41);
+    expect(log).toEqual(["show 2", "show 4", "clear"]);
+    expect(plot.hasAttribute("data-active")).toBe(false);
+  });
+
   it("stops listening once destroyed", () => {
     const { plot, surface, mark } = frame();
     const { interaction, log } = fake();

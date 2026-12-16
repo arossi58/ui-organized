@@ -120,8 +120,7 @@ export function waterfallLayout(
 
 /** A change written with its sign, "+120" or "−45"; a total as it is. */
 export function signedFormat(format?: ChartValueFormat): ChartValueFormat {
-  if (typeof format === "function")
-    return (v: number) => (v > 0 ? `+${format(v)}` : format(v));
+  if (typeof format === "function") return (v: number) => (v > 0 ? `+${format(v)}` : format(v));
   return { ...format, signDisplay: "exceptZero" };
 }
 
@@ -293,7 +292,6 @@ function buildWaterfall(element: HTMLElement, spec: WaterfallChartSpec): Waterfa
     domainLine: false,
   };
 
-
   const readout = (i: number): ReadoutRow[] => {
     const step = steps[i]!;
     const own: ReadoutRow = {
@@ -358,9 +356,7 @@ function buildWaterfall(element: HTMLElement, spec: WaterfallChartSpec): Waterfa
       ...(valueDomain ? { [horizontal ? "xDomain" : "yDomain"]: valueDomain } : {}),
     },
     tooltip: spec.tooltip ?? true,
-    shown: new Set(
-      (["increase", "decrease", "total"] as const).filter((k) => !hidden.has(k)),
-    ),
+    shown: new Set((["increase", "decrease", "total"] as const).filter((k) => !hidden.has(k))),
     title: (row) => indexText(row[spec.index]),
     readout,
   };
@@ -442,9 +438,12 @@ function createWaterfall(
       const bar = build.bars[i]!;
       return readoutText(build.title(bar.row), build.readout(bar.position));
     },
-    stepAt() {
+    stepAt(_target, point) {
       // A click pins the step the pointer is reading, wherever along it.
-      return hovered;
+      // Read from the point: a tap moves no pointer first.
+      const position = point && marks.stepAt(point.clientX, point.clientY);
+      const i = position == null ? -1 : build.bars.findIndex((b) => b.position === position);
+      return i < 0 ? hovered : i;
     },
     clear() {
       shown = undefined;

@@ -236,9 +236,11 @@ function createTree(element: HTMLElement, first: TreeChartSpec): ChartInstance<T
       pick(i);
       return readoutText(built.h.nodes[i]!.name, built.rows(i));
     },
-    stepAt() {
+    stepAt(_target, point) {
       // A click pins what the pointer is reading, which need not be under it.
-      return hovered;
+      // Read from the point: a tap moves no pointer first.
+      const hit = point && tree.hit(point.clientX, point.clientY, CHART_MARKS.pointHitRadius);
+      return hit ? hit.item.step : hovered;
     },
     clear() {
       shown = undefined;

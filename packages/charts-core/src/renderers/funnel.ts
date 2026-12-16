@@ -345,9 +345,10 @@ function createFunnel(
       const stage = build.stages[i]!;
       return readoutText(build.title(stage.row), build.readout(stage.position));
     },
-    stepAt() {
+    stepAt(_target, point) {
       // A click pins the stage the pointer is reading, wherever along it.
-      return hovered;
+      // Read from the point: a tap moves no pointer first.
+      return point ? (marks.stageAt(point.clientX, point.clientY) ?? hovered) : hovered;
     },
     clear() {
       shown = undefined;
