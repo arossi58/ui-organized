@@ -465,10 +465,17 @@ function createDistribution(
       const group = build.groups[i]!;
       return readoutText(build.title(group), build.summary(group));
     },
-    stepAt() {
+    stepAt(_target, point) {
       // A click pins the group the pointer is reading; on a beeswarm, the
       // group of the dot it is reading, whose summary the step then shows.
-      return hovered?.group;
+      // Read from the point: a tap moves no pointer first.
+      if (!point) return hovered?.group;
+      const { clientX: x, clientY: y } = point;
+      if (build.beeswarm) {
+        const dot = marks.dotAt(x, y, CHART_MARKS.pointHitRadius);
+        if (dot) return dot.group;
+      }
+      return marks.groupAt(x, y) ?? hovered?.group;
     },
     clear() {
       shown = undefined;

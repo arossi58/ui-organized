@@ -417,8 +417,9 @@ export function createHexbin(
       pick(el);
       return readoutText(build.title(i), build.rows(i));
     },
-    stepAt() {
-      return hovered;
+    stepAt(_target, point) {
+      // Read from the point: a tap moves no pointer first.
+      return point ? (marks.cellAt(point.clientX, point.clientY) ?? hovered) : hovered;
     },
     clear() {
       shown = undefined;

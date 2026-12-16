@@ -260,9 +260,13 @@ function createWaffle(
       markPart(category.key);
       return readoutText(null, [build.row(category)]);
     },
-    stepAt() {
-      // A click pins the part the pointer is reading.
-      return hovered;
+    stepAt(_target, point) {
+      // A click pins the part the pointer is reading. Read from the point: a
+      // tap moves no pointer first.
+      const cell = point && marks.cellAt(point.clientX, point.clientY);
+      const group = cell == null ? undefined : build.cells[cell]?.group;
+      const i = group === undefined ? -1 : build.steps.findIndex((c) => c.key === group);
+      return i < 0 ? hovered : i;
     },
     clear() {
       shown = undefined;

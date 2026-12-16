@@ -315,9 +315,10 @@ function createHeatmap(
       markActive(element, el ?? null);
       return readoutText(build.title(i), build.readout(i));
     },
-    stepAt() {
-      // A click pins the cell the pointer is reading.
-      return hovered;
+    stepAt(_target, point) {
+      // A click pins the cell the pointer is reading. Read from the point: a
+      // tap moves no pointer first.
+      return point ? (marks.cellAt(point.clientX, point.clientY) ?? hovered) : hovered;
     },
     clear() {
       shown = undefined;

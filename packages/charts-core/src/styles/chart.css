@@ -136,6 +136,9 @@
   position: relative;
   min-width: 0;
   height: var(--chart-height);
+  /* A finger dragged across the plot reads it (interaction/steps.ts); one
+     dragged up or down still scrolls the page. */
+  touch-action: pan-y;
 }
 
 .chart[data-view="table"] .chart__stage,

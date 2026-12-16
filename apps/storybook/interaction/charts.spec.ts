@@ -1109,7 +1109,9 @@ storyTest(
       .poll(() =>
         page
           .locator(".chart__plot .chart__dot")
-          .evaluateAll((dots) => dots.filter((d) => getComputedStyle(d).fillOpacity === "0.35").length),
+          .evaluateAll(
+            (dots) => dots.filter((d) => getComputedStyle(d).fillOpacity === "0.35").length,
+          ),
       )
       .toBe(6);
   },
@@ -1153,7 +1155,9 @@ storyTest(
         // In the row's own coordinates: a box would take in the rounded caps
         // in some browsers and not others.
         const bar = row.querySelector(".chart__dot-connector")!;
-        const xs = Array.from(row.querySelectorAll("circle")).map((c) => Number(c.getAttribute("cx")));
+        const xs = Array.from(row.querySelectorAll("circle")).map((c) =>
+          Number(c.getAttribute("cx")),
+        );
         return {
           from: Math.min(Number(bar.getAttribute("x1")), Number(bar.getAttribute("x2"))),
           to: Math.max(Number(bar.getAttribute("x1")), Number(bar.getAttribute("x2"))),
@@ -1664,7 +1668,12 @@ storyTest(
     await expect(page.locator(CANDLES)).toHaveCount(22);
     // Settled: the last candle has faded in.
     await expect
-      .poll(() => page.locator(CANDLES).last().evaluate((g) => getComputedStyle(g).opacity))
+      .poll(() =>
+        page
+          .locator(CANDLES)
+          .last()
+          .evaluate((g) => getComputedStyle(g).opacity),
+      )
       .toBe("1");
     const candles = await candleShapes(page);
     const up = candles.filter((c) => c.kind === "key:up");
@@ -1677,8 +1686,7 @@ storyTest(
     }
     for (const c of down) expect(c.fill).not.toBe("rgba(0, 0, 0, 0)");
     // A hollow body's outline is inside its box: both kinds take the same room.
-    const outer = (c: (typeof candles)[number]) =>
-      c.kind === "key:up" ? c.width + 1.5 : c.width;
+    const outer = (c: (typeof candles)[number]) => (c.kind === "key:up" ? c.width + 1.5 : c.width);
     for (const c of candles) expect(outer(c)).toBeCloseTo(outer(candles[0]!), 1);
     for (const c of candles) {
       expect(c.wick.x).toBeCloseTo(c.x + c.width / 2, 0);
@@ -1973,13 +1981,12 @@ storyTest(
     await expect(page.locator(".chart__legend-item")).toHaveCount(0);
     const usa = await page
       .locator(".chart__plot .chart__map-area")
-      .evaluateAll(
-        (paths) =>
-          paths.findIndex(
-            (p) =>
-              (p as SVGPathElement & { __data__: { label: string } }).__data__.label ===
-              "United States of America",
-          ),
+      .evaluateAll((paths) =>
+        paths.findIndex(
+          (p) =>
+            (p as SVGPathElement & { __data__: { label: string } }).__data__.label ===
+            "United States of America",
+        ),
       );
     const target = await pointInside(page, ".chart__plot .chart__map-area", usa);
     await page.mouse.move(target.x, target.y);
@@ -4565,6 +4572,274 @@ test.describe("on a touch screen", () => {
       await expect(plot(page)).toHaveAttribute("data-pinned", "");
       await expect(page.locator(".chart-readout")).toContainText("Mar 5");
       await expect(page.locator(`${CANDLES}.chart__mark--active`)).toHaveCount(1);
+    },
+  );
+});
+
+/**
+ * One story for each kind of chart with a readout. Sparklines have none, so
+ * they are left out.
+ */
+const TAPPABLE = [
+  "area-chart--default",
+  "area-chart--stacked",
+  "area-chart--expanded",
+  "area-chart--stream",
+  "bar-chart--grouped",
+  "bar-chart--stacked",
+  "bar-chart--horizontal",
+  "bar-chart--negative",
+  "bar-chart--expanded",
+  "bar-chart--diverging",
+  "candlestick-chart--default",
+  "composed-chart--default",
+  "distribution-chart--box-plot",
+  "distribution-chart--violin",
+  "distribution-chart--ridgeline",
+  "distribution-chart--beeswarm",
+  "donut-chart--default",
+  "donut-chart--pie",
+  "donut-chart--half-donut",
+  "dot-chart--default",
+  "dot-chart--lollipop",
+  "dot-chart--dumbbell",
+  "funnel-chart--default",
+  "funnel-chart--vertical",
+  "gantt-chart--default",
+  "gauge-chart--gauge",
+  "gauge-chart--ring",
+  "heatmap-chart--default",
+  "histogram-chart--histogram",
+  "histogram-chart--density",
+  "histogram-chart--ecdf",
+  "line-chart--default",
+  "line-chart--slope",
+  "line-chart--bump",
+  "line-chart--uncertainty",
+  "map-chart--choropleth",
+  "map-chart--bubble-map",
+  "map-chart--route-map",
+  "map-chart--globe",
+  "map-chart--vector-field",
+  "marimekko-chart--marimekko",
+  "network-chart--network",
+  "radar-chart--radar",
+  "radial-chart--radial",
+  "radial-chart--lines",
+  "sankey-chart--sankey",
+  "scatter-chart--default",
+  "scatter-chart--bubble",
+  "scatter-chart--hexbin",
+  "sunburst-chart--sunburst",
+  "tree-chart--tree",
+  "tree-chart--org-chart",
+  "treemap-chart--treemap",
+  "treemap-chart--nested",
+  "waffle-chart--default",
+  "waterfall-chart--default",
+  "waterfall-chart--horizontal",
+];
+
+/**
+ * A point on one of the plot's marks, and the readout's title there. The
+ * keyboard finds a mark with a reading: a few steps in, the mark it picks out
+ * is the one to tap, sampled for a point its shape covers. A chart that marks
+ * no shape (a crosshair's) reads wherever the finger lands, so the plot's
+ * middle does.
+ */
+async function pointOnMark(page: Page) {
+  await page.locator(".chart__focus").first().focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+  // A globe turns to face each step: wait until the mark is still.
+  let last = "";
+  let tries = 0;
+  await expect
+    .poll(
+      async () => {
+        const now = await plot(page).evaluate((root) =>
+          JSON.stringify(
+            root.querySelector(".chart__mark--active")?.getBoundingClientRect() ?? null,
+          ),
+        );
+        // Nothing marked yet may be a globe mid-turn: give it a moment.
+        const still = now === last && (now !== "null" || tries++ > 4);
+        last = now;
+        return still;
+      },
+      { intervals: [250] },
+    )
+    .toBe(true);
+  const at = await plot(page).evaluate((root) => {
+    const marked = [...root.querySelectorAll<SVGGeometryElement>(".chart__mark--active")];
+    const shapes = marked.flatMap((el) =>
+      el instanceof SVGGeometryElement
+        ? [el]
+        : [...el.querySelectorAll<SVGGeometryElement>("path, rect, circle, polygon, ellipse")],
+    );
+    // From the middle of each shape out, inside its fill before on its stroke:
+    // a tap near an edge may be taken for the shape beside it.
+    const grid = [...Array(81).keys()]
+      .map((n) => [(n % 9) + 1, Math.floor(n / 9) + 1] as const)
+      .sort(([a, b], [c, d]) => Math.hypot(a - 5, b - 5) - Math.hypot(c - 5, d - 5));
+    for (const inStroke of [false, true]) {
+      for (const shape of shapes) {
+        const box = shape.getBBox();
+        const matrix = shape.getScreenCTM();
+        if (!matrix) continue;
+        for (const [i, j] of grid) {
+          const p = new DOMPoint(box.x + (box.width * i) / 10, box.y + (box.height * j) / 10);
+          if (!(inStroke ? shape.isPointInStroke(p) : shape.isPointInFill(p))) continue;
+          const screen = p.matrixTransform(matrix);
+          const hit = document.elementFromPoint(screen.x, screen.y);
+          if (hit && (hit === shape || shape.contains(hit) || hit.closest(".chart__mark--active")))
+            return { x: screen.x, y: screen.y };
+        }
+      }
+    }
+    return null;
+  });
+  const title = await page.locator(".chart__live").first().textContent();
+  await page.keyboard.press("Escape");
+  if (at) return { ...at, title };
+  const box = (await plot(page).boundingBox())!;
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2, title: null };
+}
+
+test.describe("on a touch screen, every chart", () => {
+  test.use({ hasTouch: true });
+
+  for (const story of TAPPABLE) {
+    storyTest(
+      `components-charts-${story}`,
+      "shows and pins the readout under a tap",
+      async (page) => {
+        await expect(page.locator(".chart__plot svg").first()).toBeAttached();
+        await expect(page.locator(".chart__focus").first()).toBeAttached();
+        // Unovis draws in after mount.
+        await page.waitForTimeout(800);
+        const at = await pointOnMark(page);
+        await page.touchscreen.tap(at.x, at.y);
+        await expect(plot(page)).toHaveAttribute("data-pinned", "");
+        await expect(plot(page)).toHaveAttribute("data-active", "");
+        await expect(page.locator(".chart-readout").first()).toBeVisible();
+      },
+    );
+  }
+});
+
+/**
+ * A finger on the page, through Chromium's protocol: Playwright's touchscreen
+ * only taps. `down` puts it at a point, `move` slides it there in steps, and
+ * `up` lifts it.
+ */
+async function finger(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  let at = { x: 0, y: 0 };
+  const send = (type: string, points: { x: number; y: number }[]) =>
+    cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points });
+  return {
+    down: async (x: number, y: number) => {
+      at = { x, y };
+      await send("touchStart", [at]);
+    },
+    move: async (x: number, y: number, steps = 8) => {
+      const from = at;
+      for (let i = 1; i <= steps; i++) {
+        at = { x: from.x + ((x - from.x) * i) / steps, y: from.y + ((y - from.y) * i) / steps };
+        await send("touchMove", [at]);
+      }
+    },
+    up: () => send("touchEnd", []),
+  };
+}
+
+test.describe("a finger dragged along a chart", () => {
+  test.use({ hasTouch: true });
+  test.skip(
+    ({ browserName }) => browserName !== "chromium",
+    "Touch drags are sent through Chromium's protocol.",
+  );
+
+  storyTest(
+    "components-charts-line-chart--linked-cursors",
+    "reads the month under it as it goes, on the linked charts too, and hides on lift",
+    async (page) => {
+      const [line, bars, traffic] = linked(page);
+      await expect(bars.locator(BARS)).toHaveCount(12);
+      await expect(line.locator(LINES)).toHaveCount(2);
+      const box = (await line.locator(".chart__plot").boundingBox())!;
+      const y = box.y + box.height / 2;
+      const touch = await finger(page);
+      await touch.down(box.x + box.width * 0.5, y);
+      await touch.move(box.x + box.width * 0.7, y);
+      const title = line.locator(".chart-readout__title");
+      await expect(title).toBeVisible();
+      await expect(line.locator(".chart__plot")).not.toHaveAttribute("data-pinned", "");
+      const first = (await title.textContent())!;
+      await expect(bars.locator(".chart-readout__title")).toHaveText(first);
+      await touch.move(box.x + box.width * 0.95, y);
+      await expect(title).not.toHaveText(first);
+      const late = (await title.textContent())!;
+      await expect(bars.locator(".chart-readout__title")).toHaveText(late);
+      await expect(traffic.locator(".chart-readout__title")).toHaveText(late);
+      await touch.up();
+      await expect(line.locator(".chart-readout")).toBeHidden();
+      await expect(bars.locator(".chart-readout")).toBeHidden();
+      await expect(traffic.locator(".chart-readout")).toBeHidden();
+      await expect(line.locator(".chart__plot")).not.toHaveAttribute("data-active", "");
+    },
+  );
+
+  storyTest(
+    "components-charts-bar-chart--grouped",
+    "reads the bar under it on a bar chart",
+    async (page) => {
+      await expect(page.locator(BARS).first()).toBeAttached();
+      const centre = async (i: number) => {
+        const bar = (await page.locator(BARS).nth(i).boundingBox())!;
+        return { x: bar.x + bar.width / 2, y: bar.y + bar.height - 4 };
+      };
+      const [a, b] = [await centre(0), await centre(6)];
+      const touch = await finger(page);
+      await touch.down(a.x - 8, a.y);
+      await touch.move(a.x, a.y, 2);
+      const title = page.locator(".chart-readout__title").first();
+      await expect(title).toBeVisible();
+      const first = (await title.textContent())!;
+      await touch.move(b.x, b.y, 16);
+      await expect(title).not.toHaveText(first);
+      await touch.up();
+      await expect(plot(page)).not.toHaveAttribute("data-active", "");
+      await expect(page.locator(".chart-readout").first()).toBeHidden();
+    },
+  );
+
+  storyTest(
+    "components-charts-line-chart--zoom",
+    "leaves a drag on the brush to the brush",
+    async (page) => {
+      await zoomReady(page);
+      const before = await spanOf(page);
+      const selection = (await brushSelection(page).boundingBox())!;
+      const strip = (await page.locator(".chart__brush svg").boundingBox())!;
+      const middle = {
+        x: selection.x + selection.width / 2,
+        y: selection.y + selection.height / 2,
+      };
+      const touch = await finger(page);
+      await touch.down(middle.x, middle.y);
+      await touch.move(middle.x + strip.width / 6, middle.y);
+      await expect(plot(page)).not.toHaveAttribute("data-active", "");
+      await touch.up();
+      await expect.poll(async () => (await spanOf(page)).from).toBeGreaterThan(before.from);
+      // Above the brush, a drag reads the plot.
+      const view = (await page.locator(".chart__zoom-view").boundingBox())!;
+      const y = view.y + view.height / 2;
+      await touch.down(view.x + view.width * 0.4, y);
+      await touch.move(view.x + view.width * 0.6, y);
+      await expect(plot(page)).toHaveAttribute("data-active", "");
+      await touch.up();
+      await expect(plot(page)).not.toHaveAttribute("data-active", "");
     },
   );
 });

@@ -399,8 +399,10 @@ function createNetwork(
       pick(i);
       return readoutText(titleOf(i), rowsOf(i));
     },
-    stepAt() {
-      return hovered;
+    stepAt(_target, point) {
+      // Read from the point: a tap moves no pointer first.
+      const hit = point && network.hit(point.clientX, point.clientY, CHART_MARKS.pointHitRadius);
+      return hit ? hit.node.step : hovered;
     },
     clear() {
       shown = undefined;

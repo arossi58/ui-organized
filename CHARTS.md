@@ -480,8 +480,29 @@ index value, which is how a follower finds its step. `mountRenderer` hands the
 keyboard driver (`steps.ts`) the interaction wrapped, so each step it shows or
 clears is passed on, and reads hover from the plot: after a mouse move, in an
 animation frame queued behind the crosshair's own (Unovis' crosshair finds
-its row in one), the renderer's `stepAt` is the hovered step. Touch drags
-send no mouse moves, so they drive only their own chart.
+its row in one), the renderer's `stepAt` is the hovered step. A touch drag
+sends no mouse moves; it drives the group through the keyboard driver's
+`show`, as a keyboard step does (below).
+
+### Touch
+
+- **A tap** shows and pins the readout under it on every chart with one, as a
+  click does. Each renderer's `stepAt(target, point)` reads the mark from the
+  tap's point with the lookup its hover uses (nearest point, cell, row, bar,
+  node), because a tap moves no pointer first. Renderers that pick by element
+  (donut, gauge, radar, radial, Sankey, treemap, sunburst, marimekko, bars)
+  read the element tapped.
+- **A finger dragged** along the plot shows the readout under it as it goes
+  and hides it once lifted; it never pins. Linked charts follow it. The plot
+  is `touch-action: pan-y` (chart.css), so a horizontal drag reads the chart
+  and a vertical one still scrolls the page. `steps.ts` takes a touch pointer
+  as a drag once it moves 6px, captures it on the plot, and asks `stepAt`
+  with the element and point under the finger.
+- **The brush strip and a globe keep their drags.** Both are
+  `touch-action: none`, and a drag that starts on either is left to it.
+- Every chart's tap is held by the "on a touch screen, every chart" spec; the
+  drag (Chromium only, through `Input.dispatchTouchEvent`) by "a finger
+  dragged along a chart". Sparklines have no readout and are left out.
 
 A linked chart with `zoom` on follows only the values inside its range: a
 value the brush has scrolled out of view shows nothing, as a value the chart

@@ -476,9 +476,10 @@ function createScatter(
       pick(el);
       return readoutText(build.title(point.row), build.rows(point.row));
     },
-    stepAt() {
+    stepAt(_target, point) {
       // A click pins what the pointer is reading, which need not be under it.
-      return hovered?.step;
+      // Read from the point: a tap moves no pointer first.
+      return ((point && nearest(point.clientX, point.clientY)) ?? hovered)?.step;
     },
     clear() {
       shown = undefined;

@@ -38,7 +38,7 @@ import { CHART_CLASS } from "../frame.js";
 import { formatValue } from "../format.js";
 import { CHART_MARKS } from "../marks.js";
 import { readoutElement, readoutText, type ReadoutRow } from "../readout.js";
-import type { ChartInstance, ChartInteraction, ChartRenderer } from "../renderer.js";
+import type { ChartInstance, ChartInteraction, ChartPoint, ChartRenderer } from "../renderer.js";
 import { chartColorVar, toNumber } from "../series.js";
 import { scaleColorVar, scaleDomain, type ChartScaleKind } from "../scales.js";
 import { cached } from "../stats/memo.js";
@@ -522,8 +522,11 @@ function createMap(element: HTMLElement, first: MapChartSpec): ChartInstance<Map
     if (shown === undefined || !tooltip) return;
     const mark = build.steps[shown];
     const el = mark && geo.elementOf(mark);
-    if (mark && onPlot(el)) tooltip.hold(readout(mark), el);
-    else tooltip.release();
+    if (mark && onPlot(el)) {
+      tooltip.hold(readout(mark), el);
+      // A globe redraws its marks as it turns, which drops the mark's class.
+      if (!el.classList.contains(CHART_CLASS.activeMark)) pick(el);
+    } else tooltip.release();
   };
 
   // ── Turning a globe ──────────────────────────────────────────────────
@@ -656,8 +659,12 @@ function createMap(element: HTMLElement, first: MapChartSpec): ChartInstance<Map
     const spot = at && geo.invert(at[0], at[1]);
     if (spot) turn(spot, duration(), holdShown);
   };
-  const stepOf = (target: EventTarget | null): number | undefined => {
-    let mark = hovered;
+  const stepOf = (target: EventTarget | null, point?: ChartPoint): number | undefined => {
+    // Read from the point: a tap moves no pointer first.
+    let mark =
+      (point && build.variant !== "choropleth"
+        ? geo.markAt(point.clientX, point.clientY, CHART_MARKS.pointHitRadius)
+        : undefined) ?? hovered;
     if (!mark && target instanceof Element) {
       const el = target.closest(
         `.${Geo.selectors.area}, .${Geo.selectors.point}, .${Geo.selectors.route}, .${Geo.selectors.vector}`,

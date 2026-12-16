@@ -136,9 +136,7 @@ function buildDot(element: HTMLElement, spec: DotChartSpec): DotBuild {
     row,
     values: series.flatMap((s) => {
       const value = toNumber(row[s.key]);
-      return value === null || !inside(value)
-        ? []
-        : [{ key: s.key, value, colorVar: s.colorVar }];
+      return value === null || !inside(value) ? [] : [{ key: s.key, value, colorVar: s.colorVar }];
     }),
   }));
   const position = (d: DotRow) => d.position;
@@ -313,9 +311,10 @@ function createDot(element: HTMLElement, first: DotChartSpec): ChartInstance<Dot
       const row = build.rows[i]!.row;
       return readoutText(build.title(row), build.readout(row));
     },
-    stepAt() {
+    stepAt(_target, point) {
       // A click pins the row the pointer is reading, which need not be a dot.
-      return hovered;
+      // Read from the point: a tap moves no pointer first.
+      return point ? (dots.rowAt(point.clientX, point.clientY) ?? hovered) : hovered;
     },
     clear() {
       shown = undefined;
