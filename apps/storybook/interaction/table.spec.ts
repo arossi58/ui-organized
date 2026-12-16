@@ -36,10 +36,19 @@ test.describe("Data Table sorting", () => {
       await expect(nameHeader).toHaveAttribute("aria-sort", "descending");
 
       // The rows actually reordered — an aria-sort that reports a sort nothing
-      // performed is worse than no aria-sort at all.
-      const first = await page.locator(`${ROW} th`).first().textContent();
+      // performed is worse than no aria-sort at all. Three rows, not one: the
+      // first row of the data is also the name that sorts last, so descending
+      // and unsorted both start with it.
+      const top = () =>
+        page.locator(`${ROW} th`).evaluateAll((cells) =>
+          cells
+            .slice(0, 3)
+            .map((cell) => cell.textContent)
+            .join(" | "),
+        );
+      const before = await top();
       await nameHeader.locator("button.data-table__sort-button").click();
-      await expect(page.locator(`${ROW} th`).first()).not.toHaveText(first ?? "");
+      await expect.poll(top).not.toBe(before);
     },
   );
 
