@@ -238,6 +238,11 @@ for (const pkg of selected) {
       "run",
       "--reporter=json",
       `--outputFile=${out}`,
+      // The JSON reporter never prints an unhandled error, which still fails
+      // the run: react-blocks went red with every test passing and nothing to
+      // say why. dot prints it; --silent keeps the tests' console noise out.
+      "--reporter=dot",
+      "--silent",
     ],
     { cwd: root, encoding: "utf8" },
   );
