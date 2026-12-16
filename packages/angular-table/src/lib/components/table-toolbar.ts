@@ -228,7 +228,11 @@ import type { IconName } from "@ui-organized/angular";
           <uio-menu #sortMenuSurface="uioMenu" align="end" class="data-table__sort-menu">
             <div uioMenuGroup>
               <div uioMenuGroupLabel>Sort by</div>
-              <div uioMenuRadioGroup [value]="activeSortId()" (valueChange)="$event !== null && chooseColumn($event)">
+              <div
+                uioMenuRadioGroup
+                [value]="activeSortId()"
+                (valueChange)="$event !== null && chooseColumn($event)"
+              >
                 @for (column of sortableColumns(); track column.id) {
                   <div uioMenuRadioItem [value]="column.id">{{ headerOf(column) }}</div>
                 }
@@ -452,7 +456,9 @@ import type { IconName } from "@ui-organized/angular";
           </div>
 
           <span [id]="settingsId + '-hint'" class="data-table__sr-only">{{ moveHint }}</span>
-          <span class="data-table__sr-only" role="status" aria-live="polite">{{ settingsStatus() }}</span>
+          <span class="data-table__sr-only" role="status" aria-live="polite">{{
+            settingsStatus()
+          }}</span>
         </div>
       }
 
@@ -495,8 +501,15 @@ import type { IconName } from "@ui-organized/angular";
           aria-label="Export"
         ></button>
         <uio-menu #exportSurface="uioMenu" align="end" (select)="runExport($event)">
-          <div uioMenuItem value="csv-view" [icon]="glyph('download')">Download this view (CSV)</div>
-          <div uioMenuItem value="csv-selected" [icon]="glyph('download')" [disabled]="!hasSelection()">
+          <div uioMenuItem value="csv-view" [icon]="glyph('download')">
+            Download this view (CSV)
+          </div>
+          <div
+            uioMenuItem
+            value="csv-selected"
+            [icon]="glyph('download')"
+            [disabled]="!hasSelection()"
+          >
             Download selected rows (CSV)
           </div>
           <div uioMenuItem value="csv-all" [icon]="glyph('download')">Download all rows (CSV)</div>
@@ -612,27 +625,27 @@ export class UioTableToolbar {
     this.settingsOpen.set(opening);
     // Guarded: a drawer closed again before the next render keeps its focus
     // where the close put it, on this button.
-    if (opening) this.afterRender(() => this.focusOpenedSettings(3));
+    if (opening) this.afterRender(() => this.focusOpenedSettings(performance.now() + 1000));
   }
   /**
    * Move focus into the drawer that just opened, and check it arrived.
    *
-   * Once, in CI, the drawer opened and focus stayed on the Columns button: the
-   * one attempt after the render had missed, and nothing tried again. So a
-   * miss tries again on the next frame, a few times. Only while the drawer is
-   * open, and only until focus is inside it, so it never takes focus back from
-   * anywhere the reader has since moved it in the drawer.
+   * In CI the drawer opened and focus stayed on the Columns button: on a busy
+   * runner the render that drops `hidden` can land frames after this first
+   * attempt, and a hidden drawer takes no focus. A count of frames was not
+   * enough (three missed), so a miss tries again each frame for up to a
+   * second. Only while the drawer is open, and only until focus is inside it,
+   * so it never takes focus back from anywhere the reader has since moved it
+   * in the drawer.
    */
-  private focusOpenedSettings(retries: number): void {
+  private focusOpenedSettings(until: number): void {
     if (!this.settingsOpen()) return;
     const panel = this.panelElement();
-    if (!panel || panel.contains(panel.ownerDocument.activeElement)) return;
-    focusSettings(panel);
-    if (retries > 0 && !panel.contains(panel.ownerDocument.activeElement)) {
-      panel.ownerDocument.defaultView?.requestAnimationFrame(() =>
-        this.focusOpenedSettings(retries - 1),
-      );
-    }
+    const doc = panel?.ownerDocument ?? document;
+    if (panel?.contains(doc.activeElement)) return;
+    if (panel && !panel.hidden) focusSettings(panel);
+    if (panel?.contains(doc.activeElement) || performance.now() > until) return;
+    doc.defaultView?.requestAnimationFrame(() => this.focusOpenedSettings(until));
   }
   protected closeSettings(): void {
     this.settingsOpen.set(false);
@@ -651,14 +664,17 @@ export class UioTableToolbar {
     if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
     event.preventDefault();
     const order = this.orderNow();
-    const next = stepColumn(order, item.id, event.key === "ArrowUp" ? -1 : 1, this.settingsMovable());
+    const next = stepColumn(
+      order,
+      item.id,
+      event.key === "ArrowUp" ? -1 : 1,
+      this.settingsMovable(),
+    );
     if (next.every((columnId, index) => columnId === order[index])) return;
     this.table.table.setColumnOrder(next);
     this.announcement.set({ kind: "move", id: item.id });
     // Moving a focused element drops its focus; put it back on the grip.
-    this.afterRender(() =>
-      focusSettingsGrip(this.panelElement(), item.id),
-    );
+    this.afterRender(() => focusSettingsGrip(this.panelElement(), item.id));
   }
   protected onGripDown(event: PointerEvent, item: ColumnSettingsItem): void {
     const list = this.listElement();
