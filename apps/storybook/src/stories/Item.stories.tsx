@@ -126,8 +126,8 @@ export const WithMedia: Story = {
     <div style={{ maxWidth: 480 }}>
       <ItemGroup>
         <Item
-          media={<Avatar name="Ada Lovelace" size="md" />}
-          title="Ada Lovelace"
+          media={<Avatar name="Vinny Rossi" size="md" />}
+          title="Vinny Rossi"
           description="Owner"
           actions={
             <Button size="sm" intent="tertiary">
@@ -136,8 +136,8 @@ export const WithMedia: Story = {
           }
         />
         <Item
-          media={<Avatar name="Grace Hopper" size="md" />}
-          title="Grace Hopper"
+          media={<Avatar name="Tony Soprano" size="md" />}
+          title="Tony Soprano"
           description="Editor"
           actions={
             <Button size="sm" intent="tertiary">

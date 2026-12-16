@@ -23,7 +23,7 @@ const turns = TURNS.map((t, i) => (
   </Message>
 ));
 
-const composer = <PromptInput label="Message Jordan" placeholder="Type a message" />;
+const composer = <PromptInput label="Message Vinny" placeholder="Type a message" />;
 
 export const messageScrollerExamples: UsageExampleSet = {
   height: {
@@ -31,7 +31,7 @@ export const messageScrollerExamples: UsageExampleSet = {
     Do: () => (
       <div style={COLUMN}>
         <div style={FRAME}>
-          <MessageScroller label="Conversation with Jordan" style={{ height: "100%" }}>
+          <MessageScroller label="Conversation with Vinny" style={{ height: "100%" }}>
             {turns}
           </MessageScroller>
         </div>
@@ -41,7 +41,7 @@ export const messageScrollerExamples: UsageExampleSet = {
     // No height: the log grows and pushes the composer down the page.
     Dont: () => (
       <div style={COLUMN}>
-        <MessageScroller label="Conversation with Jordan">{turns}</MessageScroller>
+        <MessageScroller label="Conversation with Vinny">{turns}</MessageScroller>
         {composer}
       </div>
     ),
@@ -52,7 +52,7 @@ export const messageScrollerExamples: UsageExampleSet = {
     Do: () => (
       <div style={COLUMN}>
         <div style={FRAME}>
-          <MessageScroller label="Conversation with Jordan" style={{ height: "100%" }}>
+          <MessageScroller label="Conversation with Vinny" style={{ height: "100%" }}>
             {turns}
           </MessageScroller>
         </div>
@@ -63,7 +63,7 @@ export const messageScrollerExamples: UsageExampleSet = {
       <div style={COLUMN}>
         <div style={FRAME}>
           <MessageScroller
-            label="Conversation with Jordan"
+            label="Conversation with Vinny"
             defaultPosition="start"
             style={{ height: "100%" }}
           >

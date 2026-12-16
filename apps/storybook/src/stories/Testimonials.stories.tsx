@@ -9,32 +9,32 @@ import { Testimonials, type TestimonialItem } from "@ui-organized/react-blocks";
 const items: TestimonialItem[] = [
   {
     quote: "We shipped the redesign a month early, because nobody had to rebuild a button.",
-    author: { name: "Rowan Hale", description: "Design lead, Ottermill" },
+    author: { name: "Vinny Rossi", description: "Design lead, Ottermill" },
     rating: 5,
   },
   {
     quote: "Our handoffs got quieter. Nobody asks which grey to use any more.",
-    author: { name: "Iris Okafor", description: "Engineer, Tidewell" },
+    author: { name: "Silvio Dante", description: "Engineer, Tidewell" },
     rating: 5,
   },
   {
     quote: "Dark mode took an afternoon, and most of that was choosing the accent.",
-    author: { name: "Sam Whitby", description: "Founder, Larkspur" },
+    author: { name: "Tony Soprano", description: "Founder, Larkspur" },
     rating: 4,
   },
   {
     quote: "The docs answer the question before I have finished asking it.",
-    author: { name: "Noor Haddad", description: "Product manager, Quillworks" },
+    author: { name: "Carmela Soprano", description: "Product manager, Quillworks" },
     rating: 5,
   },
   {
     quote: "Four apps, one set of tokens. A colour change lands everywhere at once.",
-    author: { name: "Theo Marsh", description: "Design systems, Brightfern" },
+    author: { name: "Paulie Gualtieri", description: "Design systems, Brightfern" },
     rating: 5,
   },
   {
     quote: "The accessibility notes caught two mistakes in our own components.",
-    author: { name: "Mina Castell", description: "Front-end lead, Copperleaf" },
+    author: { name: "Christopher Moltisanti", description: "Front-end lead, Copperleaf" },
     rating: 4,
   },
 ];

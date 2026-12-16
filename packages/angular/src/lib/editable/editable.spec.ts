@@ -91,7 +91,7 @@ describe("UioEditable", () => {
 
   it("swaps the preview for the input, and back", () => {
     const { component, preview, editing, click } = render({
-      value: "Ada",
+      value: "Vinny",
       activationMode: "click",
     });
     expect(editing()).toBe(false);
@@ -100,7 +100,7 @@ describe("UioEditable", () => {
     // The preview is hidden rather than removed, which is what keeps the caret
     // and the layout still across the swap.
     expect(preview().hasAttribute("hidden")).toBe(true);
-    expect(component.value()).toBe("Ada");
+    expect(component.value()).toBe("Vinny");
   });
 
   it("starts an edit only in the mode that was asked for", () => {
@@ -112,7 +112,7 @@ describe("UioEditable", () => {
   });
 
   it("never starts an edit in mode none", () => {
-    const { preview, editing, click } = render({ activationMode: "none", value: "Ada" });
+    const { preview, editing, click } = render({ activationMode: "none", value: "Vinny" });
     click(preview());
     preview().dispatchEvent(new FocusEvent("focus"));
     expect(editing()).toBe(false);
@@ -121,74 +121,74 @@ describe("UioEditable", () => {
   it("keeps the edit on Enter and reports it once", () => {
     const committed: string[] = [];
     const { component, preview, editing, typeInto, press, click } = render({
-      value: "Ada",
+      value: "Vinny",
       activationMode: "click",
     });
     component.valueCommit.subscribe((value) => committed.push(value));
 
     click(preview());
-    typeInto("Grace");
+    typeInto("Tony");
     press("Enter");
     expect(editing()).toBe(false);
-    expect(component.value()).toBe("Grace");
-    expect(committed).toEqual(["Grace"]);
+    expect(component.value()).toBe("Tony");
+    expect(committed).toEqual(["Tony"]);
   });
 
   it("puts the value back on Escape, and reports no commit", () => {
     const committed: string[] = [];
     const { component, preview, editing, typeInto, press, click } = render({
-      value: "Ada",
+      value: "Vinny",
       activationMode: "click",
     });
     component.valueCommit.subscribe((value) => committed.push(value));
 
     click(preview());
-    typeInto("Grace");
+    typeInto("Tony");
     press("Escape");
     expect(editing()).toBe(false);
     // The revert target is the value the *edit* started from, not the last
     // committed one — an edit started, abandoned and started again has to go
     // back to where the second one began.
-    expect(component.value()).toBe("Ada");
+    expect(component.value()).toBe("Vinny");
     expect(committed).toEqual([]);
   });
 
   it("commits on blur in blur mode and reverts in enter mode", () => {
-    const kept = render({ value: "Ada", activationMode: "click", submitMode: "blur" });
+    const kept = render({ value: "Vinny", activationMode: "click", submitMode: "blur" });
     kept.click(kept.preview());
-    kept.typeInto("Grace");
+    kept.typeInto("Tony");
     kept.blur();
-    expect(kept.component.value()).toBe("Grace");
+    expect(kept.component.value()).toBe("Tony");
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
 
-    const reverted = render({ value: "Ada", activationMode: "click", submitMode: "enter" });
+    const reverted = render({ value: "Vinny", activationMode: "click", submitMode: "enter" });
     reverted.click(reverted.preview());
-    reverted.typeInto("Grace");
+    reverted.typeInto("Tony");
     reverted.blur();
-    expect(reverted.component.value()).toBe("Ada");
+    expect(reverted.component.value()).toBe("Vinny");
   });
 
   it("ignores the blur that clicking Save or Cancel causes", () => {
     const { component, preview, trigger, typeInto, blur, click } = render({
-      value: "Ada",
+      value: "Vinny",
       activationMode: "click",
       showControls: true,
       submitMode: "blur",
     });
     click(preview());
-    typeInto("Grace");
+    typeInto("Tony");
     // Clicking Cancel blurs the input first. Committing on that blur would make
     // the Cancel button commit, which is the opposite of what it says.
     blur(trigger("cancel-trigger")!);
     click(trigger("cancel-trigger")!);
-    expect(component.value()).toBe("Ada");
+    expect(component.value()).toBe("Vinny");
   });
 
   it("swaps the three control buttons by hidden alone", () => {
     const { preview, trigger, click } = render({
-      value: "Ada",
+      value: "Vinny",
       activationMode: "click",
       showControls: true,
     });
@@ -221,14 +221,14 @@ describe("UioEditable", () => {
   });
 
   it("refuses to start an edit while read-only or disabled", () => {
-    const readOnly = render({ value: "Ada", activationMode: "click", readOnlyInput: true });
+    const readOnly = render({ value: "Vinny", activationMode: "click", readOnlyInput: true });
     readOnly.click(readOnly.preview());
     expect(readOnly.editing()).toBe(false);
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
 
-    const disabled = render({ value: "Ada", activationMode: "click", disabledInput: true });
+    const disabled = render({ value: "Vinny", activationMode: "click", disabledInput: true });
     disabled.click(disabled.preview());
     expect(disabled.editing()).toBe(false);
   });
@@ -239,13 +239,13 @@ describe("UioEditable", () => {
     const host = fixture.nativeElement as HTMLElement;
     const input = host.querySelector<HTMLInputElement>('[data-part="input"]')!;
 
-    fixture.componentInstance.control.setValue("Ada");
+    fixture.componentInstance.control.setValue("Vinny");
     fixture.detectChanges();
-    expect(host.querySelector('[data-part="preview"]')!.textContent?.trim()).toBe("Ada");
+    expect(host.querySelector('[data-part="preview"]')!.textContent?.trim()).toBe("Vinny");
 
-    input.value = "Grace";
+    input.value = "Tony";
     input.dispatchEvent(new Event("input", { bubbles: true }));
     fixture.detectChanges();
-    expect(fixture.componentInstance.control.value).toBe("Grace");
+    expect(fixture.componentInstance.control.value).toBe("Tony");
   });
 });

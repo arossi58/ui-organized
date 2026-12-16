@@ -9,10 +9,10 @@ export const markerExamples: UsageExampleSet = {
     Do: () => (
       <div style={COLUMN}>
         <Marker variant="separator">Today</Marker>
-        <Message header="Riley, 09:12">
+        <Message header="Tony, 09:12">
           <Bubble>Your new pods have shipped.</Bubble>
         </Message>
-        <Message header="Riley, 09:13">
+        <Message header="Tony, 09:13">
           <Bubble>They arrive on Thursday.</Bubble>
         </Message>
       </div>
@@ -20,10 +20,10 @@ export const markerExamples: UsageExampleSet = {
     // The full date in every header.
     Dont: () => (
       <div style={COLUMN}>
-        <Message header="Riley, Monday 30 November, 09:12">
+        <Message header="Tony, Monday 30 November, 09:12">
           <Bubble>Your new pods have shipped.</Bubble>
         </Message>
-        <Message header="Riley, Monday 30 November, 09:13">
+        <Message header="Tony, Monday 30 November, 09:13">
           <Bubble>They arrive on Thursday.</Bubble>
         </Message>
       </div>
@@ -37,7 +37,7 @@ export const markerExamples: UsageExampleSet = {
         <Message align="end">
           <Bubble variant="brand">Thanks, that&apos;s sorted.</Bubble>
         </Message>
-        <Marker>Riley set the status to Solved</Marker>
+        <Marker>Tony set the status to Solved</Marker>
       </div>
     ),
     // The event in a bubble, as if someone said it.
@@ -47,7 +47,7 @@ export const markerExamples: UsageExampleSet = {
           <Bubble variant="brand">Thanks, that&apos;s sorted.</Bubble>
         </Message>
         <Message>
-          <Bubble>Riley set the status to Solved</Bubble>
+          <Bubble>Tony set the status to Solved</Bubble>
         </Message>
       </div>
     ),
@@ -61,7 +61,7 @@ export const markerExamples: UsageExampleSet = {
           <Bubble variant="brand">Can I change the address?</Bubble>
         </Message>
         <Marker align="start" pending>
-          Riley is typing
+          Tony is typing
         </Marker>
       </div>
     ),
@@ -71,11 +71,11 @@ export const markerExamples: UsageExampleSet = {
         <Message align="end">
           <Bubble variant="brand">Can I change the address?</Bubble>
         </Message>
-        <Message avatar={<Avatar name="Riley Park" size="sm" />}>
+        <Message avatar={<Avatar name="Tony Soprano" size="sm" />}>
           <Bubble>Yes, until it ships.</Bubble>
         </Message>
         <Marker align="start" pending>
-          Riley is typing
+          Tony is typing
         </Marker>
       </div>
     ),

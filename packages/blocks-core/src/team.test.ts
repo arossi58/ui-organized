@@ -28,13 +28,13 @@ describe("Team", () => {
   });
 
   it("keys a member by its id, or its name", () => {
-    expect(teamMemberKey({ name: "Rowan Hale" })).toBe("Rowan Hale");
-    expect(teamMemberKey({ id: "rowan", name: "Rowan Hale" })).toBe("rowan");
+    expect(teamMemberKey({ name: "Vinny Rossi" })).toBe("Vinny Rossi");
+    expect(teamMemberKey({ id: "vinny", name: "Vinny Rossi" })).toBe("vinny");
   });
 
   it("links a wall avatar to the member's first link, only when it goes somewhere", () => {
     const site = { label: "Website", href: "#site" };
-    const mail = { label: "Email", href: "mailto:rowan@example.com", icon: "mail" };
+    const mail = { label: "Email", href: "mailto:vinny@example.com", icon: "mail" };
     expect(teamWallLink([site, mail])).toBe(site);
     expect(teamWallLink(undefined)).toBeUndefined();
     expect(teamWallLink([])).toBeUndefined();
@@ -43,7 +43,7 @@ describe("Team", () => {
   });
 
   it("asks the adapter what goes somewhere, such as a router link", () => {
-    const router = { label: "Profile", to: "/people/rowan" };
+    const router = { label: "Profile", to: "/people/vinny" };
     expect(teamWallLink([router], (link) => link.to != null)).toBe(router);
     expect(teamWallLink([router])).toBeUndefined();
   });

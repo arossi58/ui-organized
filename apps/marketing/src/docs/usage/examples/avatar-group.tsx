@@ -2,14 +2,14 @@ import { AvatarGroup } from "@ui-organized/react";
 import type { UsageExampleSet } from "./types";
 
 const MEMBERS = [
-  { name: "Ada Lovelace" },
-  { name: "Grace Hopper" },
-  { name: "Alan Turing" },
-  { name: "Katherine Johnson" },
-  { name: "Edsger Dijkstra" },
-  { name: "Barbara Liskov" },
-  { name: "Margaret Hamilton" },
-  { name: "Donald Knuth" },
+  { name: "Vinny Rossi" },
+  { name: "Tony Soprano" },
+  { name: "Carmela Soprano" },
+  { name: "Paulie Gualtieri" },
+  { name: "Christopher Moltisanti" },
+  { name: "Meadow Soprano" },
+  { name: "Rosalie Aprile" },
+  { name: "Richie Aprile" },
 ];
 
 export const avatarGroupExamples: UsageExampleSet = {

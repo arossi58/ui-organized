@@ -16,10 +16,10 @@ interface Member {
 
 /** Small enough that virtualization stays off — this gate is about the build. */
 const ROWS: Member[] = [
-  { id: "1", name: "Ada Lovelace", role: "Engineer", seats: 3 },
-  { id: "2", name: "Grace Hopper", role: "Admin", seats: 1 },
-  { id: "3", name: "Alan Turing", role: "Engineer", seats: 7 },
-  { id: "4", name: "Katherine Johnson", role: "Analyst", seats: 2 },
+  { id: "1", name: "Vinny Rossi", role: "Engineer", seats: 3 },
+  { id: "2", name: "Tony Soprano", role: "Admin", seats: 1 },
+  { id: "3", name: "Carmela Soprano", role: "Engineer", seats: 7 },
+  { id: "4", name: "Paulie Gualtieri", role: "Analyst", seats: 2 },
 ];
 
 const COLUMNS: TableColumn<Member>[] = [

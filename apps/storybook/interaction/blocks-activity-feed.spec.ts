@@ -41,7 +41,9 @@ storyTest(
   `${ID}--default`,
   "makes the whole row the link's target, named by the sentence alone",
   async (page) => {
-    const link = page.getByRole("link", { name: "Mira Okafor commented on the spring catalogue" });
+    const link = page.getByRole("link", {
+      name: "Bobby Baccalieri commented on the spring catalogue",
+    });
     await expect(link).toHaveAttribute("href", "#catalogue");
     const row = link.locator("xpath=ancestor::li[1]");
     const box = (await row.boundingBox())!;
@@ -66,7 +68,7 @@ storyTest(
     await expect(feed.locator(".block-activity-feed__unread")).toHaveCount(0);
     await expect(feed.locator(".block-activity-feed__count")).toHaveCount(0);
     await expect(button).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Rowan Hale closed order 1042" })).toBeFocused();
+    await expect(page.getByRole("link", { name: "Vinny Rossi closed order 1042" })).toBeFocused();
   },
 );
 
@@ -74,7 +76,7 @@ storyTest(
   `${ID}--notifications`,
   "reports the item a button opened, and the page marks it read",
   async (page) => {
-    const item = page.getByRole("button", { name: "Rowan Hale closed order 1042" });
+    const item = page.getByRole("button", { name: "Vinny Rossi closed order 1042" });
     await item.click();
     await expect(page.getByTestId("opened")).toHaveText("Opened a1");
     await expect(page.locator(".block-activity-feed__unread")).toHaveCount(1);

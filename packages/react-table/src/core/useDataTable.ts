@@ -255,7 +255,7 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
    *
    * The obvious spelling — dispatching inside `startTransition` — silently
    * breaks text filters: a controlled input whose value arrives in a transition
-   * lags behind the keystrokes, and typing "ada" lands as "a". This is the same
+   * lags behind the keystrokes, and typing "vinny" lands as "y". This is the same
    * split the global search already uses (`deferredSearch` below): the control
    * stays instant, the expensive re-filter happens at React's convenience.
    */

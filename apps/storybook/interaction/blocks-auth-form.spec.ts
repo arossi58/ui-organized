@@ -94,7 +94,7 @@ storyTest(
     const section = page.getByRole("region", { name: "Sign in to your account" });
     const email = section.getByLabel("Email");
     const password = section.getByLabel("Password", { exact: true });
-    await email.fill("rowan");
+    await email.fill("vinny");
     await section.getByRole("button", { name: "Sign in" }).click();
 
     await expect(email).toHaveAttribute("aria-invalid", "true");
@@ -108,7 +108,7 @@ storyTest(
     expect(results.violations.map((v) => v.id)).toEqual([]);
 
     // Each message leaves as its field changes.
-    await email.fill("rowan@example.com");
+    await email.fill("vinny@example.com");
     await expect(email).not.toHaveAttribute("aria-invalid", "true");
     await expect(password).toHaveAttribute("aria-invalid", "true");
   },
@@ -119,7 +119,7 @@ storyTest(
   "Enter sends a valid form: it loads, then the message takes the form's place and focus",
   async (page) => {
     const section = page.getByRole("region", { name: "Sign in to your account" });
-    await section.getByLabel("Email").fill("rowan@example.com");
+    await section.getByLabel("Email").fill("vinny@example.com");
     await section.getByLabel("Password", { exact: true }).fill("a long passphrase");
     await section.getByText("Keep me signed in").click();
     await expect(section.getByRole("checkbox", { name: "Keep me signed in" })).toBeChecked();

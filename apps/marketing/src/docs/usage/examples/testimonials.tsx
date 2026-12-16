@@ -7,7 +7,7 @@ import type { UsageExampleSet } from "./types";
 const named: TestimonialItem[] = [
   {
     quote: "We shipped the redesign a month early, because nobody had to rebuild a button.",
-    author: { name: "Rowan Hale", description: "Design lead, Ottermill" },
+    author: { name: "Vinny Rossi", description: "Design lead, Ottermill" },
   },
 ];
 
@@ -22,7 +22,7 @@ const long: TestimonialItem[] = [
   {
     quote:
       "We had been meaning to redesign for two years. Every time we started, we found that each screen had its own idea of a button, and three different greys for the same border, and nobody could say which one was right. This time the components were already there, so we spent the month on the screens themselves, and we shipped the redesign a month early.",
-    author: { name: "Rowan Hale", description: "Design lead, Ottermill" },
+    author: { name: "Vinny Rossi", description: "Design lead, Ottermill" },
   },
 ];
 

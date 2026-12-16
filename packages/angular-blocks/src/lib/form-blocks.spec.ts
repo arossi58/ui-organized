@@ -503,7 +503,7 @@ const SUMMARY = { average: 4.6, count: 128, distribution: [86, 30, 0, 0, 12] };
 const REVIEWS = [
   {
     id: "a",
-    author: { name: "Rowan Hale", description: "Design lead" },
+    author: { name: "Vinny Rossi", description: "Design lead" },
     rating: 5,
     date: "March 2026",
     dateTime: "2026-03-04",
@@ -511,7 +511,7 @@ const REVIEWS = [
     body: "We changed the tokens once.",
     badge: "Verified",
   },
-  { author: { name: "Sam Ortiz" }, rating: 3.5, body: "Good, with a few gaps." },
+  { author: { name: "Tony Soprano" }, rating: 3.5, body: "Good, with a few gaps." },
 ];
 
 describe("UioReviews", () => {
@@ -554,7 +554,7 @@ describe("UioReviews", () => {
 
     const reviews = all(".block-review");
     expect(reviews).toHaveLength(2);
-    expect(text(reviews[0]!.querySelector(".avatar-label__name"))).toBe("Rowan Hale");
+    expect(text(reviews[0]!.querySelector(".avatar-label__name"))).toBe("Vinny Rossi");
     expect(text(reviews[0]!.querySelector(".avatar-label__description"))).toBe("Design lead");
     expect(text(reviews[0]!.querySelector(".block-review__badge"))).toBe("Verified");
     expect(text(reviews[0]!.querySelector(".block-reviews__sr"))).toBe("5 out of 5 stars");
@@ -1220,7 +1220,7 @@ describe("UioContact", () => {
     expect(fieldError(el, "message")).toBe("This field is required.");
     expect(el(control("name")).getAttribute("aria-invalid")).toBe("true");
     expect(document.activeElement).toBe(el(control("name")));
-    await type(el(control("name")), "Rowan");
+    await type(el(control("name")), "Vinny");
     expect(el(`[data-contact-field="name"] .field-error`)).toBeNull();
     expect(fieldError(el, "email")).toBe("Enter a valid email address.");
   });
@@ -1238,7 +1238,7 @@ describe("UioContact", () => {
     expect(fieldError(el, "email")).toBe("Already registered.");
     await submit(el("form"));
     expect(fieldError(el, "name")).toBe("Fill this in.");
-    await type(el(control("email")), "rowan@example.com");
+    await type(el(control("email")), "vinny@example.com");
     expect(el(`[data-contact-field="email"] .field-error`)).toBeNull();
     // A new answer from the caller shows again.
     await set("errors", { email: "Still registered." });
@@ -1251,13 +1251,13 @@ describe("UioContact", () => {
          (contactSubmit)="log.push($event)"></section>`,
       {
         fields: [
-          { name: "name", label: "Name", required: true, defaultValue: "  Rowan Hale " },
+          { name: "name", label: "Name", required: true, defaultValue: "  Vinny Rossi " },
           { name: "email", label: "Email", type: "email" },
           { name: "message", label: "Message", type: "textarea", defaultValue: "Hello" },
         ],
       },
     );
-    expect((el(control("name")) as HTMLInputElement).value).toBe("  Rowan Hale ");
+    expect((el(control("name")) as HTMLInputElement).value).toBe("  Vinny Rossi ");
     expect((el(control("message")) as HTMLTextAreaElement).value).toBe("Hello");
     const trap = el(".block-contact__trap input") as HTMLInputElement;
     expect(trap.getAttribute("name")).toBe("website");
@@ -1267,7 +1267,7 @@ describe("UioContact", () => {
     await submit(el("form"));
     expect(log).toHaveLength(1);
     const first = log[0] as { values: unknown; trapped: boolean; elapsedMs: number };
-    expect(first.values).toEqual({ name: "Rowan Hale", email: "", message: "Hello there" });
+    expect(first.values).toEqual({ name: "Vinny Rossi", email: "", message: "Hello there" });
     expect(first.trapped).toBe(false);
     // The clock starts when the block is on the page.
     expect(first.elapsedMs).toBeGreaterThanOrEqual(0);
@@ -1291,13 +1291,13 @@ describe("UioContact", () => {
     expect(log).toEqual(["sales"]);
     expect(chosenTopic(all)).toBe(0);
     expect(all(".block-contact__field")).toHaveLength(3);
-    await type(el(control("name")), "Rowan");
-    await type(el(control("email")), "rowan@example.com");
+    await type(el(control("name")), "Vinny");
+    await type(el(control("email")), "vinny@example.com");
     await type(el(control("message")), "Hi");
     await submit(el("form"));
     expect((log[1] as { values: unknown }).values).toEqual({
-      name: "Rowan",
-      email: "rowan@example.com",
+      name: "Vinny",
+      email: "vinny@example.com",
       message: "Hi",
       topic: "sales",
     });
@@ -1326,7 +1326,7 @@ describe("UioContact", () => {
       `<section uioContact title="T" submitLabel="Send" status="submitting" [fields]="v.fields()"
          [topics]="v.topics()" (contactSubmit)="log.push($event)"></section>`,
       {
-        fields: [{ name: "name", label: "Name", defaultValue: "Rowan" }],
+        fields: [{ name: "name", label: "Name", defaultValue: "Vinny" }],
         topics: TOPICS,
       },
     );
@@ -1348,7 +1348,7 @@ describe("UioContact", () => {
       </section>`,
       { fields: FIELDS, status: "idle", words: true },
     );
-    await type(el(control("name")), "Rowan");
+    await type(el(control("name")), "Vinny");
     await type(el(control("message")), "Hi");
     expect(el(".block-contact__alert")).toBeNull();
 
@@ -1358,7 +1358,7 @@ describe("UioContact", () => {
     expect(failed.querySelector(".alert")?.classList).toContain("alert--error");
     expect(text(failed.querySelector(".alert__title"))).toBe("Not sent");
     expect(text(failed.querySelector(".alert__message"))).toBe("Try again.");
-    expect((el(control("name")) as HTMLInputElement).value).toBe("Rowan");
+    expect((el(control("name")) as HTMLInputElement).value).toBe("Vinny");
     await set("words", false);
     expect(text(el(".block-contact__alert .alert__message"))).toBe("");
 
@@ -1444,9 +1444,9 @@ describe("UioContactDialog", () => {
     await submit(el("form"));
     expect(log).toEqual([]);
     expect(text(el(".field-error"))).toBe("This field is required.");
-    await type(el(control("name")), "Rowan");
+    await type(el(control("name")), "Vinny");
     await submit(el("form"));
-    expect((log[0] as { values: unknown }).values).toEqual({ name: "Rowan" });
+    expect((log[0] as { values: unknown }).values).toEqual({ name: "Vinny" });
     await click(el(`${DIALOG} [data-part="close-trigger"]`));
     await settle();
     expect(v["open"]!()).toBe(false);

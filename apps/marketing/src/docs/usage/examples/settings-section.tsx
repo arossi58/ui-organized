@@ -16,8 +16,8 @@ const shared = {
 
 const profile = (
   <>
-    <Input label="Full name" defaultValue="Rowan Hale" />
-    <Input label="Email" type="email" defaultValue="rowan@example.com" />
+    <Input label="Full name" defaultValue="Vinny Rossi" />
+    <Input label="Email" type="email" defaultValue="vinny@example.com" />
   </>
 );
 

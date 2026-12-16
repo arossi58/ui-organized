@@ -1484,15 +1484,15 @@ describe("TreeChart", () => {
 
 describe("NetworkChart", () => {
   const PEOPLE = [
-    { name: "Ada", team: "Design" },
-    { name: "Ben", team: "Engineering" },
-    { name: "Cy", team: "Engineering" },
-    { name: "Dee", team: "Docs" },
+    { name: "Vinny", team: "Design" },
+    { name: "Tony", team: "Engineering" },
+    { name: "Carmela", team: "Engineering" },
+    { name: "Paulie", team: "Docs" },
   ];
   const REVIEWS = [
-    { from: "Ada", to: "Ben", reviews: 12 },
-    { from: "Ben", to: "Cy", reviews: 4 },
-    { from: "Cy", to: "Dee", reviews: 2 },
+    { from: "Vinny", to: "Tony", reviews: 12 },
+    { from: "Tony", to: "Carmela", reviews: 4 },
+    { from: "Carmela", to: "Paulie", reviews: 2 },
   ];
 
   it("draws a dot per node in its group's colour and a line per link, and tables the nodes", async () => {
@@ -1532,10 +1532,10 @@ describe("NetworkChart", () => {
       [...tr.children].map((c) => c.textContent),
     );
     expect(rows).toEqual([
-      ["Ada", "Design", "1", "Ben (12)"],
-      ["Ben", "Engineering", "2", "Ada (12), Cy (4)"],
-      ["Cy", "Engineering", "2", "Ben (4), Dee (2)"],
-      ["Dee", "Docs", "1", "Cy (2)"],
+      ["Vinny", "Design", "1", "Tony (12)"],
+      ["Tony", "Engineering", "2", "Vinny (12), Carmela (4)"],
+      ["Carmela", "Engineering", "2", "Tony (4), Paulie (2)"],
+      ["Paulie", "Docs", "1", "Carmela (2)"],
     ]);
     // Hiding a group takes its nodes and their links away.
     const docs = host.querySelector<HTMLButtonElement>('.chart__legend-item[data-series="Docs"]')!;

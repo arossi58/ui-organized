@@ -70,7 +70,7 @@ export const popoverExamples: UsageExampleSet = {
           <PopoverTitle>Details</PopoverTitle>
           <div style={body}>
             <Input label="Name" defaultValue="Quarterly report" />
-            <Input label="Owner" defaultValue="Ada Lovelace" />
+            <Input label="Owner" defaultValue="Vinny Rossi" />
             <Input label="Reference" placeholder="ABC-123" />
             <Input label="Notes" placeholder="Anything worth knowing" />
             <Button intent="primary" size="sm">

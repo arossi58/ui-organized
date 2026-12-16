@@ -14,9 +14,9 @@ interface Member {
 }
 
 const MEMBERS: Member[] = [
-  { id: "m1", name: "Ada Lovelace", role: "Owner", team: "Platform", email: "ada@example.com", status: "Active", seats: 12, joined: "2021-03-14" },
-  { id: "m2", name: "Grace Hopper", role: "Admin", team: "Design", email: "grace@example.com", status: "Active", seats: 4, joined: "2022-07-01" },
-  { id: "m3", name: "Alan Turing", role: "Editor", team: "Data", email: "alan@example.com", status: "Invited", seats: 108, joined: "2023-11-20" },
+  { id: "m1", name: "Vinny Rossi", role: "Owner", team: "Platform", email: "vinny@example.com", status: "Active", seats: 12, joined: "2021-03-14" },
+  { id: "m2", name: "Tony Soprano", role: "Admin", team: "Design", email: "tony@example.com", status: "Active", seats: 4, joined: "2022-07-01" },
+  { id: "m3", name: "Carmela Soprano", role: "Editor", team: "Data", email: "carmela@example.com", status: "Invited", seats: 108, joined: "2023-11-20" },
 ];
 
 /** Chrome off: these examples are about the grid, and the card is 340px wide. */

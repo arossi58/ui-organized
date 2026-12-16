@@ -33,8 +33,8 @@ interface Row {
 }
 
 const DATA: Row[] = [
-  { id: "1", name: "Ada", role: "Engineer" },
-  { id: "2", name: "Grace", role: "Admiral" },
+  { id: "1", name: "Vinny", role: "Engineer" },
+  { id: "2", name: "Tony", role: "Admiral" },
 ];
 
 const COLUMNS: TableColumn<Row>[] = [

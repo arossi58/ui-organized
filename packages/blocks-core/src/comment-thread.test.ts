@@ -32,10 +32,10 @@ describe("CommentThread", () => {
       remaining: "Characters left: {count}",
       replies: "Replies to {name}",
     });
-    expect(commentNameLabel(COMMENT_THREAD_LABELS.deleteItem, "Rowan Hale")).toBe(
-      "Delete comment by Rowan Hale",
+    expect(commentNameLabel(COMMENT_THREAD_LABELS.deleteItem, "Vinny Rossi")).toBe(
+      "Delete comment by Vinny Rossi",
     );
-    expect(commentNameLabel(COMMENT_THREAD_LABELS.replies, "Mira")).toBe("Replies to Mira");
+    expect(commentNameLabel(COMMENT_THREAD_LABELS.replies, "Bobby")).toBe("Replies to Bobby");
     expect(COMMENT_COMPOSER_ROWS).toBe(3);
   });
 

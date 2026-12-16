@@ -40,10 +40,10 @@ export const markerUsage: UsageGuide = {
   accessibility: [
     'Leave `live` off inside a `role="log"`, which already announces what is added, and set it outside one on a marker whose text changes.',
     "Make the text say everything, since the icon is decorative and a screen reader skips it.",
-    "Let the words carry a pending state, such as Jordan is typing, since the shimmer stops with reduced motion.",
+    "Let the words carry a pending state, such as Vinny is typing, since the shimmer stops with reduced motion.",
   ],
   content: [
-    "Write an event as who did what, such as Riley set the status to Pending.",
+    "Write an event as who did what, such as Tony set the status to Pending.",
     "Name a day the way the reader would say it: Today, Yesterday, then the weekday and date.",
     "Keep a marker to one short line.",
   ],

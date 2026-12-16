@@ -20,19 +20,19 @@ const person = (name: string, role: string, bio: string): TeamMember => {
 };
 
 const members: TeamMember[] = [
-  person("Rowan Hale", "Design lead", "Draws the system before anyone builds it."),
-  person("Iris Okafor", "Engineer", "Keeps the four libraries in step with each other."),
-  person("Sam Whitby", "Founder", "Started it on a weekend to stop rebuilding buttons."),
-  person("Noor Haddad", "Product manager", "Decides what ships next, and what waits."),
-  person("Theo Marsh", "Design systems", "Turns a decision in a file into a token in code."),
+  person("Vinny Rossi", "Design lead", "Draws the system before anyone builds it."),
+  person("Silvio Dante", "Engineer", "Keeps the four libraries in step with each other."),
+  person("Tony Soprano", "Founder", "Started it on a weekend to stop rebuilding buttons."),
+  person("Carmela Soprano", "Product manager", "Decides what ships next, and what waits."),
+  person("Paulie Gualtieri", "Design systems", "Turns a decision in a file into a token in code."),
   person(
-    "Mina Castell",
+    "Christopher Moltisanti",
     "Front-end lead",
     "Reviews every component for keyboard and screen reader.",
   ),
-  person("Ezra Lund", "Engineer", "Owns the docs site and the build that publishes it."),
+  person("Adriana La Cerva", "Engineer", "Owns the docs site and the build that publishes it."),
   person(
-    "Priya Raman",
+    "Meadow Soprano",
     "Content designer",
     "Writes the words on every page, and the usage guides.",
   ),
@@ -41,14 +41,14 @@ const members: TeamMember[] = [
 const more: TeamMember[] = [
   ...members,
   ...[
-    ["Jonah Pike", "Support"],
-    ["Lena Ford", "Engineer"],
-    ["Omar Saleh", "Designer"],
-    ["Ruth Calder", "Operations"],
-    ["Felix Moreau", "Engineer"],
-    ["Hana Ito", "Researcher"],
-    ["Cal Brennan", "Designer"],
-    ["Ada Nwosu", "Engineer"],
+    ["Patsy Parisi", "Support"],
+    ["Irina Peltsin", "Engineer"],
+    ["Benny Fazio", "Designer"],
+    ["Charmaine Bucco", "Operations"],
+    ["Vito Spatafore", "Engineer"],
+    ["Jennifer Melfi", "Researcher"],
+    ["Ralph Cifaretto", "Designer"],
+    ["Gloria Trillo", "Engineer"],
   ].map(([name, role]) => ({ name: name!, role })),
 ];
 

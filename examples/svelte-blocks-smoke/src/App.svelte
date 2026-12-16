@@ -73,7 +73,7 @@
     formatWeekday: (date: string) => date,
     formatTime: (time: string) => time,
   };
-  const ROWAN = { name: "Rowan Hale" };
+  const VINNY = { name: "Vinny Rossi" };
   let todos = $state([
     { id: "milk", label: "Buy milk" },
     { id: "dog", label: "Walk the dog", completed: true },
@@ -241,17 +241,17 @@
       items={[
         {
           quote: "We shipped a month early.",
-          author: { name: "Rowan Hale", description: "Design lead, Ottermill" },
+          author: { name: "Vinny Rossi", description: "Design lead, Ottermill" },
           rating: 5,
         },
         {
           quote: "Our handoffs got quieter.",
-          author: { name: "Iris Okafor", description: "Engineer, Tidewell" },
+          author: { name: "Silvio Dante", description: "Engineer, Tidewell" },
           rating: 4,
         },
         {
           quote: "Dark mode took an afternoon.",
-          author: { name: "Sam Whitby", description: "Founder, Larkspur" },
+          author: { name: "Tony Soprano", description: "Founder, Larkspur" },
           rating: 5,
         },
       ]}
@@ -313,12 +313,12 @@
       title="The team"
       members={[
         {
-          name: "Rowan Hale",
+          name: "Vinny Rossi",
           role: "Design lead",
           bio: "Draws the blocks.",
-          links: [{ label: "Rowan on GitHub", href: "https://github.com/rowan", icon: Spark }],
+          links: [{ label: "Vinny on GitHub", href: "https://github.com/vinny", icon: Spark }],
         },
-        { name: "Iris Okafor", role: "Engineer" },
+        { name: "Silvio Dante", role: "Engineer" },
       ]}
     >
       {#snippet invite()}<Button href="/careers">Join us</Button>{/snippet}
@@ -451,12 +451,12 @@
           rating: 5,
           title: "Quiet handoffs",
           body: "The blocks follow our theme.",
-          author: { name: "Rowan Hale" },
+          author: { name: "Vinny Rossi" },
           date: "March 2026",
           badge: "Verified",
         },
-        { id: "two", rating: 4, body: "Shipped a month early.", author: { name: "Iris Okafor" } },
-        { id: "three", rating: 5, body: "Dark mode in an afternoon.", author: { name: "Sam Whitby" } },
+        { id: "two", rating: 4, body: "Shipped a month early.", author: { name: "Silvio Dante" } },
+        { id: "three", rating: 5, body: "Dark mode in an afternoon.", author: { name: "Tony Soprano" } },
       ]}
     />
     <StatusPage
@@ -492,7 +492,7 @@
           excerpt: "Why every block steps the same way.",
           image: { src: "/layout.png", alt: "", width: 800, height: 450 },
           tags: ["Guide"],
-          author: { name: "Rowan Hale" },
+          author: { name: "Vinny Rossi" },
           date: "3 March 2026",
           dateTime: "2026-03-03",
           detail: "6 min read",
@@ -511,7 +511,7 @@
         { label: "Laying out a page", href: "/blog/layout" },
       ]}
       tags={["Guide"]}
-      byline={{ author: { name: "Rowan Hale" }, date: "3 March 2026", dateTime: "2026-03-03" }}
+      byline={{ author: { name: "Vinny Rossi" }, date: "3 March 2026", dateTime: "2026-03-03" }}
       meta={[
         { label: "Client", value: "Ottermill", href: "/work/ottermill" },
         { label: "Year", value: "2026" },
@@ -606,7 +606,7 @@
     <LinkPage
       fill={false}
       headingLevel={2}
-      name="Rowan Hale"
+      name="Vinny Rossi"
       description="Design lead"
       links={[
         { label: "Read the docs", href: "/docs", featured: true },
@@ -810,10 +810,10 @@
     />
     <ProfileHeader
       profile={{
-        name: "Rowan Hale",
-        handle: "@rowan",
+        name: "Vinny Rossi",
+        handle: "@vinny",
         badge: "Admin",
-        details: [{ label: "Lisbon" }, { label: "rowan.example", href: "/rowan" }],
+        details: [{ label: "Lisbon" }, { label: "vinny.example", href: "/vinny" }],
       }}
       stats={[
         { label: "Projects", value: "24" },
@@ -882,20 +882,20 @@
     <ActivityFeed
       title="Activity"
       items={[
-        { id: "a", actor: ROWAN, text: "Rowan merged #12", date: "2h ago", unread: true },
+        { id: "a", actor: VINNY, text: "Vinny merged #12", date: "2h ago", unread: true },
         { id: "b", icon: "check", tone: "success", text: "Deploy finished", date: "3h ago" },
       ]}
     />
     <CommentThread
       title="Comments"
-      comments={[{ id: "one", author: ROWAN, body: "Looks good.", date: "2h ago" }]}
+      comments={[{ id: "one", author: VINNY, body: "Looks good.", date: "2h ago" }]}
       composer={{ label: "Comment", submitLabel: "Post" }}
-      currentUser={ROWAN}
+      currentUser={VINNY}
     />
     <ChatPanel
       title="Messages"
-      conversations={[{ id: "rowan", title: "Rowan", preview: "See you", unread: 1 }]}
-      defaultConversationId="rowan"
+      conversations={[{ id: "vinny", title: "Vinny", preview: "See you", unread: 1 }]}
+      defaultConversationId="vinny"
       messages={[
         { id: "m1", role: "user", text: "Hi" },
         { id: "m2", role: "assistant", text: "Hello" },

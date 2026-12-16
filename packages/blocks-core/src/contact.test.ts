@@ -141,7 +141,7 @@ describe("contactInitialValues", () => {
 });
 
 describe("isContactEmail", () => {
-  it.each(["a@b.co", "rowan.hale+news@mail.example.org", "  padded@example.com  "])(
+  it.each(["a@b.co", "vinny.rossi+news@mail.example.org", "  padded@example.com  "])(
     "accepts %s",
     (value) => expect(isContactEmail(value)).toBe(true),
   );
@@ -171,7 +171,7 @@ describe("validateContact", () => {
   });
 
   it("passes a filled form, and uses the caller's messages", () => {
-    const values = { name: "Rowan", email: "rowan@example.com", message: "Hello" };
+    const values = { name: "Vinny", email: "vinny@example.com", message: "Hello" };
     expect(validateContact(FIELDS, values)).toEqual({});
     expect(
       validateContact(FIELDS, { ...values, name: "", email: "x" }, { required: "Needed" }),
@@ -209,13 +209,13 @@ describe("contactFirstInvalid", () => {
 });
 
 describe("contactSubmission", () => {
-  const values = { name: "  Rowan ", email: "rowan@example.com ", message: "\nHello\n" };
+  const values = { name: "  Vinny ", email: "vinny@example.com ", message: "\nHello\n" };
 
   it("trims each value, fills in the missing, and adds the topic", () => {
     expect(contactSubmission(FIELDS, TOPICS, values, "support", { elapsedMs: 4200.4 })).toEqual({
       values: {
-        name: "Rowan",
-        email: "rowan@example.com",
+        name: "Vinny",
+        email: "vinny@example.com",
         site: "",
         size: "",
         message: "Hello",

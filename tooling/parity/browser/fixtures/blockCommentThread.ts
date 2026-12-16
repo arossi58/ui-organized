@@ -80,15 +80,15 @@ export type CommentThreadCaseProps = {
   slots?: ParitySlots;
 };
 
-const rowan = { name: "Rowan Hale" };
-const mira = { name: "Mira Okafor" };
-const you = { name: "Ari Lind" };
+const vinny = { name: "Vinny Rossi" };
+const bobby = { name: "Bobby Baccalieri" };
+const you = { name: "Furio Giunta" };
 
 /** Two comments, the first with two replies; every optional field somewhere. */
 export const COMMENTS: BlockCommentData[] = [
   {
     id: "first",
-    author: rowan,
+    author: vinny,
     badge: "Author",
     body: "Thanks for reading.\nStart with the second half.",
     date: "2 days ago",
@@ -97,7 +97,7 @@ export const COMMENTS: BlockCommentData[] = [
     replies: [
       {
         id: "first-r1",
-        author: mira,
+        author: bobby,
         body: "That part helped most.",
         date: "1 day ago",
         dateTime: "2026-03-05T10:30:00Z",
@@ -106,7 +106,7 @@ export const COMMENTS: BlockCommentData[] = [
     ],
   },
   // No machine date, and edited.
-  { id: "second", author: mira, body: "Does this work for mint?", date: "Yesterday", edited: "Edited" },
+  { id: "second", author: bobby, body: "Does this work for mint?", date: "Yesterday", edited: "Edited" },
 ];
 
 export const COMMENT_COMPOSER: ParityCommentComposer = {

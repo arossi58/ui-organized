@@ -45,7 +45,7 @@ const scenarios: BrowserScenario[] = [
     component: "ChatPanel",
     name: "another conversation opened",
     props: SPLIT,
-    steps: [...choose("mira"), { do: "awaitFocus", target: button("mira") }],
+    steps: [...choose("bobby"), { do: "awaitFocus", target: button("bobby") }],
     regions: ["#mount"],
   },
   {
@@ -53,7 +53,7 @@ const scenarios: BrowserScenario[] = [
     name: "narrow: a conversation shows the thread, focus on its heading",
     props: NARROW,
     steps: [
-      ...choose("mira"),
+      ...choose("bobby"),
       { do: "wait", target: '.block-chat-panel[data-view="thread"]' },
       { do: "awaitFocus", target: heading },
     ],
@@ -65,11 +65,11 @@ const scenarios: BrowserScenario[] = [
     name: "narrow: Back shows the list, focus on the conversation",
     props: NARROW,
     steps: [
-      ...choose("mira"),
+      ...choose("bobby"),
       { do: "awaitFocus", target: heading },
       { do: "click", target: ".block-chat-panel__back" },
       { do: "wait", target: '.block-chat-panel[data-view="list"]' },
-      { do: "awaitFocus", target: button("mira") },
+      { do: "awaitFocus", target: button("bobby") },
     ],
     regions: ["#mount"],
     visibilityMatches: [".block-chat-panel__thread"],

@@ -8,7 +8,7 @@ export const messageExamples: UsageExampleSet = {
     layout: "padded",
     Do: () => (
       <div style={COLUMN}>
-        <Message avatar={<Avatar name="Jordan Okafor" size="sm" />} header="Jordan, 10:41">
+        <Message avatar={<Avatar name="Vinny Rossi" size="sm" />} header="Vinny, 10:41">
           <Bubble>What&apos;s your order number?</Bubble>
         </Message>
         <Message align="end">
@@ -19,7 +19,7 @@ export const messageExamples: UsageExampleSet = {
     // Both sides in one colour.
     Dont: () => (
       <div style={COLUMN}>
-        <Message avatar={<Avatar name="Jordan Okafor" size="sm" />} header="Jordan, 10:41">
+        <Message avatar={<Avatar name="Vinny Rossi" size="sm" />} header="Vinny, 10:41">
           <Bubble>What&apos;s your order number?</Bubble>
         </Message>
         <Message align="end">
@@ -33,7 +33,7 @@ export const messageExamples: UsageExampleSet = {
     layout: "padded",
     Do: () => (
       <div style={COLUMN}>
-        <MessageGroup avatar={<Avatar name="Jordan Okafor" size="sm" />} header="Jordan, 10:42">
+        <MessageGroup avatar={<Avatar name="Vinny Rossi" size="sm" />} header="Vinny, 10:42">
           <Message>
             <Bubble>Found it.</Bubble>
           </Message>
@@ -46,10 +46,10 @@ export const messageExamples: UsageExampleSet = {
     // The avatar and the name on every message.
     Dont: () => (
       <div style={COLUMN}>
-        <Message avatar={<Avatar name="Jordan Okafor" size="sm" />} header="Jordan, 10:42">
+        <Message avatar={<Avatar name="Vinny Rossi" size="sm" />} header="Vinny, 10:42">
           <Bubble>Found it.</Bubble>
         </Message>
-        <Message avatar={<Avatar name="Jordan Okafor" size="sm" />} header="Jordan, 10:42">
+        <Message avatar={<Avatar name="Vinny Rossi" size="sm" />} header="Vinny, 10:42">
           <Bubble>It arrives on Thursday.</Bubble>
         </Message>
       </div>

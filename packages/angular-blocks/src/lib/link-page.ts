@@ -42,7 +42,7 @@ export class UioLinkPageFooter {}
  * as router links.
  *
  * ```html
- * <main uioLinkPage name="Ines Duarte" [links]="links" [socials]="socials"></main>
+ * <main uioLinkPage name="Vinny Rossi" [links]="links" [socials]="socials"></main>
  * ```
  */
 @Component({

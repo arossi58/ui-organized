@@ -8,13 +8,13 @@ export const promptInputExamples: UsageExampleSet = {
     layout: "padded",
     Do: () => (
       <div style={FRAME}>
-        <PromptInput label="Ask Jordan" status="streaming" defaultValue="And the light?" />
+        <PromptInput label="Ask Vinny" status="streaming" defaultValue="And the light?" />
       </div>
     ),
     // Disabled while the reply streams: no next message, and no way to stop it.
     Dont: () => (
       <div style={FRAME}>
-        <PromptInput label="Ask Jordan" placeholder="Wait for the reply" disabled />
+        <PromptInput label="Ask Vinny" placeholder="Wait for the reply" disabled />
       </div>
     ),
   },
@@ -24,7 +24,7 @@ export const promptInputExamples: UsageExampleSet = {
     Do: () => (
       <div style={FRAME}>
         <PromptInput
-          label="Ask Jordan"
+          label="Ask Vinny"
           placeholder="Ask anything"
           tools={
             <>
@@ -39,7 +39,7 @@ export const promptInputExamples: UsageExampleSet = {
     Dont: () => (
       <div style={FRAME}>
         <PromptInput
-          label="Ask Jordan"
+          label="Ask Vinny"
           placeholder="Ask anything"
           tools={
             <>

@@ -28,9 +28,9 @@ export interface TooltipProps {
    * element should be focusable, or the tooltip opens on hover alone.
    *
    * ```svelte
-   * <Tooltip content="Rowan Hale">
+   * <Tooltip content="Vinny Rossi">
    *   {#snippet asChild(props)}
-   *     <a href="/team/rowan" {...props()}>RH</a>
+   *     <a href="/team/vinny" {...props()}>VR</a>
    *   {/snippet}
    * </Tooltip>
    * ```

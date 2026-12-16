@@ -67,25 +67,25 @@ const key = (target: Element, init: KeyboardEventInit) =>
     );
   });
 
-const rowan = { name: "Rowan Hale", avatar: "/rowan.jpg" };
-const mira = { name: "Mira Okafor" };
-const sol = { name: "Sol Reyes" };
+const vinny = { name: "Vinny Rossi", avatar: "/vinny.jpg" };
+const bobby = { name: "Bobby Baccalieri" };
+const artie = { name: "Artie Bucco" };
 
 const comments: CommentThreadComment[] = [
   {
     id: "1",
-    author: rowan,
+    author: vinny,
     badge: "Author",
     body: "First line\nSecond line",
     date: "2 days ago",
     dateTime: "2026-12-11",
     deletable: true,
     replies: [
-      { id: "1a", author: mira, body: "Agreed.", date: "1 day ago", deletable: true },
-      { id: "1b", author: sol, body: "Same here.", date: "1 day ago", edited: "Edited" },
+      { id: "1a", author: bobby, body: "Agreed.", date: "1 day ago", deletable: true },
+      { id: "1b", author: artie, body: "Same here.", date: "1 day ago", edited: "Edited" },
     ],
   },
-  { id: "2", author: mira, body: "<b>not markup</b>", date: "Yesterday", deletable: true },
+  { id: "2", author: bobby, body: "<b>not markup</b>", date: "Yesterday", deletable: true },
 ];
 
 const composer = { label: "Add a comment", placeholder: "Say something", submitLabel: "Post" };
@@ -151,7 +151,7 @@ describe("CommentThread", () => {
     expect(
       first.querySelector(".block-comment-thread__avatar > .avatar")!.getAttribute("aria-hidden"),
     ).toBe("true");
-    expect(first.querySelector(".block-comment-thread__author")!.textContent).toBe("Rowan Hale");
+    expect(first.querySelector(".block-comment-thread__author")!.textContent).toBe("Vinny Rossi");
     expect(first.querySelector(".tag.block-comment-thread__badge")!.textContent).toBe("Author");
     const time = first.querySelector("time.block-comment-thread__date")!;
     expect(time.getAttribute("datetime")).toBe("2026-12-11");
@@ -169,7 +169,7 @@ describe("CommentThread", () => {
   it("nests replies in a list named for whom they answer, with no reply button of their own", async () => {
     const { el, rerender } = await render(<CommentThread {...base} />);
     const replies = el.querySelector('[data-comment-id="1"] > ul.block-comment-thread__replies')!;
-    expect(replies.getAttribute("aria-label")).toBe("Replies to Rowan Hale");
+    expect(replies.getAttribute("aria-label")).toBe("Replies to Vinny Rossi");
     expect(
       replies.querySelectorAll(":scope > li.block-comment-thread__comment--reply"),
     ).toHaveLength(2);
@@ -177,7 +177,7 @@ describe("CommentThread", () => {
     expect(el.querySelector('[data-comment-id="2"] > ul')).toBeNull();
     await rerender(<CommentThread {...base} repliesLabel="Answers to {name}" />);
     expect(el.querySelector(".block-comment-thread__replies")!.getAttribute("aria-label")).toBe(
-      "Answers to Rowan Hale",
+      "Answers to Vinny Rossi",
     );
   });
 
@@ -196,7 +196,7 @@ describe("CommentThread", () => {
     const { el } = await render(
       <CommentThread
         {...base}
-        comments={[...comments, { id: "3", author: sol, body: "Hi", date: "Now" }]}
+        comments={[...comments, { id: "3", author: artie, body: "Hi", date: "Now" }]}
         replyComposer={{ ...composer, label: "Reply", cancelLabel: "Cancel" }}
       />,
     );
@@ -341,9 +341,9 @@ describe("CommentThread", () => {
     const deletes = [...el.querySelectorAll<HTMLButtonElement>(".block-comment-thread__delete")];
     // Only the deletable ones: 1, 1a and 2.
     expect(deletes.map((b) => b.getAttribute("aria-label"))).toEqual([
-      "Delete comment by Rowan Hale",
-      "Delete comment by Mira Okafor",
-      "Delete comment by Mira Okafor",
+      "Delete comment by Vinny Rossi",
+      "Delete comment by Bobby Baccalieri",
+      "Delete comment by Bobby Baccalieri",
     ]);
     expect(deletes[0]!.textContent).toBe("Delete");
 
@@ -393,7 +393,7 @@ describe("CommentThread", () => {
   });
 
   it("draws the current user's avatar beside the composer, and the composer's words", async () => {
-    const { el } = await render(<CommentThread {...base} currentUser={sol} />);
+    const { el } = await render(<CommentThread {...base} currentUser={artie} />);
     const form = el.querySelector(".block-comment-thread > .block-comment-thread__composer")!;
     expect(
       form
@@ -428,7 +428,7 @@ describe("CommentThread", () => {
   });
 
   it("changes nothing but the library's own direction stamps under rtl", () => {
-    const ui = <CommentThread {...base} deleteLabel="Delete" maxLength={200} currentUser={sol} />;
+    const ui = <CommentThread {...base} deleteLabel="Delete" maxLength={200} currentUser={artie} />;
     const ltr = renderToStaticMarkup(ui);
     const rtl = renderToStaticMarkup(<DirectionProvider dir="rtl">{ui}</DirectionProvider>);
     expect(rtl.replaceAll('dir="rtl"', 'dir="ltr"')).toBe(ltr);
@@ -449,7 +449,7 @@ describe("CommentThread", () => {
           countLabel="4 comments"
           deleteLabel="Delete"
           maxLength={500}
-          currentUser={sol}
+          currentUser={artie}
           signedOut={signedOut}
         />,
         signedOut ? "signed out" : "signed in",

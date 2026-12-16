@@ -37,8 +37,8 @@ const table = (rows: string[][]): ReactNode => (
 );
 
 const ROWS = [
-  ["Website refresh", "Rowan"],
-  ["Spring launch", "Imani"],
+  ["Website refresh", "Vinny"],
+  ["Spring launch", "Janice"],
 ];
 
 export const resourcePageExamples: UsageExampleSet = {

@@ -24,7 +24,7 @@ const short: KanbanBoardColumn[] = [
         id: "a",
         title: "Write the brief",
         tags: [{ label: "Docs", tone: "info" }],
-        assignees: [{ name: "Rowan Hale" }],
+        assignees: [{ name: "Vinny Rossi" }],
       },
       { id: "b", title: "Pick a venue", meta: "Due 14 March" },
     ],

@@ -1,7 +1,7 @@
 import { Avatar } from "@ui-organized/react";
 import type { UsageExampleSet } from "./types";
 
-const PEOPLE = ["Ada Lovelace", "Grace Hopper", "Alan Turing"];
+const PEOPLE = ["Vinny Rossi", "Tony Soprano", "Carmela Soprano"];
 
 const list = { display: "flex", flexDirection: "column" as const, gap: "var(--spacing-space-03)" };
 
@@ -37,8 +37,8 @@ export const avatarExamples: UsageExampleSet = {
   fallback: {
     Do: () => (
       <div style={row}>
-        <Avatar name="Ada Lovelace" size="md" />
-        <Avatar name="Grace Hopper" size="md" />
+        <Avatar name="Vinny Rossi" size="md" />
+        <Avatar name="Tony Soprano" size="md" />
       </div>
     ),
     // No name to fall back on when the image is missing.

@@ -26,7 +26,7 @@ const stack = { display: "grid", gap: "2rem" } as const;
  * fails.
  */
 function Profile(props: Partial<SettingsSectionProps>) {
-  const [saved, setSaved] = useState({ name: "Rowan Hale", bio: "" });
+  const [saved, setSaved] = useState({ name: "Vinny Rossi", bio: "" });
   const [draft, setDraft] = useState(saved);
   const [request, setRequest] = useState<"saving" | "saved" | "error">();
   const timer = useRef<ReturnType<typeof setTimeout>>();

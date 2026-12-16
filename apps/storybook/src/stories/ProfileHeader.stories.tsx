@@ -9,9 +9,9 @@ import {
 import { drawnPicture } from "../galleryImages";
 
 /** A made-up person, so the stories introduce no one real. The avatar shows their initials. */
-const rowan: ProfileHeaderProfile = {
-  name: "Rowan Hale",
-  handle: "@rowan",
+const vinny: ProfileHeaderProfile = {
+  name: "Vinny Rossi",
+  handle: "@vinny",
   description: "Design lead, Platform team",
   bio: "Works on the design system and the tools around it. Usually found tidying tokens.",
   badge: "Admin",
@@ -19,7 +19,7 @@ const rowan: ProfileHeaderProfile = {
   details: [
     { label: "Lisbon", icon: MapPin },
     { label: "Joined March 2021", icon: "calendar" },
-    { label: "rowan.example", icon: Link, href: "#site" },
+    { label: "vinny.example", icon: Link, href: "#site" },
   ],
 };
 
@@ -81,7 +81,7 @@ type Story = StoryObj<typeof ProfileHeader>;
 export const Inspect: Story = {
   tags: ["dev"],
   args: {
-    profile: rowan,
+    profile: vinny,
     layout: "plain",
     align: "start",
     avatarSize: "xl",
@@ -96,7 +96,7 @@ export const Default: Story = {
     <div style={page}>
       <ProfileHeader
         data-testid="profile-default"
-        profile={rowan}
+        profile={vinny}
         stats={stats}
         actions={actions}
       />
@@ -111,7 +111,7 @@ export const Cover: Story = {
       data-testid="profile-cover"
       layout="cover"
       cover={cover}
-      profile={rowan}
+      profile={vinny}
       stats={stats}
       actions={actions}
       tabs={tabs}
@@ -146,7 +146,7 @@ export const Centered: Story = {
 export const Minimal: Story = {
   render: () => (
     <div style={page}>
-      <ProfileHeader data-testid="profile-minimal" profile={{ name: "Rowan Hale" }} />
+      <ProfileHeader data-testid="profile-minimal" profile={{ name: "Vinny Rossi" }} />
     </div>
   ),
 };
@@ -157,7 +157,7 @@ export const Inverse: Story = {
     <ProfileHeader
       data-testid="profile-inverse"
       tone="inverse"
-      profile={rowan}
+      profile={vinny}
       stats={stats}
       actions={actions}
       tabs={tabs}

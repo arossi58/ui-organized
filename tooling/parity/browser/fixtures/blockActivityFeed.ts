@@ -80,15 +80,15 @@ export type ActivityFeedCaseProps = {
   slots?: ParitySlots;
 };
 
-const rowan = { name: "Rowan Hale" };
-const mira = { name: "Mira Okafor" };
+const vinny = { name: "Vinny Rossi" };
+const bobby = { name: "Bobby Baccalieri" };
 
 /** One of each marker and target, with every optional field somewhere. */
 export const ACTIVITY_ITEMS: ParityActivityItem[] = [
   {
     id: "a1",
-    actor: rowan,
-    text: "Rowan Hale closed task 42",
+    actor: vinny,
+    text: "Vinny Rossi closed task 42",
     date: "10 minutes ago",
     dateTime: "2026-03-06T14:20:00Z",
     href: "#task-42",
@@ -96,8 +96,8 @@ export const ACTIVITY_ITEMS: ParityActivityItem[] = [
   },
   {
     id: "a2",
-    actor: mira,
-    text: "Mira Okafor commented on the plan",
+    actor: bobby,
+    text: "Bobby Baccalieri commented on the plan",
     detail: "Can we move the review to Friday?",
     date: "2 hours ago",
     href: "#plan",

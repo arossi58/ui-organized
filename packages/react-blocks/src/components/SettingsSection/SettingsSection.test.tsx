@@ -48,7 +48,7 @@ const saving = (props: Partial<SettingsSectionProps> = {}) => (
     statusMessages={MESSAGES}
     {...props}
   >
-    <input name="name" defaultValue="Rowan" />
+    <input name="name" defaultValue="Vinny" />
   </SettingsSection>
 );
 

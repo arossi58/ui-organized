@@ -33,7 +33,7 @@ export const promptInputUsage: UsageGuide = {
     },
   ],
   accessibility: [
-    "Give it a `label` that names who's listening, such as Ask Jordan; without one the field is called Message.",
+    "Give it a `label` that names who's listening, such as Ask Vinny; without one the field is called Message.",
     "Enter sends and Shift+Enter adds a line, and the Enter that ends an IME composition never sends.",
     "The button keeps focus as it turns into Stop and back, and is marked unavailable, not disabled, while there's nothing to send.",
     "Name every tool, since an icon button with no name is read only as a button.",

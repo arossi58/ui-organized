@@ -40,7 +40,7 @@ export const teamUsage: UsageGuide = {
       dont: "Set four people on a wall, so their names hide in tooltips with room to spare.",
     },
     {
-      do: "Name each icon link for where it goes and whose it is, such as Email Rowan Hale.",
+      do: "Name each icon link for where it goes and whose it is, such as Email Vinny Rossi.",
       dont: "Name every icon link Email, so a screen reader hears the same word down the page.",
     },
   ],

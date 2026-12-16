@@ -12,8 +12,8 @@ defineProps<{
 
 <template>
   <Message v-bind="$attrs as any">
-    <template v-if="avatar" #avatar><span class="parity-avatar">JL</span></template>
-    <template v-if="header" #header><span>Jordan, 10:41</span></template>
+    <template v-if="avatar" #avatar><span class="parity-avatar">VR</span></template>
+    <template v-if="header" #header><span>Vinny, 10:41</span></template>
     <Bubble :variant="bubbleVariant">Hi there.</Bubble>
     <Bubble v-if="second" :variant="bubbleVariant">How can I help?</Bubble>
     <template v-if="footer" #footer><button type="button">Copy</button></template>

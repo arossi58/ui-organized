@@ -28,9 +28,9 @@ interface Member {
 }
 
 const MEMBERS: Member[] = [
-  { id: "1", name: "Ada", role: "Owner", seats: 3 },
-  { id: "2", name: "Grace", role: "Admin", seats: 1 },
-  { id: "3", name: "Alan", role: "Admin", seats: 7 },
+  { id: "1", name: "Vinny", role: "Owner", seats: 3 },
+  { id: "2", name: "Tony", role: "Admin", seats: 1 },
+  { id: "3", name: "Carmela", role: "Admin", seats: 7 },
 ];
 
 const COLUMNS: TableColumn<Member>[] = [
@@ -79,7 +79,7 @@ describe("createDataTable", () => {
     // The one thing a factory can get wrong that a hook cannot: it runs once, so
     // an option read outside a `computed` is frozen at the first frame.
     const { api, set } = mount();
-    set({ data: [...MEMBERS, { id: "4", name: "Katherine", role: "Analyst", seats: 2 }] });
+    set({ data: [...MEMBERS, { id: "4", name: "Paulie", role: "Analyst", seats: 2 }] });
     expect(api.rows()).toHaveLength(4);
 
     set({ size: "lg" });
@@ -102,7 +102,7 @@ describe("createDataTable", () => {
     const { api } = mount();
     api.table.getColumn("name")!.toggleSorting(false);
     TestBed.tick();
-    expect(api.rows().map((row) => row.original.name)).toEqual(["Ada", "Alan", "Grace"]);
+    expect(api.rows().map((row) => row.original.name)).toEqual(["Carmela", "Tony", "Vinny"]);
   });
 
   it("filters on the deferred value, not the urgent one", () => {
@@ -113,10 +113,10 @@ describe("createDataTable", () => {
     vi.runAllTimers();
     TestBed.tick();
 
-    api.setSearch("Ada");
+    api.setSearch("Vinny");
     TestBed.tick();
     // The control is already showing the new value...
-    expect(api.search()).toBe("Ada");
+    expect(api.search()).toBe("Vinny");
     // ...and the expensive pass has not run yet. This is the split the whole
     // package hangs on; see `create-deferred.ts`.
     expect(api.rows()).toHaveLength(3);
@@ -124,7 +124,7 @@ describe("createDataTable", () => {
     vi.runAllTimers();
     TestBed.tick();
     expect(api.rows()).toHaveLength(1);
-    expect(api.rows()[0]!.original.name).toBe("Ada");
+    expect(api.rows()[0]!.original.name).toBe("Vinny");
   });
 
   it("renders seeded filters on the first pass", () => {

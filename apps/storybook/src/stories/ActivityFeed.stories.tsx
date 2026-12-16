@@ -7,9 +7,9 @@ import {
   type ActivityFeedItem,
 } from "@ui-organized/react-blocks";
 
-const rowan = { name: "Rowan Hale" };
-const mira = { name: "Mira Okafor" };
-const sol = { name: "Sol Reyes" };
+const vinny = { name: "Vinny Rossi" };
+const bobby = { name: "Bobby Baccalieri" };
+const artie = { name: "Artie Bucco" };
 
 const GROUPS: ActivityFeedGroup[] = [
   {
@@ -17,8 +17,8 @@ const GROUPS: ActivityFeedGroup[] = [
     items: [
       {
         id: "a1",
-        actor: rowan,
-        text: "Rowan Hale closed order 1042",
+        actor: vinny,
+        text: "Vinny Rossi closed order 1042",
         date: "10 minutes ago",
         dateTime: "2026-12-13T10:50",
         href: "#order-1042",
@@ -26,8 +26,8 @@ const GROUPS: ActivityFeedGroup[] = [
       },
       {
         id: "a2",
-        actor: mira,
-        text: "Mira Okafor commented on the spring catalogue",
+        actor: bobby,
+        text: "Bobby Baccalieri commented on the spring catalogue",
         detail: "Can we move the plant guide to the first page?",
         date: "2 hours ago",
         dateTime: "2026-12-13T09:00",
@@ -50,8 +50,8 @@ const GROUPS: ActivityFeedGroup[] = [
     items: [
       {
         id: "a4",
-        actor: sol,
-        text: "Sol Reyes invited two people to the team",
+        actor: artie,
+        text: "Artie Bucco invited two people to the team",
         date: "Yesterday at 16:12",
         dateTime: "2026-12-12T16:12",
         href: "#team",
@@ -82,7 +82,7 @@ const HISTORY: ActivityFeedItem[] = [
   {
     id: "h4",
     tone: "caution",
-    text: "Address checked by Mira Okafor",
+    text: "Address checked by Bobby Baccalieri",
     detail: "The flat number was missing.",
     date: "12 Dec, 11:05",
   },

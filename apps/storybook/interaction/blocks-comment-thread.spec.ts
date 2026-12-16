@@ -29,7 +29,7 @@ storyTest(
     await expect(thread).toHaveAttribute("data-testid", "comments-default");
     await expect(thread.getByRole("heading", { level: 2 })).toHaveText("Comments");
     await expect(
-      page.getByRole("list", { name: "Replies to Rowan Hale" }).getByRole("listitem"),
+      page.getByRole("list", { name: "Replies to Vinny Rossi" }).getByRole("listitem"),
     ).toHaveCount(2);
     await expect(thread.locator("time").first()).toHaveAttribute("datetime", "2026-12-11T09:12");
     // Replies take no Reply of their own.
@@ -53,7 +53,7 @@ storyTest(
     // Under the comment, above its replies.
     const fieldBox = (await field.boundingBox())!;
     const replies = (await page
-      .getByRole("list", { name: "Replies to Rowan Hale" })
+      .getByRole("list", { name: "Replies to Vinny Rossi" })
       .boundingBox())!;
     expect(fieldBox.y + fieldBox.height).toBeLessThanOrEqual(replies.y);
     await field.fill("Good to know");
@@ -79,7 +79,7 @@ storyTest(
       .and(page.locator("[type=submit]"));
     await send.click();
     await expect(send).toHaveAttribute("aria-busy", "true");
-    await expect(page.getByRole("list", { name: "Replies to Sol Reyes" })).toContainText(
+    await expect(page.getByRole("list", { name: "Replies to Artie Bucco" })).toContainText(
       "Yes, mint is fine.",
     );
     await expect(field).toHaveCount(0);
@@ -125,7 +125,7 @@ storyTest(
   `${ID}--default`,
   "deletes a comment named for its author, and focus moves to the next sensible place",
   async (page) => {
-    const del = page.getByRole("button", { name: "Delete comment by Ari Lind" });
+    const del = page.getByRole("button", { name: "Delete comment by Furio Giunta" });
     await expect(del).toHaveText("Delete");
     await del.click();
     await expect(page.getByText("Same here.")).toHaveCount(0);
@@ -171,7 +171,7 @@ storyTest(
       .locator('[data-comment-id="c1"] > .block-comment-thread__item')
       .boundingBox())!;
     const replies = (await page
-      .getByRole("list", { name: "Replies to Rowan Hale" })
+      .getByRole("list", { name: "Replies to Vinny Rossi" })
       .boundingBox())!;
     expect(parent.x + parent.width - (replies.x + replies.width)).toBeGreaterThan(8);
   },

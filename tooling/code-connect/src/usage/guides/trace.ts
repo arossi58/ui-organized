@@ -16,7 +16,7 @@ export const traceUsage: UsageGuide = {
       instead: ["steps"],
     },
     {
-      text: "For a single state with nothing to show, such as Jordan is typing.",
+      text: "For a single state with nothing to show, such as Vinny is typing.",
       instead: ["marker"],
     },
   ],
@@ -35,7 +35,7 @@ export const traceUsage: UsageGuide = {
   accessibility: [
     "Each step's status is read after its title, so pass `statusLabel` in the reader's language.",
     "A step with details is a button that says whether it's open; a step without them is plain text.",
-    "Name the list with `aria-label`, such as How Jordan checked, when it isn't the only one on the page.",
+    "Name the list with `aria-label`, such as How Vinny checked, when it isn't the only one on the page.",
     "With reduced motion the running title stops shimmering, and the spinner and the status still say it's running.",
   ],
   content: [

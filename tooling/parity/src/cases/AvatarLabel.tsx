@@ -10,16 +10,16 @@ const spec: ParitySpec = {
   svelte: AvatarLabelFixture as unknown as ComponentType<any>,
   vue: VueAvatarLabelFixture as unknown as ComponentType<any>,
   cases: [
-    { name: "name", props: { name: "Ada Lovelace" } },
-    { name: "description", props: { name: "Ada Lovelace", description: "ada@example.com" } },
+    { name: "name", props: { name: "Vinny Rossi" } },
+    { name: "description", props: { name: "Vinny Rossi", description: "vinny@example.com" } },
     ...(["sm", "lg", "xl"] as const).map((size) => ({
       name: `size/${size}`,
-      props: { name: "Ada Lovelace", description: "ada@example.com", size },
+      props: { name: "Vinny Rossi", description: "vinny@example.com", size },
     })),
     // The hidden avatar's badges are repeated after the name as words.
-    { name: "status", props: { name: "Ada Lovelace", status: "online" } },
-    { name: "status + verified", props: { name: "Ada Lovelace", status: "away", verified: true } },
-    { name: "image", props: { name: "Ada Lovelace", src: "/a.png" } },
+    { name: "status", props: { name: "Vinny Rossi", status: "online" } },
+    { name: "status + verified", props: { name: "Vinny Rossi", status: "away", verified: true } },
+    { name: "image", props: { name: "Vinny Rossi", src: "/a.png" } },
   ],
 };
 

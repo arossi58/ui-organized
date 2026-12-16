@@ -5,12 +5,12 @@ import type { UsageExampleSet } from "./types";
 // The wrapper is the page's own padding around one feed.
 
 const page = { padding: 16 };
-const rowan = { name: "Rowan Hale" };
-const mira = { name: "Mira Okafor" };
+const vinny = { name: "Vinny Rossi" };
+const bobby = { name: "Bobby Baccalieri" };
 
 const today: ActivityFeedItem[] = [
-  { id: "1", actor: rowan, text: "Rowan Hale closed task 42", date: "10 minutes ago" },
-  { id: "2", actor: mira, text: "Mira Okafor renamed the spring plan", date: "2 hours ago" },
+  { id: "1", actor: vinny, text: "Vinny Rossi closed task 42", date: "10 minutes ago" },
+  { id: "2", actor: bobby, text: "Bobby Baccalieri renamed the spring plan", date: "2 hours ago" },
 ];
 
 export const activityFeedExamples: UsageExampleSet = {

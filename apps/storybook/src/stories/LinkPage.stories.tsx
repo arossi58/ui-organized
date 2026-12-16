@@ -77,7 +77,7 @@ export const LinksOnly: Story = {
       tone="subtle"
       fill={false}
       headingLevel={2}
-      name="Robin Okafor"
+      name="Vinny Rossi"
       links={links.map(({ icon: _icon, description: _description, ...link }) => link)}
     />
   ),

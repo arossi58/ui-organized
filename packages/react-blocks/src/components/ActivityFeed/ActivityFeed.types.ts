@@ -14,7 +14,7 @@ export interface ActivityFeedItem extends Omit<BlockActivityItemData, "text" | "
    * name in the active library, or an icon component. A port takes the name.
    */
   icon?: IconName | IconComponent;
-  /** What happened, as one sentence that names who did it, such as "Rowan closed the order". */
+  /** What happened, as one sentence that names who did it, such as "Vinny closed the order". */
   text: ReactNode;
   /** More about it under the sentence, such as a quoted comment. */
   detail?: ReactNode;

@@ -7,15 +7,15 @@ import {
   type CommentThreadProps,
 } from "@ui-organized/react-blocks";
 
-const rowan = { name: "Rowan Hale" };
-const mira = { name: "Mira Okafor" };
-const sol = { name: "Sol Reyes" };
-const you = { name: "Ari Lind" };
+const vinny = { name: "Vinny Rossi" };
+const bobby = { name: "Bobby Baccalieri" };
+const artie = { name: "Artie Bucco" };
+const you = { name: "Furio Giunta" };
 
 const COMMENTS: CommentThreadComment[] = [
   {
     id: "c1",
-    author: rowan,
+    author: vinny,
     badge: "Author",
     body: "Thanks for reading. The second half covers watering in winter,\nso start there if your basil is struggling.",
     date: "2 days ago",
@@ -23,7 +23,7 @@ const COMMENTS: CommentThreadComment[] = [
     replies: [
       {
         id: "c1r1",
-        author: mira,
+        author: bobby,
         body: "That section saved my plants. Less water than I thought!",
         date: "1 day ago",
         dateTime: "2026-12-12T10:30",
@@ -40,7 +40,7 @@ const COMMENTS: CommentThreadComment[] = [
   },
   {
     id: "c2",
-    author: sol,
+    author: artie,
     body: "Does this work for mint too?",
     date: "Yesterday",
     dateTime: "2026-12-12T18:40",

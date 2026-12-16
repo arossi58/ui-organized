@@ -582,7 +582,7 @@ export class UioChatPanel {
   readonly threadDescription = input<string | undefined>(undefined);
   /** The thread's messages, oldest first. */
   readonly messages = input.required<readonly ChatPanelMessage[]>();
-  /** A typing indicator at the end of the thread: `{ label: "Rowan is typing" }`. */
+  /** A typing indicator at the end of the thread: `{ label: "Vinny is typing" }`. */
   readonly typing = input<ChatPanelTyping | undefined>(undefined);
 
   /** The composer's words: its field's label and placeholder, Send's and Stop's names. */

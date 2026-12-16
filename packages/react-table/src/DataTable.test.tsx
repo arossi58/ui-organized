@@ -26,9 +26,9 @@ interface Row {
 }
 
 const DATA: Row[] = [
-  { id: "a", name: "Ada", role: "Engineer", seats: 3 },
-  { id: "b", name: "Grace", role: "Admin", seats: 1 },
-  { id: "c", name: "Alan", role: "Engineer", seats: 7 },
+  { id: "a", name: "Vinny", role: "Engineer", seats: 3 },
+  { id: "b", name: "Tony", role: "Admin", seats: 1 },
+  { id: "c", name: "Carmela", role: "Engineer", seats: 7 },
 ];
 
 const COLUMNS: TableColumn<Row>[] = [
@@ -127,7 +127,7 @@ describe("DataTable markup", () => {
     const first = dom.querySelector("tbody tr");
     const header = first?.querySelector("th");
     expect(header?.getAttribute("scope")).toBe("row");
-    expect(header?.textContent).toBe("Ada");
+    expect(header?.textContent).toBe("Vinny");
   });
 
   it("is a plain table until something in it is operable", () => {
@@ -201,9 +201,9 @@ describe("DataTable markup", () => {
     });
     expect(dom.querySelector("thead th")?.getAttribute("aria-sort")).toBe("ascending");
     expect([...dom.querySelectorAll("tbody th")].map((cell) => cell.textContent)).toEqual([
-      "Ada",
-      "Alan",
-      "Grace",
+      "Carmela",
+      "Tony",
+      "Vinny",
     ]);
   });
 
@@ -249,9 +249,9 @@ describe("DataTable markup", () => {
     // The identifying column is what makes one row's checkbox distinguishable
     // from another's in a screen reader's forms list.
     expect(boxes.map((box) => box.getAttribute("aria-label"))).toEqual([
-      "Select Ada",
-      "Select Grace",
-      "Select Alan",
+      "Select Vinny",
+      "Select Tony",
+      "Select Carmela",
     ]);
   });
 
@@ -499,8 +499,8 @@ describe("filters", () => {
   it("applies the condition to the rows", () => {
     const dom = withFilters([{ columnId: "role", operator: "is-any-of", values: ["Engineer"] }]);
     expect([...dom.querySelectorAll("tbody th")].map((cell) => cell.textContent)).toEqual([
-      "Ada",
-      "Alan",
+      "Vinny",
+      "Carmela",
     ]);
   });
 
@@ -525,13 +525,13 @@ describe("filters", () => {
   });
 
   it("ANDs two conditions on the same column into a window", () => {
-    // Ada 3, Grace 1, Alan 7 — only Ada falls inside.
+    // Vinny 3, Tony 1, Carmela 7 — only Vinny falls inside.
     const dom = withFilters([
       { columnId: "seats", operator: "gte", values: [2] },
       { columnId: "seats", operator: "lte", values: [5] },
     ]);
     expect(dom.querySelectorAll(".data-table__filter-chip")).toHaveLength(2);
-    expect([...dom.querySelectorAll("tbody th")].map((cell) => cell.textContent)).toEqual(["Ada"]);
+    expect([...dom.querySelectorAll("tbody th")].map((cell) => cell.textContent)).toEqual(["Vinny"]);
   });
 });
 
@@ -647,12 +647,12 @@ describe("column reordering", () => {
     // The rows are memoized on row identity, and a reorder changes no row: the
     // headers moved while every body cell stayed put.
     const dom = reorderable("always");
-    expect(firstRow(dom)).toEqual(["Ada", "Engineer", "3"]);
+    expect(firstRow(dom)).toEqual(["Vinny", "Engineer", "3"]);
 
     act(() => button(dom, "Move Name right")?.click());
-    expect(firstRow(dom)).toEqual(["Engineer", "Ada", "3"]);
+    expect(firstRow(dom)).toEqual(["Engineer", "Vinny", "3"]);
     act(() => button(dom, "Move Seats left")?.click());
-    expect(firstRow(dom)).toEqual(["Engineer", "3", "Ada"]);
+    expect(firstRow(dom)).toEqual(["Engineer", "3", "Vinny"]);
   });
 
   it("drops the body cells of a hidden column", () => {
@@ -680,7 +680,7 @@ describe("column reordering", () => {
 
     act(() => api.table.getColumn("role")?.toggleVisibility(false));
     expect(headers(dom)).toEqual(["Name", "Seats"]);
-    expect(firstRow(dom)).toEqual(["Ada", "3"]);
+    expect(firstRow(dom)).toEqual(["Vinny", "3"]);
   });
 
   it("in toggle mode, offers moving only inside reorder mode", () => {
@@ -934,9 +934,9 @@ describe("date columns", () => {
     joined: string;
   }
   const HIRES: Hire[] = [
-    { id: "a", name: "Ada", joined: "2/1/2026" },
-    { id: "b", name: "Grace", joined: "11/10/2025" },
-    { id: "c", name: "Alan", joined: "12/31/2025" },
+    { id: "a", name: "Vinny", joined: "2/1/2026" },
+    { id: "b", name: "Tony", joined: "11/10/2025" },
+    { id: "c", name: "Carmela", joined: "12/31/2025" },
   ];
   const parseUs = (value: unknown) => {
     const [m, d, y] = String(value).split("/").map(Number);

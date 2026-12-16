@@ -115,9 +115,9 @@ const expectClasses = (el: Element, ...classes: string[]) =>
 
 const CONVERSATIONS = [
   {
-    id: "rowan",
-    title: "Rowan Hale",
-    person: { name: "Rowan Hale" },
+    id: "vinny",
+    title: "Vinny Rossi",
+    person: { name: "Vinny Rossi" },
     preview: "Is task 42 done?",
     date: "10:24",
     dateTime: "2026-03-06T10:24:00Z",
@@ -126,20 +126,20 @@ const CONVERSATIONS = [
     badgeTone: "error",
   },
   {
-    id: "mira",
-    title: "Mira Okafor",
-    person: { name: "Mira Okafor" },
+    id: "bobby",
+    title: "Bobby Baccalieri",
+    person: { name: "Bobby Baccalieri" },
     date: "Yesterday",
     badge: "New",
   },
   { id: "team", title: "Team room" },
 ];
 const MESSAGES = [
-  { id: "m0", role: "system", text: "Rowan opened a chat" },
+  { id: "m0", role: "system", text: "Vinny opened a chat" },
   {
     id: "m1",
     role: "assistant",
-    author: { name: "Rowan Hale" },
+    author: { name: "Vinny Rossi" },
     text: "Is it done?",
     date: "10:21",
   },
@@ -173,18 +173,18 @@ describe("ChatPanel", () => {
     expect(text(el(".block-chat-panel__list-title"))).toBe("Conversations");
     expect(el(".block-chat-panel__list-title").tagName).toBe("H3");
     expect(texts(all(".block-chat-panel__conversation-button"))).toEqual([
-      "Rowan Hale",
-      "Mira Okafor",
+      "Vinny Rossi",
+      "Bobby Baccalieri",
       "Team room",
     ]);
     // The first conversation is open.
-    expect(all("[aria-current]").map((b) => text(b))).toEqual(["Rowan Hale"]);
+    expect(all("[aria-current]").map((b) => text(b))).toEqual(["Vinny Rossi"]);
     const thread = el(".block-chat-panel__thread-title");
     expect(thread.tagName).toBe("H3");
     expect(thread.getAttribute("tabindex")).toBe("-1");
-    expect(text(thread)).toBe("Rowan Hale");
+    expect(text(thread)).toBe("Vinny Rossi");
     expect(el(".message-scroller__viewport").getAttribute("aria-label")).toBe(
-      "Messages: Rowan Hale",
+      "Messages: Vinny Rossi",
     );
     expect(el(".block-chat-panel__back").getAttribute("aria-label")).toBe("Back");
     expect(el(".block-chat-panel__error").getAttribute("role")).toBe("alert");
@@ -206,37 +206,37 @@ describe("ChatPanel", () => {
 
   it("draws a conversation's avatar, time, preview, badge and unread count", async () => {
     const { all } = await render(PANEL(), INIT);
-    const [rowan, mira, team] = all(".block-chat-panel__conversation");
-    expect([...rowan!.classList]).toContain("block-chat-panel__conversation--unread");
-    expect([...rowan!.classList]).toContain("block-chat-panel__conversation--current");
-    const avatar = rowan!.querySelector(".avatar")!;
+    const [vinny, bobby, team] = all(".block-chat-panel__conversation");
+    expect([...vinny!.classList]).toContain("block-chat-panel__conversation--unread");
+    expect([...vinny!.classList]).toContain("block-chat-panel__conversation--current");
+    const avatar = vinny!.querySelector(".avatar")!;
     expect(avatar.getAttribute("aria-hidden")).toBe("true");
     expect([...avatar.classList]).toContain("avatar--sm");
-    expect(text(avatar)).toBe("RH");
-    expect(rowan!.querySelector("time")!.getAttribute("datetime")).toBe("2026-03-06T10:24:00Z");
-    expect(text(rowan!.querySelector(".block-chat-panel__conversation-preview"))).toBe(
+    expect(text(avatar)).toBe("VR");
+    expect(vinny!.querySelector("time")!.getAttribute("datetime")).toBe("2026-03-06T10:24:00Z");
+    expect(text(vinny!.querySelector(".block-chat-panel__conversation-preview"))).toBe(
       "Is task 42 done?",
     );
-    const unread = rowan!.querySelector(".block-chat-panel__unread")!;
+    const unread = vinny!.querySelector(".block-chat-panel__unread")!;
     expect([...unread.classList]).toEqual(expect.arrayContaining(["tag--brand", "tag--sm"]));
     expect(unread.hasAttribute("srclass")).toBe(false);
     expect(text(unread.querySelector("[aria-hidden]"))).toBe("2");
     expect(text(unread.querySelector(".block-chat-panel__sr"))).toBe("Unread: 2");
-    expect([...rowan!.querySelector(".tag")!.classList]).toContain("tag--error");
-    expect([...mira!.querySelector(".tag")!.classList]).toContain("tag--neutral");
-    expect(mira!.querySelector(".block-chat-panel__unread")).toBeNull();
-    expect(mira!.querySelector("time")!.hasAttribute("datetime")).toBe(false);
+    expect([...vinny!.querySelector(".tag")!.classList]).toContain("tag--error");
+    expect([...bobby!.querySelector(".tag")!.classList]).toContain("tag--neutral");
+    expect(bobby!.querySelector(".block-chat-panel__unread")).toBeNull();
+    expect(bobby!.querySelector("time")!.hasAttribute("datetime")).toBe(false);
     expect(team!.querySelector(".block-chat-panel__conversation-media")).toBeNull();
     expect(team!.querySelector(".block-chat-panel__conversation-end")).toBeNull();
   });
 
   it("draws each message by its role", async () => {
     const { el, all } = await render(PANEL(), INIT);
-    expect(text(el(".block-chat-panel__system"))).toBe("Rowan opened a chat");
+    expect(text(el(".block-chat-panel__system"))).toBe("Vinny opened a chat");
     expect(el(".block-chat-panel__system").getAttribute("data-message-id")).toBe("m0");
     const [start, end] = all(".block-chat-panel__message");
     expect([...start!.classList]).toContain("message--start");
-    expect(text(start!.querySelector(".message__header"))).toBe("Rowan Hale");
+    expect(text(start!.querySelector(".message__header"))).toBe("Vinny Rossi");
     expect(start!.querySelector(".message__avatar .avatar")).not.toBeNull();
     expect([...start!.querySelector(".bubble")!.classList]).toContain("bubble--neutral");
     expect(text(start!.querySelector(".block-chat-panel__message-date"))).toBe("10:21");
@@ -339,13 +339,13 @@ describe("ChatPanel", () => {
   });
 
   it("opens the default conversation, none for null, the first for an unknown id", async () => {
-    let page = await render(PANEL(`defaultConversationId="mira"`), INIT);
-    expect(text(page.el("[aria-current]"))).toBe("Mira Okafor");
+    let page = await render(PANEL(`defaultConversationId="bobby"`), INIT);
+    expect(text(page.el("[aria-current]"))).toBe("Bobby Baccalieri");
     page = await again(PANEL(`[defaultConversationId]="null"`));
     expect(page.el("[aria-current]")).toBeNull();
     expect(text(page.el(".block-chat-panel__thread-title"))).toBe("Inbox");
     page = await again(PANEL(`defaultConversationId="gone"`));
-    expect(text(page.el("[aria-current]"))).toBe("Rowan Hale");
+    expect(text(page.el("[aria-current]"))).toBe("Vinny Rossi");
   });
 
   it("opens a conversation it holds, and reports it once", async () => {
@@ -355,13 +355,13 @@ describe("ChatPanel", () => {
     );
     const host = el("[uioChatPanel]");
     await click(all(".block-chat-panel__conversation-button")[1]!);
-    expect(log).toEqual(["mira"]);
-    expect(text(el("[aria-current]"))).toBe("Mira Okafor");
-    expect(text(el(".block-chat-panel__thread-title"))).toBe("Mira Okafor");
+    expect(log).toEqual(["bobby"]);
+    expect(text(el("[aria-current]"))).toBe("Bobby Baccalieri");
+    expect(text(el(".block-chat-panel__thread-title"))).toBe("Bobby Baccalieri");
     expect(host.getAttribute("data-view")).toBe("thread");
     // The open one again: shown, not reported.
     await click(all(".block-chat-panel__conversation-button")[1]!);
-    expect(log).toEqual(["mira"]);
+    expect(log).toEqual(["bobby"]);
     // Back turns the narrow step to the list.
     await click(el(".block-chat-panel__back"));
     expect(host.getAttribute("data-view")).toBe("list");
@@ -375,10 +375,10 @@ describe("ChatPanel", () => {
     );
     expect(text(el("[aria-current]"))).toBe("Team room");
     await click(all(".block-chat-panel__conversation-button")[0]!);
-    expect(log).toEqual(["rowan"]);
+    expect(log).toEqual(["vinny"]);
     expect(text(el("[aria-current]"))).toBe("Team room");
-    await set("id", "rowan");
-    expect(text(el("[aria-current]"))).toBe("Rowan Hale");
+    await set("id", "vinny");
+    expect(text(el("[aria-current]"))).toBe("Vinny Rossi");
   });
 
   it("moves focus to the thread's heading only while the list is hidden", async () => {
@@ -474,12 +474,12 @@ describe("ChatPanel", () => {
   it("draws typing, and a disabled composer's note", async () => {
     const { el, all } = await render(
       PANEL(
-        `[typing]="{ label: 'Rowan is typing' }" disabled disabledNote="Chat is closed" [suggestions]="[{ id: 'a', label: 'Yes' }]"`,
+        `[typing]="{ label: 'Vinny is typing' }" disabled disabledNote="Chat is closed" [suggestions]="[{ id: 'a', label: 'Yes' }]"`,
       ),
       INIT,
     );
     const typing = el(".block-chat-panel__typing");
-    expect(text(typing)).toBe("Rowan is typing");
+    expect(text(typing)).toBe("Vinny is typing");
     expect([...typing.classList]).toEqual(expect.arrayContaining(["marker--start"]));
     expect(text(el(".block-chat-panel__note"))).toBe("Chat is closed");
     expect(el(".prompt-input__textarea").hasAttribute("disabled")).toBe(true);

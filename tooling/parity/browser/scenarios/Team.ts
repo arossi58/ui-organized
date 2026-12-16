@@ -19,7 +19,7 @@ const scenarios: BrowserScenario[] = [
     name: "wall: a picture's tooltip on hover",
     props: wall,
     steps: [
-      { do: "hover", target: '.block-team__wall-avatar[aria-label="Sam Whitby"]' },
+      { do: "hover", target: '.block-team__wall-avatar[aria-label="Tony Soprano"]' },
       { do: "wait", target: open },
     ],
     regions,
@@ -29,7 +29,7 @@ const scenarios: BrowserScenario[] = [
     name: "wall: a link's tooltip on focus",
     props: wall,
     steps: [
-      { do: "focus", target: '.block-team__wall-link[aria-label="Rowan Hale"]' },
+      { do: "focus", target: '.block-team__wall-link[aria-label="Vinny Rossi"]' },
       { do: "wait", target: open },
     ],
     regions,

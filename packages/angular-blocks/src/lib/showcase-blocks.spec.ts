@@ -372,18 +372,18 @@ describe("UioFeatureTabs", () => {
 
 const MEMBERS = [
   {
-    id: "rowan",
-    name: "Rowan Hale",
+    id: "vinny",
+    name: "Vinny Rossi",
     role: "Design lead",
     bio: "Draws the system.",
-    avatar: "rowan.png",
+    avatar: "vinny.png",
     links: [
-      { label: "Rowan's site", href: "#rowan", icon: "info" },
-      { label: "Write to Rowan", href: "#write" },
+      { label: "Vinny's site", href: "#vinny", icon: "info" },
+      { label: "Write to Vinny", href: "#write" },
     ],
   },
-  { name: "Iris Okafor", role: "Engineer", links: [{ label: "No address" }] },
-  { name: "Sam Whitby" },
+  { name: "Silvio Dante", role: "Engineer", links: [{ label: "No address" }] },
+  { name: "Tony Soprano" },
 ];
 
 describe("UioTeam", () => {
@@ -398,7 +398,11 @@ describe("UioTeam", () => {
     expect(labelOf(host)?.textContent).toBe("The team");
     expect(el(".section-header").classList).toContain("section-header--center");
     expect(all(".block-team__item")).toHaveLength(3);
-    expect(all(".block-team__name").map(text)).toEqual(["Rowan Hale", "Iris Okafor", "Sam Whitby"]);
+    expect(all(".block-team__name").map(text)).toEqual([
+      "Vinny Rossi",
+      "Silvio Dante",
+      "Tony Soprano",
+    ]);
     expect(all(".block-team__role").map(text)).toEqual(["Design lead", "Engineer"]);
     const avatars = all(".block-team__avatar");
     expect(avatars.every((a) => a.getAttribute("aria-hidden") === "true")).toBe(true);
@@ -432,13 +436,13 @@ describe("UioTeam", () => {
     // A link with no href is no link.
     expect(links).toHaveLength(2);
     const [icon, plain] = links;
-    expect(icon!.getAttribute("aria-label")).toBe("Rowan's site");
-    expect(icon!.getAttribute("href")).toBe("#rowan");
+    expect(icon!.getAttribute("aria-label")).toBe("Vinny's site");
+    expect(icon!.getAttribute("href")).toBe("#vinny");
     expectHasClasses(icon!, "btn btn--ghost btn--sm");
     expect(icon!.querySelector("svg[data-glyph]")).not.toBeNull();
     expect(text(icon)).toBe("");
     expect(plain!.hasAttribute("aria-label")).toBe(false);
-    expect(text(plain)).toBe("Write to Rowan");
+    expect(text(plain)).toBe("Write to Vinny");
     expect(plain!.querySelector("svg[data-glyph]")).toBeNull();
     await click(icon!);
     expect(clicked).toEqual(["site"]);
@@ -457,16 +461,16 @@ describe("UioTeam", () => {
     expect(el("section").classList).toContain("block-team--wall");
     expect(el(".block-team__name")).toBeNull();
     const [link] = all("a.block-team__wall-link");
-    expect(link!.getAttribute("href")).toBe("#rowan");
-    expect(link!.getAttribute("aria-label")).toBe("Rowan Hale");
+    expect(link!.getAttribute("href")).toBe("#vinny");
+    expect(link!.getAttribute("aria-label")).toBe("Vinny Rossi");
     expect(link!.getAttribute("data-scope")).toBe("tooltip");
     // Already a Button: no Tooltip trigger styling on it, as in React.
     expect(link!.classList).not.toContain("tooltip__trigger");
     expect(link!.querySelector(".block-team__avatar")).not.toBeNull();
     const pictures = all(".block-team__wall-avatar");
     expect(pictures.map((p) => p.getAttribute("aria-label"))).toEqual([
-      "Iris Okafor",
-      "Sam Whitby",
+      "Silvio Dante",
+      "Tony Soprano",
     ]);
     expect(pictures.every((p) => p.getAttribute("role") === "img")).toBe(true);
     expect(pictures.every((p) => p.getAttribute("data-scope") === "tooltip")).toBe(true);
@@ -516,7 +520,7 @@ describe("UioTeam", () => {
       {
         members: [
           {
-            name: "Rowan Hale",
+            name: "Vinny Rossi",
             links: [
               { label: "Site", href: "site", icon: "info" },
               { label: "Write", href: "write" },

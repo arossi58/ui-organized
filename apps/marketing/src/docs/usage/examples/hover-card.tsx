@@ -35,12 +35,12 @@ export const hoverCardExamples: UsageExampleSet = {
     ...staged,
     Do: () => (
       <HoverCard open>
-        <HoverCardTrigger>Ada Lovelace</HoverCardTrigger>
+        <HoverCardTrigger>Vinny Rossi</HoverCardTrigger>
         <HoverCardContent>
           <div style={preview}>
-            <Avatar name="Ada Lovelace" size="md" />
+            <Avatar name="Vinny Rossi" size="md" />
             <div style={{ display: "grid", gap: "var(--spacing-space-01)" }}>
-              <strong>Ada Lovelace</strong>
+              <strong>Vinny Rossi</strong>
               <span style={meta}>Maintainer. Joined 2021.</span>
             </div>
           </div>
@@ -50,10 +50,10 @@ export const hoverCardExamples: UsageExampleSet = {
     // The whole record in a card that appears when a pointer passes by.
     Dont: () => (
       <HoverCard open>
-        <HoverCardTrigger>Ada Lovelace</HoverCardTrigger>
+        <HoverCardTrigger>Vinny Rossi</HoverCardTrigger>
         <HoverCardContent>
           <div style={{ maxWidth: "16rem", display: "grid", gap: "var(--spacing-space-01)" }}>
-            <strong>Ada Lovelace</strong>
+            <strong>Vinny Rossi</strong>
             <span style={meta}>Maintainer. Joined 2021.</span>
             <span style={meta}>Time zone UTC. Working hours 09:00 to 17:00.</span>
             <span style={meta}>Owns 14 projects, 3 of them shared with your team.</span>
@@ -72,10 +72,10 @@ export const hoverCardExamples: UsageExampleSet = {
       <div style={sentence}>
         Reviewed by{" "}
         <HoverCard open>
-          <HoverCardTrigger>Ada Lovelace</HoverCardTrigger>
+          <HoverCardTrigger>Vinny Rossi</HoverCardTrigger>
           <HoverCardContent>
             <div style={preview}>
-              <Avatar name="Ada Lovelace" size="sm" />
+              <Avatar name="Vinny Rossi" size="sm" />
               <span style={meta}>Maintainer. Joined 2021.</span>
             </div>
           </HoverCardContent>
@@ -87,9 +87,9 @@ export const hoverCardExamples: UsageExampleSet = {
     // opens something.
     Dont: () => (
       <div style={sentence}>
-        Reviewed by <Reference name="Ada Lovelace" open /> on the{" "}
-        <Reference name="release branch" /> after the <Reference name="nightly build" />, which
-        followed the <Reference name="migration" />.
+        Reviewed by <Reference name="Vinny Rossi" open /> on the <Reference name="release branch" />{" "}
+        after the <Reference name="nightly build" />, which followed the{" "}
+        <Reference name="migration" />.
       </div>
     ),
   },

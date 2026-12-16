@@ -246,8 +246,8 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
    * Conditions update **urgently**; only the filtering they drive is deferred.
    *
    * Same split the React adapter makes and for the same reason — a control whose
-   * value arrives late lags behind the keystrokes, and typing "ada" lands as
-   * "a". See `./useDeferred.ts` for what stands in for `useDeferredValue`.
+   * value arrives late lags behind the keystrokes, and typing "vinny" lands as
+   * "y". See `./useDeferred.ts` for what stands in for `useDeferredValue`.
    */
   const deferredConditions = useDeferred(() => conditions.value);
   const columnFilters = computed(() => toColumnFilters(deferredConditions.value));

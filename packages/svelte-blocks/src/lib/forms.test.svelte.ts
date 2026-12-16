@@ -209,7 +209,7 @@ const checkedSegment = (root: ParentNode) =>
 function fill(root: ParentNode, values: Record<string, string>) {
   for (const [name, value] of Object.entries(values)) type(control(root, name), value);
 }
-const VALID = { name: " Rowan Hale ", email: "rowan@example.com", message: "Hello there" };
+const VALID = { name: " Vinny Rossi ", email: "vinny@example.com", message: "Hello there" };
 
 describe("Contact", () => {
   it("renders a titled section, the intro beside the form", () => {
@@ -253,7 +253,7 @@ describe("Contact", () => {
   it("draws each field with the library's control, labelled and described", () => {
     const root = render(Contact, {
       fields: [
-        { ...FIELDS[0]!, defaultValue: "Rowan", placeholder: "Your name" },
+        { ...FIELDS[0]!, defaultValue: "Vinny", placeholder: "Your name" },
         FIELDS[1]!,
         FIELDS[2]!,
         { ...SIZE, defaultValue: "m" },
@@ -280,7 +280,7 @@ describe("Contact", () => {
     expect(name.tagName).toBe("INPUT");
     expect(name.type).toBe("text");
     expect(name.name).toBe("name");
-    expect(name.value).toBe("Rowan");
+    expect(name.value).toBe("Vinny");
     expect(name.required).toBe(true);
     expect(name.getAttribute("placeholder")).toBe("Your name");
     expect(name.getAttribute("autocomplete")).toBe("name");
@@ -407,7 +407,7 @@ describe("Contact", () => {
       submitLabel: "Send",
       onContactSubmit,
     });
-    type(control(root, "name"), "Rowan");
+    type(control(root, "name"), "Vinny");
     type(control(root, "email"), "not an address");
     const event = submit(root);
     expect(event.defaultPrevented).toBe(true);
@@ -421,7 +421,7 @@ describe("Contact", () => {
     expect(root.querySelector('[data-contact-field="message"] .field__description')).toBeNull();
     expect(document.activeElement).toBe(control(root, "email"));
     // Changing a field takes its error away, and no other.
-    type(control(root, "email"), "rowan@example.com");
+    type(control(root, "email"), "vinny@example.com");
     expect(fieldError(root, "email")).toBe("");
     expect(fieldError(root, "message")).toBe("This field is required.");
   });
@@ -467,8 +467,8 @@ describe("Contact", () => {
     submit(root);
     expectCalledOnceWith(onContactSubmit, {
       values: {
-        name: "Rowan Hale",
-        email: "rowan@example.com",
+        name: "Vinny Rossi",
+        email: "vinny@example.com",
         message: "Hello there",
         topic: "other",
       },
@@ -521,11 +521,11 @@ describe("Contact", () => {
     expect(fieldError(root, "email")).toBe("That address bounced.");
     // Over the block's own message for the same field. The caller's errors
     // don't stop a submit; the block's own do.
-    fill(root, { name: "Rowan", message: "Hi" });
+    fill(root, { name: "Vinny", message: "Hi" });
     submit(root);
     expect(onContactSubmit).not.toHaveBeenCalled();
     expect(fieldError(root, "email")).toBe("That address bounced.");
-    type(control(root, "email"), "rowan@example.com");
+    type(control(root, "email"), "vinny@example.com");
     expect(fieldError(root, "email")).toBe("");
     submit(root);
     expect(onContactSubmit).toHaveBeenCalledOnce();
@@ -562,7 +562,7 @@ describe("Contact", () => {
 
   it("resets and moves focus to the message when it succeeds", () => {
     const props = $state({
-      fields: [{ ...FIELDS[0]!, defaultValue: "Rowan" }, FIELDS[1]!, FIELDS[2]!],
+      fields: [{ ...FIELDS[0]!, defaultValue: "Vinny" }, FIELDS[1]!, FIELDS[2]!],
       topics: TOPICS,
       honeypot: "website",
       submitLabel: "Send",
@@ -572,7 +572,7 @@ describe("Contact", () => {
     });
     const root = render(Contact, props);
     expect(root.querySelector(".block-contact__alert")).toBeNull();
-    fill(root, { name: "Iris", email: "iris@example.com", message: "Hello" });
+    fill(root, { name: "Silvio", email: "silvio@example.com", message: "Hello" });
     press(segment(root, "Support").querySelector("input") ?? segment(root, "Support"));
     root.querySelector<HTMLInputElement>(".block-contact__trap > input")!.value = "x";
     props.status = "success";
@@ -584,7 +584,7 @@ describe("Contact", () => {
     expect(text(inner.querySelector(".alert__title"))).toBe("Sent");
     expect(inner.querySelector(".alert__message > [data-slot='successMessage']")).not.toBeNull();
     expect(document.activeElement).toBe(alert);
-    expect(control(root, "name").value).toBe("Rowan");
+    expect(control(root, "name").value).toBe("Vinny");
     expect(control(root, "email").value).toBe("");
     expect(control(root, "message").value).toBe("");
     expect(checkedSegment(root)).toBe("Sales");
@@ -628,7 +628,7 @@ describe("Contact", () => {
     const inner = alert.querySelector(":scope > .alert.alert--error[role='alert']")!;
     expect(inner.querySelector(".alert__title")).toBeNull();
     expect(inner.querySelector(".alert__message > [data-slot='errorMessage']")).not.toBeNull();
-    expect(control(root, "name").value).toBe(" Rowan Hale ");
+    expect(control(root, "name").value).toBe(" Vinny Rossi ");
     expect(document.activeElement).toBe(name);
     // A status it has no words for shows nothing.
     props.status = "success";
@@ -780,7 +780,7 @@ describe("ContactDialog", () => {
   it("follows a bound open, and starts each opening fresh", async () => {
     mountBound();
     const popup = await openDialog();
-    type(control(popup, "name"), "Rowan");
+    type(control(popup, "name"), "Vinny");
     press(target!.querySelector('[data-set="dialogOpen"]'));
     await settle();
     expect(dialog()).toBeNull();
@@ -2026,8 +2026,8 @@ describe("StatusPage", () => {
 
 const REVIEWS: Review[] = [
   {
-    id: "rowan",
-    author: { name: "Rowan Hale", description: "Design lead", avatar: "/rowan.png" },
+    id: "vinny",
+    author: { name: "Vinny Rossi", description: "Design lead", avatar: "/vinny.png" },
     rating: 5,
     title: "Fits our theme",
     body: "We changed the tokens once.",
@@ -2035,7 +2035,7 @@ const REVIEWS: Review[] = [
     dateTime: "2026-03-03",
     badge: "Verified",
   },
-  { author: { name: "Iris Okafor" }, rating: 3.4, body: "Good, with gaps." },
+  { author: { name: "Silvio Dante" }, rating: 3.4, body: "Good, with gaps." },
 ];
 const SUMMARY: ReviewSummary = { average: 4.56, count: 128, distribution: [90, 20, 10, 5, 3] };
 
@@ -2153,7 +2153,7 @@ describe("Reviews", () => {
     ]);
     const author = article.querySelector(".block-review__header > .block-review__author")!;
     expect(author.classList.contains("avatar-label")).toBe(true);
-    expect(text(author)).toContain("Rowan Hale");
+    expect(text(author)).toContain("Vinny Rossi");
     expect(text(author)).toContain("Design lead");
     const badge = article.querySelector(".block-review__header > .tag.block-review__badge")!;
     expect(classes(badge)).toEqual(expect.arrayContaining(["tag--neutral", "tag--sm"]));
@@ -2184,7 +2184,7 @@ describe("Reviews", () => {
   it("takes another scale and other words for its labels", () => {
     const root = render(Reviews, {
       summary: { average: 8.25, count: 4, distribution: [3, 1] },
-      reviews: [{ author: { name: "Noor" }, rating: 9, body: "Great." }],
+      reviews: [{ author: { name: "Carmela" }, rating: 9, body: "Great." }],
       max: 10,
       ratingLabel: "{rating} of {max}",
       distributionLabel: "Score {stars}",

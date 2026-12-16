@@ -48,7 +48,7 @@ test.describe("Data Table sorting", () => {
     "filters through the global search without losing the header",
     async (page) => {
       const rowsBefore = await page.locator(ROW).count();
-      await page.getByRole("searchbox", { name: /search/i }).fill("Ada");
+      await page.getByRole("searchbox", { name: /search/i }).fill("Vinny");
       await expect(page.locator(ROW)).not.toHaveCount(rowsBefore);
       await expect(page.locator(HEAD_CELL).first()).toBeVisible();
     },
@@ -528,8 +528,8 @@ test.describe("Data Table filters", () => {
         .poll(async () => page.evaluate(() => document.activeElement?.tagName))
         .toBe("INPUT");
 
-      await page.keyboard.type("ada");
-      await expect.poll(() => chipText(page, 2)).toContain("ada");
+      await page.keyboard.type("vinny");
+      await expect.poll(() => chipText(page, 2)).toContain("vinny");
     },
   );
 

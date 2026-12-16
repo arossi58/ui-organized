@@ -4,7 +4,7 @@ import AvatarGroupFixture from "../fixtures/AvatarGroupFixture.svelte";
 import VueAvatarGroupFixture from "../fixtures/vue/AvatarGroupFixture.vue";
 import type { ParitySpec } from "./spec.js";
 
-const MEMBERS = [{ name: "Ada Lovelace" }, { name: "Grace Hopper" }, { name: "Alan Turing" }, { name: "Katherine Johnson" }, { name: "Edsger Dijkstra" }];
+const MEMBERS = [{ name: "Vinny Rossi" }, { name: "Tony Soprano" }, { name: "Carmela Soprano" }, { name: "Paulie Gualtieri" }, { name: "Christopher Moltisanti" }];
 
 const spec: ParitySpec = {
   component: "AvatarGroup",
@@ -18,7 +18,7 @@ const spec: ParitySpec = {
     { name: "labelled", props: { items: MEMBERS, max: 4, label: "Project members" } },
     ...(["xs", "sm", "lg", "xl"] as const).map((size) => ({ name: `size/${size}`, props: { items: MEMBERS, max: 3, size } })),
     { name: "rounded", props: { items: MEMBERS, shape: "rounded", max: 3 } },
-    { name: "fallback text", props: { items: [{ name: "Ada Lovelace", fallback: "AL" }, { name: "Team" }] } },
+    { name: "fallback text", props: { items: [{ name: "Vinny Rossi", fallback: "VR" }, { name: "Team" }] } },
   ],
 };
 

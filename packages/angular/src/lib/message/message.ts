@@ -74,8 +74,8 @@ export class UioBubbleReactions {}
  *
  * ```html
  * <div uioMessageGroup>
- *   <span uioMessageAvatar><span uioAvatar name="Jordan Lee"></span></span>
- *   <div uioMessageHeader>Jordan</div>
+ *   <span uioMessageAvatar><span uioAvatar name="Vinny Rossi"></span></span>
+ *   <div uioMessageHeader>Vinny</div>
  *   <div uioMessage><div uioBubble>Hi there.</div></div>
  *   <div uioMessage><div uioBubble>How can I help?</div></div>
  * </div>

@@ -555,7 +555,7 @@ const weekday = (date: string): string => {
       usageTitle="Usage"
     ></section>
     <section uioSettingsSection title="Profile" saveLabel="Save" resetLabel="Discard" form>
-      <input uioSettingsSectionContent aria-label="Display name" value="Rowan" />
+      <input uioSettingsSectionContent aria-label="Display name" value="Vinny" />
     </section>
     <section
       uioAuthForm
@@ -721,12 +721,12 @@ export class App {
 
   protected readonly team: TeamMember[] = [
     {
-      name: "Rowan Hale",
+      name: "Vinny Rossi",
       role: "Design lead",
       bio: "Draws the system before anyone builds it.",
-      links: [{ label: "Rowan's site", href: "/rowan" }],
+      links: [{ label: "Vinny's site", href: "/vinny" }],
     },
-    { name: "Iris Okafor", role: "Engineer" },
+    { name: "Silvio Dante", role: "Engineer" },
   ];
 
   protected readonly timeline: TimelineItem[] = [
@@ -809,8 +809,8 @@ export class App {
   ];
 
   protected readonly testimonials: TestimonialItem[] = [
-    { quote: "Nobody rebuilt a button.", author: { name: "Rowan Hale" }, rating: 5 },
-    { quote: "Our handoffs got quieter.", author: { name: "Iris Okafor" }, rating: 4 },
+    { quote: "Nobody rebuilt a button.", author: { name: "Vinny Rossi" }, rating: 5 },
+    { quote: "Our handoffs got quieter.", author: { name: "Silvio Dante" }, rating: 4 },
   ];
 
   protected readonly plans: ComparisonPlan[] = [
@@ -841,8 +841,8 @@ export class App {
 
   protected readonly reviews: Review[] = [
     {
-      id: "rowan",
-      author: { name: "Rowan Hale", description: "Design lead" },
+      id: "vinny",
+      author: { name: "Vinny Rossi", description: "Design lead" },
       rating: 5,
       title: "Fits our theme without a fight",
       body: "We changed the tokens once and every component followed.",
@@ -850,7 +850,12 @@ export class App {
       dateTime: "2026-03-04",
       badge: "Verified",
     },
-    { id: "iris", author: { name: "Iris Okafor" }, rating: 4.5, body: "Set up in an afternoon." },
+    {
+      id: "silvio",
+      author: { name: "Silvio Dante" },
+      rating: 4.5,
+      body: "Set up in an afternoon.",
+    },
   ];
 
   protected readonly locations: Location[] = [
@@ -924,7 +929,7 @@ export class App {
       href: "/blog/march",
       excerpt: "Charts in every library, and a quieter table.",
       tags: ["Releases"],
-      author: { name: "Ines Duarte", description: "Design engineer" },
+      author: { name: "Vinny Rossi", description: "Design engineer" },
       date: "3 March 2026",
       dateTime: "2026-03-03",
       detail: "6 min read",
@@ -939,7 +944,7 @@ export class App {
   ];
 
   protected readonly byline: DetailHeaderByline = {
-    author: { name: "Ines Duarte", description: "Design engineer" },
+    author: { name: "Vinny Rossi", description: "Design engineer" },
     date: "3 March 2026",
     dateTime: "2026-03-03",
     detail: "6 min read",
@@ -1180,8 +1185,8 @@ export class App {
   }
 
   protected readonly profile: ProfileHeaderProfile = {
-    name: "Rowan Hale",
-    handle: "@rowan",
+    name: "Vinny Rossi",
+    handle: "@vinny",
     description: "Design lead",
   };
 
@@ -1250,8 +1255,8 @@ export class App {
       items: [
         {
           id: "a1",
-          actor: { name: "Rowan Hale" },
-          text: "Rowan Hale closed order 1042",
+          actor: { name: "Vinny Rossi" },
+          text: "Vinny Rossi closed order 1042",
           date: "2 hours ago",
           dateTime: "2026-03-02T10:00",
           href: "/orders/1042",
@@ -1259,8 +1264,8 @@ export class App {
         },
         {
           id: "a2",
-          actor: { name: "Ada Lin" },
-          text: "Ada Lin commented on order 1041",
+          actor: { name: "Vinny Rossi" },
+          text: "Vinny Rossi commented on order 1041",
           detail: "Can we ship it on Friday?",
           date: "3 hours ago",
           unread: true,
@@ -1270,7 +1275,7 @@ export class App {
     {
       title: "Yesterday",
       items: [
-        { id: "a3", actor: { name: "Sam Ortiz" }, text: "Sam Ortiz joined", date: "1 March" },
+        { id: "a3", actor: { name: "Tony Soprano" }, text: "Tony Soprano joined", date: "1 March" },
       ],
     },
   ];
@@ -1278,13 +1283,13 @@ export class App {
   protected readonly comments: CommentThreadComment[] = [
     {
       id: "c1",
-      author: { name: "Rowan Hale" },
+      author: { name: "Vinny Rossi" },
       body: "Looks good.\nShip it on Friday.",
       date: "2 hours ago",
       replies: [
         {
           id: "c2",
-          author: { name: "Ada Lin" },
+          author: { name: "Vinny Rossi" },
           body: "Agreed.",
           date: "1 hour ago",
           deletable: true,
@@ -1300,7 +1305,7 @@ export class App {
       preview: "Where is my parcel?",
       date: "10:02",
       unread: 2,
-      person: { name: "Rowan Hale" },
+      person: { name: "Vinny Rossi" },
     },
     { id: "t2", title: "Refund", preview: "Thanks!", date: "Yesterday" },
   ];
@@ -1311,7 +1316,7 @@ export class App {
       id: "m2",
       role: "assistant",
       text: "It ships today.",
-      author: { name: "Ada Lin" },
+      author: { name: "Vinny Rossi" },
       date: "10:03",
     },
   ];
@@ -1325,7 +1330,7 @@ export class App {
           id: "k1",
           title: "Write the docs",
           tags: [{ label: "Docs" }],
-          assignees: [{ name: "Rowan Hale" }],
+          assignees: [{ name: "Vinny Rossi" }],
         },
         { id: "k2", title: "Fix the build" },
       ],

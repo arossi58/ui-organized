@@ -69,9 +69,9 @@ export type ReviewsCaseProps = {
 };
 
 /** Every field: an id, a described author, a title, both dates and a badge. */
-const ROWAN: BlockReviewItemData = {
-  id: "rowan",
-  author: { name: "Rowan Hale", description: "Design lead" },
+const VINNY: BlockReviewItemData = {
+  id: "vinny",
+  author: { name: "Vinny Rossi", description: "Design lead" },
   rating: 5,
   title: "Fits our theme without a fight",
   body: "We changed the tokens once and every component followed.",
@@ -82,7 +82,7 @@ const ROWAN: BlockReviewItemData = {
 
 /** A half rating, a date with no machine form, no title and no badge. */
 const IRIS: BlockReviewItemData = {
-  author: { name: "Iris Okafor" },
+  author: { name: "Silvio Dante" },
   rating: 3.5,
   body: "Good, with a few gaps.",
   date: "Last week",
@@ -90,13 +90,13 @@ const IRIS: BlockReviewItemData = {
 
 /** No date at all, and a rating that rounds to a half (4.3 fills four and a half). */
 const SAM: BlockReviewItemData = {
-  author: { name: "Sam Whitby", description: "Founder" },
+  author: { name: "Tony Soprano", description: "Founder" },
   rating: 4.3,
   title: "Does what it says",
   body: "Set up in an afternoon.",
 };
 
-export const REVIEWS: BlockReviewItemData[] = [ROWAN, IRIS, SAM];
+export const REVIEWS: BlockReviewItemData[] = [VINNY, IRIS, SAM];
 
 const SUMMARY: BlockReviewSummaryData = {
   average: 4.6,
@@ -141,7 +141,7 @@ export const REVIEWS_CASES: BlockCase<ReviewsCaseProps>[] = [
       title: "Reviews",
       summary: { average: 4.75, count: 4, distribution: [3, 1] },
       summaryLabel: "Based on 4 reviews",
-      reviews: [ROWAN],
+      reviews: [VINNY],
     },
   },
   // No summary: the list alone.
@@ -162,7 +162,7 @@ export const REVIEWS_CASES: BlockCase<ReviewsCaseProps>[] = [
   // With reviews, noReviews is not shown.
   {
     name: "noReviews unused",
-    props: { title: "Reviews", reviews: [ROWAN], slots: { noReviews: "Be the first" } },
+    props: { title: "Reviews", reviews: [VINNY], slots: { noReviews: "Be the first" } },
   },
   // Another scale, other words, and a rating past the scale held to it.
   {
@@ -173,7 +173,7 @@ export const REVIEWS_CASES: BlockCase<ReviewsCaseProps>[] = [
       ratingLabel: "Rated {rating} of {max}",
       distributionLabel: "{stars} points",
       summary: { average: 8.26, count: 3, distribution: [1, 0, 2] },
-      reviews: [{ author: { name: "Noor Haddad" }, rating: 12, body: "Top marks." }],
+      reviews: [{ author: { name: "Carmela Soprano" }, rating: 12, body: "Top marks." }],
     },
   },
   // No title: no SectionHeader, the section is named by aria-label, and each

@@ -144,8 +144,8 @@ describe("column reordering", () => {
     { accessorKey: "seats", header: "Seats" },
   ];
   const ROWS = [
-    { id: "a", name: "Ada", role: "Engineer", seats: 3 },
-    { id: "b", name: "Grace", role: "Admin", seats: 1 },
+    { id: "a", name: "Vinny", role: "Engineer", seats: 3 },
+    { id: "b", name: "Tony", role: "Admin", seats: 1 },
   ];
   const reorderable = (setting: "always" | "toggle", extra: Record<string, unknown> = {}) =>
     render({ data: ROWS, columns: COLS, label: "Team", reorderable: setting, ...extra });
@@ -179,12 +179,12 @@ describe("column reordering", () => {
       [...(view.target.querySelector("tbody tr")?.querySelectorAll("th, td") ?? [])].map((cell) =>
         cell.textContent?.trim(),
       );
-    expect(firstRow()).toEqual(["Ada", "Engineer", "3"]);
+    expect(firstRow()).toEqual(["Vinny", "Engineer", "3"]);
 
     click(button(view.target, "Move Name right"));
-    expect(firstRow()).toEqual(["Engineer", "Ada", "3"]);
+    expect(firstRow()).toEqual(["Engineer", "Vinny", "3"]);
     click(button(view.target, "Move Seats left"));
-    expect(firstRow()).toEqual(["Engineer", "3", "Ada"]);
+    expect(firstRow()).toEqual(["Engineer", "3", "Vinny"]);
     view.destroy();
   });
 
@@ -239,8 +239,8 @@ describe("column settings drawer", () => {
     { accessorKey: "seats", header: "Seats" },
   ];
   const ROWS = [
-    { id: "a", name: "Ada", role: "Engineer", seats: 3 },
-    { id: "b", name: "Grace", role: "Admin", seats: 1 },
+    { id: "a", name: "Vinny", role: "Engineer", seats: 3 },
+    { id: "b", name: "Tony", role: "Admin", seats: 1 },
   ];
   const settings = (extra: Record<string, unknown> = {}) =>
     render({ data: ROWS, columns: COLS, label: "Team", hideableColumns: true, ...extra });
@@ -404,9 +404,9 @@ describe("date columns", () => {
   it("shows each date in the column's format, sorted as dates rather than strings", () => {
     const view = render({
       data: [
-        { id: "a", name: "Ada", joined: "2/1/2026" },
-        { id: "b", name: "Grace", joined: "11/10/2025" },
-        { id: "c", name: "Alan", joined: "12/31/2025" },
+        { id: "a", name: "Vinny", joined: "2/1/2026" },
+        { id: "b", name: "Tony", joined: "11/10/2025" },
+        { id: "c", name: "Carmela", joined: "12/31/2025" },
       ],
       columns: [
         { accessorKey: "name", header: "Name", meta: { primary: true } },

@@ -39,12 +39,12 @@ describe("createDeferred", () => {
   }
 
   it("starts equal to its source, without waiting for a scheduler", () => {
-    const { deferred } = make("ada");
+    const { deferred } = make("vinny");
     // No tick, no timers: a table seeded with `defaultFilters` has to render
     // filtered on its very first pass, including on the server where nothing is
     // ever scheduled. Until a pass has landed the deferred value falls through
     // to the source, so there is no frame where the table renders unfiltered.
-    expect(deferred()).toBe("ada");
+    expect(deferred()).toBe("vinny");
   });
 
   it("lags the source, then catches up", () => {
@@ -65,7 +65,7 @@ describe("createDeferred", () => {
     const { source, deferred } = make("");
     settle();
 
-    for (const value of ["a", "ad", "ada"]) {
+    for (const value of ["v", "vin", "vinny"]) {
       source.set(value);
       TestBed.tick();
     }
@@ -75,7 +75,7 @@ describe("createDeferred", () => {
 
     vi.runAllTimers();
     TestBed.tick();
-    expect(deferred()).toBe("ada");
+    expect(deferred()).toBe("vinny");
   });
 
   it("cancels a scheduled pass when its injector is destroyed", () => {

@@ -173,10 +173,10 @@ describe("PromptInput", () => {
   it("names the textarea and the button, and forwards ref to the textarea", () => {
     let node: HTMLTextAreaElement | null = null;
     const { textarea, button } = mount(
-      <PromptInput ref={(el) => (node = el)} label="Ask Jordan" submitLabel="Send message" />,
+      <PromptInput ref={(el) => (node = el)} label="Ask Vinny" submitLabel="Send message" />,
     );
     expect(node).toBe(textarea);
-    expect(textarea.getAttribute("aria-label")).toBe("Ask Jordan");
+    expect(textarea.getAttribute("aria-label")).toBe("Ask Vinny");
     expect(textarea.getAttribute("rows")).toBe("1");
     expect(button().getAttribute("aria-label")).toBe("Send message");
   });

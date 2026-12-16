@@ -41,7 +41,7 @@ const CRUMBS: DetailHeaderBreadcrumb[] = [
 ];
 
 const BYLINE = {
-  author: { name: "Ines Duarte", description: "Design engineer", avatar: "ines.jpg" },
+  author: { name: "Vinny Rossi", description: "Design engineer", avatar: "vinny.jpg" },
   date: "3 March 2026",
   dateTime: "2026-03-03",
   detail: "6 min read",
@@ -212,7 +212,7 @@ describe("DetailHeader", () => {
     const el = await render(<DetailHeader title="Post" byline={BYLINE} />);
     const byline = el.querySelector(".block-detail-header__byline")!;
     const author = byline.querySelector(":scope > .avatar-label.avatar-label--md")!;
-    expect(author.querySelector(".avatar-label__name")!.textContent).toBe("Ines Duarte");
+    expect(author.querySelector(".avatar-label__name")!.textContent).toBe("Vinny Rossi");
     expect(author.querySelector(".avatar-label__description")!.textContent).toBe("Design engineer");
     const published = byline.querySelector(":scope > p.block-detail-header__published")!;
     const time = published.querySelector("time.block-detail-header__date")!;
@@ -224,7 +224,7 @@ describe("DetailHeader", () => {
   });
 
   it("leaves out the published line without a date or a detail", async () => {
-    const el = await render(<DetailHeader title="Post" byline={{ author: { name: "Ines" } }} />);
+    const el = await render(<DetailHeader title="Post" byline={{ author: { name: "Vinny" } }} />);
     expect(el.querySelector(".block-detail-header__byline .avatar-label")).not.toBeNull();
     expect(el.querySelector(".block-detail-header__published")).toBeNull();
   });

@@ -22,9 +22,9 @@ interface Row {
 }
 
 const DATA: Row[] = [
-  { id: "a", name: "Ada", role: "Engineer", seats: 3 },
-  { id: "b", name: "Grace", role: "Admin", seats: 1 },
-  { id: "c", name: "Alan", role: "Engineer", seats: 7 },
+  { id: "a", name: "Vinny", role: "Engineer", seats: 3 },
+  { id: "b", name: "Tony", role: "Admin", seats: 1 },
+  { id: "c", name: "Carmela", role: "Engineer", seats: 7 },
 ];
 
 const COLUMNS: TableColumn<Row>[] = [
@@ -177,12 +177,12 @@ describe("column reordering", () => {
       [...(dom.querySelector("tbody tr")?.querySelectorAll("th, td") ?? [])].map((cell) =>
         cell.textContent?.trim(),
       );
-    expect(firstRow()).toEqual(["Ada", "Engineer", "3"]);
+    expect(firstRow()).toEqual(["Vinny", "Engineer", "3"]);
 
     await click(button(dom, "Move Name right"));
-    expect(firstRow()).toEqual(["Engineer", "Ada", "3"]);
+    expect(firstRow()).toEqual(["Engineer", "Vinny", "3"]);
     await click(button(dom, "Move Seats left"));
-    expect(firstRow()).toEqual(["Engineer", "3", "Ada"]);
+    expect(firstRow()).toEqual(["Engineer", "3", "Vinny"]);
   });
 
   it("in toggle mode, offers moving only inside reorder mode", async () => {
@@ -400,9 +400,9 @@ describe("date columns", () => {
         h(DataTable as never, {
           label: "Hires",
           data: [
-            { id: "a", name: "Ada", joined: "2/1/2026" },
-            { id: "b", name: "Grace", joined: "11/10/2025" },
-            { id: "c", name: "Alan", joined: "12/31/2025" },
+            { id: "a", name: "Vinny", joined: "2/1/2026" },
+            { id: "b", name: "Tony", joined: "11/10/2025" },
+            { id: "c", name: "Carmela", joined: "12/31/2025" },
           ],
           columns: [
             { accessorKey: "name", header: "Name", meta: { primary: true } },

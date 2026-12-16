@@ -3102,21 +3102,21 @@ storyTest(
     await expect(page.locator(NETWORK_NODES)).toHaveCount(14);
     await expect(page.locator(NETWORK_LINKS)).toHaveCount(23);
     await expect(page.locator(".chart__legend-item")).toHaveCount(4);
-    const eli = (await networkDot(page, "Eli").boundingBox())!;
-    await settleOn(page, eli.x + eli.width / 2, eli.y + eli.height / 2);
+    const silvio = (await networkDot(page, "Silvio").boundingBox())!;
+    await settleOn(page, silvio.x + silvio.width / 2, silvio.y + silvio.height / 2);
     const readout = page.locator(".chart-readout");
     await expect(readout).toBeVisible();
-    await expect(readout).toContainText("Eli");
+    await expect(readout).toContainText("Silvio");
     await expect(readout).toContainText("EngineeringTeam");
     await expect(readout).toContainText("5Links");
-    // Eli and the five Eli reviewed with keep their colour, with the links between.
+    // Silvio and the five Silvio reviewed with keep their colour, with the links between.
     await expect(page.locator(`${NETWORK_NODES}.chart__network-near`)).toHaveCount(5);
     await expect(page.locator(`${NETWORK_LINKS}.chart__network-near`)).toHaveCount(5);
-    await page.mouse.click(eli.x + eli.width / 2, eli.y + eli.height / 2);
+    await page.mouse.click(silvio.x + silvio.width / 2, silvio.y + silvio.height / 2);
     await expect(plot(page)).toHaveAttribute("data-pinned", "");
     const box = (await plot(page).boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height + 60);
-    await expect(readout).toContainText("Eli");
+    await expect(readout).toContainText("Silvio");
     await page.keyboard.press("Escape");
     await expect(readout).toBeHidden();
   },
@@ -3130,11 +3130,11 @@ storyTest(
     await page.locator(".chart__focus").focus();
     await page.keyboard.press("Home");
     const live = page.locator(".chart__live");
-    await expect(live).toHaveText("Ada. Team: Design, Links: 5");
+    await expect(live).toHaveText("Vinny. Team: Design, Links: 5");
     await page.keyboard.press("ArrowRight");
-    await expect(live).toHaveText("Ben. Team: Design, Links: 4");
+    await expect(live).toHaveText("Tony. Team: Design, Links: 4");
     await page.keyboard.press("End");
-    await expect(live).toHaveText("Nia. Team: Research, Links: 3");
+    await expect(live).toHaveText("Adriana. Team: Research, Links: 3");
     // The readout sits by the node's dot, in every engine. It can sit off a
     // corner of the dot, where the tooltip's padding counts on both axes, so
     // the box measured is the tooltip's own (the readout's parent).
@@ -3148,7 +3148,7 @@ storyTest(
     const dx = Math.max(readout.x - dot.x, 0, dot.x - readout.x - readout.width);
     const dy = Math.max(readout.y - dot.y, 0, dot.y - readout.y - readout.height);
     expect(Math.hypot(dx, dy)).toBeLessThan(24);
-    // Nia, Max, Ben and Hal keep their colour; the other ten step back.
+    // Adriana, Artie, Tony and Hesh keep their colour; the other ten step back.
     const opacities = await page
       .locator(NETWORK_NODES)
       .evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).opacity));
@@ -3162,7 +3162,7 @@ storyTest(
   "hides a team's people and their links from the legend, moving no one else",
   async (page) => {
     await expect(page.locator(NETWORK_NODES)).toHaveCount(14);
-    const ada = await networkDot(page, "Ada").boundingBox();
+    const vinny = await networkDot(page, "Vinny").boundingBox();
     // Picking a legend entry sets every other team's people back.
     await page.locator('.chart__legend-item[data-series="Engineering"]').hover();
     await expect.poll(() => page.locator(`${NETWORK_NODES}.chart__mark--muted`).count()).toBe(8);
@@ -3170,7 +3170,7 @@ storyTest(
     await expect(page.locator(NETWORK_NODES)).toHaveCount(12);
     await expect(page.locator(NETWORK_LINKS)).toHaveCount(19);
     await page.mouse.move(0, 0);
-    expect(await networkDot(page, "Ada").boundingBox()).toEqual(ada);
+    expect(await networkDot(page, "Vinny").boundingBox()).toEqual(vinny);
   },
 );
 

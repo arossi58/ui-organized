@@ -966,10 +966,10 @@ storyTest(
     });
     const carousel = page.getByRole("region", { name: "Customer reviews" });
     await expect(carousel).toBeVisible();
-    await expect(carousel.getByText("Rowan Hale")).toBeInViewport();
+    await expect(carousel.getByText("Vinny Rossi")).toBeInViewport();
     await carousel.getByRole("button", { name: /next/i }).click();
-    await expect(carousel.getByText("Sam Whitby")).toBeInViewport();
-    await expect(carousel.getByText("Rowan Hale")).not.toBeInViewport();
+    await expect(carousel.getByText("Tony Soprano")).toBeInViewport();
+    await expect(carousel.getByText("Vinny Rossi")).not.toBeInViewport();
 
     await resize(page, 600);
     expect(await quoteRows(page, "testimonials-carousel")).toMatchObject({

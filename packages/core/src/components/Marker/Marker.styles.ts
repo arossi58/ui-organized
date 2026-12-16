@@ -10,8 +10,8 @@ export type MarkerVariant = "default" | "border" | "separator";
 export type MarkerAlign = "start" | "center" | "end";
 
 /**
- * A line in a conversation that isn't a message: a date, an event ("Riley set
- * status to Pending") or a state ("Jordan is typing", "Thinking"). `pending`
+ * A line in a conversation that isn't a message: a date, an event ("Tony set
+ * status to Pending") or a state ("Vinny is typing", "Thinking"). `pending`
  * shimmers the text while the state lasts.
  */
 export const markerStyles = cva("marker", {

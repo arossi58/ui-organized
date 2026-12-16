@@ -54,7 +54,7 @@ const STEPS: WizardStep[] = [
       <DescriptionList
         divided
         items={[
-          { term: "Email", details: "ada@example.com" },
+          { term: "Email", details: "vinny@example.com" },
           { term: "Workspace", details: "Field notes" },
           { term: "Invited", details: "3 people" },
         ]}

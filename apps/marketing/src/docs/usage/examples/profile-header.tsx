@@ -11,9 +11,9 @@ const shared = {
   avatarSize: "lg",
 } satisfies Partial<ProfileHeaderProps>;
 
-const rowan: ProfileHeaderProps["profile"] = {
-  name: "Rowan Hale",
-  handle: "@rowan",
+const vinny: ProfileHeaderProps["profile"] = {
+  name: "Vinny Rossi",
+  handle: "@vinny",
   description: "Design lead",
 };
 
@@ -23,7 +23,7 @@ export const profileHeaderExamples: UsageExampleSet = {
     Do: () => (
       <ProfileHeader
         {...shared}
-        profile={rowan}
+        profile={vinny}
         actions={
           <>
             <Button size="sm">Follow</Button>
@@ -38,7 +38,7 @@ export const profileHeaderExamples: UsageExampleSet = {
     Dont: () => (
       <ProfileHeader
         {...shared}
-        profile={rowan}
+        profile={vinny}
         actions={
           <>
             <Button size="sm">Follow</Button>
@@ -56,7 +56,7 @@ export const profileHeaderExamples: UsageExampleSet = {
     Do: () => (
       <ProfileHeader
         {...shared}
-        profile={rowan}
+        profile={vinny}
         stats={[
           { label: "Projects", value: "24" },
           { label: "Followers", value: "1,284" },
@@ -67,7 +67,7 @@ export const profileHeaderExamples: UsageExampleSet = {
     Dont: () => (
       <ProfileHeader
         {...shared}
-        profile={rowan}
+        profile={vinny}
         stats={[
           { label: "Projects", value: "24" },
           { label: "Followers", value: "1,284" },

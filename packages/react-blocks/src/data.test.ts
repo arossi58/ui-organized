@@ -135,9 +135,9 @@ const QUESTION: BlockFaqItemData = {
 const LOGO: BlockLogoCloudItemData = { id: "otter", name: "Ottermill", href: "/ottermill" };
 
 const QUOTE: BlockTestimonialItemData = {
-  id: "rowan",
+  id: "vinny",
   quote: "We shipped a month early.",
-  author: { name: "Rowan Hale", description: "Design lead, Ottermill", avatar: "/rowan.png" },
+  author: { name: "Vinny Rossi", description: "Design lead, Ottermill", avatar: "/vinny.png" },
   rating: 4,
 };
 
@@ -258,7 +258,7 @@ describe("blocks-core data shapes", () => {
     expect(html).toContain("We shipped a month early.");
     expect(html).toContain("Design lead, Ottermill");
     expect(html).toContain("Rated 4 out of 5");
-    expect(html).toContain('src="/rowan.png"');
+    expect(html).toContain('src="/vinny.png"');
   });
 
   it("render as ComparisonTable plans and groups", () => {

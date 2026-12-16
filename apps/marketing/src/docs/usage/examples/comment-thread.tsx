@@ -10,7 +10,7 @@ const page = { padding: 16 };
 const comments: CommentThreadComment[] = [
   {
     id: "1",
-    author: { name: "Mira Okafor" },
+    author: { name: "Bobby Baccalieri" },
     body: "Less water than I thought!",
     date: "1 day ago",
   },

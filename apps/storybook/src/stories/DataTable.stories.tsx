@@ -19,16 +19,16 @@ interface Member {
 const ROLES = ["Owner", "Admin", "Engineer", "Designer", "Analyst"];
 const TEAMS = ["Platform", "Growth", "Design", "Data", "Support"];
 const STATUSES: Member["status"][] = ["active", "invited", "suspended"];
-const FIRST = ["Ada", "Grace", "Alan", "Katherine", "Linus", "Barbara", "Edsger", "Radia"];
+const FIRST = ["Vinny", "Tony", "Carmela", "Paulie", "Silvio", "Meadow", "Christopher", "Janice"];
 const LAST = [
-  "Lovelace",
-  "Hopper",
-  "Turing",
-  "Johnson",
-  "Torvalds",
-  "Liskov",
-  "Dijkstra",
-  "Perlman",
+  "Rossi",
+  "Soprano",
+  "Soprano",
+  "Gualtieri",
+  "Dante",
+  "Baccalieri",
+  "Moltisanti",
+  "Soprano",
 ];
 
 /**

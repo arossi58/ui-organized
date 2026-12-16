@@ -108,11 +108,11 @@ describe("announcements", () => {
 describe("operator wording", () => {
   it("spells the relation in the chip's own words", () => {
     const description = describeCondition(
-      { id: "f1", columnId: "name", operator: "contains", values: ["ada"] },
+      { id: "f1", columnId: "name", operator: "contains", values: ["vinny"] },
       { type: "text", columnLabel: "Name", catalogue: DEFAULT_CATALOGUE },
     );
     expect(description.relative).toBe("contains");
-    expect(description.text).toBe("Name contains ada");
+    expect(description.text).toBe("Name contains vinny");
   });
 
   it("uses the per-type label", () => {

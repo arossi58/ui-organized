@@ -1662,14 +1662,18 @@ describe("UioCheckout", () => {
     const ui = await render(
       `<section uioCheckout ${CHECKOUT} [defaultValues]="v.first()"
          (valuesChange)="log.push($event)" (checkoutSubmit)="log.push({ sent: $event })"></section>`,
-      { summary: SUMMARY, sections: SECTIONS, first: { name: "Ada", delivery: "express" } },
+      { summary: SUMMARY, sections: SECTIONS, first: { name: "Vinny", delivery: "express" } },
     );
     const { el, all, log, type, click, submit } = ui;
-    expect((el(field("name")) as HTMLInputElement).value).toBe("Ada");
+    expect((el(field("name")) as HTMLInputElement).value).toBe("Vinny");
     expect(checked(cards(all))).toEqual([false, true]);
-    await type(el(field("email")), "ada@example.com");
+    await type(el(field("email")), "vinny@example.com");
     expect(log).toHaveLength(1);
-    expect(log[0]).toMatchObject({ email: "ada@example.com", name: "Ada", delivery: "express" });
+    expect(log[0]).toMatchObject({
+      email: "vinny@example.com",
+      name: "Vinny",
+      delivery: "express",
+    });
     await click(cards(all)[0]!);
     expect(log[1]).toMatchObject({ delivery: "standard" });
     await pick(ui, el('[data-checkout-field="country"] .select-field__trigger'), "Canada");
@@ -1678,8 +1682,8 @@ describe("UioCheckout", () => {
     await submit(el("form.block-checkout__form"));
     expect(log[4]).toEqual({
       sent: {
-        email: "ada@example.com",
-        name: "Ada",
+        email: "vinny@example.com",
+        name: "Vinny",
         country: "ca",
         notes: "Leave it by the door",
         delivery: "standard",
@@ -1690,17 +1694,17 @@ describe("UioCheckout", () => {
   it("holds bound values until the caller changes them", async () => {
     const { el, all, log, type, click, set } = await render(
       `<section uioCheckout ${CHECKOUT} [values]="v.values()" (valuesChange)="log.push($event)"></section>`,
-      { summary: SUMMARY, sections: SECTIONS, values: { name: "Ada", delivery: "express" } },
+      { summary: SUMMARY, sections: SECTIONS, values: { name: "Vinny", delivery: "express" } },
     );
-    await type(el(field("name")), "Grace");
+    await type(el(field("name")), "Tony");
     await click(cards(all)[0]!);
     expect(log).toHaveLength(2);
-    expect(log[0]).toMatchObject({ name: "Grace" });
-    expect(log[1]).toMatchObject({ name: "Ada", delivery: "standard" });
-    expect((el(field("name")) as HTMLInputElement).value).toBe("Ada");
+    expect(log[0]).toMatchObject({ name: "Tony" });
+    expect(log[1]).toMatchObject({ name: "Vinny", delivery: "standard" });
+    expect((el(field("name")) as HTMLInputElement).value).toBe("Vinny");
     expect(checked(cards(all))).toEqual([false, true]);
-    await set("values", { name: "Grace", delivery: "standard" });
-    expect((el(field("name")) as HTMLInputElement).value).toBe("Grace");
+    await set("values", { name: "Tony", delivery: "standard" });
+    expect((el(field("name")) as HTMLInputElement).value).toBe("Tony");
     expect(checked(cards(all))).toEqual([true, false]);
   });
 
@@ -1723,12 +1727,12 @@ describe("UioCheckout", () => {
     );
     expect(document.activeElement).toBe(el(field("email")));
     // An error leaves when its field changes; the others stay.
-    await type(el(field("email")), "ada");
+    await type(el(field("email")), "vinny");
     expect(el('[data-checkout-field="email"] .field-error')).toBeNull();
     expect(el('[data-checkout-field="delivery"] .selection-card-group__error')).not.toBeNull();
     await submit(el("form.block-checkout__form"));
     expect(fieldError(el, "email")).toBe("Not an email");
-    await type(el(field("email")), "ada@example.com");
+    await type(el(field("email")), "vinny@example.com");
     // With the fields right, focus goes to the first radio of the missing choice.
     await submit(el("form.block-checkout__form"));
     expect(log).toEqual([]);
@@ -1737,7 +1741,7 @@ describe("UioCheckout", () => {
     expect(el('[data-checkout-field="delivery"] .selection-card-group__error')).toBeNull();
     await submit(el("form.block-checkout__form"));
     expect(log).toHaveLength(1);
-    expect(log[0]).toMatchObject({ email: "ada@example.com", delivery: "express" });
+    expect(log[0]).toMatchObject({ email: "vinny@example.com", delivery: "express" });
   });
 
   it("shows the caller's errors beside its own, until that field changes", async () => {
@@ -1746,7 +1750,7 @@ describe("UioCheckout", () => {
       { summary: SUMMARY, sections: SECTIONS, errors: { name: "Too short" } },
     );
     expect(fieldError(el, "name")).toBe("Too short");
-    await type(el(field("name")), "Ada Lovelace");
+    await type(el(field("name")), "Vinny Rossi");
     expect(el('[data-checkout-field="name"] .field-error')).toBeNull();
     await set("errors", { name: "Still too short", email: "Taken" });
     expect(fieldError(el, "name")).toBe("Still too short");
@@ -1841,13 +1845,13 @@ describe("UioCheckout", () => {
       {
         summary: SUMMARY,
         sections: SECTIONS,
-        first: { name: "Ada", delivery: "express" },
+        first: { name: "Vinny", delivery: "express" },
         errors: { email: "Taken" },
       },
       { before: "mount" },
     );
     expect(text(labelOf(el("section")))).toBe("Checkout");
-    expect((el(field("name")) as HTMLInputElement).value).toBe("Ada");
+    expect((el(field("name")) as HTMLInputElement).value).toBe("Vinny");
     expect(checked(cards(all))).toEqual([false, true]);
     expect(fieldError(el, "email")).toBe("Taken");
   });

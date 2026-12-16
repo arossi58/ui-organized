@@ -51,7 +51,7 @@ function Turns({ turns }: { turns: Turn[] }) {
         <Bubble variant="brand">{t.text}</Bubble>
       </Message>
     ) : (
-      <Message key={t.id} avatar={<Avatar name="Jordan Lee" size="sm" />}>
+      <Message key={t.id} avatar={<Avatar name="Vinny Rossi" size="sm" />}>
         <Bubble>{t.text}</Bubble>
       </Message>
     ),
@@ -61,7 +61,7 @@ function Turns({ turns }: { turns: Turn[] }) {
 export const Inspect: Story = {
   tags: ["dev"],
   args: {
-    label: "Conversation with Jordan",
+    label: "Conversation with Vinny",
     streaming: false,
     autoScroll: true,
     defaultPosition: "end",
@@ -80,7 +80,7 @@ export const Inspect: Story = {
 export const Default: Story = {
   render: () => (
     <div style={FRAME}>
-      <MessageScroller label="Conversation with Jordan" style={{ height: "100%" }}>
+      <MessageScroller label="Conversation with Vinny" style={{ height: "100%" }}>
         <Marker variant="separator">Today</Marker>
         <Turns turns={HISTORY} />
       </MessageScroller>
@@ -130,7 +130,7 @@ export const Streaming: Story = {
       <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 480 }}>
         <div style={FRAME}>
           <MessageScroller
-            label="Conversation with Jordan"
+            label="Conversation with Vinny"
             streaming={streaming}
             style={{ height: "100%" }}
           >

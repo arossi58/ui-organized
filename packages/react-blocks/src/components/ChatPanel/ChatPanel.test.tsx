@@ -82,25 +82,25 @@ const press = (target: Element, init: KeyboardEventInit) =>
 const conversations: ChatPanelConversation[] = [
   {
     id: "c1",
-    title: "Rowan Hale",
+    title: "Vinny Rossi",
     preview: "Is the order on its way?",
     date: "10:24",
     dateTime: "2026-12-13T10:24",
-    person: { name: "Rowan Hale", avatar: "/rowan.jpg" },
+    person: { name: "Vinny Rossi", avatar: "/vinny.jpg" },
     unread: 2,
     badge: "Urgent",
     badgeTone: "error",
   },
-  { id: "c2", title: "Mira Okafor", preview: "Thanks!", date: "Yesterday" },
+  { id: "c2", title: "Bobby Baccalieri", preview: "Thanks!", date: "Yesterday" },
 ];
 
 const messages: ChatPanelMessage[] = [
-  { id: "m0", role: "system", text: "Rowan joined" },
+  { id: "m0", role: "system", text: "Vinny joined" },
   {
     id: "m1",
     role: "assistant",
     text: "Hi, how can I help?",
-    author: { name: "Sol Reyes" },
+    author: { name: "Artie Bucco" },
     date: "10:20",
     dateTime: "2026-12-13T10:20",
   },
@@ -159,7 +159,7 @@ describe("ChatPanel", () => {
       "block-chat-panel__conversation block-chat-panel__conversation--current block-chat-panel__conversation--unread",
     );
     const button = first!.querySelector("button.block-chat-panel__conversation-button")!;
-    expect(button.textContent).toBe("Rowan Hale");
+    expect(button.textContent).toBe("Vinny Rossi");
     expect(button.getAttribute("type")).toBe("button");
     expect(button.getAttribute("aria-current")).toBe("true");
     expect(
@@ -192,7 +192,9 @@ describe("ChatPanel", () => {
     expect(conversation(el, "c2").getAttribute("aria-current")).toBe("true");
     expect(conversation(el, "c1").hasAttribute("aria-current")).toBe(false);
     expect(view(el)).toBe("thread");
-    expect(el.querySelector(".block-chat-panel__thread-title")!.textContent).toBe("Mira Okafor");
+    expect(el.querySelector(".block-chat-panel__thread-title")!.textContent).toBe(
+      "Bobby Baccalieri",
+    );
     // The open one again: shown, not reported.
     await act(async () => conversation(el, "c2").click());
     expect(onConversationChange).toHaveBeenCalledTimes(1);
@@ -233,7 +235,7 @@ describe("ChatPanel", () => {
     const { el, rerender } = await render(<ChatPanel {...base} />);
     const region = el.querySelector(".block-chat-panel__log .message-scroller__viewport")!;
     expect(region.getAttribute("role")).toBe("region");
-    expect(region.getAttribute("aria-label")).toBe("Messages: Rowan Hale");
+    expect(region.getAttribute("aria-label")).toBe("Messages: Vinny Rossi");
     expect(region.querySelector("[role='log']")).not.toBeNull();
     await rerender(
       <ChatPanel
@@ -272,13 +274,13 @@ describe("ChatPanel", () => {
     ]);
     expect(rows[0]!.className).toContain("marker");
     expect(rows[0]!.className).toContain("block-chat-panel__system");
-    expect(rows[0]!.textContent).toBe("Rowan joined");
+    expect(rows[0]!.textContent).toBe("Vinny joined");
 
     expect(rows[1]!.className).toContain("message--start");
     expect(rows[1]!.querySelector(".message__avatar > .avatar")!.getAttribute("aria-hidden")).toBe(
       "true",
     );
-    expect(rows[1]!.querySelector(".message__header")!.textContent).toBe("Sol Reyes");
+    expect(rows[1]!.querySelector(".message__header")!.textContent).toBe("Artie Bucco");
     expect(rows[1]!.querySelector(".bubble")!.className).toContain("bubble--neutral");
     expect(rows[1]!.querySelector(".message__footer time")!.getAttribute("datetime")).toBe(
       "2026-12-13T10:20",
@@ -308,7 +310,7 @@ describe("ChatPanel", () => {
         messageContent={(message) =>
           message.id === "m1" ? <div data-testid="rich">Rich</div> : undefined
         }
-        typing={{ label: "Rowan is typing" }}
+        typing={{ label: "Vinny is typing" }}
       />,
     );
     const m1 = el.querySelector("[data-message-id='m1']")!;
@@ -317,7 +319,7 @@ describe("ChatPanel", () => {
     expect(el.querySelector("[data-message-id='m2'] .bubble")).not.toBeNull();
     const last = el.querySelector("[role='log']")!.lastElementChild!;
     expect(last.className).toContain("block-chat-panel__typing");
-    expect(last.textContent).toBe("Rowan is typing");
+    expect(last.textContent).toBe("Vinny is typing");
   });
 
   it("shows its no-messages slot in an empty thread, and its no-conversations slot in an empty list", async () => {

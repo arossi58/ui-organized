@@ -587,11 +587,16 @@ type Quote = TestimonialItem & { logo?: string };
 const QUOTES: Quote[] = [
   {
     quote: "Shipped early.",
-    author: { name: "Rowan Hale", description: "Design lead" },
+    author: { name: "Vinny Rossi", description: "Design lead" },
     rating: 5,
   },
-  { quote: "Quieter handoffs.", author: { name: "Iris Okafor" }, rating: 4, logo: "Tidewell logo" },
-  { quote: "An afternoon.", author: { name: "Sam Whitby", avatar: "/sam.png" } },
+  {
+    quote: "Quieter handoffs.",
+    author: { name: "Silvio Dante" },
+    rating: 4,
+    logo: "Tidewell logo",
+  },
+  { quote: "An afternoon.", author: { name: "Tony Soprano", avatar: "/tony.png" } },
 ];
 const quoteLogo = markupOf<[Quote, number]>(
   (item, index) => `<i data-index="${index}">${item.logo}</i>`,
@@ -627,7 +632,7 @@ describe("Testimonials", () => {
     );
     expect(first.querySelector("blockquote > p")!.textContent).toBe("Shipped early.");
     expect(text(first.querySelector("figcaption.block-testimonial__author"))).toContain(
-      "Rowan Hale",
+      "Vinny Rossi",
     );
     // No itemLogo: no logo wrapper, even for a quote with a logo.
     expect(root.querySelector(".block-testimonial__logo")).toBeNull();

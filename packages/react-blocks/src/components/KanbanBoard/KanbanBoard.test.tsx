@@ -75,7 +75,7 @@ const COLUMNS: KanbanBoardColumn[] = [
         description: "One page.",
         tags: [{ label: "Docs", tone: "info" }, { label: "Small" }],
         meta: "Due 3 March",
-        assignees: [{ name: "Rowan Hale" }, { name: "Ines Moreau" }],
+        assignees: [{ name: "Vinny Rossi" }, { name: "Angie Bonpensiero" }],
       },
       { id: "b", title: "Pick a venue" },
     ],

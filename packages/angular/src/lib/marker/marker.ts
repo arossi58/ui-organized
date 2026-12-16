@@ -15,7 +15,7 @@ export type { MarkerAlign, MarkerVariant };
 
 /**
  * A line in a conversation that isn't a message: a date, an event or a state
- * such as "Jordan is typing".
+ * such as "Vinny is typing".
  *
  * A component rather than a directive, because the text is wrapped: the label
  * is the element `pending` shimmers, and only a template can put the caller's
@@ -23,7 +23,7 @@ export type { MarkerAlign, MarkerVariant };
  *
  * ```html
  * <div uioMarker variant="separator">Today</div>
- * <div uioMarker align="start" pending>Jordan is typing</div>
+ * <div uioMarker align="start" pending>Vinny is typing</div>
  * ```
  */
 @Component({

@@ -164,7 +164,7 @@ const OWN_FIELDS: AuthFormCaseField[] = [
     name: "handle",
     label: "Username",
     description: "Letters and numbers.",
-    placeholder: "rowan",
+    placeholder: "vinny",
     required: true,
     autoComplete: "username",
   },
@@ -222,12 +222,12 @@ export const AUTH_FORM_CASES: BlockCase<AuthFormCaseProps>[] = [
   // Text shows; a default for a password is dropped.
   {
     name: "defaultValues",
-    props: { ...SIGN_IN, defaultValues: { email: "rowan@example.com", password: "swordfish" } },
+    props: { ...SIGN_IN, defaultValues: { email: "vinny@example.com", password: "swordfish" } },
   },
   // Controlled: the password is blank in a server's markup and filled once mounted.
   {
     name: "values",
-    props: { ...SIGN_IN, values: { email: "rowan@example.com", password: "swordfish" } },
+    props: { ...SIGN_IN, values: { email: "vinny@example.com", password: "swordfish" } },
   },
   { name: "values, code", props: { ...VERIFY, values: { code: "123456" } } },
   {
@@ -310,7 +310,7 @@ export const AUTH_FORM_CASES: BlockCase<AuthFormCaseProps>[] = [
     props: {
       ...SIGN_IN,
       remember: { label: "Keep me signed in" },
-      defaultValues: { email: "rowan@example.com" },
+      defaultValues: { email: "vinny@example.com" },
       status: "submitting",
     },
   },
@@ -322,7 +322,7 @@ export const AUTH_FORM_CASES: BlockCase<AuthFormCaseProps>[] = [
     name: "status/error",
     props: {
       ...SIGN_IN,
-      defaultValues: { email: "rowan@example.com" },
+      defaultValues: { email: "vinny@example.com" },
       status: "error",
       slots: { errorMessage: "That email and password do not match." },
     },
@@ -362,7 +362,7 @@ export const AUTH_FORM_CASES: BlockCase<AuthFormCaseProps>[] = [
   { name: "tone/inverse", props: { ...SIGN_IN, tone: "inverse" } },
 ];
 
-const FILLED = { email: "rowan@example.com" };
+const FILLED = { email: "vinny@example.com" };
 
 /** Props for the scenarios that type and submit, which only a browser can. */
 export const AUTH_FORM_SENDS = {

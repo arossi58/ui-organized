@@ -19,20 +19,20 @@ afterEach(() => document.body.replaceChildren());
 
 /** Who works with whom on a design system: two teams and the docs. */
 const PEOPLE = [
-  { name: "Ada", team: "Design" },
-  { name: "Ben", team: "Design" },
-  { name: "Cy", team: "Engineering" },
-  { name: "Dee", team: "Engineering" },
-  { name: "Eli", team: "Engineering" },
-  { name: "Fay", team: "Docs" },
+  { name: "Vinny", team: "Design" },
+  { name: "Tony", team: "Design" },
+  { name: "Carmela", team: "Engineering" },
+  { name: "Paulie", team: "Engineering" },
+  { name: "Silvio", team: "Engineering" },
+  { name: "Meadow", team: "Docs" },
 ];
 const WORKS_WITH = [
-  { from: "Ada", to: "Ben", reviews: 12 },
-  { from: "Ada", to: "Cy", reviews: 5 },
-  { from: "Ben", to: "Dee", reviews: 3 },
-  { from: "Cy", to: "Dee", reviews: 9 },
-  { from: "Cy", to: "Eli", reviews: 7 },
-  { from: "Eli", to: "Fay", reviews: 2 },
+  { from: "Vinny", to: "Tony", reviews: 12 },
+  { from: "Vinny", to: "Carmela", reviews: 5 },
+  { from: "Tony", to: "Paulie", reviews: 3 },
+  { from: "Carmela", to: "Paulie", reviews: 9 },
+  { from: "Carmela", to: "Silvio", reviews: 7 },
+  { from: "Silvio", to: "Meadow", reviews: 2 },
 ];
 
 const NETWORK: NetworkChartSpec = {
@@ -81,16 +81,23 @@ const drawn = (el: HTMLElement) =>
 describe("network layout", () => {
   it("names each node once, joins only nodes it has, once a pair, and counts each node's links", () => {
     const layout = networkLayout(
-      [...PEOPLE, { name: "Ada", team: "Docs" }, { team: "Docs" }],
+      [...PEOPLE, { name: "Vinny", team: "Docs" }, { team: "Docs" }],
       [
         ...WORKS_WITH,
-        { from: "Ada", to: "Zed" },
-        { from: "Fay", to: "Fay" },
-        { from: "Ben", to: "Ada", reviews: 1 },
+        { from: "Vinny", to: "Zed" },
+        { from: "Meadow", to: "Meadow" },
+        { from: "Tony", to: "Vinny", reviews: 1 },
       ],
       { index: "name", source: "from", target: "to", value: "reviews" },
     );
-    expect(layout.nodes.map((n) => n.id)).toEqual(["Ada", "Ben", "Cy", "Dee", "Eli", "Fay"]);
+    expect(layout.nodes.map((n) => n.id)).toEqual([
+      "Vinny",
+      "Tony",
+      "Carmela",
+      "Paulie",
+      "Silvio",
+      "Meadow",
+    ]);
     expect(layout.links).toHaveLength(6);
     expect(layout.nodes.map((n) => n.degree)).toEqual([2, 2, 3, 2, 2, 1]);
   });
@@ -114,7 +121,7 @@ describe("network layout", () => {
     const at = new Map(nodes.map((n) => [n.id, n]));
     const apart = (a: string, b: string) =>
       Math.hypot(at.get(a)!.x - at.get(b)!.x, at.get(a)!.y - at.get(b)!.y);
-    expect(apart("Eli", "Fay")).toBeLessThan(apart("Ada", "Fay"));
+    expect(apart("Silvio", "Meadow")).toBeLessThan(apart("Vinny", "Meadow"));
   });
 
   it("names nodes where they fit, best linked first, and leaves out the rest", () => {
@@ -255,7 +262,7 @@ describe("network chart", () => {
     chart.update({ ...NETWORK, hidden: ["Docs"] });
     await settle();
     const after = drawn(box);
-    // Fay, the one on the Docs team, and her one link go; the rest stay put.
+    // Meadow, the one on the Docs team, and her one link go; the rest stay put.
     expect(after).toHaveLength(5);
     expect(box.querySelectorAll(".chart__network-link")).toHaveLength(5);
     expect(at(after)).toEqual(at(before.slice(0, 5)));
@@ -267,17 +274,17 @@ describe("network chart", () => {
     const chart = mountChart(box, NETWORK, networkRenderer);
     await settle();
     press("Home");
-    expect(live.textContent).toBe("Ada. Team: Design, Links: 2");
+    expect(live.textContent).toBe("Vinny. Team: Design, Links: 2");
     press("ArrowRight");
     press("ArrowRight");
-    expect(live.textContent).toBe("Cy. Team: Engineering, Links: 3");
+    expect(live.textContent).toBe("Carmela. Team: Engineering, Links: 3");
     const near = [...box.querySelectorAll(".chart__network-node.chart__network-near")].map(
       (g) => g.querySelector(".chart__network-label")!.textContent || "?",
     );
     expect(near).toHaveLength(3);
     expect(box.querySelectorAll(".chart__network-link.chart__network-near")).toHaveLength(3);
     press("End");
-    expect(live.textContent).toBe("Fay. Team: Docs, Links: 1");
+    expect(live.textContent).toBe("Meadow. Team: Docs, Links: 1");
     chart.destroy();
   });
 });

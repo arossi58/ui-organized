@@ -4,8 +4,8 @@
   let { avatar, header, ...props }: Record<string, any> = $props();
 </script>
 
-{#snippet avatarSnippet()}<span class="parity-avatar">JL</span>{/snippet}
-{#snippet headerSnippet()}<span>Jordan, 10:41</span>{/snippet}
+{#snippet avatarSnippet()}<span class="parity-avatar">VR</span>{/snippet}
+{#snippet headerSnippet()}<span>Vinny, 10:41</span>{/snippet}
 
 <MessageGroup
   {...(props as any)}

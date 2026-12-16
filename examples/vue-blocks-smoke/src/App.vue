@@ -133,8 +133,8 @@ const FEED: ActivityFeedGroup[] = [
     items: [
       {
         id: "a1",
-        actor: { name: "Rowan Hale" },
-        text: "Rowan Hale closed order 1042",
+        actor: { name: "Vinny Rossi" },
+        text: "Vinny Rossi closed order 1042",
         date: "2 hours ago",
         dateTime: "2026-03-02T10:00",
         href: "/orders/1042",
@@ -142,8 +142,8 @@ const FEED: ActivityFeedGroup[] = [
       },
       {
         id: "a2",
-        actor: { name: "Ada Lin" },
-        text: "Ada Lin commented on order 1041",
+        actor: { name: "Vinny Rossi" },
+        text: "Vinny Rossi commented on order 1041",
         detail: "Can we ship it on Friday?",
         date: "3 hours ago",
         unread: true,
@@ -152,19 +152,21 @@ const FEED: ActivityFeedGroup[] = [
   },
   {
     title: "Yesterday",
-    items: [{ id: "a3", actor: { name: "Sam Ortiz" }, text: "Sam Ortiz joined", date: "1 March" }],
+    items: [
+      { id: "a3", actor: { name: "Tony Soprano" }, text: "Tony Soprano joined", date: "1 March" },
+    ],
   },
 ];
 const COMMENTS: CommentThreadComment[] = [
   {
     id: "c1",
-    author: { name: "Rowan Hale" },
+    author: { name: "Vinny Rossi" },
     body: "Looks good.\nShip it on Friday.",
     date: "2 hours ago",
     replies: [
       {
         id: "c2",
-        author: { name: "Ada Lin" },
+        author: { name: "Vinny Rossi" },
         body: "Agreed.",
         date: "1 hour ago",
         deletable: true,
@@ -179,7 +181,7 @@ const CONVERSATIONS: ChatPanelConversation[] = [
     preview: "Where is my parcel?",
     date: "10:02",
     unread: 2,
-    person: { name: "Rowan Hale" },
+    person: { name: "Vinny Rossi" },
   },
   { id: "t2", title: "Refund", preview: "Thanks!", date: "Yesterday" },
 ];
@@ -189,7 +191,7 @@ const MESSAGES: ChatPanelMessage[] = [
     id: "m2",
     role: "assistant",
     text: "It ships today.",
-    author: { name: "Ada Lin" },
+    author: { name: "Vinny Rossi" },
     date: "10:03",
   },
 ];
@@ -202,7 +204,7 @@ const BOARD: KanbanBoardColumn[] = [
         id: "k1",
         title: "Write the docs",
         tags: [{ label: "Docs" }],
-        assignees: [{ name: "Rowan Hale" }],
+        assignees: [{ name: "Vinny Rossi" }],
       },
       { id: "k2", title: "Fix the build" },
     ],
@@ -374,7 +376,7 @@ const POSTS: BlogPost[] = [
     href: "#container",
     excerpt: "Why every block steps at its own width.",
     tags: ["Guides"],
-    author: { name: "Ines Duarte", description: "Design engineer" },
+    author: { name: "Vinny Rossi", description: "Design engineer" },
     date: "3 March 2026",
     dateTime: "2026-03-03",
     detail: "6 min read",
@@ -511,17 +513,17 @@ const QUESTIONS: FAQItem[] = [
 const QUOTES: TestimonialItem[] = [
   {
     quote: "We shipped a month early.",
-    author: { name: "Rowan Hale", description: "Design lead, Ottermill" },
+    author: { name: "Vinny Rossi", description: "Design lead, Ottermill" },
     rating: 5,
   },
   {
     quote: "Our handoffs got quieter.",
-    author: { name: "Iris Okafor", description: "Engineer, Tidewell" },
+    author: { name: "Silvio Dante", description: "Engineer, Tidewell" },
     rating: 4,
   },
   {
     quote: "Dark mode took an afternoon.",
-    author: { name: "Sam Whitby", description: "Founder, Larkspur" },
+    author: { name: "Tony Soprano", description: "Founder, Larkspur" },
     rating: 5,
   },
 ];
@@ -571,13 +573,13 @@ const TABS: FeatureTabsItem[] = [
 
 const MEMBERS: TeamMember[] = [
   {
-    name: "Rowan Hale",
+    name: "Vinny Rossi",
     role: "Design lead",
     bio: "Draws the system.",
-    links: [{ label: "Rowan Hale's site", href: "#rowan" }],
+    links: [{ label: "Vinny Rossi's site", href: "#vinny" }],
   },
-  { name: "Iris Okafor", role: "Engineer" },
-  { name: "Sam Whitby", role: "Founder" },
+  { name: "Silvio Dante", role: "Engineer" },
+  { name: "Tony Soprano", role: "Founder" },
 ];
 
 const HISTORY: TimelineItem[] = [
@@ -714,8 +716,8 @@ const SUMMARY: ReviewSummary = { average: 4.6, count: 128, distribution: [90, 25
 
 const REVIEWS: Review[] = [
   {
-    id: "rowan",
-    author: { name: "Rowan Hale", description: "Design lead" },
+    id: "vinny",
+    author: { name: "Vinny Rossi", description: "Design lead" },
     rating: 5,
     title: "Does what it says",
     body: "Set up in an afternoon.",
@@ -723,7 +725,7 @@ const REVIEWS: Review[] = [
     dateTime: "2026-03-03",
     badge: "Verified",
   },
-  { id: "iris", author: { name: "Iris Okafor" }, rating: 4, body: "Quiet handoffs." },
+  { id: "silvio", author: { name: "Silvio Dante" }, rating: 4, body: "Quiet handoffs." },
 ];
 </script>
 
@@ -877,7 +879,7 @@ const REVIEWS: Review[] = [
       :heading-level="2"
       :breadcrumbs="[{ label: 'Events', href: '#events' }, { label: 'Systems day' }]"
       :tags="['Workshop']"
-      :byline="{ author: { name: 'Ines Duarte' }, date: '14 March 2027', dateTime: '2027-03-14' }"
+      :byline="{ author: { name: 'Vinny Rossi' }, date: '14 March 2027', dateTime: '2027-03-14' }"
       :meta="[
         { label: 'Where', value: 'Lisbon studio' },
         { label: 'Tickets', value: 'Register', href: '#register' },
@@ -914,7 +916,7 @@ const REVIEWS: Review[] = [
       >
     </Changelog>
     <LinkPage
-      name="Rowan Hale"
+      name="Vinny Rossi"
       description="Design lead."
       :fill="false"
       :heading-level="2"
@@ -1025,7 +1027,7 @@ const REVIEWS: Review[] = [
     />
     <ProfileHeader
       :heading-level="2"
-      :profile="{ name: 'Rowan Hale', handle: '@rowan', badge: 'Admin' }"
+      :profile="{ name: 'Vinny Rossi', handle: '@vinny', badge: 'Admin' }"
       :stats="[{ label: 'Orders', value: '128', href: '/orders' }]"
     />
     <ResourcePage

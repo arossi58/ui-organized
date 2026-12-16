@@ -6,12 +6,12 @@ import type { UsageExampleSet } from "./types";
 
 const even: TeamMember[] = [
   {
-    name: "Rowan Hale",
+    name: "Vinny Rossi",
     role: "Design lead",
     bio: "Draws the system before anyone builds it.",
   },
   {
-    name: "Iris Okafor",
+    name: "Silvio Dante",
     role: "Engineer",
     bio: "Keeps the four libraries in step.",
   },
@@ -19,21 +19,21 @@ const even: TeamMember[] = [
 
 const uneven: TeamMember[] = [
   {
-    name: "Rowan Hale",
+    name: "Vinny Rossi",
     role: "Design lead",
     bio: "Draws the system before anyone builds it, then redraws it after the first week of real use, then writes down why.",
   },
-  { name: "Iris Okafor", role: "Engineer" },
+  { name: "Silvio Dante", role: "Engineer" },
 ];
 
 const jobs: TeamMember[] = [
-  { name: "Rowan Hale", role: "Design lead" },
-  { name: "Iris Okafor", role: "Engineer" },
+  { name: "Vinny Rossi", role: "Design lead" },
+  { name: "Silvio Dante", role: "Engineer" },
 ];
 
 const taglines: TeamMember[] = [
-  { name: "Rowan Hale", role: "Pixel wrangler" },
-  { name: "Iris Okafor", role: "Chief of chaos" },
+  { name: "Vinny Rossi", role: "Pixel wrangler" },
+  { name: "Silvio Dante", role: "Chief of chaos" },
 ];
 
 export const teamExamples: UsageExampleSet = {

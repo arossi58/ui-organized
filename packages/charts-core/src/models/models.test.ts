@@ -1071,16 +1071,16 @@ describe("treeChartModel", () => {
 describe("networkChartModel", () => {
   const NETWORK: NetworkChartInput = {
     data: [
-      { name: "Ada", team: "Design" },
-      { name: "Ben", team: "Engineering" },
-      { name: "Cy", team: "Engineering" },
-      { name: "Dee", team: "Docs" },
+      { name: "Vinny", team: "Design" },
+      { name: "Tony", team: "Engineering" },
+      { name: "Carmela", team: "Engineering" },
+      { name: "Paulie", team: "Docs" },
     ],
     links: [
-      { from: "Ada", to: "Ben", reviews: 1_200 },
-      { from: "Ben", to: "Cy", reviews: 4 },
+      { from: "Vinny", to: "Tony", reviews: 1_200 },
+      { from: "Tony", to: "Carmela", reviews: 4 },
       // Joins a node no row has: left out, so not in the table.
-      { from: "Cy", to: "Zed", reviews: 9 },
+      { from: "Carmela", to: "Zed", reviews: 9 },
     ],
     index: "name",
     group: "team",
@@ -1103,10 +1103,10 @@ describe("networkChartModel", () => {
       "Linked to (Reviews)",
     ]);
     expect(model.table.rows.map((r) => [r.header, ...r.cells])).toEqual([
-      ["Ada", "Design", "1", "Ben (1,200)"],
-      ["Ben", "Engineering", "2", "Ada (1,200), Cy (4)"],
-      ["Cy", "Engineering", "1", "Ben (4)"],
-      ["Dee", "Docs", "0", "–"],
+      ["Vinny", "Design", "1", "Tony (1,200)"],
+      ["Tony", "Engineering", "2", "Vinny (1,200), Carmela (4)"],
+      ["Carmela", "Engineering", "1", "Tony (4)"],
+      ["Paulie", "Docs", "0", "–"],
     ]);
     expect(model.readouts).toBe(true);
   });
@@ -1118,7 +1118,7 @@ describe("networkChartModel", () => {
     );
     expect(model.table.indexLabel).toBe("name");
     expect(model.table.columns.map((c) => c.label)).toEqual(["Reviewers", "Linked to"]);
-    expect(model.table.rows[1]!.cells).toEqual(["2", "Ada, Cy"]);
+    expect(model.table.rows[1]!.cells).toEqual(["2", "Vinny, Carmela"]);
     expect(model.legendItems).toBeNull();
   });
 
@@ -1130,7 +1130,7 @@ describe("networkChartModel", () => {
       ["Docs", "point", "var(--color-chart-3)", true],
     ]);
     // A hidden group's nodes leave the table.
-    expect(model.table.rows.map((r) => r.header)).toEqual(["Ada", "Ben", "Cy"]);
+    expect(model.table.rows.map((r) => r.header)).toEqual(["Vinny", "Tony", "Carmela"]);
     expect(model.nextHidden("Design")).toEqual(["Docs", "Design"]);
     expect(model.nextHidden("Docs")).toEqual([]);
     expect(networkChartModel({ ...NETWORK, data: [] }, []).isEmpty).toBe(true);

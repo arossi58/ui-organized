@@ -210,7 +210,7 @@ describe("AuthForm", () => {
         name: "handle",
         label: "Username",
         description: "Letters and numbers.",
-        placeholder: "rowan",
+        placeholder: "vinny",
         autoComplete: "username",
       },
       { name: "pin", label: "PIN", type: "code", length: 4 },
@@ -230,7 +230,7 @@ describe("AuthForm", () => {
     ).toEqual(["handle", "pin"]);
     const handle = control(el, "handle");
     expect(handle.type).toBe("text");
-    expect(handle.placeholder).toBe("rowan");
+    expect(handle.placeholder).toBe("vinny");
     expect(handle.required).toBe(false);
     const help = cell(el, "handle").querySelector(".field__description")!;
     expect(help.textContent).toBe("Letters and numbers.");
@@ -261,7 +261,7 @@ describe("AuthForm", () => {
     );
 
     // An error leaves when its field changes; the other stays.
-    await type(el, "email", "rowan@example.com");
+    await type(el, "email", "vinny@example.com");
     expect(errorOf(el, "email")).toBe(null);
     expect(errorOf(el, "password")).toBe("This field is required.");
     // The next submit starts from the first field still wrong.
@@ -282,19 +282,19 @@ describe("AuthForm", () => {
         onValuesChange={onValuesChange}
       />,
     );
-    await type(el, "name", "  Rowan Hale ");
+    await type(el, "name", "  Vinny Rossi ");
     expect(onValuesChange).toHaveBeenLastCalledWith({
-      name: "  Rowan Hale ",
+      name: "  Vinny Rossi ",
       email: "",
       password: "",
     });
-    await type(el, "email", "rowan@example.com");
+    await type(el, "email", "vinny@example.com");
     await type(el, "password", " pass word ");
     await submit(el);
     expect(onAuthSubmit).toHaveBeenCalledTimes(1);
     expect(onAuthSubmit.mock.calls[0]![0]).toEqual({
       mode: "sign-up",
-      values: { name: "Rowan Hale", email: "rowan@example.com", password: " pass word " },
+      values: { name: "Vinny Rossi", email: "vinny@example.com", password: " pass word " },
     });
   });
 
@@ -356,9 +356,9 @@ describe("AuthForm", () => {
 
   it("holds its values, or follows the caller's", async () => {
     const { el, rerender } = await render(
-      <AuthForm {...SIGN_IN} defaultValues={{ email: "rowan@example.com", password: "secret" }} />,
+      <AuthForm {...SIGN_IN} defaultValues={{ email: "vinny@example.com", password: "secret" }} />,
     );
-    expect(control(el, "email").value).toBe("rowan@example.com");
+    expect(control(el, "email").value).toBe("vinny@example.com");
     // A password never starts filled in.
     expect(control(el, "password").value).toBe("");
     await type(el, "email", "other@example.com");
@@ -464,7 +464,7 @@ describe("AuthForm", () => {
     // Only signing in has it.
     await rerender(ui("sign-up"));
     expect(el.querySelector(".block-auth-form__remember")).toBe(null);
-    await type(el, "name", "Rowan");
+    await type(el, "name", "Vinny");
     await type(el, "password", "x");
     await submit(el);
     expect("remember" in onAuthSubmit.mock.calls[2]![0]).toBe(false);
@@ -644,7 +644,7 @@ describe("AuthForm", () => {
       <AuthForm {...SIGN_IN} status={status} errorMessage={<>That did not match.</>} />
     );
     const { el, rerender } = await render(ui("idle"));
-    await type(el, "email", "rowan@example.com");
+    await type(el, "email", "vinny@example.com");
     await type(el, "password", "wrong");
     expect(el.querySelector(".block-auth-form__alert")).toBe(null);
     await rerender(ui("error"));
@@ -654,7 +654,7 @@ describe("AuthForm", () => {
     expect(alert.getAttribute("role")).toBe("alert");
     expect(alert.className).toContain("alert--error");
     expect(alert.querySelector(".alert__message")!.textContent).toBe("That did not match.");
-    expect(control(el, "email").value).toBe("rowan@example.com");
+    expect(control(el, "email").value).toBe("vinny@example.com");
     expect(control(el, "password").value).toBe("wrong");
     expect(control(el, "password").disabled).toBe(false);
   });
@@ -679,7 +679,7 @@ describe("AuthForm", () => {
       />
     );
     const { el, rerender } = await render(ui("idle"));
-    await type(el, "email", "rowan@example.com");
+    await type(el, "email", "vinny@example.com");
     await type(el, "password", "secret");
     await rerender(ui("submitting"));
     await rerender(ui("success"));
@@ -701,7 +701,7 @@ describe("AuthForm", () => {
 
     // Back to the form: the email is kept, and the password forgotten.
     await rerender(ui("idle"));
-    expect(control(el, "email").value).toBe("rowan@example.com");
+    expect(control(el, "email").value).toBe("vinny@example.com");
     expect(control(el, "password").value).toBe("");
   });
 
@@ -939,7 +939,7 @@ describe("AuthForm", () => {
         passwordStrength: { score: 3, label: "Good" },
         terms: <p>Terms.</p>,
         media: <img src="coast.jpg" alt="" />,
-        defaultValues: { name: "Rowan", password: "swordfish" },
+        defaultValues: { name: "Vinny", password: "swordfish" },
       },
       {
         mode: "verify",

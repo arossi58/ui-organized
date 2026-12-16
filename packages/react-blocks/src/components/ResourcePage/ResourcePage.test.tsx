@@ -278,9 +278,9 @@ describe("ResourcePage", () => {
       );
       const input = () => el.querySelector<HTMLInputElement>("input[type='search']")!;
       expect(input().value).toBe("row");
-      await type(el, "rowan");
-      expect(onQueryChange).toHaveBeenLastCalledWith("rowan");
-      expect(input().value).toBe("rowan");
+      await type(el, "vinny");
+      expect(onQueryChange).toHaveBeenLastCalledWith("vinny");
+      expect(input().value).toBe("vinny");
 
       await rerender(
         <ResourcePage

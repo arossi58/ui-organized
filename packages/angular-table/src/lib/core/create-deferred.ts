@@ -16,8 +16,8 @@ import {
  * The React table splits every expensive filter into two values: the condition
  * list and the search string update **urgently**, so a controlled input never
  * lags a keystroke, while the row-model pass they drive reads a *deferred* copy.
- * The React adapter records what happens without the split — typing "ada" landed
- * as "a".
+ * The React adapter records what happens without the split — typing "vinny" landed
+ * as "y".
  *
  * Angular has no priority scheduler either. This is a deliberate transcription
  * of the answer `@ui-organized/vue-table` and `@ui-organized/svelte-table`

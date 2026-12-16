@@ -170,12 +170,12 @@ describe("secrets", () => {
     expect(
       authInitialValues(fields, {
         email: "c@d.co",
-        name: "Rowan",
+        name: "Vinny",
         password: "secret",
         code: "123456",
         extra: "x",
       }),
-    ).toEqual({ email: "c@d.co", name: "Rowan", password: "", code: "" });
+    ).toEqual({ email: "c@d.co", name: "Vinny", password: "", code: "" });
     expect(authInitialValues(fields, null).name).toBe("");
   });
 
@@ -266,7 +266,7 @@ describe("validateAuth", () => {
 
   it("passes a form with nothing wrong", () => {
     expect(
-      validateAuth(signUp, { name: "Rowan", email: "rowan@example.com", password: "x" }),
+      validateAuth(signUp, { name: "Vinny", email: "vinny@example.com", password: "x" }),
     ).toEqual({});
     expect(validateAuth([], {})).toEqual({});
   });
@@ -295,11 +295,11 @@ describe("validateAuth", () => {
   });
 
   it("checks an email's shape", () => {
-    expect(validateAuth(signUp, { name: "R", email: "rowan@", password: "x" })).toEqual({
+    expect(validateAuth(signUp, { name: "R", email: "vinny@", password: "x" })).toEqual({
       email: AUTH_MESSAGES.email,
     });
     expect(
-      validateAuth(signUp, { name: "R", email: " rowan@example.com ", password: "x" }),
+      validateAuth(signUp, { name: "R", email: " vinny@example.com ", password: "x" }),
     ).toEqual({});
   });
 
@@ -402,14 +402,14 @@ describe("authSubmission", () => {
   it("hands over the mode and the values, trimming text and leaving secrets as typed", () => {
     expect(
       authSubmission("sign-up", authDefaultFields("sign-up"), {
-        name: "  Rowan Hale ",
-        email: " rowan@example.com",
+        name: "  Vinny Rossi ",
+        email: " vinny@example.com",
         password: " pass word ",
         stray: "x",
       }),
     ).toEqual({
       mode: "sign-up",
-      values: { name: "Rowan Hale", email: "rowan@example.com", password: " pass word " },
+      values: { name: "Vinny Rossi", email: "vinny@example.com", password: " pass word " },
     });
     expect(authSubmission("verify", authDefaultFields("verify"), {})).toEqual({
       mode: "verify",

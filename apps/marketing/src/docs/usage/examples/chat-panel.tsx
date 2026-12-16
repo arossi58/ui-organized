@@ -12,7 +12,7 @@ const messages: ChatPanelMessage[] = [
   {
     id: "1",
     role: "assistant",
-    author: { name: "Ari Lind" },
+    author: { name: "Furio Giunta" },
     text: "Hi, how can I help?",
   },
 ];

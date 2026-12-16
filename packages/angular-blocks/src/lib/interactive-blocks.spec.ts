@@ -600,11 +600,11 @@ describe("UioLogoCloud", () => {
 const QUOTES = [
   {
     quote: "Shipped early.",
-    author: { name: "Rowan Hale", description: "Design lead" },
+    author: { name: "Vinny Rossi", description: "Design lead" },
     rating: 5,
   },
-  { quote: "Quieter handoffs.", author: { name: "Iris Okafor" }, rating: 4 },
-  { quote: "Dark mode in an afternoon.", author: { name: "Sam Whitby" } },
+  { quote: "Quieter handoffs.", author: { name: "Silvio Dante" }, rating: 4 },
+  { quote: "Dark mode in an afternoon.", author: { name: "Tony Soprano" } },
 ];
 
 describe("UioTestimonials", () => {
@@ -632,7 +632,7 @@ describe("UioTestimonials", () => {
       all(".block-testimonial")[1]!.querySelectorAll(".block-testimonial__star--filled"),
     ).toHaveLength(4);
     expect(all(".block-testimonial")[2]!.querySelector(".block-testimonial__rating")).toBeNull();
-    expect(text(first.querySelector(".avatar-label__name"))).toBe("Rowan Hale");
+    expect(text(first.querySelector(".avatar-label__name"))).toBe("Vinny Rossi");
     expect(text(first.querySelector(".avatar-label__description"))).toBe("Design lead");
   });
 

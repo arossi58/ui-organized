@@ -146,11 +146,11 @@ function expectSelfNamed<Props extends Record<string, any>>(
 
 // ── Data ────────────────────────────────────────────────────────────────────
 
-const ADA = { name: "Ada Lovelace" };
-const GRACE = { name: "Grace Hopper", avatar: "/grace.png" };
+const VINNY = { name: "Vinny Rossi" };
+const TONY = { name: "Tony Soprano", avatar: "/tony.png" };
 
 const FEED: ActivityFeedItem[] = [
-  { id: "a", actor: ADA, text: "Ada merged #12", date: "2h ago", unread: true, href: "#pr-12" },
+  { id: "a", actor: VINNY, text: "Vinny merged #12", date: "2h ago", unread: true, href: "#pr-12" },
   {
     id: "b",
     icon: "check",
@@ -159,7 +159,7 @@ const FEED: ActivityFeedItem[] = [
     date: "3h ago",
     detail: "v2",
   },
-  { id: "c", actor: GRACE, text: "Grace commented", date: "Yesterday" },
+  { id: "c", actor: TONY, text: "Tony commented", date: "Yesterday" },
 ];
 const GROUPS: ActivityFeedGroup[] = [
   { id: "today", title: "Today", items: FEED.slice(0, 2) },
@@ -169,15 +169,15 @@ const GROUPS: ActivityFeedGroup[] = [
 const COMMENTS: CommentThreadComment[] = [
   {
     id: "c1",
-    author: ADA,
+    author: VINNY,
     body: "Looks good.",
     date: "2h ago",
     deletable: true,
-    replies: [{ id: "r1", author: GRACE, body: "Agreed.", date: "1h ago", deletable: true }],
+    replies: [{ id: "r1", author: TONY, body: "Agreed.", date: "1h ago", deletable: true }],
   },
   {
     id: "c2",
-    author: GRACE,
+    author: TONY,
     body: "One question.",
     date: "1h ago",
     badge: "Author",
@@ -187,13 +187,13 @@ const COMMENTS: CommentThreadComment[] = [
 const COMPOSER = { label: "Comment", submitLabel: "Post", placeholder: "Write…" };
 
 const CONVERSATIONS: ChatPanelConversation[] = [
-  { id: "c1", title: "Ada", preview: "See you", person: ADA, unread: 2, date: "9:00" },
-  { id: "c2", title: "Grace", preview: "Thanks", person: GRACE },
+  { id: "c1", title: "Vinny", preview: "See you", person: VINNY, unread: 2, date: "9:00" },
+  { id: "c2", title: "Tony", preview: "Thanks", person: TONY },
 ];
 const MESSAGES: ChatPanelMessage[] = [
-  { id: "m1", role: "user", text: "Hi", author: ADA, date: "9:00" },
+  { id: "m1", role: "user", text: "Hi", author: VINNY, date: "9:00" },
   { id: "m2", role: "assistant", text: "Hello there", content: true },
-  { id: "m3", role: "system", text: "Ada joined" },
+  { id: "m3", role: "system", text: "Vinny joined" },
 ];
 const CHAT = { label: "Message", submitLabel: "Send" };
 
@@ -204,7 +204,7 @@ const COLUMNS: KanbanBoardColumn[] = [
     limit: 3,
     cards: [
       { id: "k1", title: "Write spec", description: "Two pages", tags: [{ label: "Docs" }] },
-      { id: "k2", title: "Review", assignees: [ADA], meta: "Due Fri", href: "#k2" },
+      { id: "k2", title: "Review", assignees: [VINNY], meta: "Due Fri", href: "#k2" },
     ],
   },
   { id: "doing", title: "Doing", cards: [{ id: "k3", title: "Build" }] },
@@ -431,7 +431,7 @@ describe("CommentThread", () => {
       comments: COMMENTS,
       composer: COMPOSER,
       onCommentSubmit,
-      currentUser: ADA,
+      currentUser: VINNY,
       status: "idle" as "idle" | "submitting" | "error",
     });
     const root = render(CommentThread, props);
@@ -441,7 +441,7 @@ describe("CommentThread", () => {
     props.status = "submitting";
     flushSync();
     props.status = "idle";
-    props.comments = [...COMMENTS, { id: "c3", author: ADA, body: "New one", date: "now" }];
+    props.comments = [...COMMENTS, { id: "c3", author: VINNY, body: "New one", date: "now" }];
     flushSync();
     await settle();
     expect(field(root).value).toBe("");
@@ -454,7 +454,7 @@ describe("CommentThread", () => {
       comments: COMMENTS,
       composer: COMPOSER,
       onCommentSubmit: () => (props.status = "submitting"),
-      currentUser: ADA,
+      currentUser: VINNY,
       status: "idle" as "idle" | "submitting" | "error",
       errorMessage: "Couldn't post",
     });
@@ -477,7 +477,7 @@ describe("CommentThread", () => {
       replyComposer: { label: "Reply", submitLabel: "Reply", cancelLabel: "Cancel" },
       replyLabel: "Reply",
       onCommentSubmit,
-      currentUser: ADA,
+      currentUser: VINNY,
     });
     const reply = root.querySelector<HTMLElement>(".block-comment-thread__reply")!;
     expect(replyField(root)).toBeNull();
@@ -509,7 +509,7 @@ describe("CommentThread", () => {
       onCommentDelete,
     });
     const root = render(CommentThread, props);
-    const remove = buttonNamed(root, "Delete comment by Ada Lovelace")!;
+    const remove = buttonNamed(root, "Delete comment by Vinny Rossi")!;
     expect(remove).toBeDefined();
     press(remove);
     expect(onCommentDelete).toHaveBeenCalledWith("c1");
@@ -642,11 +642,11 @@ describe("ChatPanel", () => {
   it("shows the typing line and the disabled note", () => {
     const root = render(ChatPanel, {
       ...base,
-      typing: { label: "Ada is typing" },
+      typing: { label: "Vinny is typing" },
       disabled: true,
       disabledNote: "Read only",
     });
-    expect(text(root.querySelector(".block-chat-panel__typing"))).toContain("Ada is typing");
+    expect(text(root.querySelector(".block-chat-panel__typing"))).toContain("Vinny is typing");
     expect(text(root.querySelector(".block-chat-panel__note"))).toBe("Read only");
   });
 });
@@ -1228,7 +1228,7 @@ describe("hydration", () => {
         title: "Comments",
         comments: COMMENTS,
         composer: COMPOSER,
-        currentUser: ADA,
+        currentUser: VINNY,
         maxLength: 200,
         allowReplies: true,
       },

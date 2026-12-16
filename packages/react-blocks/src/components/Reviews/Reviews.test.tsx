@@ -41,7 +41,7 @@ const summary: ReviewSummary = { average: 4.6, count: 128, distribution: [86, 28
 const reviews: Review[] = [
   {
     id: "r1",
-    author: { name: "Rowan Hale", description: "Design lead" },
+    author: { name: "Vinny Rossi", description: "Design lead" },
     rating: 5,
     title: "Fits our theme without a fight",
     body: "We swapped the tokens and every block followed.",
@@ -50,7 +50,7 @@ const reviews: Review[] = [
     badge: "Verified",
   },
   {
-    author: { name: "Iris Okafor" },
+    author: { name: "Silvio Dante" },
     rating: 3.5,
     body: (
       <>
@@ -60,7 +60,7 @@ const reviews: Review[] = [
     ),
     date: "Last week",
   },
-  { author: { name: "Sam Whitby" }, rating: 4, body: "Does what it says." },
+  { author: { name: "Tony Soprano" }, rating: 4, body: "Does what it says." },
 ];
 
 const items = (el: Element) => [...el.querySelectorAll(".block-reviews__list > li")];
@@ -183,11 +183,11 @@ describe("Reviews", () => {
   it("lists each review as an article: who, the badge, the rating, when, a heading and the body", async () => {
     const el = await render(<Reviews title="Reviews" reviews={reviews} />);
     const list = el.querySelector(".block-reviews__main > ul.block-reviews__list")!;
-    const [rowan, iris, sam] = items(el);
+    const [vinny, silvio, tony] = items(el);
     expect(list.children).toHaveLength(3);
-    expect(rowan!.className).toBe("block-review");
+    expect(vinny!.className).toBe("block-review");
 
-    const article = rowan!.querySelector(":scope > article.block-review__article")!;
+    const article = vinny!.querySelector(":scope > article.block-review__article")!;
     expect([...article.children].map((c) => c.className.split(" ")[0])).toEqual([
       "block-review__header",
       "block-review__meta",
@@ -197,7 +197,7 @@ describe("Reviews", () => {
     const author = article.querySelector(".block-review__header > .avatar-label")!;
     expect(author.classList.contains("block-review__author")).toBe(true);
     expect(author.className).toContain("avatar-label--md");
-    expect(author.querySelector(".avatar-label__name")!.textContent).toBe("Rowan Hale");
+    expect(author.querySelector(".avatar-label__name")!.textContent).toBe("Vinny Rossi");
     expect(author.querySelector(".avatar-label__description")!.textContent).toBe("Design lead");
     const badge = article.querySelector(".block-review__header > .tag")!;
     expect(badge.className).toContain("tag--neutral");
@@ -222,15 +222,15 @@ describe("Reviews", () => {
     expect(body.innerHTML).toBe("<p>We swapped the tokens and every block followed.</p>");
 
     // A body given as elements keeps them; a half rating says so and shows it.
-    expect(iris!.querySelectorAll(".block-review__body > p")).toHaveLength(2);
-    expect(iris!.querySelector(".block-reviews__sr")!.textContent).toBe("3.5 out of 5 stars");
-    expect(stars(iris!)).toEqual({ count: 5, lit: 4, half: true });
+    expect(silvio!.querySelectorAll(".block-review__body > p")).toHaveLength(2);
+    expect(silvio!.querySelector(".block-reviews__sr")!.textContent).toBe("3.5 out of 5 stars");
+    expect(stars(silvio!)).toEqual({ count: 5, lit: 4, half: true });
     // No badge, no title, no machine date: none is drawn, and the time has no attribute.
-    expect(iris!.querySelector(".tag, .block-review__title")).toBeNull();
-    expect(iris!.querySelector("time")!.hasAttribute("datetime")).toBe(false);
+    expect(silvio!.querySelector(".tag, .block-review__title")).toBeNull();
+    expect(silvio!.querySelector("time")!.hasAttribute("datetime")).toBe(false);
     // No date at all: no time.
-    expect(sam!.querySelector("time")).toBeNull();
-    expect(stars(sam!)).toEqual({ count: 5, lit: 4, half: false });
+    expect(tony!.querySelector("time")).toBeNull();
+    expect(stars(tony!)).toEqual({ count: 5, lit: 4, half: false });
   });
 
   it("takes another scale and other words for its labels", async () => {
@@ -241,7 +241,7 @@ describe("Reviews", () => {
         ratingLabel="Rated {rating} of {max}"
         distributionLabel="{stars} points"
         summary={{ average: 8.26, count: 3, distribution: [1, 0, 2] }}
-        reviews={[{ author: { name: "Noor Haddad" }, rating: 12, body: "Top marks." }]}
+        reviews={[{ author: { name: "Carmela Soprano" }, rating: 12, body: "Top marks." }]}
       />,
     );
     const [average, review] = [...el.querySelectorAll(".block-reviews__rating")];

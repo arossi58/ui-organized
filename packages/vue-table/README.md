@@ -76,7 +76,7 @@ Two things in the port are written rather than translated, and both are in
 equivalent of. The table splits every expensive filter in two: the search string
 and the condition list update urgently, so an input never lags a keystroke, while
 the row-model pass they drive reads a deferred copy. Without the split, typing
-"ada" lands as "a". Vue has no priority scheduler, so the deferral is an idle
+"vinny" lands as "a". Vue has no priority scheduler, so the deferral is an idle
 callback with a deadline — see the file's header for why idle rather than a
 debounce.
 

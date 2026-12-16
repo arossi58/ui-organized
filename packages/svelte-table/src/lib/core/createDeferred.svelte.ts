@@ -11,7 +11,7 @@
  * list and the search string update **urgently**, so a controlled input never
  * lags a keystroke, while the row-model pass they drive reads a *deferred* copy.
  * `useDataTable.ts` in the React package records what happens without the split
- * — typing "ada" landed as "a".
+ * — typing "vinny" landed as "y".
  *
  * Svelte has no priority scheduler. Neither does Vue, and this is a deliberate
  * transcription of `@ui-organized/vue-table`'s `useDeferred` rather than a

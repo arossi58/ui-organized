@@ -34,8 +34,8 @@ const forward = (page: Page) => page.locator(".block-wizard__buttons button[type
 const back = (page: Page) => page.getByRole("button", { name: "Back" });
 
 async function fillAccount(page: Page) {
-  await page.getByLabel("Work email").fill("ada@example.com");
-  await page.getByLabel("Full name").fill("Ada Park");
+  await page.getByLabel("Work email").fill("vinny@example.com");
+  await page.getByLabel("Full name").fill("Vinny Rossi");
 }
 
 storyTest(
@@ -75,7 +75,7 @@ storyTest(
     await page.getByLabel("Workspace name").press("Enter");
     await expect(stepTitle(page)).toHaveText("Review");
     await expect(forward(page)).toHaveText("Create workspace");
-    await expect(page.getByText("ada@example.com")).toBeVisible();
+    await expect(page.getByText("vinny@example.com")).toBeVisible();
 
     await forward(page).click();
     await expect(page.getByTestId("wizard-done")).toBeVisible();
@@ -95,7 +95,7 @@ storyTest(
     await expect(stepTitle(page)).toHaveText("Your account");
     await expect(stepTitle(page)).toBeFocused();
     await expect(page.getByRole("status")).toHaveText("Step 1 of 3: Your account");
-    await expect(page.getByLabel("Work email")).toHaveValue("ada@example.com");
+    await expect(page.getByLabel("Work email")).toHaveValue("vinny@example.com");
     await expect(back(page)).toHaveCount(0);
   },
 );
