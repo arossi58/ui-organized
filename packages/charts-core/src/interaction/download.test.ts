@@ -298,6 +298,27 @@ describe("downloadChart", () => {
     expect(document.querySelector("a")).toBeNull();
   });
 
+  it("waits for the plot's marks to stop moving: a series hidden just before is still fading", async () => {
+    const { blobs } = catchDownload();
+    const fig = chart();
+    // d3 keeps a transition running on its element until it ends.
+    const fading = fig
+      .querySelector(".chart__plot svg")!
+      .appendChild(document.createElementNS(SVG_NS, "path")) as SVGPathElement & {
+      __transition?: object;
+    };
+    fading.setAttribute("class", "mark");
+    fading.setAttribute("d", "M0,50L10,60");
+    fading.__transition = { 1: {} };
+    setTimeout(() => {
+      fading.remove();
+      delete fading.__transition;
+    }, 100);
+    await downloadChart(fig, "svg");
+    const saved = parse(await blobs[0]!.text());
+    expect(saved.querySelectorAll("path")).toHaveLength(1);
+  });
+
   it("saves a PNG under the name given", async () => {
     standIns();
     const { saved, blobs } = catchDownload();

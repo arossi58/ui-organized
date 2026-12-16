@@ -55,8 +55,11 @@ export function bindSteps(
   let sayNext = false;
   let pinned = false;
 
-  const isSurface = (target: EventTarget | null) =>
+  // Any chart's focus surface, and this chart's own.
+  const isSurface = (target: EventTarget | null): target is Element =>
     target instanceof Element && target.classList.contains(CHART_CLASS.focus);
+  const isOwnSurface = (target: EventTarget | null) =>
+    isSurface(target) && target.closest(`.${CHART_CLASS.stage}`) === stage;
 
   const announce = (text: string) => {
     const live = stage.querySelector(`.${CHART_CLASS.live}`);
@@ -108,13 +111,14 @@ export function bindSteps(
   }
 
   function onEscape(event: KeyboardEvent) {
-    // The surface handles its own Escape; this one is for a pin made by a click
-    // while focus was elsewhere.
+    // This one is for a pin made by a click while focus was elsewhere. Each
+    // surface's Escape is its own chart's: this chart's surface handles it in
+    // `onKeyDown`, and on another chart's, this pin stays.
     if (event.key === "Escape" && !isSurface(event.target)) release();
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (!isSurface(event.target)) return;
+    if (!isOwnSurface(event.target)) return;
     const target = interaction();
     if (!target?.count) return;
     const last = target.count - 1;
@@ -148,7 +152,7 @@ export function bindSteps(
   };
 
   const onFocusOut = (event: FocusEvent) => {
-    if (isSurface(event.target) && !pinned) release();
+    if (isOwnSurface(event.target) && !pinned) release();
   };
 
   const onPointerMove = () => {
@@ -159,7 +163,7 @@ export function bindSteps(
     // Inside a pinned readout, a click is selecting its text.
     if (event.target instanceof Element && event.target.closest(".chart-readout")) return;
     if (pinned) return release();
-    const step = interaction()?.stepAt(event.target);
+    const step = interaction()?.stepAt(event.target, event);
     if (step === undefined) return;
     show(step, false);
     pin(true);

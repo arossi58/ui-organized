@@ -143,3 +143,38 @@ export function indexAccessor(type: ChartIndexType, index: string, data: readonl
   if (type === "date") return (d: ChartDatum) => (d[index] as Date).getTime();
   return (d: ChartDatum) => d[index] as number;
 }
+
+/** What `crosshairRowAt` reads off a Unovis Crosshair once its container has drawn it. */
+interface DrawnCrosshair {
+  element?: SVGGraphicsElement;
+  xScale?: { (value: number): number; range(): number[] };
+  yScale?: { range(): number[] };
+}
+
+/**
+ * The row a snapping crosshair picks at `point`: the one nearest along x, as
+ * Unovis' own `snapToData` finds it. Read from the point, not from the
+ * crosshair's last move, which Unovis takes in an animation frame: a tap
+ * clicks before that frame has run. Undefined off the plot; null where it
+ * can't tell (nothing drawn, or no layout, as in a test's DOM).
+ */
+export function crosshairRowAt(
+  crosshair: unknown,
+  data: readonly ChartDatum[],
+  x: (d: ChartDatum) => number,
+  point: { clientX: number; clientY: number },
+): number | undefined | null {
+  const { element, xScale, yScale } = (crosshair ?? {}) as DrawnCrosshair;
+  const ctm = element?.getScreenCTM?.();
+  if (!ctm || !xScale || !yScale || !data.length) return null;
+  const at = new DOMPoint(point.clientX, point.clientY).matrixTransform(ctm.inverse());
+  const within = (range: number[], v: number) => v >= Math.min(...range) && v <= Math.max(...range);
+  if (!within(xScale.range(), at.x) || !within(yScale.range(), at.y)) return undefined;
+  let nearest: number | undefined;
+  let distance = Infinity;
+  data.forEach((d, i) => {
+    const gap = Math.abs(xScale(x(d)) - at.x);
+    if (gap < distance) [nearest, distance] = [i, gap];
+  });
+  return nearest;
+}

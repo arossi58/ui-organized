@@ -4418,3 +4418,153 @@ storyTest(
     await expect(page.locator(".chart__table tbody tr")).toHaveCount(12);
   },
 );
+
+// ── Interaction fixes (6.4.0) ───────────────────────────────────────────────
+
+storyTest(
+  "components-charts-line-chart--linked-cursors",
+  "follows a hovered bar on the other charts that share its syncId",
+  async (page) => {
+    const [line, bars] = linked(page);
+    await expect(bars.locator(BARS)).toHaveCount(12);
+    await expect(line.locator(LINES)).toHaveCount(2);
+    // Unovis' tooltip stops the move on a bar; the linked cursor still sees it.
+    const bar = (await bars.locator(BARS).nth(10).boundingBox())!;
+    await page.mouse.move(bar.x + bar.width / 2, bar.y + bar.height / 2);
+    await expect(bars.locator(".chart-readout__title")).toHaveText("Nov");
+    await expect(line.locator(".chart-readout__title")).toHaveText("Nov");
+  },
+);
+
+storyTest(
+  "components-charts-bar-chart--zoom",
+  "keeps the readout and the bar marked as the arrow keys move the range",
+  async (page) => {
+    await zoomReady(page);
+    expect(await zoomSpan(page)).toBe("3-8");
+    await page.locator(".chart__focus").focus();
+    await page.keyboard.press("End");
+    const readout = page.locator(".chart-readout");
+    await expect(readout.locator(".chart-readout__title")).toHaveText("Sep");
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => zoomSpan(page)).toBe("4-9");
+    await expect(page.locator(".chart__live")).toContainText("Oct");
+    await expect(readout.locator(".chart-readout__title")).toHaveText("Oct");
+    await expect(page.locator(".chart__zoom-view .chart__mark--active")).toHaveCount(1);
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Home");
+    await page.keyboard.press("ArrowLeft");
+    await expect.poll(() => zoomSpan(page)).toBe("3-8");
+    await expect(readout.locator(".chart-readout__title")).toHaveText("Apr");
+    await expect(page.locator(".chart__zoom-view .chart__mark--active")).toHaveCount(1);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--exportable",
+  "leaves out a series hidden just before the export, while it is still fading",
+  async (page) => {
+    await expect(page.locator(LINES)).toHaveCount(3);
+    const saved = page.waitForEvent("download");
+    await page.evaluate(() => {
+      document.querySelector<HTMLElement>('.chart__legend-item[data-series="refunds"]')!.click();
+      // Well inside the lines' transition.
+      setTimeout(
+        () =>
+          [...document.querySelectorAll<HTMLElement>(".chart__export button")]
+            .find((b) => b.textContent === "SVG")!
+            .click(),
+        60,
+      );
+    });
+    const early = await readSvg(page, readFileSync(await (await saved).path()).toString("utf8"));
+    await expect(page.locator(LINES)).toHaveCount(2);
+    const settled = await readSvg(page, (await download(page, "SVG")).body.toString("utf8"));
+    expect(early.marks).toBe(settled.marks);
+  },
+);
+
+storyTest(
+  "components-charts-line-chart--linked-cursors",
+  "lets Escape on one chart clear only that chart, leaving another's pin",
+  async (page) => {
+    const [line, bars] = linked(page);
+    await expect(bars.locator(BARS)).toHaveCount(12);
+    // Pin March on the bars with a click, then step the line from the keyboard.
+    const bar = (await bars.locator(BARS).nth(2).boundingBox())!;
+    await page.mouse.click(bar.x + bar.width / 2, bar.y + bar.height / 2);
+    await expect(bars.locator(".chart__plot")).toHaveAttribute("data-pinned", "");
+    await line.locator(".chart__focus").focus();
+    await page.keyboard.press("End");
+    await expect(line.locator(".chart__live")).toContainText("Dec");
+    await page.keyboard.press("Escape");
+    await expect(line.locator(".chart__live")).toHaveText("");
+    await expect(line.locator(".chart__plot")).not.toHaveAttribute("data-active", "");
+    await expect(bars.locator(".chart__plot")).toHaveAttribute("data-pinned", "");
+    await expect(bars.locator(".chart-readout__title")).toHaveText("Mar");
+    // Escape on the chart pinned clears it.
+    await bars.locator(".chart__focus").focus();
+    await page.keyboard.press("Escape");
+    await expect(bars.locator(".chart__plot")).not.toHaveAttribute("data-pinned", "");
+    await expect(bars.locator(".chart-readout")).toBeHidden();
+    await expect(line.locator(".chart-readout")).toBeHidden();
+  },
+);
+
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true });
+
+  storyTest(
+    "components-charts-line-chart--default",
+    "pins the month under each tap, not the one before",
+    async (page) => {
+      await expect(page.locator(LINES)).toHaveCount(3);
+      const box = (await plot(page).boundingBox())!;
+      const title = page.locator(".chart-readout__title");
+      await page.touchscreen.tap(box.x + box.width * 0.15, box.y + box.height / 2);
+      await expect(plot(page)).toHaveAttribute("data-pinned", "");
+      const first = (await title.textContent())!;
+      // A tap on a pinned plot lets the pin go, as a click does; the next pins.
+      await page.touchscreen.tap(box.x + box.width * 0.85, box.y + box.height / 2);
+      await expect(plot(page)).not.toHaveAttribute("data-pinned", "");
+      await page.touchscreen.tap(box.x + box.width * 0.85, box.y + box.height / 2);
+      await expect(plot(page)).toHaveAttribute("data-pinned", "");
+      await expect(title).not.toHaveText(first);
+      expect(["Oct", "Nov"]).toContain(await title.textContent());
+    },
+  );
+
+  storyTest(
+    "components-charts-composed-chart--default",
+    "pins the month under a tap on a composed chart",
+    async (page) => {
+      await expect(page.locator(".chart__plot svg")).toBeAttached();
+      const box = (await plot(page).boundingBox())!;
+      // Clear of the line between two months: a touch's point is rounded.
+      const at = { x: box.x + box.width * 0.8, y: box.y + box.height / 2 };
+      await page.touchscreen.tap(at.x, at.y);
+      await expect(plot(page)).toHaveAttribute("data-pinned", "");
+      const title = page.locator(".chart-readout__title");
+      await expect(title).toHaveText("Nov");
+      // The same month a mouse click there pins.
+      await page.touchscreen.tap(at.x, at.y);
+      await expect(plot(page)).not.toHaveAttribute("data-pinned", "");
+      await page.mouse.click(at.x, at.y);
+      await expect(plot(page)).toHaveAttribute("data-pinned", "");
+      await expect(title).toHaveText("Nov");
+    },
+  );
+
+  storyTest(
+    "components-charts-candlestick-chart--default",
+    "shows and pins the candle under a tap",
+    async (page) => {
+      await expect(page.locator(CANDLES)).toHaveCount(22);
+      const candle = (await page.locator(CANDLES).nth(3).boundingBox())!;
+      await page.touchscreen.tap(candle.x + candle.width / 2, candle.y + candle.height / 2);
+      await expect(plot(page)).toHaveAttribute("data-pinned", "");
+      await expect(page.locator(".chart-readout")).toContainText("Mar 5");
+      await expect(page.locator(`${CANDLES}.chart__mark--active`)).toHaveCount(1);
+    },
+  );
+});
