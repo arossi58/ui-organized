@@ -1,5 +1,16 @@
 # @ui-organized/example-icon-smoke
 
+## 0.0.7
+
+### Patch Changes
+
+- Updated dependencies [d3733e6]
+- Updated dependencies [451f08e]
+- Updated dependencies [d3733e6]
+- Updated dependencies [d3733e6]
+- Updated dependencies [3409f52]
+  - @ui-organized/react@6.4.0
+
 ## 0.0.6
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@ui-organized/create",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Start a new app with UI Organized already set up: `npm create @ui-organized@latest`. React, Svelte, Vue or Angular, with your theme in one folder.",
   "keywords": [
     "create",

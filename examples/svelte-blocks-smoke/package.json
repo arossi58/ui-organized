@@ -1,6 +1,6 @@
 {
   "name": "@ui-organized/example-svelte-blocks-smoke",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "type": "module",
   "description": "The smallest Svelte app that uses the documented blocks setup. Built and rendered by the blocks smoke gate, which also fails if the block stylesheet or the inverse rules go missing from a production build.",

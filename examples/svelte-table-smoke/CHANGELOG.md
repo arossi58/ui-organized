@@ -1,5 +1,25 @@
 # @ui-organized/example-svelte-table-smoke
 
+## 0.0.6
+
+### Patch Changes
+
+- Updated dependencies [d3733e6]
+- Updated dependencies [451f08e]
+- Updated dependencies [2875f23]
+- Updated dependencies [ff1f490]
+- Updated dependencies [d3733e6]
+- Updated dependencies [d3733e6]
+- Updated dependencies [90671da]
+- Updated dependencies [d89bc49]
+- Updated dependencies [3409f52]
+- Updated dependencies [bd6a5f8]
+- Updated dependencies [a0ffe55]
+- Updated dependencies [a0484ab]
+  - @ui-organized/svelte@6.4.0
+  - @ui-organized/tokens@3.7.0
+  - @ui-organized/svelte-table@6.4.0
+
 ## 0.0.5
 
 ### Patch Changes

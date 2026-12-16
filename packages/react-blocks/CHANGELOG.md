@@ -1,5 +1,126 @@
 # @ui-organized/react-blocks
 
+## 6.4.0
+
+### Minor Changes
+
+- d3733e6: Accordion takes a `headingLevel`, from 2 to 6, in React, Svelte, Vue and Angular. Every item's trigger sits in a heading of that level, so an accordion under an `h3` can set 4 and keep the page's outline in order. It defaults to 3, the level every item had before. Angular exports the `AccordionHeadingLevel` type.
+
+  FAQ passes its Accordion one level below its own title, so the questions now sit under it in the outline. Under the default `h2` title they are `h3`, as before. Under an `h3` title they move from `h3` to `h4`.
+
+- e4bd583: Breaking: no block takes an `eyebrow` any more, in React, Svelte, Vue or Angular. The prop (an input in Angular) is gone from every block that had one, and the shared `BlockHeadingProps` type no longer lists it, so a block's heading is its title, then its description. Remove `eyebrow` wherever you pass it to a block; TypeScript flags each one. ResourcePage no longer draws `.block-resource-page__eyebrow`, and blocks-core drops that class's rule.
+
+  The library's own SectionHeader and PageHeader keep their `eyebrow`, so a Section you compose yourself can still have one.
+
+- 5ed2290: Seven new blocks, in React, Svelte, Vue and Angular: FeatureTabs, Team, Timeline, Gallery, Banner, Awards and Integrations.
+  - **FeatureTabs:** features as tabs or as an accordion beside one shared media area, each with its own title, description, link and media.
+  - **Team:** people as a grid, cards, a list or an avatar wall, with links per person and a slot for an invitation in the last cell.
+  - **Timeline:** dated entries down the page or across it, optionally alternating sides and revealing as they scroll in. It honours reduced motion.
+  - **Gallery:** images as a grid, masonry or a carousel, with an optional lightbox that pages by arrow keys and returns focus to the image it opened from.
+  - **Banner:** an announcement as a bar, a floating strip or a card, with a link, a dismiss button and a countdown through Timer. It takes a `brand` tone on top of a section's four.
+  - **Awards:** recognition as a logo grid or a list, each with its issuer and year.
+  - **Integrations:** a directory of tools as tiles or cards, with a category filter, a search field and a status region that announces the count.
+
+  `@ui-organized/blocks-core` carries each block's styles, its data shapes and its logic (filtering, the lightbox's keys, the countdown's remaining time, the reveal observer), which every framework's adapter shares.
+
+- 43bd960: Six new blocks, in React, Svelte, Vue and Angular: Contact (with ContactDialog), Locations, Wizard, CookieConsent, StatusPage and Reviews.
+  - **Contact:** a form built from a list of fields, with topics, ways to get in touch, a captcha slot and a honeypot. It validates, moves focus to the first invalid field, and hands the caller the trimmed values; sending is the caller's. `ContactDialog` is the same form in a dialog.
+  - **Locations:** places with addresses and details beside a slot for the caller's map. A selectable list tells the caller which place to show.
+  - **Wizard:** steps with a step indicator, a `validateStep` check before moving forward, and focus and an announcement on each change.
+  - **CookieConsent:** a banner or a modal dialog with a switch per category. Reject and accept carry the same weight, and storing the choice is the caller's.
+  - **StatusPage:** a not-found, error, success or maintenance page, with a code, actions and a media slot.
+  - **Reviews:** a rating summary with its distribution beside or above a list of reviews.
+
+  `@ui-organized/blocks-core` carries each block's styles, data shapes and logic (validation, step order, consent, the distribution's shares), which every framework's adapter shares.
+
+- 4e6ea52: Nine new content blocks, in React, Svelte, Vue and Angular: CollectionHeader, DetailHeader, BlogPosts, Portfolio, Careers, Events, Changelog, LinkPage and PageLoader.
+  - **CollectionHeader:** the top of a listing page, with a category filter, a search field and a slot for one featured entry.
+  - **DetailHeader:** the top of a post, an event or a case study: a breadcrumb trail, tags, a byline, a row of facts, a countdown and media, stacked, split or over a cover image.
+  - **BlogPosts** and **Portfolio:** entries as cards in a grid, a list, a featured layout or masonry. Each card is one link. Portfolio filters by category and announces the count.
+  - **Careers:** openings grouped by department, narrowed by tabs or a select.
+  - **Events:** a list or cards, each with a date block and a register action.
+  - **Changelog:** releases with an anchor per version, and changes grouped by kind.
+  - **LinkPage:** an avatar, a stack of links and a row of social links.
+  - **PageLoader:** a spinner or a bar, with an optional delay, that marks the content it wraps busy and inert.
+
+  The blocks show data the caller already has: none fetches, sorts or formats a date.
+
+  The default count labels now read right for any number: `resultsLabel` is "Results: {count}" (it was "{count} results", in Integrations too).
+
+- 1319a27: Six new commerce blocks, in React, Svelte, Vue and Angular: ProductCard, ProductGrid, ProductHeader, CategoryFilters, Cart and Checkout.
+  - **ProductCard:** a product as one link, stacked or in a row, with its price, rating, badges and a quick-add button.
+  - **ProductGrid:** cards in a grid or a list, with a sort control, a count and a toolbar slot.
+  - **ProductHeader:** the top of a product page: a gallery with thumbnails, options as buttons, swatches or a select, a quantity and an add-to-cart form.
+  - **CategoryFilters:** checkbox, single-choice and range groups with removable chips, shown in a Sheet where there is no room for the panel.
+  - **Cart:** a drawer or a page of lines with quantities and removal, an order summary and an empty state.
+  - **Checkout:** sections of fields and choices beside an order summary, with validation and focus on the first invalid control. Payment is a slot: the block never draws a card field.
+
+  Money is text. No block formats, adds or converts an amount, and none stores a cart or sends an order: every change is reported through a callback.
+
+- 4b5e711: Seven new app blocks, in React, Svelte, Vue and Angular: AuthForm, SettingsSection, BillingOverview, ProfileHeader, ResourcePage, DashboardPanel and ServiceStatus. They sit inside a product, not on a marketing page, and have their own "App Blocks" docs category.
+  - **AuthForm:** sign in, sign up, forgot password, reset password and a one-time code as one block with a `mode`, centered or beside a media panel, with a slot for the caller's sign-in providers.
+  - **SettingsSection:** a titled group of settings with a footer that knows about unsaved changes, plain, in a card, or marked as destructive.
+  - **BillingOverview:** the plan, usage meters, the saved payment method as a summary, the next invoice, and a slot for past invoices. It never draws a card field.
+  - **ProfileHeader:** an avatar, a name, details, stats and actions, plain or over a cover, with a slot for tabs.
+  - **ResourcePage:** the frame of a list page: a header, saved views, search, a toolbar, the caller's table, a bulk-action bar, an edit Sheet and a delete dialog.
+  - **DashboardPanel:** a card with a title, headline figures, a range control and a body for the caller's chart or table, with loading, empty and error states.
+  - **ServiceStatus:** an overall banner, each service with its uptime ticks, incidents and planned maintenance.
+
+  No block holds a session, calls an API or stores anything: signing in, saving, paying and deleting are reported through callbacks.
+
+  A theme now supplies the status colours too: the blocks' token contract grew from 60 to 73 tokens, all `--color-status-*`, which every built-in theme already defines.
+
+- ca09098: Seven new app blocks for collaboration and planning, in React, Svelte, Vue and Angular: ActivityFeed, CommentThread, ChatPanel, KanbanBoard, TodoList, EventCalendar and OnboardingChecklist.
+  - **ActivityFeed:** what happened, as a feed or a timeline, grouped by day, with unread items and mark all read.
+  - **CommentThread:** comments with one level of replies, a composer, a reply composer per comment, and delete.
+  - **ChatPanel:** conversations beside a thread, or the thread alone, with suggestions, a typing marker and a composer that can stop a streamed reply.
+  - **KanbanBoard:** columns of cards, moved by a "Move to" menu from the keyboard or by dragging, with work-in-progress limits. `kanbanMove` applies a move to the caller's columns.
+  - **TodoList:** add, check, filter, remove and clear completed tasks.
+  - **EventCalendar:** month, week, day and agenda views of the caller's events, with overlapping events laid out side by side.
+  - **OnboardingChecklist:** setup tasks with progress, one open at a time, collapsible and dismissible.
+
+  No block stores, sends or schedules anything: every change is reported through a callback, and every date and time is formatted by the caller.
+
+  The blocks' token contract grew from 73 to 80, all tokens the library already defines: caption type, inverse content, the ghost interaction states and a radius.
+
+- d3733e6: Every Marquee has a pause button, in React, Svelte, Vue and Angular, so its motion can be stopped without a pointer (WCAG 2.2.2).
+  - **The button** sits in the marquee's trailing corner, over the surface it fades into, and holds the marquee paused until it is pressed again. It is named "Pause marquee" and "Play marquee" by default. `pauseLabel` and `playLabel` name it for what it holds.
+  - **`defaultPaused`** now starts the marquee as if the button had been pressed, so the button offers Play.
+  - **`pauseOnInteraction`** still stops the motion while the row is hovered or focused, but only while that lasts. Pressing Play under the pointer plays it. In Angular, hover and focus no longer write the `paused` model, which is now the button's state alone.
+  - **Copies are inert.** The copies that fill the loop were hidden from the accessibility tree. Now they are out of the tab order too, so a link in an item is reached once.
+  - **Reduced motion** drops the button with the animation, since nothing moves.
+  - **Clipping moves to the viewport.** The root no longer clips, so the button can overhang a row shorter than itself with its whole focus ring. A consumer's style that relied on the root's `overflow: hidden` should move to `.marquee__viewport`.
+
+  core exports the default names as `MARQUEE_PAUSE_LABEL` and `MARQUEE_PLAY_LABEL`, and styles the button as `.marquee__control`.
+
+  Testimonials' marquee uses the Marquee's button in place of its own row above the cards, with the same `pauseLabel` and `playLabel`. blocks-core drops the `.block-testimonials__track` and `.block-testimonials__controls` rules.
+
+### Patch Changes
+
+- 421c260: The READMEs install `@ui-organized/tokens` (and React's the library) with the blocks package, since the setup imports both, and the Angular README says what to do about the CLI's default bundle budget.
+- 5a0d89a: The READMEs and package descriptions say what the blocks are now: marketing and app sections, in four libraries. React's README lists all 58 blocks, not the first 16, and blocks-core's names every adapter.
+- d3733e6: Marquee items now sit one `spacing` apart, as documented. They sat two apart, because the gap between items and a margin on each side of every item added up. The margin is gone in all four libraries.
+
+  Also fixed: every pass of a marquee jumped back by one `spacing`, where one copy of the items met the next. The space between copies is now part of each copy, so a pass ends where the next began.
+
+  In the blocks, LogoCloud's logos stay four `space-06` steps apart, and Testimonials' cards stay `space-06` apart.
+
+- Updated dependencies [4485b49]
+- Updated dependencies [c54d21d]
+- Updated dependencies [875ef00]
+- Updated dependencies [4d6a699]
+- Updated dependencies [e4bd583]
+- Updated dependencies [5a0d89a]
+- Updated dependencies [5ed2290]
+- Updated dependencies [43bd960]
+- Updated dependencies [4e6ea52]
+- Updated dependencies [1319a27]
+- Updated dependencies [4b5e711]
+- Updated dependencies [ca09098]
+- Updated dependencies [d3733e6]
+- Updated dependencies [d89bc49]
+  - @ui-organized/blocks-core@6.4.0
+
 ## 6.3.0
 
 ### Minor Changes

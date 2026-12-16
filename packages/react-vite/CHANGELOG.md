@@ -1,5 +1,14 @@
 # @ui-organized/react-vite
 
+## 3.1.1
+
+### Patch Changes
+
+- Updated dependencies [2875f23]
+- Updated dependencies [ff1f490]
+- Updated dependencies [90671da]
+  - @ui-organized/tokens@3.7.0
+
 ## 3.1.0
 
 ### Minor Changes

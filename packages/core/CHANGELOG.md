@@ -1,5 +1,41 @@
 # @ui-organized/core
 
+## 6.4.0
+
+### Minor Changes
+
+- d3733e6: Every Marquee has a pause button, in React, Svelte, Vue and Angular, so its motion can be stopped without a pointer (WCAG 2.2.2).
+  - **The button** sits in the marquee's trailing corner, over the surface it fades into, and holds the marquee paused until it is pressed again. It is named "Pause marquee" and "Play marquee" by default. `pauseLabel` and `playLabel` name it for what it holds.
+  - **`defaultPaused`** now starts the marquee as if the button had been pressed, so the button offers Play.
+  - **`pauseOnInteraction`** still stops the motion while the row is hovered or focused, but only while that lasts. Pressing Play under the pointer plays it. In Angular, hover and focus no longer write the `paused` model, which is now the button's state alone.
+  - **Copies are inert.** The copies that fill the loop were hidden from the accessibility tree. Now they are out of the tab order too, so a link in an item is reached once.
+  - **Reduced motion** drops the button with the animation, since nothing moves.
+  - **Clipping moves to the viewport.** The root no longer clips, so the button can overhang a row shorter than itself with its whole focus ring. A consumer's style that relied on the root's `overflow: hidden` should move to `.marquee__viewport`.
+
+  core exports the default names as `MARQUEE_PAUSE_LABEL` and `MARQUEE_PLAY_LABEL`, and styles the button as `.marquee__control`.
+
+  Testimonials' marquee uses the Marquee's button in place of its own row above the cards, with the same `pauseLabel` and `playLabel`. blocks-core drops the `.block-testimonials__track` and `.block-testimonials__controls` rules.
+
+### Patch Changes
+
+- d3733e6: Marquee items now sit one `spacing` apart, as documented. They sat two apart, because the gap between items and a margin on each side of every item added up. The margin is gone in all four libraries.
+
+  Also fixed: every pass of a marquee jumped back by one `spacing`, where one copy of the items met the next. The space between copies is now part of each copy, so a pass ends where the next began.
+
+  In the blocks, LogoCloud's logos stay four `space-06` steps apart, and Testimonials' cards stay `space-06` apart.
+
+- d89bc49: Layout fixes found in the Theme Builder's example app.
+  - Sidebar: the nav no longer shows a scrollbar, which took its width out of the collapsed rail and clipped the selected item. Instead, each edge fades while there are more pages past it.
+  - Data table: columns no longer get narrower than their content at the table's real cell padding. A scaled-up spacing or a `lg` table used to cut the selection checkbox in half and truncate short headers ("O.."). Each column is now at least its padding plus room for its content, and its header label whole (up to 160px), so the table scrolls sideways instead. Pinned columns stay aligned.
+  - Blocks: OnboardingChecklist's check is centred in its circle at any spacing. The Changelog's version column, Checkout's summary, the Locations map and the Reviews summary stick below a sticky HeaderNav rather than under it. The offset is `--block-sticky-offset`, which a page with a taller header can set.
+
+- 163421f: The sidebar nav fades its edges only in browsers with scroll-driven animations. In Firefox the top edge was always faded, washing out the first item, and the bottom never faded. Firefox now shows the nav with no fade.
+- d68acd8: TextArea no longer comes out 26px wider than its field. Its control is `width: 100%`, and without `box-sizing: border-box` its padding and border were added on top, so in a narrow column, such as CommentThread's composer, the page scrolled sideways. Each size keeps its height.
+- Updated dependencies [2875f23]
+- Updated dependencies [ff1f490]
+- Updated dependencies [43cce28]
+  - @ui-organized/utils@4.2.0
+
 ## 6.3.0
 
 ### Minor Changes

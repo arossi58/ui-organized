@@ -1,5 +1,14 @@
 # @ui-organized/pack-ui-organized
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [2875f23]
+- Updated dependencies [ff1f490]
+- Updated dependencies [43cce28]
+  - @ui-organized/utils@4.2.0
+
 ## 0.2.0
 
 ### Minor Changes

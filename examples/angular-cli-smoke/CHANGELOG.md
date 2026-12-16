@@ -1,5 +1,31 @@
 # @ui-organized/example-angular-cli-smoke
 
+## 0.0.3
+
+### Patch Changes
+
+- Updated dependencies [d3733e6]
+- Updated dependencies [730aad8]
+- Updated dependencies [8997604]
+- Updated dependencies [7212f40]
+- Updated dependencies [d981384]
+- Updated dependencies [89dce5a]
+- Updated dependencies [4d0ea70]
+- Updated dependencies [53c5ff3]
+- Updated dependencies [2962636]
+- Updated dependencies [2962636]
+- Updated dependencies [3f80ea3]
+- Updated dependencies [451f08e]
+- Updated dependencies [2875f23]
+- Updated dependencies [ff1f490]
+- Updated dependencies [d3733e6]
+- Updated dependencies [d3733e6]
+- Updated dependencies [90671da]
+- Updated dependencies [d89bc49]
+  - @ui-organized/angular@6.4.0
+  - @ui-organized/angular-table@6.4.0
+  - @ui-organized/tokens@3.7.0
+
 ## 0.0.2
 
 ### Patch Changes

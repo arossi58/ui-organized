@@ -1,5 +1,40 @@
 # @ui-organized/cli
 
+## 0.7.0
+
+### Minor Changes
+
+- 1095e64: `npm create @ui-organized@latest` (the new `@ui-organized/create`) and `uiorg create` start a new React, Svelte, Vue or Angular app with UI Organized set up the way Get Started describes and the theme in `src/theme/`. `--with table,charts,blocks` adds the extras, `--theme` applies a Theme Builder export, and `--agents` runs `uiorg init`. The CLI now ships its starters in `dist/templates/`.
+- 90671da: The Theme Builder's `icons.ts` imports nothing now, so Svelte, Vue and Angular apps can use it as React apps do.
+
+  It used to type its export with `import type { IconConfig } from "@ui-organized/react"`. Dropped into a Svelte, Vue or Angular app, that failed svelte-check, vue-tsc and `ng build`. The file now declares its own `ThemeIconConfig` type, with the same fields and the same values.
+  - **`uiorg theme`** writes `icons.ts` for every library, not only React. The printed provider step imports `iconConfig` from it: spread into React's or Svelte's `IconProvider`, bound field by field on Vue's (`style` is `icon-style` there), or passed to Angular's `provideIconConfig`. A bundle without an `icons.ts` still gets the theme's values printed as props.
+  - **Older bundles:** an `icons.ts` exported before this change is rewritten into the new form with the same settings when the CLI applies it.
+  - **`@ui-organized/tokens/theme-document`** exports `iconsModuleSource`, the generator the Theme Builder and the CLI share, with `ThemeIconSettings`, `DEFAULT_ICON_SETTINGS` and `ICON_LIBRARIES`.
+
+- 63d6af0: Adds `renderTemplate`, which turns one of the repo's starters (`templates/<framework>`) into a project, keeping only the extras asked for. `uiorg create` builds on it. The `uiorg` bin is now `bin/uiorg.js`, a two-line file that loads `dist/cli.js`, so pnpm links it in a workspace before the package is built.
+- 8438045: `uiorg theme sync` writes a theme's font links and mode into your page, and `uiorg theme` lists the setup steps you've already done instead of printing them again.
+  - **Head markers:** put `<!-- uiorg:head -->` and `<!-- /uiorg:head -->` inside your page's `<head>`. Between them, the CLI writes the theme's font links. On `<html>`, it sets the mode attributes: `data-theme`, or one attribute per group for a theme with modes. `uiorg theme` does this as part of applying a theme. Without the markers, your HTML is never touched.
+  - **`uiorg theme sync`:** does the same for the theme already in your project, for example one you pasted into `src/theme/`. It runs the same checks offline and exits 1 on a blocking one, such as a theme that leaves out tokens the components read. `--check` exits 1 when the page is out of step, without writing.
+  - **Already set up:** a step your project already has is listed as done. That covers the stylesheet imports in order (or the `angular.json` styles), the icon set's import and package, a provider reading `iconConfig` from the written `icons.ts`, and the marked head. A step the CLI can't confirm is still printed.
+  - **Theme files stay together:** `fonts.ts` and `icons.ts` go beside an existing `theme.css` when you already keep them there, as the starters do in `src/theme/`. Otherwise they go beside your entry, as before.
+
+### Patch Changes
+
+- f346036: The Angular starter's `initial` bundle budget is 2 MB (warning) and 2.5 MB (error), up from 1.5 MB and 2 MB. An app made with `--with table,charts,blocks` comes to 1.63 MB, so its first `ng build` warned that it was over budget before you had written anything.
+- 3c08275: The Angular starter's blocks demo marks each Hero button as an action, so they sit apart in a row as React's do, and its two sections sit in the page's column with its gap between them instead of flush. Hero's docs show the same pattern: mark each action, not a wrapper.
+- 9bb7650: `uiorg theme` and `uiorg theme sync` warn when the app uses charts and the theme has no chart colours, as in exports from before 6.4. The charts then keep the default palette. Re-export from the 6.4 Theme Builder to fix it. The coverage line now says it counts the components' tokens, since chart colours were never in it.
+- 36a590c: `uiorg theme`, and `uiorg create --theme --no-install`, no longer call the icon set installed when it is only listed in package.json. They say it needs installing, with the command.
+- 585a874: `uiorg theme merge` now says plainly when one theme comes from an older Theme Builder than another, and to re-export it. It used to fail with an error that blamed theme.json.
+- 3b36116: `uiorg theme` and `uiorg init` only say to restart your dev server or agent when they wrote something. A repeat run that changes nothing now says so.
+- fb312d6: Fixes from the 6.4.0 release-candidate test.
+  - `uiorg theme merge` rewrites a stale `icons.ts` the way `uiorg theme` does, so the merged folder no longer carries a React-typed `icons.ts` that svelte-check, vue-tsc and `ng build` reject.
+  - `uiorg theme`'s stylesheet step lists the installed table, charts and blocks stylesheets after the component styles and before the theme. On the Angular CLI it moves an add-on sheet that `angular.json` already lists ahead of the theme.
+  - With several `theme.css` files, `uiorg theme` writes into the one the app imports (from a module, a stylesheet, an HTML `<link>` or `angular.json`). When none or more than one is imported, it stops and asks for `--out` rather than writing into the shallowest, such as a `theme merge` folder left at the root.
+  - `uiorg init`'s AGENTS.md rule 1 names the opt-in `-blocks`, `-charts` and `-table` packages as allowed imports.
+  - The coverage line names the library it checked, a `--framework` that package.json doesn't list gets a warning, and the stylesheet scan skips the Angular CLI's `out-tsc`, `tmp` and `bazel-out`.
+  - The charts READMEs install the library and `@ui-organized/tokens` with the charts package, since the setup imports both. The Angular README says what to do about the CLI's default bundle budget.
+
 ## 0.6.0
 
 ### Minor Changes
