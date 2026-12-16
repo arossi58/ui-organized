@@ -13,8 +13,12 @@
  * Where Unovis has no variable (a line's joins and caps) the rule targets its
  * class by the label suffix its styles carry (`…-linePath`). Those suffixes are
  * stable for a Unovis version; the visual gate catches a change.
+ *
+ * A brand-palette chart re-points its slots on the root's children
+ * (chart.css), so the variables are set again there to follow them.
  */
 .chart,
+.chart--palette-brand > *,
 .sparkline {
   --vis-font-family: var(--type-font-body);
   --vis-axis-font-family: var(--type-font-body);

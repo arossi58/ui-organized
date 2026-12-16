@@ -12,6 +12,7 @@ import { installChartTestDom } from "../testing.js";
 import { mountChart } from "../mount.js";
 import { Geo } from "../custom/geo.js";
 import { mapRenderer, type MapChartSpec } from "./map.js";
+import { worldCountries } from "../maps.js";
 
 beforeAll(() => installChartTestDom(window));
 afterEach(() => document.body.replaceChildren());
@@ -126,6 +127,28 @@ describe("map", () => {
       }
       chart.destroy();
     }
+  });
+
+  it("draws a Mercator world as tall as the plot, with Antarctica cut at the foot", async () => {
+    const { plot } = stage();
+    const chart = mountChart(
+      plot,
+      { ...SPEC, topology: worldCountries, data: [], projection: "mercator" },
+      mapRenderer,
+    );
+    await settle();
+    const all = areas(plot).flatMap((p) => points(p.getAttribute("d")));
+    const xs = all.map(([x]) => x);
+    const ys = all.map(([, y]) => y);
+    // Fitted to Antarctica's coast, the world was 248px wide in this 480px
+    // plot. From 56°S to 84°N a Mercator world is 1.5 times as wide as tall,
+    // so a 2:1 plot keeps a margin either side.
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(WIDTH * 0.74);
+    // Nothing is drawn past the plot.
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(SPEC.height);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(SPEC.height * 0.95);
+    chart.destroy();
   });
 
   it("fills each area by its value, in steps of the sequential scale, and leaves the rest", async () => {

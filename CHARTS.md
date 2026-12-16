@@ -165,7 +165,9 @@ whole sphere.
   globe takes both. Equal Earth and the globe are fitted to the sphere, so the
   world sits the same way whatever the data covers. Mercator and Albers are
   fitted to the shapes, because a Mercator world fitted to its poles would be
-  infinitely tall. A route that crosses the edge of a flat world breaks there,
+  infinitely tall. Mercator takes the shapes' latitudes only from 56°S to 84°N
+  and clips the rest at the plot's edge, so Antarctica's coast doesn't shrink
+  the world to half the plot. A route that crosses the edge of a flat world breaks there,
   and one that crosses a globe's horizon breaks at it.
 - **Colour:** a choropleth's area takes one of the seven equal steps of the
   sequential scale (`--color-chart-seq-1..7`), from the least value drawn to
@@ -1300,9 +1302,13 @@ is.
   component like `Tree`: a line per link under a dot per node. Nodes take
   their group's palette slot. Links are hairlines in the axis colour, from 1px
   to 2.5px wide across the `value`s given.
-- **Names go where they fit.** The best-linked nodes are named first, each to
-  the right of its dot, else to the left, else left out, so no name overlaps
-  another name or a dot. The readout and the table give every name.
+- **Names go where they fit.** The best-linked nodes are named first, each on
+  its dot's outer side (right in the plot's right half, left in its left),
+  clear of the links where it can be, else on the inner side, else left out,
+  so no name overlaps another name or a dot. The layout narrows, to 60% of the
+  plot's width at most, so the outer names fit inside it; a node on the right
+  edge would otherwise be named across its own links. The readout and the
+  table give every name.
 - **Groups are series.** The legend lists them and hides one on a click:
   its nodes and their links go, and nothing else moves. With no `group`,
   every node is the first slot and the legend is left out.
@@ -1813,8 +1819,9 @@ and copy mars's new palette into `semanticColorMap.ts` and the token JSON
 
 Four shades of the brand, for a chart that should read as the brand rather than
 as a set of categories: `--color-chart-brand-1` to `--color-chart-brand-4`.
-Shade 1 is slot 1. A fifth series folds into Other, as a fifteenth does in the
-categorical palette. A search over the brand ramp (`pickBrandShades`) picks the
+Shade 1 is slot 1. A fifth series and on take the categorical palette from slot
+2 (slot 1 is the brand), so series 5 to 14 are slots 2 to 11, and a fifteenth
+takes Other, as in the categorical palette. A search over the brand ramp (`pickBrandShades`) picks the
 other three:
 
 - **Every pair a chart can put side by side stays apart,** with the palette's floors: neighbours, the wrap from shade 4 to shade 1, and shades 1 and 3. Shades 2 and 4 keep the 12 any two slots keep.
@@ -1840,13 +1847,17 @@ its shades apart.
 
 A chart takes the brand palette with `palette="brand"`, in all four libraries.
 `"categorical"`, the default, is the fourteen slots. The prop adds
-`chart--palette-brand` to the chart's root, and `chart.css` remaps the tokens
-there:
+`chart--palette-brand` to the chart's root, and `chart.css` remaps the tokens:
+the sequential steps on the root, and the slots on the root's children. A custom
+property resolves on the element that declares it, so slot 5 re-pointed on the
+root would read the brand's slot 2, not the theme's. The root names the theme's
+slots 2 to 11 (`--chart-categorical-N`) and its children read those. vis.css
+sets its `--vis-*` colours again on the children to follow.
 
-| On a `chart--palette-brand` root              | Reads                                                     |
+| In a `chart--palette-brand` chart             | Reads                                                     |
 | --------------------------------------------- | --------------------------------------------------------- |
 | `--color-chart-1` … `--color-chart-4`         | `--color-chart-brand-1` … `--color-chart-brand-4`         |
-| `--color-chart-5` … `--color-chart-14`        | `--color-chart-other`                                     |
+| `--color-chart-5` … `--color-chart-14`        | the theme's `--color-chart-2` … `--color-chart-11`        |
 | `--color-chart-seq-1` … `--color-chart-seq-7` | `--color-chart-brand-seq-1` … `--color-chart-brand-seq-7` |
 
 Every mark, legend key and readout swatch is painted with `var(--color-chart-N)`
@@ -1856,19 +1867,22 @@ redraw. The diverging scale stays as it is.
 
 A remap can recolour but not fold. A donut and a waffle fold their long tail
 into Other in the model, so they read the palette too (`paletteSlots`, 4 or 14)
-and keep four slices, three parts and Other, instead of eight. A chart with a
-series per slot draws its fifth series onwards in Other's grey, all alike, so
-the brand palette is for one to four series. The usage guides say so.
+and keep four slices, three parts and Other, instead of eight, so a branded
+donut stays in the brand. A chart with a series per slot draws its fifth series
+onwards in categorical slots 2 on, so each series keeps a colour of its own, but
+the chart stops reading as the brand: the brand palette is for one to four
+series. The usage guides say so.
 
 The export reads the palette from the root's class. With `tokens: true`, a
 branded chart's marks are named by `--color-chart-brand-N` and
 `--color-chart-brand-seq-N`, not by the slots that resolve to the same colours,
-so a pasted chart binds the brand variables.
+so a pasted chart binds the brand variables. A fifth series onwards is named by
+the categorical slot it takes (`--color-chart-2` on).
 
 charts-core's token contract lists the brand tokens as required. Its generator
 (`scripts/token-contract.ts`) keeps a token declared only in the
-`.chart--palette-brand` block on the list when another rule uses it, since that
-block is the one place the stylesheets set the slots.
+`.chart--palette-brand` blocks on the list when another rule uses it, since those
+blocks are the one place the stylesheets set the slots.
 
 A theme exported from the Theme Builder before 6.4 sets no brand tokens, and no
 `--brand-*` primitives either (an export writes resolved colours). On such a

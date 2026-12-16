@@ -25,19 +25,24 @@ const CONTRACT_PATH = "token-contract.json";
 const contract = deriveContract("src");
 const { optional } = contract;
 
-// The brand palette's block (`.chart--palette-brand` in chart.css) re-points
-// the categorical slots and the sequential steps at the brand tokens. It
-// declares them without defining them: every theme still supplies the slots,
-// which vis.css reads on every chart. So a token that block alone declares,
-// and the stylesheets read, stays in the contract.
-const BRAND_BLOCK = /\.chart--palette-brand\s*\{([^}]*)\}/g;
+// The brand palette's blocks (`.chart--palette-brand` and its children in
+// chart.css) re-point the categorical slots and the sequential steps at the
+// brand tokens. They declare them without defining them: every theme still
+// supplies the slots, which vis.css reads on every chart. So a token those
+// blocks alone declare, and the stylesheets read, stays in the contract. The
+// blocks' own names for the theme's slots (`--chart-categorical-N`) are
+// defined there, and stay out.
+const BRAND_BLOCK = /\.chart--palette-brand(?:\s*>\s*\*)?\s*\{([^}]*)\}/g;
 const names = (css: string) => [...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]!);
 const declaredOutside = new Set(names(contract.css.replace(BRAND_BLOCK, "")));
 const repointed = [...contract.css.matchAll(BRAND_BLOCK)].flatMap((m) => names(m[1]!));
 const required = [
   ...new Set([
     ...contract.required,
-    ...repointed.filter((name) => contract.used.has(name) && !declaredOutside.has(name)),
+    ...repointed.filter(
+      (name) =>
+        name.startsWith("--color-") && contract.used.has(name) && !declaredOutside.has(name),
+    ),
   ]),
 ].sort();
 const body = {

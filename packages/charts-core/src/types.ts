@@ -160,8 +160,9 @@ export type ChartTextSize = "sm" | "md" | "lg";
  * Which colours a chart's series take. `"categorical"`, the default, is the
  * fourteen-colour palette, led by the brand. `"brand"` is four shades of the
  * brand, for a chart that should read as the brand: a fifth series and on take
- * Other's grey, a donut folds past its fourth slice, and the sequential scale
- * is in the brand's hue. The diverging scale is the same in both.
+ * the categorical palette from slot 2, a donut folds past its fourth slice, and
+ * the sequential scale is in the brand's hue. The diverging scale is the same
+ * in both.
  */
 export type ChartPalette = "categorical" | "brand";
 /**
@@ -304,7 +305,8 @@ export type ChartMapVariant = "choropleth" | "bubble" | "routes" | "vectors";
  * How a map lays the sphere flat.
  *
  * - `equalEarth`: the whole world, each area at its true size.
- * - `mercator`: the world as web maps show it, fitted to the shapes.
+ * - `mercator`: the world as web maps show it, fitted to the shapes between
+ *   56°S and 84°N, and cut at the plot's edge beyond them.
  * - `albersUsa`: the United States, Alaska and Hawaii inset.
  * - `globe`: an orthographic globe the reader turns by dragging, by the
  *   keyboard, or by stepping to a value on its far side.

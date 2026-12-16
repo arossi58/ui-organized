@@ -8,6 +8,7 @@ import {
   niceValueDomain,
   tickPrecision,
   valueTicks,
+  wholeValues,
 } from "./format.js";
 
 describe("inferIndexType", () => {
@@ -126,6 +127,13 @@ describe("valueTicks", () => {
     expect(valueTicks([0, 0.6])).toEqual([0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6]);
   });
 
+  it("never steps below 1 over whole numbers", () => {
+    expect(valueTicks([1, 4])).toEqual([1, 1.5, 2, 2.5, 3, 3.5, 4]);
+    expect(valueTicks([1, 4], true)).toEqual([1, 2, 3, 4]);
+    expect(valueTicks([0, 100], true)).toEqual([0, 20, 40, 60, 80, 100]);
+    expect(niceValueDomain([{ v: 1 }, { v: 3 }], ["v"], { whole: true })).toEqual([1, 3]);
+  });
+
   it("stops inside an end fixed off the step", () => {
     expect(valueTicks([0, 37])).toEqual([0, 10, 20, 30]);
   });
@@ -155,5 +163,23 @@ describe("tickPrecision", () => {
     });
     const own = (v: number) => `${v}`;
     expect(tickPrecision([0.025], own)).toBe(own);
+  });
+});
+
+describe("wholeValues", () => {
+  it("is true when every value, included value and fixed end is a whole number", () => {
+    expect(
+      wholeValues(
+        [
+          { a: 1, b: "3" },
+          { a: null, b: 2 },
+        ],
+        ["a", "b"],
+        [5, undefined],
+      ),
+    ).toBe(true);
+    expect(wholeValues([{ a: 1, b: 2.5 }], ["a", "b"])).toBe(false);
+    expect(wholeValues([{ a: 1 }], ["a"], [0.5])).toBe(false);
+    expect(wholeValues([{ a: null }], ["a"])).toBe(false);
   });
 });

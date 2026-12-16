@@ -149,7 +149,8 @@ export const VALUE_TICKS = 5;
  * multiples of the step d3 picks for `VALUE_TICKS` ticks, so both are ticks the
  * axis draws. `include` adds values the axis must reach though no mark does, a
  * reference line's target. An end in `fixed` is kept exactly; null when there is
- * nothing to plot, which leaves the domain to Unovis.
+ * nothing to plot, which leaves the domain to Unovis. `whole` keeps the step to
+ * 1 or more, for values that are all whole numbers (`wholeValues`).
  */
 export function niceValueDomain(
   data: readonly ChartDatum[],
@@ -158,7 +159,8 @@ export function niceValueDomain(
     stacked = false,
     zero = false,
     include = [],
-  }: { stacked?: boolean; zero?: boolean; include?: readonly number[] } = {},
+    whole = false,
+  }: { stacked?: boolean; zero?: boolean; include?: readonly number[]; whole?: boolean } = {},
   fixed: readonly [number | undefined, number | undefined] = [undefined, undefined],
 ): [number, number] | null {
   let min = Infinity;
@@ -194,7 +196,7 @@ export function niceValueDomain(
     min = Math.min(min, 0);
     max = Math.max(max, 0);
   }
-  return niceDomain(min, max, fixed);
+  return niceDomain(min, max, fixed, whole);
 }
 
 /**
@@ -206,6 +208,7 @@ export function niceDomain(
   min: number,
   max: number,
   fixed: readonly [number | undefined, number | undefined] = [undefined, undefined],
+  whole = false,
 ): [number, number] | null {
   let start = fixed[0] ?? min;
   let stop = fixed[1] ?? max;
@@ -214,7 +217,7 @@ export function niceDomain(
   // step settles.
   let previous = 0;
   for (let i = 0; i < 10; i++) {
-    const step = tickStep(start, stop, VALUE_TICKS);
+    const step = valueStep(start, stop, whole);
     if (step === previous) break;
     if (fixed[0] === undefined) start = round(Math.floor(start / step) * step);
     if (fixed[1] === undefined) stop = round(Math.ceil(stop / step) * step);
@@ -229,13 +232,45 @@ export function niceDomain(
  * at twice the labels' tick count, which on some domains (-5 to 20) put
  * unlabelled lines between the labelled ones and none at the top end.
  */
-export function valueTicks([start, stop]: readonly [number, number]): number[] {
-  const step = tickStep(start, stop, VALUE_TICKS);
+export function valueTicks([start, stop]: readonly [number, number], whole = false): number[] {
+  const step = valueStep(start, stop, whole);
   const ticks: number[] = [];
   for (let i = Math.ceil(start / step); i * step <= stop + step * 1e-9; i++) {
     ticks.push(round(i * step));
   }
   return ticks;
+}
+
+/**
+ * The value axis' step. Over values that are all whole numbers (ranks,
+ * counts), never less than 1: a tick at 1.5 names a value no mark can have.
+ */
+function valueStep(start: number, stop: number, whole: boolean): number {
+  const step = tickStep(start, stop, VALUE_TICKS);
+  return whole ? Math.max(1, step) : step;
+}
+
+/**
+ * Whether every value the value axis shows is a whole number: each series'
+ * values, `include` and the fixed ends. False when there are none.
+ */
+export function wholeValues(
+  data: readonly ChartDatum[],
+  keys: readonly string[],
+  include: readonly (number | undefined)[] = [],
+): boolean {
+  let any = false;
+  for (const row of data) {
+    for (const key of keys) {
+      const raw = row[key];
+      if (raw === null || raw === undefined || raw === "") continue;
+      const v = Number(raw);
+      if (!Number.isFinite(v)) continue;
+      if (!Number.isInteger(v)) return false;
+      any = true;
+    }
+  }
+  return any && include.every((v) => v === undefined || Number.isInteger(v));
 }
 
 /** d3's tick increment: 1, 2 or 5 times a power of ten, nearest `count` steps. */

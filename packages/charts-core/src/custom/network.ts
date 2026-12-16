@@ -7,9 +7,11 @@
  * under a dot per node. Like `Geo`, it subclasses `ComponentCore`, so the
  * container sizes it and destroying the container destroys it.
  *
- * Names go where they fit: the best-linked nodes first, each to the right of
- * its dot, else to the left, else left out, so no name overlaps another or a
- * dot. The readout and the table give every name.
+ * Names go where they fit: the best-linked nodes first, each on its dot's
+ * outer side (right in the plot's right half, left in its left), clear of the
+ * links where it can be, else on the inner side, else left out, so no name
+ * overlaps another or a dot. The layout is narrowed to make room for the outer
+ * names. The readout and the table give every name.
  */
 import { ComponentCore } from "@unovis/ts/core/component";
 import type { ComponentConfigInterface } from "@unovis/ts/core/component/config";
@@ -45,6 +47,8 @@ export interface NetworkConfigInterface extends ComponentConfigInterface {
   edges?: readonly NetworkEdge[];
   /** The layout's whole extent, hidden nodes too, so hiding a group moves nothing. */
   extent?: { x0: number; y0: number; x1: number; y1: number };
+  /** Every node, hidden ones too, whose name the layout makes room for, for the same reason. */
+  every?: readonly NetworkNode[];
   /** The labels' font, as canvas takes it, for measuring them. */
   labelFont?: string;
   /** The labels' size in px. */
@@ -101,6 +105,33 @@ interface Box {
 }
 const overlaps = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
+/** Whether the segment from `a` to `b` passes through `box` (Liang-Barsky). */
+function crosses(a: { x: number; y: number }, b: { x: number; y: number }, box: Box): boolean {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  let t0 = 0;
+  let t1 = 1;
+  for (const [p, q] of [
+    [-dx, a.x - box.x0],
+    [dx, box.x1 - a.x],
+    [-dy, a.y - box.y0],
+    [dy, box.y1 - a.y],
+  ] as const) {
+    if (p === 0) {
+      if (q < 0) return false;
+      continue;
+    }
+    const t = q / p;
+    if (p < 0) t0 = Math.max(t0, t);
+    else t1 = Math.min(t1, t);
+    if (t0 > t1) return false;
+  }
+  return true;
+}
+
+/** How little of the plot's width the layout may keep, to make room for names. */
+const LEAST_WIDTH = 0.6;
+
 /** Where each node goes in a `width` × `height` plot, and which names fit. */
 export function placeNetwork(
   nodes: readonly NetworkNode[],
@@ -112,11 +143,17 @@ export function placeNetwork(
     gap,
     radius,
     measure,
+    links = [],
+    every = nodes,
   }: {
     labelSize: number;
     gap: number;
     radius: number;
     measure: (text: string) => number;
+    /** The links drawn, by their ends. A name is placed clear of them where it can be. */
+    links?: readonly (readonly [NetworkNode, NetworkNode])[];
+    /** Every node, hidden ones too, whose name the layout makes room for: so hiding one moves nothing. */
+    every?: readonly NetworkNode[];
   },
 ): NetworkPlaced[] {
   // A dot and its ring stay inside the plot, and so does a name beside it:
@@ -124,49 +161,112 @@ export function placeNetwork(
   // poke out and be left out. One scale keeps the layout's shape, so a link's
   // length still says something; each axis may stretch up to STRETCH times
   // it, to use a plot of another shape. Centred.
+  //
+  // A name goes on its node's outer side, away from the middle, where its
+  // links don't run: right of a node in the right half, left of one in the
+  // left. The layout is narrowed (to LEAST_WIDTH of the plot at most) until
+  // the outer names fit inside the plot, so a node on the right edge isn't
+  // named on its left, across its own links.
   const pad = radius + 2;
   const line = labelSize * 1.25;
   const padY = Math.max(pad, Math.ceil(line / 2));
   const spanX = extent.x1 - extent.x0;
   const spanY = extent.y1 - extent.y0;
-  const fitX = spanX > 0 ? Math.max(0, width - pad * 2) / spanX : Infinity;
+  const across01 = (node: NetworkNode) => (spanX > 0 ? (node.x - extent.x0) / spanX : 0.5);
+  const sideOf = (v: number): "left" | "right" => (v >= 0.5 ? "right" : "left");
+  const widths = nodes.map((node) => measure(node.id));
+  const u = nodes.map(across01);
+  const outer = u.map(sideOf);
+  const reserve = every.map((node) => {
+    const v = across01(node);
+    return { u: v, side: sideOf(v), need: radius + gap + measure(node.id) };
+  });
+  /** Where the layout's left edge may go, `across` px wide, for every outer name to fit. */
+  const room = (across: number) => {
+    let lo = pad;
+    let hi = width - pad - across;
+    for (const r of reserve) {
+      if (r.side === "left") lo = Math.max(lo, r.need - r.u * across);
+      else hi = Math.min(hi, width - r.need - r.u * across);
+    }
+    return [lo, hi] as const;
+  };
+  const widest = Math.max(0, width - pad * 2);
+  let across = widest;
+  if (spanX > 0) {
+    const fits = (a: number) => {
+      const [lo, hi] = room(a);
+      return lo <= hi;
+    };
+    // Names too long to fit at LEAST_WIDTH leave the layout its full width:
+    // the outer ones that don't fit go inside, or are left out.
+    let lo = widest * LEAST_WIDTH;
+    if (!fits(widest) && fits(lo)) {
+      let hi = widest;
+      for (let i = 0; i < 24; i++) {
+        const mid = (lo + hi) / 2;
+        if (fits(mid)) lo = mid;
+        else hi = mid;
+      }
+      across = lo;
+    }
+  }
+  const fitX = spanX > 0 ? across / spanX : Infinity;
   const fitY = spanY > 0 ? Math.max(0, height - padY * 2) / spanY : Infinity;
   const scale = Math.min(fitX, fitY);
-  const at = (v: number, lo: number, span: number, fit: number, size: number) =>
-    span > 0 ? size / 2 + (v - lo - span / 2) * Math.min(fit, scale * STRETCH) : size / 2;
-  const placed: NetworkPlaced[] = nodes.map((node) => ({
+  const kx = Math.min(fitX, scale * STRETCH);
+  const ky = Math.min(fitY, scale * STRETCH);
+  // Centred, or as near the centre as the outer names allow.
+  const drawn = spanX > 0 ? spanX * kx : 0;
+  const [lo, hi] = room(drawn);
+  const centred = (width - drawn) / 2;
+  const left = lo <= hi ? Math.min(Math.max(centred, lo), hi) : centred;
+  const placed: NetworkPlaced[] = nodes.map((node, i) => ({
     node,
-    x: round(at(node.x, extent.x0, spanX, fitX, width)),
-    y: round(at(node.y, extent.y0, spanY, fitY, height)),
+    x: round(spanX > 0 ? left + u[i]! * drawn : width / 2),
+    y: round(spanY > 0 ? height / 2 + (node.y - extent.y0 - spanY / 2) * ky : height / 2),
     text: "",
-    side: "right",
+    side: outer[i]!,
   }));
+  const index = new Map(nodes.map((node, i) => [node, i]));
+  const segments = links.flatMap(([a, b]) => {
+    const from = placed[index.get(a) ?? -1];
+    const to = placed[index.get(b) ?? -1];
+    return from && to ? [[from, to] as const] : [];
+  });
 
-  // Names, best-linked first: right of the dot, else left, else none.
+  // Names, best-linked first: on the outer side, else the inner, else none.
+  // Clear of every link where a side is; else where it overlaps no name or dot.
   const taken: Box[] = placed.map((p) => ({
     x0: p.x - pad,
     y0: p.y - pad,
     x1: p.x + pad,
     y1: p.y + pad,
   }));
-  const order = [...placed].sort(
-    (a, b) => b.node.degree - a.node.degree || a.node.step - b.node.step,
+  const order = [...placed.keys()].sort(
+    (a, b) =>
+      placed[b]!.node.degree - placed[a]!.node.degree ||
+      placed[a]!.node.step - placed[b]!.node.step,
   );
-  for (const p of order) {
-    const w = measure(p.node.id);
+  for (const i of order) {
+    const p = placed[i]!;
+    const w = widths[i]!;
     const y0 = p.y - line / 2;
     const y1 = p.y + line / 2;
     if (y0 < 0 || y1 > height) continue;
-    for (const side of ["right", "left"] as const) {
-      const x0 = side === "right" ? p.x + radius + gap : p.x - radius - gap - w;
-      const box = { x0, y0, x1: x0 + w, y1 };
-      if (box.x0 < 0 || box.x1 > width) continue;
-      if (taken.some((t) => overlaps(t, box))) continue;
-      taken.push(box);
-      p.text = p.node.id;
-      p.side = side;
-      break;
-    }
+    const sides = [outer[i]!, outer[i] === "right" ? "left" : "right"] as const;
+    const boxes = sides
+      .map((side) => {
+        const x0 = side === "right" ? p.x + radius + gap : p.x - radius - gap - w;
+        return { side, box: { x0, y0, x1: x0 + w, y1 } };
+      })
+      .filter(({ box }) => box.x0 >= 0 && box.x1 <= width && !taken.some((t) => overlaps(t, box)));
+    const choice =
+      boxes.find(({ box }) => !segments.some(([a, b]) => crosses(a, b, box))) ?? boxes[0];
+    if (!choice) continue;
+    taken.push(choice.box);
+    p.text = p.node.id;
+    p.side = choice.side;
   }
   return placed;
 }
@@ -200,12 +300,18 @@ export class Network extends ComponentCore<NetworkNode[], NetworkConfigInterface
       labelSize = 10,
       gap = 4,
       radius = 5,
+      every = nodes,
     } = this.config;
+    const drawn = new Set(nodes);
     this.placed = placeNetwork(nodes, extent, this._width, this._height, {
       labelSize,
       gap,
       radius,
       measure: (text) => measureTextWidth(text, labelFont),
+      links: edges
+        .filter((e) => drawn.has(e.source) && drawn.has(e.target))
+        .map((e) => [e.source, e.target] as const),
+      every,
     });
     const at = new Map(this.placed.map((p) => [p.node, p]));
 

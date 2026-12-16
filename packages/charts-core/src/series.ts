@@ -9,10 +9,18 @@ import type {
 /** How many categorical slots the palette has. A fifteenth series folds into "other". */
 export const CHART_SLOTS = 14;
 
-/** How many shades the brand palette has. A fifth series takes the "other" grey. */
+/**
+ * How many shades the brand palette has. A fifth series and on take the
+ * categorical palette from slot 2, so a branded chart has as many colours as
+ * a categorical one.
+ */
 export const BRAND_SLOTS = 4;
 
-/** How many colours `palette` has before a series takes the "other" grey. */
+/**
+ * How many colours a donut or waffle draws its parts in before it folds the
+ * rest into Other: the brand palette's four shades, so a branded donut stays in
+ * the brand, or the categorical palette's fourteen.
+ */
 export function paletteSlots(palette: ChartPalette | undefined): number {
   return palette === "brand" ? BRAND_SLOTS : CHART_SLOTS;
 }

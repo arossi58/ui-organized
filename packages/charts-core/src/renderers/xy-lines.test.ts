@@ -245,6 +245,47 @@ describe("yReverse", () => {
   });
 });
 
+describe("whole-number values", () => {
+  it("ticks ranks on whole numbers only, never between them", async () => {
+    const { plot } = stage();
+    const ranks = [
+      { month: "Jan", a: 1, b: 3, c: 2, d: 4 },
+      { month: "Feb", a: 2, b: 1, c: 4, d: 3 },
+    ];
+    const series = ["a", "b", "c", "d"].map((key) => ({ key, label: key }));
+    const chart = mountChart(plot, {
+      ...LINE,
+      data: ranks,
+      series,
+      yDomain: [1, 4],
+      yReverse: true,
+    });
+    await settle();
+    expect(valueTicks(plot).map((t) => t.text)).toEqual(["1", "2", "3", "4"]);
+    // Unfixed, the domain is widened as ever: whole numbers from 0.
+    chart.update({ ...LINE, data: ranks, series });
+    await settle();
+    expect(
+      valueTicks(plot)
+        .map((t) => Number(t.text))
+        .every(Number.isInteger),
+    ).toBe(true);
+    chart.destroy();
+  });
+
+  it("still ticks between whole numbers when a value has a fraction", async () => {
+    const { plot } = stage();
+    const data = [
+      { month: "Jan", a: 1, b: 2.5 },
+      { month: "Feb", a: 2, b: 3 },
+    ];
+    const chart = mountChart(plot, { ...LINE, data, yDomain: [1, 3] });
+    await settle();
+    expect(valueTicks(plot).map((t) => t.text)).toContain("1.5");
+    chart.destroy();
+  });
+});
+
 describe("window", () => {
   it("draws, reads out and tabulates only the last rows", async () => {
     const { plot, live, press } = stage();

@@ -49,13 +49,16 @@ export interface SerializeChartSvgOptions {
  * and the text colours. Made when asked for: built at the top of the module,
  * a bundler would keep it in every page that imports charts-core.
  *
- * A chart in the brand palette re-points its slots and sequential steps at the
- * brand tokens on its root, so a mark painted with a slot changes with both.
- * Its list names the brand tokens in their place, so each mark has one.
+ * A chart in the brand palette re-points its slots and sequential steps: the
+ * first four slots at the brand tokens, the rest at categorical slots 2 on.
+ * Its list names those tokens in their place, so each mark has one.
  */
 const colorTokens = (brand: boolean) => [
   ...(brand
-    ? Array.from({ length: BRAND_SLOTS }, (_, i) => `--color-chart-brand-${i + 1}`)
+    ? [
+        ...Array.from({ length: BRAND_SLOTS }, (_, i) => `--color-chart-brand-${i + 1}`),
+        ...Array.from({ length: CHART_SLOTS - BRAND_SLOTS }, (_, i) => `--color-chart-${i + 2}`),
+      ]
     : Array.from({ length: CHART_SLOTS }, (_, i) => `--color-chart-${i + 1}`)),
   "--color-chart-other",
   "--color-chart-brand",
