@@ -59,6 +59,10 @@ globalThis.IntersectionObserver ??= class {
     return [];
   }
 } as unknown as typeof IntersectionObserver;
+// It also scrolls its track to the current slide, from an effect that can run
+// after its test has finished; jsdom has no scrollTo, and that late throw
+// failed the whole run as an unhandled error on a busy CI runner.
+Element.prototype.scrollTo ??= function scrollTo() {};
 
 let host: HTMLElement;
 // Unmounted, not just removed: a portal (HeaderNav's sheet) lives outside the
