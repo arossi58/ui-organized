@@ -1,5 +1,29 @@
 # @ui-organized/utils
 
+## 4.2.0
+
+### Minor Changes
+
+- 2875f23: Charts take the theme's brand colour. Slot 1 of the chart palette, `--color-chart-1`, is now the brand, so a single-series chart is drawn in the brand.
+  - Slot 1 is the step a primary button rests on, walked to 3:1 on the surfaces when it falls short. `--color-chart-brand` is the same colour.
+  - Slots 2 to 14 are chosen for the brand by the palette's existing checks, so every brand keeps its series apart for colour-blind and full-colour readers. `resolveSemanticColors` and `resolveSemanticRefs` choose them, so the Theme Builder previews and exports them. The shipped CSS holds the palette for `mars`, the default brand, so every chart's colours change in this release.
+  - `--color-chart-other` steps toward contrast from grey 1500 when that is too close to the brand.
+  - New tokens for a brand palette: `--color-chart-brand-1` to `--color-chart-brand-4`, four shades of the brand that stay apart from each other, and `--color-chart-brand-seq-1` to `--color-chart-brand-seq-7`, the sequential scale in the brand's hue. Nothing draws with them yet. A `palette` prop on the charts will switch a chart to them.
+
+  The sequential and diverging scales stay fixed. CHARTS.md explains the checks under "The palette".
+
+- ff1f490: Chart scale tokens, for charts that colour by value, such as heatmaps and choropleth maps.
+  - `--color-chart-seq-1` to `--color-chart-seq-7`: a sequential scale for amounts, least to most. It is one hue, aqua, running away from the surface: pale to dark in light mode, dark to light in dark mode.
+  - `--color-chart-div-1` to `--color-chart-div-9`: a diverging scale for values either side of a middle, such as change. Four steps of red run below a grey midpoint, `--color-chart-div-5`, and four of blue above it.
+  - Each step stays apart from the next for colour-blind and full-colour readers, and the strong ends clear 3:1 on the chart surface. The palest sequential step still shows on the surface under every neutral and tint strength. The midpoint is a `grey.*` step, so it follows the neutral chosen in the Theme Builder; the hues are fixed and don't follow the brand.
+  - `semanticColorMap` carries all sixteen, so the Theme Builder previews and exports them, and `chartPalette.test.ts` holds them to the checks they were chosen by. CHARTS.md explains them under "The scales".
+
+  Nothing in the chart packages draws with them yet, so no theme needs them until a chart that colours by value ships.
+
+### Patch Changes
+
+- 43cce28: The core palette is built lazily enough to tree-shake: an app that imports anything from utils (every library's icon code does) no longer ships all 1,144 palette hexes and their OKLCH conversion. About 6 KB gzip off a typical app.
+
 ## 4.1.0
 
 ### Minor Changes

@@ -1,5 +1,22 @@
 # @ui-organized/vue-table
 
+## 6.4.0
+
+### Patch Changes
+
+- d89bc49: Layout fixes found in the Theme Builder's example app.
+  - Sidebar: the nav no longer shows a scrollbar, which took its width out of the collapsed rail and clipped the selected item. Instead, each edge fades while there are more pages past it.
+  - Data table: columns no longer get narrower than their content at the table's real cell padding. A scaled-up spacing or a `lg` table used to cut the selection checkbox in half and truncate short headers ("O.."). Each column is now at least its padding plus room for its content, and its header label whole (up to 160px), so the table scrolls sideways instead. Pinned columns stay aligned.
+  - Blocks: OnboardingChecklist's check is centred in its circle at any spacing. The Changelog's version column, Checkout's summary, the Locations map and the Reviews summary stick below a sticky HeaderNav rather than under it. The offset is `--block-sticky-offset`, which a page with a taller header can set.
+
+- Updated dependencies [2875f23]
+- Updated dependencies [ff1f490]
+- Updated dependencies [d89bc49]
+- Updated dependencies [2a8597b]
+- Updated dependencies [43cce28]
+  - @ui-organized/utils@4.2.0
+  - @ui-organized/table-core@6.4.0
+
 ## 6.3.0
 
 ### Minor Changes

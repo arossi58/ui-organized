@@ -1,5 +1,39 @@
 # @ui-organized/tokens
 
+## 3.7.0
+
+### Minor Changes
+
+- 2875f23: Charts take the theme's brand colour. Slot 1 of the chart palette, `--color-chart-1`, is now the brand, so a single-series chart is drawn in the brand.
+  - Slot 1 is the step a primary button rests on, walked to 3:1 on the surfaces when it falls short. `--color-chart-brand` is the same colour.
+  - Slots 2 to 14 are chosen for the brand by the palette's existing checks, so every brand keeps its series apart for colour-blind and full-colour readers. `resolveSemanticColors` and `resolveSemanticRefs` choose them, so the Theme Builder previews and exports them. The shipped CSS holds the palette for `mars`, the default brand, so every chart's colours change in this release.
+  - `--color-chart-other` steps toward contrast from grey 1500 when that is too close to the brand.
+  - New tokens for a brand palette: `--color-chart-brand-1` to `--color-chart-brand-4`, four shades of the brand that stay apart from each other, and `--color-chart-brand-seq-1` to `--color-chart-brand-seq-7`, the sequential scale in the brand's hue. Nothing draws with them yet. A `palette` prop on the charts will switch a chart to them.
+
+  The sequential and diverging scales stay fixed. CHARTS.md explains the checks under "The palette".
+
+- ff1f490: Chart scale tokens, for charts that colour by value, such as heatmaps and choropleth maps.
+  - `--color-chart-seq-1` to `--color-chart-seq-7`: a sequential scale for amounts, least to most. It is one hue, aqua, running away from the surface: pale to dark in light mode, dark to light in dark mode.
+  - `--color-chart-div-1` to `--color-chart-div-9`: a diverging scale for values either side of a middle, such as change. Four steps of red run below a grey midpoint, `--color-chart-div-5`, and four of blue above it.
+  - Each step stays apart from the next for colour-blind and full-colour readers, and the strong ends clear 3:1 on the chart surface. The palest sequential step still shows on the surface under every neutral and tint strength. The midpoint is a `grey.*` step, so it follows the neutral chosen in the Theme Builder; the hues are fixed and don't follow the brand.
+  - `semanticColorMap` carries all sixteen, so the Theme Builder previews and exports them, and `chartPalette.test.ts` holds them to the checks they were chosen by. CHARTS.md explains them under "The scales".
+
+  Nothing in the chart packages draws with them yet, so no theme needs them until a chart that colours by value ships.
+
+- 90671da: The Theme Builder's `icons.ts` imports nothing now, so Svelte, Vue and Angular apps can use it as React apps do.
+
+  It used to type its export with `import type { IconConfig } from "@ui-organized/react"`. Dropped into a Svelte, Vue or Angular app, that failed svelte-check, vue-tsc and `ng build`. The file now declares its own `ThemeIconConfig` type, with the same fields and the same values.
+  - **`uiorg theme`** writes `icons.ts` for every library, not only React. The printed provider step imports `iconConfig` from it: spread into React's or Svelte's `IconProvider`, bound field by field on Vue's (`style` is `icon-style` there), or passed to Angular's `provideIconConfig`. A bundle without an `icons.ts` still gets the theme's values printed as props.
+  - **Older bundles:** an `icons.ts` exported before this change is rewritten into the new form with the same settings when the CLI applies it.
+  - **`@ui-organized/tokens/theme-document`** exports `iconsModuleSource`, the generator the Theme Builder and the CLI share, with `ThemeIconSettings`, `DEFAULT_ICON_SETTINGS` and `ICON_LIBRARIES`.
+
+### Patch Changes
+
+- Updated dependencies [2875f23]
+- Updated dependencies [ff1f490]
+- Updated dependencies [43cce28]
+  - @ui-organized/utils@4.2.0
+
 ## 3.6.0
 
 ### Minor Changes

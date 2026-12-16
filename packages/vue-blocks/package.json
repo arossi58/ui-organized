@@ -1,6 +1,6 @@
 {
   "name": "@ui-organized/vue-blocks",
-  "version": "6.3.0",
+  "version": "6.4.0",
   "description": "Vue blocks for the ui-organized design system: marketing and app sections that lay out against their container, the same markup as @ui-organized/react-blocks, styled by @ui-organized/blocks-core.",
   "keywords": [
     "design-system",

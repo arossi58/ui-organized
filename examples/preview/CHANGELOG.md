@@ -1,5 +1,39 @@
 # @ui-organized/example-preview
 
+## 0.0.6
+
+### Patch Changes
+
+- Updated dependencies [d3733e6]
+- Updated dependencies [730aad8]
+- Updated dependencies [8997604]
+- Updated dependencies [7212f40]
+- Updated dependencies [d981384]
+- Updated dependencies [89dce5a]
+- Updated dependencies [2962636]
+- Updated dependencies [2962636]
+- Updated dependencies [3f80ea3]
+- Updated dependencies [451f08e]
+- Updated dependencies [2875f23]
+- Updated dependencies [ff1f490]
+- Updated dependencies [d3733e6]
+- Updated dependencies [d3733e6]
+- Updated dependencies [90671da]
+- Updated dependencies [3409f52]
+- Updated dependencies [bd6a5f8]
+- Updated dependencies [a0ffe55]
+- Updated dependencies [a0484ab]
+- Updated dependencies [336ee1c]
+- Updated dependencies [71af6df]
+- Updated dependencies [ad2ca5b]
+- Updated dependencies [9794b33]
+  - @ui-organized/react@6.4.0
+  - @ui-organized/svelte@6.4.0
+  - @ui-organized/vue@6.4.0
+  - @ui-organized/angular@6.4.0
+  - @ui-organized/tokens@3.7.0
+  - @ui-organized/parity@0.0.5
+
 ## 0.0.5
 
 ### Patch Changes

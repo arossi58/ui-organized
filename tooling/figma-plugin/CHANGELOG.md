@@ -1,5 +1,22 @@
 # @ui-organized/figma-plugin
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [d3733e6]
+- Updated dependencies [451f08e]
+- Updated dependencies [2875f23]
+- Updated dependencies [ff1f490]
+- Updated dependencies [d3733e6]
+- Updated dependencies [d3733e6]
+- Updated dependencies [90671da]
+- Updated dependencies [3409f52]
+- Updated dependencies [43cce28]
+  - @ui-organized/react@6.4.0
+  - @ui-organized/tokens@3.7.0
+  - @ui-organized/utils@4.2.0
+
 ## 0.2.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 {
   "name": "@ui-organized/blocks-core",
-  "version": "6.3.0",
+  "version": "6.4.0",
   "description": "Framework-neutral blocks (marketing and app sections) for the ui-organized design system: the section, container and grid layout, the block class contract and the entire stylesheet.",
   "keywords": [
     "design-system",

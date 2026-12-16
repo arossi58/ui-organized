@@ -1,5 +1,14 @@
 # @ui-organized/mcp
 
+## 6.4.0
+
+### Patch Changes
+
+- d4465dc: An Angular sample follows an input's alias. Tooltip declares `content` with the alias `uioTooltip`, so the React example's `content="Copy to clipboard"` matched no input and the docs showed no Angular sample. It is now `<button uioTooltip="Copy to clipboard">`: an input aliased to the directive's own attribute carries its value there, and any other alias is written as an attribute of its own.
+- 5a0d89a: An Angular sample puts text in a slot when the component takes that content only as a slot. KanbanBoard's `emptyColumn="No cards"` became no sample at all ("needs props Angular hasn't got"), though `UioKanbanBoard` takes it as an `ng-template[uioKanbanBoardEmptyColumn]`. Text still stays a prop wherever the component has an input of that name. An `href` on a directive written on the caller's own `<a>` (TagGroup) is kept too, as the anchor's own attribute, instead of costing the sample.
+- bbafdd8: Svelte, Vue and Angular samples put content in the component's slots instead of passing it as a prop. A Svelte sample writes `{#snippet actions()}`, a Vue sample `<template #actions>`, and an Angular sample the slot's marker element (`<div uioCallToActionActions>`) with the marker in `imports`. Angular samples for blocks with slots, such as CallToAction and Footer, no longer say the component lacks the prop.
+- d8c9277: A Svelte or Vue sample puts text in a slot when the component takes that content only as a slot. KanbanBoard's `emptyColumn="No cards"` became `{#snippet emptyColumn()}No cards{/snippet}` in Svelte and `<template #empty-column>No cards</template>` in Vue, where it used to be an attribute that Svelte rejects and Vue ignores. CallToAction's `actions` text goes in its slot the same way. Text still stays a prop wherever a prop of that name takes text, such as a chart's `description` or Input's `startAddon`.
+
 ## 6.3.0
 
 ### Minor Changes

@@ -1,5 +1,71 @@
 # @ui-organized/angular
 
+## 6.4.0
+
+### Minor Changes
+
+- d3733e6: Accordion takes a `headingLevel`, from 2 to 6, in React, Svelte, Vue and Angular. Every item's trigger sits in a heading of that level, so an accordion under an `h3` can set 4 and keep the page's outline in order. It defaults to 3, the level every item had before. Angular exports the `AccordionHeadingLevel` type.
+
+  FAQ passes its Accordion one level below its own title, so the questions now sit under it in the outline. Under the default `h2` title they are `h3`, as before. Under an `h3` title they move from `h3` to `h4`.
+
+- 2962636: Angular's Tabs and Accordion take a template for a label. `TabItem.label` and `AccordionItem.title` accept a `TemplateRef` as well as a string, so a trigger can hold an icon before its text. A string renders as it did before.
+- 2962636: Angular's Tooltip has a `triggerClass` input. It is on by default, which keeps `tooltip__trigger` on the host as before. Set `[triggerClass]="false"` on a host that is already a control with its own layout, and the host carries no trigger styling.
+- d3733e6: Every Marquee has a pause button, in React, Svelte, Vue and Angular, so its motion can be stopped without a pointer (WCAG 2.2.2).
+  - **The button** sits in the marquee's trailing corner, over the surface it fades into, and holds the marquee paused until it is pressed again. It is named "Pause marquee" and "Play marquee" by default. `pauseLabel` and `playLabel` name it for what it holds.
+  - **`defaultPaused`** now starts the marquee as if the button had been pressed, so the button offers Play.
+  - **`pauseOnInteraction`** still stops the motion while the row is hovered or focused, but only while that lasts. Pressing Play under the pointer plays it. In Angular, hover and focus no longer write the `paused` model, which is now the button's state alone.
+  - **Copies are inert.** The copies that fill the loop were hidden from the accessibility tree. Now they are out of the tab order too, so a link in an item is reached once.
+  - **Reduced motion** drops the button with the animation, since nothing moves.
+  - **Clipping moves to the viewport.** The root no longer clips, so the button can overhang a row shorter than itself with its whole focus ring. A consumer's style that relied on the root's `overflow: hidden` should move to `.marquee__viewport`.
+
+  core exports the default names as `MARQUEE_PAUSE_LABEL` and `MARQUEE_PLAY_LABEL`, and styles the button as `.marquee__control`.
+
+  Testimonials' marquee uses the Marquee's button in place of its own row above the cards, with the same `pauseLabel` and `playLabel`. blocks-core drops the `.block-testimonials__track` and `.block-testimonials__controls` rules.
+
+### Patch Changes
+
+- 730aad8: `uio-alert-dialog` takes a `panelClass` for its panel, as `uio-sheet` does. A Select now tries the other alignment before the other side, so a list under a trigger at the viewport's end opens `bottom-end`, as Ark's does.
+- 8997604: A press on the AngleSlider's dial focuses its thumb, as in the other three libraries, so the arrow keys work straight after a click. The thumb is focused a frame later and without a focus ring, as zag does.
+- 7212f40: RadioGroup, RadioCardGroup and CheckboxCardGroup items report `data-hover` on `pointermove` and clear it on `pointerleave`, as Checkbox and Switch already do, so an item that slides under a pointer standing still no longer shows hover.
+- d981384: A Menu opened from its trigger with Enter, Space or ArrowDown highlights its first item, and with ArrowUp its last, as zag does in the other three libraries. A click still opens it with nothing highlighted. This includes KanbanBoard's Move menu.
+- 89dce5a: The Angular packages are built with strict null checks, so their published types keep `| null` and `| undefined`. A strict app can bind `[(zoomRange)]` to a `signal<ChartZoomRange | null>(null)`, and a nullable signal to `description`, `syncId` or `view`, without TS2322.
+
+  Inputs bound under another name, such as `[disabled]` and `[readOnly]`, are public, so an app with `strictInputAccessModifiers` (the `ng new` default) can bind them without TS2445.
+
+  In a strict app, `(valueChange)` on Select, Tabs and SegmentedControl now types `$event` as `T | undefined`, which is what it always emitted: the event shares its name with the `value` model, which can be cleared. A handler that takes only `T` needs a guard (`$event !== undefined && pick($event)`).
+
+- 3f80ea3: Menu takes a `lazy` input that puts its popup in the document only while it is open, as React's `{open && <MenuContent>}` does; without it a menu still attaches once and hides while closed, as Ark's does.
+
+  CollapsibleTrigger takes a `bare` input that leaves off `collapsible__trigger` and `text-emphasis-body-large`, matching React's `CollapsibleTrigger render={<button />}`.
+
+  Checkbox, Switch and Radio report `data-hover` on `pointermove` and clear it on `pointerleave`, as zag does, so a control that slides under a pointer standing still no longer shows hover.
+
+  TextArea takes a `maxLength` input, written as the control's `maxlength`, and its `value` is a two-way `model()`, as on Input.
+
+  PromptInput has `aria-disabled` on an empty send button from its first render (a server render included), and `label`, `submitLabel` and `stopLabel` bound to `undefined` keep their defaults ("Stop" for `stopLabel`), as Tag's `removeLabel` does.
+
+- 451f08e: Tested against the Ark UI a fresh install gets, and requires it: `@ark-ui/react` and `@ark-ui/vue` ^5.40.3, `@ark-ui/svelte` ^5.25.4 (zag 1.49.2). Angular renders what zag 1.49.2 renders:
+  - **ColorPicker:** the trigger is labelled by the label and itself (`aria-labelledby="<label> <trigger>"`), and the popup by the label, only when there is a label. A picker without one no longer points `aria-labelledby` at a label that isn't there.
+  - **Editable:** with `activationMode` `click` or `dblclick` the preview is a `role="button"` (named by its text, no `aria-label`), and Enter or Space starts an edit.
+  - **SignaturePad:** a read-only pad marks its root, control and clear button `data-readonly`, and its clear button does nothing.
+
+- d3733e6: Marquee items now sit one `spacing` apart, as documented. They sat two apart, because the gap between items and a margin on each side of every item added up. The margin is gone in all four libraries.
+
+  Also fixed: every pass of a marquee jumped back by one `spacing`, where one copy of the items met the next. The space between copies is now part of each copy, so a pass ends where the next began.
+
+  In the blocks, LogoCloud's logos stay four `space-06` steps apart, and Testimonials' cards stay `space-06` apart.
+
+- Updated dependencies [2875f23]
+- Updated dependencies [ff1f490]
+- Updated dependencies [d3733e6]
+- Updated dependencies [d3733e6]
+- Updated dependencies [d89bc49]
+- Updated dependencies [163421f]
+- Updated dependencies [d68acd8]
+- Updated dependencies [43cce28]
+  - @ui-organized/utils@4.2.0
+  - @ui-organized/core@6.4.0
+
 ## 6.3.0
 
 ### Minor Changes

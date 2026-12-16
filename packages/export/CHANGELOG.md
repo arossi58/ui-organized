@@ -1,5 +1,16 @@
 # @ui-organized/export
 
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies [2875f23]
+- Updated dependencies [ff1f490]
+- Updated dependencies [90671da]
+  - @ui-organized/tokens@3.7.0
+  - @ui-organized/resolver@0.1.8
+  - @ui-organized/token-io@0.1.8
+
 ## 0.3.0
 
 ### Minor Changes
