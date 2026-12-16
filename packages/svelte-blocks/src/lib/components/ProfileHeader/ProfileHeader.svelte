@@ -17,7 +17,6 @@
     blockToneAttributes,
     cx,
     profileDetailKey,
-    profileStatKey,
   } from "@ui-organized/blocks-core";
   import BlockLinkButton from "../../internal/BlockLinkButton.svelte";
   import type { ProfileHeaderProps } from "../../types.js";
@@ -117,7 +116,7 @@
     {#if stats != null && stats.length > 0}
       <div class="block-profile-header__stats" role="group" aria-label={statsLabel}>
         <dl class="block-profile-header__stat-list">
-          {#each stats as stat (profileStatKey(stat))}
+          {#each stats as stat, index (index)}
             <div class="block-profile-header__stat">
               <dt class="block-profile-header__stat-label text-default-body-small">{stat.label}</dt>
               <dd class="block-profile-header__stat-value text-strong-body-large">

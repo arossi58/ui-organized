@@ -132,9 +132,9 @@
   overflow-wrap: anywhere;
 }
 
-/* The title's link reads as the title. Two classes, over the Button's own in
-   either import order. */
-.block-checkout__line-title > .block-checkout__link {
+/* The title's link reads as the title. Three classes, over the Button's two
+   (`.btn:is(.btn--link, .btn--link-neutral)`) in either import order. */
+.block-checkout .block-checkout__line-title > .block-checkout__link {
   display: inline;
   block-size: auto;
   min-block-size: 0;

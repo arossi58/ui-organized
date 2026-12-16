@@ -130,8 +130,9 @@
 /* ─── a linked entry ───────────────────────────────────────────────────── */
 
 /* The title is the link, set as the title rather than as a button: it wraps,
-   and keeps the title's type and colour. Two classes, over Button's own. */
-.block-entry .block-entry__link {
+   and keeps the title's type and colour. Three classes, over Button's two
+   (`.btn:is(.btn--link, .btn--link-neutral)`) in either import order. */
+.block-entry .block-entry__title > .block-entry__link {
   display: inline;
   border: 0;
   color: inherit;

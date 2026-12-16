@@ -92,7 +92,7 @@
           "block-locations__list",
         )}
       >
-        {#each locations as location (locationKey(location))}
+        {#each locations as location, index (location.id ?? index)}
           {@const id = locationKey(location)}
           {@const isSelected = chosen === id}
           <li class={cx("block-location", isSelected && "block-location--selected")}>

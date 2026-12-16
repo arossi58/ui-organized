@@ -15,7 +15,6 @@
     blockTeamStyles,
     cx,
     teamColumns,
-    teamMemberKey,
     teamWallLink,
   } from "@ui-organized/blocks-core";
   import BlockHeader from "../../internal/BlockHeader.svelte";
@@ -142,7 +141,7 @@
         "block-team__list",
       )}
     >
-      {#each members as person (teamMemberKey(person))}
+      {#each members as person, index (person.id ?? index)}
         <li class="block-team__item">
           {#if variant === "cards"}
             <Card padding="none" class="block-team__card">

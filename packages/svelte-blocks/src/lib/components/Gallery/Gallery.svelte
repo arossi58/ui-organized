@@ -14,7 +14,6 @@
     blockGalleryListStyles,
     blockGalleryStyles,
     cx,
-    galleryImageKey,
     galleryKeyIndex,
     returnGalleryFocus,
   } from "@ui-organized/blocks-core";
@@ -156,7 +155,7 @@
             {label}
             bind:page
             slides={images.map((image, at) => ({
-              id: galleryImageKey(image),
+              id: image.id ?? String(at),
               content: figures[at],
             }))}
           />
@@ -164,7 +163,7 @@
       </EachSnippet>
     {:else}
       <ul class={blockGalleryListStyles({ variant, columns })}>
-        {#each images as image, at (galleryImageKey(image))}
+        {#each images as image, at (image.id ?? at)}
           <li class="block-gallery__item">{@render figure(image, at)}</li>
         {/each}
       </ul>
@@ -190,7 +189,7 @@
               page={current}
               onPageChange={(next) => (index = next)}
               slides={images.map((image, at) => ({
-                id: galleryImageKey(image),
+                id: image.id ?? String(at),
                 content: views[at],
               }))}
             />

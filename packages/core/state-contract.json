@@ -1649,6 +1649,7 @@
       },
       "classes": [
         "field--lg",
+        "field--sm",
         "textarea-field__control"
       ],
       "runtime": []

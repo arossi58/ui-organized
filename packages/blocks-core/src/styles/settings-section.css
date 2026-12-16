@@ -39,13 +39,16 @@
   color: var(--color-content-primary);
 }
 
-.block-settings-section__layout {
+/* Two classes: in a card the layout is a Card too, whose `display` and `gap`
+   must lose in either import order. A port imports a component's CSS from
+   its JS, so the bundler can put the Card's after this. */
+.block-settings-section .block-settings-section__layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-space-06);
 }
 
-/* Two classes, over the Card's own padding and gap in either import order. */
+/* Three classes, over the Card's own padding and the two-class rule above. */
 .block-settings-section .block-settings-section__layout.card {
   padding: var(--spacing-space-06);
   /* The Card clips its content, which would cut a focus ring at its edge. */

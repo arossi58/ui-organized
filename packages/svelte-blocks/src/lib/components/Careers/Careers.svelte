@@ -16,7 +16,6 @@
     blockCareersStyles,
     careersCount,
     careersFilter,
-    careersJobKey,
     cx,
     filterCountLabel,
     filterTabId,
@@ -178,7 +177,7 @@
       </div>
     {/if}
     <ul class="block-careers__list">
-      {#each group.jobs as job, index (careersJobKey(job) || String(index))}
+      {#each group.jobs as job, index (job.id ?? index)}
         {@render jobRow(job, jobLevel)}
       {/each}
     </ul>

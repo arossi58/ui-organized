@@ -9,7 +9,7 @@
   same markup.
 -->
 <script lang="ts" generics="Item extends AwardItem">
-  import { awardKey, awardsColumns, blockAwardsStyles, cx } from "@ui-organized/blocks-core";
+  import { awardsColumns, blockAwardsStyles, cx } from "@ui-organized/blocks-core";
   import BlockHeader from "../../internal/BlockHeader.svelte";
   import BlockLinkButton from "../../internal/BlockLinkButton.svelte";
   import Section from "../Section/Section.svelte";
@@ -49,7 +49,7 @@
         variant === "grid" && `block-awards__list--cols-${columns ?? awardsColumns(items.length)}`,
       )}
     >
-      {#each items as item, index (awardKey(item))}
+      {#each items as item, index (item.id ?? index)}
         {@const linked = item.href != null}
         <li class={cx("block-awards__item", linked && "block-awards__item--linked")}>
           {#if item.logo != null && itemLogo}

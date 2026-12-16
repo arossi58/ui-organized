@@ -15,7 +15,6 @@
     blockToneAttributes,
     cx,
     linkPageItemIntent,
-    linkPageItemKey,
   } from "@ui-organized/blocks-core";
   import BlockLinkButton from "../../internal/BlockLinkButton.svelte";
   import type { LinkPageProps } from "../../types.js";
@@ -68,7 +67,7 @@
     {#if links.length > 0}
       <nav class="block-link-page__nav" aria-label={linksLabel}>
         <ul class="block-link-page__links">
-          {#each links as item (linkPageItemKey(item))}
+          {#each links as item, index (item.id ?? index)}
             <li class="block-link-page__item">
               <BlockLinkButton
                 link={item}
@@ -94,7 +93,7 @@
     {/if}
     {#if socials != null && socials.length > 0}
       <ul class="block-link-page__socials" aria-label={socialsLabel}>
-        {#each socials as social (linkPageItemKey(social))}
+        {#each socials as social, index (social.id ?? index)}
           <li>
             {#if social.icon != null}
               <BlockLinkButton

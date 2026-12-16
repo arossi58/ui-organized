@@ -129,9 +129,20 @@
 .block-comparison__feature,
 .block-comparison__value {
   padding: var(--spacing-space-04);
-  font-weight: inherit;
   text-align: center;
   vertical-align: middle;
+}
+
+/* A plan's description is left out: its type class sets its weight, and a
+   rule as heavy as that class here would win or lose on import order. */
+.block-comparison__corner,
+.block-comparison__plan,
+.block-comparison__action,
+.block-comparison__group-title,
+.block-comparison__group-cell,
+.block-comparison__feature,
+.block-comparison__value {
+  font-weight: inherit;
 }
 
 /* The feature column, held at the start as the plans scroll under it. */

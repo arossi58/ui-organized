@@ -16,7 +16,6 @@
     formatReviewAverage,
     reviewDistribution,
     reviewDistributionLabel,
-    reviewKey,
     reviewRatingLabel,
     reviewStars,
   } from "@ui-organized/blocks-core";
@@ -111,7 +110,7 @@
         <div class="block-reviews__main">
           {#if reviews.length > 0}
             <ul class="block-reviews__list">
-              {#each reviews as review (reviewKey(review))}
+              {#each reviews as review, index (review.id ?? index)}
                 <li class="block-review">
                   <article class="block-review__article">
                     <div class="block-review__header">

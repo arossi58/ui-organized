@@ -113,9 +113,10 @@
   display: inline-flex;
 }
 
-/* The stars are shown, never set: no pointer, as on any picture. Two classes,
-   over RatingGroup's own cursor in either import order. */
-.block-reviews__stars .rating-group__item {
+/* The stars are shown, never set: no pointer, as on any picture. Three
+   classes, over RatingGroup's two (`.rating-group__item[data-readonly]`) in
+   either import order. */
+.block-reviews .block-reviews__stars .rating-group__item {
   cursor: default;
 }
 

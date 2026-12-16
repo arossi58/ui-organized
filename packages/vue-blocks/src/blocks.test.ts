@@ -576,6 +576,22 @@ describe("BlockHeader", () => {
   });
 });
 
+describe("eyebrow, removed in 6.4.0", () => {
+  // Declared as `never` so vue-tsc rejects it (NoEyebrow.fixture.vue). Being
+  // declared also keeps it out of `$attrs`: an old `eyebrow` is dropped, never
+  // drawn on the block's root as an attribute.
+  it.each([
+    ["Awards", Awards, { title: "Won", items: [] }],
+    ["FAQ", FAQ, { title: "Questions", items: [] }],
+    ["SplitSection", SplitSection, { title: "Split" }],
+    ["Contact", Contact, { title: "Talk", fields: [] }],
+  ] as const)("%s drops it", (_, component, props) => {
+    const root = mount(component as Component, { ...props, eyebrow: "Old" });
+    expect(root.hasAttribute("eyebrow")).toBe(false);
+    expect(host!.innerHTML).not.toContain("Old");
+  });
+});
+
 describe("SplitSection", () => {
   const TEXT = { title: "See every order", description: "Live." };
 

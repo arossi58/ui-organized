@@ -13,7 +13,6 @@
   import {
     blockBlogPostsStyles,
     blockGridStyles,
-    blogPostKey,
     blogPostLayout,
     blogPostsColumns,
     cx,
@@ -97,7 +96,7 @@
           "block-blog-posts__list",
         )}
       >
-        {#each posts as post, index (blogPostKey(post, index))}
+        {#each posts as post, index (post.id ?? index)}
           {@const layout = blogPostLayout(variant, index)}
           <li
             class={cx(

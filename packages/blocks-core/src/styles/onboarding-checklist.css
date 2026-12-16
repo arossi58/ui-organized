@@ -108,7 +108,9 @@
   text-underline-offset: 0.2em;
 }
 
-.block-onboarding-checklist__chevron {
+/* Two classes: the chevron is an Icon, whose `color: inherit` must lose in
+   either import order. */
+.block-onboarding-checklist .block-onboarding-checklist__chevron {
   flex: none;
   color: var(--color-content-secondary);
   transition: transform 150ms ease;

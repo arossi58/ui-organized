@@ -80,8 +80,9 @@
 
 /* The title is the link, set as the title rather than as a button: it wraps,
    and keeps the title's type and colour, with no border to push it off the
-   line the issuer starts on. Two classes, over Button's own. */
-.block-awards .block-awards__link {
+   line the issuer starts on. Three classes, over Button's two
+   (`.btn:is(.btn--link, .btn--link-neutral)`) in either import order. */
+.block-awards .block-awards__title > .block-awards__link {
   display: inline;
   border: 0;
   color: inherit;

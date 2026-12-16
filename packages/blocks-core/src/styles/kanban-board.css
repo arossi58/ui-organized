@@ -108,13 +108,14 @@
   align-items: start;
   gap: var(--spacing-space-03);
   margin: 0;
-  /* Room for a focus ring at the edges, which the scroller would clip. */
-  padding: var(--spacing-space-01);
-  margin-inline: calc(-1 * var(--spacing-space-01));
+  /* Room above and below for a focus ring, which the scroller would clip. Not
+     at the sides: nothing focusable reaches a column's edge, and a scroller
+     drawn past the board's edges widened the page wherever the board met the
+     edge of the screen. */
+  padding: var(--spacing-space-01) 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--spacing-space-01);
   list-style: none;
 }
 

@@ -140,8 +140,9 @@
 /* ─── a linked product ─────────────────────────────────────────────────── */
 
 /* The title is the link, set as the title rather than as a button: it wraps,
-   and keeps the title's type and colour. Two classes, over Button's own. */
-.block-product-card .block-product-card__link {
+   and keeps the title's type and colour. Three classes, over Button's two
+   (`.btn:is(.btn--link, .btn--link-neutral)`) in either import order. */
+.block-product-card .block-product-card__title > .block-product-card__link {
   display: inline;
   border: 0;
   color: inherit;
