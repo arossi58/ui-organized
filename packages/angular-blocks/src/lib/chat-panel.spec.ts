@@ -243,7 +243,7 @@ describe("ChatPanel", () => {
     expect([...end!.classList]).toContain("message--end");
     expect(end!.querySelector(".message__header, .message__avatar")).toBeNull();
     expect([...end!.querySelector(".bubble")!.classList]).toContain("bubble--error");
-    expect(text(end!.querySelector(".block-chat-panel__message-error"))).toBe("Not sent");
+    expect(end!.querySelector(".block-chat-panel__message-error")!.textContent).toBe("Not sent");
     // No date and no actions: no footer.
     expect(end!.querySelector(".message__footer")).toBeNull();
   });
@@ -460,9 +460,11 @@ describe("ChatPanel", () => {
       ),
       { ...INIT, status: "error" },
     );
-    expect(text(el(".block-chat-panel__error"))).toBe("Couldn't send");
+    // Untrimmed: a space in the empty alert gives it a line box, and the
+    // composer grows by it.
+    expect(el(".block-chat-panel__error").textContent).toBe("Couldn't send");
     await set("status", "streaming");
-    expect(text(el(".block-chat-panel__error"))).toBe("");
+    expect(el(".block-chat-panel__error").textContent).toBe("");
     const submit = el(".prompt-input__submit");
     expect(submit.getAttribute("aria-label")).toBe("Stop it");
     await click(submit);

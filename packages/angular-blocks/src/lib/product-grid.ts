@@ -143,7 +143,7 @@ export class UioProductGridProductActions {
                         [label]="order.label"
                         [options]="order.options"
                         [value]="sortValue() ?? defaultSortValue()"
-                        (valueChange)="sortChange.emit($event)"
+                        (valueChange)="$event !== undefined && sortChange.emit($event)"
                       ></div>
                     </div>
                   }

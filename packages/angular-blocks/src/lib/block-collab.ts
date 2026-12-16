@@ -63,7 +63,7 @@ import {
 })
 export class BlockPersonAvatar extends UioAvatar {
   override readonly size = input<AvatarSize>("sm");
-  override readonly alt = input<string>("");
+  override readonly alt = input<string | undefined>("");
 }
 
 /**
@@ -89,7 +89,7 @@ export class BlockPersonAvatar extends UioAvatar {
 })
 export class BlockUnreadCount extends UioTag {
   override readonly variant = input<TagVariant>("brand");
-  override readonly appearance = input<TagAppearance>("solid");
+  override readonly appearance = input<TagAppearance | undefined>("solid");
   override readonly size = input<TagSize>("sm");
   /** The number, drawn and hidden from assistive technology. */
   readonly count = input.required<number>();

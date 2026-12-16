@@ -165,7 +165,7 @@ interface IntegrationEntry {
                     [aria-label]="filterLabel()"
                     [items]="filterItems()"
                     [value]="filterValue()"
-                    (valueChange)="onFilterChange($event)"
+                    (valueChange)="$event !== undefined && onFilterChange($event)"
                   ></div>
                 </div>
               }

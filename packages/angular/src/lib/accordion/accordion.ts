@@ -192,7 +192,7 @@ export class UioAccordion extends UioPart {
    * other library emits and which `.accordion--*` rules would then be free to
    * pick up. Same split, for the same reason, as `UioSwitch`'s `disabledInput`.
    */
-  protected readonly disabledInput = input(false, {
+  readonly disabledInput = input(false, {
     alias: "disabled",
     transform: booleanAttribute,
   });

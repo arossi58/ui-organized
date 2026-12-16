@@ -168,6 +168,39 @@ describe("UioMenu", () => {
     fixture.destroy();
   });
 
+  it("opened from the keyboard, highlights an end, as zag does", async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    for (const [key, index] of [
+      ["Enter", 0],
+      [" ", 0],
+      ["ArrowDown", 0],
+      ["ArrowUp", 1],
+    ] as const) {
+      const { fixture, trigger, items, content } = render();
+      const keydown = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+      trigger.dispatchEvent(keydown);
+      fixture.detectChanges();
+      // Prevented, or Enter and Space would also click the trigger shut.
+      expect(keydown.defaultPrevented).toBe(true);
+      await frame();
+      fixture.detectChanges();
+      expect(content().getAttribute("data-state")).toBe("open");
+      expect(items()[index]!.hasAttribute("data-highlighted"), key).toBe(true);
+      expect(content().getAttribute("aria-activedescendant")).toBe(items()[index]!.id);
+      fixture.destroy();
+    }
+  });
+
+  it("opened with a click, highlights nothing", async () => {
+    const { fixture, trigger, items } = render();
+    trigger.click();
+    fixture.detectChanges();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    fixture.detectChanges();
+    expect(items().some((item) => item.hasAttribute("data-highlighted"))).toBe(false);
+    fixture.destroy();
+  });
+
   it("with lazy, is in the document only while open", () => {
     // React's `{open && <MenuContent>}`: a closed menu leaves no popup behind,
     // so the first positioner on a page of many menus is the open one.

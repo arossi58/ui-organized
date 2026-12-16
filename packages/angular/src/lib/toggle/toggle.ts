@@ -109,7 +109,7 @@ export class UioToggle extends UioPart implements OnInit, OnDestroy {
   readonly icon = input<IconName | IconGlyph | undefined>(undefined);
   readonly size = input<ToggleSize>("md");
 
-  protected readonly disabledInput = input(false, {
+  readonly disabledInput = input(false, {
     alias: "disabled",
     transform: booleanAttribute,
   });

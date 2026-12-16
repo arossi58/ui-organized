@@ -400,7 +400,7 @@ export class UioCombobox
   readonly openChange = output<boolean>();
 
   /** `disabled` comes from the caller *or* from a reactive form's disabled state. */
-  protected readonly disabledInput = input(false, {
+  readonly disabledInput = input(false, {
     alias: "disabled",
     transform: booleanAttribute,
   });

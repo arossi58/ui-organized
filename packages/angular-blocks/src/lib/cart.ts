@@ -83,7 +83,7 @@ export class UioCartFooter {}
       [min]="1"
       [max]="max()"
       [value]="draft()"
-      (valueChange)="change($event)"
+      (valueChange)="$event !== undefined && change($event)"
     ></div>
   `,
   host: {

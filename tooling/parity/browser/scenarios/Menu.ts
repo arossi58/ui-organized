@@ -28,6 +28,24 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: [part("menu", "positioner")],
   },
+  /**
+   * Opened from the keyboard, the menu highlights an end at once, as zag does:
+   * Enter, Space and ArrowDown the first item, ArrowUp the last. A click opens
+   * it with nothing highlighted (the "open" case above).
+   */
+  ...(["Enter", "ArrowUp"] as const).map(
+    (key): BrowserScenario => ({
+      component: "Menu",
+      name: `opened with ${key}`,
+      steps: [
+        { do: "focus", target: part("menu", "trigger") },
+        { do: "press", key },
+        { do: "awaitFocus", target: part("menu", "content") },
+        { do: "wait", target: `${part("menu", "item")}[data-highlighted]` },
+      ],
+      regions: [part("menu", "positioner"), "#mount"],
+    }),
+  ),
   {
     component: "Menu",
     name: "item chosen",

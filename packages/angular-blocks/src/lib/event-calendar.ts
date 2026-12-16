@@ -251,7 +251,7 @@ interface AgendaModel {
               [aria-label]="viewLabel()"
               [items]="viewItems()"
               [value]="shown()"
-              (valueChange)="chooseView($event)"
+              (valueChange)="$event !== undefined && chooseView($event)"
             ></div>
           </div>
         }

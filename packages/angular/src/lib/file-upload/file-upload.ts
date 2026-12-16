@@ -384,7 +384,7 @@ export class UioFileUpload extends UioPart {
   /** A failed file's retry button was pressed. */
   readonly retry = output<File>();
 
-  protected readonly disabledInput = input(false, {
+  readonly disabledInput = input(false, {
     alias: "disabled",
     transform: booleanAttribute,
   });

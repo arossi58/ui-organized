@@ -250,13 +250,13 @@ export class UioNumberField extends UioPart implements ControlValueAccessor {
    * read-only stays the input's own native attribute. Same split, for the same
    * reason, as `disabledInput` on `UioAccordion`.
    */
-  protected readonly readOnlyInput = input(false, {
+  readonly readOnlyInput = input(false, {
     alias: "readOnly",
     transform: booleanAttribute,
   });
 
   /** `disabled` comes from the caller *or* from a reactive form's disabled state. */
-  protected readonly disabledInput = input(false, {
+  readonly disabledInput = input(false, {
     alias: "disabled",
     transform: booleanAttribute,
   });

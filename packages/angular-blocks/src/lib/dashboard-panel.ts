@@ -141,7 +141,7 @@ interface StatEntry {
                     [label]="range()!.label"
                     [options]="range()!.options"
                     [value]="chosen()"
-                    (valueChange)="chooseRange($event)"
+                    (valueChange)="$event !== undefined && chooseRange($event)"
                   ></div>
                 } @else {
                   <div
@@ -150,7 +150,7 @@ interface StatEntry {
                     [aria-label]="range()!.label"
                     [items]="range()!.options"
                     [value]="chosen()"
-                    (valueChange)="chooseRange($event)"
+                    (valueChange)="$event !== undefined && chooseRange($event)"
                   ></div>
                 }
               </div>

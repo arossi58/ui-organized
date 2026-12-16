@@ -195,7 +195,7 @@ export class UioScrollArea extends UioPart implements AfterViewInit, OnDestroy {
    * same `xInput`-aliased-to-`x` split `UioSwitch` and `UioTabs` use, and for
    * the same reason: the two meanings collide on one name.
    */
-  protected readonly orientationInput = input<ScrollAreaOrientation>("vertical", {
+  readonly orientationInput = input<ScrollAreaOrientation>("vertical", {
     alias: "orientation",
   });
 

@@ -281,7 +281,7 @@ export class UioCheckoutSectionContent {
                         [name]="group.name"
                         [options]="group.options"
                         [value]="current()[group.name] ?? ''"
-                        (valueChange)="change(group.name, $event)"
+                        (valueChange)="$event !== undefined && change(group.name, $event)"
                         [error]="shown()[group.name]"
                       ></div>
                     </div>

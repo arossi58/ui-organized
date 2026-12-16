@@ -75,7 +75,7 @@ import type { ContactField, ContactTopics } from "./types";
             [disabled]="busy()"
             [items]="topicItems()"
             [value]="topicValue()"
-            (valueChange)="onTopicValue($event)"
+            (valueChange)="$event !== undefined && onTopicValue($event)"
           ></div>
         </div>
       }

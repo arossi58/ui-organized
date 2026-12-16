@@ -144,7 +144,7 @@ export class UioCategoryFiltersContent {}
               [aria-label]="view.group.label"
               [options]="view.options"
               [value]="chosenIn(view.group)[0] ?? ''"
-              (valueChange)="choose(view.group, $event, radio)"
+              (valueChange)="$event !== undefined && choose(view.group, $event, radio)"
             ></div>
           }
           @default {

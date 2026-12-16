@@ -449,9 +449,11 @@ interface MessageEntry {
                 <div uioBubble [variant]="entry.variant">{{ entry.message.text }}</div>
               }
               @if (entry.message.error != null) {
-                <p class="block-chat-panel__message-error text-default-body-small">
-                  {{ entry.message.error }}
-                </p>
+                <!-- [textContent]: no whitespace around the text, as React has none. -->
+                <p
+                  class="block-chat-panel__message-error text-default-body-small"
+                  [textContent]="entry.message.error"
+                ></p>
               }
               @if (entry.message.date != null || entry.actions) {
                 <div uioMessageFooter>
@@ -527,9 +529,12 @@ interface MessageEntry {
         @if (disabled() && disabledNote() != null) {
           <p class="block-chat-panel__note text-default-body-small">{{ disabledNote() }}</p>
         }
-        <p class="block-chat-panel__error text-default-body-small" role="alert">
-          {{ status() === "error" ? errorMessage() : "" }}
-        </p>
+        <!-- [textContent]: a space in an empty alert gives it a line box, 8px of it. -->
+        <p
+          class="block-chat-panel__error text-default-body-small"
+          role="alert"
+          [textContent]="status() === 'error' ? (errorMessage() ?? '') : ''"
+        ></p>
       </div>
     </div>
     @if (split() && aside()) {

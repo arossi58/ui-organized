@@ -101,7 +101,7 @@ export abstract class UioDateFieldBase
    */
   readonly value = model("");
 
-  protected readonly disabledInput = input(false, {
+  readonly disabledInput = input(false, {
     alias: "disabled",
     transform: booleanAttribute,
   });

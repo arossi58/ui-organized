@@ -179,7 +179,7 @@ export class UioResourcePageEditContent {}
                     uioTabs
                     [tabs]="tabs()"
                     [value]="tabValue()"
-                    (valueChange)="chooseView($event)"
+                    (valueChange)="$event !== undefined && chooseView($event)"
                   ></div>
                 </div>
               </div>

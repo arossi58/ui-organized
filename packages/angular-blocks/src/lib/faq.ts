@@ -63,7 +63,7 @@ const sameIds = (a: readonly string[] | undefined, b: readonly string[] | undefi
             [items]="accordionItems()"
             [multiple]="multiple()"
             [value]="openIds()"
-            (valueChange)="onValueChange($event)"
+            (valueChange)="$event !== undefined && onValueChange($event)"
             [variant]="accordionVariant()"
             [size]="'lg'"
             [headingLevel]="questionLevel()"

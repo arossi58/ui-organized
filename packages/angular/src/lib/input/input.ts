@@ -204,7 +204,7 @@ export class UioInput extends UioPart implements ControlValueAccessor {
    * `readonly` attribute is already on the element the stylesheet selects.
    * Mark the whole field read-only with `<div uioField readOnly>`.
    */
-  protected readonly readOnlyInput = input(false, {
+  readonly readOnlyInput = input(false, {
     alias: "readOnly",
     transform: booleanAttribute,
   });
@@ -272,7 +272,7 @@ export class UioInput extends UioPart implements ControlValueAccessor {
   );
 
   /** `disabled` comes from the caller *or* from a reactive form's disabled state. */
-  protected readonly disabledInput = input(false, {
+  readonly disabledInput = input(false, {
     alias: "disabled",
     transform: booleanAttribute,
   });

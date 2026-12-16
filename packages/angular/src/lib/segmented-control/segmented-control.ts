@@ -183,7 +183,7 @@ export class UioSegmentedControl extends UioPart implements ControlValueAccessor
   readonly ariaLabel = input<string | undefined>(undefined, { alias: "aria-label" });
 
   /** `disabled` comes from the caller *or* from a reactive form's disabled state. */
-  protected readonly disabledInput = input(false, {
+  readonly disabledInput = input(false, {
     alias: "disabled",
     transform: booleanAttribute,
   });

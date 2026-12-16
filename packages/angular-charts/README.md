@@ -30,11 +30,20 @@ stylesheet to `angular.json`'s `styles`, after the component styles:
 Unovis sanitises SVG strings with `striptags`, which is CommonJS. Without the
 second line, `ng build` warns about it on every build.
 
-A page that draws many charts, or charts beside the marketing blocks, can pass
-the Angular CLI's default `initial` budget (500 kB warning, 1 MB error): a test
-app with fourteen charts, a data table and thirteen blocks came to about 2 MB.
-Lazy-load chart-heavy routes, or raise the budget in `angular.json` under
-`configurations › production › budgets`.
+Expect `ng build` to go over the Angular CLI's default `initial` budget (500 kB
+warning, 1 MB error). A new app with one chart and the charts and blocks
+stylesheets already fails it, and a test app with fourteen charts, a data table
+and thirteen blocks came to about 2 MB. Raise the budget in `angular.json`
+under `configurations › production › budgets` to what the Angular starter
+uses:
+
+```json
+"budgets": [
+  { "type": "initial", "maximumWarning": "2MB", "maximumError": "2.5MB" }
+]
+```
+
+Or lazy-load the chart-heavy routes.
 
 A `MapChart` takes its shapes as TopoJSON in `topology`.
 `@ui-organized/charts-core/maps` has the world's countries and the US states;

@@ -5,7 +5,7 @@ import {
   effect,
   inject,
   input,
-  type Signal,
+  type InputSignal,
 } from "@angular/core";
 import type { ElementProps, TableStyle } from "@ui-organized/table-core";
 
@@ -135,7 +135,9 @@ export function applyElementProps(
   standalone: true,
 })
 export class UioTableProps {
-  readonly props: Signal<ElementProps> = input.required<ElementProps>({ alias: "uioTableProps" });
+  readonly props: InputSignal<ElementProps> = input.required<ElementProps>({
+    alias: "uioTableProps",
+  });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly renderer = inject(Renderer2);

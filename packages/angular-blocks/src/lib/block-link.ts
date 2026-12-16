@@ -140,7 +140,7 @@ export class UioBlockLinkButton extends UioButton {
    */
   override readonly icon = input<ButtonIcon>(this.blockLink.icon as ButtonIcon);
   /** The Button's `loading` input, as the caller binds it. */
-  protected readonly ownLoading = input(false, {
+  readonly ownLoading = input(false, {
     alias: "loading",
     transform: booleanAttribute,
   });

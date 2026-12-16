@@ -92,6 +92,8 @@ export interface RadioOption {
             which reports one — cannot serve it. Same attributes, same reason:
             Radio.css draws its focus ring from [data-focus-visible], and the
             element that takes the focus is the visually-hidden input beside it.
+            Hover is set on pointermove, not mouseenter, as zag does: see
+            UioInteractionState.
           -->
           <label
             [class]="itemClass(option)"
@@ -105,8 +107,8 @@ export interface RadioOption {
             [attr.data-hover]="flag(hovered() === option.value)"
             [attr.data-focus]="flag(focused() === option.value)"
             [attr.data-focus-visible]="flag(focusVisible() === option.value)"
-            (mouseenter)="hovered.set(option.value)"
-            (mouseleave)="hovered.set(null)"
+            (pointermove)="hovered.set(option.value)"
+            (pointerleave)="hovered.set(null)"
           >
             <div
               class="radio-item__control"
@@ -180,7 +182,7 @@ export class UioRadioGroup implements ControlValueAccessor {
   readonly valueChange = output<string>();
 
   /** `disabled` comes from the caller *or* from a reactive form's disabled state. */
-  protected readonly disabledInput = input(false, {
+  readonly disabledInput = input(false, {
     alias: "disabled",
     transform: booleanAttribute,
   });

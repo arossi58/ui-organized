@@ -67,8 +67,8 @@ import type {
           [attr.data-hover]="flag(hovered() === option.value)"
           [attr.data-focus]="flag(focused() === option.value)"
           [attr.data-focus-visible]="flag(focusVisible() === option.value)"
-          (mouseenter)="hovered.set(option.value)"
-          (mouseleave)="hovered.set(null)"
+          (pointermove)="hovered.set(option.value)"
+          (pointerleave)="hovered.set(null)"
         >
           @if (option.icon; as icon) {
             <span class="selection-card__icon" aria-hidden="true"
@@ -166,7 +166,7 @@ export class UioCheckboxCardGroup implements ControlValueAccessor {
   readonly ariaLabel = input<string | undefined>(undefined, { alias: "aria-label" });
   readonly valueChange = output<string[]>();
 
-  protected readonly disabledInput = input(false, { alias: "disabled", transform: booleanAttribute });
+  readonly disabledInput = input(false, { alias: "disabled", transform: booleanAttribute });
   private readonly formDisabled = signal(false);
   protected readonly disabled = computed(() => this.disabledInput() || this.formDisabled());
   protected readonly invalid = computed(() => !!this.error());

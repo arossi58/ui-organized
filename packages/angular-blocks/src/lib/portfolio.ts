@@ -92,7 +92,7 @@ export class UioPortfolioNoResults {}
                 class="block-portfolio__tabs"
                 [tabs]="tabs()"
                 [value]="choice.selected()"
-                (valueChange)="choice.choose($event)"
+                (valueChange)="$event !== undefined && choice.choose($event)"
               ></div>
             </div>
             <!-- Empty at first, and said after each change to the filter. -->
