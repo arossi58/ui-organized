@@ -93,6 +93,7 @@ const scenarios: BrowserScenario[] = [
     props: DEFAULT,
     steps: [
       { do: "click", target: segment("month") },
+      { do: "wait", target: `${segment("month")}[data-hover]` },
       { do: "awaitFocus", target: part("segment-group", "item") },
       { do: "press", key: "ArrowRight" },
       { do: "wait", target: ".block-event-calendar--week" },
@@ -106,6 +107,7 @@ const scenarios: BrowserScenario[] = [
     props: DEFAULT,
     steps: [
       { do: "click", target: segment("month") },
+      { do: "wait", target: `${segment("month")}[data-hover]` },
       { do: "awaitFocus", target: part("segment-group", "item") },
       { do: "press", key: "ArrowLeft" },
       { do: "wait", target: ".block-event-calendar--week" },

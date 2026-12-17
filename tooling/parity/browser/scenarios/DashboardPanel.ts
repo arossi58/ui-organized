@@ -68,6 +68,7 @@ const scenarios: BrowserScenario[] = [
     props: RANGE,
     steps: [
       { do: "click", target: segment("7d") },
+      { do: "wait", target: `${segment("7d")}[data-hover]` },
       { do: "awaitFocus", target: part("segment-group", "item") },
       { do: "press", key: "ArrowRight" },
       { do: "wait", target: `${segment("30d")}[data-state="checked"]` },
@@ -81,6 +82,7 @@ const scenarios: BrowserScenario[] = [
     props: RANGE,
     steps: [
       { do: "click", target: segment("7d") },
+      { do: "wait", target: `${segment("7d")}[data-hover]` },
       { do: "awaitFocus", target: part("segment-group", "item") },
       { do: "press", key: "ArrowLeft" },
       { do: "wait", target: `${segment("30d")}[data-state="checked"]` },
@@ -94,6 +96,7 @@ const scenarios: BrowserScenario[] = [
     props: propsOf(DASHBOARD_PANEL_CASES, "range, controlled"),
     steps: [
       { do: "click", target: segment("7d") },
+      { do: "wait", target: `${segment("7d")}[data-hover]` },
       { do: "awaitFocus", target: part("segment-group", "item") },
       { do: "wait", target: `${segment("12m")}[data-state="checked"]` },
     ],

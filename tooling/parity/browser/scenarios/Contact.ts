@@ -100,6 +100,7 @@ const scenarios: BrowserScenario[] = [
     props: propsOf(CONTACT_CASES, "topics"),
     steps: [
       { do: "click", target: segment("0") },
+      { do: "wait", target: `${segment("0")}[data-hover]` },
       { do: "awaitFocus", target: part("segment-group", "item") },
       { do: "press", key: "ArrowLeft" },
       { do: "wait", target: `${segment("1")}[data-state="checked"]` },

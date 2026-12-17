@@ -36,6 +36,7 @@ const scenarios: BrowserScenario[] = [
     props: FILTERED,
     steps: [
       { do: "click", target: segment("all") },
+      { do: "wait", target: `${segment("all")}[data-hover]` },
       { do: "awaitFocus", target: part("segment-group", "item") },
       { do: "press", key: "ArrowRight" },
       { do: "wait", target: `${segment("0")}[data-state="checked"]` },
@@ -50,6 +51,7 @@ const scenarios: BrowserScenario[] = [
     props: FILTERED,
     steps: [
       { do: "click", target: segment("all") },
+      { do: "wait", target: `${segment("all")}[data-hover]` },
       { do: "awaitFocus", target: part("segment-group", "item") },
       { do: "press", key: "ArrowLeft" },
       { do: "wait", target: `${segment("0")}[data-state="checked"]` },
