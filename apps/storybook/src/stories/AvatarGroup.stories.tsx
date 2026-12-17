@@ -2,12 +2,12 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AvatarGroup } from "@ui-organized/react";
 
 const MEMBERS = [
-  { name: "Ada Lovelace" },
-  { name: "Grace Hopper" },
-  { name: "Alan Turing" },
-  { name: "Katherine Johnson" },
-  { name: "Edsger Dijkstra" },
-  { name: "Barbara Liskov" },
+  { name: "Vinny Rossi" },
+  { name: "Tony Soprano" },
+  { name: "Carmela Soprano" },
+  { name: "Paulie Gualtieri" },
+  { name: "Christopher Moltisanti" },
+  { name: "Meadow Soprano" },
 ];
 
 const meta: Meta<typeof AvatarGroup> = {

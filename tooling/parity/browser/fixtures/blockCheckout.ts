@@ -165,9 +165,9 @@ export const CHECKOUT_SECTIONS: CheckoutCaseSection[] = [CONTACT, ADDRESS, DELIV
 
 /** Everything filled in, so one press of the button submits. */
 const FILLED: Record<string, string> = {
-  email: "rowan@example.com",
-  given: "Rowan",
-  family: "Hale",
+  email: "vinny@example.com",
+  given: "Vinny",
+  family: "Rossi",
   line1: "14 Larch Lane",
   delivery: "express",
 };

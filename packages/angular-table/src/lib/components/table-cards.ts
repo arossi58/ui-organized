@@ -103,7 +103,7 @@ export class UioTableCard<T extends RowData> {
     const id = this.table.primaryColumnId();
     return id ? this.cells().find((cell) => cell.column.id === id) : undefined;
   });
-  /** The words the card's controls are named with: "Select Ada Lovelace". */
+  /** The words the card's controls are named with: "Select Vinny Rossi". */
   protected readonly titleText = computed(() => {
     const value = this.primaryCell()?.getValue();
     return typeof value === "string" ? value : this.row().id;

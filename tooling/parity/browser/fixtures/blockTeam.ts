@@ -53,36 +53,39 @@ export type TeamCaseProps = {
 };
 
 /** Two icon links (named by their labels) and a text link. */
-const ROWAN: BlockTeamMemberData = {
-  name: "Rowan Hale",
+const VINNY: BlockTeamMemberData = {
+  name: "Vinny Rossi",
   role: "Design lead",
   bio: "Draws the system before anyone builds it.",
   links: [
-    { label: "Rowan Hale's site", href: "#rowan", icon: "info" },
-    { label: "Email Rowan Hale", href: "#email-rowan", icon: "check" },
+    { label: "Vinny Rossi's site", href: "#vinny", icon: "info" },
+    { label: "Email Vinny Rossi", href: "#email-vinny", icon: "check" },
   ],
 };
 
 /** An id, and one text link. */
 const IRIS: BlockTeamMemberData = {
-  id: "iris",
-  name: "Iris Okafor",
+  id: "silvio",
+  name: "Silvio Dante",
   role: "Engineer",
   bio: "Keeps the four libraries in step.",
   links: [{ label: "Writing", href: "#writing" }],
 };
 
 /** No bio and no links: on a wall, a picture rather than a link. */
-const SAM: BlockTeamMemberData = { name: "Sam Whitby", role: "Founder" };
+const SAM: BlockTeamMemberData = { name: "Tony Soprano", role: "Founder" };
 
 /** A first link with nowhere to go: on a wall, still a picture. */
 const NOOR: BlockTeamMemberData = {
-  name: "Noor Haddad",
+  name: "Carmela Soprano",
   role: "Product manager",
-  links: [{ label: "Noor Haddad" }, { label: "Email Noor Haddad", href: "#noor", icon: "check" }],
+  links: [
+    { label: "Carmela Soprano" },
+    { label: "Email Carmela Soprano", href: "#carmela", icon: "check" },
+  ],
 };
 
-export const TEAM_MEMBERS: BlockTeamMemberData[] = [ROWAN, IRIS, SAM, NOOR];
+export const TEAM_MEMBERS: BlockTeamMemberData[] = [VINNY, IRIS, SAM, NOOR];
 
 const HEADING = {
   title: "The people behind it",
@@ -114,7 +117,7 @@ export const TEAM_CASES: BlockCase<TeamCaseProps>[] = [
       slots: { invite: "Join us" },
     },
   },
-  { name: "columns/2", props: { columns: 2, title: "Founders", members: [ROWAN, IRIS] } },
+  { name: "columns/2", props: { columns: 2, title: "Founders", members: [VINNY, IRIS] } },
   {
     name: "variant/cards, columns/4",
     props: { variant: "cards", columns: 4, title: "Team", members: TEAM_MEMBERS },

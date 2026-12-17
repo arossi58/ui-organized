@@ -120,7 +120,7 @@ export const CONTACT_FIELDS: BlockContactFieldData[] = [
 
 /** One of each control, with everything a field can carry. */
 const EVERY_FIELD: BlockContactFieldData[] = [
-  { name: "name", label: "Name", required: true, width: "half", defaultValue: "Rowan Hale" },
+  { name: "name", label: "Name", required: true, width: "half", defaultValue: "Vinny Rossi" },
   { name: "email", label: "Email", type: "email", width: "half", placeholder: "you@example.com" },
   { name: "phone", label: "Phone", type: "tel", description: "Only if you want a call." },
   { name: "site", label: "Website", type: "url", autoComplete: "url" },
@@ -159,13 +159,13 @@ const EVERY_FIELD: BlockContactFieldData[] = [
 
 /** Filled in and valid from the start, so one press of the button submits. */
 const FILLED: BlockContactFieldData[] = [
-  { name: "name", label: "Name", required: true, defaultValue: "Rowan Hale" },
+  { name: "name", label: "Name", required: true, defaultValue: "Vinny Rossi" },
   {
     name: "email",
     label: "Email",
     type: "email",
     required: true,
-    defaultValue: "rowan@example.com",
+    defaultValue: "vinny@example.com",
   },
   { name: "message", label: "Message", type: "textarea", defaultValue: "Hello" },
 ];

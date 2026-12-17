@@ -64,4 +64,4 @@
 <Careers title="Roles" {jobs} {departments} filter="none" noJobs={none} {link} />
 <Events title="Events" {events} {link} />
 <Changelog title="Changelog" {releases} {link} />
-<LinkPage name="Rowan Hale" {links} {socials} {link} />
+<LinkPage name="Vinny Rossi" {links} {socials} {link} />

@@ -28,7 +28,7 @@ const POST_TRAIL: DetailHeaderBreadcrumb[] = [
 ];
 
 const BYLINE = {
-  author: { name: "Ines Duarte", description: "Design engineer" },
+  author: { name: "Vinny Rossi", description: "Design engineer" },
   date: "3 March 2026",
   dateTime: "2026-03-03",
   detail: "6 min read",

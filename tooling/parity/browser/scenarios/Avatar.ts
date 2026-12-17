@@ -13,22 +13,22 @@ import { staticScenarios, type BrowserScenario } from "./scenario.js";
  * libraries, so there is no moment at which this can be captured half-done.
  */
 const scenarios: BrowserScenario[] = staticScenarios("Avatar", [
-  { name: "initials from name", props: { name: "Ada Lovelace" } },
-  { name: "single name", props: { name: "Ada" } },
+  { name: "initials from name", props: { name: "Vinny Rossi" } },
+  { name: "single name", props: { name: "Vinny" } },
   ...(["xs", "sm", "md", "lg", "xl"] as const).map((size) => ({
     name: `size/${size}`,
-    props: { size, name: "Ada Lovelace" },
+    props: { size, name: "Vinny Rossi" },
   })),
   ...(["circle", "rounded", "square"] as const).map((shape) => ({
     name: `shape/${shape}`,
-    props: { shape, name: "Ada Lovelace" },
+    props: { shape, name: "Vinny Rossi" },
   })),
-  { name: "with image", props: { src: "/a.png", name: "Ada Lovelace" } },
+  { name: "with image", props: { src: "/a.png", name: "Vinny Rossi" } },
   // Indicators let the root's overflow show; the image and fallback clip themselves.
-  { name: "status/online", props: { name: "Ada Lovelace", status: "online" } },
-  { name: "status/busy labelled", props: { name: "Ada Lovelace", status: "busy", statusLabel: "In a meeting" } },
-  { name: "verified/xl", props: { name: "Ada Lovelace", size: "xl", verified: true } },
-  { name: "status + verified", props: { name: "Ada Lovelace", size: "lg", status: "online", verified: true } },
+  { name: "status/online", props: { name: "Vinny Rossi", status: "online" } },
+  { name: "status/busy labelled", props: { name: "Vinny Rossi", status: "busy", statusLabel: "In a meeting" } },
+  { name: "verified/xl", props: { name: "Vinny Rossi", size: "xl", verified: true } },
+  { name: "status + verified", props: { name: "Vinny Rossi", size: "lg", status: "online", verified: true } },
 ]);
 
 export default scenarios;

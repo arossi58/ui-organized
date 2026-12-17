@@ -102,7 +102,7 @@ const REPLY =
 export const Conversation: Story = {
   render: function Render() {
     const [turns, setTurns] = useState<Turn[]>([
-      { id: 1, mine: false, text: "Hi, I'm Jordan. How can I help?" },
+      { id: 1, mine: false, text: "Hi, I'm Vinny. How can I help?" },
     ]);
     const [status, setStatus] = useState<PromptInputStatus>("ready");
     const timer = useRef<number>();
@@ -136,7 +136,7 @@ export const Conversation: Story = {
     return (
       <div style={{ ...FRAME, display: "flex", flexDirection: "column", gap: 12, height: 420 }}>
         <MessageScroller
-          label="Conversation with Jordan"
+          label="Conversation with Vinny"
           streaming={status === "streaming"}
           style={{ flex: 1 }}
         >
@@ -148,13 +148,13 @@ export const Conversation: Story = {
                   <Bubble variant="brand">{t.text}</Bubble>
                 </Message>
               ) : (
-                <Message key={t.id} avatar={<Avatar name="Jordan Lee" size="sm" />}>
+                <Message key={t.id} avatar={<Avatar name="Vinny Rossi" size="sm" />}>
                   <Bubble>{t.text}</Bubble>
                 </Message>
               ),
             )}
         </MessageScroller>
-        <PromptInput placeholder="Ask Jordan" status={status} onSubmit={send} onStop={stop} />
+        <PromptInput placeholder="Ask Vinny" status={status} onSubmit={send} onStop={stop} />
       </div>
     );
   },

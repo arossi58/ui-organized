@@ -28,15 +28,15 @@ type Story = StoryObj<typeof Avatar>;
 
 export const Inspect: Story = {
   tags: ["dev"],
-  args: { src: PHOTO, name: "Ada Lovelace", size: "md", shape: "circle" },
+  args: { src: PHOTO, name: "Vinny Rossi", size: "md", shape: "circle" },
 };
 
 export const Initials: Story = {
   render: () => (
     <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-      <Avatar name="Ada Lovelace" />
-      <Avatar name="Grace Hopper" />
-      <Avatar name="Linus" />
+      <Avatar name="Vinny Rossi" />
+      <Avatar name="Tony Soprano" />
+      <Avatar name="Silvio" />
     </div>
   ),
 };
@@ -49,7 +49,7 @@ export const Sizes: Story = {
   render: () => (
     <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
-        <Avatar key={size} name="Ada Lovelace" size={size} />
+        <Avatar key={size} name="Vinny Rossi" size={size} />
       ))}
     </div>
   ),
@@ -59,7 +59,7 @@ export const Shapes: Story = {
   render: () => (
     <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
       {(["circle", "rounded", "square"] as const).map((shape) => (
-        <Avatar key={shape} src={PHOTO} name="Ada Lovelace" size="lg" shape={shape} />
+        <Avatar key={shape} src={PHOTO} name="Vinny Rossi" size="lg" shape={shape} />
       ))}
     </div>
   ),
@@ -71,25 +71,25 @@ export const StatusAndVerified: Story = {
     docs: {
       source: {
         code: `
-<Avatar name="Ada Lovelace" status="online" />
-<Avatar name="Grace Hopper" status="away" />
-<Avatar name="Alan Turing" status="busy" />
-<Avatar name="Katherine Johnson" status="offline" />
-<Avatar name="Edsger Dijkstra" verified />
-<Avatar name="Barbara Liskov" size="lg" status="online" verified />
+<Avatar name="Vinny Rossi" status="online" />
+<Avatar name="Tony Soprano" status="away" />
+<Avatar name="Carmela Soprano" status="busy" />
+<Avatar name="Paulie Gualtieri" status="offline" />
+<Avatar name="Christopher Moltisanti" verified />
+<Avatar name="Meadow Soprano" size="lg" status="online" verified />
 `.trim(),
       },
     },
   },
   render: () => (
     <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
-      <Avatar name="Ada Lovelace" status="online" />
-      <Avatar name="Grace Hopper" status="away" />
-      <Avatar name="Alan Turing" status="busy" />
-      <Avatar name="Katherine Johnson" status="offline" />
-      <Avatar name="Edsger Dijkstra" verified />
-      <Avatar name="Barbara Liskov" size="lg" status="online" verified />
-      <Avatar name="Margaret Hamilton" size="xl" shape="rounded" status="online" />
+      <Avatar name="Vinny Rossi" status="online" />
+      <Avatar name="Tony Soprano" status="away" />
+      <Avatar name="Carmela Soprano" status="busy" />
+      <Avatar name="Paulie Gualtieri" status="offline" />
+      <Avatar name="Christopher Moltisanti" verified />
+      <Avatar name="Meadow Soprano" size="lg" status="online" verified />
+      <Avatar name="Rosalie Aprile" size="xl" shape="rounded" status="online" />
     </div>
   ),
 };

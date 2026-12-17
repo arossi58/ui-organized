@@ -2382,10 +2382,10 @@ describe("LogoCloud", () => {
 
 describe("Testimonials", () => {
   const QUOTES: TestimonialItem[] = [
-    { quote: "Shipped early.", author: { name: "Rowan Hale", description: "Design" }, rating: 5 },
-    { quote: "Quieter handoffs.", author: { name: "Iris Okafor" }, rating: 3.6 },
-    { id: "sam", quote: "An afternoon.", author: { name: "Sam Whitby", avatar: "/s.png" } },
-    { quote: "Answers first.", author: { name: "Noor Haddad" }, logo: "quill.svg" },
+    { quote: "Shipped early.", author: { name: "Vinny Rossi", description: "Design" }, rating: 5 },
+    { quote: "Quieter handoffs.", author: { name: "Silvio Dante" }, rating: 3.6 },
+    { id: "tony", quote: "An afternoon.", author: { name: "Tony Soprano", avatar: "/s.png" } },
+    { quote: "Answers first.", author: { name: "Carmela Soprano" }, logo: "quill.svg" },
   ];
   const logoSlot = ({ item }: { item: TestimonialItem }) =>
     h("img", { alt: "", src: item.logo as string });
@@ -2428,7 +2428,7 @@ describe("Testimonials", () => {
     expect(find(third!, ".block-testimonial__rating")).toBeNull();
     const avatar = find(first!, "figcaption > .avatar-label")!;
     expect(avatar.classList.contains("avatar-label--md")).toBe(true);
-    expect(avatar.textContent).toContain("Rowan Hale");
+    expect(avatar.textContent).toContain("Vinny Rossi");
     expect(avatar.textContent).toContain("Design");
   });
 
@@ -3442,17 +3442,21 @@ describe("FeatureTabs", () => {
 describe("Team", () => {
   const MEMBERS: TeamMember[] = [
     {
-      name: "Rowan Hale",
+      name: "Vinny Rossi",
       role: "Design lead",
       bio: "Draws the system.",
       links: [
-        { label: "Rowan Hale's site", href: "#rowan", icon: StubIcon },
+        { label: "Vinny Rossi's site", href: "#vinny", icon: StubIcon },
         { label: "Writing", href: "#writing" },
       ],
     },
-    { id: "sam", name: "Sam Whitby" },
+    { id: "tony", name: "Tony Soprano" },
     // A first link with nowhere to go.
-    { name: "Noor Haddad", role: "PM", links: [{ label: "Noor" }, { label: "Email", href: "#n" }] },
+    {
+      name: "Carmela Soprano",
+      role: "PM",
+      links: [{ label: "Carmela" }, { label: "Email", href: "#n" }],
+    },
   ];
   const items = (el: Element) => [...el.querySelectorAll<HTMLElement>(".block-team__item")];
 
@@ -3476,7 +3480,7 @@ describe("Team", () => {
     ]);
     const avatar = find(first, ".avatar")!;
     expect(avatar.getAttribute("aria-hidden")).toBe("true");
-    expect(avatar.textContent).toBe("RH");
+    expect(avatar.textContent).toBe("VR");
     expect(classesOf(find(first, ".block-team__text"))).toEqual([
       "block-team__name text-strong-body-large",
       "block-team__role text-default-body-medium",
@@ -3505,8 +3509,8 @@ describe("Team", () => {
     const [icon, text] = [...card.querySelectorAll<HTMLElement>(".block-team__links > li > a")];
     // An icon link: the icon alone, named by its label.
     expect(icon!.className).toBe("text-default-body-medium btn btn--ghost btn--sm btn--icon-only");
-    expect(icon!.getAttribute("aria-label")).toBe("Rowan Hale's site");
-    expect(icon!.getAttribute("href")).toBe("#rowan");
+    expect(icon!.getAttribute("aria-label")).toBe("Vinny Rossi's site");
+    expect(icon!.getAttribute("href")).toBe("#vinny");
     expect(icon!.textContent).toBe("");
     expect(find(icon!, "svg")).not.toBeNull();
     // A text link.
@@ -3533,8 +3537,8 @@ describe("Team", () => {
     const el = render(Team, { variant: "wall", members: MEMBERS });
     expect(find(el, "ul")!.className).toBe("block-team__list");
     const link = find(items(el)[0]!, "a.block-team__wall-link")!;
-    expect(link.getAttribute("href")).toBe("#rowan");
-    expect(link.getAttribute("aria-label")).toBe("Rowan Hale");
+    expect(link.getAttribute("href")).toBe("#vinny");
+    expect(link.getAttribute("aria-label")).toBe("Vinny Rossi");
     expect(link.classList.contains("btn--link-neutral")).toBe(true);
     expect(find(link, ".avatar.block-team__avatar")!.getAttribute("aria-hidden")).toBe("true");
     // The first link's icon is its own business: a wall draws the avatar.
@@ -3589,9 +3593,9 @@ describe("Team", () => {
       linkAs: RouterLink,
       members: [
         {
-          name: "Rowan Hale",
+          name: "Vinny Rossi",
           links: [
-            { label: "Profile", to: "/rowan" },
+            { label: "Profile", to: "/vinny" },
             { label: "Posts", to: "/posts", icon: StubIcon },
             { label: "Site", href: "#site", icon: StubIcon },
           ],
@@ -3599,7 +3603,7 @@ describe("Team", () => {
       ],
     });
     const [profile, posts, site] = [...el.querySelectorAll<HTMLElement>(".block-team__links a")];
-    expect(profile!.getAttribute("href")).toBe("/app/rowan");
+    expect(profile!.getAttribute("href")).toBe("/app/vinny");
     expect(profile!.classList.contains("router-link")).toBe(true);
     expect(profile!.classList.contains("btn--link-neutral")).toBe(true);
     // Button draws no icon for an asChild link, so this one reads its label.
@@ -3610,15 +3614,15 @@ describe("Team", () => {
   });
 
   it("wall: a first link with a `to` is a link only with a linkAs", () => {
-    const members = [{ name: "Rowan Hale", links: [{ label: "Profile", to: "/rowan" }] }];
+    const members = [{ name: "Vinny Rossi", links: [{ label: "Profile", to: "/vinny" }] }];
     const el = render(Team, { variant: "wall", members });
     expect(find(el, "a")).toBeNull();
     expect(find(el, ".block-team__wall-avatar")).not.toBeNull();
     app!.unmount();
     const routed = render(Team, { variant: "wall", members, linkAs: RouterLink });
     const link = find(routed, "a.block-team__wall-link")!;
-    expect(link.getAttribute("href")).toBe("/app/rowan");
-    expect(link.getAttribute("aria-label")).toBe("Rowan Hale");
+    expect(link.getAttribute("href")).toBe("/app/vinny");
+    expect(link.getAttribute("aria-label")).toBe("Vinny Rossi");
   });
 
   it("a member's key is its id, or its name", () => {
@@ -4892,8 +4896,8 @@ describe("Contact", () => {
   const topics = () =>
     handedWhere((props) => Array.isArray(props.items) && "onValueChange" in props);
   const fill = async (el: Element) => {
-    await type(control(el, "name"), "  Rowan  ");
-    await type(control(el, "email"), "rowan@example.com");
+    await type(control(el, "name"), "  Vinny  ");
+    await type(control(el, "email"), "vinny@example.com");
   };
 
   it("defaults: split and start-aligned, the heading and the methods beside the form", () => {
@@ -5239,10 +5243,10 @@ describe("Contact", () => {
     expect(document.activeElement).toBe(control(el, "name"));
     expect(onSubmit).not.toHaveBeenCalled();
     // The error takes the help text's place, and leaves when the field changes.
-    await type(control(el, "name"), "Rowan");
+    await type(control(el, "name"), "Vinny");
     expect(errorOf(el, "name")).toBeUndefined();
     expect(errorOf(el, "email")).toBe("This field is required.");
-    await type(control(el, "email"), "rowan");
+    await type(control(el, "email"), "vinny");
     await submit(el);
     expect(errorOf(el, "email")).toBe("Enter a valid email address.");
     expect(document.activeElement).toBe(control(el, "email"));
@@ -5272,8 +5276,8 @@ describe("Contact", () => {
     expect(onSubmit).toHaveBeenCalledOnce();
     const sent = onSubmit.mock.calls[0]![0];
     expect(sent.values).toEqual({
-      name: "Rowan",
-      email: "rowan@example.com",
+      name: "Vinny",
+      email: "vinny@example.com",
       message: "",
       plan: "Team",
     });
@@ -5308,8 +5312,8 @@ describe("Contact", () => {
       h(Contact, { fields: FIELDS, errors: errors.value, onContactSubmit: onSubmit }),
     );
     expect(errorOf(el, "email")).toBe("Already registered");
-    await type(control(el, "name"), "Rowan");
-    await type(control(el, "email"), "rowan@example.com");
+    await type(control(el, "name"), "Vinny");
+    await type(control(el, "email"), "vinny@example.com");
     expect(errorOf(el, "email")).toBeUndefined();
     // The same errors in a new object are not news.
     errors.value = { email: "Already registered" };
@@ -5411,7 +5415,7 @@ describe("Contact", () => {
     expect(find(alert, ".alert")!.className).toContain("alert--error");
     expect(find(alert, ".alert__title")).toBeNull();
     expect(find(alert, ".alert__message > .slot")!.dataset.slot).toBe("failed");
-    expect(control(el, "name").value).toBe("  Rowan  ");
+    expect(control(el, "name").value).toBe("  Vinny  ");
     expect(document.activeElement).toBe(before);
   });
 
@@ -5556,9 +5560,9 @@ describe("ContactDialog", () => {
     await submit(form);
     expect(find(form, ".field-error")!.textContent!.trim()).toBe("This field is required.");
     expect(onSubmit).not.toHaveBeenCalled();
-    await type(find(form, "input.field__control")!, "Rowan");
+    await type(find(form, "input.field__control")!, "Vinny");
     await submit(form);
-    expect(onSubmit.mock.calls[0]![0].values).toEqual({ name: "Rowan" });
+    expect(onSubmit.mock.calls[0]![0].values).toEqual({ name: "Vinny" });
     status.value = "success";
     await settle();
     expect(popup()).not.toBeNull();
@@ -5573,7 +5577,7 @@ describe("ContactDialog", () => {
       h(ContactDialog, { ...base, open: open.value, onOpenChange: onOpen }, { trigger }),
     );
     await settle();
-    await type(find(popup()!, "input.field__control")!, "Rowan");
+    await type(find(popup()!, "input.field__control")!, "Vinny");
     // Asked to close, and nothing answers.
     handedWhere((props) => "onOpenChange" in props && "open" in props).onOpenChange(false);
     await settle();
@@ -6931,7 +6935,7 @@ describe("Reviews", () => {
   const REVIEWS: Review[] = [
     {
       id: "r1",
-      author: { name: "Rowan Hale", description: "Verified buyer" },
+      author: { name: "Vinny Rossi", description: "Verified buyer" },
       rating: 5,
       title: "Does what it says",
       body: "Set up in an afternoon.",
@@ -6939,7 +6943,7 @@ describe("Reviews", () => {
       dateTime: "2026-03-03",
       badge: "Verified",
     },
-    { author: { name: "Iris Vane" }, rating: 3.4, body: "Fine." },
+    { author: { name: "Jackie Aprile" }, rating: 3.4, body: "Fine." },
   ];
   const SUMMARY = { average: 4.56, count: 128, distribution: [80, 30, 10, 5, 3] };
   const ratings = (el: Element) => [...el.querySelectorAll<HTMLElement>(".block-reviews__rating")];
@@ -7048,7 +7052,7 @@ describe("Reviews", () => {
       "block-review__body text-default-body-medium",
     ]);
     const author = find(article, ".block-review__header > .block-review__author")!;
-    expect(author.textContent).toContain("Rowan Hale");
+    expect(author.textContent).toContain("Vinny Rossi");
     expect(author.textContent).toContain("Verified buyer");
     const badge = find(article, ".block-review__header > .block-review__badge")!;
     expect(badge.className).toContain("tag--sm");
@@ -7498,7 +7502,7 @@ describe("DetailHeader", () => {
       title: "P",
       tags: ["Guides", "Layout"],
       byline: {
-        author: { name: "Ines Duarte", description: "Design engineer" },
+        author: { name: "Vinny Rossi", description: "Design engineer" },
         date: "3 March 2026",
         dateTime: "2026-03-03",
         detail: "6 min read",
@@ -7514,12 +7518,12 @@ describe("DetailHeader", () => {
     expect(time.textContent).toBe("3 March 2026");
     expect(find(byline, ".block-detail-header__detail")!.textContent).toBe("6 min read");
     app!.unmount();
-    const alone = render(DetailHeader, { title: "P", byline: { author: { name: "Ines" } } });
+    const alone = render(DetailHeader, { title: "P", byline: { author: { name: "Vinny" } } });
     expect(find(alone, ".block-detail-header__published")).toBeNull();
     app!.unmount();
     const detail = render(DetailHeader, {
       title: "P",
-      byline: { author: { name: "Ines" }, detail: "6 min" },
+      byline: { author: { name: "Vinny" }, detail: "6 min" },
     });
     expect(classesOf(find(detail, ".block-detail-header__published"))).toEqual([
       "block-detail-header__detail",
@@ -7594,7 +7598,7 @@ describe("BlogPosts", () => {
       excerpt: "Why blocks step at their own width.",
       image: { src: "a.png", alt: "", width: 800, height: 600 },
       tags: ["Guides"],
-      author: { name: "Ines Duarte", description: "Design engineer" },
+      author: { name: "Vinny Rossi", description: "Design engineer" },
       date: "3 March 2026",
       dateTime: "2026-03-03",
       detail: "6 min read",
@@ -8399,7 +8403,7 @@ describe("LinkPage", () => {
   ];
 
   it("defaults: a filled div, the name an h1 under a hidden avatar, the links a nav list", () => {
-    const el = render(LinkPage, { name: "Rowan Hale", links: LINKS });
+    const el = render(LinkPage, { name: "Vinny Rossi", links: LINKS });
     expect(el.tagName).toBe("DIV");
     expect(el.className).toBe(
       "block-link-page block-link-page--tone-default block-link-page--fill",
@@ -8413,7 +8417,7 @@ describe("LinkPage", () => {
     expect(avatar.getAttribute("aria-hidden")).toBe("true");
     const name = find(el, ".block-link-page__name")!;
     expect(name.tagName).toBe("H1");
-    expect(name.textContent).toBe("Rowan Hale");
+    expect(name.textContent).toBe("Vinny Rossi");
     expect(find(el, ".block-link-page__description")).toBeNull();
     expect(find(el, "nav")!.getAttribute("aria-label")).toBe("Links");
     const links = [...el.querySelectorAll<HTMLElement>("li.block-link-page__item > a")];
@@ -10574,7 +10578,7 @@ describe("Checkout", () => {
     const onCheckoutSubmit = vi.fn();
     const el = render(Checkout, {
       ...BASE,
-      defaultValues: { email: "a@b.co", first: "Ada", delivery: "express" },
+      defaultValues: { email: "a@b.co", first: "Vinny", delivery: "express" },
       onCheckoutSubmit,
     });
     expect((control(el, "email") as HTMLInputElement).value).toBe("a@b.co");
@@ -10582,7 +10586,7 @@ describe("Checkout", () => {
     await submit(el);
     expect(onCheckoutSubmit).toHaveBeenCalledWith({
       email: "a@b.co",
-      first: "Ada",
+      first: "Vinny",
       country: "pt",
       delivery: "express",
     });
@@ -10591,10 +10595,10 @@ describe("Checkout", () => {
   it("reports every value whenever one changes", async () => {
     const onValuesChange = vi.fn();
     const el = render(Checkout, { ...BASE, onValuesChange });
-    await type(control(el, "first"), "Ada");
+    await type(control(el, "first"), "Vinny");
     expect(onValuesChange).toHaveBeenLastCalledWith({
       email: "",
-      first: "Ada",
+      first: "Vinny",
       country: "pt",
       delivery: "",
     });
@@ -10602,7 +10606,7 @@ describe("Checkout", () => {
     await settle();
     expect(onValuesChange).toHaveBeenLastCalledWith({
       email: "",
-      first: "Ada",
+      first: "Vinny",
       country: "pt",
       delivery: "standard",
     });
@@ -10610,7 +10614,7 @@ describe("Checkout", () => {
   });
 
   it("shows the caller's values when controlled, through v-model:values", async () => {
-    const values = ref<Record<string, string>>({ first: "Ada" });
+    const values = ref<Record<string, string>>({ first: "Vinny" });
     const root = renderWith(() =>
       h(Checkout, {
         ...BASE,
@@ -10618,9 +10622,9 @@ describe("Checkout", () => {
         "onUpdate:values": (next: Record<string, string>) => (values.value = next),
       }),
     );
-    expect((control(root, "first") as HTMLInputElement).value).toBe("Ada");
-    await type(control(root, "first"), "Grace");
-    expect(values.value.first).toBe("Grace");
+    expect((control(root, "first") as HTMLInputElement).value).toBe("Vinny");
+    await type(control(root, "first"), "Tony");
+    expect(values.value.first).toBe("Tony");
     values.value = { ...values.value, email: "g@h.co" };
     await settle();
     expect((control(root, "email") as HTMLInputElement).value).toBe("g@h.co");
@@ -10639,7 +10643,7 @@ describe("Checkout", () => {
   });
 
   it("moves focus to the first radio when the choices are all that is wrong", async () => {
-    const el = render(Checkout, { ...BASE, defaultValues: { email: "a@b.co", first: "Ada" } });
+    const el = render(Checkout, { ...BASE, defaultValues: { email: "a@b.co", first: "Vinny" } });
     await submit(el);
     const radio = find(el, '[data-checkout-field="delivery"] input[type="radio"]')!;
     expect(document.activeElement).toBe(radio);
@@ -10648,7 +10652,7 @@ describe("Checkout", () => {
   it("clears a control's error when the control changes", async () => {
     const el = render(Checkout, BASE);
     await submit(el);
-    await type(control(el, "first"), "Ada");
+    await type(control(el, "first"), "Vinny");
     expect(errorOf(el, "first")).toBeUndefined();
     expect(errorOf(el, "email")).toBeTruthy();
     cards().onValueChange("express");
@@ -10669,7 +10673,7 @@ describe("Checkout", () => {
     await type(control(el, "email"), "nope");
     await submit(el);
     expect(errorOf(el, "email")).toBe("Not an address");
-    await type(control(el, "first"), "Ada");
+    await type(control(el, "first"), "Vinny");
     expect(errorOf(el, "first")).toBeUndefined();
   });
 
@@ -10681,11 +10685,11 @@ describe("Checkout", () => {
       onCheckoutSubmit,
     });
     await type(control(el, "email"), "  a@b.co ");
-    await type(control(el, "first"), " Ada ");
+    await type(control(el, "first"), " Vinny ");
     await submit(el);
     expect(onCheckoutSubmit).toHaveBeenCalledWith({
       email: "a@b.co",
-      first: "Ada",
+      first: "Vinny",
       country: "pt",
       delivery: "standard",
     });
@@ -10696,7 +10700,7 @@ describe("Checkout", () => {
     const el = render(Checkout, {
       ...BASE,
       status: "submitting",
-      defaultValues: { email: "a@b.co", first: "Ada", delivery: "standard" },
+      defaultValues: { email: "a@b.co", first: "Vinny", delivery: "standard" },
       onCheckoutSubmit,
     });
     expect(submitButton(el).getAttribute("aria-busy")).toBe("true");
@@ -10708,7 +10712,7 @@ describe("Checkout", () => {
   it("shows the error message over the button on error, and only with a message", async () => {
     const el = render(
       Checkout,
-      { ...BASE, status: "error", defaultValues: { first: "Ada" } },
+      { ...BASE, status: "error", defaultValues: { first: "Vinny" } },
       { "error-message": slot("errorMessage"), terms: slot("terms") },
     );
     const alert = find(el, ".block-checkout__alert")!;
@@ -10717,7 +10721,7 @@ describe("Checkout", () => {
     expect(alert.nextElementSibling!.className).toBe("block-checkout__submit");
     expect(alert.previousElementSibling!.className).toBe("block-checkout__terms");
     // What was typed stays.
-    expect((control(el, "first") as HTMLInputElement).value).toBe("Ada");
+    expect((control(el, "first") as HTMLInputElement).value).toBe("Vinny");
     app!.unmount();
     const bare = render(Checkout, { ...BASE, status: "error" });
     expect(find(bare, ".block-checkout__alert")).toBeNull();
@@ -10892,11 +10896,11 @@ describe("AuthForm", () => {
       submitLabel: "Join",
       ...handlers,
     });
-    await type(control(el, "name"), "  Ada ");
-    await type(control(el, "email"), "ada@example.com");
+    await type(control(el, "name"), "  Vinny ");
+    await type(control(el, "email"), "vinny@example.com");
     await type(control(el, "password"), " secret ");
     expect(heard.valuesChange!.at(-1)).toEqual([
-      { name: "  Ada ", email: "ada@example.com", password: " secret " },
+      { name: "  Vinny ", email: "vinny@example.com", password: " secret " },
     ]);
     expect(heard["update:values"]).toEqual(heard.valuesChange);
     await submit(el);
@@ -10904,7 +10908,7 @@ describe("AuthForm", () => {
       [
         {
           mode: "sign-up",
-          values: { name: "Ada", email: "ada@example.com", password: " secret " },
+          values: { name: "Vinny", email: "vinny@example.com", password: " secret " },
         },
       ],
     ]);
@@ -10950,9 +10954,9 @@ describe("AuthForm", () => {
   it("never writes a password or a code into markup a server renders", async () => {
     const signIn = await ssr(AuthForm, {
       ...SIGN_IN,
-      defaultValues: { email: "ada@example.com", password: "hunter2" },
+      defaultValues: { email: "vinny@example.com", password: "hunter2" },
     });
-    expect(signIn).toContain("ada@example.com");
+    expect(signIn).toContain("vinny@example.com");
     expect(signIn).not.toContain("hunter2");
     const controlled = await ssr(AuthForm, {
       ...SIGN_IN,
@@ -11817,14 +11821,14 @@ describe("BillingOverview", () => {
 
 describe("ProfileHeader", () => {
   const PROFILE = {
-    name: "Ada Lovelace",
-    handle: "@ada",
+    name: "Vinny Rossi",
+    handle: "@vinny",
     description: "Analyst",
     bio: "Wrote the first program.",
     badge: "Pro",
     details: [
       { label: "London", icon: StubIcon },
-      { label: "ada.dev", href: "https://ada.dev" },
+      { label: "vinny.example", href: "https://vinny.example" },
       { label: "London" },
     ],
   };
@@ -11834,7 +11838,7 @@ describe("ProfileHeader", () => {
   ];
 
   it("is a plain header at the start edge by default, with nothing it wasn't given", () => {
-    const el = render(ProfileHeader, { profile: { name: "Ada" } });
+    const el = render(ProfileHeader, { profile: { name: "Vinny" } });
     expect(el.tagName).toBe("HEADER");
     expect(el.className).toBe(
       blockProfileHeaderStyles({
@@ -11869,19 +11873,19 @@ describe("ProfileHeader", () => {
     const name = find(el, ".block-profile-header__name")!;
     expect(name.tagName).toBe("H1");
     expect(name.className).toBe("block-profile-header__name text-strong-heading-large");
-    expect(name.textContent).toBe("Ada Lovelace");
+    expect(name.textContent).toBe("Vinny Rossi");
     const avatar = find(el, ".block-profile-header__avatar")!;
     expect(avatar.getAttribute("aria-hidden")).toBe("true");
-    expect(avatar.textContent).toContain("AL");
+    expect(avatar.textContent).toContain("VR");
     expect(find(el, ".block-profile-header__title .tag")!.className).toContain("tag--neutral");
-    expect(find(el, ".block-profile-header__handle")!.textContent!.trim()).toBe("@ada");
+    expect(find(el, ".block-profile-header__handle")!.textContent!.trim()).toBe("@vinny");
     expect(find(el, ".block-profile-header__description")!.textContent!.trim()).toBe("Analyst");
     expect(find(el, ".block-profile-header__bio")!.className).toContain("text-default-body-large");
   });
 
   it("takes a heading level, an avatar size and a badge tone", () => {
     const el = render(ProfileHeader, {
-      profile: { name: "Ada", badge: "Staff", badgeTone: "info" },
+      profile: { name: "Vinny", badge: "Staff", badgeTone: "info" },
       headingLevel: 2,
       avatarSize: "lg",
     });
@@ -11900,7 +11904,7 @@ describe("ProfileHeader", () => {
     ).toBe("16");
     expect(find(details[0]!, ".block-profile-header__detail-label")!.textContent).toBe("London");
     const link = find(details[1]!, "a.block-profile-header__link")!;
-    expect(link.getAttribute("href")).toBe("https://ada.dev");
+    expect(link.getAttribute("href")).toBe("https://vinny.example");
     expect(link.className).toContain("btn--link-neutral");
     expect(link.hasAttribute("data-block-link")).toBe(true);
     expect(find(details[2]!, ".block-profile-header__detail-icon")).toBeNull();
@@ -11936,7 +11940,7 @@ describe("ProfileHeader", () => {
     const clicked: string[] = [];
     navigated.length = 0;
     const el = render(ProfileHeader, {
-      profile: { name: "Ada", details: [{ label: "Site", to: "/site" }] },
+      profile: { name: "Vinny", details: [{ label: "Site", to: "/site" }] },
       stats: [{ label: "Posts", value: "3", to: "/posts", onClick: () => clicked.push("posts") }],
       linkAs: RouterLink,
     });

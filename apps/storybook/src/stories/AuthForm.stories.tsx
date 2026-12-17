@@ -248,7 +248,7 @@ export const Verify: Story = {
       padding="lg"
       mode="verify"
       title="Check your email"
-      description="We sent a six-digit code to rowan@example.com."
+      description="We sent a six-digit code to vinny@example.com."
       labels={LABELS}
       submitLabel="Verify"
       successMessage="Your address is confirmed."
@@ -300,9 +300,9 @@ export const Failed: Story = {
       tone="subtle"
       padding="lg"
       {...SIGN_IN}
-      defaultValues={{ email: "rowan@example" }}
+      defaultValues={{ email: "vinny@example" }}
       status="error"
-      errors={{ email: "Enter the whole address, such as rowan@example.com." }}
+      errors={{ email: "Enter the whole address, such as vinny@example.com." }}
     />
   ),
 };

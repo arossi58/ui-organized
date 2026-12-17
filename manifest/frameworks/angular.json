@@ -1939,7 +1939,7 @@
           "name": "typing",
           "type": "BlockChatTypingData",
           "required": false,
-          "description": "A typing indicator at the end of the thread: `{ label: \"Rowan is typing\" }`."
+          "description": "A typing indicator at the end of the thread: `{ label: \"Vinny is typing\" }`."
         },
         {
           "name": "unreadCountLabel",

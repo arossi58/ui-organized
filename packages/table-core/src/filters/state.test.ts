@@ -148,7 +148,7 @@ describe("restore", () => {
       type: "add",
       columnId: "name",
       operator: "contains",
-      values: ["ada"],
+      values: ["vinny"],
     });
     const snapshot = state.conditions[0]!;
     const edited = filterReducer(state, { type: "update", id: "f1", values: ["turing"] });

@@ -16,14 +16,14 @@ const POSTS: BlockBlogPostData[] = [
     href: "/blog/editor",
     excerpt: "What changed, and why it took a year.",
     tags: ["Product"],
-    author: { name: "Priya Raman" },
+    author: { name: "Meadow Soprano" },
   },
   {
     id: "cafe",
     title: "Notes from the Café sessions",
     excerpt: "Six conversations with teams who moved over.",
     tags: ["Customers", "Événements"],
-    author: { name: "Tomás Quintero" },
+    author: { name: "Hesh Rabkin" },
   },
   { title: "A plain one" },
 ];
@@ -77,16 +77,16 @@ describe("BlogPosts", () => {
       "Notes from the Café sessions",
     ]);
     expect(titles(filterBlogPosts(POSTS, "product"))).toEqual(["Shipping the new editor"]);
-    expect(titles(filterBlogPosts(POSTS, "priya"))).toEqual(["Shipping the new editor"]);
+    expect(titles(filterBlogPosts(POSTS, "meadow"))).toEqual(["Shipping the new editor"]);
     expect(filterBlogPosts(POSTS, "zzz")).toEqual([]);
   });
 
   it("ignores case and accents, and wants every word", () => {
     expect(titles(filterBlogPosts(POSTS, "CAFE"))).toEqual(["Notes from the Café sessions"]);
-    expect(titles(filterBlogPosts(POSTS, "evenements tomas"))).toEqual([
+    expect(titles(filterBlogPosts(POSTS, "evenements hesh"))).toEqual([
       "Notes from the Café sessions",
     ]);
-    expect(filterBlogPosts(POSTS, "editor tomas")).toEqual([]);
+    expect(filterBlogPosts(POSTS, "editor hesh")).toEqual([]);
   });
 
   it("skips text that isn't a string, and hands the posts back as they came", () => {

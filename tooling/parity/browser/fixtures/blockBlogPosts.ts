@@ -81,7 +81,7 @@ const RELEASES: BlockBlogPostData = {
   excerpt: "Fifty-two releases, three rollbacks, and one checklist.",
   image: cover("f3d9c6"),
   tags: ["Engineering", "Process"],
-  author: { name: "Maya Okafor", description: "Head of engineering" },
+  author: { name: "Vinny Rossi", description: "Head of engineering" },
   date: "3 March 2026",
   dateTime: "2026-03-03",
   detail: "6 min read",
@@ -95,7 +95,7 @@ const PLANNING: BlockBlogPostData = {
   excerpt: "One page, four questions, and a short meeting.",
   image: cover("cfe3f1", "A wall calendar"),
   tags: ["Planning"],
-  author: { name: "Jonas Lindqvist" },
+  author: { name: "Junior Soprano" },
   date: "Last week",
 };
 
@@ -116,7 +116,7 @@ const BYLINE: BlockBlogPostData = {
   title: "How we write a changelog people read",
   href: "#changelog",
   image: cover("cdc7e8"),
-  author: { name: "Priya Raman" },
+  author: { name: "Meadow Soprano" },
   detail: "5 min read",
 };
 

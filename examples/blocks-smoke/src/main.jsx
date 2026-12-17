@@ -198,17 +198,17 @@ createRoot(document.getElementById("root")).render(
         items={[
           {
             quote: "We shipped a month early.",
-            author: { name: "Rowan Hale", description: "Design lead, Ottermill" },
+            author: { name: "Vinny Rossi", description: "Design lead, Ottermill" },
             rating: 5,
           },
           {
             quote: "Our handoffs got quieter.",
-            author: { name: "Iris Okafor", description: "Engineer, Tidewell" },
+            author: { name: "Silvio Dante", description: "Engineer, Tidewell" },
             rating: 4,
           },
           {
             quote: "Dark mode took an afternoon.",
-            author: { name: "Sam Whitby", description: "Founder, Larkspur" },
+            author: { name: "Tony Soprano", description: "Founder, Larkspur" },
             rating: 5,
           },
         ]}
@@ -279,8 +279,8 @@ createRoot(document.getElementById("root")).render(
       <Team
         title="The team"
         members={[
-          { id: "rowan", name: "Rowan Hale", role: "Design" },
-          { id: "iris", name: "Iris Okafor", role: "Engineering" },
+          { id: "vinny", name: "Vinny Rossi", role: "Design" },
+          { id: "silvio", name: "Silvio Dante", role: "Engineering" },
         ]}
       />
       <Timeline
@@ -362,7 +362,7 @@ createRoot(document.getElementById("root")).render(
         reviews={[
           {
             id: "a",
-            author: { name: "Rowan Hale" },
+            author: { name: "Vinny Rossi" },
             rating: 5,
             title: "Just works",
             body: "Set up in an afternoon.",
@@ -370,7 +370,7 @@ createRoot(document.getElementById("root")).render(
             dateTime: "2026-03-03",
             badge: "Verified",
           },
-          { id: "b", author: { name: "Iris Okafor" }, rating: 4, body: "Solid and quick." },
+          { id: "b", author: { name: "Silvio Dante" }, rating: 4, body: "Solid and quick." },
         ]}
       />
       <StatusPage
@@ -420,7 +420,7 @@ createRoot(document.getElementById("root")).render(
             excerpt: "Light, water and patience.",
             image: { src: "data:,", alt: "", width: 8, height: 6 },
             tags: ["Guides"],
-            author: { name: "Rowan Hale" },
+            author: { name: "Vinny Rossi" },
             date: "3 March 2026",
             dateTime: "2026-03-03",
             detail: "6 min read",
@@ -433,7 +433,7 @@ createRoot(document.getElementById("root")).render(
         title="Growing basil indoors"
         breadcrumbs={[{ label: "Journal", href: "/blog" }, { label: "Growing basil indoors" }]}
         tags={["Guides"]}
-        byline={{ author: { name: "Rowan Hale" }, date: "3 March 2026", dateTime: "2026-03-03" }}
+        byline={{ author: { name: "Vinny Rossi" }, date: "3 March 2026", dateTime: "2026-03-03" }}
         meta={[{ label: "Level", value: "Beginner" }]}
       />
       <Portfolio
@@ -504,7 +504,7 @@ createRoot(document.getElementById("root")).render(
       <LinkPage
         fill={false}
         headingLevel={2}
-        name="Rowan Hale"
+        name="Vinny Rossi"
         description="Grower and writer."
         links={[
           { label: "Newsletter", href: "/newsletter", featured: true },
@@ -637,7 +637,7 @@ createRoot(document.getElementById("root")).render(
       />
       <ProfileHeader
         headingLevel={2}
-        profile={{ name: "Rowan Hale", handle: "@rowan", badge: "Admin" }}
+        profile={{ name: "Vinny Rossi", handle: "@vinny", badge: "Admin" }}
         stats={[{ label: "Orders", value: "128", href: "/orders" }]}
       />
       <ResourcePage
@@ -709,8 +709,8 @@ createRoot(document.getElementById("root")).render(
             items: [
               {
                 id: "a1",
-                actor: { name: "Rowan Hale" },
-                text: "Rowan Hale closed order 1042",
+                actor: { name: "Vinny Rossi" },
+                text: "Vinny Rossi closed order 1042",
                 date: "2 hours ago",
                 dateTime: "2026-03-02T10:00",
                 href: "/orders/1042",
@@ -718,8 +718,8 @@ createRoot(document.getElementById("root")).render(
               },
               {
                 id: "a2",
-                actor: { name: "Ada Lin" },
-                text: "Ada Lin commented on order 1041",
+                actor: { name: "Vinny Rossi" },
+                text: "Vinny Rossi commented on order 1041",
                 detail: "Can we ship it on Friday?",
                 date: "3 hours ago",
                 unread: true,
@@ -729,7 +729,12 @@ createRoot(document.getElementById("root")).render(
           {
             title: "Yesterday",
             items: [
-              { id: "a3", actor: { name: "Sam Ortiz" }, text: "Sam Ortiz joined", date: "1 March" },
+              {
+                id: "a3",
+                actor: { name: "Tony Soprano" },
+                text: "Tony Soprano joined",
+                date: "1 March",
+              },
             ],
           },
         ]}
@@ -740,13 +745,13 @@ createRoot(document.getElementById("root")).render(
         comments={[
           {
             id: "c1",
-            author: { name: "Rowan Hale" },
+            author: { name: "Vinny Rossi" },
             body: "Looks good.\nShip it on Friday.",
             date: "2 hours ago",
             replies: [
               {
                 id: "c2",
-                author: { name: "Ada Lin" },
+                author: { name: "Vinny Rossi" },
                 body: "Agreed.",
                 date: "1 hour ago",
                 deletable: true,
@@ -774,7 +779,7 @@ createRoot(document.getElementById("root")).render(
             preview: "Where is my parcel?",
             date: "10:02",
             unread: 2,
-            person: { name: "Rowan Hale" },
+            person: { name: "Vinny Rossi" },
           },
           { id: "t2", title: "Refund", preview: "Thanks!", date: "Yesterday" },
         ]}
@@ -784,7 +789,7 @@ createRoot(document.getElementById("root")).render(
             id: "m2",
             role: "assistant",
             text: "It ships today.",
-            author: { name: "Ada Lin" },
+            author: { name: "Vinny Rossi" },
             date: "10:03",
           },
         ]}
@@ -804,7 +809,7 @@ createRoot(document.getElementById("root")).render(
                 id: "k1",
                 title: "Write the docs",
                 tags: [{ label: "Docs" }],
-                assignees: [{ name: "Rowan Hale" }],
+                assignees: [{ name: "Vinny Rossi" }],
               },
               { id: "k2", title: "Fix the build" },
             ],

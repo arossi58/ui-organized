@@ -103,15 +103,15 @@ export type ChatPanelCaseProps = {
   slots?: ParitySlots;
 };
 
-const rowan = { name: "Rowan Hale" };
-const mira = { name: "Mira Okafor" };
-const agent = { name: "Ari Lind" };
+const vinny = { name: "Vinny Rossi" };
+const bobby = { name: "Bobby Baccalieri" };
+const agent = { name: "Furio Giunta" };
 
 export const CONVERSATIONS: BlockConversationData[] = [
   {
-    id: "rowan",
-    title: "Rowan Hale",
-    person: rowan,
+    id: "vinny",
+    title: "Vinny Rossi",
+    person: vinny,
     preview: "Is task 42 done?",
     date: "10:24",
     dateTime: "2026-03-06T10:24:00Z",
@@ -121,9 +121,9 @@ export const CONVERSATIONS: BlockConversationData[] = [
   },
   // No machine date, a neutral badge.
   {
-    id: "mira",
-    title: "Mira Okafor",
-    person: mira,
+    id: "bobby",
+    title: "Bobby Baccalieri",
+    person: bobby,
     preview: "Thanks!",
     date: "Yesterday",
     badge: "New",
@@ -134,11 +134,11 @@ export const CONVERSATIONS: BlockConversationData[] = [
 
 /** Every role and every optional field somewhere. */
 export const MESSAGES: ParityChatMessage[] = [
-  { id: "m0", role: "system", text: "Rowan opened a chat" },
+  { id: "m0", role: "system", text: "Vinny opened a chat" },
   {
     id: "m1",
     role: "assistant",
-    author: rowan,
+    author: vinny,
     text: "Is task 42 done?",
     date: "10:21",
     dateTime: "2026-03-06T10:21:00Z",
@@ -185,7 +185,7 @@ const SUGGESTIONS: BlockChatSuggestionData[] = [
 export const CHAT_PANEL_CASES: BlockCase<ChatPanelCaseProps>[] = [
   // The first conversation opens; the wide step shows both panes.
   { name: "default", props: SPLIT },
-  { name: "defaultConversationId", props: { ...SPLIT, defaultConversationId: "mira" } },
+  { name: "defaultConversationId", props: { ...SPLIT, defaultConversationId: "bobby" } },
   // An unknown id opens the first.
   { name: "defaultConversationId, unknown", props: { ...SPLIT, defaultConversationId: "gone" } },
   // `null` opens none: the thread is named by the panel.
@@ -223,7 +223,7 @@ export const CHAT_PANEL_CASES: BlockCase<ChatPanelCaseProps>[] = [
     },
   },
   { name: "messages, rich", props: { ...SPLIT, messages: RICH } },
-  { name: "typing", props: { ...SPLIT, typing: { label: "Rowan is typing" } } },
+  { name: "typing", props: { ...SPLIT, typing: { label: "Vinny is typing" } } },
   { name: "draft", props: { ...SPLIT, defaultDraft: "Almost done" } },
   { name: "suggestions", props: { ...SPLIT, suggestions: SUGGESTIONS } },
   {

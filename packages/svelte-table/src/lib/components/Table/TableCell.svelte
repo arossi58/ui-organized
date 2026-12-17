@@ -70,7 +70,7 @@
 
 <!--
   The identifying column is a real row header, which is what makes a screen
-  reader announce "Ada Lovelace, Role, Engineer" instead of just "Engineer".
+  reader announce "Vinny Rossi, Role, Engineer" instead of just "Engineer".
   Svelte has no dynamic element by name, so the two tags are written out; the
   props and the content are shared.
 -->

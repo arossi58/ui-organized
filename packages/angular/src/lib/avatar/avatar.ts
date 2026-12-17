@@ -33,7 +33,7 @@ const ICON_SIZE: Record<AvatarSize, number> = { xs: 14, sm: 16, md: 20, lg: 24, 
  * A person, as a picture with a spoken-for fallback.
  *
  * ```html
- * <div uioAvatar name="Ada Lovelace" src="/ada.png"></div>
+ * <div uioAvatar name="Vinny Rossi" src="/vinny.png"></div>
  * ```
  *
  * ── The whole component is the load state ───────────────────────────────────

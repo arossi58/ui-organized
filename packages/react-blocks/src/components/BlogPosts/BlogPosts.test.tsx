@@ -36,7 +36,7 @@ const POSTS: BlogPost[] = [
     excerpt: "What changed, and why it took a year.",
     image: { src: "editor.jpg", alt: "", width: 1200, height: 675 },
     tags: ["Product", "Release"],
-    author: { name: "Priya Raman", description: "Head of product", avatar: "priya.jpg" },
+    author: { name: "Meadow Soprano", description: "Head of product", avatar: "meadow.jpg" },
     date: "3 March 2026",
     dateTime: "2026-03-03",
     detail: "6 min read",
@@ -49,7 +49,7 @@ const POSTS: BlogPost[] = [
       </>
     ),
     excerpt: "Six conversations with teams who moved over.",
-    author: { name: "Tomás Quintero" },
+    author: { name: "Hesh Rabkin" },
     date: "Last week",
   },
   { title: "A plain one" },
@@ -138,9 +138,9 @@ describe("BlogPosts", () => {
     const meta = body.querySelector(".block-entry__meta")!;
     const author = meta.querySelector(".avatar-label.block-entry__author")!;
     expect(author.className).toContain("avatar-label--sm");
-    expect(author.querySelector(".avatar-label__name")!.textContent).toBe("Priya Raman");
+    expect(author.querySelector(".avatar-label__name")!.textContent).toBe("Meadow Soprano");
     expect(author.querySelector(".avatar-label__description")!.textContent).toBe("Head of product");
-    expect(author.querySelector("img")!.getAttribute("src")).toBe("priya.jpg");
+    expect(author.querySelector("img")!.getAttribute("src")).toBe("meadow.jpg");
     const facts = meta.querySelector("p.block-entry__facts")!;
     const time = facts.querySelector("time.block-entry__date")!;
     expect(time.getAttribute("datetime")).toBe("2026-03-03");

@@ -6,7 +6,7 @@ import type { UsageExampleSet } from "./types";
 
 const dated: Review[] = [
   {
-    author: { name: "Rowan Hale" },
+    author: { name: "Vinny Rossi" },
     rating: 4,
     body: "Set up in an afternoon.",
     date: "3 March 2026",
@@ -15,7 +15,7 @@ const dated: Review[] = [
 ];
 
 const undated: Review[] = [
-  { author: { name: "Rowan Hale" }, rating: 4, body: "Set up in an afternoon." },
+  { author: { name: "Vinny Rossi" }, rating: 4, body: "Set up in an afternoon." },
 ];
 
 export const reviewsExamples: UsageExampleSet = {

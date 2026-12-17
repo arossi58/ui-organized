@@ -38,7 +38,7 @@ export const WithControls: Story = {
   render: () => (
     <Editable
       label="Display name"
-      defaultValue="Ada Lovelace"
+      defaultValue="Vinny Rossi"
       showControls
       activationMode="click"
       submitMode="enter"
@@ -50,7 +50,7 @@ export const WithControls: Story = {
         code: `{/* Explicit Save/Cancel: use when committing has a real cost. */}
 <Editable
   label="Display name"
-  defaultValue="Ada Lovelace"
+  defaultValue="Vinny Rossi"
   showControls
   activationMode="click"
   submitMode="enter"

@@ -383,7 +383,7 @@ const CRUMBS = [
   { label: "Laying out", href: "/blog/laying-out" },
 ];
 const BYLINE = {
-  author: { name: "Ines Duarte", description: "Design engineer" },
+  author: { name: "Vinny Rossi", description: "Design engineer" },
   date: "3 March 2026",
   dateTime: "2026-03-03",
   detail: "6 min read",
@@ -561,16 +561,16 @@ describe("UioDetailHeader", () => {
       "block-detail-header__tags",
     );
     expectHasClasses(el(".block-detail-header__byline .avatar-label"), "avatar-label--md");
-    expect(text(el(".avatar-label__name"))).toBe("Ines Duarte");
+    expect(text(el(".avatar-label__name"))).toBe("Vinny Rossi");
     const time = el("time.block-detail-header__date");
     expect(time.getAttribute("datetime")).toBe("2026-03-03");
     expect(text(time)).toBe("3 March 2026");
     expect(text(el(".block-detail-header__detail"))).toBe("6 min read");
 
-    await set("byline", { author: { name: "Ines Duarte" }, date: "3 March 2026" });
+    await set("byline", { author: { name: "Vinny Rossi" }, date: "3 March 2026" });
     expect(el("time.block-detail-header__date").hasAttribute("datetime")).toBe(false);
     expect(el(".block-detail-header__detail")).toBeNull();
-    await set("byline", { author: { name: "Ines Duarte" } });
+    await set("byline", { author: { name: "Vinny Rossi" } });
     expect(el(".block-detail-header__published")).toBeNull();
     await set("byline", undefined);
     await set("tags", []);
@@ -701,7 +701,7 @@ const POSTS = [
     excerpt: "Charts in every library.",
     image: { src: "march.png", alt: "", width: 800, height: 450 },
     tags: ["Releases", "Charts"],
-    author: { name: "Ines Duarte", description: "Design engineer" },
+    author: { name: "Vinny Rossi", description: "Design engineer" },
     date: "3 March 2026",
     dateTime: "2026-03-03",
     detail: "6 min read",
@@ -1703,7 +1703,7 @@ const SOCIALS = [
 describe("UioLinkPage", () => {
   it("renders React's defaults: a filled page, the name as its h1, the links in a nav", async () => {
     const { el, all } = await render(
-      `<main uioLinkPage name="Ines Duarte" [links]="v.links()"></main>`,
+      `<main uioLinkPage name="Vinny Rossi" [links]="v.links()"></main>`,
       { links: LINKS },
     );
     const host = el("[uioLinkPage]");
@@ -1716,11 +1716,11 @@ describe("UioLinkPage", () => {
     const avatar = header.querySelector(".avatar")!;
     expectHasClasses(avatar, "avatar avatar--xl block-link-page__avatar");
     expect(avatar.getAttribute("aria-hidden")).toBe("true");
-    expect(text(avatar)).toBe("ID");
+    expect(text(avatar)).toBe("VR");
     const name = header.querySelector(".block-link-page__name")!;
     expect(name.tagName).toBe("H1");
     expectClasses(name, "block-link-page__name text-strong-heading-medium");
-    expect(text(name)).toBe("Ines Duarte");
+    expect(text(name)).toBe("Vinny Rossi");
     expect(el(".block-link-page__description")).toBeNull();
     expect(el("nav.block-link-page__nav").getAttribute("aria-label")).toBe("Links");
     expect(all("ul.block-link-page__links > li.block-link-page__item")).toHaveLength(2);
@@ -1730,9 +1730,12 @@ describe("UioLinkPage", () => {
 
   it("draws each stacked link as a large Button: featured primary, the rest secondary", async () => {
     const clicked: string[] = [];
-    const { all, click } = await render(`<div uioLinkPage name="Ines" [links]="v.links()"></div>`, {
-      links: [{ ...LINKS[0], onClick: () => clicked.push("docs") }, LINKS[1]],
-    });
+    const { all, click } = await render(
+      `<div uioLinkPage name="Vinny" [links]="v.links()"></div>`,
+      {
+        links: [{ ...LINKS[0], onClick: () => clicked.push("docs") }, LINKS[1]],
+      },
+    );
     const [featured, plain] = all(".block-link-page__item > a");
     expectHasClasses(featured!, "btn btn--primary btn--lg block-link-page__link");
     expectHasClasses(plain!, "btn btn--secondary btn--lg block-link-page__link");
@@ -1763,7 +1766,7 @@ describe("UioLinkPage", () => {
 
   it("draws a social as an icon named by its label, or as a text link", async () => {
     const { el, all, set } = await render(
-      `<div uioLinkPage name="Ines" [links]="v.links()" [socials]="v.socials()"
+      `<div uioLinkPage name="Vinny" [links]="v.links()" [socials]="v.socials()"
          [socialsLabel]="v.label()" linksLabel="My links"></div>`,
       { links: LINKS, socials: SOCIALS, label: "Social profiles" },
     );
@@ -1788,7 +1791,7 @@ describe("UioLinkPage", () => {
 
   it("takes tone, fill, headingLevel, a description and a caller's class", async () => {
     const { el, set } = await render(
-      `<div uioLinkPage class="mine" name="Ines" description="Design engineer" [links]="[]"
+      `<div uioLinkPage class="mine" name="Vinny" description="Design engineer" [links]="[]"
          [tone]="v.tone()" [fill]="v.fill()" [headingLevel]="v.level()"></div>`,
       { tone: "inverse", fill: false, level: 2 },
     );
@@ -1813,7 +1816,7 @@ describe("UioLinkPage", () => {
 
   it("renders its footer when given, and links through ng-template[uioBlockLink]", async () => {
     const { el, all, set } = await render(
-      `<div uioLinkPage name="Ines" [links]="v.links()" [socials]="v.socials()">
+      `<div uioLinkPage name="Vinny" [links]="v.links()" [socials]="v.socials()">
          @if (v.on()) { <span uioLinkPageFooter>Made with care</span> }
          <ng-template uioBlockLink let-link>
            <a uioBlockLinkButton class="router" [attr.href]="'/app/' + link.href"></a>

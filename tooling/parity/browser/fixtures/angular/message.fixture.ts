@@ -18,10 +18,10 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
   template: `
     <div uioMessage [align]="p['align']">
       @if (p["avatar"]) {
-        <div uioMessageAvatar><span class="parity-avatar">JL</span></div>
+        <div uioMessageAvatar><span class="parity-avatar">VR</span></div>
       }
       @if (p["header"]) {
-        <div uioMessageHeader><span>Jordan, 10:41</span></div>
+        <div uioMessageHeader><span>Vinny, 10:41</span></div>
       }
       <div uioBubble [variant]="p['bubbleVariant'] ?? 'neutral'">Hi there.</div>
       @if (p["second"]) {
@@ -45,10 +45,10 @@ export class MessageFixture {
   template: `
     <div uioMessageGroup [align]="p['align'] ?? 'start'">
       @if (p["avatar"]) {
-        <div uioMessageAvatar><span class="parity-avatar">JL</span></div>
+        <div uioMessageAvatar><span class="parity-avatar">VR</span></div>
       }
       @if (p["header"]) {
-        <div uioMessageHeader><span>Jordan, 10:41</span></div>
+        <div uioMessageHeader><span>Vinny, 10:41</span></div>
       }
       <div uioMessage><div uioBubble>Hi there.</div></div>
       <div uioMessage><div uioBubble>How can I help?</div></div>

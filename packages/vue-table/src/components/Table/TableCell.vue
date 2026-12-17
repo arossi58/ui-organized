@@ -51,7 +51,7 @@ const cellProps = computed(() =>
 );
 
 // The identifying column is a real row header, which is what makes a screen
-// reader announce "Ada Lovelace, Role, Engineer" instead of just "Engineer".
+// reader announce "Vinny Rossi, Role, Engineer" instead of just "Engineer".
 const tag = computed(() => (props.primary ? "th" : "td"));
 
 const onFocus = () => {

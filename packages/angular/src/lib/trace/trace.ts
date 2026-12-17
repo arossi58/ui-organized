@@ -41,7 +41,7 @@ const CHEVRON = glyph("chevron-down");
  * The steps an assistant took on its way to a reply, in order.
  *
  * ```html
- * <ol uioTrace aria-label="How Jordan checked">
+ * <ol uioTrace aria-label="How Vinny checked">
  *   <li uioTraceStep title="Looked up order #10471"></li>
  *   <li uioTraceStep title="Checked delivery" status="running">
  *     <ng-template uioTraceStepDetails>Out for delivery, arriving by 8 PM.</ng-template>

@@ -57,7 +57,7 @@ export interface BlockActivityItemData extends BlockMomentData {
   icon?: string;
   /** The marker's colour. */
   tone?: BlockStatusTone;
-  /** What happened, as one sentence, such as "Rowan closed the order". */
+  /** What happened, as one sentence, such as "Vinny closed the order". */
   text: string;
   /** More about it under the sentence, such as a quoted comment. */
   detail?: string;

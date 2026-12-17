@@ -432,17 +432,22 @@ describe("FeatureTabs", () => {
 
 const MEMBERS: TeamMember[] = [
   {
-    name: "Rowan Hale",
+    name: "Vinny Rossi",
     role: "Design lead",
     bio: "Draws the system.",
     links: [
-      { label: "Rowan Hale's site", href: "#rowan", icon: StubIcon },
+      { label: "Vinny Rossi's site", href: "#vinny", icon: StubIcon },
       { label: "Writing", href: "#writing" },
     ],
   },
-  { id: "iris", name: "Iris Okafor", role: "Engineer", links: [{ label: "Iris", href: "#iris" }] },
-  { name: "Sam Whitby" },
-  { name: "Noor Haddad", links: [{ label: "Noor" }, { label: "Email", href: "#noor" }] },
+  {
+    id: "silvio",
+    name: "Silvio Dante",
+    role: "Engineer",
+    links: [{ label: "Silvio", href: "#silvio" }],
+  },
+  { name: "Tony Soprano" },
+  { name: "Carmela Soprano", links: [{ label: "Carmela" }, { label: "Email", href: "#carmela" }] },
 ];
 
 describe("Team", () => {
@@ -470,22 +475,22 @@ describe("Team", () => {
     );
     const cells = all(list, ":scope > li.block-team__item");
     expect(cells).toHaveLength(4);
-    const [rowan, , sam] = cells;
-    expect([...rowan!.children].map((el) => el.classList[0])).toEqual([
+    const [vinny, , tony] = cells;
+    expect([...vinny!.children].map((el) => el.classList[0])).toEqual([
       "avatar",
       "block-team__text",
     ]);
-    const avatar = rowan!.querySelector(".avatar")!;
+    const avatar = vinny!.querySelector(".avatar")!;
     expect(avatar.classList.contains("avatar--xl")).toBe(true);
     expect(avatar.classList.contains("block-team__avatar")).toBe(true);
     expect(avatar.getAttribute("aria-hidden")).toBe("true");
-    expect(text(avatar)).toBe("RH");
-    expect(rowan!.querySelector("p.block-team__name")!.className).toContain(
+    expect(text(avatar)).toBe("VR");
+    expect(vinny!.querySelector("p.block-team__name")!.className).toContain(
       "text-strong-body-large",
     );
-    expect(text(rowan!.querySelector("p.block-team__role"))).toBe("Design lead");
+    expect(text(vinny!.querySelector("p.block-team__role"))).toBe("Design lead");
     // No role: no paragraph. A grid draws no bio and no links.
-    expect(sam!.querySelector(".block-team__role")).toBeNull();
+    expect(tony!.querySelector(".block-team__role")).toBeNull();
     expect(
       root.querySelector(".block-team__bio, .block-team__links, .tooltip__trigger"),
     ).toBeNull();
@@ -517,8 +522,8 @@ describe("Team", () => {
     ]);
     const links = all(body, "ul.block-team__links > li > a");
     // An icon link: a small ghost Button, the icon alone, named by its label.
-    expect(links[0]!.getAttribute("aria-label")).toBe("Rowan Hale's site");
-    expect(links[0]!.getAttribute("href")).toBe("#rowan");
+    expect(links[0]!.getAttribute("aria-label")).toBe("Vinny Rossi's site");
+    expect(links[0]!.getAttribute("href")).toBe("#vinny");
     expect(classes(links[0])).toEqual(
       expect.arrayContaining(["btn--ghost", "btn--sm", "btn--icon-only"]),
     );
@@ -553,7 +558,7 @@ describe("Team", () => {
     const person = row.querySelector(".avatar-label")!;
     expect(person.classList.contains("block-team__person")).toBe(true);
     expect(person.classList.contains("avatar-label--lg")).toBe(true);
-    expect(text(person)).toContain("Rowan Hale");
+    expect(text(person)).toContain("Vinny Rossi");
     expect(text(person)).toContain("Design lead");
     expect(
       list.querySelector(
@@ -566,10 +571,10 @@ describe("Team", () => {
     const root = render(Team, { title: "Everyone", variant: "wall", members: MEMBERS });
     const list = root.querySelector("ul.block-team__list")!;
     expect(list.className).toBe("block-team__list");
-    const [rowan, iris, sam, noor] = all(list, ":scope > li.block-team__item");
+    const [vinny, silvio, tony, carmela] = all(list, ":scope > li.block-team__item");
     for (const [cell, name, href] of [
-      [rowan, "Rowan Hale", "#rowan"],
-      [iris, "Iris Okafor", "#iris"],
+      [vinny, "Vinny Rossi", "#vinny"],
+      [silvio, "Silvio Dante", "#silvio"],
     ] as const) {
       // The link is its Tooltip's trigger itself: nothing wraps it.
       const link = cell!.querySelector(":scope > a.block-team__wall-link")!;
@@ -583,8 +588,8 @@ describe("Team", () => {
     }
     // No links, or a first link with nowhere to go (a later one never stands in).
     for (const [cell, name] of [
-      [sam, "Sam Whitby"],
-      [noor, "Noor Haddad"],
+      [tony, "Tony Soprano"],
+      [carmela, "Carmela Soprano"],
     ] as const) {
       expect(cell!.querySelector("a")).toBeNull();
       expect(cell!.querySelector("button")).toBeNull();
@@ -603,7 +608,7 @@ describe("Team", () => {
     const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
     const root = render(Team, {
       variant: "wall",
-      members: [{ name: "Rowan Hale", links: [{ label: "Site", href: "#rowan", onClick }] }],
+      members: [{ name: "Vinny Rossi", links: [{ label: "Site", href: "#vinny", onClick }] }],
     });
     root.querySelector<HTMLElement>("a.block-team__wall-link")!.click();
     expect(onClick).toHaveBeenCalledOnce();
@@ -1726,20 +1731,20 @@ describe("the link override", () => {
     expect(routed(".block-feature-tabs__action > a")).toEqual(["#routed-reports", "#routed-tasks"]);
     // Team: an icon link keeps its icon, its name and its square; a text link its label.
     expect(routed(".block-team--cards .block-team__links a")).toEqual([
-      "#routed-rowan",
+      "#routed-vinny",
       "#routed-writing",
-      "#routed-iris",
+      "#routed-silvio",
       "#routed-undefined",
-      "#routed-noor",
+      "#routed-carmela",
     ]);
     const icon = target.querySelector(".block-team--cards .block-team__links a")!;
-    expect(icon.getAttribute("aria-label")).toBe("Rowan Hale's site");
+    expect(icon.getAttribute("aria-label")).toBe("Vinny Rossi's site");
     expect(icon.classList.contains("btn--icon-only")).toBe(true);
     expect(icon.querySelector("[data-stub-icon]")).not.toBeNull();
     // A wall: the anchor holds the avatar, and is named for the person.
-    expect(routed(".block-team--wall a")).toEqual(["#routed-rowan", "#routed-iris"]);
+    expect(routed(".block-team--wall a")).toEqual(["#routed-vinny", "#routed-silvio"]);
     const wall = target.querySelector(".block-team--wall a.block-team__wall-link")!;
-    expect(wall.getAttribute("aria-label")).toBe("Rowan Hale");
+    expect(wall.getAttribute("aria-label")).toBe("Vinny Rossi");
     expect(wall.querySelector(":scope > .avatar")).not.toBeNull();
     // Banner: the action, with the Button's look, `aria-current` and the link's onClick.
     expect(routed(".block-banner__action > a")).toEqual(["#routed-more"]);

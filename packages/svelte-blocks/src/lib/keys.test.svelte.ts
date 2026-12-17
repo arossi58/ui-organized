@@ -77,7 +77,7 @@ describe("lists of items with no id", () => {
   });
 
   it("Testimonials draws two quotes by one author, as a carousel and a marquee", async () => {
-    const items = twice({ quote: "Good.", author: { name: "Rowan Hale" } });
+    const items = twice({ quote: "Good.", author: { name: "Vinny Rossi" } });
     const carousel = await render(Testimonials, {
       title: "Said",
       variant: "carousel",
@@ -118,13 +118,13 @@ describe("lists of items with no id", () => {
       "LinkPage",
       LinkPage,
       {
-        name: "Rowan",
+        name: "Vinny",
         links: twice({ label: "Docs", href: "/docs" }),
         socials: twice({ label: "Mail", href: "/m" }),
       },
       ".block-link-page__link",
     ],
-    ["Team", Team, { title: "Team", members: twice({ name: "Rowan Hale" }) }, ".block-team__item"],
+    ["Team", Team, { title: "Team", members: twice({ name: "Vinny Rossi" }) }, ".block-team__item"],
     [
       "Locations",
       Locations,
@@ -152,13 +152,13 @@ describe("lists of items with no id", () => {
     [
       "ProfileHeader",
       ProfileHeader,
-      { profile: { name: "Rowan" }, stats: twice({ label: "Projects", value: "2" }) },
+      { profile: { name: "Vinny" }, stats: twice({ label: "Projects", value: "2" }) },
       ".block-profile-header__stat",
     ],
     [
       "Reviews",
       Reviews,
-      { title: "Rated", reviews: twice({ rating: 5, body: "Good.", author: { name: "Rowan" } }) },
+      { title: "Rated", reviews: twice({ rating: 5, body: "Good.", author: { name: "Vinny" } }) },
       ".block-review",
     ],
     [

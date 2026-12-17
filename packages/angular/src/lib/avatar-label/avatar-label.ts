@@ -18,7 +18,7 @@ export type AvatarLabelSize = NonNullable<AvatarLabelVariants["size"]>;
  * status or verified badge is announced after the name instead.
  *
  * ```html
- * <div uioAvatarLabel name="Ada Byron" description="ada@example.com" status="online"></div>
+ * <div uioAvatarLabel name="Vinny Rossi" description="vinny@example.com" status="online"></div>
  * ```
  */
 @Component({

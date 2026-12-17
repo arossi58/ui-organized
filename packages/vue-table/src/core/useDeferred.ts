@@ -10,7 +10,7 @@ import { onScopeDispose, shallowRef, watch, type Ref } from "vue";
  * lags a keystroke, while the row-model pass they drive reads a *deferred* copy
  * and happens at the renderer's convenience. `useDataTable.ts` records what
  * happens without the split — dispatching inside a transition made a controlled
- * input lag behind the keystrokes, and typing "ada" landed as "a".
+ * input lag behind the keystrokes, and typing "vinny" landed as "y".
  *
  * Vue has no priority scheduler and nothing equivalent to `startTransition`, so
  * that split has to be built. This is it, and it is deliberately the *smallest*

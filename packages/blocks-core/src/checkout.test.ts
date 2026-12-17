@@ -157,8 +157,8 @@ describe("validateCheckout", () => {
 
   it("checks an email's shape, as Contact does", () => {
     const errors = validateCheckout(SECTIONS, {
-      email: "rowan",
-      name: "Rowan",
+      email: "vinny",
+      name: "Vinny",
       country: "gb",
       delivery: "standard",
     });
@@ -168,8 +168,8 @@ describe("validateCheckout", () => {
   it("passes a form with every required control answered", () => {
     expect(
       validateCheckout(SECTIONS, {
-        email: "rowan@example.com",
-        name: " Rowan ",
+        email: "vinny@example.com",
+        name: " Vinny ",
         country: "gb",
         delivery: "express",
       }),
@@ -177,7 +177,7 @@ describe("validateCheckout", () => {
   });
 
   it("does not take a disabled choice, or one the group doesn't list", () => {
-    const filled = { email: "rowan@example.com", name: "Rowan", country: "gb" };
+    const filled = { email: "vinny@example.com", name: "Vinny", country: "gb" };
     expect(validateCheckout(SECTIONS, { ...filled, delivery: "drone" })).toEqual({
       delivery: CHECKOUT_MESSAGES.choice,
     });
@@ -231,14 +231,14 @@ describe("checkoutSubmission", () => {
   it("trims each field, and keeps each chosen value", () => {
     expect(
       checkoutSubmission(SECTIONS, {
-        email: " rowan@example.com ",
-        name: "Rowan Hale\n",
+        email: " vinny@example.com ",
+        name: "Vinny Rossi\n",
         country: "gb",
         delivery: "express",
       }),
     ).toEqual({
-      email: "rowan@example.com",
-      name: "Rowan Hale",
+      email: "vinny@example.com",
+      name: "Vinny Rossi",
       line2: "",
       country: "gb",
       delivery: "express",

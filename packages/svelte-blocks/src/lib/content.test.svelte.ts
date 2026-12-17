@@ -421,7 +421,7 @@ describe("DetailHeader", () => {
       title: "Laying out",
       tags: ["Guide", "Layout"],
       byline: {
-        author: { name: "Rowan Hale", description: "Design lead" },
+        author: { name: "Vinny Rossi", description: "Design lead" },
         date: "3 March 2026",
         dateTime: "2026-03-03",
         detail: "6 min read",
@@ -454,7 +454,7 @@ describe("DetailHeader", () => {
     expect(tags[0]!.classList.contains("tag--brand")).toBe(true);
     const byline = root.querySelector(".block-detail-header__byline")!;
     expect(byline.querySelector(":scope > .avatar-label.avatar-label--md")).not.toBeNull();
-    expect(text(byline.querySelector(".avatar-label__name"))).toBe("Rowan Hale");
+    expect(text(byline.querySelector(".avatar-label__name"))).toBe("Vinny Rossi");
     const published = byline.querySelector("p.block-detail-header__published")!;
     expect(published.className).toBe("block-detail-header__published text-default-body-medium");
     const time = published.querySelector("time.block-detail-header__date")!;
@@ -478,7 +478,7 @@ describe("DetailHeader", () => {
   });
 
   it("draws only the byline's parts it is given", () => {
-    const author = { name: "Rowan Hale" };
+    const author = { name: "Vinny Rossi" };
     const alone = render(DetailHeader, { title: "t", byline: { author } });
     expect(alone.querySelector(".block-detail-header__published")).toBeNull();
     const dated = render(DetailHeader, { title: "t", byline: { author, date: "3 March" } });
@@ -568,7 +568,7 @@ const POSTS: BlogPost[] = [
     excerpt: "What shipped.",
     image: { src: "/a.png", alt: "A chart", width: 800, height: 450 },
     tags: ["Product", "News"],
-    author: { name: "Rowan Hale", description: "Design lead" },
+    author: { name: "Vinny Rossi", description: "Design lead" },
     date: "3 March 2026",
     dateTime: "2026-03-03",
     detail: "6 min read",
@@ -1458,7 +1458,7 @@ describe("LinkPage", () => {
   it("renders a page: the avatar, the name as its heading, then the links in a landmark", () => {
     const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
     const root = render(LinkPage, {
-      name: "Rowan Hale",
+      name: "Vinny Rossi",
       description: "Design lead",
       links: [{ ...LINKS[0]!, onClick }, LINKS[1]!, LINKS[2]!],
     });
@@ -1480,11 +1480,11 @@ describe("LinkPage", () => {
       expect.arrayContaining(["avatar--xl", "block-link-page__avatar"]),
     );
     expect(avatar.getAttribute("aria-hidden")).toBe("true");
-    expect(text(avatar)).toBe("RH");
+    expect(text(avatar)).toBe("VR");
     expect(header.querySelector("h1")!.className).toBe(
       "block-link-page__name text-strong-heading-medium",
     );
-    expect(text(header.querySelector("h1"))).toBe("Rowan Hale");
+    expect(text(header.querySelector("h1"))).toBe("Vinny Rossi");
     expect(header.querySelector("p")!.className).toBe(
       "block-link-page__description text-default-body-medium",
     );
@@ -1515,7 +1515,7 @@ describe("LinkPage", () => {
 
   it("draws the socials as icons named by their labels, or as text links without one", () => {
     const root = render(LinkPage, {
-      name: "Rowan Hale",
+      name: "Vinny Rossi",
       links: LINKS,
       socials: SOCIALS,
       socialsLabel: "Elsewhere",
@@ -1545,7 +1545,7 @@ describe("LinkPage", () => {
     expect(footer.className).toBe("block-link-page__footer text-default-body-small");
     expect(footer.querySelector("[data-slot='footer']")).not.toBeNull();
     expect(
-      render(LinkPage, { name: "Rowan Hale", links: LINKS }).querySelector(
+      render(LinkPage, { name: "Vinny Rossi", links: LINKS }).querySelector(
         "ul.block-link-page__socials",
       ),
     ).toBeNull();
@@ -1557,14 +1557,14 @@ describe("LinkPage", () => {
   });
 
   it("draws no landmark without links, and no list for no socials", () => {
-    const root = render(LinkPage, { name: "Rowan Hale", links: [], socials: [] });
+    const root = render(LinkPage, { name: "Vinny Rossi", links: [], socials: [] });
     expect(childClasses(root.firstElementChild)).toEqual(["block-link-page__header"]);
     expect(childClasses(root.querySelector("header"))).toEqual(["avatar", "block-link-page__name"]);
   });
 
   it("takes a tone, a host element, a heading level and a class, and need not fill", () => {
     const root = render(LinkPage, {
-      name: "Rowan Hale",
+      name: "Vinny Rossi",
       links: LINKS,
       tone: "inverse",
       fill: false,
@@ -1980,7 +1980,7 @@ describe("hydration", () => {
         layout: "cover",
         breadcrumbs: CRUMBS,
         tags: ["Guide"],
-        byline: { author: { name: "Rowan Hale" }, date: "3 March 2026", detail: "6 min read" },
+        byline: { author: { name: "Vinny Rossi" }, date: "3 March 2026", detail: "6 min read" },
         meta: META,
       },
       snippets: { media: SLOT("media"), actions: SLOT("actions") },
@@ -2059,7 +2059,7 @@ describe("hydration", () => {
       name: "LinkPage",
       block: "LinkPage",
       component: LinkPage,
-      props: { name: "Rowan Hale", links: named(LINKS), socials: named(SOCIALS) },
+      props: { name: "Vinny Rossi", links: named(LINKS), socials: named(SOCIALS) },
       snippets: { footer: SLOT("footer") },
     },
     {

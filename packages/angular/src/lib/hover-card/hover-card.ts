@@ -39,9 +39,9 @@ const CLOSE_DELAY = 300;
  * A rich preview that appears when a control is hovered or focused.
  *
  * ```html
- * <a uioHoverCardTrigger [hoverCard]="profile" href="/u/ada">@ada</a>
+ * <a uioHoverCardTrigger [hoverCard]="profile" href="/u/vinny">@vinny</a>
  * <uio-hover-card #profile="uioHoverCard">
- *   <strong>Ada Lovelace</strong>
+ *   <strong>Vinny Rossi</strong>
  *   <p>Wrote the first algorithm.</p>
  * </uio-hover-card>
  * ```

@@ -120,8 +120,8 @@ const METHODS: ContactMethod[] = [
 ];
 
 async function fill(root: ParentNode) {
-  await type(root, "name", "  Rowan Hale ");
-  await type(root, "email", "rowan@example.com");
+  await type(root, "name", "  Vinny Rossi ");
+  await type(root, "email", "vinny@example.com");
   await type(root, "message", "Hello there\n");
 }
 
@@ -405,8 +405,8 @@ describe("Contact", () => {
     expect(onContactSubmit).toHaveBeenCalledTimes(1);
     expect(onContactSubmit.mock.calls[0]![0]).toEqual({
       values: {
-        name: "Rowan Hale",
-        email: "rowan@example.com",
+        name: "Vinny Rossi",
+        email: "vinny@example.com",
         phone: "",
         message: "Hello there",
         topic: "support",
@@ -528,7 +528,7 @@ describe("Contact", () => {
 
   it("resets and moves focus to the message when it succeeds", async () => {
     const fields: ContactField[] = [
-      { name: "name", label: "Name", defaultValue: "Rowan" },
+      { name: "name", label: "Name", defaultValue: "Vinny" },
       { name: "message", label: "Message", type: "textarea" },
     ];
     const ui = (status: "idle" | "submitting" | "success") => (
@@ -561,7 +561,7 @@ describe("Contact", () => {
     expect(alert.querySelector(".alert__message")!.textContent).toBe("We will be in touch.");
     expect(document.activeElement).toBe(alert);
 
-    expect(control(el, "name").value).toBe("Rowan");
+    expect(control(el, "name").value).toBe("Vinny");
     expect(control(el, "message").value).toBe("");
     expect(el.querySelector(".segmented [data-state='checked']")!.textContent).toBe("Sales");
     expect(el.querySelector<HTMLInputElement>(".block-contact__trap > input")!.value).toBe("");
@@ -589,7 +589,7 @@ describe("Contact", () => {
     // Only the parts given.
     expect(alert.querySelector(".alert__title")).toBe(null);
     expect(alert.querySelector(".alert__message")!.textContent).toBe("Try again in a minute.");
-    expect(control(el, "email").value).toBe("rowan@example.com");
+    expect(control(el, "email").value).toBe("vinny@example.com");
     expect(document.activeElement).not.toBe(wrapper);
   });
 
@@ -778,7 +778,7 @@ describe("ContactDialog", () => {
     await fill(popup);
     await submit(popup);
     expect(onContactSubmit.mock.calls[0]![0].values).toMatchObject({
-      name: "Rowan Hale",
+      name: "Vinny Rossi",
       topic: "sales",
     });
 
@@ -794,7 +794,7 @@ describe("ContactDialog", () => {
       <ContactDialog open={open} title="Talk to us" fields={FIELDS} submitLabel="Send" />
     );
     const { rerender } = await render(ui(true));
-    await type(dialog()!, "name", "Rowan");
+    await type(dialog()!, "name", "Vinny");
     await act(async () => dialog()!.querySelector<HTMLButtonElement>(".dialog__close")!.click());
     // Controlled: it stays until the caller closes it.
     expect(dialog()).not.toBe(null);

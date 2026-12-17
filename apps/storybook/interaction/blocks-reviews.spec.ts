@@ -169,7 +169,7 @@ storyTest(
       "Good, with a few gaps",
     ]);
     const first = articles.first();
-    await expect(first.locator(".avatar-label__name")).toHaveText("Rowan Hale");
+    await expect(first.locator(".avatar-label__name")).toHaveText("Vinny Rossi");
     await expect(first.locator("time")).toHaveAttribute("datetime", "2026-03-03");
     await expect(first.locator(".tag")).toHaveText("Verified");
     // The badge sits at the end of the author's row.

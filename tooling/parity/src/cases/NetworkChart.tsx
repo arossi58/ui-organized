@@ -47,12 +47,12 @@ const spec: ParitySpec = {
       name: "rows left out",
       props: {
         ...NETWORK,
-        data: [...REVIEW_PEOPLE, { name: "Ada", team: "Docs" }, { team: "Docs" }],
+        data: [...REVIEW_PEOPLE, { name: "Vinny", team: "Docs" }, { team: "Docs" }],
         links: [
           ...REVIEW_LINKS,
-          { from: "Ada", to: "Zed", reviews: 1 },
-          { from: "Fay", to: "Fay", reviews: 1 },
-          { from: "Ben", to: "Ada", reviews: 1 },
+          { from: "Vinny", to: "Zed", reviews: 1 },
+          { from: "Meadow", to: "Meadow", reviews: 1 },
+          { from: "Tony", to: "Vinny", reviews: 1 },
         ],
       },
     },

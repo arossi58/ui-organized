@@ -20839,7 +20839,7 @@
           "type": "\"start\" | \"center\" | \"end\"",
           "required": false,
           "defaultValue": "center",
-          "description": "Where the content sits: `center` for events and dates, `start` or `end` for one side's state, such as \"Jordan is typing\".",
+          "description": "Where the content sits: `center` for events and dates, `start` or `end` for one side's state, such as \"Vinny is typing\".",
           "figmaVariantMapping": "align"
         },
         {

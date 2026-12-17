@@ -11,7 +11,7 @@ const row = {
 export const inputExamples: UsageExampleSet = {
   labelled: {
     layout: "padded",
-    Do: () => <Input label="Full name" placeholder="Ada Lovelace" />,
+    Do: () => <Input label="Full name" placeholder="Vinny Rossi" />,
     // The only thing naming this field disappears as soon as anyone types.
     Dont: () => <Input placeholder="Full name" />,
   },

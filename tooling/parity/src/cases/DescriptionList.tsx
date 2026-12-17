@@ -22,7 +22,7 @@ const spec: ParitySpec = {
     <RDescriptionList {...(p as any)}>
       {composed ? (
         <>
-          <RDescriptionListItem term="Owner">Ada Lovelace</RDescriptionListItem>
+          <RDescriptionListItem term="Owner">Vinny Rossi</RDescriptionListItem>
           <RDescriptionListItem term="Region">Europe (west)</RDescriptionListItem>
         </>
       ) : null}

@@ -306,12 +306,12 @@ describe("AuthForm", () => {
       onAuthSubmit,
       onValuesChange,
     });
-    type(control(root, "name"), "  Rowan Hale ");
-    type(control(root, "email"), "rowan@example.com");
+    type(control(root, "name"), "  Vinny Rossi ");
+    type(control(root, "email"), "vinny@example.com");
     type(control(root, "password"), " pass word ");
     expect(onValuesChange).toHaveBeenLastCalledWith({
-      name: "  Rowan Hale ",
-      email: "rowan@example.com",
+      name: "  Vinny Rossi ",
+      email: "vinny@example.com",
       password: " pass word ",
     });
     submitForm(root);
@@ -319,7 +319,7 @@ describe("AuthForm", () => {
     expect(onAuthSubmit).toHaveBeenCalledTimes(1);
     expect(onAuthSubmit.mock.calls[0]![0]).toMatchObject({
       mode: "sign-up",
-      values: { name: "Rowan Hale", email: "rowan@example.com", password: " pass word " },
+      values: { name: "Vinny Rossi", email: "vinny@example.com", password: " pass word " },
     });
   });
 
@@ -468,7 +468,7 @@ describe("AuthForm", () => {
   });
 
   it("routes its links through the `link` snippet", () => {
-    render(AppLinkOverride, { profile: { name: "Rowan" }, stats: [] });
+    render(AppLinkOverride, { profile: { name: "Vinny" }, stats: [] });
     const form = target!.querySelector(".block-auth-form")!;
     const routed = all(form, "a[data-router]").map((a) => [a.getAttribute("href"), text(a)]);
     expect(routed).toEqual([
@@ -1013,15 +1013,15 @@ describe("BillingOverview", () => {
 // ── ProfileHeader ───────────────────────────────────────────────────────────
 
 const PROFILE: ProfileHeaderProfile = {
-  name: "Rowan Hale",
-  handle: "@rowan",
+  name: "Vinny Rossi",
+  handle: "@vinny",
   description: "Design lead",
   bio: "Keeps the tokens honest.",
   badge: "Admin",
   details: [
     { label: "Lisbon", icon: "info" },
     { label: "Joined 2021" },
-    { label: "rowan.example", href: "#site" },
+    { label: "vinny.example", href: "#site" },
   ],
 };
 const STATS: ProfileHeaderStat[] = [
@@ -1031,11 +1031,11 @@ const STATS: ProfileHeaderStat[] = [
 
 describe("ProfileHeader", () => {
   it("is a plain header, its name the page's h1, with nothing it wasn't given", () => {
-    const root = render(ProfileHeader, { profile: { name: "Rowan Hale" } });
+    const root = render(ProfileHeader, { profile: { name: "Vinny Rossi" } });
     expect(root.className).toContain("block-profile-header");
     expect(root.className).toContain("block-profile-header--plain");
     expect(root.tagName).toBe("HEADER");
-    expect(text(root.querySelector("h1.block-profile-header__name"))).toBe("Rowan Hale");
+    expect(text(root.querySelector("h1.block-profile-header__name"))).toBe("Vinny Rossi");
     // The avatar repeats the name, so a screen reader is spared it.
     expect(root.querySelector(".avatar")!.getAttribute("aria-hidden")).toBe("true");
     for (const absent of [
@@ -1063,11 +1063,11 @@ describe("ProfileHeader", () => {
       actions: slot("actions"),
       tabs: slot("tabs"),
     });
-    expect(text(root.querySelector("h2"))).toBe("Rowan Hale");
-    expect(text(root)).toContain("@rowan");
+    expect(text(root.querySelector("h2"))).toBe("Vinny Rossi");
+    expect(text(root)).toContain("@vinny");
     expect(text(root.querySelector(".block-profile-header__bio"))).toBe("Keeps the tokens honest.");
     const details = all(root, ".block-profile-header__detail");
-    expect(details.map(text)).toEqual(["Lisbon", "Joined 2021", "rowan.example", "Call"]);
+    expect(details.map(text)).toEqual(["Lisbon", "Joined 2021", "vinny.example", "Call"]);
     expect(details[2]!.querySelector("a")!.getAttribute("href")).toBe("#site");
     press(details[3]!.querySelector("a")!);
     expect(onClick).toHaveBeenCalledTimes(1);
@@ -1889,7 +1889,7 @@ describe("hydration", () => {
         title: "Create an account",
         labels: { name: "Name", email: "Email", password: "Password" },
         submitLabel: "Create",
-        values: { name: "Rowan", email: "a@b.co", password: "secret" },
+        values: { name: "Vinny", email: "a@b.co", password: "secret" },
         passwordStrength: { score: 3, label: "Good" },
         footerLink: { text: "Have one?", link: { label: "Sign in", href: "#in" } },
         providersLabel: "or",

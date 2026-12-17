@@ -46,18 +46,18 @@ export type ProfileHeaderCaseProps = {
   slots?: ParitySlots;
 };
 
-const ROWAN: BlockProfileData = { name: "Rowan Hale" };
+const VINNY: BlockProfileData = { name: "Vinny Rossi" };
 
 const FULL: BlockProfileData = {
-  name: "Rowan Hale",
-  handle: "@rowan",
+  name: "Vinny Rossi",
+  handle: "@vinny",
   description: "Design lead",
   bio: "Keeps the tokens honest and the grids square.",
   badge: "Admin",
   details: [
     { label: "Lisbon", icon: "info" },
     { label: "Joined March 2021" },
-    { label: "rowan.example", icon: "check", href: "#site" },
+    { label: "vinny.example", icon: "check", href: "#site" },
   ],
 };
 
@@ -69,26 +69,26 @@ const STATS: BlockStatItemData[] = [
 
 export const PROFILE_HEADER_CASES: BlockCase<ProfileHeaderCaseProps>[] = [
   // A <header>: an xl avatar with initials, hidden from a screen reader, and an h1.
-  { name: "default", props: { profile: ROWAN } },
-  { name: "handle", props: { profile: { ...ROWAN, handle: "@rowan" } } },
-  { name: "description", props: { profile: { ...ROWAN, description: "Design lead" } } },
-  { name: "bio", props: { profile: { ...ROWAN, bio: "Keeps the tokens honest." } } },
+  { name: "default", props: { profile: VINNY } },
+  { name: "handle", props: { profile: { ...VINNY, handle: "@vinny" } } },
+  { name: "description", props: { profile: { ...VINNY, description: "Design lead" } } },
+  { name: "bio", props: { profile: { ...VINNY, bio: "Keeps the tokens honest." } } },
   // A badge without a tone is neutral.
-  { name: "badge", props: { profile: { ...ROWAN, badge: "Admin" } } },
+  { name: "badge", props: { profile: { ...VINNY, badge: "Admin" } } },
   {
     name: "badge, tone",
-    props: { profile: { ...ROWAN, badge: "Verified", badgeTone: "success" } },
+    props: { profile: { ...VINNY, badge: "Verified", badgeTone: "success" } },
   },
   {
     // Text, text with an icon, a link, and a link with an icon.
     name: "details",
     props: {
       profile: {
-        ...ROWAN,
+        ...VINNY,
         details: [
           { label: "Lisbon" },
           { label: "Joined March 2021", icon: "info" },
-          { label: "rowan.example", href: "#site" },
+          { label: "vinny.example", href: "#site" },
           { label: "Portfolio", icon: "check", href: "#portfolio" },
         ],
       },
@@ -97,25 +97,25 @@ export const PROFILE_HEADER_CASES: BlockCase<ProfileHeaderCaseProps>[] = [
   // Two details with one label: keyed by position, so both are drawn.
   {
     name: "details, same label",
-    props: { profile: { ...ROWAN, details: [{ label: "Lisbon" }, { label: "Lisbon" }] } },
+    props: { profile: { ...VINNY, details: [{ label: "Lisbon" }, { label: "Lisbon" }] } },
   },
   // An empty list is no list at all.
-  { name: "details, empty", props: { profile: { ...ROWAN, details: [] } } },
+  { name: "details, empty", props: { profile: { ...VINNY, details: [] } } },
   // A group named "Stats" holding a description list; a figure with an href is a link named for both.
-  { name: "stats", props: { profile: ROWAN, stats: STATS } },
-  { name: "statsLabel", props: { profile: ROWAN, stats: STATS, statsLabel: "Activity" } },
-  { name: "stats, empty", props: { profile: ROWAN, stats: [] } },
-  { name: "actions", props: { profile: ROWAN, slots: { actions: "Follow" } } },
-  { name: "tabs", props: { profile: ROWAN, slots: { tabs: "Overview" } } },
+  { name: "stats", props: { profile: VINNY, stats: STATS } },
+  { name: "statsLabel", props: { profile: VINNY, stats: STATS, statsLabel: "Activity" } },
+  { name: "stats, empty", props: { profile: VINNY, stats: [] } },
+  { name: "actions", props: { profile: VINNY, slots: { actions: "Follow" } } },
+  { name: "tabs", props: { profile: VINNY, slots: { tabs: "Overview" } } },
   {
     name: "full",
     props: { profile: FULL, stats: STATS, slots: { actions: "Follow", tabs: "Overview" } },
   },
   { name: "headingLevel/2", props: { profile: FULL, headingLevel: 2 } },
-  { name: "avatarSize/lg", props: { profile: ROWAN, avatarSize: "lg" } },
+  { name: "avatarSize/lg", props: { profile: VINNY, avatarSize: "lg" } },
   // One word draws one initial; a name with more than two, the first and last.
-  { name: "initials, one word", props: { profile: { name: "Rowan" } } },
-  { name: "initials, three words", props: { profile: { name: "Rowan de Hale" } } },
+  { name: "initials, one word", props: { profile: { name: "Vinny" } } },
+  { name: "initials, three words", props: { profile: { name: "Vinny de Rossi" } } },
   {
     name: "layout/cover",
     props: {
@@ -126,9 +126,9 @@ export const PROFILE_HEADER_CASES: BlockCase<ProfileHeaderCaseProps>[] = [
     },
   },
   // The layout without a picture keeps its inset and draws no band.
-  { name: "layout/cover, no cover", props: { profile: ROWAN, layout: "cover" } },
+  { name: "layout/cover, no cover", props: { profile: VINNY, layout: "cover" } },
   // A cover given to the plain layout is not drawn.
-  { name: "layout/plain, cover ignored", props: { profile: ROWAN, slots: { cover: "Cover" } } },
+  { name: "layout/plain, cover ignored", props: { profile: VINNY, slots: { cover: "Cover" } } },
   {
     name: "align/center",
     props: { profile: FULL, stats: STATS, align: "center", slots: { actions: "Follow" } },
@@ -143,6 +143,6 @@ export const PROFILE_HEADER_CASES: BlockCase<ProfileHeaderCaseProps>[] = [
     props: { profile: FULL, stats: STATS, tone: "inverse", slots: { actions: "Follow" } },
   },
   { name: "tone/none", props: { profile: FULL, tone: "none" } },
-  { name: "as/div", props: { profile: ROWAN, as: "div" } },
-  { name: "aria-label", props: { profile: ROWAN, "aria-label": "Profile" } },
+  { name: "as/div", props: { profile: VINNY, as: "div" } },
+  { name: "aria-label", props: { profile: VINNY, "aria-label": "Profile" } },
 ];

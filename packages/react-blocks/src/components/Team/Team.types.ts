@@ -23,7 +23,7 @@ import type {
 export type TeamMemberLink =
   | (BlockLink & { icon?: undefined })
   | (Omit<BlockLink, "label"> & {
-      /** The link's accessible name, such as "Rowan Hale on the web". Not drawn. */
+      /** The link's accessible name, such as "Vinny Rossi on the web". Not drawn. */
       label: string;
       /** The icon drawn in place of the label: a registered name, or an icon component. */
       icon: IconName | IconComponent;

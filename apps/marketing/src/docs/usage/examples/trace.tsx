@@ -8,7 +8,7 @@ export const traceExamples: UsageExampleSet = {
     layout: "padded",
     Do: () => (
       <div style={FRAME}>
-        <Trace aria-label="How Jordan checked">
+        <Trace aria-label="How Vinny checked">
           <TraceStep title="Looked up order #10471" description="Pod 2 and a seed pod set" />
           <TraceStep title="Checked delivery" description="Out for delivery, arriving by 8 PM" />
         </Trace>
@@ -17,7 +17,7 @@ export const traceExamples: UsageExampleSet = {
     // The result is in the titles, so the steps read as one block of text.
     Dont: () => (
       <div style={FRAME}>
-        <Trace aria-label="How Jordan checked">
+        <Trace aria-label="How Vinny checked">
           <TraceStep title="Looked up order #10471 and found a Pod 2 and a seed pod set, paid by card" />
           <TraceStep title="Checked delivery with UPS, which says it's out for delivery and arrives by 8 PM" />
         </Trace>
@@ -29,7 +29,7 @@ export const traceExamples: UsageExampleSet = {
     layout: "padded",
     Do: () => (
       <div style={FRAME}>
-        <Trace aria-label="How Jordan checked">
+        <Trace aria-label="How Vinny checked">
           <TraceStep title="Looked up order #10471">
             Pod 2 and a seed pod set, paid by card.
           </TraceStep>
@@ -41,7 +41,7 @@ export const traceExamples: UsageExampleSet = {
     // Every step open: the answer is below the working, out of sight.
     Dont: () => (
       <div style={FRAME}>
-        <Trace aria-label="How Jordan checked">
+        <Trace aria-label="How Vinny checked">
           <TraceStep title="Looked up order #10471" defaultOpen>
             Pod 2 and a seed pod set, paid by card.
           </TraceStep>

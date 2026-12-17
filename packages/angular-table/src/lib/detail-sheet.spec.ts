@@ -31,9 +31,9 @@ interface Row {
 }
 
 const DATA: Row[] = [
-  { id: "1", name: "Ada", role: "Engineer" },
-  { id: "2", name: "Grace", role: "Admiral" },
-  { id: "3", name: "Alan", role: "Engineer" },
+  { id: "1", name: "Vinny", role: "Engineer" },
+  { id: "2", name: "Tony", role: "Admiral" },
+  { id: "3", name: "Carmela", role: "Engineer" },
 ];
 
 const COLUMNS: TableColumn<Row>[] = [
@@ -48,7 +48,7 @@ let api: DataTableApi<Row>;
   imports: [UioTableDetailSheet],
   providers: [{ provide: UIO_DATA_TABLE, useFactory: () => api }],
   template: `
-    <button id="opener">Ada</button>
+    <button id="opener">Vinny</button>
     <div uioTableDetailSheet></div>
     <ng-template #body let-row
       ><span class="probe">{{ row.role }}</span></ng-template
@@ -135,10 +135,10 @@ describe("UioTableDetailSheet", () => {
     const panel = sheet();
     expect(panel.getAttribute("data-state")).toBe("open");
     expect(panel.classList).toContain("data-table__detail");
-    expect(panel.querySelector(".dialog__title")!.textContent!.trim()).toBe("Ada");
+    expect(panel.querySelector(".dialog__title")!.textContent!.trim()).toBe("Vinny");
     expect(panel.querySelector(".dialog__description")!.textContent!.trim()).toBe("Engineer");
     expect(panel.querySelector(".data-table__detail-body")!.textContent!.trim()).toBe(
-      "Profile of Ada",
+      "Profile of Vinny",
     );
     expect(panel.querySelector(".sheet__footer")!.textContent!.trim()).toBe("Footer actions");
     expect(panel.querySelector(".data-table__detail-position")!.textContent!.trim()).toBe("1 of 3");
@@ -171,7 +171,7 @@ describe("UioTableDetailSheet", () => {
 
     press(sheet(), '[aria-label="Next row"]');
     press(sheet(), '[aria-label="Next row"]');
-    expect(sheet().querySelector(".dialog__title")!.textContent!.trim()).toBe("Alan");
+    expect(sheet().querySelector(".dialog__title")!.textContent!.trim()).toBe("Carmela");
     expect(sheet().querySelector(".data-table__detail-position")!.textContent!.trim()).toBe(
       "3 of 3",
     );
@@ -226,12 +226,12 @@ describe("UioTableDetailSheet", () => {
 
     press(sheet(), '[aria-label="Next row"]');
     expect(alert().getAttribute("data-state")).toBe("open");
-    expect(sheet().querySelector(".dialog__title")!.textContent!.trim()).toBe("Ada");
+    expect(sheet().querySelector(".dialog__title")!.textContent!.trim()).toBe("Vinny");
 
     press(alert(), "[uioAlertDialogConfirm]");
     expect(alert().getAttribute("data-state")).toBe("closed");
     expect(sheet().getAttribute("data-state")).toBe("open");
-    expect(sheet().querySelector(".dialog__title")!.textContent!.trim()).toBe("Grace");
+    expect(sheet().querySelector(".dialog__title")!.textContent!.trim()).toBe("Tony");
     fixture.destroy();
   });
 });

@@ -7,7 +7,7 @@ defineProps<{ composed?: boolean }>();
 <template>
   <DescriptionList v-bind="$attrs as any">
     <template v-if="composed">
-      <DescriptionListItem term="Owner">Ada Lovelace</DescriptionListItem>
+      <DescriptionListItem term="Owner">Vinny Rossi</DescriptionListItem>
       <DescriptionListItem term="Region">Europe (west)</DescriptionListItem>
     </template>
   </DescriptionList>

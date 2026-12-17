@@ -83,7 +83,7 @@ field, no particular key names — because a column says how to reach its own va
 
 ```tsx
 const members = [
-  { id: "m1", name: "Ada Lovelace", role: "Engineer", seats: 3, joined: "2024-01-15" },
+  { id: "m1", name: "Vinny Rossi", role: "Engineer", seats: 3, joined: "2024-01-15" },
   // …
 ];
 ```
@@ -139,7 +139,7 @@ two of them:
 
 | Value                | Renders as                              |                                           |
 | -------------------- | --------------------------------------- | ----------------------------------------- |
-| `"Ada"`              | `Ada`                                   |                                           |
+| `"Vinny"`              | `Vinny`                                   |                                           |
 | `42`, `0`            | `42`, `0`                               | zero is not treated as empty              |
 | `true` / `false`     | `true` / `false`                        | usually wants a `cell` renderer           |
 | `null` / `undefined` | _(empty)_                               |                                           |
@@ -396,7 +396,7 @@ value segment the value editor. An operator that takes no value ("is empty") has
 segment.
 
 Every relation is spelled, using the operator's `label` (or its per-type `labelByType`), so
-the chip reads as "Name contains ada" whether it is seen or heard.
+the chip reads as "Name contains vinny" whether it is seen or heard.
 
 Moving a condition to another field keeps its operator and value when both columns read
 them the same way, and starts over on the new column's default otherwise

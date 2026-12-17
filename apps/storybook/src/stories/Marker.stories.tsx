@@ -32,7 +32,7 @@ export const Inspect: Story = {
     align: "center",
     pending: false,
     live: false,
-    children: "Riley set the status to Pending",
+    children: "Tony set the status to Pending",
   },
   render: (args) => (
     <div style={COLUMN}>
@@ -46,7 +46,7 @@ export const Variants: Story = {
   render: () => (
     <div style={COLUMN}>
       <Marker variant="separator">Today</Marker>
-      <Marker>Riley set the status to Pending</Marker>
+      <Marker>Tony set the status to Pending</Marker>
       <Marker variant="border" icon="check">
         Conversation closed
       </Marker>
@@ -58,11 +58,11 @@ export const Variants: Story = {
 export const Typing: Story = {
   render: () => (
     <div style={COLUMN}>
-      <Message avatar={<Avatar name="Jordan Lee" size="sm" />}>
+      <Message avatar={<Avatar name="Vinny Rossi" size="sm" />}>
         <Bubble>Let me check that for you.</Bubble>
       </Message>
       <Marker align="start" pending>
-        Jordan is typing
+        Vinny is typing
       </Marker>
     </div>
   ),
@@ -91,8 +91,8 @@ export const InALog: Story = {
         <Bubble variant="brand">Can I change the delivery address?</Bubble>
       </Message>
       <Marker variant="separator">Today</Marker>
-      <Marker>Riley joined the conversation</Marker>
-      <Message avatar={<Avatar name="Riley Park" size="sm" />} header="Riley, 09:12">
+      <Marker>Tony joined the conversation</Marker>
+      <Message avatar={<Avatar name="Tony Soprano" size="sm" />} header="Tony, 09:12">
         <Bubble>Yes, until it ships. I&apos;ve updated it for you.</Bubble>
       </Message>
     </div>

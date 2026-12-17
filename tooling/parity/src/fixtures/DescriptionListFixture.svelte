@@ -6,7 +6,7 @@
 
 <DescriptionList {...(props as any)}>
   {#if composed}
-    <DescriptionListItem term="Owner">Ada Lovelace</DescriptionListItem>
+    <DescriptionListItem term="Owner">Vinny Rossi</DescriptionListItem>
     <DescriptionListItem term="Region">Europe (west)</DescriptionListItem>
   {/if}
 </DescriptionList>

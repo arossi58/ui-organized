@@ -314,7 +314,7 @@ const scenarios: BrowserScenario[] = [
      * Typing is where React's deferred-value split lives, and where a port is
      * most likely to reach for its own framework's transition primitive and get
      * a laggy input or a dropped keystroke. `useDataTable.ts` records that
-     * dispatching inside a transition made typing "ada" land as "a".
+     * dispatching inside a transition made typing "vinny" land as "y".
      *
      * The step list cannot type — the harness drives clicks and keys — so this
      * presses into the search box, which is enough to prove the box is wired and

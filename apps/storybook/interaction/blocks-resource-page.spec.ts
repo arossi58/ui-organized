@@ -175,7 +175,7 @@ storyTest(MANAGED, "narrows the page's table by the chosen view and the search",
   // Nothing matches: the page's empty slot stands in for the table.
   await expect(page.locator(".block-resource-page__state--empty")).toContainText("No orders match");
   await expect(page.locator(".block-resource-page__table")).toHaveCount(0);
-  await page.getByRole("searchbox", { name: "Search customers" }).fill("rowan");
+  await page.getByRole("searchbox", { name: "Search customers" }).fill("vinny");
   await expect(rows(page)).toHaveCount(1);
 });
 
@@ -211,13 +211,13 @@ storyTest(
     await expect(dialog).toHaveAccessibleDescription("Changes save when you press Save.");
 
     const field = dialog.getByRole("textbox", { name: "Customer" });
-    await expect(field).toHaveValue("Imani Okafor");
-    await field.fill("Imani Adeyemi");
+    await expect(field).toHaveValue("Janice Soprano");
+    await field.fill("Tony Blundetto");
     await dialog.getByRole("button", { name: "Save changes" }).click();
 
     // Gone, not hidden: the sheet is in the document only while open.
     await expect(sheet(page)).toHaveCount(0);
-    await expect(rows(page).nth(1)).toContainText("Imani Adeyemi");
+    await expect(rows(page).nth(1)).toContainText("Tony Blundetto");
     await expect(opener).toBeFocused();
   },
 );
@@ -234,7 +234,7 @@ storyTest(
       if (leave === "cancel") await dialog.getByRole("button", { name: "Cancel" }).click();
       else await page.keyboard.press("Escape");
       await expect(sheet(page), leave).toHaveCount(0);
-      await expect(rows(page).nth(0), leave).toContainText("Rowan Castellanos");
+      await expect(rows(page).nth(0), leave).toContainText("Vinny Rossi");
       await expect(opener, leave).toBeFocused();
     }
   },

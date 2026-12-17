@@ -98,24 +98,24 @@ async function render(
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
 const texts = (els: Element[]) => els.map((el) => text(el));
 
-const rowan = { name: "Rowan Hale" };
-const mira = { name: "Mira Okafor" };
-const ari = { name: "Ari Lind" };
+const vinny = { name: "Vinny Rossi" };
+const bobby = { name: "Bobby Baccalieri" };
+const furio = { name: "Furio Giunta" };
 const COMMENTS = [
   {
     id: "c1",
-    author: rowan,
+    author: vinny,
     badge: "Author",
     body: "Thanks.\nRead on.",
     date: "2 days ago",
     dateTime: "2026-03-04T09:12:00Z",
     deletable: true,
     replies: [
-      { id: "c1r1", author: mira, body: "Helped.", date: "1 day ago" },
-      { id: "c1r2", author: ari, body: "Same.", date: "5 hours ago", deletable: true },
+      { id: "c1r1", author: bobby, body: "Helped.", date: "1 day ago" },
+      { id: "c1r2", author: furio, body: "Same.", date: "5 hours ago", deletable: true },
     ],
   },
-  { id: "c2", author: mira, body: "Mint?", date: "Yesterday", edited: "Edited", deletable: true },
+  { id: "c2", author: bobby, body: "Mint?", date: "Yesterday", edited: "Edited", deletable: true },
 ];
 const COMPOSER = { label: "Add a comment", placeholder: "Share", submitLabel: "Post" };
 const REPLY = { label: "Your reply", submitLabel: "Reply", cancelLabel: "Cancel" };
@@ -157,7 +157,7 @@ describe("CommentThread", () => {
       "c2",
     ]);
     expect(el(".block-comment-thread__replies").getAttribute("aria-label")).toBe(
-      "Replies to Rowan Hale",
+      "Replies to Vinny Rossi",
     );
     expect(all(".block-comment-thread__comment--reply")).toHaveLength(2);
     expect(text(el(".block-comment-thread__badge"))).toBe("Author");
@@ -184,7 +184,7 @@ describe("CommentThread", () => {
   it("draws each avatar as the library Avatar would, decorative", async () => {
     const { el } = await render(
       `<section uioCommentThread title="C" [comments]="v.comments()" [composer]="v.composer()"></section>
-       <div id="lib"><div uioAvatar [size]="'sm'" [name]="'Rowan Hale'" [alt]="''" aria-hidden="true"></div></div>`,
+       <div id="lib"><div uioAvatar [size]="'sm'" [name]="'Vinny Rossi'" [alt]="''" aria-hidden="true"></div></div>`,
       INIT,
     );
     const ours = el(".block-comment-thread__avatar > div");
@@ -204,7 +204,7 @@ describe("CommentThread", () => {
     };
     expect(strip(ours)).toBe(strip(theirs));
     expect(ours.getAttribute("aria-hidden")).toBe("true");
-    expect(text(ours)).toBe("RH");
+    expect(text(ours)).toBe("VR");
   });
 
   it("takes a heading level, a count, and a name of the caller's", async () => {
@@ -226,9 +226,9 @@ describe("CommentThread", () => {
     expect(
       all(".block-comment-thread__delete").map((button) => button.getAttribute("aria-label")),
     ).toEqual([
-      "Delete comment by Rowan Hale",
-      "Delete comment by Ari Lind",
-      "Delete comment by Mira Okafor",
+      "Delete comment by Vinny Rossi",
+      "Delete comment by Furio Giunta",
+      "Delete comment by Bobby Baccalieri",
     ]);
     expect(text(el(".block-comment-thread__delete"))).toBe("Delete");
   });
@@ -242,20 +242,20 @@ describe("CommentThread", () => {
     );
     expect(all(".block-comment-thread__reply")).toHaveLength(0);
     expect(el(".block-comment-thread__delete").getAttribute("aria-label")).toBe(
-      "Remove what Rowan Hale wrote",
+      "Remove what Vinny Rossi wrote",
     );
     expect(el(".block-comment-thread__replies").getAttribute("aria-label")).toBe(
-      "Answers to Rowan Hale",
+      "Answers to Vinny Rossi",
     );
   });
 
   it("puts the reader's avatar beside the thread's composer", async () => {
     const { el } = await render(
       `<section uioCommentThread title="C" [comments]="v.comments()" [composer]="v.composer()"
-         [currentUser]="{ name: 'Ari Lind' }"></section>`,
+         [currentUser]="{ name: 'Furio Giunta' }"></section>`,
       INIT,
     );
-    expect(text(el(".block-comment-thread__composer-avatar > div"))).toBe("AL");
+    expect(text(el(".block-comment-thread__composer-avatar > div"))).toBe("FG");
   });
 
   it("draws the empty slot with no comments, and nothing without it", async () => {

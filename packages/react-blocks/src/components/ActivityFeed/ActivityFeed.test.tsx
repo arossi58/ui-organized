@@ -49,22 +49,22 @@ async function hydrates(ui: React.ReactElement, note: string): Promise<HTMLEleme
   return el;
 }
 
-const rowan = { name: "Rowan Hale", avatar: "/rowan.jpg" };
-const mira = { name: "Mira Okafor" };
+const vinny = { name: "Vinny Rossi", avatar: "/vinny.jpg" };
+const bobby = { name: "Bobby Baccalieri" };
 
 const items: ActivityFeedItem[] = [
   {
     id: "a",
-    actor: rowan,
-    text: "Rowan Hale closed the order",
+    actor: vinny,
+    text: "Vinny Rossi closed the order",
     date: "2 hours ago",
     dateTime: "2026-12-13T10:00",
     unread: true,
   },
   {
     id: "b",
-    actor: mira,
-    text: "Mira Okafor commented",
+    actor: bobby,
+    text: "Bobby Baccalieri commented",
     detail: "Looks good to me.",
     date: "3 hours ago",
     href: "/orders/1",
@@ -128,7 +128,7 @@ describe("ActivityFeed", () => {
     const avatar = first!.querySelector(".block-activity-feed__media > .avatar")!;
     expect(avatar.getAttribute("aria-hidden")).toBe("true");
     expect(text(first!.querySelector(".block-activity-feed__text"))).toBe(
-      "Rowan Hale closed the order",
+      "Vinny Rossi closed the order",
     );
     const time = first!.querySelector("time.block-activity-feed__date")!;
     expect(time.getAttribute("datetime")).toBe("2026-12-13T10:00");
@@ -159,7 +159,7 @@ describe("ActivityFeed", () => {
     expect(el.querySelectorAll(".block-activity-feed__link")).toHaveLength(1);
     const link = el.querySelector("a.block-activity-feed__link")!;
     expect(link.getAttribute("href")).toBe("/orders/1");
-    expect(link.textContent).toBe("Mira Okafor commented");
+    expect(link.textContent).toBe("Bobby Baccalieri commented");
     expect(link.closest("li")!.classList.contains("block-activity-feed__item--linked")).toBe(true);
 
     await rerender(<ActivityFeed title="Activity" items={items} onItemActivate={onItemActivate} />);

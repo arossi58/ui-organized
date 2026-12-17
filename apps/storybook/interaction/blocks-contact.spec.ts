@@ -21,8 +21,8 @@ const pageFits = (page: Page) =>
 const focused = (locator: Locator) => locator.evaluate((el) => el === document.activeElement);
 
 async function fill(scope: Locator, message = "Could you tell me more?") {
-  await scope.getByLabel("Name").fill("  Rowan Hale ");
-  await scope.getByLabel("Email").fill("rowan@example.com");
+  await scope.getByLabel("Name").fill("  Vinny Rossi ");
+  await scope.getByLabel("Email").fill("vinny@example.com");
   await scope.getByLabel("Message").fill(message);
 }
 
@@ -81,7 +81,7 @@ storyTest(
     const section = page.getByRole("region", { name: "Talk to the team" });
     const name = section.getByLabel("Name");
     const email = section.getByLabel("Email");
-    await email.fill("rowan");
+    await email.fill("vinny");
     await section.getByRole("button", { name: "Send message" }).click();
 
     await expect(name).toHaveAttribute("aria-invalid", "true");
@@ -143,7 +143,7 @@ storyTest(
     const alert = section.getByRole("alert");
     await expect(alert).toContainText("Your message was not sent");
     await expect(section.locator(".block-contact__alert")).not.toHaveAttribute("role", "status");
-    await expect(section.getByLabel("Name")).toHaveValue("  Rowan Hale ");
+    await expect(section.getByLabel("Name")).toHaveValue("  Vinny Rossi ");
     await expect(section.getByLabel("Message")).toHaveValue("Please fail this one.");
     await expect(section.getByLabel("Message")).toBeEnabled();
   },

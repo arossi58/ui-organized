@@ -43,22 +43,22 @@ const Mail = (props: Record<string, unknown>) => <svg data-icon="mail" {...props
 
 const members: TeamMember[] = [
   {
-    name: "Rowan Hale",
+    name: "Vinny Rossi",
     role: "Design lead",
     bio: "Draws the system before anyone builds it.",
     links: [
-      { label: "Rowan Hale's site", href: "/people/rowan", icon: Site },
-      { label: "Email Rowan Hale", href: "mailto:rowan@example.com", icon: Mail },
+      { label: "Vinny Rossi's site", href: "/people/vinny", icon: Site },
+      { label: "Email Vinny Rossi", href: "mailto:vinny@example.com", icon: Mail },
     ],
   },
   {
-    id: "iris",
-    name: "Iris Okafor",
+    id: "silvio",
+    name: "Silvio Dante",
     role: "Engineer",
     bio: "Keeps the four libraries in step.",
-    links: [{ label: "Writing", href: "/writing/iris" }],
+    links: [{ label: "Writing", href: "/writing/silvio" }],
   },
-  { name: "Sam Whitby", role: "Founder" },
+  { name: "Tony Soprano", role: "Founder" },
 ];
 
 const items = (el: Element) => [...el.querySelectorAll(".block-team__list > li")];
@@ -94,8 +94,8 @@ describe("Team", () => {
     expect(avatar.className).toContain("avatar--xl");
     expect(avatar.classList.contains("block-team__avatar")).toBe(true);
     expect(avatar.getAttribute("aria-hidden")).toBe("true");
-    expect(avatar.textContent).toBe("RH");
-    expect(first.querySelector(".block-team__name")!.textContent).toBe("Rowan Hale");
+    expect(avatar.textContent).toBe("VR");
+    expect(first.querySelector(".block-team__name")!.textContent).toBe("Vinny Rossi");
     expect(first.querySelector(".block-team__role")!.textContent).toBe("Design lead");
 
     // A grid has no bios or links, and the names are not headings.
@@ -119,8 +119,8 @@ describe("Team", () => {
     expect(section.querySelector("ul")!.className).toBe(
       "block-grid block-grid--cols-3 block-grid--gap-md block-team__list",
     );
-    const [rowan, iris, sam, invite] = items(section);
-    const body = rowan!.querySelector(":scope > .card.block-team__card > .block-team__body")!;
+    const [vinny, silvio, tony, invite] = items(section);
+    const body = vinny!.querySelector(":scope > .card.block-team__card > .block-team__body")!;
     expect([...body.children].map((c) => c.className.split(" ").at(-1))).toEqual([
       "block-team__avatar",
       "block-team__text",
@@ -132,14 +132,14 @@ describe("Team", () => {
     );
 
     // An icon link is the icon alone, named by its label, as a Footer's social links are.
-    const links = [...rowan!.querySelectorAll(".block-team__links a")];
+    const links = [...vinny!.querySelectorAll(".block-team__links a")];
     expect(links.map((a) => a.getAttribute("aria-label"))).toEqual([
-      "Rowan Hale's site",
-      "Email Rowan Hale",
+      "Vinny Rossi's site",
+      "Email Vinny Rossi",
     ]);
     expect(links.map((a) => a.getAttribute("href"))).toEqual([
-      "/people/rowan",
-      "mailto:rowan@example.com",
+      "/people/vinny",
+      "mailto:vinny@example.com",
     ]);
     for (const a of links) {
       expect(a.className).toContain("btn--ghost");
@@ -151,12 +151,12 @@ describe("Team", () => {
       "mail",
     ]);
     // A link without an icon reads its label.
-    const writing = iris!.querySelector(".block-team__links a")!;
+    const writing = silvio!.querySelector(".block-team__links a")!;
     expect(writing.textContent).toBe("Writing");
     expect(writing.className).toContain("btn--link-neutral");
     expect(writing.hasAttribute("aria-label")).toBe(false);
     // No bio, no links: neither is drawn.
-    expect(sam!.querySelector(".block-team__bio, .block-team__links")).toBeNull();
+    expect(tony!.querySelector(".block-team__bio, .block-team__links")).toBeNull();
 
     // The invite is the last cell, in a Card of its own.
     expect(invite!.className).toBe("block-team__item block-team__item--invite");
@@ -172,18 +172,18 @@ describe("Team", () => {
     const section = el.querySelector("section")!;
     const list = section.querySelector("ul")!;
     expect(list.className).toBe("block-team__list");
-    const [rowan, , sam, invite] = items(section);
-    expect([...rowan!.children].map((c) => c.className.split(" ").at(-1))).toEqual([
+    const [vinny, , tony, invite] = items(section);
+    expect([...vinny!.children].map((c) => c.className.split(" ").at(-1))).toEqual([
       "block-team__person",
       "text-default-body-medium",
       "block-team__links",
     ]);
-    const person = rowan!.querySelector(".avatar-label.block-team__person")!;
+    const person = vinny!.querySelector(".avatar-label.block-team__person")!;
     expect(person.className).toContain("avatar-label--lg");
-    expect(person.querySelector(".avatar-label__name")!.textContent).toBe("Rowan Hale");
+    expect(person.querySelector(".avatar-label__name")!.textContent).toBe("Vinny Rossi");
     expect(person.querySelector(".avatar-label__description")!.textContent).toBe("Design lead");
-    expect(rowan!.querySelectorAll(".block-team__links a")).toHaveLength(2);
-    expect(sam!.children).toHaveLength(1);
+    expect(vinny!.querySelectorAll(".block-team__links a")).toHaveLength(2);
+    expect(tony!.children).toHaveLength(1);
     expect(invite!.querySelector(":scope > .block-team__invite")!.textContent).toBe("Join us");
     expect(invite!.querySelector(".card")).toBeNull();
   });
@@ -192,24 +192,24 @@ describe("Team", () => {
     const el = await render(<Team variant="wall" title="Everyone" members={members} />);
     const section = el.querySelector("section")!;
     expect(section.querySelector("ul")!.className).toBe("block-team__list");
-    const [rowan, iris, sam] = items(section);
+    const [vinny, silvio, tony] = items(section);
 
-    // Rowan's first link goes somewhere: the avatar is that link, named for Rowan.
-    const link = rowan!.querySelector("a")!;
-    expect(link.getAttribute("href")).toBe("/people/rowan");
-    expect(link.getAttribute("aria-label")).toBe("Rowan Hale");
+    // Vinny's first link goes somewhere: the avatar is that link, named for Vinny.
+    const link = vinny!.querySelector("a")!;
+    expect(link.getAttribute("href")).toBe("/people/vinny");
+    expect(link.getAttribute("aria-label")).toBe("Vinny Rossi");
     expect(link.classList.contains("block-team__wall-link")).toBe(true);
     expect(link.getAttribute("data-part")).toBe("trigger");
     expect(link.querySelector(".avatar")!.getAttribute("aria-hidden")).toBe("true");
-    expect(rowan!.querySelectorAll("a")).toHaveLength(1);
+    expect(vinny!.querySelectorAll("a")).toHaveLength(1);
 
-    expect(iris!.querySelector("a")!.getAttribute("aria-label")).toBe("Iris Okafor");
+    expect(silvio!.querySelector("a")!.getAttribute("aria-label")).toBe("Silvio Dante");
 
-    // Sam has no links: a picture named for Sam, still a tooltip's trigger.
-    expect(sam!.querySelector("a")).toBeNull();
-    const picture = sam!.querySelector(".block-team__wall-avatar")!;
+    // Tony has no links: a picture named for Tony, still a tooltip's trigger.
+    expect(tony!.querySelector("a")).toBeNull();
+    const picture = tony!.querySelector(".block-team__wall-avatar")!;
     expect(picture.getAttribute("role")).toBe("img");
-    expect(picture.getAttribute("aria-label")).toBe("Sam Whitby");
+    expect(picture.getAttribute("aria-label")).toBe("Tony Soprano");
     expect(picture.getAttribute("data-part")).toBe("trigger");
 
     // No visible names, no bios: the tooltip holds the name.
@@ -227,7 +227,7 @@ describe("Team", () => {
     const content = document.querySelector(
       '[data-scope="tooltip"][data-part="content"][data-state="open"]',
     );
-    expect(content?.textContent).toBe("Rowan Hale");
+    expect(content?.textContent).toBe("Vinny Rossi");
     expect(link.getAttribute("aria-describedby")).toBe(content!.id);
   });
 
@@ -237,13 +237,13 @@ describe("Team", () => {
         variant="wall"
         aria-label="Everyone"
         members={[
-          { name: "Noor Haddad", links: [{ label: "Noor" }, { label: "Mail", href: "#m" }] },
+          { name: "Carmela Soprano", links: [{ label: "Carmela" }, { label: "Mail", href: "#m" }] },
         ]}
       />,
     );
     expect(el.querySelector("a")).toBeNull();
     expect(el.querySelector(".block-team__wall-avatar")!.getAttribute("aria-label")).toBe(
-      "Noor Haddad",
+      "Carmela Soprano",
     );
   });
 
@@ -266,7 +266,7 @@ describe("Team", () => {
         renderLink={(link) => (link.href ? <Link to={`/app${link.href}`} /> : undefined)}
         members={[
           {
-            name: "Theo Marsh",
+            name: "Paulie Gualtieri",
             links: [
               { label: "Writing", href: "/writing" },
               { label: "Profile", render: <Link to="/profile" />, onClick },
@@ -288,13 +288,16 @@ describe("Team", () => {
         variant="wall"
         aria-label="Team"
         members={[
-          { name: "Theo Marsh", links: [{ label: "Profile", render: <Link to="/theo" /> }] },
+          {
+            name: "Paulie Gualtieri",
+            links: [{ label: "Profile", render: <Link to="/paulie" /> }],
+          },
         ]}
       />,
     );
     const avatar = wall.querySelector("a")!;
-    expect(avatar.getAttribute("href")).toBe("/theo");
-    expect(avatar.getAttribute("aria-label")).toBe("Theo Marsh");
+    expect(avatar.getAttribute("href")).toBe("/paulie");
+    expect(avatar.getAttribute("aria-label")).toBe("Paulie Gualtieri");
   });
 
   it("takes its columns, a name with no title, its ref, its tone and another host", async () => {

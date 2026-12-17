@@ -31,20 +31,20 @@ storyTest(
   async (page) => {
     const header = page.locator('header[data-testid="profile-default"]');
     await expect(header).toBeVisible();
-    await expect(header.getByRole("heading", { level: 1 })).toHaveText("Rowan Hale");
+    await expect(header.getByRole("heading", { level: 1 })).toHaveText("Vinny Rossi");
     await expect(header.locator(".block-profile-header__avatar")).toHaveAttribute(
       "aria-hidden",
       "true",
     );
-    await expect(header.locator(".block-profile-header__avatar")).toHaveText("RH");
+    await expect(header.locator(".block-profile-header__avatar")).toHaveText("VR");
     await expect(header.locator(".block-profile-header__title .tag")).toHaveText("Admin");
     await expect(header.getByRole("listitem")).toHaveText([
       "Lisbon",
       "Joined March 2021",
-      "rowan.example",
+      "vinny.example",
     ]);
     await expect(header.locator(".block-profile-header__detail-icon svg")).toHaveCount(3);
-    await expect(header.getByRole("link", { name: "rowan.example" })).toHaveAttribute(
+    await expect(header.getByRole("link", { name: "vinny.example" })).toHaveAttribute(
       "href",
       "#site",
     );
@@ -160,7 +160,7 @@ storyTest(
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Message" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("link", { name: "rowan.example" })).toBeFocused();
+    await expect(page.getByRole("link", { name: "vinny.example" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "1,284 Followers" })).toBeFocused();
   },
@@ -286,7 +286,7 @@ storyTest(
 
 storyTest(`${ID}--minimal`, "is a name and its avatar, and nothing else", async (page) => {
   const header = page.locator('[data-testid="profile-minimal"]');
-  await expect(header.getByRole("heading", { level: 1 })).toHaveText("Rowan Hale");
+  await expect(header.getByRole("heading", { level: 1 })).toHaveText("Vinny Rossi");
   await expect(header.locator(".block-profile-header__inner > *")).toHaveCount(1);
   await expect(header.locator(".block-profile-header__main > *")).toHaveCount(2);
   await expect(header.getByRole("group")).toHaveCount(0);

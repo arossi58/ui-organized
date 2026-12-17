@@ -102,9 +102,9 @@ storyTest(
 
     // Each icon link is named for where it goes; the invite is the last card.
     const section = page.locator('[data-testid="team-cards"]');
-    await expect(section.getByRole("link", { name: "Email Rowan Hale" })).toHaveAttribute(
+    await expect(section.getByRole("link", { name: "Email Vinny Rossi" })).toHaveAttribute(
       "href",
-      "#email-rowan-hale",
+      "#email-vinny-rossi",
     );
     await expect(section.locator(".block-team__links a")).toHaveCount(10);
     await expect(section.locator(".block-team__item").last()).toContainText("We're hiring");
@@ -165,17 +165,17 @@ storyTest(
     const section = page.getByRole("region", { name: "Sixteen people, four time zones" });
     await expect(section).toHaveAttribute("data-tone", "inverse");
     // Every avatar is named; the first eight are links to a profile.
-    await expect(section.getByRole("link", { name: "Rowan Hale" })).toHaveAttribute(
+    await expect(section.getByRole("link", { name: "Vinny Rossi" })).toHaveAttribute(
       "href",
-      "#rowan-hale",
+      "#vinny-rossi",
     );
     await expect(section.locator(".block-team__wall-link")).toHaveCount(8);
-    await expect(section.getByRole("img", { name: "Jonah Pike" })).toBeVisible();
+    await expect(section.getByRole("img", { name: "Patsy Parisi" })).toBeVisible();
 
     const tip = page.locator('[data-scope="tooltip"][data-part="content"][data-state="open"]');
     for (const [role, name] of [
-      ["img", "Jonah Pike"],
-      ["link", "Iris Okafor"],
+      ["img", "Patsy Parisi"],
+      ["link", "Silvio Dante"],
     ] as const) {
       await section.getByRole(role, { name }).hover();
       await expect(tip).toHaveText(name);
@@ -195,21 +195,21 @@ storyTest(
     const tip = page.locator('[data-scope="tooltip"][data-part="content"][data-state="open"]');
 
     // Focus opens the avatar's tooltip, which describes it.
-    const rowan = section.getByRole("link", { name: "Rowan Hale" });
-    await rowan.focus();
-    await expect(tip).toHaveText("Rowan Hale");
-    await expect(rowan).toHaveAttribute("aria-describedby", (await tip.getAttribute("id"))!);
+    const vinny = section.getByRole("link", { name: "Vinny Rossi" });
+    await vinny.focus();
+    await expect(tip).toHaveText("Vinny Rossi");
+    await expect(vinny).toHaveAttribute("aria-describedby", (await tip.getAttribute("id"))!);
     // Tab moves to the next avatar. (Not asserting the tooltip on this hop:
     // in Firefox the library's Tooltip opens only every other one of a row of
     // adjacent triggers as focus moves between them.)
     await page.keyboard.press("Tab");
-    const iris = section.getByRole("link", { name: "Iris Okafor" });
-    await expect(iris).toBeFocused();
+    const silvio = section.getByRole("link", { name: "Silvio Dante" });
+    await expect(silvio).toBeFocused();
     // The ring is a circle round the avatar.
-    expect(await iris.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
-    expect(await iris.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("9999px");
+    expect(await silvio.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
+    expect(await silvio.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("9999px");
     // Past the last linked avatar, Tab skips the pictures and lands on the invite.
-    await section.getByRole("link", { name: "Priya Raman" }).focus();
+    await section.getByRole("link", { name: "Meadow Soprano" }).focus();
     await page.keyboard.press("Tab");
     await expect(section.getByRole("link", { name: "Join us" })).toBeFocused();
   },

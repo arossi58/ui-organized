@@ -34,10 +34,10 @@ storyTest(
     const panel = page.getByRole("region", { name: "Support inbox" });
     await expect(panel).toHaveAttribute("data-testid", "chat-default");
     await expect(panel.locator(".block-chat-panel__conversation")).toHaveCount(3);
-    await expect(conversation(page, "Rowan Hale")).toHaveAttribute("aria-current", "true");
-    await expect(conversation(page, "Sol Reyes")).not.toHaveAttribute("aria-current", /.*/);
-    await expect(page.locator('[data-conversation-id="sol"]')).toContainText("Unread: 1");
-    const log = page.getByRole("region", { name: "Messages: Rowan Hale" });
+    await expect(conversation(page, "Vinny Rossi")).toHaveAttribute("aria-current", "true");
+    await expect(conversation(page, "Artie Bucco")).not.toHaveAttribute("aria-current", /.*/);
+    await expect(page.locator('[data-conversation-id="artie"]')).toContainText("Unread: 1");
+    const log = page.getByRole("region", { name: "Messages: Vinny Rossi" });
     await expect(log.getByRole("log")).toBeVisible();
     await expect(log.locator("[data-message-id]")).toHaveCount(4);
   },
@@ -48,20 +48,20 @@ storyTest(
   "opens a conversation, clears its unread count, and keeps focus in the list when both show",
   async (page) => {
     // From the keyboard: Safari never focuses a clicked button.
-    await conversation(page, "Sol Reyes").focus();
+    await conversation(page, "Artie Bucco").focus();
     await page.keyboard.press("Enter");
-    await expect(conversation(page, "Sol Reyes")).toHaveAttribute("aria-current", "true");
+    await expect(conversation(page, "Artie Bucco")).toHaveAttribute("aria-current", "true");
     await expect(
-      page.getByRole("region", { name: "Messages: Sol Reyes" }).locator("[data-message-id]"),
+      page.getByRole("region", { name: "Messages: Artie Bucco" }).locator("[data-message-id]"),
     ).toHaveCount(1);
     await expect(
-      page.locator('[data-conversation-id="sol"] .block-chat-panel__unread'),
+      page.locator('[data-conversation-id="artie"] .block-chat-panel__unread'),
     ).toHaveCount(0);
-    await expect(conversation(page, "Sol Reyes")).toBeFocused();
+    await expect(conversation(page, "Artie Bucco")).toBeFocused();
     // The whole row opens it.
-    const row = (await page.locator('[data-conversation-id="mira"]').boundingBox())!;
+    const row = (await page.locator('[data-conversation-id="bobby"]').boundingBox())!;
     await page.mouse.click(row.x + row.width - 12, row.y + row.height - 10);
-    await expect(conversation(page, "Mira Okafor")).toHaveAttribute("aria-current", "true");
+    await expect(conversation(page, "Bobby Baccalieri")).toHaveAttribute("aria-current", "true");
   },
 );
 
@@ -88,10 +88,10 @@ for (const dir of ["ltr", "rtl"] as const) {
       const thread = page.locator(".block-chat-panel__thread");
       await expect(list).toBeVisible();
       await expect(thread).toBeHidden();
-      await conversation(page, "Mira Okafor").click();
+      await conversation(page, "Bobby Baccalieri").click();
       await expect(list).toBeHidden();
       await expect(thread).toBeVisible();
-      await expect(page.getByRole("heading", { name: "Mira Okafor" })).toBeFocused();
+      await expect(page.getByRole("heading", { name: "Bobby Baccalieri" })).toBeFocused();
       const back = page.getByRole("button", { name: "Back to inbox" });
       // The back arrow points toward the start side.
       const flipped = await back
@@ -101,7 +101,7 @@ for (const dir of ["ltr", "rtl"] as const) {
       if (dir === "rtl") expect(flipped).not.toBe("none");
       await back.click();
       await expect(list).toBeVisible();
-      await expect(conversation(page, "Mira Okafor")).toBeFocused();
+      await expect(conversation(page, "Bobby Baccalieri")).toBeFocused();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
@@ -143,7 +143,7 @@ storyTest(
     await group.getByRole("button", { name: "Start a return" }).click();
     const log = page.getByRole("log");
     await expect(log.locator("[data-message-id]").last()).toContainText("How do I start a return?");
-    await expect(log.locator(".block-chat-panel__typing")).toHaveText("Ari is typing");
+    await expect(log.locator(".block-chat-panel__typing")).toHaveText("Furio is typing");
     await expect(page.getByRole("button", { name: "Stop reply" })).toBeVisible();
     await expect(group.getByRole("button", { name: "Track my order" })).toBeDisabled();
     await expect(log.locator("[data-message-id]").last()).toContainText("out for delivery");

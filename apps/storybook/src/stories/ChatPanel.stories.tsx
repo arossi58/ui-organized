@@ -8,16 +8,16 @@ import {
   type ChatPanelProps,
 } from "@ui-organized/react-blocks";
 
-const rowan = { name: "Rowan Hale" };
-const mira = { name: "Mira Okafor" };
-const sol = { name: "Sol Reyes" };
-const agent = { name: "Ari Lind" };
+const vinny = { name: "Vinny Rossi" };
+const bobby = { name: "Bobby Baccalieri" };
+const artie = { name: "Artie Bucco" };
+const agent = { name: "Furio Giunta" };
 
 const CONVERSATIONS: ChatPanelConversation[] = [
   {
-    id: "rowan",
-    title: "Rowan Hale",
-    person: rowan,
+    id: "vinny",
+    title: "Vinny Rossi",
+    person: vinny,
     preview: "Is order 1042 on its way? It said Tuesday.",
     date: "10:24",
     dateTime: "2026-12-13T10:24",
@@ -26,17 +26,17 @@ const CONVERSATIONS: ChatPanelConversation[] = [
     badgeTone: "error",
   },
   {
-    id: "mira",
-    title: "Mira Okafor",
-    person: mira,
+    id: "bobby",
+    title: "Bobby Baccalieri",
+    person: bobby,
     preview: "Thanks, that fixed it.",
     date: "Yesterday",
     dateTime: "2026-12-12T15:02",
   },
   {
-    id: "sol",
-    title: "Sol Reyes",
-    person: sol,
+    id: "artie",
+    title: "Artie Bucco",
+    person: artie,
     preview: "Can I change the delivery address?",
     date: "Mon",
     dateTime: "2026-12-07T09:41",
@@ -45,12 +45,12 @@ const CONVERSATIONS: ChatPanelConversation[] = [
 ];
 
 const THREADS: Record<string, ChatPanelMessage[]> = {
-  rowan: [
-    { id: "r0", role: "system", text: "Rowan opened a chat from the order page" },
+  vinny: [
+    { id: "r0", role: "system", text: "Vinny opened a chat from the order page" },
     {
       id: "r1",
       role: "assistant",
-      author: rowan,
+      author: vinny,
       text: "Hi, is order 1042 on its way? It said Tuesday.",
       date: "10:21",
       dateTime: "2026-12-13T10:21",
@@ -58,24 +58,24 @@ const THREADS: Record<string, ChatPanelMessage[]> = {
     {
       id: "r2",
       role: "user",
-      text: "Hi Rowan, let me check that for you.",
+      text: "Hi Vinny, let me check that for you.",
       date: "10:22",
       dateTime: "2026-12-13T10:22",
     },
     {
       id: "r3",
       role: "assistant",
-      author: rowan,
+      author: vinny,
       text: "Thanks. I'm out tomorrow,\nso the earlier the better.",
       date: "10:24",
       dateTime: "2026-12-13T10:24",
     },
   ],
-  mira: [
+  bobby: [
     {
       id: "m1",
       role: "assistant",
-      author: mira,
+      author: bobby,
       text: "My code didn't work at checkout.",
       date: "Yesterday, 14:50",
     },
@@ -88,16 +88,16 @@ const THREADS: Record<string, ChatPanelMessage[]> = {
     {
       id: "m3",
       role: "assistant",
-      author: mira,
+      author: bobby,
       text: "Thanks, that fixed it.",
       date: "Yesterday, 15:02",
     },
   ],
-  sol: [
+  artie: [
     {
       id: "s1",
       role: "assistant",
-      author: sol,
+      author: artie,
       text: "Can I change the delivery address?",
       date: "Mon, 09:41",
     },
@@ -113,7 +113,7 @@ let next = 1;
 
 /** The page's side: it opens a conversation, holds the messages, and takes a sent reply. */
 function Inbox(props: Partial<ChatPanelProps>) {
-  const [open, setOpen] = useState("rowan");
+  const [open, setOpen] = useState("vinny");
   const [threads, setThreads] = useState(THREADS);
   const [conversations, setConversations] = useState(CONVERSATIONS);
   return (
@@ -156,7 +156,7 @@ function Assistant(props: Partial<ChatPanelProps>) {
       id: "a0",
       role: "assistant",
       author: agent,
-      text: "Hi, I'm Ari. Ask me about an order, a return or your account.",
+      text: "Hi, I'm Furio. Ask me about an order, a return or your account.",
       date: "09:00",
     },
   ]);
@@ -186,7 +186,7 @@ function Assistant(props: Partial<ChatPanelProps>) {
         stopLabel: "Stop reply",
       }}
       suggestions={suggestions}
-      typing={status === "sending" ? { label: "Ari is typing" } : undefined}
+      typing={status === "sending" ? { label: "Furio is typing" } : undefined}
       {...props}
       messages={messages}
       status={status}
@@ -236,7 +236,7 @@ export const Inspect: Story = {
     listTitle: "Inbox",
     backLabel: "Back to inbox",
     conversations: CONVERSATIONS,
-    messages: THREADS.rowan,
+    messages: THREADS.vinny,
     composer,
     status: "idle",
   },
@@ -262,7 +262,7 @@ export const WithAside: Story = {
           <DescriptionList
             size="sm"
             items={[
-              { term: "Customer", details: "Rowan Hale" },
+              { term: "Customer", details: "Vinny Rossi" },
               { term: "Order", details: "1042" },
               { term: "Since", details: "March 2024" },
             ]}
@@ -289,7 +289,7 @@ export const NarrowThread: Story = {
       <Inbox
         data-testid="chat-narrow-thread"
         layout="single"
-        title="Rowan Hale"
+        title="Vinny Rossi"
         threadDescription="Order 1042 · Opened today, 10:24"
         threadActions={
           <>

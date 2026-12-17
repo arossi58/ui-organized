@@ -18,7 +18,7 @@ const EVERY_STATUS = [
 
 const scenarios: BrowserScenario[] = [
   ...staticScenarios("Trace", [
-    { name: "every status", props: { label: "How Jordan checked", steps: EVERY_STATUS } },
+    { name: "every status", props: { label: "How Vinny checked", steps: EVERY_STATUS } },
     {
       name: "details, open to start",
       props: {

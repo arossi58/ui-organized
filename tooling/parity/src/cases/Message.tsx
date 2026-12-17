@@ -15,8 +15,8 @@ const spec: ParitySpec = {
   react: ({ avatar, header, footer, second, bubbleVariant, ...p }) => (
     <RMessage
       {...(p as any)}
-      avatar={avatar ? <span className="parity-avatar">JL</span> : undefined}
-      header={header ? <span>Jordan, 10:41</span> : undefined}
+      avatar={avatar ? <span className="parity-avatar">VR</span> : undefined}
+      header={header ? <span>Vinny, 10:41</span> : undefined}
       footer={footer ? <button type="button">Copy</button> : undefined}
     >
       <RBubble variant={bubbleVariant}>Hi there.</RBubble>

@@ -43,7 +43,7 @@ export const Inspect: Story = {
   },
   render: (args) => (
     <div style={FRAME}>
-      <Trace aria-label="How Jordan checked">
+      <Trace aria-label="How Vinny checked">
         <TraceStep {...args}>Out for delivery, arriving by 8 PM.</TraceStep>
       </Trace>
     </div>
@@ -58,7 +58,7 @@ WHERE order_id = 10471;`;
 export const Default: Story = {
   render: () => (
     <div style={FRAME}>
-      <Trace aria-label="How Jordan checked">
+      <Trace aria-label="How Vinny checked">
         <TraceStep title="Looked up order #10471" description="Pod 2 and a seed pod set" />
         <TraceStep title="Ran a shipping query" icon="search">
           <CodeBlock code={QUERY} language="sql" copyable={false} />
@@ -76,7 +76,7 @@ export const Default: Story = {
 export const Statuses: Story = {
   render: () => (
     <div style={FRAME}>
-      <Trace aria-label="How Jordan checked">
+      <Trace aria-label="How Vinny checked">
         <TraceStep title="Looked up order #10471" description="Shipped Monday" />
         <TraceStep title="Checked delivery" status="running" />
         <TraceStep title="Booked a redelivery" status="error" description="No slots this week" />
@@ -132,7 +132,7 @@ export const Live: Story = {
         <Button intent="secondary" size="sm" onClick={run} disabled={done < RUN.length}>
           Run
         </Button>
-        <Trace aria-label="How Jordan checked">
+        <Trace aria-label="How Vinny checked">
           {RUN.map((step, i) => (
             <TraceStep key={step.title} title={step.title} status={statusOf(i)}>
               {step.details}
@@ -148,8 +148,8 @@ export const Live: Story = {
 export const InAMessage: Story = {
   render: () => (
     <div style={FRAME}>
-      <Message avatar={<Avatar name="Jordan Lee" size="sm" />}>
-        <Trace aria-label="How Jordan checked">
+      <Message avatar={<Avatar name="Vinny Rossi" size="sm" />}>
+        <Trace aria-label="How Vinny checked">
           <TraceStep title="Looked up order #10471" />
           <TraceStep title="Checked delivery" description="Out for delivery" />
         </Trace>

@@ -26,14 +26,14 @@ type Story = StoryObj<typeof AvatarLabel>;
 
 export const Inspect: Story = {
   tags: ["dev"],
-  args: { name: "Ada Lovelace", description: "ada@example.com", size: "md" },
+  args: { name: "Vinny Rossi", description: "vinny@example.com", size: "md" },
 };
 
 export const Sizes: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
       {(["sm", "md", "lg", "xl"] as const).map((size) => (
-        <AvatarLabel key={size} size={size} name="Ada Lovelace" description="ada@example.com" />
+        <AvatarLabel key={size} size={size} name="Vinny Rossi" description="vinny@example.com" />
       ))}
     </div>
   ),
@@ -45,16 +45,16 @@ export const WithStatus: Story = {
     docs: {
       source: {
         code: `
-<AvatarLabel name="Ada Lovelace" description="Engineering lead" status="online" verified />
-<AvatarLabel name="Grace Hopper" description="On leave until Monday" status="away" />
+<AvatarLabel name="Vinny Rossi" description="Engineering lead" status="online" verified />
+<AvatarLabel name="Tony Soprano" description="On leave until Monday" status="away" />
 `.trim(),
       },
     },
   },
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-      <AvatarLabel name="Ada Lovelace" description="Engineering lead" status="online" verified />
-      <AvatarLabel name="Grace Hopper" description="On leave until Monday" status="away" />
+      <AvatarLabel name="Vinny Rossi" description="Engineering lead" status="online" verified />
+      <AvatarLabel name="Tony Soprano" description="On leave until Monday" status="away" />
     </div>
   ),
 };

@@ -1,6 +1,6 @@
 /* ─── Marker ──────────────────────────────────────────────────────────────────
    A line in a conversation that isn't a message: a date, an event, or a state
-   such as "Jordan is typing". The row spans the log; the content sits at its
+   such as "Vinny is typing". The row spans the log; the content sits at its
    start, centre or end, and is the part `border` outlines.
 
    `separator` draws a rule either side of the text, as a labelled Divider

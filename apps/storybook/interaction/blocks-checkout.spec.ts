@@ -19,9 +19,9 @@ const pageFits = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
 async function fill(scope: Locator) {
-  await scope.getByLabel("Email").fill("rowan@example.com");
-  await scope.getByLabel("First name").fill("Rowan");
-  await scope.getByLabel("Last name").fill("Hale");
+  await scope.getByLabel("Email").fill("vinny@example.com");
+  await scope.getByLabel("First name").fill("Vinny");
+  await scope.getByLabel("Last name").fill("Rossi");
   await scope.getByLabel("Address").fill("14 Larch Lane");
   await scope.getByLabel("City").fill("Portland");
   await scope.getByLabel("Postal code").fill("97201");
@@ -139,7 +139,7 @@ storyTest(
   async (page) => {
     const section = page.getByRole("region", { name: "Checkout" });
     const email = section.getByLabel("Email");
-    await email.fill("rowan");
+    await email.fill("vinny");
     await section.getByRole("button", { name: "Pay $125.28" }).click();
 
     await expect(email).toHaveAttribute("aria-invalid", "true");
@@ -160,7 +160,7 @@ storyTest(
     expect(results.violations.map((v) => v.id)).toEqual([]);
 
     // Each message leaves as its control changes.
-    await email.fill("rowan@example.com");
+    await email.fill("vinny@example.com");
     await expect(email).not.toHaveAttribute("aria-invalid", "true");
     await expect(section.getByLabel("First name")).toHaveAttribute("aria-invalid", "true");
     await section.getByText("Express, $9.00").click();
@@ -202,7 +202,7 @@ storyTest(
     const alert = section.locator(".block-checkout__alert").getByRole("alert");
     await expect(alert).toContainText("Your payment did not go through");
     await expect(button).not.toHaveAttribute("aria-busy", "true");
-    await expect(section.getByLabel("Email")).toHaveValue("rowan@example.com");
+    await expect(section.getByLabel("Email")).toHaveValue("vinny@example.com");
     await expect(section.getByRole("radio", { name: "Standard, Free" })).toBeChecked();
     // The alert sits over the button that was pressed.
     const a = await box(section.locator(".block-checkout__alert"));

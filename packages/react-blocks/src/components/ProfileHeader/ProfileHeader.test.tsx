@@ -51,18 +51,18 @@ const classes = (el: Element) => [...el.children].map((c) => c.className.split("
 
 const Pin = () => <svg data-testid="pin" />;
 
-const rowan: ProfileHeaderProfile = {
-  name: "Rowan Hale",
-  handle: "@rowan",
+const vinny: ProfileHeaderProfile = {
+  name: "Vinny Rossi",
+  handle: "@vinny",
   description: "Design lead, Platform team",
   bio: "Works on the design system.",
   badge: "Admin",
   badgeTone: "info",
-  avatar: "/rowan.jpg",
+  avatar: "/vinny.jpg",
   details: [
     { label: "Lisbon", icon: Pin },
     { label: "Joined March 2021" },
-    { label: "rowan.example", href: "#site" },
+    { label: "vinny.example", href: "#site" },
   ],
 };
 
@@ -75,7 +75,7 @@ const everything = (
   <ProfileHeader
     layout="cover"
     cover={<img data-testid="cover" alt="" src="/cover.jpg" />}
-    profile={rowan}
+    profile={vinny}
     stats={stats}
     actions={<button type="button">Follow</button>}
     tabs={<nav data-testid="tabs" />}
@@ -84,7 +84,7 @@ const everything = (
 
 describe("ProfileHeader", () => {
   it("is a plain header at the start edge by default, with nothing it wasn't given", async () => {
-    const { el } = await render(<ProfileHeader profile={{ name: "Rowan Hale" }} />);
+    const { el } = await render(<ProfileHeader profile={{ name: "Vinny Rossi" }} />);
     const header = el.firstElementChild!;
     expect(header.tagName).toBe("HEADER");
     expect(header.className).toBe(
@@ -104,15 +104,15 @@ describe("ProfileHeader", () => {
   });
 
   it("makes the name the page's h1, beside an avatar hidden from a screen reader", async () => {
-    const { el } = await render(<ProfileHeader profile={rowan} />);
+    const { el } = await render(<ProfileHeader profile={vinny} />);
     const name = el.querySelector(".block-profile-header__name")!;
     expect(name.tagName).toBe("H1");
-    expect(name.textContent).toBe("Rowan Hale");
+    expect(name.textContent).toBe("Vinny Rossi");
     const avatar = el.querySelector(".block-profile-header__avatar")!;
     expect(avatar.className).toContain("avatar avatar--xl");
     expect(avatar.getAttribute("aria-hidden")).toBe("true");
-    expect(avatar.querySelector(".avatar__fallback")!.textContent).toBe("RH");
-    expect(el.querySelector(".block-profile-header__handle")!.textContent).toBe("@rowan");
+    expect(avatar.querySelector(".avatar__fallback")!.textContent).toBe("VR");
+    expect(el.querySelector(".block-profile-header__handle")!.textContent).toBe("@vinny");
     expect(el.querySelector(".block-profile-header__description")!.textContent).toBe(
       "Design lead, Platform team",
     );
@@ -127,7 +127,7 @@ describe("ProfileHeader", () => {
   });
 
   it("takes a heading level and an avatar size", async () => {
-    const { el } = await render(<ProfileHeader profile={rowan} headingLevel={2} avatarSize="lg" />);
+    const { el } = await render(<ProfileHeader profile={vinny} headingLevel={2} avatarSize="lg" />);
     expect(el.querySelector(".block-profile-header__name")!.tagName).toBe("H2");
     expect(el.firstElementChild!.className).toContain("block-profile-header--avatar-lg");
     expect(el.querySelector(".block-profile-header__avatar")!.className).toContain("avatar--lg");
@@ -139,25 +139,25 @@ describe("ProfileHeader", () => {
         profile={{
           name: (
             <>
-              <em>Rowan</em> Hale
+              <em>Vinny</em> Rossi
             </>
           ),
         }}
       />,
     );
-    expect(el.querySelector(".avatar__fallback")!.textContent).toBe("RH");
+    expect(el.querySelector(".avatar__fallback")!.textContent).toBe("VR");
     await rerender(<ProfileHeader profile={{ name: <em>Platform</em>, nameText: "Core Team" }} />);
     expect(el.querySelector(".avatar__fallback")!.textContent).toBe("CT");
     expect(el.querySelector(".block-profile-header__name")!.textContent).toBe("Platform");
   });
 
   it("lists the details, each with its icon as decoration, and links the ones that go somewhere", async () => {
-    const { el } = await render(<ProfileHeader profile={rowan} />);
+    const { el } = await render(<ProfileHeader profile={vinny} />);
     const items = [...el.querySelectorAll("ul.block-profile-header__details > li")];
     expect(items.map((li) => li.textContent)).toEqual([
       "Lisbon",
       "Joined March 2021",
-      "rowan.example",
+      "vinny.example",
     ]);
     expect(
       items[0]!.querySelector(".block-profile-header__detail-icon [data-testid='pin']"),
@@ -175,7 +175,7 @@ describe("ProfileHeader", () => {
   });
 
   it("draws the stats as a description list in a named group, a linked figure named for both", async () => {
-    const { el } = await render(<ProfileHeader profile={rowan} stats={stats} />);
+    const { el } = await render(<ProfileHeader profile={vinny} stats={stats} />);
     const group = el.querySelector(".block-profile-header__stats")!;
     expect(group.getAttribute("role")).toBe("group");
     expect(group.getAttribute("aria-label")).toBe("Stats");
@@ -198,10 +198,10 @@ describe("ProfileHeader", () => {
 
   it("names the stats as it is told, and draws none for an empty list", async () => {
     const { el, rerender } = await render(
-      <ProfileHeader profile={rowan} stats={stats} statsLabel="Chiffres" />,
+      <ProfileHeader profile={vinny} stats={stats} statsLabel="Chiffres" />,
     );
     expect(el.querySelector("[role='group']")!.getAttribute("aria-label")).toBe("Chiffres");
-    await rerender(<ProfileHeader profile={{ ...rowan, details: [] }} stats={[]} />);
+    await rerender(<ProfileHeader profile={{ ...vinny, details: [] }} stats={[]} />);
     expect(el.querySelector(".block-profile-header__stats")).toBeNull();
     expect(el.querySelector(".block-profile-header__details")).toBeNull();
   });
@@ -217,7 +217,7 @@ describe("ProfileHeader", () => {
     const { el } = await render(
       <ProfileHeader
         profile={{
-          name: "Rowan Hale",
+          name: "Vinny Rossi",
           details: [
             { label: "Site", href: "/site" },
             { label: "Team", render: own },
@@ -267,28 +267,28 @@ describe("ProfileHeader", () => {
     ]);
 
     // A cover given to a plain header is not drawn; a cover layout without one has no band.
-    await rerender(<ProfileHeader profile={rowan} cover={<img alt="" src="/cover.jpg" />} />);
+    await rerender(<ProfileHeader profile={vinny} cover={<img alt="" src="/cover.jpg" />} />);
     expect(el.querySelector(".block-profile-header__cover")).toBeNull();
-    await rerender(<ProfileHeader profile={rowan} layout="cover" />);
+    await rerender(<ProfileHeader profile={vinny} layout="cover" />);
     expect(el.querySelector(".block-profile-header__cover")).toBeNull();
     expect(el.firstElementChild!.className).toContain("block-profile-header--cover");
   });
 
   it("names every alignment and tone, and takes the page's other mode when inverse", async () => {
     const { el, rerender } = await render(
-      <ProfileHeader profile={rowan} align="center" tone="inverse" />,
+      <ProfileHeader profile={vinny} align="center" tone="inverse" />,
     );
     const header = el.firstElementChild!;
     expect(header.className).toContain("block-profile-header--align-center");
     expect(header.className).toContain("block-profile-header--tone-inverse");
     expect(header.getAttribute("data-tone")).toBe("inverse");
     for (const tone of ["default", "subtle", "none"] as const) {
-      await rerender(<ProfileHeader profile={rowan} tone={tone} />);
+      await rerender(<ProfileHeader profile={vinny} tone={tone} />);
       expect(header.className, tone).toContain(`block-profile-header--tone-${tone}`);
       expect(header.hasAttribute("data-tone"), tone).toBe(false);
     }
     // The block's own tone attribute wins over a caller's.
-    await rerender(<ProfileHeader profile={rowan} tone="inverse" {...{ "data-tone": "theirs" }} />);
+    await rerender(<ProfileHeader profile={vinny} tone="inverse" {...{ "data-tone": "theirs" }} />);
     expect(header.getAttribute("data-tone")).toBe("inverse");
   });
 
@@ -301,7 +301,7 @@ describe("ProfileHeader", () => {
         className="theirs"
         data-testid="profile"
         aria-label="Profile"
-        profile={rowan}
+        profile={vinny}
       />,
     );
     const root = el.firstElementChild!;
@@ -330,6 +330,6 @@ describe("ProfileHeader", () => {
     await act(async () => unmount!());
     unmount = undefined;
     el.remove();
-    await hydrates(<ProfileHeader profile={{ name: "Rowan Hale" }} align="center" />, "minimal");
+    await hydrates(<ProfileHeader profile={{ name: "Vinny Rossi" }} align="center" />, "minimal");
   });
 });

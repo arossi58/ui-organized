@@ -24,7 +24,7 @@ const spec: ParitySpec = {
   stylesheets: ["PromptInput/PromptInput.css"],
   cases: [
     { name: "default", props: {} },
-    { name: "label and placeholder", props: { label: "Ask Jordan", placeholder: "Ask anything" } },
+    { name: "label and placeholder", props: { label: "Ask Vinny", placeholder: "Ask anything" } },
     { name: "with text", props: { value: "Where's my order?" } },
     { name: "submitted", props: { status: "submitted" } },
     { name: "streaming", props: { status: "streaming", stopLabel: "Stop reply" } },

@@ -64,7 +64,7 @@ React has, with Svelte's reactivity behind it.
 **`createDeferred`** stands in for React's `useDeferredValue`. The table splits
 every expensive filter in two: the search string and the condition list update
 urgently, so an input never lags a keystroke, while the row-model pass they drive
-reads a deferred copy. Without the split, typing "ada" lands as "a". It is a
+reads a deferred copy. Without the split, typing "vinny" lands as "y". It is a
 deliberate transcription of `@ui-organized/vue-table`'s answer rather than a
 second design — two answers to one problem in one design system would be a defect
 in itself.

@@ -6,8 +6,8 @@ defineProps<{ avatar?: boolean; header?: boolean }>();
 
 <template>
   <MessageGroup v-bind="$attrs as any">
-    <template v-if="avatar" #avatar><span class="parity-avatar">JL</span></template>
-    <template v-if="header" #header><span>Jordan, 10:41</span></template>
+    <template v-if="avatar" #avatar><span class="parity-avatar">VR</span></template>
+    <template v-if="header" #header><span>Vinny, 10:41</span></template>
     <Message><Bubble>Hi there.</Bubble></Message>
     <Message><Bubble>How can I help?</Bubble></Message>
   </MessageGroup>

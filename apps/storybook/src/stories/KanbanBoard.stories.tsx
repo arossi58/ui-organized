@@ -19,7 +19,7 @@ const COLUMNS: KanbanBoardColumn[] = [
         title: "Audit the spacing tokens",
         description: "List every value the blocks use that core doesn't.",
         tags: [{ label: "Tokens", tone: "info" }],
-        assignees: [{ name: "Rowan Hale" }],
+        assignees: [{ name: "Vinny Rossi" }],
       },
       {
         id: "icons",
@@ -43,12 +43,16 @@ const COLUMNS: KanbanBoardColumn[] = [
           { label: "Large", tone: "caution" },
         ],
         meta: "Due 10 March",
-        assignees: [{ name: "Ines Moreau" }, { name: "Sam Okafor" }, { name: "Rowan Hale" }],
+        assignees: [
+          { name: "Angie Bonpensiero" },
+          { name: "Sal Bonpensiero" },
+          { name: "Vinny Rossi" },
+        ],
       },
       {
         id: "docs",
         title: "Write the usage guide",
-        assignees: [{ name: "Sam Okafor" }],
+        assignees: [{ name: "Sal Bonpensiero" }],
       },
     ],
   },

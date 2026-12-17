@@ -73,8 +73,8 @@ interface StatEntry {
  * ```html
  * <header
  *   uioProfileHeader
- *   [profile]="{ name: 'Rowan Hale', handle: '@rowan', bio: 'Designs the tokens.' }"
- *   [stats]="[{ label: 'Followers', value: '1,284', href: '/rowan/followers' }]"
+ *   [profile]="{ name: 'Vinny Rossi', handle: '@vinny', bio: 'Designs the tokens.' }"
+ *   [stats]="[{ label: 'Followers', value: '1,284', href: '/vinny/followers' }]"
  * >
  *   <button uioButton uioProfileHeaderActions>Follow</button>
  * </header>

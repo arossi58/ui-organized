@@ -1,6 +1,6 @@
 import { staticScenarios, type BrowserScenario } from "./scenario.js";
 
-const MEMBERS = [{ name: "Ada Lovelace" }, { name: "Grace Hopper" }, { name: "Alan Turing" }, { name: "Katherine Johnson" }, { name: "Edsger Dijkstra" }];
+const MEMBERS = [{ name: "Vinny Rossi" }, { name: "Tony Soprano" }, { name: "Carmela Soprano" }, { name: "Paulie Gualtieri" }, { name: "Christopher Moltisanti" }];
 
 const scenarios: BrowserScenario[] = staticScenarios("AvatarGroup", [
   { name: "all", props: { items: MEMBERS } },

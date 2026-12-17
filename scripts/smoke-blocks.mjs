@@ -565,7 +565,7 @@ function reactMarkup(doc) {
     "a Team lists its members by name, each avatar hidden from assistive tech",
     [...(team?.querySelectorAll("li.block-team__item .block-team__name") ?? [])]
       .map((n) => n.textContent)
-      .join() === "Rowan Hale,Iris Okafor" &&
+      .join() === "Vinny Rossi,Silvio Dante" &&
       [...team.querySelectorAll(".block-team__avatar")].every(
         (a) => a.getAttribute("aria-hidden") === "true",
       ),
@@ -879,7 +879,7 @@ function reactMarkup(doc) {
   check(
     "a ProfileHeader is a header with the name as its heading, a decorative avatar and its stats in a named group",
     profile?.tagName === "HEADER" &&
-      profile.querySelector("h2")?.textContent.includes("Rowan Hale") &&
+      profile.querySelector("h2")?.textContent.includes("Vinny Rossi") &&
       profile.querySelector("[role='group'][aria-label='Stats'] dl a[href='/orders']") !== null,
   );
   const resource = doc.querySelector(".block-resource-page");
@@ -936,9 +936,9 @@ function reactMarkup(doc) {
     "a CommentThread lists its comments, names each list of replies and each delete by its author",
     thread?.querySelectorAll("ol.block-comment-thread__list > li").length === 1 &&
       thread.querySelector("ul.block-comment-thread__replies")?.getAttribute("aria-label") ===
-        "Replies to Rowan Hale" &&
+        "Replies to Vinny Rossi" &&
       thread.querySelector(".block-comment-thread__delete")?.getAttribute("aria-label") ===
-        "Delete comment by Ada Lin",
+        "Delete comment by Vinny Rossi",
   );
   const commentField = thread?.querySelector("textarea");
   check(

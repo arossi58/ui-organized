@@ -10,7 +10,7 @@ const scenarios: BrowserScenario[] = [
   ...staticScenarios("MessageScroller", [
     { name: "tall, at the end", props: { tall: true } },
     { name: "tall, opens at the start", props: { tall: true, defaultPosition: "start" } },
-    { name: "streaming", props: { streaming: true, label: "Conversation with Jordan" } },
+    { name: "streaming", props: { streaming: true, label: "Conversation with Vinny" } },
   ]),
   ...staticScenarios("MessageScroller", [
     { name: "rtl: tall, opens at the start", props: { tall: true, defaultPosition: "start" } },

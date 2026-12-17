@@ -1245,21 +1245,21 @@ describe("Testimonials", () => {
   const items: TestimonialItem[] = [
     {
       quote: "We shipped the redesign a month early.",
-      author: { name: "Rowan Hale", description: "Design lead, Ottermill", avatar: "/rowan.png" },
+      author: { name: "Vinny Rossi", description: "Design lead, Ottermill", avatar: "/vinny.png" },
       rating: 4,
       logo: <img src="/ottermill.svg" alt="" />,
     },
     {
-      id: "iris",
+      id: "silvio",
       quote: (
         <>
           <p>Our handoffs got quieter.</p>
           <p>Nobody asks which grey any more.</p>
         </>
       ),
-      author: { name: "Iris Okafor", description: "Engineer, Tidewell" },
+      author: { name: "Silvio Dante", description: "Engineer, Tidewell" },
     },
-    { quote: "It just follows our theme.", author: { name: "Sam Whitby" }, rating: 5 },
+    { quote: "It just follows our theme.", author: { name: "Tony Soprano" }, rating: 5 },
   ];
   const figures = (root: Element) => [...root.querySelectorAll("figure.block-testimonial")];
 
@@ -1302,7 +1302,7 @@ describe("Testimonials", () => {
       "We shipped the redesign a month early.",
     );
     const caption = first!.querySelector("figcaption")!;
-    expect(caption.textContent).toContain("Rowan Hale");
+    expect(caption.textContent).toContain("Vinny Rossi");
     expect(caption.textContent).toContain("Design lead, Ottermill");
 
     // The stars are decoration; the rating is written out.
@@ -1366,7 +1366,7 @@ describe("Testimonials", () => {
     const captions = figures(marquee)
       .slice(0, items.length)
       .map((f) => f.querySelector("figcaption")!.textContent!);
-    ["Rowan Hale", "Iris Okafor", "Sam Whitby"].forEach((name, i) =>
+    ["Vinny Rossi", "Silvio Dante", "Tony Soprano"].forEach((name, i) =>
       expect(captions[i]).toContain(name),
     );
 

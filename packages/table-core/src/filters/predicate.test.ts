@@ -68,16 +68,16 @@ describe("empty cells", () => {
 
 describe("text operators", () => {
   it("compares case-insensitively", () => {
-    expect(check("contains", ["ADA"], "Ada Lovelace", "text")).toBe(true);
-    expect(check("is", ["ada lovelace"], "Ada Lovelace", "text")).toBe(true);
-    expect(check("starts-with", ["aDa"], "Ada Lovelace", "text")).toBe(true);
-    expect(check("ends-with", ["LACE"], "Ada Lovelace", "text")).toBe(true);
+    expect(check("contains", ["VINNY"], "Vinny Rossi", "text")).toBe(true);
+    expect(check("is", ["vinny rossi"], "Vinny Rossi", "text")).toBe(true);
+    expect(check("starts-with", ["vInNy"], "Vinny Rossi", "text")).toBe(true);
+    expect(check("ends-with", ["SSI"], "Vinny Rossi", "text")).toBe(true);
   });
 
   it("does not match what it should not", () => {
-    expect(check("contains", ["turing"], "Ada Lovelace", "text")).toBe(false);
-    expect(check("is", ["ada"], "Ada Lovelace", "text")).toBe(false);
-    expect(check("ends-with", ["ada"], "Ada Lovelace", "text")).toBe(false);
+    expect(check("contains", ["soprano"], "Vinny Rossi", "text")).toBe(false);
+    expect(check("is", ["vinny"], "Vinny Rossi", "text")).toBe(false);
+    expect(check("ends-with", ["vinny"], "Vinny Rossi", "text")).toBe(false);
   });
 
   it("compares a text column as text, even when it holds digits", () => {
@@ -236,7 +236,7 @@ describe("completeness", () => {
   it("requires an operand before a condition may filter", () => {
     expect(isConditionComplete(cond("contains", []), catalogue)).toBe(false);
     expect(isConditionComplete(cond("contains", [""]), catalogue)).toBe(false);
-    expect(isConditionComplete(cond("contains", ["ada"]), catalogue)).toBe(true);
+    expect(isConditionComplete(cond("contains", ["vinny"]), catalogue)).toBe(true);
   });
 
   it("requires both ends of a two-operand operator", () => {
@@ -261,7 +261,7 @@ describe("completeness", () => {
 
   it("drops incomplete and unknown conditions at compile time", () => {
     const compiled = compileConditions(
-      [cond("contains", ["ada"]), cond("contains", []), cond("no-such-operator", ["x"])],
+      [cond("contains", ["vinny"]), cond("contains", []), cond("no-such-operator", ["x"])],
       catalogue,
       { now: 0, type: "text" },
     );
@@ -308,7 +308,7 @@ describe("resolveRelativeDates", () => {
   });
 
   it("leaves everything else exactly as it was", () => {
-    const conditions = [cond("contains", ["ada"]), cond("between", [1, 5])];
+    const conditions = [cond("contains", ["vinny"]), cond("between", [1, 5])];
     expect(resolveRelativeDates(conditions, NOW)).toEqual(conditions);
   });
 });

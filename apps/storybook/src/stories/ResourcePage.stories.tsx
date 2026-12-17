@@ -21,11 +21,11 @@ interface Order {
 }
 
 const ORDERS: Order[] = [
-  { id: "#1042", customer: "Rowan Castellanos", status: "Paid", total: "$128.00" },
-  { id: "#1041", customer: "Imani Okafor", status: "Unpaid", total: "$54.50" },
-  { id: "#1040", customer: "Tomas Lindqvist", status: "Paid", total: "$312.00" },
-  { id: "#1039", customer: "Priya Raman", status: "Refunded", total: "$76.25" },
-  { id: "#1038", customer: "Noor Haddad", status: "Unpaid", total: "$19.99" },
+  { id: "#1042", customer: "Vinny Rossi", status: "Paid", total: "$128.00" },
+  { id: "#1041", customer: "Janice Soprano", status: "Unpaid", total: "$54.50" },
+  { id: "#1040", customer: "Johnny Sacrimoni", status: "Paid", total: "$312.00" },
+  { id: "#1039", customer: "Meadow Soprano", status: "Refunded", total: "$76.25" },
+  { id: "#1038", customer: "Carmela Soprano", status: "Unpaid", total: "$19.99" },
 ];
 
 const VIEWS = [

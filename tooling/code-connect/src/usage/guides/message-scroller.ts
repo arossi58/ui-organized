@@ -39,7 +39,7 @@ export const messageScrollerUsage: UsageGuide = {
     "The jump button returns focus to the log, so a keyboard reader stays in the conversation.",
   ],
   content: [
-    "Name the region after the conversation, such as Conversation with Jordan.",
+    "Name the region after the conversation, such as Conversation with Vinny.",
     "Keep the jump label short, such as Jump to latest or New messages.",
   ],
   related: [

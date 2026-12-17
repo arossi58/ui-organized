@@ -6,10 +6,10 @@ const column = { display: "flex", flexDirection: "column" as const, gap: "var(--
 export const avatarLabelExamples: UsageExampleSet = {
   "one-line": {
     layout: "padded",
-    Do: () => <AvatarLabel name="Ada Lovelace" description="Engineering lead" />,
+    Do: () => <AvatarLabel name="Vinny Rossi" description="Engineering lead" />,
     Dont: () => (
       <div style={{ maxWidth: 240 }}>
-        <AvatarLabel name="Ada Lovelace" description="Engineering lead, Platform team, ada@example.com" />
+        <AvatarLabel name="Vinny Rossi" description="Engineering lead, Platform team, vinny@example.com" />
       </div>
     ),
   },
@@ -18,14 +18,14 @@ export const avatarLabelExamples: UsageExampleSet = {
     layout: "padded",
     Do: () => (
       <div style={column}>
-        <AvatarLabel size="sm" name="Ada Lovelace" description="Owner" />
-        <AvatarLabel size="sm" name="Grace Hopper" description="Editor" />
+        <AvatarLabel size="sm" name="Vinny Rossi" description="Owner" />
+        <AvatarLabel size="sm" name="Tony Soprano" description="Editor" />
       </div>
     ),
     Dont: () => (
       <div style={column}>
-        <AvatarLabel size="lg" name="Ada Lovelace" description="Owner" />
-        <AvatarLabel size="sm" name="Grace Hopper" description="Editor" />
+        <AvatarLabel size="lg" name="Vinny Rossi" description="Owner" />
+        <AvatarLabel size="sm" name="Tony Soprano" description="Editor" />
       </div>
     ),
   },

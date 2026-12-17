@@ -286,25 +286,25 @@ export const TEAM_TREE = [
 
 /** Who reviews whose work: eight people on four teams, and how many reviews. */
 export const REVIEW_PEOPLE = [
-  { name: "Ada", team: "Design" },
-  { name: "Ben", team: "Design" },
-  { name: "Cy", team: "Engineering" },
-  { name: "Dee", team: "Engineering" },
-  { name: "Eli", team: "Engineering" },
-  { name: "Fay", team: "Docs" },
-  { name: "Gus", team: "Docs" },
-  { name: "Hal", team: "Research" },
+  { name: "Vinny", team: "Design" },
+  { name: "Tony", team: "Design" },
+  { name: "Carmela", team: "Engineering" },
+  { name: "Paulie", team: "Engineering" },
+  { name: "Silvio", team: "Engineering" },
+  { name: "Meadow", team: "Docs" },
+  { name: "Junior", team: "Docs" },
+  { name: "Hesh", team: "Research" },
 ];
 export const REVIEW_LINKS = [
-  { from: "Ada", to: "Ben", reviews: 12 },
-  { from: "Ada", to: "Cy", reviews: 5 },
-  { from: "Ben", to: "Dee", reviews: 3 },
-  { from: "Cy", to: "Dee", reviews: 9 },
-  { from: "Cy", to: "Eli", reviews: 7 },
-  { from: "Eli", to: "Fay", reviews: 2 },
-  { from: "Fay", to: "Gus", reviews: 4 },
-  { from: "Hal", to: "Ada", reviews: 6 },
-  { from: "Hal", to: "Eli", reviews: 1 },
+  { from: "Vinny", to: "Tony", reviews: 12 },
+  { from: "Vinny", to: "Carmela", reviews: 5 },
+  { from: "Tony", to: "Paulie", reviews: 3 },
+  { from: "Carmela", to: "Paulie", reviews: 9 },
+  { from: "Carmela", to: "Silvio", reviews: 7 },
+  { from: "Silvio", to: "Meadow", reviews: 2 },
+  { from: "Meadow", to: "Junior", reviews: 4 },
+  { from: "Hesh", to: "Vinny", reviews: 6 },
+  { from: "Hesh", to: "Silvio", reviews: 1 },
 ];
 
 /**

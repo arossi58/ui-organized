@@ -19,7 +19,7 @@ export const cardExamples: UsageExampleSet = {
           <strong>Quarterly report</strong>
         </CardHeader>
         <CardBody>
-          <p style={body}>Updated two hours ago by Ada Lovelace.</p>
+          <p style={body}>Updated two hours ago by Vinny Rossi.</p>
         </CardBody>
         <CardFooter>
           <Button intent="secondary" size="sm">
@@ -35,7 +35,7 @@ export const cardExamples: UsageExampleSet = {
           <strong>Quarterly report</strong>
         </CardHeader>
         <CardBody>
-          <p style={body}>Updated two hours ago by Ada Lovelace.</p>
+          <p style={body}>Updated two hours ago by Vinny Rossi.</p>
           <p style={body}>Storage used: 68 percent.</p>
           <p style={body}>Two teammates are waiting for an invitation.</p>
         </CardBody>

@@ -36,12 +36,12 @@ afterEach(() => {
 
 function mount(
   asChild: boolean | undefined,
-  child = () => h("a", { href: "#rowan", class: "mine" }, "Rowan"),
+  child = () => h("a", { href: "#vinny", class: "mine" }, "Vinny"),
 ) {
   const host = document.createElement("div");
   document.body.append(host);
   const app = createApp({
-    render: () => h(Tooltip, { content: "Rowan Hale", delay: 0, closeDelay: 0, asChild }, child),
+    render: () => h(Tooltip, { content: "Vinny Rossi", delay: 0, closeDelay: 0, asChild }, child),
   });
   app.mount(host);
   mounted.push({ app, host });
@@ -72,16 +72,16 @@ describe("Tooltip as-child", () => {
     const link = trigger(host);
     expect(host.firstElementChild).toBe(link);
     expect(link.tagName).toBe("A");
-    expect(link.getAttribute("href")).toBe("#rowan");
+    expect(link.getAttribute("href")).toBe("#vinny");
     expect([...link.classList]).toEqual(["mine"]);
     expect(link.getAttribute("data-scope")).toBe("tooltip");
     expect(link.getAttribute("data-state")).toBe("closed");
     expect(link.id).not.toBe("");
-    expect(link.textContent).toBe("Rowan");
+    expect(link.textContent).toBe("Vinny");
   });
 
   it("leaves an element that takes no focus out of the tab order", () => {
-    const host = mount(true, () => h("div", { role: "img", "aria-label": "Sam Whitby" }));
+    const host = mount(true, () => h("div", { role: "img", "aria-label": "Tony Soprano" }));
     const picture = trigger(host);
     expect(picture.tagName).toBe("DIV");
     expect(picture.getAttribute("role")).toBe("img");
@@ -95,7 +95,7 @@ describe("Tooltip as-child", () => {
     hover(trigger(host));
     await settle();
     expect(popup().getAttribute("data-state")).toBe("open");
-    expect(popup().textContent).toBe("Rowan Hale");
+    expect(popup().textContent).toBe("Vinny Rossi");
     expect(trigger(host).getAttribute("data-state")).toBe("open");
     expect(trigger(host).getAttribute("aria-describedby")).toBe(popup().id);
   });
@@ -145,10 +145,10 @@ describe("Tooltip without as-child", () => {
     document.body.append(host);
     const app = createApp({
       render: () =>
-        h(Tooltip, { content: "x", disabled: true, asChild: true }, () => h("a", "Rowan")),
+        h(Tooltip, { content: "x", disabled: true, asChild: true }, () => h("a", "Vinny")),
     });
     app.mount(host);
     mounted.push({ app, host });
-    expect(host.innerHTML).toBe("<a>Rowan</a>");
+    expect(host.innerHTML).toBe("<a>Vinny</a>");
   });
 });

@@ -14,8 +14,8 @@ import {
 } from "./activity-feed.js";
 import type { BlockActivityItemData } from "./collab.js";
 
-const a: BlockActivityItemData = { id: "a", text: "Rowan closed the order", date: "2h" };
-const b: BlockActivityItemData = { id: "b", text: "Mira replied", date: "3h", unread: true };
+const a: BlockActivityItemData = { id: "a", text: "Vinny closed the order", date: "2h" };
+const b: BlockActivityItemData = { id: "b", text: "Bobby replied", date: "3h", unread: true };
 const c: BlockActivityItemData = { id: "c", text: "Order shipped", date: "Yesterday" };
 
 describe("ActivityFeed", () => {
@@ -76,7 +76,7 @@ describe("ActivityFeed", () => {
   });
 
   it("starts a feed row with the actor, else the icon, and a timeline row with the icon or a dot", () => {
-    const actor = { name: "Rowan Hale" };
+    const actor = { name: "Vinny Rossi" };
     expect(activityItemMarker("feed", { actor, icon: "bell" })).toBe("avatar");
     expect(activityItemMarker(undefined, { icon: "bell" })).toBe("icon");
     expect(activityItemMarker("feed", {})).toBe("none");

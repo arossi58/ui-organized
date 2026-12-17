@@ -63,7 +63,7 @@ const SOCIALS: BlockLinkPageSocialData[] = [
   { label: "Newsletter", href: "#newsletter" },
 ];
 
-const NAME = "Rowan Hale";
+const NAME = "Vinny Rossi";
 
 export const LINK_PAGE_CASES: BlockCase<LinkPageCaseProps>[] = [
   { name: "default", props: { name: NAME, links: LINKS } },
@@ -96,7 +96,7 @@ export const LINK_PAGE_CASES: BlockCase<LinkPageCaseProps>[] = [
     },
   },
   // A single word gives the avatar one initial.
-  { name: "one-word name", props: { name: "Rowan", links: LINKS } },
+  { name: "one-word name", props: { name: "Vinny", links: LINKS } },
   { name: "tone/subtle", props: { name: NAME, tone: "subtle", links: LINKS } },
   // `data-tone="inverse"` on the root.
   { name: "tone/inverse", props: { name: NAME, tone: "inverse", links: LINKS, socials: SOCIALS } },

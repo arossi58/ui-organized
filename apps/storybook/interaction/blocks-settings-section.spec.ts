@@ -88,7 +88,7 @@ storyTest(
     await expect(status).toHaveText("");
     await expect(section.getByRole("alert")).toHaveText("");
 
-    await section.getByLabel("Full name").fill("Rowan Hale-Okafor");
+    await section.getByLabel("Full name").fill("Vinny Rossi-Soprano");
     await expect(status).toHaveText("You have unsaved changes.");
     await expect(save).toBeEnabled();
     await expect(cancel).toBeEnabled();
@@ -118,7 +118,7 @@ storyTest(
 storyTest(DEFAULT, "Enter in a field saves, through the section's form", async (page) => {
   const section = page.getByRole("region", { name: "Profile" });
   const name = section.getByLabel("Full name");
-  await name.fill("Rowan Hale-Okafor");
+  await name.fill("Vinny Rossi-Soprano");
   await name.press("Enter");
   await expect(section.getByRole("button", { name: "Save changes" })).toHaveAttribute(
     "aria-busy",
@@ -144,7 +144,7 @@ storyTest(DEFAULT, "reset hands the values back to the caller", async (page) => 
   const section = page.getByRole("region", { name: "Profile" });
   await section.getByLabel("Full name").fill("Someone else");
   await section.getByRole("button", { name: "Cancel" }).click();
-  await expect(section.getByLabel("Full name")).toHaveValue("Rowan Hale");
+  await expect(section.getByLabel("Full name")).toHaveValue("Vinny Rossi");
   await expect(section.getByRole("status")).toHaveText("");
   await expect(section.getByRole("button", { name: "Save changes" })).toBeDisabled();
 });

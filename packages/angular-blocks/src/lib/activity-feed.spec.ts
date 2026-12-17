@@ -130,8 +130,8 @@ function bare(el: Element): string {
 const ITEMS = [
   {
     id: "a1",
-    actor: { name: "Rowan Hale" },
-    text: "Rowan Hale closed task 42",
+    actor: { name: "Vinny Rossi" },
+    text: "Vinny Rossi closed task 42",
     date: "10 minutes ago",
     dateTime: "2026-03-06T14:20:00Z",
     href: "#task-42",
@@ -139,8 +139,8 @@ const ITEMS = [
   },
   {
     id: "a2",
-    actor: { name: "Mira Okafor" },
-    text: "Mira Okafor commented",
+    actor: { name: "Bobby Baccalieri" },
+    text: "Bobby Baccalieri commented",
     detail: "Friday?",
     date: "2 hours ago",
   },
@@ -200,7 +200,7 @@ describe("ActivityFeed", () => {
   it("draws the person avatar as the library Avatar with React's PersonAvatar props", async () => {
     const { el } = await render(
       `<section uioActivityFeed title="A" [items]="v.items()"></section>
-       <div id="lib"><div uioAvatar [size]="'sm'" [name]="'Rowan Hale'" [alt]="''" aria-hidden="true"></div></div>`,
+       <div id="lib"><div uioAvatar [size]="'sm'" [name]="'Vinny Rossi'" [alt]="''" aria-hidden="true"></div></div>`,
       { items: ITEMS.slice(0, 1) },
     );
     expect(bare(el(".block-activity-feed__media > div"))).toBe(bare(el("#lib > div")));
@@ -314,7 +314,7 @@ describe("ActivityFeed", () => {
     const links = all("a.router");
     expect(links.map((a) => a.getAttribute("href"))).toEqual(["/app#task-42"]);
     expect(links[0]!.className).toContain("block-activity-feed__link");
-    expect(text(links[0])).toBe("Rowan Hale closed task 42");
+    expect(text(links[0])).toBe("Vinny Rossi closed task 42");
   });
 
   it("draws the description, slots and loading rows, and the empty slot only when idle and empty", async () => {

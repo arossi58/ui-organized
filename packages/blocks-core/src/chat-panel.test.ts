@@ -86,7 +86,7 @@ describe("ChatPanel", () => {
   });
 
   it("names the log by the thread's title, never the title alone", () => {
-    expect(chatLogLabel(undefined, "Rowan Hale")).toBe("Messages: Rowan Hale");
-    expect(chatLogLabel("{title}: messages", "Rowan Hale")).toBe("Rowan Hale: messages");
+    expect(chatLogLabel(undefined, "Vinny Rossi")).toBe("Messages: Vinny Rossi");
+    expect(chatLogLabel("{title}: messages", "Vinny Rossi")).toBe("Vinny Rossi: messages");
   });
 });

@@ -7,21 +7,21 @@
 </script>
 
 <div data-testid="projected">
-  <Tooltip content="Rowan Hale" delay={0}>
+  <Tooltip content="Vinny Rossi" delay={0}>
     {#snippet asChild(props)}
-      <a class="mine" href="/team/rowan" {...props()}>RH</a>
+      <a class="mine" href="/team/vinny" {...props()}>VR</a>
     {/snippet}
   </Tooltip>
 </div>
 
 <div data-testid="own">
-  <Tooltip content="Iris Okafor" delay={0}>IO</Tooltip>
+  <Tooltip content="Silvio Dante" delay={0}>SD</Tooltip>
 </div>
 
 <div data-testid="disabled">
-  <Tooltip content="Sam Whitby" disabled>
+  <Tooltip content="Tony Soprano" disabled>
     {#snippet asChild(props)}
-      <a href="/team/sam" {...props()}>SW</a>
+      <a href="/team/tony" {...props()}>TS</a>
     {/snippet}
   </Tooltip>
 </div>

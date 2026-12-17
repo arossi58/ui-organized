@@ -1178,7 +1178,7 @@ export type ChatPanelSuggestion = BlockChatSuggestionData;
 /** A ChatPanel composer's words: its field's label and placeholder, Send's and Stop's names. */
 export type ChatPanelComposer = BlockChatComposerData;
 
-/** A ChatPanel's typing indicator: `{ label: "Rowan is typing" }`. */
+/** A ChatPanel's typing indicator: `{ label: "Vinny is typing" }`. */
 export type ChatPanelTyping = BlockChatTypingData;
 
 /** What a ChatPanel's per-message templates get: the message, and its place. */

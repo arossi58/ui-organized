@@ -13,7 +13,7 @@ export interface MarkerProps extends Omit<HTMLAttributes<HTMLDivElement>, "class
   variant?: MarkerVariant;
   /**
    * Where the content sits: `center` for events and dates, `start` or `end`
-   * for one side's state, such as "Jordan is typing". Defaults to 'center'.
+   * for one side's state, such as "Vinny is typing". Defaults to 'center'.
    */
   align?: MarkerAlign;
   /**

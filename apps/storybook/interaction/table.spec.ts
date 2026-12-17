@@ -36,10 +36,19 @@ test.describe("Data Table sorting", () => {
       await expect(nameHeader).toHaveAttribute("aria-sort", "descending");
 
       // The rows actually reordered — an aria-sort that reports a sort nothing
-      // performed is worse than no aria-sort at all.
-      const first = await page.locator(`${ROW} th`).first().textContent();
+      // performed is worse than no aria-sort at all. Three rows, not one: the
+      // first row of the data is also the name that sorts last, so descending
+      // and unsorted both start with it.
+      const top = () =>
+        page.locator(`${ROW} th`).evaluateAll((cells) =>
+          cells
+            .slice(0, 3)
+            .map((cell) => cell.textContent)
+            .join(" | "),
+        );
+      const before = await top();
       await nameHeader.locator("button.data-table__sort-button").click();
-      await expect(page.locator(`${ROW} th`).first()).not.toHaveText(first ?? "");
+      await expect.poll(top).not.toBe(before);
     },
   );
 
@@ -48,7 +57,7 @@ test.describe("Data Table sorting", () => {
     "filters through the global search without losing the header",
     async (page) => {
       const rowsBefore = await page.locator(ROW).count();
-      await page.getByRole("searchbox", { name: /search/i }).fill("Ada");
+      await page.getByRole("searchbox", { name: /search/i }).fill("Vinny");
       await expect(page.locator(ROW)).not.toHaveCount(rowsBefore);
       await expect(page.locator(HEAD_CELL).first()).toBeVisible();
     },
@@ -528,8 +537,8 @@ test.describe("Data Table filters", () => {
         .poll(async () => page.evaluate(() => document.activeElement?.tagName))
         .toBe("INPUT");
 
-      await page.keyboard.type("ada");
-      await expect.poll(() => chipText(page, 2)).toContain("ada");
+      await page.keyboard.type("vinny");
+      await expect.poll(() => chipText(page, 2)).toContain("vinny");
     },
   );
 

@@ -263,8 +263,8 @@ export const Failed: Story = {
       data-testid="contact-failed"
       title="Talk to the team"
       fields={[
-        { ...FIELDS[0]!, defaultValue: "Rowan Hale" },
-        { ...FIELDS[1]!, defaultValue: "rowan@example" },
+        { ...FIELDS[0]!, defaultValue: "Vinny Rossi" },
+        { ...FIELDS[1]!, defaultValue: "vinny@example" },
         { ...FIELDS[3]!, defaultValue: "Could you tell me more about the team plan?" },
       ]}
       methods={METHODS.slice(0, 2)}

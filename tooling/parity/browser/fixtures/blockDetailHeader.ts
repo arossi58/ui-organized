@@ -89,7 +89,7 @@ export const DETAIL_CRUMBS: BlockBreadcrumbData[] = [
 ];
 
 export const DETAIL_BYLINE: BlockBylineData = {
-  author: { name: "Ines Duarte", description: "Design engineer" },
+  author: { name: "Vinny Rossi", description: "Design engineer" },
   date: "3 March 2026",
   dateTime: "2026-03-03",
   detail: "6 min read",
@@ -145,18 +145,18 @@ export const DETAIL_HEADER_CASES: BlockCase<DetailHeaderCaseProps>[] = [
   // No date and no detail: no published line.
   {
     name: "byline, author only",
-    props: { title: TITLE, byline: { author: { name: "Ines Duarte" } } },
+    props: { title: TITLE, byline: { author: { name: "Vinny Rossi" } } },
   },
   {
     name: "byline, date only",
     props: {
       title: TITLE,
-      byline: { author: { name: "Ines Duarte" }, date: "3 March 2026" },
+      byline: { author: { name: "Vinny Rossi" }, date: "3 March 2026" },
     },
   },
   {
     name: "byline, detail only",
-    props: { title: TITLE, byline: { author: { name: "Ines Duarte" }, detail: "6 min read" } },
+    props: { title: TITLE, byline: { author: { name: "Vinny Rossi" }, detail: "6 min read" } },
   },
   // The first value is a link, through the block's link helper.
   { name: "meta", props: { title: TITLE, meta: DETAIL_META } },

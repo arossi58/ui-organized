@@ -38,8 +38,8 @@ describe("Tooltip asChild", () => {
     expect(link.id).not.toBe("");
     // Its own look and attributes stay.
     expect([...link.classList]).toEqual(["mine"]);
-    expect(link.getAttribute("href")).toBe("/team/rowan");
-    expect(link.textContent).toBe("RH");
+    expect(link.getAttribute("href")).toBe("/team/vinny");
+    expect(link.textContent).toBe("VR");
   });
 
   it("opens on focus, and describes the element", async () => {
@@ -48,16 +48,16 @@ describe("Tooltip asChild", () => {
     // A tooltip opens on focus from the keyboard, not on a click's.
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
     link.focus();
-    await waitFor(() => expect(bubble("Rowan Hale")).toBeDefined());
+    await waitFor(() => expect(bubble("Vinny Rossi")).toBeDefined());
     expect(link.getAttribute("data-state")).toBe("open");
-    expect(link.getAttribute("aria-describedby")).toBe(bubble("Rowan Hale")!.id);
+    expect(link.getAttribute("aria-describedby")).toBe(bubble("Vinny Rossi")!.id);
   });
 
   it("opens on hover", async () => {
     const { container } = render(Fixture);
     const link = within(container, "projected").querySelector("a")!;
     link.dispatchEvent(new MouseEvent("pointermove", { bubbles: true }));
-    await waitFor(() => expect(bubble("Rowan Hale")).toBeDefined());
+    await waitFor(() => expect(bubble("Vinny Rossi")).toBeDefined());
   });
 
   it("keeps its own button without it", () => {
@@ -66,7 +66,7 @@ describe("Tooltip asChild", () => {
     expect(trigger.tagName).toBe("BUTTON");
     expect([...trigger.classList]).toEqual(["tooltip__trigger"]);
     expect(trigger.getAttribute("data-part")).toBe("trigger");
-    expect(trigger.textContent).toBe("IO");
+    expect(trigger.textContent).toBe("SD");
   });
 
   it("renders the element alone when disabled", () => {

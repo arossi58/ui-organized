@@ -163,12 +163,12 @@ const ssrApp = (component: Component, props: Record<string, unknown>, slots: Slo
 // ── ActivityFeed ────────────────────────────────────────────────────────────
 
 describe("ActivityFeed", () => {
-  const rowan = { name: "Rowan Hale" };
+  const vinny = { name: "Vinny Rossi" };
   const ITEMS: ActivityFeedItem[] = [
     {
       id: "a1",
-      actor: rowan,
-      text: "Rowan closed task 42",
+      actor: vinny,
+      text: "Vinny closed task 42",
       date: "Now",
       href: "#t42",
       unread: true,
@@ -334,20 +334,20 @@ describe("ActivityFeed", () => {
 // ── CommentThread ───────────────────────────────────────────────────────────
 
 describe("CommentThread", () => {
-  const rowan = { name: "Rowan Hale" };
-  const mira = { name: "Mira Okafor" };
+  const vinny = { name: "Vinny Rossi" };
+  const bobby = { name: "Bobby Baccalieri" };
   const COMMENTS: CommentThreadComment[] = [
     {
       id: "c1",
-      author: rowan,
+      author: vinny,
       body: "First\nline",
       date: "1h",
       badge: "Author",
       edited: "Edited",
       deletable: true,
-      replies: [{ id: "r1", author: mira, body: "Reply", date: "now", deletable: true }],
+      replies: [{ id: "r1", author: bobby, body: "Reply", date: "now", deletable: true }],
     },
-    { id: "c2", author: mira, body: "Second", date: "now", deletable: true },
+    { id: "c2", author: bobby, body: "Second", date: "now", deletable: true },
   ];
   const COMPOSER = { label: "Add a comment", submitLabel: "Post", cancelLabel: "Cancel" };
 
@@ -357,7 +357,7 @@ describe("CommentThread", () => {
     expect(labelOf(el)?.textContent).toBe("Comments");
     expect(el.querySelectorAll(".block-comment-thread__list > li")).toHaveLength(2);
     expect(find(el, ".block-comment-thread__replies")?.getAttribute("aria-label")).toBe(
-      "Replies to Rowan Hale",
+      "Replies to Vinny Rossi",
     );
     expect(find(el, ".block-comment-thread__badge")?.textContent?.trim()).toBe("Author");
     expect(find(el, ".block-comment-thread__reply")).toBeNull();
@@ -464,7 +464,7 @@ describe("CommentThread", () => {
       el,
       "[data-comment-id=c1] > .block-comment-thread__item .block-comment-thread__delete",
     )!;
-    expect(del.getAttribute("aria-label")).toBe("Delete comment by Rowan Hale");
+    expect(del.getAttribute("aria-label")).toBe("Delete comment by Vinny Rossi");
     await press(del);
     expect(document.activeElement).toBe(
       find(el, "[data-comment-id=c2] > .block-comment-thread__item .block-comment-thread__delete"),
@@ -493,7 +493,7 @@ describe("CommentThread", () => {
         comments: [],
         composer: COMPOSER,
         replyLabel: "Reply",
-        currentUser: { name: "Ari" },
+        currentUser: { name: "Furio" },
       },
       { empty: slot("empty"), "signed-out": slot("signed-out") },
     );
@@ -521,17 +521,17 @@ describe("ChatPanel", () => {
   const CONVERSATIONS: ChatPanelConversation[] = [
     {
       id: "k1",
-      title: "Rowan",
-      person: { name: "Rowan Hale" },
+      title: "Vinny",
+      person: { name: "Vinny Rossi" },
       unread: 2,
       date: "Now",
       preview: "Hi",
     },
-    { id: "k2", title: "Mira", badge: "Urgent", badgeTone: "error" },
+    { id: "k2", title: "Bobby", badge: "Urgent", badgeTone: "error" },
   ];
   const MESSAGES: ChatPanelMessage[] = [
     { id: "m1", role: "system", text: "Today" },
-    { id: "m2", role: "assistant", text: "Hello", author: { name: "Rowan Hale" }, date: "9:00" },
+    { id: "m2", role: "assistant", text: "Hello", author: { name: "Vinny Rossi" }, date: "9:00" },
     { id: "m3", role: "user", text: "Hi", error: "Not sent" },
   ];
   const COMPOSER = { label: "Message", submitLabel: "Send" };
@@ -549,16 +549,16 @@ describe("ChatPanel", () => {
     expect(el.dataset.view).toBe("list");
     expect(labelOf(el)?.className).toBe("block-chat-panel__title");
     expect(find(el, "h3.block-chat-panel__list-title")?.textContent).toBe("Inbox");
-    expect(find(el, "h3.block-chat-panel__thread-title")?.textContent).toBe("Rowan");
-    expect(find(el, "[aria-current=true]")?.textContent?.trim()).toBe("Rowan");
+    expect(find(el, "h3.block-chat-panel__thread-title")?.textContent).toBe("Vinny");
+    expect(find(el, "[aria-current=true]")?.textContent?.trim()).toBe("Vinny");
     expect(find(el, ".block-chat-panel__unread .block-chat-panel__sr")?.textContent).toBe(
       "Unread: 2",
     );
     expect(find(el, ".block-chat-panel__log [role=region]")?.getAttribute("aria-label")).toBe(
-      "Messages: Rowan",
+      "Messages: Vinny",
     );
     expect(find(el, ".block-chat-panel__system")?.textContent?.trim()).toBe("Today");
-    expect(find(el, "[data-message-id=m2] .message__header")?.textContent).toBe("Rowan Hale");
+    expect(find(el, "[data-message-id=m2] .message__header")?.textContent).toBe("Vinny Rossi");
     expect(find(el, "[data-message-id=m3] .block-chat-panel__message-error")?.textContent).toBe(
       "Not sent",
     );
@@ -591,7 +591,7 @@ describe("ChatPanel", () => {
     await press(find(el, "[data-conversation-id=k2] button"));
     expect(onConversationChange).toHaveBeenCalledWith("k2");
     expect(el.dataset.view).toBe("thread");
-    expect(find(el, ".block-chat-panel__thread-title")?.textContent).toBe("Mira");
+    expect(find(el, ".block-chat-panel__thread-title")?.textContent).toBe("Bobby");
     await press(find(el, "[data-conversation-id=k2] button"));
     expect(onConversationChange).toHaveBeenCalledOnce();
     await press(find(el, ".block-chat-panel__back"));
@@ -703,7 +703,7 @@ describe("KanbanBoard", () => {
           description: "Draft",
           tags: [{ label: "Docs", tone: "info" }],
           meta: "Due Friday",
-          assignees: [{ name: "Rowan Hale" }],
+          assignees: [{ name: "Vinny Rossi" }],
         },
         { id: "k2", title: "Fix bug", href: "#bug" },
       ],
@@ -832,7 +832,7 @@ describe("KanbanBoard", () => {
 describe("TodoList", () => {
   const ITEMS: TodoListItem[] = [
     { id: "t1", label: "Buy milk", completed: true },
-    { id: "t2", label: "Call Mira", description: "Before noon" },
+    { id: "t2", label: "Call Bobby", description: "Before noon" },
     { id: "t3", label: "Locked", disabled: true },
   ];
   const FILTERS = { all: "All", active: "Active", completed: "Done" };

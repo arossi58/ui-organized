@@ -27,9 +27,9 @@ interface Member {
 }
 
 const MEMBERS: Member[] = [
-  { id: "1", name: "Ada", role: "Owner", seats: 3 },
-  { id: "2", name: "Grace", role: "Admin", seats: 1 },
-  { id: "3", name: "Alan", role: "Admin", seats: 7 },
+  { id: "1", name: "Vinny", role: "Owner", seats: 3 },
+  { id: "2", name: "Tony", role: "Admin", seats: 1 },
+  { id: "3", name: "Carmela", role: "Admin", seats: 7 },
 ];
 
 const COLUMNS: TableColumn<Member>[] = [
@@ -77,7 +77,7 @@ describe("useDataTable", () => {
     // The one thing a composable can get wrong that a hook cannot: it runs once,
     // so an option read outside a computed is frozen at the first frame.
     const { api, options } = mount();
-    options.data = [...MEMBERS, { id: "4", name: "Katherine", role: "Analyst", seats: 2 }];
+    options.data = [...MEMBERS, { id: "4", name: "Paulie", role: "Analyst", seats: 2 }];
     await nextTick();
     expect(api.rows.value).toHaveLength(4);
 
@@ -103,22 +103,22 @@ describe("useDataTable", () => {
     const { api } = mount();
     api.table.getColumn("name")!.toggleSorting(false);
     await nextTick();
-    expect(api.rows.value.map((row) => row.original.name)).toEqual(["Ada", "Alan", "Grace"]);
+    expect(api.rows.value.map((row) => row.original.name)).toEqual(["Carmela", "Tony", "Vinny"]);
   });
 
   it("filters on the deferred value, not the urgent one", async () => {
     const { api } = mount({ searchable: true } as never);
-    api.setSearch("Ada");
+    api.setSearch("Vinny");
     await nextTick();
     // The control is already showing the new value...
-    expect(api.search.value).toBe("Ada");
+    expect(api.search.value).toBe("Vinny");
     // ...and the expensive pass has not run yet. This is the split the whole
     // package hangs on; see `useDeferred.ts`.
     expect(api.rows.value).toHaveLength(3);
 
     await vi.runAllTimersAsync();
     expect(api.rows.value).toHaveLength(1);
-    expect(api.rows.value[0]!.original.name).toBe("Ada");
+    expect(api.rows.value[0]!.original.name).toBe("Vinny");
   });
 
   it("renders seeded filters on the first pass", async () => {
@@ -212,7 +212,7 @@ describe("useDataTable", () => {
   it("moves a condition to another column from the chip's field segment", () => {
     const { api } = mount();
     const id = api.filters.add("name");
-    api.filters.update(id, { values: ["ada"] });
+    api.filters.update(id, { values: ["vinny"] });
     // Text to enum: nothing carries across, so it starts on the enum's default.
     api.filters.changeField(id, "role");
     expect(api.filters.conditions.value).toEqual([

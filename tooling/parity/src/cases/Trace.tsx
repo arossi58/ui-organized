@@ -29,7 +29,7 @@ const spec: ParitySpec = {
     {
       name: "every status",
       props: {
-        label: "How Jordan checked",
+        label: "How Vinny checked",
         steps: [
           { title: "Looked up order #10471", description: "Shipped Monday" },
           { title: "Checked delivery", status: "running" },

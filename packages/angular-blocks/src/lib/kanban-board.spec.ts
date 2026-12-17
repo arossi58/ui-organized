@@ -125,7 +125,7 @@ const COLUMNS: BlockKanbanColumnData[] = [
         description: "One page.",
         tags: [{ label: "Docs", tone: "info" }, { label: "Small" }],
         meta: "Due 3 March",
-        assignees: [{ name: "Rowan Hale" }, { name: "Ines Moreau" }],
+        assignees: [{ name: "Vinny Rossi" }, { name: "Angie Bonpensiero" }],
       },
       { id: "venue", title: "Pick a venue" },
     ],

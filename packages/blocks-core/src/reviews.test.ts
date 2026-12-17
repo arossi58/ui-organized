@@ -87,12 +87,12 @@ describe("Reviews", () => {
   });
 
   it("keys a review by its id, or its author and date", () => {
-    const author = { name: "Rowan Hale" };
+    const author = { name: "Vinny Rossi" };
     expect(reviewKey({ id: "r1", author })).toBe("r1");
     expect(reviewKey({ author, date: "3 March 2026", dateTime: "2026-03-03" })).toBe(
-      "Rowan Hale|2026-03-03",
+      "Vinny Rossi|2026-03-03",
     );
-    expect(reviewKey({ author, date: "3 March 2026" })).toBe("Rowan Hale|3 March 2026");
-    expect(reviewKey({ author })).toBe("Rowan Hale|");
+    expect(reviewKey({ author, date: "3 March 2026" })).toBe("Vinny Rossi|3 March 2026");
+    expect(reviewKey({ author })).toBe("Vinny Rossi|");
   });
 });

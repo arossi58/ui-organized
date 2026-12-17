@@ -79,7 +79,7 @@ export const WithMarkup: Story = {
             Active
           </Tag>
         </DescriptionListItem>
-        <DescriptionListItem term="Owner">Ada Lovelace</DescriptionListItem>
+        <DescriptionListItem term="Owner">Vinny Rossi</DescriptionListItem>
         <DescriptionListItem term="Repository">
           <a href="https://example.com/northwind/storefront">northwind/storefront</a>
         </DescriptionListItem>

@@ -54,7 +54,7 @@ describe("useDeferred", () => {
     const deferred = inScope(() => useDeferred(() => source.value));
     const seen: string[] = [];
 
-    for (const value of ["a", "ad", "ada"]) {
+    for (const value of ["v", "vin", "vinny"]) {
       source.value = value;
       await nextTick();
       seen.push(deferred.value);
@@ -65,8 +65,8 @@ describe("useDeferred", () => {
     await vi.runAllTimersAsync();
     // And the one that does land is the last value, not an intermediate. This is
     // the case `useDataTable.ts` records breaking in React when the split was
-    // written the obvious way: typing "ada" landed as "a".
-    expect(deferred.value).toBe("ada");
+    // written the obvious way: typing "vinny" landed as "y".
+    expect(deferred.value).toBe("vinny");
   });
 
   it("stops scheduling when its scope is disposed", async () => {

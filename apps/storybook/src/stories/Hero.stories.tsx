@@ -22,10 +22,10 @@ function Screen() {
 }
 
 const TEAM = [
-  { name: "Ada Park" },
-  { name: "Sam Ortiz" },
-  { name: "Lee Chen" },
-  { name: "Mo Diaz" },
+  { name: "Vinny Rossi" },
+  { name: "Tony Soprano" },
+  { name: "Eugene Pontecorvo" },
+  { name: "Carlo Gervasi" },
 ];
 
 function Proof() {

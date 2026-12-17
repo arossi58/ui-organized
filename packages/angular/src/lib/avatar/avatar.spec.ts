@@ -43,18 +43,18 @@ describe("UioAvatar", () => {
   };
 
   it("derives initials from a name", () => {
-    expect(render({ name: "Ada Lovelace" }).fallback().textContent?.trim()).toBe("AL");
-    expect(render({ name: "Ada" }).fallback().textContent?.trim()).toBe("A");
+    expect(render({ name: "Vinny Rossi" }).fallback().textContent?.trim()).toBe("VR");
+    expect(render({ name: "Vinny" }).fallback().textContent?.trim()).toBe("V");
   });
 
   it("prefers an explicit fallback over the derived one", () => {
-    expect(render({ name: "Ada Lovelace", fallback: "??" }).fallback().textContent?.trim()).toBe(
+    expect(render({ name: "Vinny Rossi", fallback: "??" }).fallback().textContent?.trim()).toBe(
       "??",
     );
   });
 
   it("shows the fallback until the image says it has loaded", () => {
-    const { fixture, image, fallback } = render({ src: "/ada.png", name: "Ada Lovelace" });
+    const { fixture, image, fallback } = render({ src: "/vinny.png", name: "Vinny Rossi" });
     // Rendered, and hidden — not absent. The element has to exist for its own
     // load event to be the thing that reveals it.
     expect(image()!.getAttribute("data-state")).toBe("hidden");
@@ -72,7 +72,7 @@ describe("UioAvatar", () => {
   });
 
   it("goes back to the fallback when an image fails, and can recover", () => {
-    const { fixture, image, fallback } = render({ src: "/gone.png", name: "Ada Lovelace" });
+    const { fixture, image, fallback } = render({ src: "/gone.png", name: "Vinny Rossi" });
     image()!.dispatchEvent(new Event("load"));
     fixture.detectChanges();
     image()!.dispatchEvent(new Event("error"));
@@ -88,7 +88,7 @@ describe("UioAvatar", () => {
   });
 
   it("takes its size and shape from the shared class table", () => {
-    const { host } = render({ name: "Ada", size: "lg", shape: "square" });
+    const { host } = render({ name: "Vinny", size: "lg", shape: "square" });
     expect(host.className.split(" ").sort()).toEqual(["avatar", "avatar--lg", "avatar--square"]);
   });
 });

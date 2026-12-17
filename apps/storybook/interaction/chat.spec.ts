@@ -38,7 +38,7 @@ storyTest(
   "components-chat-messagescroller--streaming",
   "follows a streamed reply, lets go when the reader scrolls up, and the button brings it back",
   async (page) => {
-    const viewport = page.getByRole("region", { name: "Conversation with Jordan" });
+    const viewport = page.getByRole("region", { name: "Conversation with Vinny" });
     const log = viewport.getByRole("log");
     const jump = page.locator(".message-scroller__jump");
     const ask = page.getByRole("button", { name: "Ask a question" });
@@ -89,7 +89,7 @@ storyTest(
   "components-chat-messagescroller--default",
   "is a named region the keyboard can reach and scroll",
   async (page) => {
-    const viewport = page.getByRole("region", { name: "Conversation with Jordan" });
+    const viewport = page.getByRole("region", { name: "Conversation with Vinny" });
     await viewport.focus();
     await expect(viewport).toBeFocused();
     await page.keyboard.press("Home");

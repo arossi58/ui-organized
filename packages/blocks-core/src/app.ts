@@ -209,7 +209,7 @@ export type BlockProfileHeaderLayout = "cover" | "plain";
 
 /** Who a ProfileHeader shows. The testimonial author's shape, with what a profile adds. */
 export interface BlockProfileData extends BlockTestimonialAuthorData {
-  /** A handle or email under the name, such as "@rowan". */
+  /** A handle or email under the name, such as "@vinny". */
   handle?: string;
   /** A sentence or two about them. */
   bio?: string;

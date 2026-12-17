@@ -18,7 +18,7 @@ import { injectDataTable } from "../core/table-context.js";
  * One cell.
  *
  * The identifying column is a real row header, which is what makes a screen
- * reader announce "Ada Lovelace, Role, Engineer" instead of just "Engineer" —
+ * reader announce "Vinny Rossi, Role, Engineer" instead of just "Engineer" —
  * so the row picks `th` or `td` and this decorates whichever it wrote. Angular
  * has no dynamic element by name, and a component selector that matched both
  * would be two selectors on one class, so the tag choice lives in the row's

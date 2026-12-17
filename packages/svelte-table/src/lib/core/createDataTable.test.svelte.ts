@@ -21,10 +21,10 @@ interface Member {
 }
 
 const MEMBERS: Member[] = [
-  { id: "1", name: "Ada", role: "Owner", seats: 3 },
-  { id: "2", name: "Grace", role: "Admin", seats: 1 },
-  { id: "3", name: "Alan", role: "Admin", seats: 7 },
-  { id: "4", name: "Katherine", role: "Analyst", seats: 2 },
+  { id: "1", name: "Vinny", role: "Owner", seats: 3 },
+  { id: "2", name: "Tony", role: "Admin", seats: 1 },
+  { id: "3", name: "Carmela", role: "Admin", seats: 7 },
+  { id: "4", name: "Paulie", role: "Analyst", seats: 2 },
 ];
 
 const COLUMNS: TableColumn<Member>[] = [
@@ -83,7 +83,7 @@ describe("createDataTable", () => {
     // The options arrive as a getter precisely so this works; a snapshot taken
     // at construction would render a correct table that never changes again.
     const table = mount();
-    table.set({ data: [...MEMBERS, { id: "5", name: "Linus", role: "Admin", seats: 4 }] });
+    table.set({ data: [...MEMBERS, { id: "5", name: "Silvio", role: "Admin", seats: 4 }] });
     expect(table.api.rows).toHaveLength(5);
 
     table.set({ size: "lg" });
@@ -105,10 +105,10 @@ describe("createDataTable", () => {
     api.table.getColumn("name")!.toggleSorting(false);
     flushSync();
     expect(api.rows.map((row) => row.original.name)).toEqual([
-      "Ada",
-      "Alan",
-      "Grace",
-      "Katherine",
+      "Carmela",
+      "Paulie",
+      "Tony",
+      "Vinny",
     ]);
   });
 
@@ -130,17 +130,17 @@ describe("createDataTable", () => {
 
   it("filters on the deferred value, not the urgent one", async () => {
     const { api } = mount();
-    api.setSearch("Ada");
+    api.setSearch("Vinny");
     flushSync();
     // The control is already showing the new value...
-    expect(api.search).toBe("Ada");
+    expect(api.search).toBe("Vinny");
     // ...and the expensive pass has not run yet.
     expect(api.rows).toHaveLength(4);
 
     await vi.runAllTimersAsync();
     flushSync();
     expect(api.rows).toHaveLength(1);
-    expect(api.rows[0]!.original.name).toBe("Ada");
+    expect(api.rows[0]!.original.name).toBe("Vinny");
   });
 
   it("renders seeded filters on the first pass", () => {

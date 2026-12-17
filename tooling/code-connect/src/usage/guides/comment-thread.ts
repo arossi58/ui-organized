@@ -47,7 +47,7 @@ export const commentThreadUsage: UsageGuide = {
   accessibility: [
     "The thread is a section named by its title. Comments are a list, and each comment's replies are a list named for whom they answer.",
     "Reply opens a composer under its comment with focus in it, and Escape or Cancel returns focus to Reply.",
-    "Delete is named for the comment's author, such as Delete comment by Rowan Hale. Afterwards focus moves to the next comment, else the one before.",
+    "Delete is named for the comment's author, such as Delete comment by Vinny Rossi. Afterwards focus moves to the next comment, else the one before.",
     "Ctrl or Cmd with Enter sends. Near `maxLength`, a status says how many characters are left, and says nothing before that.",
   ],
   content: [

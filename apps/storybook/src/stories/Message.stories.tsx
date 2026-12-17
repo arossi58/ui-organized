@@ -23,14 +23,14 @@ type Story = StoryObj<typeof Message>;
 
 const COLUMN = { display: "flex", flexDirection: "column", gap: 16, maxWidth: 480 } as const;
 
-const jordan = <Avatar name="Jordan Lee" size="sm" />;
+const vinny = <Avatar name="Vinny Rossi" size="sm" />;
 
 export const Inspect: Story = {
   tags: ["dev"],
   args: { align: "start" },
   render: (args) => (
     <div style={COLUMN}>
-      <Message {...args} avatar={jordan} header="Jordan, 10:41">
+      <Message {...args} avatar={vinny} header="Vinny, 10:41">
         <Bubble variant={args.align === "end" ? "brand" : "neutral"}>
           Happy to check. What&apos;s your order number?
         </Bubble>
@@ -43,8 +43,8 @@ export const Inspect: Story = {
 export const Default: Story = {
   render: () => (
     <div style={COLUMN}>
-      <Message avatar={jordan} header="Jordan, 10:41">
-        <Bubble>Hi, I&apos;m Jordan. Ask me anything about an order.</Bubble>
+      <Message avatar={vinny} header="Vinny, 10:41">
+        <Bubble>Hi, I&apos;m Vinny. Ask me anything about an order.</Bubble>
       </Message>
       <Message align="end" footer="Read">
         <Bubble variant="brand">Where&apos;s my order? It&apos;s #10471.</Bubble>
@@ -57,7 +57,7 @@ export const Default: Story = {
 export const Group: Story = {
   render: () => (
     <div style={COLUMN}>
-      <MessageGroup avatar={jordan} header="Jordan, 10:42">
+      <MessageGroup avatar={vinny} header="Vinny, 10:42">
         <Message>
           <Bubble>Found it. #10471 left our warehouse this morning.</Bubble>
         </Message>
@@ -73,7 +73,7 @@ export const Group: Story = {
           <Bubble variant="brand">That&apos;s great.</Bubble>
         </Message>
         <Message footer="Read">
-          <Bubble variant="brand">Thanks, Jordan!</Bubble>
+          <Bubble variant="brand">Thanks, Vinny!</Bubble>
         </Message>
       </MessageGroup>
     </div>
@@ -128,7 +128,7 @@ export const Assistant: Story = {
 export const Reactions: Story = {
   render: () => (
     <div style={COLUMN}>
-      <Message avatar={jordan} header="Jordan, 10:44">
+      <Message avatar={vinny} header="Vinny, 10:44">
         <Bubble
           reactions={
             <Tag size="sm" variant="neutral" appearance="outline" shape="pill">

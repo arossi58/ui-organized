@@ -10,8 +10,8 @@ const summary: ReviewSummary = { average: 4.6, count: 128, distribution: [86, 28
 
 const reviews: Review[] = [
   {
-    id: "rowan",
-    author: { name: "Rowan Hale", description: "Design lead" },
+    id: "vinny",
+    author: { name: "Vinny Rossi", description: "Design lead" },
     rating: 5,
     title: "Fits our theme without a fight",
     body: "We changed the tokens once and every component followed, dark mode included. Nothing had to be restyled by hand.",
@@ -20,8 +20,8 @@ const reviews: Review[] = [
     badge: "Verified",
   },
   {
-    id: "iris",
-    author: { name: "Iris Okafor", description: "Engineer" },
+    id: "silvio",
+    author: { name: "Silvio Dante", description: "Engineer" },
     rating: 4,
     title: "The same markup in four frameworks",
     body: "Two of our teams build in different frameworks. Their pages now match, and the keyboard support is the same in both.",
@@ -30,8 +30,8 @@ const reviews: Review[] = [
     badge: "Verified",
   },
   {
-    id: "sam",
-    author: { name: "Sam Whitby", description: "Founder" },
+    id: "tony",
+    author: { name: "Tony Soprano", description: "Founder" },
     rating: 3.5,
     title: "Good, with a few gaps",
     body: (
@@ -44,8 +44,8 @@ const reviews: Review[] = [
     dateTime: "2026-02-09",
   },
   {
-    id: "noor",
-    author: { name: "Noor Haddad", description: "Product manager" },
+    id: "carmela",
+    author: { name: "Carmela Soprano", description: "Product manager" },
     rating: 5,
     body: "Set up in an afternoon.",
     date: "30 January 2026",

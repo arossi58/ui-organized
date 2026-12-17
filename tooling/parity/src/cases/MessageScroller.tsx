@@ -22,7 +22,7 @@ const spec: ParitySpec = {
   stylesheets: ["MessageScroller/MessageScroller.css"],
   cases: [
     { name: "default", props: {} },
-    { name: "label", props: { label: "Conversation with Jordan" } },
+    { name: "label", props: { label: "Conversation with Vinny" } },
     { name: "streaming", props: { streaming: true } },
     { name: "jump label", props: { jumpLabel: "Newest messages" } },
     { name: "opens at the start", props: { defaultPosition: "start", tall: true } },

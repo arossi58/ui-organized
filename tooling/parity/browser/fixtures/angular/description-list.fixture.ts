@@ -16,7 +16,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [divided]="p['divided'] ?? false"
     >
       @if (p["composed"]) {
-        <div uioDescriptionListItem term="Owner">Ada Lovelace</div>
+        <div uioDescriptionListItem term="Owner">Vinny Rossi</div>
         <div uioDescriptionListItem term="Region">Europe (west)</div>
       }
     </dl>

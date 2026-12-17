@@ -168,9 +168,9 @@ const BASE = {
 } satisfies Partial<CheckoutProps>;
 
 async function fill(root: ParentNode) {
-  await type(root, "email", " rowan@example.com ");
-  await type(root, "given", "Rowan");
-  await type(root, "family", "Hale ");
+  await type(root, "email", " vinny@example.com ");
+  await type(root, "given", "Vinny");
+  await type(root, "family", "Rossi ");
   await choose(root, "express");
 }
 
@@ -373,18 +373,18 @@ describe("Checkout", () => {
     const { el } = await render(
       <Checkout
         {...BASE}
-        defaultValues={{ email: "rowan@example.com", delivery: "standard", given: "Rowan" }}
+        defaultValues={{ email: "vinny@example.com", delivery: "standard", given: "Vinny" }}
         onCheckoutSubmit={onCheckoutSubmit}
       />,
     );
-    expect(control(el, "email").value).toBe("rowan@example.com");
+    expect(control(el, "email").value).toBe("vinny@example.com");
     expect(radio(el, "standard").checked).toBe(true);
-    await type(el, "family", "Hale");
+    await type(el, "family", "Rossi");
     await submit(el);
     expect(onCheckoutSubmit).toHaveBeenCalledWith({
-      email: "rowan@example.com",
-      given: "Rowan",
-      family: "Hale",
+      email: "vinny@example.com",
+      given: "Vinny",
+      family: "Rossi",
       line2: "",
       country: "gb",
       delivery: "standard",
@@ -418,27 +418,27 @@ describe("Checkout", () => {
     expect(control(el, "email").value).toBe("a@example.com");
     // A name the record lacks falls back to the field's default.
     expect(cell(el, "country").querySelector("select")!.value).toBe("gb");
-    await type(el, "given", "Rowan");
+    await type(el, "given", "Vinny");
     expect(onValuesChange).toHaveBeenLastCalledWith(
-      expect.objectContaining({ email: "a@example.com", given: "Rowan" }),
+      expect.objectContaining({ email: "a@example.com", given: "Vinny" }),
     );
     // Nothing changes until the caller says so.
     expect(control(el, "given").value).toBe("");
     await rerender(
       <Checkout
         {...BASE}
-        values={{ email: "a@example.com", given: "Rowan", delivery: "collect" }}
+        values={{ email: "a@example.com", given: "Vinny", delivery: "collect" }}
         onValuesChange={onValuesChange}
       />,
     );
-    expect(control(el, "given").value).toBe("Rowan");
+    expect(control(el, "given").value).toBe("Vinny");
     expect(radio(el, "collect").checked).toBe(true);
   });
 
   it("says what is wrong under each control on submit, and moves focus to the first", async () => {
     const onCheckoutSubmit = vi.fn();
     const { el } = await render(<Checkout {...BASE} onCheckoutSubmit={onCheckoutSubmit} />);
-    await type(el, "email", "rowan");
+    await type(el, "email", "vinny");
     await submit(el);
     expect(onCheckoutSubmit).not.toHaveBeenCalled();
     expect(errorOf(el, "email")).toBe("Enter a valid email address.");
@@ -455,7 +455,7 @@ describe("Checkout", () => {
     const { el } = await render(
       <Checkout
         {...BASE}
-        defaultValues={{ email: "rowan@example.com", given: "Rowan", family: "Hale" }}
+        defaultValues={{ email: "vinny@example.com", given: "Vinny", family: "Rossi" }}
       />,
     );
     await submit(el);
@@ -497,7 +497,7 @@ describe("Checkout", () => {
     const { el, rerender } = await render(<Checkout {...BASE} errors={errors} />);
     expect(errorOf(el, "email")).toBe("We could not reach this address.");
     expect(errorOf(el, "delivery")).toBe("Not to this postcode.");
-    await type(el, "email", "rowan@example.com");
+    await type(el, "email", "vinny@example.com");
     expect(errorOf(el, "email")).toBeNull();
     // The same errors again are not news.
     await rerender(<Checkout {...BASE} errors={{ ...errors }} />);
@@ -515,15 +515,15 @@ describe("Checkout", () => {
     await submit(el);
     expect(onCheckoutSubmit).toHaveBeenCalledTimes(1);
     expect(onCheckoutSubmit).toHaveBeenCalledWith({
-      email: "rowan@example.com",
-      given: "Rowan",
-      family: "Hale",
+      email: "vinny@example.com",
+      given: "Vinny",
+      family: "Rossi",
       line2: "",
       country: "gb",
       delivery: "express",
     });
     // Nothing resets: the caller's request is still to come.
-    expect(control(el, "given").value).toBe("Rowan");
+    expect(control(el, "given").value).toBe("Vinny");
   });
 
   it("shows the button loading while submitting, the fields still editable", async () => {
@@ -537,7 +537,7 @@ describe("Checkout", () => {
     expect(control(el, "email").disabled).toBe(false);
     expect(radio(el, "standard").disabled).toBe(false);
     await fill(el);
-    expect(control(el, "given").value).toBe("Rowan");
+    expect(control(el, "given").value).toBe("Vinny");
     // A second submit goes nowhere.
     await act(async () => {
       el.querySelector("form")!.dispatchEvent(
@@ -582,7 +582,7 @@ describe("Checkout", () => {
     await fill(el);
     await submit(el);
     expect(el.querySelector(".block-checkout__alert")).not.toBeNull();
-    expect(control(el, "family").value).toBe("Hale ");
+    expect(control(el, "family").value).toBe("Rossi ");
     expect(radio(el, "express").checked).toBe(true);
   });
 

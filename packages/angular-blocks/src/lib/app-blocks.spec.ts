@@ -230,17 +230,17 @@ const SECTION_NONE = "block-section block-section--default block-section--paddin
 
 // ── ProfileHeader ───────────────────────────────────────────────────────────
 
-const ROWAN = { name: "Rowan Hale" };
+const VINNY = { name: "Vinny Rossi" };
 const FULL = {
-  name: "Rowan Hale",
-  handle: "@rowan",
+  name: "Vinny Rossi",
+  handle: "@vinny",
   description: "Design lead",
   bio: "Keeps the tokens honest.",
   badge: "Admin",
   details: [
     { label: "Lisbon", icon: "info" },
     { label: "Joined March 2021" },
-    { label: "rowan.example", href: "/site" },
+    { label: "vinny.example", href: "/site" },
   ],
 };
 const STATS = [
@@ -251,7 +251,7 @@ const STATS = [
 describe("UioProfileHeader", () => {
   it("renders React's defaults: a header, an xl avatar hidden from a reader, and an h1", async () => {
     const { el, all } = await render(`<header uioProfileHeader [profile]="v.p()"></header>`, {
-      p: ROWAN,
+      p: VINNY,
     });
     const host = el("header");
     expect([...host.classList].sort()).toEqual(
@@ -269,10 +269,10 @@ describe("UioProfileHeader", () => {
     expect(host.hasAttribute("aria-labelledby")).toBe(false);
     const avatar = el(".block-profile-header__avatar");
     expect(avatar.getAttribute("aria-hidden")).toBe("true");
-    expect(text(avatar)).toBe("RH");
+    expect(text(avatar)).toBe("VR");
     const name = el(".block-profile-header__name");
     expect(name.tagName).toBe("H1");
-    expect(text(name)).toBe("Rowan Hale");
+    expect(text(name)).toBe("Vinny Rossi");
     expect(
       el(
         ".block-profile-header__cover, .block-profile-header__actions, .block-profile-header__bio, " +
@@ -300,20 +300,20 @@ describe("UioProfileHeader", () => {
     );
     expect(host.getAttribute("data-tone")).toBe("inverse");
     expect(el(".block-profile-header__name").tagName).toBe("H2");
-    expect(text(el(".block-profile-header__handle"))).toBe("@rowan");
+    expect(text(el(".block-profile-header__handle"))).toBe("@vinny");
     expect(text(el(".block-profile-header__description"))).toBe("Design lead");
     expect(text(el(".block-profile-header__bio"))).toBe("Keeps the tokens honest.");
     // A badge without a tone is neutral.
     expectHasClasses(el(".block-profile-header__title .tag"), "tag--neutral");
     const details = all(".block-profile-header__detail");
-    expect(details.map(text)).toEqual(["Lisbon", "Joined March 2021", "rowan.example"]);
+    expect(details.map(text)).toEqual(["Lisbon", "Joined March 2021", "vinny.example"]);
     expect(details[0]!.querySelector(".block-profile-header__detail-icon svg")).not.toBeNull();
     expect(details[1]!.querySelector(".block-profile-header__detail-icon")).toBeNull();
     const link = details[2]!.querySelector("a")!;
     expect(link.getAttribute("href")).toBe("/site");
     expectHasClasses(link, "btn btn--link-neutral block-profile-header__link");
     expect(link.hasAttribute("data-block-link")).toBe(true);
-    await set("p", { ...ROWAN, badge: "Verified", badgeTone: "success", details: [] });
+    await set("p", { ...VINNY, badge: "Verified", badgeTone: "success", details: [] });
     expectHasClasses(el(".tag"), "tag--success");
     expect(el(".block-profile-header__details")).toBeNull();
     await set("level", 6);
@@ -325,7 +325,7 @@ describe("UioProfileHeader", () => {
   it("draws the stats as a named group, a linked figure named for both", async () => {
     const { el, all, set } = await render(
       `<header uioProfileHeader [profile]="v.p()" [stats]="v.stats()" [statsLabel]="v.label()"></header>`,
-      { p: ROWAN, stats: STATS, label: "Stats" },
+      { p: VINNY, stats: STATS, label: "Stats" },
     );
     const group = el(".block-profile-header__stats");
     expect(group.getAttribute("role")).toBe("group");
@@ -349,7 +349,7 @@ describe("UioProfileHeader", () => {
          @if (v.slots()) { <button uioProfileHeaderActions id="follow">Follow</button> }
          @if (v.slots()) { <nav uioProfileHeaderTabs id="tabs">Tabs</nav> }
        </header>`,
-      { p: ROWAN, layout: "plain", slots: true },
+      { p: VINNY, layout: "plain", slots: true },
     );
     expect(el(".block-profile-header__cover")).toBeNull();
     expect(
@@ -390,7 +390,7 @@ describe("UioProfileHeader", () => {
       { p: FULL, stats: STATS },
       { before: "mount" },
     );
-    expect(text(el(".block-profile-header__name"))).toBe("Rowan Hale");
+    expect(text(el(".block-profile-header__name"))).toBe("Vinny Rossi");
     expect(el("dd a").getAttribute("href")).toBe("/followers");
   });
 });
@@ -1381,7 +1381,7 @@ describe("UioAuthForm", () => {
         name: "handle",
         label: "Username",
         description: "Letters.",
-        placeholder: "rowan",
+        placeholder: "vinny",
         required: true,
       },
       { name: "pin", label: "PIN", type: "code", length: 4 },
@@ -1389,7 +1389,7 @@ describe("UioAuthForm", () => {
     ]);
     await set("labels", { pin: "Your PIN" });
     expect(names()).toEqual(["handle", "pin"]);
-    expect(el(control("handle")).getAttribute("placeholder")).toBe("rowan");
+    expect(el(control("handle")).getAttribute("placeholder")).toBe("vinny");
     expect(text(el(`${cell("handle")} .field__description`))).toBe("Letters.");
     expect(boxes(all, "pin")).toHaveLength(4);
     expect(boxes(all, "pin")[0]!.getAttribute("autocomplete")).toBe("off");
@@ -1427,26 +1427,26 @@ describe("UioAuthForm", () => {
   it("keeps what is typed, and submits the mode, the values and the remember box", async () => {
     const ui = await render(
       `<section uioAuthForm mode="sign-in" title="Sign in" submitLabel="Sign in" [labels]="v.labels()"
-         [defaultValues]="{ email: 'rowan@example.com', password: 'ignored' }"
+         [defaultValues]="{ email: 'vinny@example.com', password: 'ignored' }"
          [remember]="{ label: 'Keep me signed in', defaultChecked: true }"
          (valuesChange)="log.push($event)" (authSubmit)="log.push({ sent: $event })"></section>`,
       { labels: LABELS },
     );
     const { el, log, type, click, submit } = ui;
-    expect((el(control("email")) as HTMLInputElement).value).toBe("rowan@example.com");
+    expect((el(control("email")) as HTMLInputElement).value).toBe("vinny@example.com");
     // A default for a password is dropped.
     expect((el(control("password")) as HTMLInputElement).value).toBe("");
     const remember = el(".block-auth-form__remember input") as HTMLInputElement;
     expect(remember.getAttribute("name")).toBe("remember");
     expect(remember.checked).toBe(true);
     await type(el(control("password")), "swordfish");
-    expect(log[0]).toEqual({ email: "rowan@example.com", password: "swordfish" });
+    expect(log[0]).toEqual({ email: "vinny@example.com", password: "swordfish" });
     await click(remember);
     await submit(el("form.block-auth-form__form"));
     expect(log[1]).toEqual({
       sent: {
         mode: "sign-in",
-        values: { email: "rowan@example.com", password: "swordfish" },
+        values: { email: "vinny@example.com", password: "swordfish" },
         remember: false,
       },
     });
@@ -1628,7 +1628,7 @@ describe("UioAuthForm", () => {
       { labels: LABELS, status: "idle" },
     );
     const { el, log, submit, set, type } = ui;
-    await type(el(control("email")), "rowan@example.com");
+    await type(el(control("email")), "vinny@example.com");
     await type(el(control("password")), "swordfish");
     await set("status", "submitting");
     expect(el(".block-auth-form__submit button").getAttribute("aria-busy")).toBe("true");
@@ -1654,7 +1654,7 @@ describe("UioAuthForm", () => {
     // The password is forgotten; the email is kept.
     await set("status", "idle");
     expect((el(control("password")) as HTMLInputElement).value).toBe("");
-    expect((el(control("email")) as HTMLInputElement).value).toBe("rowan@example.com");
+    expect((el(control("email")) as HTMLInputElement).value).toBe("vinny@example.com");
   });
 
   it("names itself by its title unless the caller does, and keeps secrets out of the server's markup", async () => {
