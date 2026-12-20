@@ -1,40 +1,17 @@
 {
-  "syncedAt": "2026-12-12T04:32:48.974Z",
+  "syncedAt": "2026-12-20T01:09:10.483Z",
   "projectUrl": "https://github.com/users/arossi58/projects/2",
   "doneOverflowUrl": "https://github.com/users/arossi58/projects/2/views/1?filterQuery=status%3ADone",
   "columns": [
     {
       "id": "backlog",
       "title": "Backlog",
-      "items": [
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzgwNeYE",
-          "title": "Class manager and MCP Plugin",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/5",
-          "labels": []
-        }
-      ]
+      "items": []
     },
     {
       "id": "in-progress",
       "title": "In progress",
-      "items": [
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzgwNfho",
-          "title": "Additional Components",
-          "type": "design",
-          "url": "https://github.com/arossi58/ui-organized/issues/11",
-          "labels": []
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzgwNd-A",
-          "title": "Data Visualization",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/3",
-          "labels": []
-        }
-      ]
+      "items": []
     },
     {
       "id": "done",
@@ -87,6 +64,27 @@
           "title": "Table Library",
           "type": "development",
           "url": "https://github.com/arossi58/ui-organized/issues/4",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzgwNeYE",
+          "title": "Class manager and MCP Plugin",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/5",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzgwNfho",
+          "title": "Additional Components",
+          "type": "design",
+          "url": "https://github.com/arossi58/ui-organized/issues/11",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzgwNd-A",
+          "title": "Data Visualization",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/3",
           "labels": []
         }
       ]
