@@ -58,6 +58,11 @@ The subpath is the only module that touches `@lucide/svelte`, so the library you
 didn't choose is never resolved — not at install, not at build. Forget the import
 and `<Icon>` renders nothing and logs the line to add.
 
+A name nobody registered renders nothing too, and logs which name, in
+production as well. Names are the icon library's own. Coming from
+`@ui-organized/react` 5.x's names, such as `settings` or `alert-triangle`? React's
+README has [each of them in every library](../react/README.md#names-from-5x).
+
 Prefer not to rely on import side effects? Pass the set explicitly:
 
 ```svelte

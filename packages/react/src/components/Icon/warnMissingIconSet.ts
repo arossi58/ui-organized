@@ -77,21 +77,38 @@ const warnedNames: Set<string> = ((globalThis as GlobalWithNameWarned)[NAME_WARN
  * Warn, once per library and name, that `<Icon name>` names an icon nobody
  * registered. Names are the library's own, so the usual causes are a name from a
  * different library (`x-mark` is Heroicons; Lucide calls it `x`) or a forgotten
- * `registerIcons` call. Dev-only: unlike a missing set, this cannot be caused by
- * a production-only bundling difference.
+ * `registerIcons` call.
+ *
+ * **Fires in production too** (#226), as `warnMissingIconSet` does, and for the
+ * same reason: the failure reaches production. An app upgraded from 5.x, whose
+ * names were the design system's own (`settings`, `alert-triangle`), renders
+ * blank icons in its production build, and a module of `registerIcons` calls
+ * that a `sideEffects` field leaves out is dropped from production builds only.
+ * Production gets one short line per name; the registered names stay dev-only.
  */
 export function warnMissingIcon(library: IconLibrary, name: string, registered: string[]): void {
-  if (process.env.NODE_ENV === "production") return;
   const key = `${library}:${name}`;
   if (warnedNames.has(key)) return;
   warnedNames.add(key);
+
+  const headline =
+    `[@ui-organized/react] <Icon name="${name}"> renders nothing: no "${library}" icon is ` +
+    `registered under that name.`;
+
+  if (process.env.NODE_ENV === "production") {
+    // Short, because it ships, and actionable on its own.
+    console.warn(
+      `${headline} Names are ${library}'s own since 6.0.0: register it with \`registerIcons\` ` +
+        `from "@ui-organized/react/icons/${library}".`,
+    );
+    return;
+  }
 
   const known = registered.length
     ? `Registered for ${library}: ${registered.join(", ")}.`
     : `No icons are registered for ${library} yet.`;
   console.warn(
-    `[@ui-organized/react] <Icon name="${name}"> renders nothing: no "${library}" icon is ` +
-      `registered under that name.\n\n${known}\n\n` +
+    `${headline}\n\n${known}\n\n` +
       `Names are ${library}'s own, not translated between libraries. Register the icon once:\n` +
       `  import { registerIcons } from "@ui-organized/react/icons/${library}";\n` +
       `  registerIcons({ <the ${PACKAGE_FOR[library]} export> });\n` +
