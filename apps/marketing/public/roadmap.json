@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-20T01:09:10.483Z",
+  "syncedAt": "2026-12-21T16:32:58.403Z",
   "projectUrl": "https://github.com/users/arossi58/projects/2",
   "doneOverflowUrl": "https://github.com/users/arossi58/projects/2/views/1?filterQuery=status%3ADone",
   "columns": [
@@ -11,7 +11,80 @@
     {
       "id": "in-progress",
       "title": "In progress",
-      "items": []
+      "items": [
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9E0",
+          "title": "react: Tour never starts under StrictMode (dev)",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/211",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9FA",
+          "title": "angular: DataTable loading state throws, no skeleton rows",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/212",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9Go",
+          "title": "angular: DataTable never renders column footers",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/213",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9G4",
+          "title": "angular: DataTable filter chip's \"Remove filter\" icon is blank",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/214",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9Hc",
+          "title": "angular-table: nine table parts exported elsewhere are missing",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/215",
+          "labels": [
+            "enhancement"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9J0",
+          "title": "vue-charts: valueFormat declared Function-only, object form warns",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/219",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9OU",
+          "title": "kanbanMove isn't exported from svelte-blocks or angular-blocks",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/223",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9OY",
+          "title": "worstServiceState isn't exported from angular-blocks",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/224",
+          "labels": [
+            "bug"
+          ]
+        }
+      ]
     },
     {
       "id": "done",
