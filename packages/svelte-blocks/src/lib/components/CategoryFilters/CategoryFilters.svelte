@@ -240,7 +240,7 @@
               variant="neutral"
               appearance="subtle"
               removeLabel={removeFilterLabel(removeLabel, chip.label)}
-              onremove={(event) => remove(event, chip, at)}
+              onRemove={(event) => remove(event, chip, at)}
             >
               {chip.label}
             </Tag>

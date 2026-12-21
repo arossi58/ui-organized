@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-15T18:56:47.636Z",
+  "generatedAt": "2026-12-21T16:35:40.911Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -15368,6 +15368,12 @@
           "description": "Shorthand for a static label segment — what the chip is *about*."
         },
         {
+          "name": "onRemove",
+          "type": "(event: MouseEvent) => void",
+          "required": false,
+          "description": "Renders a dismiss button as the chip's last segment — a **sibling** of the others, never nested — and calls this when it is pressed: React's `onRemove`."
+        },
+        {
           "name": "operator",
           "type": "string",
           "required": false,
@@ -15377,7 +15383,7 @@
           "name": "removable",
           "type": "boolean",
           "required": false,
-          "description": "Emits `remove` and renders a dismiss button as the chip's last segment — a **sibling** of the others, never nested."
+          "description": "Renders the dismiss button with nothing listening."
         },
         {
           "name": "removeLabel",
@@ -15398,8 +15404,8 @@
         }
       ],
       "usageSnippet": "<Chip>…</Chip>",
-      "propSignatureHash": "sha256:633ea0a757808006",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:691651fa6ca3691a",
+      "lastSyncedAt": "2026-12-21T16:35:40.911Z",
       "status": "draft",
       "slots": [
         "default"
@@ -21890,10 +21896,16 @@
           "description": "Which side of the label the icon sits on."
         },
         {
+          "name": "onRemove",
+          "type": "(event: MouseEvent) => void",
+          "required": false,
+          "description": "Renders a remove button after the label and calls this when it is pressed: React's `onRemove`."
+        },
+        {
           "name": "removable",
           "type": "boolean",
           "required": false,
-          "description": "Renders a remove button after the label, which emits `remove`."
+          "description": "Renders the remove button with nothing listening."
         },
         {
           "name": "removeLabel",
@@ -21924,8 +21936,8 @@
         }
       ],
       "usageSnippet": "<Tag>…</Tag>",
-      "propSignatureHash": "sha256:23d818bd9ad7549d",
-      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
+      "propSignatureHash": "sha256:994283f1b31e6f04",
+      "lastSyncedAt": "2026-12-21T16:35:40.911Z",
       "status": "draft",
       "slots": [
         "default"

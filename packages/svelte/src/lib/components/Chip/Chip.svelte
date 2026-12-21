@@ -19,11 +19,15 @@
     selected = false,
     incomplete = false,
     disabled = false,
+    onRemove,
     onremove,
     removeLabel,
     class: className,
     ...rest
   }: ChipProps = $props();
+
+  /** `onRemove` is React's spelling; `onremove` was this package's own (#210). */
+  const remove = $derived(onRemove ?? onremove);
 
   provideChipDisabled(() => disabled);
 </script>
@@ -47,13 +51,13 @@
   {#if value}<ChipSegment part="value">{value}</ChipSegment>{/if}
   {@render children?.()}
 
-  {#if onremove}
+  {#if remove}
     <button
       type="button"
       class="chip__remove"
       aria-label={removeLabel}
       {disabled}
-      onclick={onremove}
+      onclick={remove}
     >
       <Icon name={glyph("close")} size={ICON_SIZE} />
     </button>

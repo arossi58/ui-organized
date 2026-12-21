@@ -1,9 +1,4 @@
-import {
-  Component,
-  ViewChild,
-  provideZonelessChangeDetection,
-  signal,
-} from "@angular/core";
+import { Component, Input, ViewChild, provideZonelessChangeDetection, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { UioChip, UioChipSegment } from "./chip.js";
@@ -107,5 +102,55 @@ describe("UioChip", () => {
     expect(last.className).toBe("chip__remove");
     expect(last.getAttribute("aria-label")).toBe("Remove role filter");
     expect(chip.querySelectorAll("button button")).toHaveLength(0);
+  });
+});
+
+/**
+ * Written as bare attributes, the way a template states a boolean. JIT
+ * registers no signal input, so these are registered by hand, as the decorator
+ * AOT would have emitted (navigation-menu.spec.ts does the same); a bound value
+ * then goes through the input's own transform. The hosts above bind nothing,
+ * so registering them changes nothing there.
+ */
+for (const name of ["label", "selected", "incomplete", "disabled", "removable", "removeLabel"]) {
+  Input({ isSignal: true, alias: name, required: false } as Input)(UioChip.prototype, name);
+}
+
+@Component({
+  standalone: true,
+  imports: [UioChip],
+  template: `<span
+    uioChip
+    label="Role"
+    selected
+    incomplete
+    disabled
+    removable
+    removeLabel="Remove role filter"
+  ></span>`,
+})
+class BareAttributes {}
+
+describe("UioChip boolean attributes", () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+  });
+  afterEach(() => TestBed.resetTestingModule());
+
+  // A bare `removable` once rendered no button: "" is falsy (#210).
+  it("treats a bare attribute as true", () => {
+    const fixture = TestBed.createComponent(BareAttributes);
+    fixture.detectChanges();
+    const chip = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(".chip")!;
+    expect([...chip.classList].sort()).toEqual([
+      "chip",
+      "chip--disabled",
+      "chip--incomplete",
+      "chip--selected",
+    ]);
+    const remove = chip.querySelector<HTMLButtonElement>(".chip__remove")!;
+    expect(remove).not.toBeNull();
+    expect(remove.getAttribute("aria-label")).toBe("Remove role filter");
+    expect(remove.disabled).toBe(true);
   });
 });

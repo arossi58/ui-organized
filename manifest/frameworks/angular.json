@@ -17320,7 +17320,7 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "false",
-          "description": "Renders the dismiss button."
+          "description": "Renders the dismiss button, which emits `remove`: React's `onRemove` is `removable` plus `(remove)` here, since Angular cannot tell whether an output has a listener."
         },
         {
           "name": "removeLabel",
