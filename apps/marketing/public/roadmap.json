@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-21T17:22:14.640Z",
+  "syncedAt": "2026-12-21T19:30:56.999Z",
   "projectUrl": "https://github.com/users/arossi58/projects/2",
   "doneOverflowUrl": "https://github.com/users/arossi58/projects/2/views/1?filterQuery=status%3ADone",
   "columns": [
@@ -94,6 +94,15 @@
           ]
         },
         {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9I0",
+          "title": "angular: closed overlays are mounted differently from React/Vue/Svelte",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/216",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
           "id": "PVTI_lAHOAd2RT84BaZqpzhTH9I8",
           "title": "angular: Combobox filters the open list by its initial value",
           "type": "development",
@@ -121,6 +130,33 @@
           ]
         },
         {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9Lk",
+          "title": "vue: React spellings silently do nothing (slots, defaultValues, style)",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/220",
+          "labels": [
+            "enhancement"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9MI",
+          "title": "LogoCloud and Wizard need scoped slots in Vue/Svelte; Svelte LogoCloud throws without one",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/221",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9NI",
+          "title": "Charts, blocks and table ship no token contract; missing chart colours draw black silently",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/222",
+          "labels": [
+            "enhancement"
+          ]
+        },
+        {
           "id": "PVTI_lAHOAd2RT84BaZqpzhTH9OU",
           "title": "kanbanMove isn't exported from svelte-blocks or angular-blocks",
           "type": "development",
@@ -136,6 +172,15 @@
           "url": "https://github.com/arossi58/ui-organized/issues/224",
           "labels": [
             "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9P8",
+          "title": "Unregistered icon names render nothing with no production warning",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/226",
+          "labels": [
+            "enhancement"
           ]
         }
       ]
