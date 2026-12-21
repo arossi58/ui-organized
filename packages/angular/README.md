@@ -150,6 +150,10 @@ Components reference semantic _roles_ — `--color-surface-primary`,
 means redefining those properties. The contract is shared with every other
 library in the system, so a theme written once themes all four.
 
+`token-contract.json` ships with this package: the complete, generated list of
+every custom property the components consume but don't define. It's derived from
+the component CSS itself, so it can't fall out of date with the library.
+
 Light and dark ship together and are switched by attribute, not by re-import:
 
 ```ts

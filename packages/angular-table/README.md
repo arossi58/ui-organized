@@ -128,6 +128,14 @@ condition for the CDK's overlay stylesheet — see
 [`@ui-organized/angular`'s README](../angular#if-you-build-with-vite-rather-than-the-angular-cli).
 `examples/angular-table-smoke` is a working consumer of exactly that setup.
 
+## Token contract
+
+`token-contract.json` ships with this package, at
+`@ui-organized/angular-table/token-contract.json`: every CSS custom property the
+table's stylesheet reads and doesn't define, generated from it, so it matches the
+version you install. A theme must define them all. The components the table is
+built from read the tokens in `@ui-organized/angular/token-contract.json`.
+
 ## License
 
 Apache-2.0
