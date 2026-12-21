@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-21T16:32:58.403Z",
+  "syncedAt": "2026-12-21T17:22:14.640Z",
   "projectUrl": "https://github.com/users/arossi58/projects/2",
   "doneOverflowUrl": "https://github.com/users/arossi58/projects/2/views/1?filterQuery=status%3ADone",
   "columns": [
@@ -12,6 +12,42 @@
       "id": "in-progress",
       "title": "In progress",
       "items": [
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9CI",
+          "title": "Standalone Label crashes in Vue; Angular has no standalone Label",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/208",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9CU",
+          "title": "vue: Select's hidden native <select> appends \" > \" to every option",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/207",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9DQ",
+          "title": "vue, svelte: Tooltip nests its child Button inside another <button>",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/209",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9Dc",
+          "title": "Chip and Tag remove API is spelled differently in each framework (silent no-op)",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/210",
+          "labels": [
+            "bug"
+          ]
+        },
         {
           "id": "PVTI_lAHOAd2RT84BaZqpzhTH9E0",
           "title": "react: Tour never starts under StrictMode (dev)",
@@ -55,6 +91,24 @@
           "url": "https://github.com/arossi58/ui-organized/issues/215",
           "labels": [
             "enhancement"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9I8",
+          "title": "angular: Combobox filters the open list by its initial value",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/217",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9JY",
+          "title": "ColorPicker format=\"hex\" and \"oklch\" exist only in React",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/218",
+          "labels": [
+            "bug"
           ]
         },
         {
