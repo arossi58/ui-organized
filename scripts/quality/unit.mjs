@@ -31,6 +31,26 @@ mkdirSync(QUALITY, { recursive: true });
 const verdictOnly = (name) => ({ name, attribute: false });
 
 /**
+ * React's suite runs twice: on the React 18 it develops against, and on React
+ * 19, which most of the apps that install it run.
+ *
+ * Some bugs show on 19 alone. A Tour that never started under StrictMode (#211)
+ * passed every test here while nothing here ran 19. The second run is a vitest
+ * config of its own (`packages/react/vitest.react19.config.mts`) and a row of
+ * its own on the dashboard. Its tests keep their names and carry the React they
+ * ran on as `project`, which the aggregator's `describeChecks` lists as engines:
+ * on the docs page each is one check that ran on two Reacts, as a cross-browser
+ * check is one that ran on three browsers.
+ */
+const REACT_18 = { name: "@ui-organized/react", attribute: true, project: "react-18" };
+const REACT_19 = {
+  ...REACT_18,
+  label: "@ui-organized/react (React 19)",
+  config: "vitest.react19.config.mts",
+  project: "react-19",
+};
+
+/**
  * Every package with a unit suite, not just React's.
  *
  * This list was four entries while React was the only framework, and stayed four
@@ -54,7 +74,8 @@ const verdictOnly = (name) => ({ name, attribute: false });
  */
 const PACKAGES = [
   "@ui-organized/core",
-  "@ui-organized/react",
+  REACT_18,
+  REACT_19,
   "@ui-organized/svelte",
   "@ui-organized/vue",
   "@ui-organized/angular",
@@ -174,7 +195,7 @@ const selected = only.size ? PACKAGES.filter((pkg) => only.has(pkg.name)) : PACK
 
 if (selected.length !== PACKAGES.length) {
   console.log(
-    `Unit: ${selected.length} of ${PACKAGES.length} packages (narrowed by QUALITY_PACKAGES)`,
+    `Unit: ${selected.length} of ${PACKAGES.length} suites (narrowed by QUALITY_PACKAGES)`,
   );
 }
 
@@ -226,7 +247,9 @@ if (unlisted === undefined) {
 }
 
 for (const pkg of selected) {
-  const out = resolve(QUALITY, `vitest-${pkg.name.replace(/[@/]/g, "-")}.json`);
+  // A second run of one package (React's on 19) needs a report file of its own.
+  const run = pkg.config ? `${pkg.name}-${pkg.project}` : pkg.name;
+  const out = resolve(QUALITY, `vitest-${run.replace(/[@/]/g, "-")}.json`);
   rmSync(out, { force: true });
   const result = spawnSync(
     "pnpm",
@@ -236,6 +259,8 @@ for (const pkg of selected) {
       "exec",
       "vitest",
       "run",
+      // Relative to the package: `pnpm --filter … exec` runs in its directory.
+      ...(pkg.config ? ["--config", pkg.config] : []),
       "--reporter=json",
       `--outputFile=${out}`,
       // The JSON reporter never prints an unhandled error, which still fails
@@ -268,11 +293,12 @@ for (const pkg of selected) {
         file: relative(root, suite.name ?? ""),
         name: test.fullName ?? test.title,
         status,
+        ...(pkg.project ? { project: pkg.project } : {}),
       });
     }
   }
   suites.push({
-    name: pkg.name,
+    name: pkg.label ?? pkg.name,
     attribute: pkg.attribute,
     status: result.status === 0 ? "pass" : "fail",
     passed: counts.pass,

@@ -1,0 +1,11 @@
+{
+  "name": "@ui-organized/react-19",
+  "version": "0.0.0",
+  "private": true,
+  "description": "React 19 for @ui-organized/react's second unit run (vitest.react19.config.ts). Its own package so react-dom 19 is linked to React 19: beside React 18, as npm aliases, pnpm links it to 18.",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "react": "~19.2.0",
+    "react-dom": "~19.2.0"
+  }
+}
