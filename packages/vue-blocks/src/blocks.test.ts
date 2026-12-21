@@ -2378,6 +2378,38 @@ describe("LogoCloud", () => {
     expect(el.hasAttribute("aria-labelledby")).toBe(false);
     expect(el.getAttribute("aria-label")).toBe("Customers");
   });
+
+  // #221: without the slot each logo's own `logo` is drawn, as React draws it.
+  it("draws each logo's own `logo` without #item-logo: text, a VNode or a component", () => {
+    const Mark = defineComponent({ render: () => h("svg", { "data-mark": "" }) });
+    const logos: LogoCloudItem[] = [
+      { name: "Ottermill", logo: "Ottermill wordmark" },
+      { name: "Quillworks", logo: h("img", { src: "/quillworks.svg", alt: "" }) },
+      { name: "Brightfern", logo: Mark },
+      // Anything else is for a slot to read, so it draws nothing.
+      { name: "Tidewell", logo: { src: "/tidewell.svg" } },
+    ];
+    const el = render(LogoCloud, { logos });
+    const marks = [...el.querySelectorAll('li > .block-logo-cloud__logo[role="img"]')];
+    expect(marks.map((m) => m.getAttribute("aria-label"))).toEqual(logos.map((l) => l.name));
+    expect(marks.map((m) => m.innerHTML.replace(/<!--[\s\S]*?-->/g, ""))).toEqual([
+      "Ottermill wordmark",
+      '<img src="/quillworks.svg" alt="">',
+      '<svg data-mark=""></svg>',
+      "",
+    ]);
+  });
+
+  it("draws a logo's own `logo` in every copy a marquee draws", () => {
+    const el = render(LogoCloud, { variant: "marquee", logos: LOGOS });
+    const copies = [...el.querySelectorAll(".marquee__content")];
+    expect(copies.length).toBeGreaterThanOrEqual(2);
+    for (const copy of copies) {
+      expect(
+        [...copy.querySelectorAll(".block-logo-cloud__logo")].map((m) => m.textContent),
+      ).toEqual(LOGOS.map((l) => l.logo));
+    }
+  });
 });
 
 describe("Testimonials", () => {
@@ -5913,6 +5945,24 @@ describe("Wizard", () => {
   const stepTitle = (el: Element) => find(el, ".block-wizard__step-title")!;
   const status = (el: Element) => find(el, ".block-wizard__status")!;
   const indicator = () => handedWhere((props) => Array.isArray(props.steps) && "step" in props);
+
+  // #221: without the slot each step's own `content` is drawn, as React draws it.
+  it("draws each step's own `content` without #step-content: text, a component or a VNode", () => {
+    const Fields = defineComponent({ render: () => h("input", { name: "name" }) });
+    const steps: WizardStep[] = [
+      { id: "account", title: "Account", content: "Account fields" },
+      { id: "profile", title: "Profile", content: Fields },
+      { id: "review", title: "Review", content: h("p", "Check it") },
+    ];
+    const bodies = steps.map((step) => {
+      const el = render(Wizard, { steps, defaultStep: step.id, ...LABELS });
+      const body = find(el, ".block-wizard__content")!.innerHTML.replace(/<!--[\s\S]*?-->/g, "");
+      app!.unmount();
+      host!.remove();
+      return body;
+    });
+    expect(bodies).toEqual(["Account fields", '<input name="name">', "<p>Check it</p>"]);
+  });
 
   it("defaults: stacked, linear, on the first step, with the steps ahead marked once mounted", async () => {
     const el = render(

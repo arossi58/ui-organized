@@ -7013,6 +7013,9 @@
       "propSignatureHash": "sha256:32c42be1ba96f3fb",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
+      "referencedTypes": {
+        "WizardStep": "BlockWizardStepData & { content?: string | Component | VNode }"
+      },
       "slots": [
         "actions",
         "footer"
