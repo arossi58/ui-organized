@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-21T19:30:56.999Z",
+  "syncedAt": "2026-12-21T23:57:23.159Z",
   "projectUrl": "https://github.com/users/arossi58/projects/2",
   "doneOverflowUrl": "https://github.com/users/arossi58/projects/2/views/1?filterQuery=status%3ADone",
   "columns": [
@@ -181,6 +181,15 @@
           "url": "https://github.com/arossi58/ui-organized/issues/226",
           "labels": [
             "enhancement"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTi370",
+          "title": "Vue Editable warns: innerHTML prop on <span> will override its children",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/251",
+          "labels": [
+            "bug"
           ]
         }
       ]
