@@ -103,27 +103,43 @@ export class UioField extends UioPart {
  * gives: that base declares the vocabulary the *stylesheet* reads, and its spec
  * fails an attribute no CSS selects on. Ark emits `data-required` anyway, and
  * the rendered contract is what this package reproduces.
+ *
+ * ── Without a field ─────────────────────────────────────────────────────────
+ *
+ * React's `FieldLabel` is also exported as `Label`, and renders on its own
+ * outside any `Field`: a plain `<label class="field__label">`, with no Ark
+ * attributes, its `id` and `for` the caller's. So does this one (#208), written
+ * `<label uioLabel>` (exported as `UioLabel`) or `<label uioFieldLabel>`. In a
+ * field both spellings are the field's label, as React's `Label` is.
  */
 @Component({
-  selector: "label[uioFieldLabel]",
+  selector: "label[uioFieldLabel], label[uioLabel]",
   standalone: true,
   template: `<ng-content />`,
   host: {
     class: "field__label",
-    "[id]": "field.partId('label')",
-    "[attr.for]": "field.controlId",
-    "[attr.data-required]": "flag(field.required())",
+    "[attr.id]": "field ? field.partId('label') : id()",
+    "[attr.for]": "field ? field.controlId : htmlFor()",
+    "[attr.data-required]": "flag(field?.required() ?? false)",
   },
 })
 export class UioFieldLabel extends UioPart {
-  readonly scope = "field";
-  readonly part = "label";
+  protected readonly field = inject(UioFieldContext, { optional: true });
 
-  protected readonly field = inject(UioFieldContext);
-  override readonly invalid: Signal<boolean> = this.field.invalid;
-  override readonly disabled: Signal<boolean> = this.field.disabled;
-  override readonly readOnly: Signal<boolean> = this.field.readOnly;
+  readonly scope = this.field ? "field" : null;
+  readonly part = this.field ? "label" : null;
+  override readonly invalid: Signal<boolean> = this.field?.invalid ?? signal(false);
+  override readonly disabled: Signal<boolean> = this.field?.disabled ?? signal(false);
+  override readonly readOnly: Signal<boolean> = this.field?.readOnly ?? signal(false);
+
+  /** The label's own `id`, kept outside a field. In one, the field names it. */
+  readonly id = input<string | undefined>(undefined);
+  /** The control the label names, outside a field. In one, it is the field's control. */
+  readonly htmlFor = input<string | undefined>(undefined, { alias: "for" });
 }
+
+/** `UioFieldLabel` by the name React's standalone export has: `<label uioLabel>`. */
+export { UioFieldLabel as UioLabel };
 
 /** The three tags `uioFieldControl` may decorate. */
 type FieldControlElement = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;

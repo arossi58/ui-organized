@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-15T22:00:56.874Z",
+  "generatedAt": "2026-12-21T16:41:31.758Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -19225,12 +19225,52 @@
       "codePath": "packages/angular/src/lib/field/field.ts",
       "framework": "angular",
       "importStatement": "import { UioFieldLabel } from '@ui-organized/angular';",
-      "selector": "label[uioFieldLabel]",
+      "selector": "label[uioFieldLabel], label[uioLabel]",
       "reactName": "FieldLabel",
-      "props": [],
+      "props": [
+        {
+          "name": "for",
+          "type": "string",
+          "required": false,
+          "description": "The control the label names, outside a field."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The label's own `id`, kept outside a field."
+        }
+      ],
       "usageSnippet": "<!-- label[uioFieldLabel] -->",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:d76f454c6ed23752",
+      "lastSyncedAt": "2026-12-21T16:41:31.758Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioLabel",
+      "codeName": "UioLabel",
+      "codePath": "packages/angular/src/lib/field/field.ts",
+      "framework": "angular",
+      "importStatement": "import { UioLabel } from '@ui-organized/angular';",
+      "selector": "label[uioFieldLabel], label[uioLabel]",
+      "props": [
+        {
+          "name": "for",
+          "type": "string",
+          "required": false,
+          "description": "The control the label names, outside a field."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The label's own `id`, kept outside a field."
+        }
+      ],
+      "usageSnippet": "<!-- label[uioFieldLabel], label[uioLabel] -->",
+      "propSignatureHash": "sha256:d76f454c6ed23752",
+      "lastSyncedAt": "2026-12-21T16:41:31.758Z",
       "status": "draft"
     },
     {
