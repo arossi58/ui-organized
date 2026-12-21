@@ -31,15 +31,6 @@ const spec: ParitySpec = {
   // The year Selects portal their popups into the calendar; only the closed
   // trigger and hidden native control are compared.
   exclude: '[data-scope="select"][data-part="positioner"]',
-  allowTextIn: [
-    {
-      selector: "select option",
-      reason:
-        "Ark Vue's HiddenSelect renders an option's text through the collection's " +
-        "path join. The element is the year Select's hidden native control: " +
-        "aria-hidden, visually hidden, and submitted by value. Same allowance as Select's.",
-    },
-  ],
   cases: [
     { name: "single", props: { defaultValue: "2026-03-18", ...IN_2026 } },
     { name: "range", props: { mode: "range", defaultValue: { start: "2026-03-09", end: "2026-03-13" }, ...IN_2026 } },

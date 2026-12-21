@@ -435,15 +435,6 @@ export function notYetIn(
   }));
 }
 
-/** Shared by every scenario that renders a Select. Checked, like the SSR gate's. */
-export const HIDDEN_SELECT_TEXT: ParityTextAllowance = {
-  selector: "select option",
-  reason:
-    "Ark Vue's HiddenSelect renders an option's text as \"Apple > \". The element " +
-    "is aria-hidden and visually hidden, and exists only so the value is " +
-    "submitted with a form. Same allowance as the SSR gate's.",
-};
-
 /** Open by clicking the trigger, and wait until the content says it is open. */
 export const openViaTrigger = (scope: string): Step[] => [
   { do: "click", target: part(scope, "trigger") },

@@ -1,11 +1,4 @@
-import {
-  CLICKED,
-  HIDDEN_SELECT_TEXT,
-  part,
-  staticScenarios,
-  type BrowserScenario,
-  type Step,
-} from "./scenario.js";
+import { CLICKED, part, staticScenarios, type BrowserScenario, type Step } from "./scenario.js";
 import { CONTACT_CASES, CONTACT_SENDS } from "../fixtures/blockContact.js";
 import { propsOf } from "../fixtures/blockMarketing.js";
 
@@ -58,13 +51,11 @@ const openDialog: Step[] = [
 
 const OPEN_REGIONS = [part("dialog", "backdrop"), part("dialog", "positioner"), "#mount"];
 
-/** Every Contact scenario may hold a Select: see HIDDEN_SELECT_TEXT. */
 const contact = (
   scenario: Omit<BrowserScenario, "component" | "regions"> & { regions?: string[] },
 ): BrowserScenario => ({
   component: "Contact",
   regions: ["#mount"],
-  allowTextIn: [HIDDEN_SELECT_TEXT],
   ...scenario,
 });
 
@@ -73,7 +64,6 @@ const DEFAULT = propsOf(CONTACT_CASES, "default");
 const scenarios: BrowserScenario[] = [
   ...staticScenarios("Contact", CONTACT_CASES).map((scenario) => ({
     ...scenario,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   })),
   ...staticScenarios("Contact", [
     { name: "rtl: default", props: DEFAULT },
@@ -83,7 +73,6 @@ const scenarios: BrowserScenario[] = [
   ]).map((scenario) => ({
     ...scenario,
     dir: "rtl" as const,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   })),
   contact({
     name: "topic clicked",
