@@ -145,7 +145,9 @@ export function DocsIntroPage() {
             <li>
               <strong>One core, four libraries.</strong> Tokens ship as plain CSS variables, and every component's styles and variants live in <code>@ui-organized/core</code>.
               React, Svelte, Vue and Angular render the same classes from it, and a parity gate
-              checks that their markup agrees.
+              checks that their markup agrees. The exception is an overlay while it's closed: one
+              library keeps a closed menu's content in the DOM, hidden, where another adds it when
+              the menu opens. Open it before a test looks inside.
             </li>
             <li>
               <strong>Headless behaviour underneath.</strong> Focus management, keyboard
