@@ -154,8 +154,13 @@ const scenarios: BrowserScenario[] = [
   // `format` reaches the outside of the popup as well as the inside: the value
   // text and the trigger's label print in that notation, and the area changes
   // which pair of channels it is.
-  ...(["rgba", "hsla", "hsba"] as const).map((format) =>
+  ...(["rgba", "hsla", "hsba", "hex", "oklch"] as const).map((format) =>
     picker(`format/${format}`, { format, defaultValue: "#2563eb", defaultOpen: true }),
+  ),
+  // Hex and OKLCH, which the machine cannot hold, submit through a second
+  // input that carries the notation the picker emits (#218).
+  ...(["hex", "oklch"] as const).map((format) =>
+    picker(`named/${format}`, { name: "brand", label: "Brand", format, defaultValue: "#2563eb" }),
   ),
   // ── The rest of the popup ────────────────────────────────────────────────
   { ...picker("swatches", { swatches, defaultValue: "#2563eb", defaultOpen: true }), skip: VUE_SWATCH_GROUP_ROLE },
