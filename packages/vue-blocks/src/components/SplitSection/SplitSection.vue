@@ -16,6 +16,7 @@ import { hostAttrs, namedByCaller } from "../../internal/host.js";
 import BlockHeader from "../../internal/BlockHeader.vue";
 import Section from "../Section/Section.vue";
 import type { SplitSectionProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<SplitSectionProps>(), {
@@ -28,6 +29,7 @@ const slots = defineSlots<{
   actions?: () => unknown;
   default?: () => unknown;
 }>();
+useBlockSlots(["media", "actions", "default"]);
 const attrs = useAttrs();
 const titleId = useId();
 

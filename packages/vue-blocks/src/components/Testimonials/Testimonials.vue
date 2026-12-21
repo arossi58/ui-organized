@@ -23,6 +23,7 @@ import BlockHeader from "../../internal/BlockHeader.vue";
 import Section from "../Section/Section.vue";
 import TestimonialQuote from "./TestimonialQuote.vue";
 import type { TestimonialItem, TestimonialsProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<TestimonialsProps>(), {
@@ -38,11 +39,14 @@ const props = withDefaults(defineProps<TestimonialsProps>(), {
   playLabel: "Play testimonials",
   as: "section",
 });
-const slots = defineSlots<{
-  actions?: () => unknown;
-  footer?: () => unknown;
-  "item-logo"?: (scope: { item: TestimonialItem; index: number }) => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    footer?: () => unknown;
+    "item-logo"?: (scope: { item: TestimonialItem; index: number }) => unknown;
+  }>
+>();
+useBlockSlots(["actions", "footer", "item-logo"]);
 const attrs = useAttrs();
 const titleId = useId();
 

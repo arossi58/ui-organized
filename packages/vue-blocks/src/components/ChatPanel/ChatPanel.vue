@@ -44,6 +44,7 @@ import { BlockHost } from "../../internal/BlockHost.js";
 import ChatPanelConversation from "./ChatPanelConversation.vue";
 import ChatPanelMessage from "./ChatPanelMessage.js";
 import type { ChatPanelMessage as ChatMessageData, ChatPanelProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 // `disabled` defaults to false and the two ids to undefined (not held).
@@ -70,17 +71,30 @@ const emit = defineEmits<{
   messageSend: [text: string];
   stop: [];
 }>();
-const slots = defineSlots<{
-  "list-actions"?: () => unknown;
-  "list-header"?: () => unknown;
-  "empty-conversations"?: () => unknown;
-  "thread-actions"?: () => unknown;
-  "empty-messages"?: () => unknown;
-  "composer-tools"?: () => unknown;
-  aside?: () => unknown;
-  "message-content"?: (scope: { message: ChatMessageData }) => unknown;
-  "message-actions"?: (scope: { message: ChatMessageData }) => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    "list-actions"?: () => unknown;
+    "list-header"?: () => unknown;
+    "empty-conversations"?: () => unknown;
+    "thread-actions"?: () => unknown;
+    "empty-messages"?: () => unknown;
+    "composer-tools"?: () => unknown;
+    aside?: () => unknown;
+    "message-content"?: (scope: { message: ChatMessageData }) => unknown;
+    "message-actions"?: (scope: { message: ChatMessageData }) => unknown;
+  }>
+>();
+useBlockSlots([
+  "list-actions",
+  "list-header",
+  "empty-conversations",
+  "thread-actions",
+  "empty-messages",
+  "composer-tools",
+  "aside",
+  "message-content",
+  "message-actions",
+]);
 const attrs = useAttrs();
 const titleId = useId();
 

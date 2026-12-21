@@ -116,6 +116,8 @@ import { Button } from "@ui-organized/vue";
 
 Events follow Vue's convention rather than React's — `@value-change`, `@remove` —
 and the controllable ones support `v-model`: `<Select v-model="value" />`.
+A multiple Select or Combobox takes its starting values as `defaultValue`, an array, as
+React's does, or as `defaultValues`.
 
 ## Theming
 

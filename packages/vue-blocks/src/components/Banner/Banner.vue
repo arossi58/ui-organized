@@ -23,8 +23,10 @@ import { hostAttrs, namedByCaller } from "../../internal/host.js";
 import BlockCountdown from "../../internal/BlockCountdown.vue";
 import BlockLink from "../../internal/BlockLink.vue";
 import type { BannerProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots([]);
 const props = withDefaults(defineProps<BannerProps>(), {
   variant: "bar",
   tone: "default",
