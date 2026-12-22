@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { chartThemeSignature, readChartTheme, watchChartTheme } from "./theme.js";
+import {
+  chartThemeSignature,
+  readChartTheme,
+  resetChartColourWarning,
+  warnIfNoChartColours,
+  watchChartTheme,
+} from "./theme.js";
 
 const nextFrame = () => new Promise((resolve) => setTimeout(resolve, 40));
 
@@ -73,5 +79,56 @@ describe("watchChartTheme", () => {
     await nextFrame();
     expect(onChange).toHaveBeenCalledTimes(1);
     stop();
+  });
+});
+
+// #222: a theme exported before the charts existed has no chart colours, and
+// the marks read them with no fallback, so every series drew black in silence.
+describe("warnIfNoChartColours", () => {
+  afterEach(() => {
+    resetChartColourWarning();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  /** A chart's element inside a scope with the given tokens. */
+  const chartIn = (tokens: Record<string, string>) => {
+    const scope = document.body.appendChild(document.createElement("div"));
+    for (const [name, value] of Object.entries(tokens)) scope.style.setProperty(name, value);
+    return scope.appendChild(document.createElement("div"));
+  };
+
+  it("warns, once a page, when the theme has no chart colours", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    warnIfNoChartColours(chartIn({ "--color-border-primary": "#d4d4d4" }));
+    warnIfNoChartColours(chartIn({ "--color-border-primary": "#d4d4d4" }));
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]![0])).toContain("--color-chart-1 is unset");
+    expect(String(warn.mock.calls[0]![0])).toContain("token-contract.json");
+  });
+
+  it("stays quiet under a theme with chart colours, or with no theme at all", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    warnIfNoChartColours(
+      chartIn({ "--color-border-primary": "#d4d4d4", "--color-chart-1": "#2563eb" }),
+    );
+    warnIfNoChartColours(chartIn({}));
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("reads the theme at the chart, so a scoped theme counts", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    document.documentElement.style.setProperty("--color-border-primary", "#d4d4d4");
+    warnIfNoChartColours(chartIn({ "--color-chart-1": "#2563eb" }));
+    expect(warn).not.toHaveBeenCalled();
+    warnIfNoChartColours(chartIn({}));
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it("is quiet in production, as the charts' other warnings are", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    warnIfNoChartColours(chartIn({ "--color-border-primary": "#d4d4d4" }));
+    expect(warn).not.toHaveBeenCalled();
   });
 });

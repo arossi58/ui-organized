@@ -58,6 +58,11 @@ The subpath is the only module that touches `@lucide/svelte`, so the library you
 didn't choose is never resolved — not at install, not at build. Forget the import
 and `<Icon>` renders nothing and logs the line to add.
 
+A name nobody registered renders nothing too, and logs which name, in
+production as well. Names are the icon library's own. Coming from
+`@ui-organized/react` 5.x's names, such as `settings` or `alert-triangle`? React's
+README has [each of them in every library](../react/README.md#names-from-5x).
+
 Prefer not to rely on import side effects? Pass the set explicitly:
 
 ```svelte
@@ -109,8 +114,24 @@ stylesheet in one file, for when you'd rather load them all up front.
 <Button intent="primary">Save</Button>
 ```
 
-Handlers follow Svelte 5's convention rather than React's — `onclick`, `onremove`
-— and two-way props are bindable: `<Select bind:value />`.
+Callback props keep React's names — `onValueChange`, `onRemove` — while the DOM
+events an element passes through are Svelte 5's lowercase `onclick`, and two-way
+props are bindable: `<Select bind:value />`.
+
+`Tooltip` puts its children inside a button of its own. React and Vue make a
+single element child the trigger by themselves, but a snippet can't be
+inspected, so for a trigger that is already interactive, such as a Button or a
+link, pass it through `asChild` and spread the trigger's props on it. Your own
+handlers go through those props, so both run. A development build warns about a
+Button left inside the wrapper.
+
+```svelte
+<Tooltip content="Copy link">
+  {#snippet asChild(props)}
+    <Button intent="ghost" {...props({ onclick: copy })}>Copy</Button>
+  {/snippet}
+</Tooltip>
+```
 
 ## Theming
 
@@ -118,6 +139,10 @@ Components reference semantic _roles_ — `--color-surface-primary`,
 `--color-interactive-primary-default` — never literal colors, so re-theming
 means redefining those properties. The contract is shared with every other
 library in the system, so a theme written once themes all four.
+
+`token-contract.json` ships with this package: the complete, generated list of
+every custom property the components consume but don't define. It's derived from
+the component CSS itself, so it can't fall out of date with the library.
 
 Light and dark ship together and are switched by attribute, not by re-import:
 

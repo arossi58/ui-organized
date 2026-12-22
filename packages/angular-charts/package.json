@@ -30,11 +30,13 @@
     },
     "./styles.css": {
       "default": "./styles.css"
-    }
+    },
+    "./token-contract.json": "./token-contract.json"
   },
   "files": [
     "dist",
     "styles.css",
+    "token-contract.json",
     "README.md",
     "LICENSE"
   ],

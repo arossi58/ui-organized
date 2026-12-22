@@ -18,12 +18,12 @@ import { writeFileSync } from "node:fs";
 // out `@ui-organized/core/contract` (that resolves to dist). It is the same
 // cross-package reach `core`'s own generator already makes to mirror its
 // contract into `packages/react`.
-import { deriveContract } from "../../core/src/contract.js";
+import { deriveContract, mirrorPaths } from "../../core/src/contract.js";
+import { DIV_STEPS, SEQ_STEPS, divColorVar, seqColorVar } from "../src/scales.js";
 
 const CONTRACT_PATH = "token-contract.json";
 
 const contract = deriveContract("src");
-const { optional } = contract;
 
 // The brand palette's blocks (`.chart--palette-brand` and its children in
 // chart.css) re-point the categorical slots and the sequential steps at the
@@ -45,12 +45,35 @@ const required = [
     ),
   ]),
 ].sort();
+
+// The scales' steps (`--color-chart-seq-*`, `--color-chart-div-*`), which
+// `scales.ts` writes from script rather than a stylesheet, so the derivation
+// above never sees them. A theme may leave each out: the step is then mixed
+// from the chart colour named here. Read off `scales.ts` itself, so this list
+// follows it (#222).
+const scaleSteps = [
+  ...Array.from({ length: SEQ_STEPS }, (_, i) => seqColorVar(i + 1)),
+  ...Array.from({ length: DIV_STEPS }, (_, i) => divColorVar(i + 1)),
+];
+const optional: Record<string, string> = { ...contract.optional };
+for (const value of scaleSteps) {
+  const [, token, fallback] = /^var\((--[\w-]+), (.+)\)$/.exec(value)!;
+  const from = /var\((--[\w-]+)\)/.exec(fallback!)![1]!;
+  if (!required.includes(from))
+    throw new Error(`${token} falls back to ${from}, which no theme has to supply`);
+  optional[token!] = from;
+}
+
 const body = {
   $comment:
-    "GENERATED — do not edit. Every CSS custom property the ui-organized chart stylesheets consume but do not define; a theme must supply all of them. Regenerate with `pnpm --filter @ui-organized/charts-core gen:contract`.",
+    "GENERATED — do not edit. `tokens`: every CSS custom property the ui-organized charts consume but do not define; a theme must supply all of them. `optional`: tokens a theme may also supply, each with the token the charts draw from in its place when it doesn't. Regenerate with `pnpm --filter @ui-organized/charts-core gen:contract`.",
   tokens: required,
-  // Written only when there are some, as core does; see `Contract.optional`.
-  ...(Object.keys(optional).length ? { optional } : {}),
+  optional,
 };
-writeFileSync(CONTRACT_PATH, `${JSON.stringify(body, null, 2)}\n`, "utf8");
-console.log(`✓ ${CONTRACT_PATH} — ${required.length} tokens a theme must supply`);
+// The four adapters ship it too, as `@ui-organized/<library>-charts/token-contract.json`.
+for (const path of [CONTRACT_PATH, ...mirrorPaths("-charts")]) {
+  writeFileSync(path, `${JSON.stringify(body, null, 2)}\n`, "utf8");
+}
+console.log(
+  `✓ ${CONTRACT_PATH} — ${required.length} tokens a theme must supply, ${Object.keys(optional).length} optional`,
+);

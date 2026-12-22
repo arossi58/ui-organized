@@ -13,6 +13,7 @@ import { hostAttrs, namedByCaller } from "../../internal/host.js";
 import BlockHeader from "../../internal/BlockHeader.vue";
 import Section from "../Section/Section.vue";
 import type { CallToActionProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<CallToActionProps>(), {
@@ -26,6 +27,7 @@ const slots = defineSlots<{
   form?: () => unknown;
   media?: () => unknown;
 }>();
+useBlockSlots(["actions", "form", "media"]);
 const attrs = useAttrs();
 const titleId = useId();
 

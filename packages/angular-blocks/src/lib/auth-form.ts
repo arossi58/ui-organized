@@ -50,7 +50,7 @@ import {
 } from "@ui-organized/blocks-core";
 import { BlockField, fieldErrors } from "./block-field";
 import { BlockHeading } from "./block-heading";
-import { UioBlockLink, UioBlockLinkButton, blockLinkEntries } from "./block-link";
+import { UioBlockLink, UioBlockLinkButton, blockLinkSlot } from "./block-link";
 import { TitledBlockSection } from "./block-section";
 import type {
   AuthField,
@@ -432,18 +432,17 @@ export class UioAuthForm extends TitledBlockSection {
     }));
   });
 
-  protected readonly fieldLinkEntry = computed(() => {
-    const link = this.fieldLink();
-    return link ? blockLinkEntries([link], this.injector, { intent: "link" })[0] : undefined;
+  // Each kept across changes, so a link whose own click swaps it (the footer's
+  // "Sign up" for "Sign in") keeps its element and focus: see blockLinkSlot.
+  protected readonly fieldLinkEntry = blockLinkSlot(() => this.fieldLink(), this.injector, {
+    intent: "link",
+  });
+  private readonly footerEntry = blockLinkSlot(() => this.footerLink()?.link, this.injector, {
+    intent: "link",
   });
   protected readonly footerLinkEntry = computed(() => {
-    const footer = this.footerLink();
-    return footer
-      ? {
-          text: footer.text,
-          entry: blockLinkEntries([footer.link], this.injector, { intent: "link" })[0]!,
-        }
-      : undefined;
+    const entry = this.footerEntry();
+    return entry ? { text: this.footerLink()?.text, entry } : undefined;
   });
   protected readonly strength = computed(() => {
     const strength = this.passwordStrength();

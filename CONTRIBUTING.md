@@ -55,6 +55,41 @@ The visual gates and cross-browser are advisory on purpose. A pixel diff is usua
 intended redesign, and a gate that cries wolf on every restyle is one people learn to
 force-merge past. They still report, and the result still shows on the docs page.
 
+### Closed overlays
+
+The four libraries render the same markup, with one exception: an overlay while it's
+closed. **What a closed menu, popover, select, combobox, dialog or sheet leaves in the
+document is not part of the contract between the libraries.** Some surfaces are mounted
+from the start and hidden while closed, others only when they open, and the same component
+can do one in React and the other in Angular. The headless layer decides some of that (Ark
+UI in three libraries, the Angular CDK in the fourth), and a component or block decides the
+rest when it renders its content only while open. DataTable's sort menu stays mounted in
+React and is mounted on open in Angular; its page-size Select's popup is the other way
+round. Angular's AppShell keeps an empty, closed Sheet in its rail layout, where React
+renders none.
+
+What every library does promise:
+
+- **Closed is hidden from everyone.** Anything a closed overlay leaves in the document is
+  `hidden`: it takes no space, isn't painted, can't take focus and isn't in the
+  accessibility tree. A closed popup still on screen is a bug in any library. A component
+  rule that sets `display` beats the browser's own `[hidden]` rule, which is why the popup
+  rules in core that set one repeat `display: none` for `[hidden]` (`Combobox.css`,
+  `ColorPicker.css`).
+- **Open is identical.** Once it opens, the surface and everything in it match React's:
+  the same parts, classes, content and ARIA.
+
+When you port or change an overlay:
+
+- Mount it the way that library's headless layer does by default. Don't add or remove
+  elements only so its closed state matches another library's.
+- Open it before a test looks inside it, here or in an app. In some library its content
+  won't exist until then.
+- In parity, a case or scenario that opens nothing leaves the closed surfaces out of the
+  comparison (`CLOSED_SURFACES` in `tooling/parity/browser/scenarios/DataTable.ts`, and the
+  `exclude` lists of the SSR cases in `tooling/parity/src/cases/`). A scenario that opens an
+  overlay compares it in full.
+
 ### Visual baselines
 
 Baselines live in `apps/storybook/visual/__screenshots__/` and are **per-platform**. CI

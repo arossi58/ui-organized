@@ -41,11 +41,13 @@
       "types": "./styles.d.ts",
       "default": "./dist/index.css"
     },
+    "./token-contract.json": "./token-contract.json",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "styles.d.ts",
+    "token-contract.json",
     "README.md",
     "LICENSE"
   ],

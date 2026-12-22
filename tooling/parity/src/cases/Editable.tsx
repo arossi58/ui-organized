@@ -22,6 +22,9 @@ const spec: ParitySpec = {
     // edit; both are mounted, and `hidden` is what picks between them.
     { name: "default value", props: { defaultValue: "Vinny" } },
     { name: "controlled value", props: { value: "Vinny" } },
+    // Text, never markup: Ark Vue's Preview part set the value as innerHTML,
+    // so this rendered a <b> element there and the escaped text everywhere else.
+    { name: "markup in the value", props: { defaultValue: "<b>Vinny</b>" } },
     // Empty is a state of its own: [data-placeholder-shown] is what colors the
     // preview like a placeholder rather than like a value.
     { name: "placeholder", props: { placeholder: "Add a name" } },

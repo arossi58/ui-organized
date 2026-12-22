@@ -18,6 +18,7 @@ import { hostAttrs } from "../../internal/host.js";
 import Section from "../Section/Section.vue";
 import FooterLinks from "./FooterLinks.vue";
 import type { FooterProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<FooterProps>(), {
@@ -30,6 +31,7 @@ const slots = defineSlots<{
   newsletter?: () => unknown;
   social?: () => unknown;
 }>();
+useBlockSlots(["brand", "newsletter", "social"]);
 const attrs = useAttrs();
 
 const variant = computed(() => props.variant ?? (props.columns ? "columns" : "simple"));

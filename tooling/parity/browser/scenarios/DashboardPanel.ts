@@ -1,10 +1,4 @@
-import {
-  CLICKED,
-  HIDDEN_SELECT_TEXT,
-  openViaTrigger,
-  part,
-  type BrowserScenario,
-} from "./scenario.js";
+import { CLICKED, openViaTrigger, part, type BrowserScenario } from "./scenario.js";
 import { DASHBOARD_PANEL_CASES } from "../fixtures/blockDashboardPanel.js";
 import { propsOf } from "../fixtures/blockMarketing.js";
 
@@ -14,10 +8,6 @@ const option = (value: string) => `${part("select", "item")}[data-value="${value
 
 const RANGE = propsOf(DASHBOARD_PANEL_CASES, "range");
 const SELECT = propsOf(DASHBOARD_PANEL_CASES, "rangeControl/select");
-
-/** Every case with a Select in it carries the hidden native control's text allowance. */
-const hasSelect = (props: { rangeControl?: string; range?: { options: unknown[] } }) =>
-  props.rangeControl === "select" && !!props.range?.options.length;
 
 /**
  * Every case once mounted, then the range: a segment chosen by pointer and by
@@ -34,7 +24,6 @@ const scenarios: BrowserScenario[] = [
       props,
       steps: [],
       regions: ["#mount"],
-      ...(hasSelect(props) ? { allowTextIn: [HIDDEN_SELECT_TEXT] } : {}),
     }),
   ),
   ...["everything", "stats, every shape", "state/loading"].map(
@@ -108,7 +97,6 @@ const scenarios: BrowserScenario[] = [
     props: SELECT,
     steps: openViaTrigger("select"),
     regions: [part("select", "positioner"), "#mount"],
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     /** Choosing closes the list and puts the choice in the trigger. */
@@ -121,7 +109,6 @@ const scenarios: BrowserScenario[] = [
       { do: "wait", target: `${part("select", "trigger")}[data-state="closed"]` },
     ],
     regions: ["#mount"],
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
 ];
 

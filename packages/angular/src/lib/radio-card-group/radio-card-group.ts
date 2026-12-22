@@ -12,6 +12,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { clsx } from "clsx";
 import { radioCardGroupStyles } from "@ui-organized/core";
 import { stateFlag } from "../part.js";
+import { focusClickedInSafari } from "../safari-focus.js";
 import { VISUALLY_HIDDEN_INPUT, nextMachineId } from "../part-ids.js";
 import { UioIcon, type IconName } from "../icons/icon.js";
 import { glyph, type IconGlyph } from "../icons/glyph.js";
@@ -134,6 +135,7 @@ export type SelectionCardIndicator = "start" | "end";
             [checked]="value() === option.value"
             [disabled]="isDisabled(option)"
             (change)="select(option.value)"
+            (click)="focusClickedInSafari($event)"
             (focus)="onItemFocus(option.value, $event)"
             (blur)="onItemBlur()"
           />
@@ -150,6 +152,8 @@ export type SelectionCardIndicator = "start" | "end";
   host: { "[class]": "hostClass()" },
 })
 export class UioRadioCardGroup implements ControlValueAccessor {
+  /** A click on the item reaches its input, which Safari does not focus: see `safari-focus.ts`. */
+  protected readonly focusClickedInSafari = focusClickedInSafari;
   protected readonly glyph = glyph;
   protected readonly hovered = signal<string | null>(null);
   protected readonly focused = signal<string | null>(null);

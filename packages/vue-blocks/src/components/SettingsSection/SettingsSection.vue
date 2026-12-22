@@ -27,6 +27,7 @@ import {
 import { hostAttrs, namedByCaller } from "../../internal/host.js";
 import { BlockHost } from "../../internal/BlockHost.js";
 import type { SettingsSectionProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<SettingsSectionProps>(), {
@@ -43,6 +44,7 @@ const slots = defineSlots<{
   actions?: () => unknown;
   footer?: () => unknown;
 }>();
+useBlockSlots(["default", "actions", "footer"]);
 const attrs = useAttrs();
 const titleId = useId();
 

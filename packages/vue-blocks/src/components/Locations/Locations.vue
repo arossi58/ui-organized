@@ -28,8 +28,10 @@ import BlockHeader from "../../internal/BlockHeader.vue";
 import BlockLink from "../../internal/BlockLink.vue";
 import Section from "../Section/Section.vue";
 import type { LocationsProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["actions", "map"]);
 const props = withDefaults(defineProps<LocationsProps>(), {
   headingLevel: 2,
   layout: "split",

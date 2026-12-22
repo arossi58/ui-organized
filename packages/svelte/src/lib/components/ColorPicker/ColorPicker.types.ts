@@ -29,14 +29,16 @@ export interface ColorPickerProps {
   /** Called once the interaction ends. */
   onValueChangeEnd?: (value: string) => void;
   /**
-   * The notation the color is held and printed in — the value string, the
-   * trigger's value text and the hidden form input. Defaults to 'rgba'.
+   * The notation this component *emits* — what `value`, `onValueChange`,
+   * `onValueChangeEnd`, the trigger's value text and the hidden form input all
+   * use: `rgba`, `hsla`, `hsba`, `hex` or `oklch`. Defaults to 'rgba'. Hex
+   * leaves alpha out, as React's does.
    *
    * It also picks which notation the picker's fields open on. It does not pin
    * them there: a reader can switch the fields to any notation without changing
    * what this component hands back, which stays whatever this names.
    */
-  format?: "rgba" | "hsla" | "hsba";
+  format?: "rgba" | "hsla" | "hsba" | "hex" | "oklch";
   /** Preset swatches offered under the picker area. */
   swatches?: string[];
   /** Shows the eyedropper button, where the browser supports it. Defaults to true. */

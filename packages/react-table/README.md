@@ -465,6 +465,14 @@ localStorage state persistence. Everything else the table does is listed under
 [`@ui-organized/table-core`'s scope](../table-core#scope) — the behaviour lives
 in the engine, so it is identical across all four adapters.
 
+## Token contract
+
+`token-contract.json` ships with this package, at
+`@ui-organized/react-table/token-contract.json`: every CSS custom property the
+table's stylesheet reads and doesn't define, generated from it, so it matches the
+version you install. A theme must define them all. The components the table is
+built from read the tokens in `@ui-organized/react/token-contract.json`.
+
 ## Licence
 
 Apache-2.0

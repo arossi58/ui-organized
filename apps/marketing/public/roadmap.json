@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-21T19:30:56.999Z",
+  "syncedAt": "2026-12-22T01:29:03.481Z",
   "projectUrl": "https://github.com/users/arossi58/projects/2",
   "doneOverflowUrl": "https://github.com/users/arossi58/projects/2/views/1?filterQuery=status%3ADone",
   "columns": [
@@ -182,6 +182,65 @@
           "labels": [
             "enhancement"
           ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCOA",
+          "title": "Charts in right-to-left: reference label and axis labels overflow",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/232",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCOU",
+          "title": "angular: DataTable throws when switching from cards back to table",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/233",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCQg",
+          "title": "ResizeObserver loop errors (reported as uncaught errors in Safari)",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/236",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhThjDs",
+          "title": "Angular: clicking accordion, radio and switch controls doesn't focus them in Safari/WebKit",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/239",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTi370",
+          "title": "Vue Editable warns: innerHTML prop on <span> will override its children",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/251",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTljyQ",
+          "title": "Svelte blocks lose their own state when props are passed as a spread (AuthForm clears typed values, TodoList filter resets)",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/261",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTlj0Q",
+          "title": "Svelte Gallery lightbox returns focus to the wrong image after images change",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/263",
+          "labels": []
         }
       ]
     },

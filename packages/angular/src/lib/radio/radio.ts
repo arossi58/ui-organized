@@ -12,6 +12,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { clsx } from "clsx";
 import { radioGroupStyles, type RadioGroupVariants } from "@ui-organized/core";
 import { stateFlag } from "../part.js";
+import { focusClickedInSafari } from "../safari-focus.js";
 import { VISUALLY_HIDDEN_INPUT, nextMachineId } from "../part-ids.js";
 import { UioIcon } from "../icons/icon.js";
 import { glyph } from "../icons/glyph.js";
@@ -149,6 +150,7 @@ export interface RadioOption {
               [checked]="value() === option.value"
               [disabled]="isDisabled(option)"
               (change)="select(option.value)"
+              (click)="focusClickedInSafari($event)"
               (focus)="onItemFocus(option.value, $event)"
               (blur)="onItemBlur()"
             />
@@ -166,6 +168,8 @@ export interface RadioOption {
   host: { "[class]": "hostClass()" },
 })
 export class UioRadioGroup implements ControlValueAccessor {
+  /** A click on the item reaches its input, which Safari does not focus: see `safari-focus.ts`. */
+  protected readonly focusClickedInSafari = focusClickedInSafari;
   protected readonly glyph = glyph;
   /** Which item the pointer is over, and which one holds focus. */
   protected readonly hovered = signal<string | null>(null);

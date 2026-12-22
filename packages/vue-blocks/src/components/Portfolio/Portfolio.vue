@@ -27,8 +27,10 @@ import BlockEntry from "../../internal/BlockEntry.vue";
 import BlockHeader from "../../internal/BlockHeader.vue";
 import Section from "../Section/Section.vue";
 import type { BlockHeadingLevel, PortfolioProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["actions", "no-results"]);
 const props = withDefaults(defineProps<PortfolioProps>(), {
   headingLevel: 2,
   variant: "grid",

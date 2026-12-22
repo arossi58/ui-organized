@@ -141,6 +141,15 @@
   touch-action: pan-y;
 }
 
+/* The plot is laid out in left-to-right coordinates in every direction: its
+   axes are not mirrored. Inherited right-to-left, an SVG text-anchor of start
+   or end swaps sides: a reference label ran some 55px off the plot's right
+   edge and treemap labels out of their tiles. Text in a right-to-left script
+   still reads right to left inside its label. */
+.chart__plot svg {
+  direction: ltr;
+}
+
 .chart[data-view="table"] .chart__stage,
 .chart[data-view="table"] .chart__status,
 .chart:has(> .chart__status) .chart__stage {

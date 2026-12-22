@@ -12,14 +12,17 @@
   import {
     CONTROL_ICON_SIZE,
     CONTROL_TEXT_CLASS,
+    INITIAL_NOTATION,
     MACHINE_FORMAT,
     colorPickerStyles,
+    formatOklch,
+    toParsableColor,
     type ColorNotation,
   } from "@ui-organized/core";
   import Icon from "../Icon/Icon.svelte";
   import FieldError from "../FieldError/FieldError.svelte";
   import FormatInputs from "./FormatInputs.svelte";
-  import type { ColorLike } from "./channelFields.js";
+  import { toRgba, type ColorLike } from "./channelFields.js";
   import type { ColorPickerProps } from "./ColorPicker.types.js";
   // The shared field chrome, ahead of this component's own sheet, which may override it.
   import "@ui-organized/core/components/Field/Field.css";
@@ -38,13 +41,6 @@
    * value that should shift with the spacing scale.
    */
   const TRANSPARENCY_CELL = "12px";
-
-  /** Which notation the picker's fields open on, given the machine's format. */
-  const INITIAL_INPUT_FORMAT = {
-    rgba: "rgb",
-    hsla: "hsl",
-    hsba: "rgb",
-  } as const;
 
   let {
     label,
@@ -82,18 +78,36 @@
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
   const iconSize = $derived(CONTROL_ICON_SIZE[size]);
 
+  /* Every string this component hands back goes through here, so a reader
+     switching the fields to OKLCH cannot change the shape of what the consumer
+     receives. `toString` covers the notations the color object knows; OKLCH is
+     the one it does not. `hex` and `oklch` run on an rgba machine (#218). */
+  const toEmitted = (color: ColorLike) =>
+    format === "oklch" ? formatOklch(toRgba(color)) : color.toString(format);
+  /** True when the machine's own value string is already the notation we emit. */
+  const emitsMachineFormat = $derived(MACHINE_FORMAT[format] === format);
+
   /* The machine's value is a parsed `Color`, not a string — passing a string
-     throws. Coerced in here and back out via `valueAsString`, the same boundary
-     conversion `Select` does for `string ↔ string[]`. */
-  const colorValue = $derived(kept.current != null ? parseColor(kept.current) : undefined);
-  const colorDefault = $derived(parseColor(defaultValue));
+     throws. Coerced in here and back out through `toEmitted`, the same boundary
+     conversion `Select` does for `string ↔ string[]`.
+
+     The value is held by `kept` (see `keptValue`), written on every change,
+     bound or not, and comes straight back in. OKLCH, which the parser cannot
+     read, is converted first (#218). Hex, which drops alpha, needs nothing:
+     Ark's root writes the machine's own color over the one parsed here, after
+     `onValueChange` returns, so a written-back string never reaches the
+     machine. React and Vue have to hold that color themselves. */
+  const colorValue = $derived(
+    kept.current != null ? parseColor(toParsableColor(kept.current)) : undefined,
+  );
+  const colorDefault = $derived(parseColor(toParsableColor(defaultValue)));
 
   /* Which notation the picker's fields are showing. Local, because it is a way
      of reading the color rather than a property of it — see `format`. */
   let inputFormat = $state<ColorNotation>(
     /* Read once: which notation the fields *open* on. A later change to `format`
        must not yank the row out from under a reader who has switched it. */
-    untrack(() => INITIAL_INPUT_FORMAT[format]),
+    untrack(() => INITIAL_NOTATION[format]),
   );
 
   /**
@@ -104,7 +118,7 @@
    */
   function commitField(api: { setValue: (next: ColorLike) => void }, next: ColorLike) {
     api.setValue(next);
-    onValueChangeEnd?.(next.toString(format));
+    onValueChangeEnd?.(toEmitted(next));
   }
 </script>
 
@@ -113,10 +127,11 @@
   value={colorValue}
   defaultValue={colorDefault}
   onValueChange={(details) => {
-    kept.current = details.valueAsString;
-    onValueChange?.(details.valueAsString);
+    const text = toEmitted(details.value);
+    kept.current = text;
+    onValueChange?.(text);
   }}
-  onValueChangeEnd={(details) => onValueChangeEnd?.(details.valueAsString)}
+  onValueChangeEnd={(details) => onValueChangeEnd?.(toEmitted(details.value))}
   format={MACHINE_FORMAT[format]}
   open={keptOpen.current}
   {defaultOpen}
@@ -128,7 +143,7 @@
   {required}
   {disabled}
   {readOnly}
-  {name}
+  name={emitsMachineFormat ? name : undefined}
   positioning={{ placement: "bottom-start", gutter: 4 }}
 >
   {#if label}
@@ -144,8 +159,24 @@
         <ArkColorPicker.TransparencyGrid size={TRANSPARENCY_CELL} class="color-picker__grid" />
         <ArkColorPicker.ValueSwatch class="color-picker__value-swatch" />
       </span>
+      <!--
+        The trigger reads the value in the notation this component emits, not
+        the one the picker's fields happen to be showing, so it always matches
+        the string `onValueChange` receives. Ark can render every notation but
+        OKLCH, which needs its own text.
+      -->
       {#if variant !== "swatch-only"}
-        <ArkColorPicker.ValueText class="color-picker__value-text" />
+        {#if format === "oklch"}
+          <ArkColorPicker.Context>
+            {#snippet render(api)}
+              <ArkColorPicker.ValueText class="color-picker__value-text">
+                {formatOklch(toRgba(api().value))}
+              </ArkColorPicker.ValueText>
+            {/snippet}
+          </ArkColorPicker.Context>
+        {:else}
+          <ArkColorPicker.ValueText {format} class="color-picker__value-text" />
+        {/if}
       {/if}
     </ArkColorPicker.Trigger>
   </ArkColorPicker.Control>
@@ -229,4 +260,19 @@
   <!-- The input is the form value and carries no visible label of its own, so
        without a name it is announced as an unlabelled textbox. -->
   <ArkColorPicker.HiddenInput aria-label={label ?? "Color"} />
+  <!--
+    Ark's hidden input carries the machine's own notation, which is the
+    submitted value for the three formats the machine can hold. Hex and OKLCH it
+    cannot, so for those the name is withheld from the machine (see `name` on
+    the root) and given to an input that writes what this component says it
+    emits. Ark's input stays either way: the machine finds it by id to track
+    form resets.
+  -->
+  {#if !emitsMachineFormat && name}
+    <ArkColorPicker.Context>
+      {#snippet render(api)}
+        <input type="hidden" {name} value={toEmitted(api().value)} />
+      {/snippet}
+    </ArkColorPicker.Context>
+  {/if}
 </ArkColorPicker.Root>

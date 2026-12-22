@@ -47,6 +47,7 @@ import type {
   EventCalendarRange,
   EventCalendarView,
 } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<EventCalendarProps>(), {
@@ -73,10 +74,13 @@ const emit = defineEmits<{
   dateChange: [date: string];
   rangeChange: [range: EventCalendarRange];
 }>();
-const slots = defineSlots<{
-  actions?: () => unknown;
-  "event-content"?: (scope: { event: EventCalendarEvent }) => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    "event-content"?: (scope: { event: EventCalendarEvent }) => unknown;
+  }>
+>();
+useBlockSlots(["actions", "event-content"]);
 const attrs = useAttrs();
 const titleId = useId();
 

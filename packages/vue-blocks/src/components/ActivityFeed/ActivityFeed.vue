@@ -28,6 +28,7 @@ import { BlockHost } from "../../internal/BlockHost.js";
 import UnreadCount from "../../internal/UnreadCount.vue";
 import ActivityFeedItemRow from "./ActivityFeedItem.vue";
 import type { ActivityFeedProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<ActivityFeedProps>(), {
@@ -44,6 +45,7 @@ const slots = defineSlots<{
   empty?: () => unknown;
   footer?: () => unknown;
 }>();
+useBlockSlots(["actions", "empty", "footer"]);
 const attrs = useAttrs();
 const titleId = useId();
 

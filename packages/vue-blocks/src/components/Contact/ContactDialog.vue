@@ -20,6 +20,7 @@ import {
 import { cx } from "@ui-organized/blocks-core";
 import ContactForm from "./ContactForm.vue";
 import type { BlockContactSubmission, ContactDialogProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 // `open` defaults to undefined: Vue casts an absent Boolean prop to false,
@@ -36,13 +37,16 @@ const emit = defineEmits<{
   topicChange: [topic: string];
   contactSubmit: [submission: BlockContactSubmission];
 }>();
-const slots = defineSlots<{
-  trigger?: () => unknown;
-  captcha?: () => unknown;
-  note?: () => unknown;
-  "success-message"?: () => unknown;
-  "error-message"?: () => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    trigger?: () => unknown;
+    captcha?: () => unknown;
+    note?: () => unknown;
+    "success-message"?: () => unknown;
+    "error-message"?: () => unknown;
+  }>
+>();
+useBlockSlots(["trigger", "captcha", "note", "success-message", "error-message"]);
 const attrs = useAttrs();
 
 const ownOpen = ref(props.defaultOpen);

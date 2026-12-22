@@ -18,6 +18,7 @@ import Section from "../Section/Section.vue";
 import ContactForm from "./ContactForm.vue";
 import ContactMethods from "./ContactMethods.vue";
 import type { BlockContactSubmission, BlockHeadingLevel, ContactProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<ContactProps>(), {
@@ -31,14 +32,17 @@ const emit = defineEmits<{
   topicChange: [topic: string];
   contactSubmit: [submission: BlockContactSubmission];
 }>();
-const slots = defineSlots<{
-  actions?: () => unknown;
-  media?: () => unknown;
-  captcha?: () => unknown;
-  note?: () => unknown;
-  "success-message"?: () => unknown;
-  "error-message"?: () => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    media?: () => unknown;
+    captcha?: () => unknown;
+    note?: () => unknown;
+    "success-message"?: () => unknown;
+    "error-message"?: () => unknown;
+  }>
+>();
+useBlockSlots(["actions", "media", "captcha", "note", "success-message", "error-message"]);
 const attrs = useAttrs();
 const titleId = useId();
 

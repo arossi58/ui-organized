@@ -1,7 +1,7 @@
 <!--
   The names a product is known by, as a row of logos under or beside a line
   that says who they are. Slot: `item-logo`, scoped with `{ item, index }`, for
-  every logo.
+  every logo; without it each logo's own `logo` is drawn, as React draws it.
 
   Each logo is a picture named by its `name`, so a screen reader hears the
   names, not the file names. In a grid they are a list, and a logo with an
@@ -16,8 +16,10 @@ import { blockLogoCloudStyles, cx, logoCloudColumns } from "@ui-organized/blocks
 import { BlockHost } from "../../internal/BlockHost.js";
 import { hostAttrs, namedByCaller } from "../../internal/host.js";
 import BlockLink from "../../internal/BlockLink.vue";
+import { ItemContent } from "../../internal/content.js";
 import Section from "../Section/Section.vue";
 import type { LogoCloudItem, LogoCloudProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<LogoCloudProps>(), {
@@ -26,9 +28,12 @@ const props = withDefaults(defineProps<LogoCloudProps>(), {
   align: "center",
   as: "section",
 });
-const slots = defineSlots<{
-  "item-logo"?: (scope: { item: LogoCloudItem; index: number }) => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    "item-logo"?: (scope: { item: LogoCloudItem; index: number }) => unknown;
+  }>
+>();
+useBlockSlots(["item-logo"]);
 const attrs = useAttrs();
 const titleId = useId();
 
@@ -63,7 +68,13 @@ const listClass = computed(() =>
 const marqueeItems = computed(() =>
   props.logos.map((logo, index) => {
     const Mark: FunctionalComponent = () =>
-      h("span", markAttrs(logo), slots["item-logo"]?.({ item: logo, index }) as never);
+      h(
+        "span",
+        markAttrs(logo),
+        slots["item-logo"]
+          ? (slots["item-logo"]({ item: logo, index }) as never)
+          : [h(ItemContent, { content: logo.logo })],
+      );
     return { id: key(logo), content: markRaw(Mark) };
   }),
 );
@@ -93,10 +104,18 @@ const marqueeItems = computed(() =>
         <li v-for="(logo, index) in logos" :key="key(logo)" class="block-logo-cloud__item">
           <BlockLink v-if="linked(logo)" :link="{ ...logo, label: logo.name }" :link-as="linkAs"
             ><span v-bind="markAttrs(logo)"
-              ><slot name="item-logo" :item="logo" :index="index" /></span
+              ><slot
+                v-if="slots['item-logo']"
+                name="item-logo"
+                :item="logo"
+                :index="index" /><ItemContent v-else :content="logo.logo" /></span
           ></BlockLink>
           <span v-else v-bind="markAttrs(logo)"
-            ><slot name="item-logo" :item="logo" :index="index"
+            ><slot
+              v-if="slots['item-logo']"
+              name="item-logo"
+              :item="logo"
+              :index="index" /><ItemContent v-else :content="logo.logo"
           /></span>
         </li>
       </ul>
