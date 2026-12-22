@@ -167,12 +167,16 @@ export type EditableSubmitMode = "blur" | "enter" | "both" | "none";
         >
           Edit
         </button>
+        <!--
+          Named "Save" by its text, with no aria-label: zag's "submit" replaced
+          the name and failed WCAG 2.5.3 (label in name), so a voice-control
+          user saying "Save" reached nothing. The other three drop it too.
+        -->
         <button
           uioButton
           intent="secondary"
           data-scope="editable"
           data-part="submit-trigger"
-          aria-label="submit"
           [size]="size()"
           [id]="partId('submit')"
           [attr.hidden]="editing() ? null : ''"

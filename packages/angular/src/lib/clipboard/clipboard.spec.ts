@@ -54,7 +54,7 @@ describe("UioClipboard", () => {
     const { fixture, host, find, copied } = render({ value: "https://ui-organized.dev" });
     const trigger = find("trigger")!;
     expect(host.hasAttribute("data-copied")).toBe(false);
-    expect(trigger.getAttribute("aria-label")).toBe("Copy to clipboard");
+    expect(trigger.getAttribute("aria-label")).toBe("Copy");
 
     trigger.click();
     fixture.detectChanges();
@@ -63,9 +63,33 @@ describe("UioClipboard", () => {
     // flips anyway.
     expect(host.getAttribute("data-copied")).toBe("");
     expect(copied().sort()).toEqual(["control", "input", "trigger"]);
-    expect(trigger.getAttribute("aria-label")).toBe("Copied to clipboard");
+    expect(trigger.getAttribute("aria-label")).toBe("Copied");
     // Both indicators swap: the glyph and the word.
     expect(trigger.textContent?.trim()).toBe("Copied");
+  });
+
+  /**
+   * WCAG 2.5.3, Label in Name: the name is the text on the trigger. Ark's fixed
+   * "Copy to clipboard" contained the default "Copy" by luck and nothing else,
+   * so a `copyLabel` of "Copy URL" left a voice-control user saying a word the
+   * button did not answer to. The other three libraries pin the same cases.
+   */
+  it("names the trigger by its visible label, idle and copied", () => {
+    vi.useFakeTimers();
+    const { fixture, find } = render({ value: "v", copyLabel: "Copy URL", copiedLabel: "Done" });
+    const trigger = find("trigger")!;
+    expect(trigger.textContent?.trim()).toBe("Copy URL");
+    expect(trigger.getAttribute("aria-label")).toBe("Copy URL");
+
+    trigger.click();
+    fixture.detectChanges();
+    expect(trigger.textContent?.trim()).toBe("Done");
+    expect(trigger.getAttribute("aria-label")).toBe("Done");
+  });
+
+  it("keeps a name when the label is empty and the trigger shows only its icon", () => {
+    const { find } = render({ value: "v", copyLabel: "" });
+    expect(find("trigger")!.getAttribute("aria-label")).toBe("Copy to clipboard");
   });
 
   it("reverts after the timeout, and a second copy extends it rather than cutting it short", () => {

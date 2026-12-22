@@ -13,6 +13,7 @@ import { clsx } from "clsx";
 import {
   CONTROL_ICON_SIZE,
   clipboardStyles,
+  clipboardTriggerLabel,
   type ClipboardVariants,
   type ControlSize,
 } from "@ui-organized/core";
@@ -49,9 +50,11 @@ export type ClipboardVariant = NonNullable<ClipboardVariants["variant"]>;
  * difference invented by Angular. It is safe because no stylesheet selects on
  * it — see `state-contract.json`, where Clipboard reads no attributes at all.
  *
- * The trigger's accessible name changes with the state ("Copy to clipboard" →
- * "Copied to clipboard") independently of its visible label, which is what makes
- * the swap announced rather than merely seen.
+ * The trigger's accessible name is its visible label, and changes with it on
+ * copy ("Copy" → "Copied"), which is what makes the swap announced rather than
+ * merely seen. Ark's own name is a fixed "Copy to clipboard", and every port
+ * replaces it, because a name that does not contain the visible text fails
+ * WCAG 2.5.3 the moment `copyLabel` changes. See `clipboardTriggerLabel`.
  *
  * ── The copy itself ─────────────────────────────────────────────────────────
  *
@@ -176,7 +179,7 @@ export class UioClipboard extends UioPart implements OnDestroy {
   override readonly readOnly: Signal<boolean> = signal(false);
 
   protected readonly triggerLabel = computed(() =>
-    this.copied() ? "Copied to clipboard" : "Copy to clipboard",
+    clipboardTriggerLabel(this.copied(), this.copyLabel(), this.copiedLabel()),
   );
   protected readonly hostClass = computed(() =>
     clsx(clipboardStyles({ size: this.size(), variant: this.variant() })),

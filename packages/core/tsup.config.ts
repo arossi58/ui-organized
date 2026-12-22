@@ -13,6 +13,7 @@ import { defineConfig } from "tsup";
  * - `focus-modality`: pointer vs keyboard, for the text fields' focus state.
  * - `chat`: the chat components' stick-to-bottom scrolling and auto-growing
  *   textarea.
+ * - `content-name`: the name a close control's content gives it.
  *
  * `styles` exists only for its side effects: it imports every component
  * stylesheet in cascade order, so esbuild emits `dist/styles.css` as one
@@ -31,6 +32,7 @@ export default defineConfig((options) => ({
     contract: "src/contract.ts",
     "focus-modality": "src/focusModality.ts",
     chat: "src/chat.ts",
+    "content-name": "src/contentName.ts",
     styles: "src/styles.ts",
   },
   format: ["esm", "cjs"],
@@ -40,6 +42,7 @@ export default defineConfig((options) => ({
       contract: "src/contract.ts",
       "focus-modality": "src/focusModality.ts",
       chat: "src/chat.ts",
+      "content-name": "src/contentName.ts",
     },
   },
   splitting: false,

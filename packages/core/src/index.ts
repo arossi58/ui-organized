@@ -11,7 +11,7 @@
 export { CONTROL_ICON_SIZE, CONTROL_TEXT_CLASS } from "./controlSize.js";
 export type { ControlSize } from "./controlSize.js";
 
-export { OMIT_ARIA, popupControls } from "./aria.js";
+export { OMIT_ARIA, clipboardTriggerLabel, closeTriggerLabel, popupControls } from "./aria.js";
 
 export { initials } from "./initials.js";
 

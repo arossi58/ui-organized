@@ -44,3 +44,40 @@ export const OMIT_ARIA = null as unknown as undefined;
 export function popupControls(open: boolean) {
   return { "aria-controls": open ? undefined : OMIT_ARIA };
 }
+
+/**
+ * The Clipboard trigger's accessible name: the words on it.
+ *
+ * WCAG 2.5.3, Label in Name. An `aria-label` *replaces* the name a button's
+ * content would give it, so it has to contain the text the button shows — a
+ * voice-control user says the word they see. Ark's own label is a fixed
+ * "Copy to clipboard", which held only while the visible text was the default
+ * "Copy": a `copyLabel` of "Copy URL", or any translation, left the button
+ * answering to a name nobody could read off it.
+ *
+ * So the name follows the label props, and flips with the copied state as the
+ * text does. An empty label is the one case that shows no text, and it keeps
+ * Ark's wording rather than leaving the button unnamed.
+ */
+export function clipboardTriggerLabel(copied: boolean, copyLabel: string, copiedLabel: string) {
+  const shown = (copied ? copiedLabel : copyLabel).trim();
+  return shown || (copied ? "Copied to clipboard" : "Copy to clipboard");
+}
+
+/**
+ * `aria-label` for a close control whose content the caller supplies.
+ *
+ * Same rule as above, from the other side. Ark gives the popover's close
+ * trigger `aria-label="close"`, which replaced whatever the button said: "Done"
+ * and "Got it" answered only to "close". A control whose content names it is
+ * left to that name, so the label is dropped; one whose content names nothing,
+ * an icon alone, still needs a name and gets "Close".
+ *
+ * `contentName` is what `watchContentName` (`@ui-organized/core/content-name`)
+ * reads from the mounted control; `null` before it has been read, which keeps
+ * the label. Spread before the caller's props, so an `aria-label` of theirs
+ * still wins.
+ */
+export function closeTriggerLabel(contentName: string | null | undefined) {
+  return { "aria-label": contentName?.trim() ? OMIT_ARIA : "Close" };
+}
