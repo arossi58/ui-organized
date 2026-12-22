@@ -1,12 +1,16 @@
 import {
   Component,
+  Directive,
   ElementRef,
+  ViewChild,
+  booleanAttribute,
   computed,
   effect,
   inject,
   input,
   signal,
   viewChild,
+  type TemplateRef,
 } from "@angular/core";
 import {
   UioButton,
@@ -38,6 +42,7 @@ import {
   afterRowEntrance,
 } from "@ui-organized/table-core";
 import { HostPresence } from "@ui-organized/angular";
+import { TABLE_PART, renderInPlace, type InPlaceView } from "../core/render-in-place.js";
 import { injectDataTable } from "../core/table-context.js";
 import { internalGlyph as glyph } from "@ui-organized/angular";
 
@@ -566,68 +571,79 @@ export class UioTableFilterChip {
   }
 }
 
-/**
- * The field picker, in both the shapes the design uses it: the header's
- * icon-only button (Figma 2298:336) and the filter bar's "＋ Add" (2298:531).
- *
- * A `Menu`, like every other menu the table puts in its chrome. Picking a field
- * *does* something — it adds a filter and opens that filter's editor — so
- * `role="menu"` with `menuitem` children is the honest semantic.
- */
 @Component({
-  selector: "[uioTableFilterAdd]",
   standalone: true,
   imports: [UioButton, UioMenu, UioMenuTrigger, UioMenuItem],
   template: `
-    @if (fields().length > 0) {
-      <!--
-        aria-label on the trigger also names the menu it opens: the machine
-        points the menu's aria-labelledby at its trigger, which wins over any
-        aria-label on the content. So the button's name has to be the menu's
-        name too — "Add filter", not "Filter".
-      -->
-      @if (iconOnly()) {
-        <button
-          uioButton
-          uioMenuTrigger
-          [menu]="menu"
-          intent="secondary"
-          [size]="table.size()"
-          [icon]="glyph('filter')"
-          [attr.aria-label]="label()"
-        ></button>
-      } @else {
-        <button uioButton uioMenuTrigger [menu]="menu" intent="ghost" size="sm" [icon]="glyph('plus')">
-          {{ label() }}
-        </button>
-      }
-      <uio-menu
-        #menu="uioMenu"
-        align="end"
-        class="data-table__filter-picker"
-        (select)="table.filters.add($event)"
-      >
+    <ng-template #view>
+      @if (fields().length > 0) {
         <!--
-          A field that already carries conditions stays in the list — several
-          conditions on one column is the point — with a count so it is obvious
-          this adds another rather than replacing.
+          aria-label on the trigger also names the menu it opens: the machine
+          points the menu's aria-labelledby at its trigger, which wins over any
+          aria-label on the content. So the button's name has to be the menu's
+          name too — "Add filter", not "Filter".
         -->
-        @for (field of fields(); track field.columnId) {
-          <div uioMenuItem [value]="field.columnId">
-            {{ field.count > 0 ? field.label + " (" + field.count + ")" : field.label }}
-          </div>
+        @if (part.iconOnly()) {
+          <button
+            uioButton
+            uioMenuTrigger
+            [menu]="menu"
+            intent="secondary"
+            [size]="table.size()"
+            [icon]="glyph('filter')"
+            [attr.aria-label]="part.label()"
+          ></button>
+        } @else {
+          <button uioButton uioMenuTrigger [menu]="menu" intent="ghost" size="sm" [icon]="glyph('plus')">
+            {{ part.label() }}
+          </button>
         }
-      </uio-menu>
-    }
+        <uio-menu
+          #menu="uioMenu"
+          align="end"
+          class="data-table__filter-picker"
+          (select)="table.filters.add($event)"
+        >
+          <!--
+            A field that already carries conditions stays in the list — several
+            conditions on one column is the point — with a count so it is obvious
+            this adds another rather than replacing.
+          -->
+          @for (field of fields(); track field.columnId) {
+            <div uioMenuItem [value]="field.columnId">
+              {{ field.count > 0 ? field.label + " (" + field.count + ")" : field.label }}
+            </div>
+          }
+        </uio-menu>
+      }
+    </ng-template>
   `,
 })
-export class UioTableFilterAdd {
+class UioTableFilterAddView implements InPlaceView {
+  @ViewChild("view", { static: true }) template!: TemplateRef<unknown>;
   protected readonly glyph = glyph;
-  readonly label = input("Add filter");
-  readonly iconOnly = input(false);
-
+  protected readonly part = inject(TABLE_PART) as UioTableFilterAdd;
   protected readonly table = injectDataTable();
   protected readonly fields = computed(() => this.table.filters.fields());
+}
+
+/**
+ * The field picker, in both the shapes the design uses it: the header's
+ * icon-only button (Figma 2298:336, `iconOnly`) and the filter bar's "＋ Add"
+ * (2298:531). Renders nothing when no column can be filtered.
+ *
+ * Written on an `<ng-container>`, and renders a button and a menu with no host
+ * element, as the toolbar's other parts do: see `./table-controls.ts`.
+ */
+@Directive({ selector: "ng-container[uioTableFilterAdd]", standalone: true })
+export class UioTableFilterAdd {
+  /** The button's text, or its accessible name when `iconOnly`; it also names the menu. */
+  readonly label = input("Add filter");
+  readonly iconOnly = input(false, { transform: booleanAttribute });
+
+  constructor() {
+    renderInPlace(this, UioTableFilterAddView);
+  }
 }
 
 /**
@@ -642,7 +658,7 @@ export class UioTableFilterAdd {
   selector: "div[uioTableFilters]",
   standalone: true,
   providers: [HostPresence],
-  imports: [UioButton, UioMenu, UioMenuTrigger, UioMenuItem, UioTableFilterChip],
+  imports: [UioButton, UioTableFilterAdd, UioTableFilterChip],
   host: { class: "data-table__filters", role: "group", "aria-label": "Filters" },
   template: `
     <!--
@@ -657,31 +673,7 @@ export class UioTableFilterAdd {
         <span uioTableFilterChip [condition]="condition"></span>
       }
 
-      <!--
-        aria-label on the trigger also names the menu it opens: the machine
-        points the menu's aria-labelledby at its trigger, which wins over any
-        aria-label on the content. So the button's name has to be the menu's name
-        too — "Add filter", not "Filter".
-
-        A field that already carries conditions stays in the list — several
-        conditions on one column is the point — with a count so it is obvious
-        this adds another rather than replacing.
-      -->
-      <button uioButton uioMenuTrigger [menu]="addSurface" intent="ghost" size="sm" [icon]="glyph('plus')">
-        Add
-      </button>
-      <uio-menu
-        #addSurface="uioMenu"
-        align="end"
-        class="data-table__filter-picker"
-        (select)="table.filters.add($event)"
-      >
-        @for (field of filterFields(); track field.columnId) {
-          <div uioMenuItem [value]="field.columnId">
-            {{ field.count > 0 ? field.label + " (" + field.count + ")" : field.label }}
-          </div>
-        }
-      </uio-menu>
+      <ng-container uioTableFilterAdd label="Add" />
 
       <button uioButton intent="ghost" size="sm" [icon]="glyph('rotate-ccw')" (click)="table.filters.clear()">
         Reset
@@ -710,7 +702,6 @@ export class UioTableFilters {
   }
   protected readonly table = injectDataTable();
   protected readonly conditions = computed(() => this.table.filters.conditions());
-  protected readonly filterFields = computed(() => this.table.filters.fields());
   protected readonly render = computed(
     () => this.table.options.filterable !== false && this.conditions().length > 0,
   );
