@@ -149,6 +149,7 @@ export function toCells(code: string, length: number): string[] {
           [attr.data-complete]="flag(complete())"
           [attr.data-filled]="flag(cells()[index] !== '')"
           [attr.readonly]="readOnly() ? '' : null"
+          [attr.required]="required() ? '' : null"
           [type]="cellType()"
           [tabIndex]="index === tabbableIndex() ? 0 : -1"
           [disabled]="isDisabled()"

@@ -1600,6 +1600,28 @@ describe("UioAuthForm", () => {
     expect(el(".block-auth-form__footer-text")).toBeNull();
   });
 
+  it("keeps its footer link, and focus on it, when the link changes", async () => {
+    // The footer's own click switching mode swaps "Sign up" for "Sign in"; the
+    // link was drawn anew, so focus fell to the page. React's stays.
+    const { el, set } = await render(
+      `<section uioAuthForm mode="sign-in" title="Sign in" submitLabel="Sign in" [labels]="v.labels()"
+         [footerLink]="v.footer()"></section>`,
+      {
+        labels: LABELS,
+        footer: { text: "New here?", link: { label: "Sign up", href: "/sign-up" } },
+      },
+    );
+    const link = el(".block-auth-form__footer a");
+    link.focus();
+    await set("footer", { text: "Have an account?", link: { label: "Sign in", href: "/sign-in" } });
+    const now = el(".block-auth-form__footer a");
+    expect(now).toBe(link);
+    expect(now.textContent?.trim()).toBe("Sign in");
+    expect(now.getAttribute("href")).toBe("/sign-in");
+    expect(el(".block-auth-form__footer-text").textContent).toBe("Have an account?");
+    expect(document.activeElement).toBe(link);
+  });
+
   it("takes its links through ng-template[uioBlockLink]", async () => {
     const { all } = await render(
       `<section uioAuthForm mode="sign-in" title="Sign in" submitLabel="Sign in" [labels]="v.labels()"
