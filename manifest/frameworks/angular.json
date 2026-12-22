@@ -15906,6 +15906,21 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "UioTableFooter",
+      "codeName": "UioTableFooter",
+      "codePath": "packages/angular-table/src/lib/components/table.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTableFooter } from '@ui-organized/angular-table';",
+      "selector": "tfoot[uioTableFooter]",
+      "reactName": "TableFooter",
+      "props": [],
+      "usageSnippet": "<!-- tfoot[uioTableFooter] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-21T16:04:05.284Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "UioTableHeader",
       "codeName": "UioTableHeader",
       "codePath": "packages/angular-table/src/lib/components/table.ts",

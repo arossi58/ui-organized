@@ -53,6 +53,8 @@ export {
   UioTableViewport,
   UioTableHeader,
   UioTableBody,
+  UioTableFooter,
+  hasColumnFooters,
 } from "./lib/components/table.js";
 export { UioTableHeadCell, UioTableResizeHandle } from "./lib/components/table-head-cell.js";
 export { UioTableRow, UioTableCell } from "./lib/components/table-row.js";

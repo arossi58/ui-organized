@@ -104,6 +104,18 @@ export function Tour({
      machine before the parent's `null` arrives: re-running then saw the old id
      on a closed tour and started it again, so no tour could ever be closed. */
   const appliedStepId = useRef<string | null>(null);
+  /* …except across an unmount. StrictMode mounts every component twice in
+     development, keeping its refs, and under React 19 the unmount between
+     stops the machine: the second mount has to start it again, and with the
+     step still recorded it never did (issue #211). Its own effect, with no
+     dependencies, so it runs on unmount alone and never between the machine's
+     updates, where it would reopen a tour that had just closed. */
+  useEffect(
+    () => () => {
+      appliedStepId.current = null;
+    },
+    [],
+  );
   useEffect(() => {
     if (stepId === appliedStepId.current) return;
     appliedStepId.current = stepId;

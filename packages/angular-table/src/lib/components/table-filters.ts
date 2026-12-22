@@ -416,7 +416,7 @@ type ChipMenu = "field" | "operator";
         }
       </div>
       <div uioMenuSeparator></div>
-      <div uioMenuItem value="remove" icon="trash">Remove filter</div>
+      <div uioMenuItem value="remove" [icon]="glyph('trash')">Remove filter</div>
     </uio-menu>
 
     <uio-menu
@@ -458,6 +458,8 @@ type ChipMenu = "field" | "operator";
 })
 export class UioTableFilterChip {
   readonly condition = input.required<TableFilterCondition>();
+
+  protected readonly glyph = glyph;
 
   protected readonly table = injectDataTable();
   private readonly editor = viewChild<ElementRef<HTMLElement>>("editor");
