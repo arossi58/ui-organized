@@ -120,3 +120,21 @@
     transition: none;
   }
 }
+
+/* ─── Forced colors ───────────────────────────────────────────────────────────
+   Windows high contrast repaints every background in Canvas, and a dot is
+   nothing but its background, drawn on the button's ::before. A system color
+   is left as written, so the dots take CanvasText and the current one
+   Highlight, still widened into a pill. The button itself stays unpainted, so
+   its 24px target does not show as a square. */
+
+@media (forced-colors: active) {
+  .carousel__indicator::before,
+  .carousel__indicator:hover::before {
+    background-color: CanvasText;
+  }
+
+  .carousel__indicator[data-current]::before {
+    background-color: Highlight;
+  }
+}

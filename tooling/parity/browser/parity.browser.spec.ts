@@ -835,3 +835,228 @@ test("sidebar links carry their href in every library", async ({ page }) => {
     }
   }
 });
+
+/**
+ * Windows high contrast, which no attribute records either (#227).
+ *
+ * Under `forced-colors: active` the browser repaints every background in
+ * Canvas, the page's own background. A part drawn by its background alone (a
+ * progress fill, a carousel dot, a switch, a radio's dot, a colour swatch)
+ * then vanishes, in all four libraries at once, since all four draw it from
+ * the same stylesheet. Each part named here has to stay painted against what
+ * is behind it: by a background that differs from its backdrop's, a surviving
+ * background image, a border or an outline. A swatch has to keep its own
+ * colour, since that colour is the whole of what it shows, and a label on a
+ * Highlight fill has to escape the Canvas backplate forced text is drawn on.
+ *
+ * Taken from `SCENARIOS`, so a run narrowed to other components registers none
+ * of these and reports them as untested rather than passed. A scenario renamed
+ * out from under its check fails instead of silently dropping it.
+ */
+interface ForcedColorsCheck {
+  component: string;
+  scenario: string;
+  /** Selectors, optionally ending `::before` or `::after`. Each must match. */
+  painted: string[];
+  /** Painted parts that need a fill, where an edge alone could be lost. */
+  filled?: string[];
+  /**
+   * Parts that must opt out of forcing: a swatch, whose colour is its content,
+   * and text on a Highlight fill, which would otherwise sit on the Canvas
+   * backplate the browser lays under forced text, invisible in HighlightText.
+   */
+  unforced?: string[];
+  /** Libraries the scenario skips for a DOM difference that has no bearing on paint. */
+  alsoIn?: Framework[];
+}
+
+const FORCED_COLORS: ForcedColorsCheck[] = [
+  {
+    component: "Progress",
+    scenario: "at 40",
+    painted: [".progress__track", ".progress__indicator"],
+  },
+  { component: "Meter", scenario: "default", painted: [".meter__track", ".meter__indicator"] },
+  {
+    component: "Carousel",
+    scenario: "default",
+    painted: [".carousel__indicator::before", ".carousel__indicator[data-current]::before"],
+  },
+  {
+    component: "ServiceStatus",
+    scenario: "every state",
+    painted: [".block-service-status__tick", ".block-service-status__swatch"],
+  },
+  {
+    component: "AngleSlider",
+    scenario: "default value",
+    painted: [".angle-slider__control::before", ".angle-slider__thumb::before"],
+  },
+  // The handles sit on a photograph, where a 1px edge alone can disappear.
+  {
+    component: "ImageCropper",
+    scenario: "default",
+    painted: [".image-cropper__handle::after"],
+    filled: [".image-cropper__handle::after"],
+  },
+  {
+    component: "DataTable",
+    scenario: "the column settings drawer opened",
+    painted: [".data-table__resize-handle::after"],
+  },
+  {
+    component: "ColorPicker",
+    scenario: "opened by clicking the trigger",
+    painted: [".color-picker__swatch", ".color-picker__value-swatch"],
+    unforced: [".color-picker__swatch", ".color-picker__value-swatch"],
+    // Skipped for Ark Vue's swatch group, which lacks its role; it paints the same.
+    alsoIn: ["vue"],
+  },
+  { component: "Switch", scenario: "default", painted: [".switch__track", ".switch__thumb"] },
+  { component: "Switch", scenario: "checked", painted: [".switch__track", ".switch__thumb"] },
+  {
+    component: "RadioGroup",
+    scenario: "selected",
+    painted: ['.radio-item__control[data-state="checked"] .radio-item__indicator'],
+  },
+  {
+    component: "Range",
+    scenario: "default value",
+    painted: [".range__track", ".range__indicator", ".range__thumb"],
+  },
+  {
+    component: "Checkbox",
+    scenario: "indeterminate",
+    painted: [".checkbox__indicator--indeterminate"],
+  },
+  {
+    component: "SegmentedControl",
+    scenario: "selected",
+    painted: [".segmented__indicator"],
+    unforced: ['.segmented__item[data-state="checked"] .segmented__item-text'],
+  },
+  {
+    component: "Steps",
+    scenario: "current step",
+    painted: [
+      ".steps__trigger[data-complete] .steps__indicator",
+      ".steps__trigger[data-current] .steps__indicator",
+      ".steps__trigger[data-incomplete] .steps__indicator",
+      ".steps__separator:not([hidden])",
+    ],
+    unforced: [
+      ".steps__trigger[data-complete] .steps__indicator",
+      ".steps__trigger[data-current] .steps__indicator",
+    ],
+  },
+  { component: "Steps", scenario: "variant/dotted", painted: [".steps__indicator"] },
+  { component: "ScrollArea", scenario: "measured", painted: [".scroll-area__thumb"] },
+  { component: "Splitter", scenario: "default", painted: [".splitter__trigger"] },
+  { component: "Drawer", scenario: "open", painted: [".drawer__grabber-indicator"] },
+  { component: "Input", scenario: "required", painted: [".field__required"] },
+];
+
+/** Run in the page: every named part that is not painted, with why. */
+function unpainted({
+  painted,
+  filled,
+  unforced,
+}: {
+  painted: string[];
+  filled: string[];
+  unforced: string[];
+}): string[] {
+  const probe = document.createElement("div");
+  probe.style.backgroundColor = "Canvas";
+  document.body.append(probe);
+  const canvas = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+
+  const channels = (color: string) => {
+    const [r = 0, g = 0, b = 0, a = 1] = (color.match(/[\d.]+/g) ?? []).map(Number);
+    return { rgb: `${r},${g},${b}`, alpha: color.startsWith("rgba") ? a : 1 };
+  };
+  /** The first opaque background at or above `el`, else the page's Canvas. */
+  const backdrop = (el: Element | null): string => {
+    for (let node = el; node; node = node.parentElement) {
+      const { rgb, alpha } = channels(getComputedStyle(node).backgroundColor);
+      if (alpha > 0.5) return rgb;
+    }
+    return channels(canvas).rgb;
+  };
+  const shows = (color: string, behind: string) => {
+    const { rgb, alpha } = channels(color);
+    return alpha > 0.15 && rgb !== behind;
+  };
+
+  const failures: string[] = [];
+  const parts = (selector: string) => {
+    const [, base = selector, pseudo] = selector.match(/^(.*?)(::before|::after)?$/) ?? [];
+    const found = [...document.querySelectorAll(base)].map((el) => ({ el, pseudo }));
+    // Pseudo-elements a rule switches off (`content: none`) are not drawn at all.
+    const drawn = found.filter(({ el, pseudo }) => {
+      if (!pseudo) return true;
+      const style = getComputedStyle(el, pseudo);
+      return style.content !== "none" && style.display !== "none";
+    });
+    if (!drawn.length) failures.push(`${selector}: matched nothing`);
+    return drawn;
+  };
+
+  for (const selector of painted) {
+    for (const { el, pseudo } of parts(selector)) {
+      const style = getComputedStyle(el, pseudo ?? null);
+      // A pseudo-element sits on its element; an element on its parent.
+      const behind = backdrop(pseudo ? el : el.parentElement);
+      const edges = ["top", "right", "bottom", "left"].some(
+        (side) =>
+          parseFloat(style.getPropertyValue(`border-${side}-width`)) > 0 &&
+          !["none", "hidden"].includes(style.getPropertyValue(`border-${side}-style`)) &&
+          shows(style.getPropertyValue(`border-${side}-color`), behind),
+      );
+      const outline =
+        style.outlineStyle !== "none" &&
+        parseFloat(style.outlineWidth) > 0 &&
+        shows(style.outlineColor, behind);
+      const fill = shows(style.backgroundColor, behind) || style.backgroundImage !== "none";
+      if (!fill && (filled.includes(selector) || (!edges && !outline))) {
+        failures.push(`${selector}: painted ${style.backgroundColor} on ${behind}`);
+      }
+    }
+  }
+  for (const selector of unforced) {
+    for (const { el, pseudo } of parts(selector)) {
+      const adjust = getComputedStyle(el, pseudo ?? null).forcedColorAdjust;
+      if (adjust !== "none") failures.push(`${selector}: forced-color-adjust is ${adjust}`);
+    }
+  }
+  return failures;
+}
+
+for (const check of FORCED_COLORS) {
+  const ofComponent = SCENARIOS.filter((s) => s.component === check.component);
+  // Narrowed away by QUALITY_COMPONENTS: register nothing, so it reports none.
+  if (!ofComponent.length) continue;
+  const scenario = ofComponent.find((s) => s.name === check.scenario);
+  if (!scenario) {
+    throw new Error(`forced colors: no ${check.component} scenario named "${check.scenario}"`);
+  }
+
+  test(`${check.component} / forced colors: ${check.scenario}`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    const frameworks = new Set<Framework>([
+      "react",
+      ...comparedIn(scenario),
+      ...(check.alsoIn ?? []),
+    ]);
+    for (const framework of frameworks) {
+      await mountScenario(page, framework, scenario);
+      const failures = await page.evaluate(unpainted, {
+        painted: check.painted,
+        filled: check.filled ?? [],
+        unforced: check.unforced ?? [],
+      });
+      expect.soft(failures, `${framework}: parts lost to forced colors`).toEqual([]);
+    }
+  });
+}

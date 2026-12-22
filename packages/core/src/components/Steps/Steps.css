@@ -218,3 +218,38 @@
   align-items: center;
   gap: var(--spacing-space-02);
 }
+
+/* ─── Forced colors ───────────────────────────────────────────────────────────
+   Windows high contrast repaints every background in Canvas, which erased
+   every indicator (wholly, in the dotted variant) and every separator. A
+   system color is left as written: each indicator takes a CanvasText ring, the
+   current one fills with Highlight, a complete one with CanvasText, and the
+   separators are CanvasText rules. The ring is a border inside the indicator's
+   border-box, so nothing moves. A filled indicator opts out of forcing, or the
+   browser lays a Canvas backplate behind its number and the number, drawn in
+   the fill's text color, disappears. */
+
+@media (forced-colors: active) {
+  .steps__indicator {
+    border: 1px solid CanvasText;
+  }
+
+  .steps__trigger[data-current] .steps__indicator {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+
+  .steps__trigger[data-complete] .steps__indicator {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+    border-color: CanvasText;
+    color: Canvas;
+  }
+
+  .steps__separator,
+  .steps__separator[data-complete] {
+    background-color: CanvasText;
+  }
+}
