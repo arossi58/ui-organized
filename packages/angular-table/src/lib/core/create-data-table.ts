@@ -26,6 +26,7 @@
  */
 import {
   DestroyRef,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -294,13 +295,20 @@ export function createDataTable<T extends RowData>(
   // Two widths, because they answer different questions. The root's width picks
   // the responsive mode; the viewport's content width decides how much room the
   // columns actually have.
+  //
+  // After render, not in a plain `effect`: `watchWidth` reads the width at setup,
+  // which forces a style pass, and a plain effect can run before the toolbar's
+  // bindings are applied. The scroll-button pair is then styled once without its
+  // `hidden`, and fades out over its exit transition instead of never appearing.
+  // An after-render effect still runs before paint, and the widths it sets are
+  // rendered in the same tick.
   const width = signal<number | null>(null);
   const viewportWidth = signal<number | null>(null);
-  effect((onCleanup) => {
+  afterRenderEffect((onCleanup) => {
     const stop = watchWidth(rootRef(), (value) => width.set(value));
     onCleanup(stop);
   });
-  effect((onCleanup) => {
+  afterRenderEffect((onCleanup) => {
     const stop = watchWidth(viewportRef(), (value) => viewportWidth.set(value));
     onCleanup(stop);
   });
