@@ -134,11 +134,9 @@
   text-align: center;
 }
 
-/* Inherits the button's label colour, a little quieter, so it reads on the
-   primary fill as well as the secondary one. */
-.block-link-page__detail {
-  opacity: 0.8;
-}
+/* `.block-link-page__detail` takes the button's label colour at full
+   strength, quieter only by its smaller body style. Faded to 80%, it fell
+   under 4.5:1 on any brand whose label pair is below about 5.9:1. */
 
 /* ─── socials, footer ──────────────────────────────────────────────────── */
 

@@ -5,6 +5,7 @@
 
 
 :root {
+  color-scheme: light;
   --color-border-primary: #b8d7e6;
   --color-border-secondary: #cae9f8;
   --color-border-data-entry: #7d9ca9;
@@ -172,6 +173,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
+    color-scheme: dark;
     --color-border-primary: #1e3945;
     --color-border-secondary: #132b35;
     --color-border-data-entry: #2d4854;
@@ -250,6 +252,7 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
   --color-border-primary: #b8d7e6;
   --color-border-secondary: #cae9f8;
   --color-border-data-entry: #7d9ca9;
@@ -327,6 +330,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --color-border-primary: #1e3945;
   --color-border-secondary: #132b35;
   --color-border-data-entry: #2d4854;
