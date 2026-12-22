@@ -229,6 +229,15 @@ describe("UioCollectionHeader", () => {
     expect(el(".section-header__actions")).toBeNull();
   });
 
+  it("takes align as an input and leaves no align attribute on its host", async () => {
+    // On a div the attribute is HTML's old alignment, which aligned every line
+    // of text in the block to its end (#293). Every block with `align` drops it.
+    const { el } = await render(`<div uioCollectionHeader title="Notes" align="center"></div>`);
+    const host = el("[uioCollectionHeader]");
+    expect(host.classList).toContain("block-collection-header--align-center");
+    expect(host.hasAttribute("align")).toBe(false);
+  });
+
   it("takes align, headingLevel and the section's inputs", async () => {
     const { el, set } = await render(
       `<section uioCollectionHeader title="Notes" [align]="v.align()" [headingLevel]="v.level()"
@@ -1160,10 +1169,10 @@ describe("UioCareers", () => {
       "tag--brand tag--sm tag--pill tag--subdued",
     );
     expect(text(linked!.querySelector(".block-careers__description"))).toBe("Design the builder.");
-    expect(texts([...linked!.querySelectorAll(".block-careers__fact")])).toEqual([
-      "Lisbon",
-      "Full-time",
-    ]);
+    // Untrimmed: a space round the text would sit before the separator dot (#292).
+    expect(
+      [...linked!.querySelectorAll(".block-careers__fact")].map((li) => li.textContent),
+    ).toEqual(["Lisbon", "Full-time"]);
     expect(plain!.querySelector("a")).toBeNull();
     expect(plain!.querySelector(".block-careers__tags")).toBeNull();
     expect(plain!.querySelector(".block-careers__description")).toBeNull();

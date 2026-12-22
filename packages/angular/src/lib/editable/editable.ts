@@ -152,6 +152,7 @@ export type EditableSubmitMode = "blur" | "enter" | "both" | "none";
         data-scope="editable"
         data-part="control"
         [id]="partId('control')"
+        (pointerdown)="onControlPointerdown()"
       >
         <button
           uioButton
@@ -378,15 +379,32 @@ export class UioEditable extends UioPart implements ControlValueAccessor {
   /**
    * Clicking Save or Cancel blurs the input first, so a blur that lands on one
    * of them must do nothing and let the button's own click decide.
+   *
+   * Where focus went says so in Chrome and Firefox. Safari does not focus a
+   * clicked button, so its blur has no `relatedTarget` and Cancel saved the
+   * edit, or in `enter` and `none` modes Save threw it away (#309). The
+   * press is what zag goes by: its watch for interaction outside the input
+   * leaves out a pointerdown on Save or Cancel.
    */
   protected onInputBlur(event: FocusEvent): void {
     if (!this.editing()) return;
     const next = event.relatedTarget as HTMLElement | null;
-    if (next?.closest('[data-part="control"]')) return;
+    if (this.pressingControl || next?.closest('[data-part="control"]')) return;
     this.onTouched();
     const mode = this.submitMode();
     if (mode === "blur" || mode === "both") this.submit();
     else this.cancel();
+  }
+
+  /**
+   * Set by a press on the controls for the blur it causes, which comes in the
+   * same task as the press; cleared after it, so a later blur counts.
+   */
+  private pressingControl = false;
+
+  protected onControlPointerdown(): void {
+    this.pressingControl = true;
+    setTimeout(() => (this.pressingControl = false));
   }
 
   /** Public so a caller can keep an edit from their own affordance. */

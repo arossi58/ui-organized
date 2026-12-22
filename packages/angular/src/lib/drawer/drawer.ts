@@ -32,7 +32,7 @@ import { UioIcon } from "../icons/icon.js";
 import { hideOthersFrom } from "../overlay/aria-hidden.js";
 import { pushLayer, removeLayer, type DismissibleLayer } from "../overlay/dismiss.js";
 import { flushNow } from "../overlay/flush.js";
-import { focusInside, restoreFocus } from "../overlay/focus.js";
+import { focusInside, restoreFocus, returnTarget } from "../overlay/focus.js";
 import {
   applySurfaceStacking,
   createSurface,
@@ -193,6 +193,8 @@ export class UioDrawer implements OnInit, OnDestroy {
   private trap?: FocusTrap;
   private restoreAria?: () => void;
   private opener: HTMLElement | null = null;
+  /** Where focus goes on close, taken on open. See `returnTarget`. */
+  private returnTo: HTMLElement | null = null;
   private applied = false;
   private resize?: ResizeObserver;
   private stopExit: (() => void) | null = null;
@@ -306,6 +308,7 @@ export class UioDrawer implements OnInit, OnDestroy {
 
   private applyOpen(): void {
     this.applied = true;
+    this.returnTo = returnTarget(this.opener, this.document);
     const ref = this.overlayRef;
     if (!ref) return;
     // Reopened on the way out: the exit is abandoned, and the panel slides in
@@ -364,7 +367,8 @@ export class UioDrawer implements OnInit, OnDestroy {
     if (this.overlayRef) setSurfaceInteractive(this.overlayRef, false);
     this.exiting.set(true);
     this.surfaceView?.detectChanges();
-    restoreFocus(this.opener);
+    restoreFocus(this.returnTo);
+    this.returnTo = null;
     this.trackExit(() => {
       this.exiting.set(false);
       this.expanded.set(false);

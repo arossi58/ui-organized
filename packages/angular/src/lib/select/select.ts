@@ -726,7 +726,8 @@ export class UioSelect
     const ref = this.anchored.overlayRef;
     if (!ref) return;
     this.surfaceView?.detectChanges();
-    this.sizeToTrigger();
+    const trigger = this.triggerElement();
+    if (trigger) this.anchored.follow(trigger, () => this.sizeToTrigger());
     this.anchored.reposition();
     raiseSurface(ref);
     setSurfaceInteractive(ref, true);
@@ -745,6 +746,7 @@ export class UioSelect
 
   private applyClose(): void {
     this.applied = false;
+    this.anchored.unfollow();
     removeLayer(this.layer);
     this.highlightedValue.set(null);
     this.surfaceView?.detectChanges();

@@ -36,7 +36,7 @@ import { AnchoredSurface } from "../overlay/anchored.js";
 import { anchoredPositions, type OverlayAlign, type OverlaySide } from "../overlay/anchor.js";
 import { pushLayer, removeLayer, type DismissibleLayer } from "../overlay/dismiss.js";
 import { flushNow } from "../overlay/flush.js";
-import { restoreFocus } from "../overlay/focus.js";
+import { focusLeftWith, restoreFocus } from "../overlay/focus.js";
 import { inDomOrder, moveHighlight } from "../overlay/roving.js";
 import { applySurfaceStacking, raiseSurface, setSurfaceInteractive } from "../overlay/surface.js";
 import { glyph } from "../icons/glyph.js";
@@ -299,6 +299,12 @@ export class UioMenu implements OnInit, OnDestroy {
   }
 
   choose(value: string): void {
+    // Focus goes back before the choice is reported, not once the menu has
+    // closed: a handler that opens a dialog takes what has focus as where to
+    // return it (see `returnTarget`), and the item it is on is about to be
+    // hidden (#327). zag reports first and refocuses in a microtask, which
+    // works there only because an Ark dialog starts its trap a frame later.
+    restoreFocus(this.opener);
     this.select.emit(value);
     this.hide();
   }
@@ -370,7 +376,7 @@ export class UioMenu implements OnInit, OnDestroy {
     this.surfaceView?.detectChanges();
     const ref = this.anchored.overlayRef;
     if (ref) setSurfaceInteractive(ref, false);
-    restoreFocus(this.opener);
+    if (focusLeftWith(this.contentElement(), this.document)) restoreFocus(this.opener);
     if (this.lazy()) {
       this.anchored.dispose();
       this.surfaceView = undefined;
