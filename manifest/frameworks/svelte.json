@@ -26116,13 +26116,13 @@
           "name": "asChild",
           "type": "Snippet<[TooltipPropsFn]>",
           "required": false,
-          "description": "Make an element of your own the trigger, in place of the tooltip's button: a link, a Button, a picture."
+          "description": "Make an element of your own the trigger, in place of the tooltip's button: a Button, a link, a picture."
         },
         {
           "name": "children",
           "type": "Snippet",
           "required": false,
-          "description": "The trigger's content, set inside a button of the tooltip's own."
+          "description": "The trigger's content, set inside a button of the tooltip's own, so text or an icon, never a Button, a link or anything else interactive: give those to `asChild`."
         },
         {
           "name": "closeDelay",

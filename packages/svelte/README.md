@@ -113,6 +113,21 @@ Callback props keep React's names — `onValueChange`, `onRemove` — while the 
 events an element passes through are Svelte 5's lowercase `onclick`, and two-way
 props are bindable: `<Select bind:value />`.
 
+`Tooltip` puts its children inside a button of its own. React and Vue make a
+single element child the trigger by themselves, but a snippet can't be
+inspected, so for a trigger that is already interactive, such as a Button or a
+link, pass it through `asChild` and spread the trigger's props on it. Your own
+handlers go through those props, so both run. A development build warns about a
+Button left inside the wrapper.
+
+```svelte
+<Tooltip content="Copy link">
+  {#snippet asChild(props)}
+    <Button intent="ghost" {...props({ onclick: copy })}>Copy</Button>
+  {/snippet}
+</Tooltip>
+```
+
 ## Theming
 
 Components reference semantic _roles_ — `--color-surface-primary`,
