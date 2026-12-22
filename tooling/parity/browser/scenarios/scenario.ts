@@ -205,6 +205,7 @@ export const ANGULAR_COMPONENTS = new Set([
   "Field",
   "FieldError",
   "Fieldset",
+  "Label",
   "FileUpload",
   "FloatingPanel",
   "HoverCard",

@@ -98,10 +98,14 @@ export const UIO_PART_ATTRIBUTES = [
   },
 })
 export abstract class UioPart {
-  /** Zag's machine name — `"dialog"`, `"select"`. Fixed per component. */
-  abstract readonly scope: string;
+  /**
+   * Zag's machine name — `"dialog"`, `"select"`. Fixed per component. `null`
+   * for a part outside any machine, which Ark renders with no `data-scope` or
+   * `data-part` at all: a `Label` with no field around it.
+   */
+  abstract readonly scope: string | null;
   /** Zag's part name — `"root"`, `"trigger"`, `"content"`. Fixed per element. */
-  abstract readonly part: string;
+  abstract readonly part: string | null;
 
   /** The machine's own state word: `"open"`, `"closed"`, `"checked"`, … */
   readonly state: Signal<string | null> = signal(null);
