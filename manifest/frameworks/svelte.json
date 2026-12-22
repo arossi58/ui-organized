@@ -17466,7 +17466,13 @@
           "name": "onremove",
           "type": "(event: MouseEvent) => void",
           "required": false,
-          "description": "Renders a dismiss button as the last segment — a **sibling**, never nested."
+          "description": "Superseded by `onRemove`, which wins when both are given."
+        },
+        {
+          "name": "onRemove",
+          "type": "(event: MouseEvent) => void",
+          "required": false,
+          "description": "Renders a dismiss button as the last segment — a **sibling**, never nested — and calls this when it is pressed."
         },
         {
           "name": "operator",
@@ -17494,8 +17500,8 @@
         }
       ],
       "usageSnippet": "<Chip>…</Chip>",
-      "propSignatureHash": "sha256:b5b81a3a13ca687b",
-      "lastSyncedAt": "2026-11-17T15:43:02.848Z",
+      "propSignatureHash": "sha256:f57b71003efcb728",
+      "lastSyncedAt": "2026-12-21T16:35:40.911Z",
       "status": "draft",
       "slots": [
         "children"
@@ -17885,10 +17891,10 @@
         },
         {
           "name": "format",
-          "type": "\"rgba\" | \"hsla\" | \"hsba\"",
+          "type": "\"rgba\" | \"hsla\" | \"hsba\" | \"hex\" | \"oklch\"",
           "required": false,
           "defaultValue": "rgba",
-          "description": "The notation the color is held and printed in — the value string, the trigger's value text and the hidden form input."
+          "description": "The notation this component *emits* — what `value`, `onValueChange`, `onValueChangeEnd`, the trigger's value text and the hidden form input all use: `rgba`, `hsla`, `hsba`, `hex` or `oklch`."
         },
         {
           "name": "helperText",
@@ -17986,8 +17992,8 @@
         }
       ],
       "usageSnippet": "<ColorPicker />",
-      "propSignatureHash": "sha256:3f9f0d475388fe49",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:d9e2b1993e7e20be",
+      "lastSyncedAt": "2026-12-21T17:06:41.436Z",
       "status": "draft"
     },
     {
@@ -25473,6 +25479,12 @@
           "name": "onremove",
           "type": "(event: MouseEvent) => void",
           "required": false,
+          "description": "Superseded by `onRemove`, which wins when both are given."
+        },
+        {
+          "name": "onRemove",
+          "type": "(event: MouseEvent) => void",
+          "required": false,
           "description": "Renders a remove button after the label and calls this when it is pressed."
         },
         {
@@ -25504,8 +25516,8 @@
         }
       ],
       "usageSnippet": "<Tag>…</Tag>",
-      "propSignatureHash": "sha256:3e9388e3dd5e7b63",
-      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
+      "propSignatureHash": "sha256:41cfe19915bf18a9",
+      "lastSyncedAt": "2026-12-21T16:35:40.911Z",
       "status": "draft",
       "slots": [
         "children"
@@ -26108,13 +26120,13 @@
           "name": "asChild",
           "type": "Snippet<[TooltipPropsFn]>",
           "required": false,
-          "description": "Make an element of your own the trigger, in place of the tooltip's button: a link, a Button, a picture."
+          "description": "Make an element of your own the trigger, in place of the tooltip's button: a Button, a link, a picture."
         },
         {
           "name": "children",
           "type": "Snippet",
           "required": false,
-          "description": "The trigger's content, set inside a button of the tooltip's own."
+          "description": "The trigger's content, set inside a button of the tooltip's own, so text or an icon, never a Button, a link or anything else interactive: give those to `asChild`."
         },
         {
           "name": "closeDelay",

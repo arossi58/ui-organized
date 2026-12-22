@@ -2,6 +2,7 @@ import {
   Component,
   Directive,
   TemplateRef,
+  ViewChild,
   computed,
   effect,
   inject,
@@ -22,9 +23,12 @@ import {
   UioSheetTitle,
   UioSheetTrigger,
   type AccordionItem,
+  type IconGlyph,
+  type IconName,
 } from "@ui-organized/angular";
 import type { TableFilterCondition } from "@ui-organized/table-core";
 import { injectDataTable } from "../core/table-context.js";
+import { TABLE_PART, renderInPlace, type InPlaceView } from "../core/render-in-place.js";
 import { UioTableFilterValueEditor } from "./table-filters.js";
 import { addSheetPopupClass } from "./sheet-popup-class.js";
 import { internalGlyph as glyph } from "@ui-organized/angular";
@@ -45,17 +49,77 @@ import { internalGlyph as glyph } from "@ui-organized/angular";
  *   is added to the popup element itself once the sheet has attached it
  *   (`addSheetPopupClass`). That is what lets the shared
  *   `.sheet__popup--bottom.data-table__sheet` rule size it to its content.
- * - There is no `TableSheetButton`: Angular's trigger is a directive on a real
- *   `<button>`, so the button cannot be wrapped in a component without putting
- *   a host element between `uioSheetTrigger` and the element it has to be on.
- *   The badge is written into each trigger instead — the count inside the
- *   label, spoken as words ("Filter, 2 applied"), because a bare "2" announced
- *   after "Filter" says nothing about what it counts.
+ * - `TableSheetButton` takes the sheet it opens (`[sheet]`), where React's is
+ *   wrapped in the sheet's trigger: Angular's trigger is a directive on a real
+ *   `<button>`, so the part puts `uioSheetTrigger` on its own button rather
+ *   than have a host element come between them. See `UioTableSheetButton`.
  * - Contents render only while the sheet is open. `hideOthersFrom` marks every
  *   overlay surface that exists when a modal opens, and Angular attaches a
  *   menu's or select's surface when it is created; built at page load, the
  *   sheet's own selects would be painted but hidden from assistive tech.
  */
+
+// ─── Sheet button ────────────────────────────────────────────────────────────
+
+@Component({
+  standalone: true,
+  imports: [UioButton, UioSheetTrigger],
+  template: `
+    <ng-template #view>
+      <button
+        uioButton
+        uioSheetTrigger
+        [sheet]="part.sheet()"
+        intent="secondary"
+        [size]="table.size()"
+        [icon]="part.icon()"
+      >
+        {{ part.label() }}
+        <!--
+          The count inside the label, spoken as words ("Filter, 2 applied"),
+          because a bare "2" announced after "Filter" says nothing about what it
+          counts.
+        -->
+        @if (part.count() > 0) {
+          <span class="data-table__badge" aria-hidden="true">{{ part.count() }}</span>
+          <span class="data-table__sr-only">, {{ part.count() }} {{ part.unit() }}</span>
+        }
+      </button>
+    </ng-template>
+  `,
+})
+class UioTableSheetButtonView implements InPlaceView {
+  @ViewChild("view", { static: true }) template!: TemplateRef<unknown>;
+  protected readonly part = inject(TABLE_PART) as UioTableSheetButton;
+  protected readonly table = injectDataTable();
+}
+
+/**
+ * The labelled button that opens one of card mode's sheets, with what is
+ * applied counted on it: React, Vue and Svelte's `TableSheetButton`, which
+ * `UioTableSortSheet` and `UioTableFilterSheet` are built on. For a sheet of
+ * your own:
+ *
+ *   <ng-container uioTableSheetButton [sheet]="views" label="Views" [count]="saved()" unit="saved" />
+ *   <uio-sheet #views="uioSheet" side="bottom">…</uio-sheet>
+ *
+ * Written on an `<ng-container>`, with no host element: see `./table-controls.ts`.
+ */
+@Directive({ selector: "ng-container[uioTableSheetButton]", standalone: true })
+export class UioTableSheetButton {
+  /** The sheet the button opens. */
+  readonly sheet = input.required<UioSheet>();
+  readonly label = input.required<string>();
+  readonly icon = input<IconName | IconGlyph | undefined>(undefined);
+  /** How many are applied: a badge on the button, and words after its name. */
+  readonly count = input(0);
+  /** What `count` counts, spoken after it: "Filter, 2 applied". */
+  readonly unit = input("applied");
+
+  constructor() {
+    renderInPlace(this, UioTableSheetButtonView);
+  }
+}
 
 // ─── Sort ────────────────────────────────────────────────────────────────────
 
@@ -70,24 +134,18 @@ import { internalGlyph as glyph } from "@ui-organized/angular";
     UioSheetClose,
     UioSheetFooter,
     UioSheetTitle,
-    UioSheetTrigger,
+    UioTableSheetButton,
   ],
   template: `
     @if (columns().length > 0) {
-      <button
-        uioButton
-        uioSheetTrigger
+      <ng-container
+        uioTableSheetButton
         [sheet]="sheet"
-        intent="secondary"
-        [size]="table.size()"
         [icon]="icon()"
-      >
-        {{ label() }}
-        @if (count() > 0) {
-          <span class="data-table__badge" aria-hidden="true">{{ count() }}</span>
-          <span class="data-table__sr-only">, {{ count() }} applied</span>
-        }
-      </button>
+        [label]="label()"
+        [count]="count()"
+        unit="applied"
+      />
       <uio-sheet #sheet="uioSheet" side="bottom" size="lg">
         @if (sheet.open()) {
           <h2 uioSheetTitle>{{ label() }}</h2>
@@ -269,26 +327,20 @@ export class UioTableSheetSection {
     UioSheetClose,
     UioSheetFooter,
     UioSheetTitle,
-    UioSheetTrigger,
     UioTableFilterSheetCondition,
+    UioTableSheetButton,
     UioTableSheetSection,
   ],
   template: `
     @if (fields().length > 0) {
-      <button
-        uioButton
-        uioSheetTrigger
+      <ng-container
+        uioTableSheetButton
         [sheet]="sheet"
-        intent="secondary"
-        [size]="table.size()"
         [icon]="glyph('filter')"
-      >
-        {{ label() }}
-        @if (count() > 0) {
-          <span class="data-table__badge" aria-hidden="true">{{ count() }}</span>
-          <span class="data-table__sr-only">, {{ count() }} applied</span>
-        }
-      </button>
+        [label]="label()"
+        [count]="count()"
+        unit="applied"
+      />
       <uio-sheet #sheet="uioSheet" side="bottom" size="lg" (openChange)="onOpenChange($event)">
         @if (sheet.open()) {
           <h2 uioSheetTitle>{{ label() }}</h2>

@@ -15093,6 +15093,133 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "UioTableActions",
+      "codeName": "UioTableActions",
+      "codePath": "packages/angular-table/src/lib/components/table-controls.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTableActions } from '@ui-organized/angular-table';",
+      "selector": "ng-container[uioTableActions]",
+      "reactName": "TableActions",
+      "props": [
+        {
+          "name": "actions",
+          "type": "TableAction[]",
+          "required": false,
+          "description": "Overrides the table's own `actions`."
+        }
+      ],
+      "usageSnippet": "<!-- ng-container[uioTableActions] -->",
+      "propSignatureHash": "sha256:80a5f013d4c89dfd",
+      "lastSyncedAt": "2026-12-21T16:18:42.991Z",
+      "status": "draft",
+      "referencedTypes": {
+        "TableAction": "{ id: string; label: string; icon?: string; intent?: \"primary\" | \"secondary\" | \"tertiary\" | \"ghost\" | \"destructive\" | \"destructive-ghost\" | \"link\" | \"link-neutral\"; iconOnly?: boolean; disabled?: boolean; onRun: () => void | Promise<void> }"
+      }
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTableExportMenu",
+      "codeName": "UioTableExportMenu",
+      "codePath": "packages/angular-table/src/lib/components/table-controls.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTableExportMenu } from '@ui-organized/angular-table';",
+      "selector": "ng-container[uioTableExportMenu]",
+      "reactName": "TableExportMenu",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Export",
+          "description": "The button's accessible name, which also names the menu it opens."
+        }
+      ],
+      "usageSnippet": "<!-- ng-container[uioTableExportMenu] -->",
+      "propSignatureHash": "sha256:f898dd4dba5e5f13",
+      "lastSyncedAt": "2026-12-21T16:18:42.991Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTableScrollButtons",
+      "codeName": "UioTableScrollButtons",
+      "codePath": "packages/angular-table/src/lib/components/table-controls.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTableScrollButtons } from '@ui-organized/angular-table';",
+      "selector": "ng-container[uioTableScrollButtons]",
+      "reactName": "TableScrollButtons",
+      "props": [
+        {
+          "name": "leftLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Scroll left"
+        },
+        {
+          "name": "rightLabel",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Scroll right"
+        }
+      ],
+      "usageSnippet": "<!-- ng-container[uioTableScrollButtons] -->",
+      "propSignatureHash": "sha256:a231e87ef9bb5ea7",
+      "lastSyncedAt": "2026-12-21T16:18:42.991Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTableSearch",
+      "codeName": "UioTableSearch",
+      "codePath": "packages/angular-table/src/lib/components/table-controls.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTableSearch } from '@ui-organized/angular-table';",
+      "selector": "ng-container[uioTableSearch]",
+      "reactName": "TableSearch",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "The field's accessible name."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Search"
+        }
+      ],
+      "usageSnippet": "<!-- ng-container[uioTableSearch] -->",
+      "propSignatureHash": "sha256:9264560f5de21c1a",
+      "lastSyncedAt": "2026-12-21T16:18:42.991Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTableSortMenu",
+      "codeName": "UioTableSortMenu",
+      "codePath": "packages/angular-table/src/lib/components/table-controls.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTableSortMenu } from '@ui-organized/angular-table';",
+      "selector": "ng-container[uioTableSortMenu]",
+      "reactName": "TableSortMenu",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Sort",
+          "description": "The button's accessible name, which also names the menu it opens."
+        }
+      ],
+      "usageSnippet": "<!-- ng-container[uioTableSortMenu] -->",
+      "propSignatureHash": "sha256:0f1dd7061f2d7aa9",
+      "lastSyncedAt": "2026-12-21T16:18:42.991Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "UioTableDetailSheet",
       "codeName": "UioTableDetailSheet",
       "codePath": "packages/angular-table/src/lib/components/table-detail-sheet.ts",
@@ -15112,6 +15239,35 @@
       "usageSnippet": "<!-- div[uioTableDetailSheet] -->",
       "propSignatureHash": "sha256:c323b808dc05e8bc",
       "lastSyncedAt": "2026-12-10T18:08:47.556Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTableFilterAdd",
+      "codeName": "UioTableFilterAdd",
+      "codePath": "packages/angular-table/src/lib/components/table-filters.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTableFilterAdd } from '@ui-organized/angular-table';",
+      "selector": "ng-container[uioTableFilterAdd]",
+      "reactName": "TableFilterAdd",
+      "props": [
+        {
+          "name": "iconOnly",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": "false"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Add filter",
+          "description": "The button's text, or its accessible name when `iconOnly`; it also names the menu."
+        }
+      ],
+      "usageSnippet": "<!-- ng-container[uioTableFilterAdd] -->",
+      "propSignatureHash": "sha256:549379aae1286ee7",
+      "lastSyncedAt": "2026-12-21T16:18:42.991Z",
       "status": "draft"
     },
     {
@@ -15502,6 +15658,52 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "UioTableSheetButton",
+      "codeName": "UioTableSheetButton",
+      "codePath": "packages/angular-table/src/lib/components/table-sheets.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTableSheetButton } from '@ui-organized/angular-table';",
+      "selector": "ng-container[uioTableSheetButton]",
+      "reactName": "TableSheetButton",
+      "props": [
+        {
+          "name": "count",
+          "type": "number",
+          "required": false,
+          "defaultValue": "0",
+          "description": "How many are applied: a badge on the button, and words after its name."
+        },
+        {
+          "name": "icon",
+          "type": "string | IconGlyph",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "sheet",
+          "type": "UioSheet",
+          "required": true,
+          "description": "The sheet the button opens."
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": false,
+          "defaultValue": "applied",
+          "description": "What `count` counts, spoken after it: \"Filter, 2 applied\"."
+        }
+      ],
+      "usageSnippet": "<!-- ng-container[uioTableSheetButton] -->",
+      "propSignatureHash": "sha256:2f75dc2b6295dd62",
+      "lastSyncedAt": "2026-12-21T16:18:42.991Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "UioTableSheetSection",
       "codeName": "UioTableSheetSection",
       "codePath": "packages/angular-table/src/lib/components/table-sheets.ts",
@@ -15652,6 +15854,29 @@
     },
     {
       "figmaComponentKey": "",
+      "figmaComponentName": "UioTableViewOptions",
+      "codeName": "UioTableViewOptions",
+      "codePath": "packages/angular-table/src/lib/components/table-view-options.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTableViewOptions } from '@ui-organized/angular-table';",
+      "selector": "ng-container[uioTableViewOptions]",
+      "reactName": "TableViewOptions",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Columns",
+          "description": "The button's accessible name and the drawer's title."
+        }
+      ],
+      "usageSnippet": "<!-- ng-container[uioTableViewOptions] -->",
+      "propSignatureHash": "sha256:74c21e485301b940",
+      "lastSyncedAt": "2026-12-21T16:18:42.991Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
       "figmaComponentName": "UioTable",
       "codeName": "UioTable",
       "codePath": "packages/angular-table/src/lib/components/table.ts",
@@ -15678,6 +15903,21 @@
       "usageSnippet": "<!-- tbody[uioTableBody] -->",
       "propSignatureHash": "sha256:4f53cda18c2baa0c",
       "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTableFooter",
+      "codeName": "UioTableFooter",
+      "codePath": "packages/angular-table/src/lib/components/table.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTableFooter } from '@ui-organized/angular-table';",
+      "selector": "tfoot[uioTableFooter]",
+      "reactName": "TableFooter",
+      "props": [],
+      "usageSnippet": "<!-- tfoot[uioTableFooter] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-21T16:04:05.284Z",
       "status": "draft"
     },
     {
@@ -17321,7 +17561,7 @@
           "type": "boolean",
           "required": false,
           "defaultValue": "false",
-          "description": "Renders the dismiss button."
+          "description": "Renders the dismiss button, which emits `remove`: React's `onRemove` is `removable` plus `(remove)` here, since Angular cannot tell whether an output has a listener."
         },
         {
           "name": "removeLabel",
@@ -17628,10 +17868,10 @@
         },
         {
           "name": "format",
-          "type": "\"rgba\" | \"hsla\" | \"hsba\"",
+          "type": "\"rgba\" | \"hex\" | \"oklch\" | \"hsla\" | \"hsba\"",
           "required": false,
           "defaultValue": "rgba",
-          "description": "Defaulted, as the other three libraries default it."
+          "description": "The notation this component *emits* — what `value`, `valueChange`, `valueChangeEnd`, the trigger's value text and the form value all use: `rgba`, `hsla`, `hsba`, `hex` or `oklch`."
         },
         {
           "name": "helperText",
@@ -17707,8 +17947,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioColorPicker] -->",
-      "propSignatureHash": "sha256:7731c499f40425fd",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:c92728c71a83ea59",
+      "lastSyncedAt": "2026-12-21T17:06:13.660Z",
       "status": "draft"
     },
     {
@@ -19226,12 +19466,52 @@
       "codePath": "packages/angular/src/lib/field/field.ts",
       "framework": "angular",
       "importStatement": "import { UioFieldLabel } from '@ui-organized/angular';",
-      "selector": "label[uioFieldLabel]",
+      "selector": "label[uioFieldLabel], label[uioLabel]",
       "reactName": "FieldLabel",
-      "props": [],
+      "props": [
+        {
+          "name": "for",
+          "type": "string",
+          "required": false,
+          "description": "The control the label names, outside a field."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The label's own `id`, kept outside a field."
+        }
+      ],
       "usageSnippet": "<!-- label[uioFieldLabel] -->",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:d76f454c6ed23752",
+      "lastSyncedAt": "2026-12-21T16:41:31.758Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioLabel",
+      "codeName": "UioLabel",
+      "codePath": "packages/angular/src/lib/field/field.ts",
+      "framework": "angular",
+      "importStatement": "import { UioLabel } from '@ui-organized/angular';",
+      "selector": "label[uioFieldLabel], label[uioLabel]",
+      "props": [
+        {
+          "name": "for",
+          "type": "string",
+          "required": false,
+          "description": "The control the label names, outside a field."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The label's own `id`, kept outside a field."
+        }
+      ],
+      "usageSnippet": "<!-- label[uioFieldLabel], label[uioLabel] -->",
+      "propSignatureHash": "sha256:d76f454c6ed23752",
+      "lastSyncedAt": "2026-12-21T16:41:31.758Z",
       "status": "draft"
     },
     {

@@ -1,11 +1,4 @@
-import {
-  CLICKED,
-  HIDDEN_SELECT_TEXT,
-  part,
-  staticScenarios,
-  type BrowserScenario,
-  type Step,
-} from "./scenario.js";
+import { CLICKED, part, staticScenarios, type BrowserScenario, type Step } from "./scenario.js";
 import { CHECKOUT_CASES, CHECKOUT_SENDS } from "../fixtures/blockCheckout.js";
 import { propsOf } from "../fixtures/blockMarketing.js";
 
@@ -48,13 +41,11 @@ const submitInvalid = (
 
 const submitNoChoice = submitInvalid("delivery", radio("standard"), CHOICE_ERROR);
 
-/** Every Checkout scenario may hold a Select: see HIDDEN_SELECT_TEXT. */
 const checkout = (
   scenario: Omit<BrowserScenario, "component" | "regions"> & { regions?: string[] },
 ): BrowserScenario => ({
   component: "Checkout",
   regions: ["#mount"],
-  allowTextIn: [HIDDEN_SELECT_TEXT],
   ...scenario,
 });
 
@@ -63,7 +54,6 @@ const DEFAULT = propsOf(CHECKOUT_CASES, "default");
 const scenarios: BrowserScenario[] = [
   ...staticScenarios("Checkout", CHECKOUT_CASES).map((scenario) => ({
     ...scenario,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   })),
   ...staticScenarios("Checkout", [
     { name: "rtl: default", props: DEFAULT },
@@ -72,7 +62,6 @@ const scenarios: BrowserScenario[] = [
   ]).map((scenario) => ({
     ...scenario,
     dir: "rtl" as const,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   })),
   checkout({
     name: "choice clicked",

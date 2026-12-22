@@ -23,8 +23,9 @@ const props = withDefaults(defineProps<TagProps>(), {
   iconPosition: "left",
   removeLabel: "Remove",
 });
-const emit = defineEmits<{ remove: [event: MouseEvent] }>();
 const attrs = useAttrs();
+/** A listener is reason enough to show the button, as `onRemove` is in React (#210). */
+const hasRemove = computed(() => props.removable || props.onRemove !== undefined);
 const rootClass = computed(() =>
   clsx(
     tagStyles({
@@ -45,11 +46,11 @@ const rootClass = computed(() =>
     <span class="tag__label"><slot /></span>
     <Icon v-if="icon && iconPosition === 'right'" :name="icon" :size="ICON_SIZE" class="tag__icon" />
     <button
-      v-if="removable"
+      v-if="hasRemove"
       type="button"
       class="tag__remove"
       :aria-label="removeLabel"
-      @click="emit('remove', $event)"
+      @click="onRemove?.($event)"
     >
       <Icon :name="CLOSE" :size="REMOVE_ICON_SIZE" />
     </button>

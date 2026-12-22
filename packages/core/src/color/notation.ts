@@ -66,6 +66,21 @@ export const MACHINE_FORMAT = {
  */
 export type ColorPickerFormat = keyof typeof MACHINE_FORMAT;
 
+/**
+ * Which notation the picker's fields open on, given the format it emits.
+ *
+ * Where they open only: a reader can switch them to any notation without
+ * changing what the picker hands back. `hsba` opens on RGB, because nobody reads
+ * a color in HSB.
+ */
+export const INITIAL_NOTATION: Record<ColorPickerFormat, ColorNotation> = {
+  rgba: "rgb",
+  hex: "hex",
+  oklch: "oklch",
+  hsla: "hsl",
+  hsba: "rgb",
+};
+
 /** The channels a numeric field can address, across both spaces plus alpha. */
 export type ColorChannelName =
   | "red"

@@ -448,10 +448,15 @@ const packages = result.mode === "full" || !result.base ? undefined : affectedPa
  * broke it would merge green and turn the nightly run red. It takes seconds, so
  * it runs whenever a package or the manifest moves.
  *
+ * blocks-core's `ports.test.ts` reads the four blocks ports' entries the same
+ * way, to check each re-exports the helpers the others do; the ports depend on
+ * blocks-core, not the other way round, so editing a port's entry would skip
+ * it. The whole suite takes under two seconds.
+ *
  * The unit list only: the smoke gate keys off `packages` above, and this must
  * not change when that runs.
  */
-const FILESYSTEM_READERS = ["@ui-organized/code-connect"];
+const FILESYSTEM_READERS = ["@ui-organized/code-connect", "@ui-organized/blocks-core"];
 const unitPackages =
   packages && result.touchedPackages
     ? [...new Set([...packages, ...FILESYSTEM_READERS])]

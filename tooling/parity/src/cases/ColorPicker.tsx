@@ -48,8 +48,9 @@ const spec: ParitySpec = {
     { name: "controlled value", props: { value: "#16a34a" } },
     { name: "value in rgb notation", props: { value: "rgb(37, 99, 235)" } },
     // Format reaches the *outside* of the popup: `ValueText` prints the color
-    // in whichever notation the machine is in.
-    ...(["rgba", "hsla", "hsba"] as const).map((format) => ({
+    // in the notation the picker emits. Hex and OKLCH run on an rgba machine,
+    // so the trigger's label stays rgba while its text does not (#218).
+    ...(["rgba", "hsla", "hsba", "hex", "oklch"] as const).map((format) => ({
       name: `format/${format}`,
       props: { format, defaultValue: "#2563eb" },
     })),
@@ -63,6 +64,12 @@ const spec: ParitySpec = {
     { name: "disabled", props: { label: "Brand", disabled: true } },
     { name: "read only", props: { label: "Brand", readOnly: true } },
     { name: "named", props: { name: "brand", label: "Brand" } },
+    // A notation the machine cannot hold moves the name off Ark's input onto a
+    // second one, which carries what the picker emits.
+    ...(["hex", "oklch"] as const).map((format) => ({
+      name: `named/${format}`,
+      props: { name: "brand", label: "Brand", format, defaultValue: "#2563eb" },
+    })),
     // Open state reaches the trigger's aria-expanded, which is why these are
     // worth cases even though the surface they open is portalled away. Note
     // that it is aria-expanded and not data-state doing the work here — the

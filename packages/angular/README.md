@@ -143,6 +143,16 @@ they control:
 Form controls implement `ControlValueAccessor`, so `[(ngModel)]` and
 `[formControl]` work without a wrapper.
 
+Outputs are React's callbacks without the `on`: `onValueChange` is
+`(valueChange)`, `onRemove` is `(remove)`. Angular cannot tell whether an output
+has a listener, so where React shows a control because a callback is given,
+Angular asks for an input as well: a Tag or Chip renders its remove button for
+`[removable]="true"`, and `(remove)` alone renders none.
+
+```html
+<span uioTag removable removeLabel="Remove Design" (remove)="drop('design')">Design</span>
+```
+
 ## Theming
 
 Components reference semantic _roles_ — `--color-surface-primary`,

@@ -3,14 +3,15 @@
 // Set per file rather than in the package's vite config, for the reason
 // Calendar.test.ts gives.
 import { describe, it, expect, afterEach, beforeAll, afterAll, vi } from "vitest";
-import { createApp, h, nextTick, type App } from "vue";
+import { Fragment, createApp, createCommentVNode, createSSRApp, h, nextTick, type App } from "vue";
+import { renderToString } from "vue/server-renderer";
 import Tooltip from "./Tooltip.vue";
+import Button from "../Button/Button.vue";
 
 /**
- * The trigger, which the parity gate does not render projected: its scenarios
- * pass props, never slots. By default it is the Tooltip's own button around
- * the slot; with `as-child` it is the slot's own root element, for a trigger
- * that is already a link or a button, or that must not be focusable.
+ * The trigger. A slot that renders a single element is the trigger itself, as
+ * React's child is when it is a single element; anything else goes inside the
+ * Tooltip's own button. `as-child` decides it outright either way (#209).
  */
 // An open tooltip is positioned by floating-ui, which watches sizes. jsdom
 // has no ResizeObserver.
@@ -34,9 +35,11 @@ afterEach(() => {
   }
 });
 
+type Slot = () => ReturnType<typeof h> | string | ReturnType<typeof h>[];
+
 function mount(
   asChild: boolean | undefined,
-  child = () => h("a", { href: "#vinny", class: "mine" }, "Vinny"),
+  child: Slot = () => h("a", { href: "#vinny", class: "mine" }, "Vinny"),
 ) {
   const host = document.createElement("div");
   document.body.append(host);
@@ -111,30 +114,77 @@ describe("Tooltip as-child", () => {
   });
 });
 
+describe("Tooltip with as-child left out", () => {
+  it("makes a single element the trigger, as React does", () => {
+    const host = mount(undefined);
+    const link = trigger(host);
+    expect(host.firstElementChild).toBe(link);
+    expect(link.tagName).toBe("A");
+    expect([...link.classList]).toEqual(["mine"]);
+    expect(host.querySelector(".tooltip__trigger")).toBeNull();
+  });
+
+  it("makes a Button the trigger, rather than nesting it in a second button", () => {
+    const host = mount(undefined, () => h(Button, { intent: "ghost" }, () => "Copy link"));
+    const buttons = host.querySelectorAll("button");
+    expect(buttons).toHaveLength(1);
+    expect(trigger(host)).toBe(buttons[0]);
+    expect(buttons[0]!.classList.contains("btn--ghost")).toBe(true);
+    expect(buttons[0]!.textContent?.trim()).toBe("Copy link");
+  });
+
+  it("reads past a v-if's comment and a fragment, as Ark's as-child does", () => {
+    const host = mount(undefined, () => [
+      createCommentVNode("v-if"),
+      h(Fragment, [h("a", { href: "#vinny" }, "Vinny")]),
+    ]);
+    expect(trigger(host).tagName).toBe("A");
+    expect(host.querySelector("button")).toBeNull();
+  });
+
+  it("decides the same way when rendered on the server", async () => {
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h(Tooltip, { content: "Copy" }, () => h(Button, { intent: "ghost" }, () => "Copy link")),
+      }),
+    );
+    expect(html.match(/<button/g)).toHaveLength(1);
+    expect(html).not.toContain("tooltip__trigger");
+  });
+
+  it.each([
+    ["plain text", () => "Hover me"],
+    ["two elements", () => [h("span", "Tony"), h("span", "Soprano")]],
+  ] as [string, Slot][])("puts %s inside its own button", (_, child) => {
+    const host = mount(undefined, child);
+    const button = trigger(host);
+    expect(button.tagName).toBe("BUTTON");
+    expect([...button.classList]).toEqual(["tooltip__trigger"]);
+  });
+});
+
 describe("Tooltip without as-child", () => {
-  it.each([[undefined], [false]])(
-    "as-child %s: its own button is the trigger, around the slot",
-    (asChild) => {
-      const host = mount(asChild);
-      const button = trigger(host);
-      expect(host.firstElementChild).toBe(button);
-      expect(button.tagName).toBe("BUTTON");
-      expect([...button.classList]).toEqual(["tooltip__trigger"]);
-      const link = button.querySelector("a")!;
-      expect(button.firstElementChild).toBe(link);
-      expect([...link.classList]).toEqual(["mine"]);
-      expect(link.hasAttribute("data-scope")).toBe(false);
-    },
-  );
+  it("as-child false: its own button is the trigger, around the slot", () => {
+    const host = mount(false);
+    const button = trigger(host);
+    expect(host.firstElementChild).toBe(button);
+    expect(button.tagName).toBe("BUTTON");
+    expect([...button.classList]).toEqual(["tooltip__trigger"]);
+    const link = button.querySelector("a")!;
+    expect(button.firstElementChild).toBe(link);
+    expect([...link.classList]).toEqual(["mine"]);
+    expect(link.hasAttribute("data-scope")).toBe(false);
+  });
 
   it("opens on hover and on keyboard focus", async () => {
-    const host = mount(undefined);
+    const host = mount(false);
     hover(trigger(host));
     await settle();
     expect(popup().getAttribute("data-state")).toBe("open");
     expect(trigger(host).getAttribute("aria-describedby")).toBe(popup().id);
     mounted.splice(0).forEach(({ app, host: el }) => (app.unmount(), el.remove()));
-    const again = mount(undefined);
+    const again = mount(false);
     focusByKey(trigger(again));
     await settle();
     expect(popup().getAttribute("data-state")).toBe("open");

@@ -89,11 +89,13 @@ export interface ComboboxOption {
  *
  * ── The one that will surprise you ──────────────────────────────────────────
  *
- * Choosing an option writes its label into the input, and the input's text *is*
- * the filter — so a combobox reopened after a choice shows only the chosen
- * option. That is Ark's behaviour in all three other libraries, verified in the
- * browser, and it is not a bug in this port. Anything that "fixed" it here would
- * make Angular the odd one out.
+ * The filter is not the input's text but every *change* to it: the other three
+ * filter on Ark's `onInputValueChange`, which zag fires for each change and not
+ * for the text a combobox starts with. So the label a combobox opens with
+ * filters nothing (#217), while choosing an option writes its label as a change
+ * — and a combobox reopened after a choice shows only the chosen option. That is
+ * Ark's behaviour in all three, verified in the browser, and not a bug in this
+ * port. Anything that "fixed" it here would make Angular the odd one out.
  *
  * ── Multiple ────────────────────────────────────────────────────────────────
  *
@@ -422,8 +424,14 @@ export class UioCombobox
   readonly anchored = new AnchoredSurface(inject(Overlay));
   protected readonly field = inject(UioFieldContext);
 
-  /** The text in the box, which is also the filter. See the class comment. */
+  /** The text in the box. */
   protected readonly inputValue = signal("");
+  /**
+   * The filter: the box's text as of its last change, which the label it starts
+   * with is not. See the class comment. Written with `inputValue` through
+   * `setText`, except by that first sync.
+   */
+  private readonly query = signal("");
   /** Named `highlightedValue` because `UioPart.highlighted` is this element's own state. */
   protected readonly highlightedValue = signal<string | null>(null);
   protected readonly focused = signal(false);
@@ -446,7 +454,7 @@ export class UioCombobox
 
   /** The options on screen. An empty query shows everything, unfiltered. */
   protected readonly matches = computed(() => {
-    const query = this.inputValue().trim();
+    const query = this.query().trim();
     if (!query.length) return [...this.options()];
     return this.options().filter((option) => this.contains(option.label, query));
   });
@@ -522,11 +530,15 @@ export class UioCombobox
      * is exactly what happens to a combobox whose options are loaded as you
      * type.
      */
+    let initial = true;
     effect(() => {
       const value = this.value();
       untracked(() => {
-        const chosen = this.options().find((option) => option.value === value);
-        this.inputValue.set(chosen?.label ?? "");
+        const label = this.options().find((option) => option.value === value)?.label ?? "";
+        // The text it starts with is not a change, so it filters nothing (#217).
+        if (initial) this.inputValue.set(label);
+        else this.setText(label);
+        initial = false;
       });
     });
     /**
@@ -548,7 +560,7 @@ export class UioCombobox
       const label = this.chosenLabel();
       untracked(() => {
         if (!label || this.open() || this.inputValue() !== "") return;
-        this.inputValue.set(label);
+        this.setText(label);
       });
     });
     effect(() => {
@@ -670,7 +682,7 @@ export class UioCombobox
       // Toggles, clears the query and keeps the list open: zag's
       // selectionBehavior "clear" with closeOnSelect off.
       const current = this.values();
-      this.inputValue.set("");
+      this.setText("");
       this.setValues(
         current.includes(option.value)
           ? current.filter((v) => v !== option.value)
@@ -680,7 +692,7 @@ export class UioCombobox
       return;
     }
     this.value.set(option.value);
-    this.inputValue.set(option.label);
+    this.setText(option.label);
     this.valueChange.emit(option.value);
     this.onChange(option.value);
     this.close();
@@ -693,10 +705,16 @@ export class UioCombobox
 
   /** zag's VALUE.CLEAR: empties the box and the values, closes, focuses the box. */
   protected clearAll(): void {
-    this.inputValue.set("");
+    this.setText("");
     this.setValues([]);
     this.close();
     this.inputElement()?.focus({ preventScroll: true });
+  }
+
+  /** A change to the box's text, which is a change to the filter too. */
+  private setText(text: string): void {
+    this.inputValue.set(text);
+    this.query.set(text);
   }
 
   private setValues(next: string[]): void {
@@ -720,7 +738,7 @@ export class UioCombobox
   }
 
   protected onInput(event: Event): void {
-    this.inputValue.set((event.target as HTMLInputElement).value);
+    this.setText((event.target as HTMLInputElement).value);
     // Typing opens: `openOnChange` is on, and a filtered list nobody can see is
     // the one state this control must never be in.
     if (!this.open()) this.show();
