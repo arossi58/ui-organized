@@ -1175,6 +1175,23 @@ describe("Wizard", () => {
     expect(live(root).textContent).toBe("Part 1 of 3: Account");
   });
 
+  // #221: without `stepContent` the step's own `content` is drawn, as React does.
+  it("draws each step's own `content` without `stepContent`: a string as text, a snippet as markup", () => {
+    const steps: WizardStep[] = [
+      { id: "account", title: "Account", content: "Account fields" },
+      {
+        id: "profile",
+        title: "Profile",
+        content: markup('<input name="name">'),
+      },
+    ];
+    const root = render(Wizard<WizardStep>, { steps, ...LABELS });
+    const content = () => root.querySelector(".block-wizard__content")!;
+    expect(text(content())).toBe("Account fields");
+    press(forward(root));
+    expect(content().querySelector('input[name="name"]')).not.toBeNull();
+  });
+
   it("says the default step label", () => {
     const root = render(Wizard<Step>, { steps: STEPS, ...LABELS });
     press(forward(root));

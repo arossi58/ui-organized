@@ -9,6 +9,7 @@
   import "@ui-organized/core/components/Field/Field.css";
   import "@ui-organized/core/components/RatingGroup/RatingGroup.css";
   import { glyph } from "../../icons/glyph.js";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   const DEFAULT_COUNT = 5;
 
@@ -30,6 +31,9 @@
     class: className,
   }: RatingGroupProps = $props();
 
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => value, (next) => (value = next));
+
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
   const iconSize = $derived(CONTROL_ICON_SIZE[size as ControlSize]);
@@ -38,10 +42,10 @@
 <ArkRatingGroup.Root
   class={clsx(ratingGroupStyles({ size, variant }), className)}
   {count}
-  {value}
+  value={kept.current}
   {defaultValue}
   onValueChange={(details) => {
-    value = details.value;
+    kept.current = details.value;
     onValueChange?.(details.value);
   }}
   {allowHalf}

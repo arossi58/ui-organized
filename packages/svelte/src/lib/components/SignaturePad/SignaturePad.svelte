@@ -9,6 +9,7 @@
   import "@ui-organized/core/components/Field/Field.css";
   import "@ui-organized/core/components/SignaturePad/SignaturePad.css";
   import { glyph } from "../../icons/glyph.js";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   const DEFAULT_STROKE_WIDTH = 2;
 
@@ -33,16 +34,19 @@
     class: className,
   }: SignaturePadProps = $props();
 
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => paths, (next) => (paths = next));
+
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
 </script>
 
 <ArkSignaturePad.Root
   class={clsx(signaturePadStyles({ size, variant }), className)}
-  {paths}
+  paths={kept.current}
   {defaultPaths}
   onDraw={(details) => {
-    paths = details.paths;
+    kept.current = details.paths;
     onDraw?.(details.paths);
   }}
   onDrawEnd={onDrawEnd && ((details) => onDrawEnd(details.paths, details.getDataUrl))}

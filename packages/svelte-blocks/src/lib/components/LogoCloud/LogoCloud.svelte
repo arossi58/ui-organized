@@ -4,8 +4,9 @@
 
   Each logo is a picture named by its `name`, so a screen reader hears the
   names, not the file names. In a grid they are a list, and a logo with an
-  `href` is a link. In a marquee every copy the marquee draws holds every logo,
-  each drawn by `itemLogo` again. React's LogoCloud renders the same markup.
+  `href` is a link. Each picture is `itemLogo`, or without it the logo's own
+  `logo`, as React draws it. In a marquee every copy the marquee draws holds
+  every logo, each drawn again. React's LogoCloud renders the same markup.
 -->
 <script lang="ts" generics="Item extends LogoCloudItem">
   import { Marquee } from "@ui-organized/svelte";
@@ -37,7 +38,13 @@
 <!-- The logo as a picture with a name, whatever it is drawn with. -->
 {#snippet mark(logo: Item, index: number)}
   <span class="block-logo-cloud__logo" role="img" aria-label={logo.name}>
-    {@render itemLogo(logo, index)}
+    {#if itemLogo}
+      {@render itemLogo(logo, index)}
+    {:else if typeof logo.logo === "function"}
+      {@render logo.logo()}
+    {:else}
+      {logo.logo}
+    {/if}
   </span>
 {/snippet}
 

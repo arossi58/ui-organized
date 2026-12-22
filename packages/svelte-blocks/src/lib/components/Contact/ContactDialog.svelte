@@ -17,6 +17,7 @@
   import { cx } from "@ui-organized/blocks-core";
   import ContactForm from "./ContactForm.svelte";
   import type { ContactDialogProps } from "../../types.js";
+  import { keptValue } from "../../internal/held.svelte.js";
 
   let {
     open = $bindable(),
@@ -30,14 +31,20 @@
     ...form
   }: ContactDialogProps = $props();
 
+  // Whether the dialog is open and the topic picked, kept past a change to a
+  // spread caller's props. The topic is kept here, not only in the form, so it
+  // outlasts the form when the dialog closes, as it does for a caller that binds.
+  const keptOpen = keptValue(() => open, (next) => (open = next));
+  const keptTopic = keptValue(() => topic, (next) => (topic = next));
+
   // Whether it is open before that is given or changed: read once, as React's
   // `useState` reads it.
   // svelte-ignore state_referenced_locally
   const initial = defaultOpen;
-  const isOpen = $derived(open ?? initial);
+  const isOpen = $derived(keptOpen.current ?? initial);
 
   function change(next: boolean) {
-    open = next;
+    keptOpen.current = next;
     onOpenChange?.(next);
   }
 </script>
@@ -56,7 +63,7 @@
           <DialogDescription>{description}</DialogDescription>
         {/if}
       </div>
-      <ContactForm {...form} bind:topic />
+      <ContactForm {...form} bind:topic={keptTopic.get, keptTopic.set} />
     </DialogContent>
   {/if}
 </Dialog>

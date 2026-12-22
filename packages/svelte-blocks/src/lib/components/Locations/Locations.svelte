@@ -24,6 +24,7 @@
   import BlockLinkButton from "../../internal/BlockLinkButton.svelte";
   import Section from "../Section/Section.svelte";
   import type { LocationsProps } from "../../types.js";
+  import { keptValue } from "../../internal/held.svelte.js";
 
   let {
     title,
@@ -45,6 +46,9 @@
     ...rest
   }: LocationsProps = $props();
 
+  // The location chosen, kept past a change to a spread caller's props.
+  const kept = keptValue(() => selected, (next) => (selected = next));
+
   const titleId = $props.id();
   const hasTitle = $derived(title != null);
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
@@ -58,12 +62,14 @@
   // svelte-ignore state_referenced_locally
   const initial = defaultSelected;
   const chosen = $derived(
-    selectable ? resolveLocation(locations, selected !== undefined ? selected : initial) : null,
+    selectable
+      ? resolveLocation(locations, kept.current !== undefined ? kept.current : initial)
+      : null,
   );
 
   // No toggle-off: a press of the selected place keeps it, and still reports.
   function activate(id: string) {
-    selected = id;
+    kept.current = id;
     onLocationActivate?.(id);
   }
 </script>

@@ -10,6 +10,7 @@
   import type { ListboxProps, ListboxOption } from "./Listbox.types.js";
   import "@ui-organized/core/components/Listbox/Listbox.css";
   import { glyph } from "../../icons/glyph.js";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   /**
    * zag's listbox focuses its content on every item `mousedown`, and calls
@@ -43,6 +44,9 @@
     disabled,
     class: className,
   }: ListboxProps = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => value, (next) => (value = next));
 
   const iconSize = $derived(CONTROL_ICON_SIZE[size as ControlSize]);
 
@@ -93,10 +97,10 @@
 <ArkListbox.Root
   class={clsx(listboxStyles({ size, variant }), className)}
   {collection}
-  {value}
+  value={kept.current}
   {defaultValue}
   onValueChange={(details) => {
-    value = details.value;
+    kept.current = details.value;
     onValueChange?.(details.value);
   }}
   {selectionMode}

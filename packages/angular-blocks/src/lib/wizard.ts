@@ -30,6 +30,7 @@ import {
 } from "@ui-organized/blocks-core";
 import { BlockHeading } from "./block-heading";
 import { TitledBlockSection } from "./block-section";
+import { asTemplate, asText } from "./block-content";
 import type { BlockHeadingLevel, WizardStep, WizardStepContext } from "./types";
 
 /** Wizard's actions: buttons or links beside the heading. */
@@ -44,6 +45,7 @@ export class UioWizardFooter {}
  * The current step's fields: an `ng-template` inside the wizard, given the
  * step as `let-step` and its place as `let-index="index"`. Only the current
  * step is rendered, in a view of its own, so two steps never share a field.
+ * Without one, each step's own `content` is drawn, as React draws it.
  *
  * ```html
  * <ng-template uioWizardStepContent let-step>
@@ -201,6 +203,10 @@ export class UioWizardStepContent {
                       [ngTemplateOutlet]="content.template"
                       [ngTemplateOutletContext]="{ $implicit: step, index: index() }"
                     />
+                  } @else if (asTemplate(step.content); as template) {
+                    <ng-container [ngTemplateOutlet]="template" />
+                  } @else {
+                    {{ asText(step.content) }}
                   }
                 </div>
               }
@@ -301,6 +307,8 @@ export class UioWizard extends TitledBlockSection {
   protected readonly actions = contentChild(UioWizardActions);
   protected readonly footer = contentChild(UioWizardFooter);
   protected readonly stepContent = contentChild(UioWizardStepContent);
+  protected readonly asTemplate = asTemplate;
+  protected readonly asText = asText;
 
   private readonly indicator = viewChild<unknown, ElementRef<HTMLElement>>("indicator", {
     read: ElementRef,

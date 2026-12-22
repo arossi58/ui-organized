@@ -66,6 +66,20 @@ function onValueChange(details: { value: string }) {
 function onValueCommit(details: { value: string }) {
   emit("valueCommit", details.value);
 }
+
+/**
+ * The preview's props, less the value. zag hands the preview its text as
+ * `children`, and `@zag-js/vue` turns a string `children` into `innerHTML`, so
+ * Ark's own Preview part parses the value as HTML: a value such as
+ * `<img src=x onerror=…>` would run, on the server and in the browser. The
+ * template renders the text itself instead, escaped like any interpolation,
+ * which is what React and Svelte already do.
+ */
+function previewProps(editable: { getPreviewProps(): object }): Record<string, unknown> {
+  const props: Record<string, unknown> = { ...editable.getPreviewProps() };
+  delete props.innerHTML;
+  return props;
+}
 </script>
 
 <template>
@@ -81,7 +95,12 @@ function onValueCommit(details: { value: string }) {
       <span v-if="required" class="field__required" aria-hidden="true" />
     </ArkEditable.Label>
     <ArkEditable.Area class="editable__area">
-      <ArkEditable.Preview class="editable__preview" />
+      <!-- Not Ark's Preview part, which sets the value as innerHTML: see `previewProps`. -->
+      <ArkEditable.Context v-slot="editable">
+        <span class="editable__preview" v-bind="previewProps(editable)">{{
+          editable.valueText
+        }}</span>
+      </ArkEditable.Context>
       <!--
         zag points the input at the label part whether or not one is rendered.
         An object, not `:aria-labelledby="label ? undefined : …"`: Vue passes an

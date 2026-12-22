@@ -3,15 +3,19 @@
   import { Dialog as ArkDialog } from "@ark-ui/svelte";
   import type { DialogProps } from "./Dialog.types.js";
   import "@ui-organized/core/components/Dialog/Dialog.css";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let { open = $bindable(), defaultOpen, onOpenChange, modal, children }: DialogProps = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => open, (next) => (open = next));
 </script>
 
 <ArkDialog.Root
-  bind:open
+  bind:open={kept.get, kept.set}
   {defaultOpen}
   onOpenChange={(details) => {
-    open = details.open;
+    kept.current = details.open;
     onOpenChange?.(details.open);
   }}
   {modal}

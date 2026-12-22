@@ -4,6 +4,7 @@
   import { clsx } from "clsx";
   import type { ToggleGroupProps } from "./Toggle.types.js";
   import "@ui-organized/core/components/Toggle/Toggle.css";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let {
     value = $bindable(),
@@ -16,13 +17,16 @@
     children,
     ...rest
   }: ToggleGroupProps = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => value, (next) => (value = next));
 </script>
 
 <ArkToggleGroup.Root
-  bind:value
+  bind:value={kept.get, kept.set}
   {defaultValue}
   onValueChange={(details) => {
-    value = details.value;
+    kept.current = details.value;
     onValueChange?.(details.value);
   }}
   {multiple}

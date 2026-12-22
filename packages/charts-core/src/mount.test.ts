@@ -8,9 +8,10 @@
  * a hidden series keeps the others' colours, `destroy` leaves nothing, and a
  * plot out of the document is never drawn into.
  */
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { installChartTestDom } from "./testing.js";
 import { mountChart, type ChartSpec } from "./mount.js";
+import { resetChartColourWarning } from "./theme.js";
 
 beforeAll(() => installChartTestDom(window));
 
@@ -40,6 +41,27 @@ const lineColours = (el: HTMLElement) =>
   );
 
 describe("mountChart", () => {
+  // #222: under a theme without chart colours, the marks draw black or not at all.
+  it("says so when it mounts under a theme with no chart colours", async () => {
+    resetChartColourWarning();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const el = box();
+    el.style.setProperty("--color-border-primary", "#d4d4d4");
+    const chart = mountChart(el, {
+      kind: "line",
+      data: DATA,
+      index: "month",
+      series: SERIES,
+      height: 200,
+    });
+    await settle();
+    expect(warn.mock.calls.map(([m]) => String(m))).toEqual([
+      expect.stringContaining("the theme defines no chart colours"),
+    ]);
+    chart.destroy();
+    warn.mockRestore();
+  });
+
   it("draws one line per series, each in its slot", async () => {
     const el = box();
     const chart = mountChart(el, {

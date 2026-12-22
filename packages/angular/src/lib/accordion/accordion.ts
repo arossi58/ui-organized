@@ -15,6 +15,7 @@ import {
 } from "@angular/core";
 import { accordionStyles, type AccordionVariants } from "@ui-organized/core";
 import { UioPart, stateFlag } from "../part.js";
+import { focusClickedInSafari } from "../safari-focus.js";
 import { nextMachineId } from "../part-ids.js";
 import { UioIcon } from "../icons/icon.js";
 import { flushNow } from "../overlay/flush.js";
@@ -151,7 +152,7 @@ const ICON_SIZE = 20;
         [attr.data-orientation]="orientation()"
         [attr.data-ownedby]="rootId"
         [disabled]="isDisabled(item)"
-        (click)="toggle(item)"
+        (click)="toggle(item, $event)"
         (focus)="onTriggerFocus(keyOf(item))"
         (blur)="onTriggerBlur()"
         (keydown)="onKeydown($event, keyOf(item))"
@@ -260,8 +261,9 @@ export class UioAccordion extends UioPart {
     return content instanceof TemplateRef ? content : null;
   }
 
-  protected toggle(item: AccordionItem): void {
+  protected toggle(item: AccordionItem, event: Event): void {
     if (this.isDisabled(item)) return;
+    focusClickedInSafari(event);
     const value = this.keyOf(item);
     const open = this.open();
     let next: string[];

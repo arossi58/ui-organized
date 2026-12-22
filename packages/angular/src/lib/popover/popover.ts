@@ -30,6 +30,7 @@ import {
 import { closeTriggerLabel } from "@ui-organized/core";
 import { nameFromContent, watchContentName } from "@ui-organized/core/content-name";
 import { UioPart, stateFlag } from "../part.js";
+import { focusClickedInSafari } from "../safari-focus.js";
 import { HostPresence } from "../host-presence.js";
 import { AnchoredSurface } from "../overlay/anchored.js";
 import { anchoredPositions, type OverlayAlign, type OverlaySide } from "../overlay/anchor.js";
@@ -294,6 +295,9 @@ export class UioPopover implements OnInit, OnDestroy {
     "[attr.data-placement]": "popover?.anchored?.placement() ?? null",
     "[attr.data-side]": "popover?.anchored?.side() ?? null",
     "(click)": "activate()",
+    // On the press, as zag does, so focus is on the trigger before the surface
+    // opens and returns to it when the surface closes.
+    "(pointerdown)": "onPointerDown($event)",
   },
 })
 export class UioPopoverTrigger extends UioPart {
@@ -313,6 +317,10 @@ export class UioPopoverTrigger extends UioPart {
     // anchored — so the popover is pinned to this element rather than to the
     // document body.
     this.popover?.rememberOpener(this.host.nativeElement);
+  }
+
+  protected onPointerDown(event: PointerEvent): void {
+    if (event.button === 0) focusClickedInSafari(event);
   }
 
   protected activate(): void {

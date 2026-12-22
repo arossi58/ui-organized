@@ -17,6 +17,7 @@
   import "@ui-organized/core/components/Field/Field.css";
   import "@ui-organized/core/components/FileUpload/FileUpload.css";
   import { glyph } from "../../icons/glyph.js";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   /** Delete affordance inside a file row — always the small edge, because it sits
    *  inside the row rather than beside it. */
@@ -50,6 +51,9 @@
     class: className,
   }: FileUploadProps = $props();
 
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => acceptedFiles, (next) => (acceptedFiles = next));
+
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
   const iconSize = $derived(CONTROL_ICON_SIZE[size as ControlSize]);
@@ -75,10 +79,10 @@
   {maxFiles}
   {maxFileSize}
   {minFileSize}
-  {acceptedFiles}
+  acceptedFiles={kept.current}
   {defaultAcceptedFiles}
   onFileChange={(details) => {
-    acceptedFiles = details.acceptedFiles;
+    kept.current = details.acceptedFiles;
     onFileChange?.({
       acceptedFiles: details.acceptedFiles,
       rejectedFiles: details.rejectedFiles,

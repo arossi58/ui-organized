@@ -16,6 +16,7 @@
   import Section from "../Section/Section.svelte";
   import ContactForm from "./ContactForm.svelte";
   import type { ContactMethod, ContactProps } from "../../types.js";
+  import { keptValue } from "../../internal/held.svelte.js";
 
   let {
     title,
@@ -47,6 +48,9 @@
     class: className,
     ...rest
   }: ContactProps = $props();
+
+  // The topic picked, kept past a change to a spread caller's props.
+  const kept = keptValue(() => topic, (next) => (topic = next));
 
   const titleId = $props.id();
   const hasTitle = $derived(title != null);
@@ -126,7 +130,7 @@
         <ContactForm
           {fields}
           {topics}
-          bind:topic
+          bind:topic={kept.get, kept.set}
           {defaultTopic}
           {onTopicChange}
           {status}

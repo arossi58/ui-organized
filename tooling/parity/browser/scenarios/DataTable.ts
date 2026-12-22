@@ -1,4 +1,4 @@
-import { HIDDEN_SELECT_TEXT, type BrowserScenario, type Step } from "./scenario.js";
+import { type BrowserScenario, type Step } from "./scenario.js";
 
 /**
  * The data table, driven the way a keyboard and a pointer drive it.
@@ -105,15 +105,6 @@ const openSettings: Step[] = [
 /** The whole table. Nothing here portals, so one region covers it. */
 const REGIONS = ["#mount"];
 
-/**
- * `HIDDEN_SELECT_TEXT` on every scenario, not just the paginated ones.
- *
- * The page-size picker is a `Select`, and Ark Vue's hidden native control
- * stringifies an option's text through the collection's path join — "25 > "
- * against React's "25". The element is aria-hidden and visually hidden and
- * exists only so the value is submitted with a form; the allowance is checked
- * rather than trusted, and fails if it ever stops being aria-hidden.
- */
 const table = (
   name: string,
   props: Record<string, unknown>,
@@ -124,7 +115,6 @@ const table = (
   props,
   steps,
   regions: REGIONS,
-  allowTextIn: [HIDDEN_SELECT_TEXT],
 });
 
 const scenarios: BrowserScenario[] = [
@@ -146,7 +136,6 @@ const scenarios: BrowserScenario[] = [
     props: { columnSet: "wide", maxHeight: 320 },
     steps: [{ do: "wait", target: ".data-table__scroll-buttons:not([hidden])" }],
     regions: REGIONS,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
 
   // ── Sorting ───────────────────────────────────────────────────────────────
@@ -167,7 +156,6 @@ const scenarios: BrowserScenario[] = [
       { do: "wait", target: `${HEAD_CELL}[aria-sort="ascending"]` },
     ],
     regions: REGIONS,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DataTable",
@@ -180,7 +168,6 @@ const scenarios: BrowserScenario[] = [
       { do: "wait", target: `${HEAD_CELL}[aria-sort="descending"]` },
     ],
     regions: REGIONS,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
 
   // ── The roving cursor ─────────────────────────────────────────────────────
@@ -221,7 +208,6 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: REGIONS,
     exclude: SELECTION_NOISE,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DataTable",
@@ -242,7 +228,6 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: REGIONS,
     exclude: SELECTION_NOISE,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
 
   // ── Selection ─────────────────────────────────────────────────────────────
@@ -286,7 +271,6 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: REGIONS,
     exclude: SELECTION_NOISE,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DataTable",
@@ -304,7 +288,6 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: REGIONS,
     exclude: SELECTION_NOISE,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
 
   // ── Search and pagination ─────────────────────────────────────────────────
@@ -328,7 +311,6 @@ const scenarios: BrowserScenario[] = [
       { do: "awaitFocus", target: '.data-table__toolbar input[type="search"]' },
     ],
     regions: REGIONS,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DataTable",
@@ -344,7 +326,6 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: REGIONS,
     exclude: CLOSED_SURFACES,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
 
   // ── Pinned columns ────────────────────────────────────────────────────────
@@ -362,7 +343,6 @@ const scenarios: BrowserScenario[] = [
     props: { columnSet: "pinned-wide", maxHeight: 320 },
     steps: [{ do: "wait", target: ".data-table__cell--sticky" }],
     regions: REGIONS,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
 
   // ── The column settings drawer ────────────────────────────────────────────
@@ -378,7 +358,6 @@ const scenarios: BrowserScenario[] = [
     props: SETTINGS_PROPS,
     steps: openSettings,
     regions: REGIONS,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DataTable",
@@ -397,7 +376,6 @@ const scenarios: BrowserScenario[] = [
       { do: "awaitFocus", target: `${SETTINGS_ITEM}[data-column-id="email"] ${SETTINGS_GRIP}` },
     ],
     regions: REGIONS,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DataTable",
@@ -411,7 +389,6 @@ const scenarios: BrowserScenario[] = [
       { do: "wait", target: `${SETTINGS_ITEM}[data-column-id="email"]:not(:nth-child(2))` },
     ],
     regions: REGIONS,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DataTable",
@@ -423,7 +400,6 @@ const scenarios: BrowserScenario[] = [
       { do: "wait", target: `${SETTINGS} [role="status"]:has-text("Email, 244 pixels wide")` },
     ],
     regions: REGIONS,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DataTable",
@@ -448,7 +424,6 @@ const scenarios: BrowserScenario[] = [
       { do: "wait", target: `${SETTINGS} [role="status"]:has-text("Email, 300 pixels wide")` },
     ],
     regions: REGIONS,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DataTable",
@@ -467,7 +442,6 @@ const scenarios: BrowserScenario[] = [
       { do: "wait", target: `${SETTINGS_ITEM}[data-column-id="email"]:nth-child(2)` },
     ],
     regions: REGIONS,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   // No card-mode scenario yet: Angular's card-mode toolbar renders three empty
   // wrapper <div>s around its popover triggers that the other three do not, with
@@ -490,7 +464,6 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: [".data-table__detail", "#mount"],
     exclude: DETAIL_NOISE,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DataTable",
@@ -506,7 +479,6 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: [".data-table__detail"],
     exclude: DETAIL_NOISE,
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
 ];
 

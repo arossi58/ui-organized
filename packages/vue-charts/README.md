@@ -59,3 +59,15 @@ const data = [
 `hiddenSeries` and `view` are `v-model`s, with `defaultHiddenSeries` and
 `defaultView` for an uncontrolled start. `description` and `empty` are also
 slots. CHARTS.md in the repository explains how the charts are built.
+
+## Token contract
+
+`token-contract.json` ships with this package, at
+`@ui-organized/vue-charts/token-contract.json`: every CSS custom property the
+charts read and don't define, generated from them, so it matches the version you
+install. A theme must define everything under `tokens`, the `--color-chart-*`
+colours among them. Without those the series draw black, or not at all, and the
+first chart to mount warns. `optional` lists the scale steps
+(`--color-chart-seq-*`, `--color-chart-div-*`) a theme may also define, each with
+the colour a chart mixes in its place. The components' own tokens are in
+`@ui-organized/vue/token-contract.json`.

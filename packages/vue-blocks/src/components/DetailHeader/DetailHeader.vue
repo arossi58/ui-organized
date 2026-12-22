@@ -41,8 +41,10 @@ import type {
   DetailHeaderMetaItem,
   DetailHeaderProps,
 } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["actions", "media"]);
 const props = withDefaults(defineProps<DetailHeaderProps>(), {
   layout: "stacked",
   align: "start",

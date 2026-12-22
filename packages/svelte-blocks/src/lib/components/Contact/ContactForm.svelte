@@ -21,6 +21,7 @@
   import BlockField from "../../internal/BlockField.svelte";
   import { fieldErrors } from "../../internal/errors.svelte.js";
   import type { ContactField, ContactFormProps } from "../../types.js";
+  import { keptValue } from "../../internal/held.svelte.js";
 
   let {
     fields: allFields,
@@ -42,6 +43,9 @@
     submitLabel,
   }: ContactFormProps & { submitLabel?: string } = $props();
 
+  // The topic picked, kept past a change to a spread caller's props.
+  const kept = keptValue(() => topic, (next) => (topic = next));
+
   const fields = $derived(contactFields(allFields, topics));
   const busy = $derived(status === "submitting");
 
@@ -55,7 +59,9 @@
   const initialTopic = defaultTopic;
   // svelte-ignore state_referenced_locally
   const givenTopic = topic !== undefined;
-  const chosen = $derived(resolveContactTopic(topics, topic !== undefined ? topic : initialTopic));
+  const chosen = $derived(
+    resolveContactTopic(topics, kept.current !== undefined ? kept.current : initialTopic),
+  );
   const options = $derived(topics?.options ?? []);
 
   // The block's own errors, from its last submit, with the caller's over
@@ -80,7 +86,7 @@
 
   function chooseTopic(next: string) {
     if (next === chosen) return;
-    topic = next;
+    kept.current = next;
     onTopicChange?.(next);
   }
 
@@ -115,7 +121,7 @@
   function reset() {
     values = contactInitialValues(fields, topics);
     problems.setOwn({});
-    if (!givenTopic) topic = undefined;
+    if (!givenTopic) kept.current = undefined;
     if (trap) trap.value = "";
   }
   // svelte-ignore state_referenced_locally

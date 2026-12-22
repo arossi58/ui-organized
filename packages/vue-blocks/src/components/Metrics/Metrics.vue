@@ -14,8 +14,10 @@ import { hostAttrs, namedByCaller } from "../../internal/host.js";
 import BlockHeader from "../../internal/BlockHeader.vue";
 import Section from "../Section/Section.vue";
 import type { MetricsProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["actions", "footer"]);
 const props = withDefaults(defineProps<MetricsProps>(), {
   headingLevel: 2,
   variant: "plain",

@@ -7,16 +7,19 @@
   import { itemSlot, slotProps } from "./svelteBlockSlots.js";
   // `slots` and `validate` are the fixture's to read, never the block's: see
   // blockWizard.ts. Each step keeps its `content`, which `stepContent` draws
-  // as the `item-content` slot.
+  // as the `item-content` slot. With `asData` there is no `stepContent`, and
+  // the block draws the string itself.
   let {
     slots,
     steps,
     validate,
+    asData,
     ...props
   }: {
     slots?: ParitySlots;
     steps: ParityWizardStep[];
     validate?: WizardCaseProps["validate"];
+    asData?: boolean;
   } & Record<string, any> = $props();
 
   /** A case's `validate` as the function it names. */
@@ -36,5 +39,5 @@
   {...slotProps(slots)}
   {steps}
   {validateStep}
-  stepContent={itemSlot<ParityWizardStep>("content")}
+  stepContent={asData ? undefined : itemSlot<ParityWizardStep>("content")}
 />

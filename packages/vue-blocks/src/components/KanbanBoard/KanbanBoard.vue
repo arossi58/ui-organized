@@ -38,6 +38,7 @@ import type {
   KanbanBoardColumn,
   KanbanBoardProps,
 } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 /** Where a dragged card would land: before the card at `before` in `columnId`. */
 interface Drop {
@@ -60,13 +61,16 @@ const props = withDefaults(defineProps<KanbanBoardProps>(), {
   as: "section",
 });
 const emit = defineEmits<{ cardMove: [move: BlockKanbanMove] }>();
-const slots = defineSlots<{
-  actions?: () => unknown;
-  "empty-column"?: () => unknown;
-  "card-content"?: (scope: { card: CardData; column: KanbanBoardColumn }) => unknown;
-  "column-actions"?: (scope: { column: KanbanBoardColumn }) => unknown;
-  "column-footer"?: (scope: { column: KanbanBoardColumn }) => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    "empty-column"?: () => unknown;
+    "card-content"?: (scope: { card: CardData; column: KanbanBoardColumn }) => unknown;
+    "column-actions"?: (scope: { column: KanbanBoardColumn }) => unknown;
+    "column-footer"?: (scope: { column: KanbanBoardColumn }) => unknown;
+  }>
+>();
+useBlockSlots(["actions", "empty-column", "card-content", "column-actions", "column-footer"]);
 const attrs = useAttrs();
 const id = useId();
 const titleId = `${id}title`;

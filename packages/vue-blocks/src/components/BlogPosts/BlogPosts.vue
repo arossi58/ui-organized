@@ -25,6 +25,7 @@ import BlockEntry from "../../internal/BlockEntry.vue";
 import BlockHeader from "../../internal/BlockHeader.vue";
 import Section from "../Section/Section.vue";
 import type { BlockHeadingLevel, BlogPostsProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<BlogPostsProps>(), {
@@ -33,11 +34,14 @@ const props = withDefaults(defineProps<BlogPostsProps>(), {
   align: "start",
   as: "section",
 });
-const slots = defineSlots<{
-  actions?: () => unknown;
-  "no-posts"?: () => unknown;
-  footer?: () => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    "no-posts"?: () => unknown;
+    footer?: () => unknown;
+  }>
+>();
+useBlockSlots(["actions", "no-posts", "footer"]);
 const attrs = useAttrs();
 const titleId = useId();
 

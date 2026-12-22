@@ -45,7 +45,7 @@
     type CalendarDayEvent,
   } from "@ui-organized/blocks-core";
   import { announcement } from "../../internal/announce.svelte.js";
-  import { heldValue } from "../../internal/held.svelte.js";
+  import { heldValue, keptValue } from "../../internal/held.svelte.js";
   import type { EventCalendarEvent, EventCalendarProps, EventCalendarView } from "../../types.js";
 
   let {
@@ -91,6 +91,10 @@
     ...rest
   }: EventCalendarProps<Event> = $props();
 
+  // The view and date moved to, kept past a change to a spread caller's props.
+  const keptView = keptValue(() => view, (next) => (view = next));
+  const keptDate = keptValue(() => date, (next) => (date = next));
+
   const titleId = $props.id();
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
 
@@ -105,20 +109,20 @@
   const offered = $derived(
     views.length > 0 ? views : (EVENT_CALENDAR_VIEWS as EventCalendarView[]),
   );
-  const shown = $derived(calendarView(view ?? initialView, views));
-  const anchor = $derived(calendarDatePart(date ?? initialDate ?? ""));
+  const shown = $derived(calendarView(keptView.current ?? initialView, views));
+  const anchor = $derived(calendarDatePart(keptDate.current ?? initialDate ?? ""));
   const range = $derived(calendarRange(shown, anchor, weekStartsOn));
   const rangeTitle = $derived(formatTitle(range));
   const rangeKey = $derived(`${range.view}|${range.date}|${range.start}|${range.end}`);
 
   function changeView(next: EventCalendarView) {
     if (next === shown) return;
-    view = next;
+    keptView.current = next;
     onViewChange?.(next);
   }
   function changeDate(next: string) {
     if (next === anchor) return;
-    date = next;
+    keptDate.current = next;
     onDateChange?.(next);
   }
   // The switch's value: still the block's to decide, so a view the caller

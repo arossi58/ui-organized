@@ -11,6 +11,7 @@
   import "@ui-organized/core/components/Input/InputAffix.css";
   import { onMount, type Snippet } from "svelte";
   import { trackFocusModality } from "@ui-organized/core/focus-modality";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   // Text fields read pointer vs keyboard for a quiet focus state on click.
   onMount(() => trackFocusModality());
@@ -30,6 +31,9 @@
     endAddon,
     ...inputProps
   }: InputProps = $props();
+
+  // The text typed here, kept past a change to a spread caller's props.
+  const kept = keptValue(() => value, (next) => (value = next));
 
   const iconSize = $derived(CONTROL_ICON_SIZE[size ?? "md"]);
   const hasIcons = $derived(startIcon != null || endIcon != null);
@@ -58,7 +62,7 @@
       endIcon != null && "field__control--affix-end",
     )}
     {required}
-    bind:value
+    bind:value={kept.get, kept.set}
     {...inputProps}
     {...describedBy ? { "aria-describedby": describedBy } : {}}
   />

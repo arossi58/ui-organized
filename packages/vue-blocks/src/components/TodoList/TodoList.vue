@@ -38,6 +38,7 @@ import { useAnnouncement } from "../../internal/announce.js";
 import { hostAttrs, namedByCaller } from "../../internal/host.js";
 import { BlockHost } from "../../internal/BlockHost.js";
 import type { TodoListFilter, TodoListProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 /** What the empty state's first tab stop may be. */
 const FOCUSABLE =
@@ -59,11 +60,14 @@ const emit = defineEmits<{
   filterChange: [filter: TodoListFilter];
   clearCompleted: [];
 }>();
-const slots = defineSlots<{
-  actions?: () => unknown;
-  empty?: () => unknown;
-  "empty-filtered"?: () => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    empty?: () => unknown;
+    "empty-filtered"?: () => unknown;
+  }>
+>();
+useBlockSlots(["actions", "empty", "empty-filtered"]);
 const attrs = useAttrs();
 const titleId = useId();
 

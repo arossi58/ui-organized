@@ -82,6 +82,41 @@ export function readChartTheme(element: Element): ChartTheme {
   return theme;
 }
 
+let warnedNoColours = false;
+
+/**
+ * Warn, once a page, when a chart mounts under a theme with no chart colours
+ * (#222). A theme exported before the charts existed defines the components'
+ * tokens but no `--color-chart-*`, and the marks read those with no fallback,
+ * so every series draws black, or not at all, and nothing says why.
+ *
+ * Only under a theme: `--color-border-primary`, which every theme defines and
+ * the charts read too, has a value. Without one nothing on the page is styled,
+ * and that needs no explaining (nor does a unit test that loads no CSS).
+ */
+export function warnIfNoChartColours(element: Element): void {
+  if (warnedNoColours || !isDevelopment()) return;
+  const style = styleOf(element);
+  if (!style?.getPropertyValue("--color-border-primary").trim()) return;
+  if (style.getPropertyValue("--color-chart-1").trim()) return;
+  warnedNoColours = true;
+  console.warn(
+    "@ui-organized/charts: the theme defines no chart colours (--color-chart-1 is unset), so " +
+      "every series draws black, or not at all. Export the theme again from the Theme Builder, " +
+      "or define the --color-chart-* tokens the charts' token-contract.json lists.",
+  );
+}
+
+/** Test seam: lets a test see the first warning more than once. */
+export function resetChartColourWarning(): void {
+  warnedNoColours = false;
+}
+
+function isDevelopment(): boolean {
+  const g = globalThis as { process?: { env?: Record<string, string | undefined> } };
+  return g.process?.env?.NODE_ENV !== "production";
+}
+
 /** Everything a redraw depends on, as one comparable string. */
 export function chartThemeSignature(element: Element): string {
   const style = styleOf(element);

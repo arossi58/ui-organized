@@ -16,9 +16,10 @@
   import { glyph } from "../../icons/glyph.js";
   import type { PromptInputProps } from "./PromptInput.types.js";
   import "@ui-organized/core/components/PromptInput/PromptInput.css";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let {
-    value = $bindable(""),
+    value = $bindable(),
     onValueChange,
     onSubmit,
     onStop,
@@ -37,6 +38,12 @@
     ...rest
   }: PromptInputProps = $props();
 
+  // Kept as well as written, so a change to a spread caller's props can't undo
+  // it. No `""` default on the prop: Svelte would hand that back in place of a
+  // missing value, and the draft would be lost all the same.
+  const kept = keptValue(() => value, (next) => (value = next));
+  const text = $derived(kept.current ?? "");
+
   const SEND = glyph("arrow-up");
   const STOP = glyph("stop");
   let textarea: HTMLTextAreaElement;
@@ -46,7 +53,7 @@
   // Nothing to send: the button looks disabled, but with `aria-disabled` rather
   // than `disabled`, so a reader on Stop keeps their focus when the reply ends
   // and it turns back into an empty Send. `submit` ignores the press.
-  const empty = $derived(!disabled && !busy && !canSubmitPrompt(value, status));
+  const empty = $derived(!disabled && !busy && !canSubmitPrompt(text, status));
 
   // Text fields read pointer vs keyboard for a quiet focus state on click.
   onMount(() => trackFocusModality());
@@ -62,19 +69,19 @@
   // A value set from code (cleared after sending, or bound) fires no `input`
   // event: measure it once it's in the DOM.
   $effect(() => {
-    void value;
+    void text;
     void maxRows;
     sizer?.update();
   });
 
   function setValue(next: string) {
-    value = next;
+    kept.current = next;
     onValueChange?.(next);
   }
 
   function submit() {
-    if (!canSubmitPrompt(value, status, disabled)) return;
-    onSubmit?.(value);
+    if (!canSubmitPrompt(text, status, disabled)) return;
+    onSubmit?.(text);
     setValue("");
   }
 
@@ -119,7 +126,7 @@
     rows="1"
     enterkeyhint="send"
     {disabled}
-    {value}
+    value={text}
     oninput={(event) => setValue(event.currentTarget.value)}
     onkeydown={handleKeyDown}
   ></textarea>

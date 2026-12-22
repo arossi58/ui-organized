@@ -9,7 +9,12 @@ const DEFAULT = propsOf(EVENT_CALENDAR_CASES, "default");
 const TODAY = propsOf(EVENT_CALENDAR_CASES, "today");
 const MORE = propsOf(EVENT_CALENDAR_CASES, "maxEventsPerDay/1");
 
-/** The live region is filled after a move, never on mount. */
+/**
+ * The live region is filled after a move, never on mount, and every move waits
+ * for it, a change of view included. React fills it in an effect, one render
+ * after the move itself, so a scenario that waits only for the new view can
+ * capture React's region still empty while the other three have the range.
+ */
 const ANNOUNCED = ".block-event-calendar__status:not(:empty)";
 
 /**
@@ -83,6 +88,7 @@ const scenarios: BrowserScenario[] = [
       { do: "click", target: segment("week") },
       { do: "wait", target: `${segment("week")}${CLICKED}` },
       { do: "wait", target: ".block-event-calendar--week" },
+      { do: "wait", target: ANNOUNCED },
       { do: "awaitFocus", target: part("segment-group", "item") },
     ],
     regions: ["#mount"],
@@ -97,6 +103,7 @@ const scenarios: BrowserScenario[] = [
       { do: "awaitFocus", target: part("segment-group", "item") },
       { do: "press", key: "ArrowRight" },
       { do: "wait", target: ".block-event-calendar--week" },
+      { do: "wait", target: ANNOUNCED },
     ],
     regions: ["#mount"],
   },
@@ -111,6 +118,7 @@ const scenarios: BrowserScenario[] = [
       { do: "awaitFocus", target: part("segment-group", "item") },
       { do: "press", key: "ArrowLeft" },
       { do: "wait", target: ".block-event-calendar--week" },
+      { do: "wait", target: ANNOUNCED },
     ],
     regions: ["#mount"],
   },
@@ -122,6 +130,7 @@ const scenarios: BrowserScenario[] = [
     steps: [
       { do: "click", target: ".block-event-calendar__more" },
       { do: "wait", target: ".block-event-calendar--day" },
+      { do: "wait", target: ANNOUNCED },
       { do: "awaitFocus", target: ".block-event-calendar__range" },
     ],
     regions: ["#mount"],
@@ -134,6 +143,7 @@ const scenarios: BrowserScenario[] = [
     steps: [
       { do: "click", target: ".block-event-calendar__more" },
       { do: "wait", target: ".block-event-calendar--day" },
+      { do: "wait", target: ANNOUNCED },
       { do: "awaitFocus", target: ".block-event-calendar__range" },
     ],
     regions: ["#mount"],

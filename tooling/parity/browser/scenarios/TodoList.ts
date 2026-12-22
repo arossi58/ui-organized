@@ -31,6 +31,13 @@ const SUBMIT = '.block-todo-list__add button[type="submit"]';
 const CLEAR = ".block-todo-list__clear";
 const EMPTY = ".block-todo-list__empty";
 const STATUS = ".block-todo-list__status";
+/**
+ * Every change the fixture reports (a tick, a remove, an add, a clear) waits
+ * for the status line. React fills it in an effect, one render after the
+ * change itself, so a scenario that waits only for the change can capture
+ * React's line still empty while the other three have the text.
+ */
+const ANNOUNCED = `${STATUS}:not(:empty)`;
 const HELD = propsOf(TODO_LIST_CASES, "held");
 
 const list = (
@@ -51,7 +58,7 @@ const scenarios: BrowserScenario[] = [
       { do: "click", target: `${task("room")} label.checkbox` },
       { do: "wait", target: `${box("room")}${CLICKED}` },
       { do: "wait", target: `${task("room")}[data-completed]` },
-      { do: "wait", target: `${STATUS}:not(:empty)` },
+      { do: "wait", target: ANNOUNCED },
     ],
   }),
   list({
@@ -61,7 +68,7 @@ const scenarios: BrowserScenario[] = [
       { do: "click", target: `${task("agenda")} label.checkbox` },
       { do: "wait", target: `${task("agenda")}:not([data-completed])` },
       { do: "wait", target: `${box("agenda")}[data-state="unchecked"][data-hover]` },
-      { do: "wait", target: `${STATUS}:not(:empty)` },
+      { do: "wait", target: ANNOUNCED },
     ],
   }),
   list({
@@ -99,6 +106,7 @@ const scenarios: BrowserScenario[] = [
       { do: "click", target: `${task("room")} label.checkbox` },
       { do: "awaitHidden", target: task("room") },
       { do: "awaitFocus", target: remove("invites") },
+      { do: "wait", target: ANNOUNCED },
     ],
   }),
   list({
@@ -108,7 +116,7 @@ const scenarios: BrowserScenario[] = [
       { do: "click", target: remove("room") },
       { do: "awaitHidden", target: task("room") },
       { do: "awaitFocus", target: remove("invites") },
-      { do: "wait", target: `${STATUS}:not(:empty)` },
+      { do: "wait", target: ANNOUNCED },
     ],
   }),
   list({
@@ -119,6 +127,7 @@ const scenarios: BrowserScenario[] = [
       { do: "click", target: remove("invites") },
       { do: "awaitHidden", target: task("invites") },
       { do: "awaitFocus", target: remove("room") },
+      { do: "wait", target: ANNOUNCED },
     ],
   }),
   list({
@@ -131,6 +140,7 @@ const scenarios: BrowserScenario[] = [
       { do: "awaitHidden", target: task("lunch") },
       { do: "awaitFocus", target: remove("room") },
       { do: "awaitHidden", target: CLEAR },
+      { do: "wait", target: ANNOUNCED },
     ],
   }),
   list({
@@ -144,7 +154,7 @@ const scenarios: BrowserScenario[] = [
       { do: "press", key: "Enter" },
       { do: "wait", target: task("new-4") },
       { do: "awaitFocus", target: FIELD },
-      { do: "wait", target: `${STATUS}:not(:empty)` },
+      { do: "wait", target: ANNOUNCED },
     ],
   }),
   list({
@@ -167,6 +177,7 @@ const scenarios: BrowserScenario[] = [
       { do: "click", target: remove("room") },
       { do: "awaitHidden", target: task("room") },
       { do: "awaitFocus", target: remove("invites") },
+      { do: "wait", target: ANNOUNCED },
     ],
   }),
   list({

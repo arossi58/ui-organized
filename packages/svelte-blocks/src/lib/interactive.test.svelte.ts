@@ -579,6 +579,35 @@ describe("LogoCloud", () => {
     expect(control.getAttribute("aria-label")).toBe("Play marquee");
     expect(marquee.hasAttribute("data-paused")).toBe(true);
   });
+
+  // #221: `itemLogo` was required, so a LogoCloud given only data threw.
+  it("draws each logo's own `logo` without `itemLogo`: a string as text, a snippet as markup", () => {
+    const logos: LogoCloudItem[] = [
+      { name: "Ottermill", logo: "Ottermill wordmark" },
+      { name: "Quillworks", logo: markup('<img src="/quillworks.svg" alt="">') },
+      { name: "Brightfern" },
+    ];
+    const root = render(LogoCloud<LogoCloudItem>, { logos });
+    const marks = all(root, "li > span.block-logo-cloud__logo");
+    expect(marks.map((m) => m.getAttribute("aria-label"))).toEqual(logos.map((l) => l.name));
+    expect(marks.map((m) => m.innerHTML.replace(/<!--[\s\S]*?-->/g, ""))).toEqual([
+      "Ottermill wordmark",
+      '<img src="/quillworks.svg" alt="">',
+      "",
+    ]);
+  });
+
+  it("draws a logo's own `logo` in every copy a marquee draws", () => {
+    const logos: LogoCloudItem[] = LOGOS.map(({ name }) => ({ name, logo: `${name} wordmark` }));
+    const root = render(LogoCloud<LogoCloudItem>, { variant: "marquee", logos });
+    const copies = all(root, part("marquee", "content"));
+    expect(copies.length).toBeGreaterThan(0);
+    for (const copy of copies) {
+      expect(all(copy, ".block-logo-cloud__logo").map(text)).toEqual(
+        logos.map((l) => `${l.name} wordmark`),
+      );
+    }
+  });
 });
 
 // ── Testimonials ────────────────────────────────────────────────────────────

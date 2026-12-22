@@ -24,6 +24,7 @@ import { FeaturedIconFixture } from "./featured-icon.fixture.js";
 import { FieldFixture } from "./field.fixture.js";
 import { FieldErrorFixture } from "./field-error.fixture.js";
 import { FieldsetFixture } from "./fieldset.fixture.js";
+import { LabelFixture } from "./label.fixture.js";
 import { FileUploadFixture } from "./file-upload.fixture.js";
 import { HoverCardFixture } from "./hover-card.fixture.js";
 import { IconFixture } from "./icon.fixture.js";
@@ -227,6 +228,7 @@ export const ANGULAR_FIXTURES: Record<string, Type<unknown>> = {
   Field: FieldFixture,
   FieldError: FieldErrorFixture,
   Fieldset: FieldsetFixture,
+  Label: LabelFixture,
   FileUpload: FileUploadFixture,
   HoverCard: HoverCardFixture,
   Icon: IconFixture,

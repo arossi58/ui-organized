@@ -14,7 +14,6 @@ import type {
   ChartGaugeShape,
   ChartHistogramBins,
   ChartHistogramVariant,
-  ChartIndexFormat,
   ChartMapProjection,
   ChartMapVariant,
   ChartRadialVariant,
@@ -28,15 +27,38 @@ import type {
   ChartTextSize,
   ChartPalette,
   ChartTopology,
-  ChartValueFormat,
   ChartView,
   ChartWaterfallKind,
   ChartZoomRange,
   DistributionLabels,
-  GanttDateFormat,
   SparklineColor,
   TreeOrientation,
 } from "@ui-organized/charts-core";
+
+/*
+ * The format props' types, declared here rather than imported from charts-core.
+ *
+ * Vue's compiler turns each prop's TypeScript type into a runtime check, and it
+ * cannot resolve the global `Intl` types: charts-core's
+ * `Intl.NumberFormatOptions | ((value: number) => string)` compiled to
+ * `{ type: Function }`, so every object format (`{ style: "currency" }`, the
+ * form the README shows) drew a "type check failed" warning, though it
+ * rendered right (issue #219). An interface of this file's own compiles to
+ * `Object`. They add nothing, and `charts.test.ts` checks the three still
+ * equal charts-core's.
+ */
+interface NumberFormatOptions extends Intl.NumberFormatOptions {}
+interface DateTimeFormatOptions extends Intl.DateTimeFormatOptions {}
+
+/** Options for `Intl.NumberFormat`, or a function returning the text. */
+export type ChartValueFormat = NumberFormatOptions | ((value: number) => string);
+/** Options for `Intl.DateTimeFormat` or `Intl.NumberFormat`, or a function returning the text. */
+export type ChartIndexFormat =
+  | DateTimeFormatOptions
+  | NumberFormatOptions
+  | ((value: unknown) => string);
+/** Options for `Intl.DateTimeFormat`, or a function returning the text. */
+export type GanttDateFormat = DateTimeFormatOptions | ((value: Date) => string);
 
 /**
  * What every framed chart takes. The same names as React's; `hiddenSeries` and
@@ -993,7 +1015,6 @@ export type {
   ChartGaugeShape,
   ChartHistogramBins,
   ChartHistogramVariant,
-  ChartIndexFormat,
   ChartMapProjection,
   ChartMapVariant,
   ChartRadialVariant,
@@ -1003,10 +1024,8 @@ export type {
   ChartSeries,
   ChartSeriesBand,
   ChartTopology,
-  ChartValueFormat,
   ChartView,
   ChartWaterfallKind,
   ChartZoomRange,
-  GanttDateFormat,
   SparklineColor,
 };

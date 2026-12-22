@@ -472,8 +472,9 @@ export function ThemingPage() {
         <DocsSection title="What a theme has to define">
           <p>
             The same list ships as <code>token-contract.json</code> inside{" "}
-            <code>@ui-organized/core</code>, which every library installs. It is what the CLI
-            diffs your theme against before applying it. Check a theme yourself at any time:
+            <code>@ui-organized/core</code>, which every library installs, and in the library
+            itself, as <code>@ui-organized/{framework}/token-contract.json</code>. It is what the
+            CLI diffs your theme against before applying it. Check a theme yourself at any time:
           </p>
           <CodeBlock code={cliCheck(framework)} language="sh" />
           <div className={styles.tableWrap}>
@@ -516,7 +517,14 @@ export function ThemingPage() {
               </tbody>
             </table>
           </div>
-
+          <p>
+            Charts, blocks and the data table read tokens of their own, and each ships its list
+            the same way: <code>@ui-organized/{framework}-charts/token-contract.json</code>,{" "}
+            <code>-blocks</code> and <code>-table</code>. The charts' colours are in theirs, the{" "}
+            <code>--color-chart-*</code> tokens. A theme exported before the charts existed has
+            none of them, so every series draws black, or not at all, and the first chart to mount
+            warns about it. Export the theme again to add them.
+          </p>
         </DocsSection>
 
         <DocsSection title="Typefaces are not loaded by the theme">

@@ -35,6 +35,7 @@ import { hostAttrs } from "../../internal/host.js";
 import { BlockHost } from "../../internal/BlockHost.js";
 import FiltersBody from "./FiltersBody.vue";
 import type { CategoryFiltersProps, CategoryFiltersValue } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 /** The panel in place, and the Sheet: each holds the filters, and focus stays in the one it was in. */
 const SCOPE = ".block-category-filters__panel, .block-category-filters__sheet";
@@ -42,6 +43,7 @@ const TITLE = ".block-category-filters__title";
 const CHIP_REMOVE = ".block-category-filters__chip .tag__remove";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["default"]);
 const props = withDefaults(defineProps<CategoryFiltersProps>(), {
   variant: "responsive",
   headingLevel: 2,

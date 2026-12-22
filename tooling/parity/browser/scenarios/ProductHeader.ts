@@ -1,11 +1,4 @@
-import {
-  CLICKED,
-  HIDDEN_SELECT_TEXT,
-  part,
-  staticScenarios,
-  type BrowserScenario,
-  type Step,
-} from "./scenario.js";
+import { CLICKED, part, staticScenarios, type BrowserScenario, type Step } from "./scenario.js";
 import { propsOf } from "../fixtures/blockMarketing.js";
 import { PRODUCT_HEADER_CASES } from "../fixtures/blockProductHeader.js";
 
@@ -176,10 +169,6 @@ const compared: BrowserScenario[] = [
   },
 ];
 
-/** Any ProductHeader scenario may hold a Select option: see HIDDEN_SELECT_TEXT. */
-const scenarios: BrowserScenario[] = compared.map((scenario) => ({
-  ...scenario,
-  allowTextIn: [HIDDEN_SELECT_TEXT],
-}));
+const scenarios: BrowserScenario[] = compared;
 
 export default scenarios;

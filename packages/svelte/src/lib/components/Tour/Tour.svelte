@@ -5,7 +5,6 @@
 -->
 <script lang="ts">
   import { Tour as ArkTour, useTour, Portal } from "@ark-ui/svelte";
-  import { untrack } from "svelte";
   import { clsx } from "clsx";
   import {
     defaultTourActions,
@@ -96,11 +95,21 @@
      which is why the machine is read untracked. Tracked, every Next or close
      re-ran it against a prop that had not caught up yet (or that the caller
      never updates), and it put the tour back on the prop's step: React had the
-     same race, and its fix is the same. */
+     same race, and its fix is the same.
+
+     It drives the machine a microtask later, once Svelte has finished running
+     effects. zag commits the step at once with `flushSync`, and Svelte 6
+     ignores a `flushSync` called while effects are running (5.61 already warns
+     about it in dev, as `flush_sync_ignored`), so starting the tour from in
+     here would leave the step to land whenever the next update did. Being
+     outside any effect, the microtask reads the machine untracked anyway. A
+     change of prop or an unmount before it runs cancels it. */
   $effect(() => {
     const id = stepId;
-    untrack(() => {
-      if (id == null) return;
+    if (id == null) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
       const api = tour();
       if (!api.isValidStep(id)) return;
       if (api.open) {
@@ -109,6 +118,9 @@
         api.start(id);
       }
     });
+    return () => {
+      cancelled = true;
+    };
   });
 
   /* A tooltip step's backdrop spans the document, the space zag measures its
