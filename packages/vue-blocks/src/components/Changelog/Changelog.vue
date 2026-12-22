@@ -26,6 +26,7 @@ import Section from "../Section/Section.vue";
 import ChangelogKind from "./ChangelogKind.vue";
 import ChangelogLine from "./ChangelogLine.vue";
 import type { ChangelogProps, ChangelogRelease } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<ChangelogProps>(), {
@@ -36,11 +37,14 @@ const props = withDefaults(defineProps<ChangelogProps>(), {
   align: "start",
   as: "section",
 });
-const slots = defineSlots<{
-  actions?: () => unknown;
-  footer?: () => unknown;
-  "release-content"?: (scope: { release: ChangelogRelease; index: number }) => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    footer?: () => unknown;
+    "release-content"?: (scope: { release: ChangelogRelease; index: number }) => unknown;
+  }>
+>();
+useBlockSlots(["actions", "footer", "release-content"]);
 const attrs = useAttrs();
 const titleId = useId();
 

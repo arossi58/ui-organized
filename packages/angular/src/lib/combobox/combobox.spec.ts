@@ -2,6 +2,7 @@ import {
   Component,
   ViewChild,
   isSignal,
+  type Type,
   provideZonelessChangeDetection,
   signal,
 } from "@angular/core";
@@ -38,6 +39,16 @@ class Host {
   readonly control = new FormControl<string | null>(null);
 }
 
+/** No form: one would write its own value, `null`, over the input's. */
+@Component({
+  standalone: true,
+  imports: [UioCombobox],
+  template: `<div uioCombobox></div>`,
+})
+class PlainHost {
+  @ViewChild(UioCombobox, { static: true }) combobox!: UioCombobox;
+}
+
 describe("UioCombobox", () => {
   /**
    * Destroyed by hand between tests, because the popup is not under the host.
@@ -58,9 +69,14 @@ describe("UioCombobox", () => {
     TestBed.resetTestingModule();
   });
 
-  const render = (props: Record<string, unknown> = {}) => {
-    const fixture = TestBed.createComponent(Host);
+  const render = <T extends Host | PlainHost = Host>(
+    props: Record<string, unknown> = {},
+    before?: (host: T) => void,
+    component: Type<T> = Host as Type<T>,
+  ) => {
+    const fixture = TestBed.createComponent(component);
     live.push(fixture);
+    before?.(fixture.componentInstance);
     const instance = fixture.componentInstance.combobox as unknown as Record<string, unknown>;
     // A signal is taken as-is, so a test can change the list after mount.
     const options = props["options"] ?? FRUIT;
@@ -194,6 +210,39 @@ describe("UioCombobox", () => {
     expect(labels()).toEqual(["Banana"]);
     expect(items()[0]!.getAttribute("data-state")).toBe("checked");
     expect(items()[0]!.getAttribute("data-highlighted")).toBe("");
+  });
+
+  /**
+   * The label a combobox starts with is not a query (#217). The other three
+   * filter on Ark's `onInputValueChange`, which zag does not fire for the text
+   * it starts with, so they open onto every option; Angular filtered by the
+   * text itself and opened onto the chosen one alone.
+   */
+  describe("when it starts with a value", () => {
+    it("opens onto every option, the chosen one checked", () => {
+      const { input, items, labels, open } = render({ value: "b" }, undefined, PlainHost);
+      expect(input.value).toBe("Banana");
+      open();
+      expect(labels()).toEqual(["Apple", "Banana", "Cherry"]);
+      expect(items()[1]!.getAttribute("data-state")).toBe("checked");
+    });
+
+    it("does the same for a value a form starts it with", () => {
+      const { input, labels, open } = render({}, (host) => host.control.setValue("b"));
+      expect(input.value).toBe("Banana");
+      open();
+      expect(labels()).toEqual(["Apple", "Banana", "Cherry"]);
+    });
+
+    it("still filters by what is typed, and by a choice made since", () => {
+      const { fixture, items, labels, open, type } = render({ value: "b" }, undefined, PlainHost);
+      type("ap");
+      expect(labels()).toEqual(["Apple"]);
+      items()[0]!.click();
+      fixture.detectChanges();
+      open();
+      expect(labels()).toEqual(["Apple"]);
+    });
   });
 
   it("takes a value from the form and puts its label in the box", () => {

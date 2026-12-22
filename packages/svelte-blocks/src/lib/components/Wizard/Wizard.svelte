@@ -201,7 +201,15 @@
             {/if}
           </div>
           {#key current.id}
-            <div class="block-wizard__content">{@render stepContent?.(current, index)}</div>
+            <div class="block-wizard__content">
+              {#if stepContent}
+                {@render stepContent(current, index)}
+              {:else if typeof current.content === "function"}
+                {@render current.content()}
+              {:else}
+                {current.content}
+              {/if}
+            </div>
           {/key}
           <div class="block-wizard__footer">
             {#if footer}

@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-21T17:22:14.640Z",
+  "syncedAt": "2026-12-22T01:29:03.481Z",
   "projectUrl": "https://github.com/users/arossi58/projects/2",
   "doneOverflowUrl": "https://github.com/users/arossi58/projects/2/views/1?filterQuery=status%3ADone",
   "columns": [
@@ -94,6 +94,15 @@
           ]
         },
         {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9I0",
+          "title": "angular: closed overlays are mounted differently from React/Vue/Svelte",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/216",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
           "id": "PVTI_lAHOAd2RT84BaZqpzhTH9I8",
           "title": "angular: Combobox filters the open list by its initial value",
           "type": "development",
@@ -121,6 +130,33 @@
           ]
         },
         {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9Lk",
+          "title": "vue: React spellings silently do nothing (slots, defaultValues, style)",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/220",
+          "labels": [
+            "enhancement"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9MI",
+          "title": "LogoCloud and Wizard need scoped slots in Vue/Svelte; Svelte LogoCloud throws without one",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/221",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9NI",
+          "title": "Charts, blocks and table ship no token contract; missing chart colours draw black silently",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/222",
+          "labels": [
+            "enhancement"
+          ]
+        },
+        {
           "id": "PVTI_lAHOAd2RT84BaZqpzhTH9OU",
           "title": "kanbanMove isn't exported from svelte-blocks or angular-blocks",
           "type": "development",
@@ -137,6 +173,74 @@
           "labels": [
             "bug"
           ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9P8",
+          "title": "Unregistered icon names render nothing with no production warning",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/226",
+          "labels": [
+            "enhancement"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCOA",
+          "title": "Charts in right-to-left: reference label and axis labels overflow",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/232",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCOU",
+          "title": "angular: DataTable throws when switching from cards back to table",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/233",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCQg",
+          "title": "ResizeObserver loop errors (reported as uncaught errors in Safari)",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/236",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhThjDs",
+          "title": "Angular: clicking accordion, radio and switch controls doesn't focus them in Safari/WebKit",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/239",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTi370",
+          "title": "Vue Editable warns: innerHTML prop on <span> will override its children",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/251",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTljyQ",
+          "title": "Svelte blocks lose their own state when props are passed as a spread (AuthForm clears typed values, TodoList filter resets)",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/261",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTlj0Q",
+          "title": "Svelte Gallery lightbox returns focus to the wrong image after images change",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/263",
+          "labels": []
         }
       ]
     },

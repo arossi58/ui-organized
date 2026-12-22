@@ -4,4 +4,4 @@
   let { removable = false, ...props }: Record<string, any> = $props();
 </script>
 
-<Tag {...props} onremove={removable ? () => {} : undefined}>Label</Tag>
+<Tag {...props} onRemove={removable ? () => {} : undefined}>Label</Tag>

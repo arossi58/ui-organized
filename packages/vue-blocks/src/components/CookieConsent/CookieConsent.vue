@@ -34,8 +34,10 @@ import { BlockHost } from "../../internal/BlockHost.js";
 import { hostAttrs, namedByCaller } from "../../internal/host.js";
 import ConsentCategories from "./ConsentCategories.vue";
 import type { Consent, ConsentSource, CookieConsentProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["message"]);
 // `open` defaults to undefined: Vue casts an absent Boolean prop to false,
 // which would read as controlled and closed.
 const props = withDefaults(defineProps<CookieConsentProps>(), {

@@ -11,6 +11,10 @@
 export { UioSection } from "./lib/section";
 export { UioContainer } from "./lib/container";
 export { UioGrid } from "./lib/grid";
+// The container-query breakpoints the blocks lay out by and the widest each
+// Container `width` gets: the stylesheet's values, for an app sizing its own
+// content to match.
+export { BLOCK_BREAKPOINTS, BLOCK_WIDTHS } from "@ui-organized/blocks-core";
 export {
   UioSplitSection,
   UioSplitSectionMedia,
@@ -207,6 +211,8 @@ export {
   UioServiceStatusFooter,
   UioServiceStatusNoIncidents,
 } from "./lib/service-status";
+// The worst of several services' states, for a page working out its banner's.
+export { worstServiceState } from "@ui-organized/blocks-core";
 export type {
   AuthField,
   AuthFooterLink,
@@ -579,6 +585,9 @@ export {
   UioKanbanBoardColumnFooter,
   UioKanbanBoardEmptyColumn,
 } from "./lib/kanban-board";
+// The caller applies a move with the same function the board makes it with:
+// `(cardMove)="columns.set(kanbanMove(columns(), …)!.columns)"`.
+export { kanbanMove } from "@ui-organized/blocks-core";
 export type {
   KanbanBoardCard,
   KanbanBoardCardContext,

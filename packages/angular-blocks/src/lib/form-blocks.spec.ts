@@ -662,6 +662,21 @@ const disabledSteps = (all: (selector: string) => HTMLElement[]) =>
   all(".steps__trigger").map((t) => t.getAttribute("aria-disabled") === "true");
 
 describe("UioWizard", () => {
+  // #221: without the template each step's own `content` is drawn, as React draws it.
+  it("draws each step's own `content` without a template: text, or a TemplateRef", async () => {
+    const { el, submit } = await render(
+      `<ng-template #fields><input name="name" /></ng-template>
+      <section uioWizard ${WIZARD} [steps]="[
+        { id: 'account', title: 'Account', content: 'Account fields' },
+        { id: 'profile', title: 'Profile', content: fields },
+      ]"></section>`,
+    );
+    expect(text(el(".block-wizard__content"))).toBe("Account fields");
+    await submit(el("form"));
+    expect(text(el(".block-wizard__step-title"))).toBe("Profile");
+    expect(el('.block-wizard__content input[name="name"]')).not.toBeNull();
+  });
+
   it("renders React's defaults: stacked, linear, the first step, no Back", async () => {
     const { el, all } = await render(
       `<section uioWizard title="Set up" ${WIZARD} [steps]="v.steps()">${CONTENT}</section>`,

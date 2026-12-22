@@ -13,19 +13,6 @@ const spec: ParitySpec = {
   // native select are all rendered in place, and all three carry ARIA that
   // OMIT_ARIA is responsible for.
   exclude: '[data-scope="select"][data-part="positioner"]',
-  allowTextIn: [
-    {
-      selector: "select option",
-      reason:
-        "Ark Vue's HiddenSelect renders an option's text as \"Apple > \" where " +
-        "Ark React renders \"Apple\" — it stringifies through the collection's " +
-        "path join. The element is the hidden native select, which exists only " +
-        "so the value is submitted with a form: it is aria-hidden and visually " +
-        "hidden, the submitted value is the option's `value` rather than its " +
-        "text, and no user or screen reader ever encounters the difference. " +
-        "The assertion below fails if that element ever stops being aria-hidden.",
-    },
-  ],
   cases: (() => {
     const options = [
       { value: "a", label: "Apple" },

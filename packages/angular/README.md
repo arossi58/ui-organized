@@ -89,6 +89,11 @@ The subpath is the only module that touches `@ng-icons/lucide`, so the two packs
 you didn't choose are never resolved — not at install, not at build. Forget the
 import and the icon renders nothing and logs the line to add.
 
+A name nobody registered renders nothing too, and logs which name, in
+production as well. Names are the icon library's own. Coming from
+`@ui-organized/react` 5.x's names, such as `settings` or `alert-triangle`? React's
+README has [each of them in every library](../react/README.md#names-from-5x).
+
 `provideIconConfig` accepts a signal as well as a plain object, so a theme
 switcher flipping `style` to `"solid"` re-renders every icon below it:
 
@@ -142,6 +147,16 @@ they control:
 
 Form controls implement `ControlValueAccessor`, so `[(ngModel)]` and
 `[formControl]` work without a wrapper.
+
+Outputs are React's callbacks without the `on`: `onValueChange` is
+`(valueChange)`, `onRemove` is `(remove)`. Angular cannot tell whether an output
+has a listener, so where React shows a control because a callback is given,
+Angular asks for an input as well: a Tag or Chip renders its remove button for
+`[removable]="true"`, and `(remove)` alone renders none.
+
+```html
+<span uioTag removable removeLabel="Remove Design" (remove)="drop('design')">Design</span>
+```
 
 ## Theming
 

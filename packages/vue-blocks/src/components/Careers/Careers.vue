@@ -32,6 +32,7 @@ import BlockHeader from "../../internal/BlockHeader.vue";
 import BlockLink from "../../internal/BlockLink.vue";
 import Section from "../Section/Section.vue";
 import type { CareersJob, CareersProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 const below = (level: number) => Math.min(level + 1, 6);
 
@@ -50,11 +51,14 @@ const emit = defineEmits<{
   "update:department": [department: string | null];
   departmentChange: [department: string | null];
 }>();
-const slots = defineSlots<{
-  actions?: () => unknown;
-  "no-jobs"?: () => unknown;
-  footer?: () => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    "no-jobs"?: () => unknown;
+    footer?: () => unknown;
+  }>
+>();
+useBlockSlots(["actions", "no-jobs", "footer"]);
 const attrs = useAttrs();
 const titleId = useId();
 

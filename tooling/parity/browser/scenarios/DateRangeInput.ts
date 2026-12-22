@@ -1,4 +1,4 @@
-import { HIDDEN_SELECT_TEXT, openViaTrigger, part, type BrowserScenario } from "./scenario.js";
+import { openViaTrigger, part, type BrowserScenario } from "./scenario.js";
 
 /**
  * The two-month range calendar, and the band nothing else in this suite draws.
@@ -59,8 +59,6 @@ const scenarios: BrowserScenario[] = [
      * say so.
      */
     regions: [part("popover", "positioner"), "#mount"],
-    // Both year Selects' hidden native controls — see DateInput.ts.
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DateRangeInput",
@@ -95,7 +93,6 @@ const scenarios: BrowserScenario[] = [
      * end is asserted to reach it.
      */
     regions: [part("popover", "positioner")],
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DateRangeInput",
@@ -140,7 +137,6 @@ const scenarios: BrowserScenario[] = [
       { do: "wait", target: '.calendar__grid[aria-label="May 2024"]' },
     ],
     regions: [part("popover", "positioner")],
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DateRangeInput",
@@ -159,7 +155,6 @@ const scenarios: BrowserScenario[] = [
       { do: "wait", target: `${part("popover", "content")}[data-state="open"]` },
     ],
     regions: [part("popover", "positioner"), "#mount"],
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
 ];
 
@@ -180,7 +175,6 @@ scenarios.push(
     },
     steps: openViaTrigger("popover"),
     regions: [part("popover", "positioner"), "#mount"],
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DateRangeInput",

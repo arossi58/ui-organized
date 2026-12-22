@@ -32,8 +32,10 @@ import BlockHeader from "../../internal/BlockHeader.vue";
 import Section from "../Section/Section.vue";
 import GalleryFigure from "./GalleryFigure.vue";
 import type { GalleryProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["actions"]);
 const props = withDefaults(defineProps<GalleryProps>(), {
   headingLevel: 2,
   variant: "grid",

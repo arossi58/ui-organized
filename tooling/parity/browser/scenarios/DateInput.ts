@@ -1,4 +1,4 @@
-import { HIDDEN_SELECT_TEXT, openViaTrigger, part, type BrowserScenario } from "./scenario.js";
+import { openViaTrigger, part, type BrowserScenario } from "./scenario.js";
 
 /**
  * The calendar, which nothing has ever compared.
@@ -78,9 +78,6 @@ const scenarios: BrowserScenario[] = [
      * even while closed. Everything present in one capture is present in all.
      */
     regions: [part("popover", "positioner"), "#mount"],
-    // The year Select's hidden native control, whose option text Ark Vue
-    // stringifies as "2026 > ". Same allowance the Select scenarios carry.
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DateInput",
@@ -91,7 +88,6 @@ const scenarios: BrowserScenario[] = [
     // is not this month — `data-today` on none, which is the half of the claim
     // that would still pass if the attribute were written unconditionally.
     regions: [part("popover", "positioner"), "#mount"],
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DateInput",
@@ -105,7 +101,6 @@ const scenarios: BrowserScenario[] = [
     props: { label: "Start date", defaultValue: "2024-03-15", min: "2024-03-10", max: "2024-03-20" },
     steps: openViaTrigger("popover"),
     regions: [part("popover", "positioner")],
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DateInput",
@@ -125,7 +120,6 @@ const scenarios: BrowserScenario[] = [
       { do: "wait", target: '.calendar__grid[aria-label="April 2024"]' },
     ],
     regions: [part("popover", "positioner")],
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DateInput",
@@ -154,7 +148,6 @@ const scenarios: BrowserScenario[] = [
      * on a calendar that dismissed itself.
      */
     regions: [`.calendar ${part("select", "positioner")}`, part("popover", "positioner")],
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DateInput",
@@ -173,7 +166,6 @@ const scenarios: BrowserScenario[] = [
       { do: "wait", target: '.calendar__grid[aria-label="March 2025"]' },
     ],
     regions: [part("popover", "positioner")],
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DateInput",

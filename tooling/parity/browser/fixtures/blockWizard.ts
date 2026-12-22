@@ -71,7 +71,7 @@ type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 /** A step with its rich field: `content` renders as the `item-content` slot. */
 export type ParityWizardStep = BlockWizardStepData & { content: string };
 
-/** Slots: `actions`, `footer`. Item slot: `item-content`. Fixture-only: `validate`. */
+/** Slots: `actions`, `footer`. Item slot: `item-content`. Fixture-only: `validate`, `asData`. */
 export type WizardCaseProps = {
   title?: string;
   description?: string;
@@ -92,6 +92,11 @@ export type WizardCaseProps = {
   /** What `validateStep` answers. See "`validate`" above. */
   validate?: "pass" | "fail" | "pending";
   slots?: ParitySlots;
+  /**
+   * Each step's `content` as data, not a slot: React draws the string, and the
+   * other libraries, given no `item-content`, draw each step's own (#221).
+   */
+  asData?: boolean;
 };
 
 export const WIZARD_STEPS: ParityWizardStep[] = [
@@ -184,4 +189,6 @@ export const WIZARD_CASES: BlockCase<WizardCaseProps>[] = [
     name: "tone/inverse",
     props: { ...BASE, tone: "inverse", layout: "sidebar", defaultStep: "profile" },
   },
+  // Each library draws a step's own `content` when it has no `item-content`.
+  { name: "content as data", props: { ...BASE, defaultStep: "profile", asData: true } },
 ];

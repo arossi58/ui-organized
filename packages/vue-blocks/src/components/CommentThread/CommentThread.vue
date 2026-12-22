@@ -30,6 +30,7 @@ import { BlockHost } from "../../internal/BlockHost.js";
 import CommentThreadComposer from "./CommentThreadComposer.vue";
 import CommentThreadItem from "./CommentThreadItem.vue";
 import type { CommentThreadComment, CommentThreadProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 /** A composer: the new comment's (`null`) or a reply's to the comment with this id. */
 type Target = string | null;
@@ -38,6 +39,7 @@ type Target = string | null;
 const ACTION = ".block-comment-thread__actions button:not([disabled])";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["empty", "signed-out"]);
 const props = withDefaults(defineProps<CommentThreadProps>(), {
   headingLevel: 2,
   allowReplies: true,

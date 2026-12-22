@@ -6,8 +6,9 @@ import { SIZES, type ParitySpec } from "./spec.js";
 
 const spec: ParitySpec = {
   component: "Tag",
-  // `removable` stands for the remove handler each library spells its own way
-  // (React `onRemove`, Svelte `onremove`, Vue `removable` + `@remove`).
+  // `removable` stands for the remove handler, which crosses no URL: React and
+  // Svelte `onRemove`, Vue `removable` or a `@remove` listener, Angular
+  // `removable` + `(remove)`.
   react: ({ removable, ...p }) => (
     <RTag {...p} onRemove={removable ? () => {} : undefined}>
       Label
