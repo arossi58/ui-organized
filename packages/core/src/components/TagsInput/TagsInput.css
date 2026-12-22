@@ -144,6 +144,7 @@
 
 .tags-input__entry {
   flex: 1;
+  box-sizing: border-box;
   min-width: var(--spacing-space-16);
   background: transparent;
   border: none;

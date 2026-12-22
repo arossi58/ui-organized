@@ -20,6 +20,8 @@
 /* ─── Checkbox control (the visual box) ───────────────────────────────────── */
 
 .checkbox__control {
+  /* 18px is the whole box, its 2px border included, as in Figma. */
+  box-sizing: border-box;
   width: 18px;
   height: 18px;
   flex-shrink: 0;

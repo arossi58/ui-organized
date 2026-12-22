@@ -9,6 +9,7 @@
   font-family: var(--type-font-body);
   font-weight: var(--type-weight-body-emphasis);
   white-space: nowrap;
+  box-sizing: border-box;
   max-width: 100%;
   overflow: hidden;
 }

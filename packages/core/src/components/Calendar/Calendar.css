@@ -193,6 +193,9 @@
 .calendar-panel {
   display: inline-flex;
   align-items: stretch;
+  /* The card's 1px border sits inside the 100%, with or without a page reset
+     (#230). */
+  box-sizing: border-box;
   max-width: 100%;
 }
 
@@ -206,6 +209,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-space-005);
+  box-sizing: border-box;
   min-width: 144px;
   padding: var(--spacing-space-03);
   border-inline-end: 1px solid var(--color-border-primary);

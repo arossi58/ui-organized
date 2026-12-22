@@ -5,10 +5,14 @@ import { dirname, join } from "node:path";
 import { contractOf, hiddenFromAssistiveTech, type ElementContract } from "../src/contract.js";
 import { SCENARIOS, type BrowserScenario } from "./scenarios/index.js";
 import popoverScenarios from "./scenarios/Popover.js";
+import accordionScenarios from "./scenarios/Accordion.js";
+import calendarScenarios from "./scenarios/Calendar.js";
+import floatingPanelScenarios from "./scenarios/FloatingPanel.js";
 import selectInDialogScenarios from "./scenarios/SelectInDialog.js";
 import sheetScenarios from "./scenarios/Sheet.js";
+import signaturePadScenarios from "./scenarios/SignaturePad.js";
 import toastScenarios from "./scenarios/Toast.js";
-import { FRAMEWORKS, comparedIn, mountScenario, type Framework } from "./mount.js";
+import { FRAMEWORKS, comparedIn, mountScenario, renderedIn, type Framework } from "./mount.js";
 
 /**
  * The browser half of the parity gate.
@@ -528,6 +532,81 @@ test("rtl: a bottom-end toast lands in the bottom left in every library", async 
     );
   }
 });
+
+/**
+ * A part's border stays inside the size it is given on a page with no
+ * `box-sizing` reset, which is what these pages are (harness.css sets none,
+ * and neither does Storybook; the docs site does). `box-sizing` is a computed
+ * style, so the contract comparison cannot see it.
+ *
+ * Four parts shipped without it (#230): bordered Accordion, SignaturePad and
+ * Calendar's card each came out 2px wider than the container they fill, and
+ * FloatingPanel 2px wider and taller than the `--width` and `--height` zag
+ * drags and resizes it by. stylelint's `ui-organized/box-sizing-explicit`
+ * holds every stylesheet to the rule; this measures the four that broke it.
+ *
+ * Imported directly and filtered by nothing, like the stacking tests, so it
+ * runs on every run.
+ */
+const named = (scenarios: BrowserScenario[], name: string): BrowserScenario => {
+  const scenario = scenarios.find((s) => s.name === name);
+  if (!scenario) throw new Error(`no scenario named "${name}"`);
+  return scenario;
+};
+
+const CONTAINED = [
+  { scenario: named(accordionScenarios, "variant/bordered"), part: ".accordion" },
+  { scenario: named(signaturePadScenarios, "default"), part: ".signature-pad__control" },
+  // At 300px the container is narrower than the calendar, so `max-width` holds it.
+  { scenario: named(calendarScenarios, "presets, card"), part: ".calendar-panel" },
+  { scenario: named(floatingPanelScenarios, "default open"), part: ".floating-panel__content" },
+];
+
+/** What is wrong with `part`'s size, measured in the page, as messages. */
+function containmentProblems(part: string): string[] {
+  // Without this, a reset added to harness.css would pass the test vacuously.
+  const fresh = document.body.appendChild(document.createElement("div"));
+  const reset = getComputedStyle(fresh).boxSizing !== "content-box";
+  fresh.remove();
+  if (reset) return ["the page resets box-sizing, so this measures nothing"];
+
+  const mount = document.getElementById("mount")!;
+  mount.style.width = "300px";
+  const el = document.querySelector<HTMLElement>(part);
+  if (!el || el.hidden) return [`${part} is not showing`];
+  const { width, height } = el.getBoundingClientRect();
+  const positioner = el.closest<HTMLElement>('[data-part="positioner"]');
+  if (!positioner) {
+    return Math.abs(width - mount.clientWidth) <= 0.5
+      ? []
+      : [`${part} is ${width}px wide in a ${mount.clientWidth}px container`];
+  }
+  const style = getComputedStyle(positioner);
+  const size = {
+    width: parseFloat(style.getPropertyValue("--width")),
+    height: parseFloat(style.getPropertyValue("--height")),
+  };
+  return Math.abs(width - size.width) <= 0.5 && Math.abs(height - size.height) <= 0.5
+    ? []
+    : [`${part} is ${width}×${height}px where zag sizes it ${size.width}×${size.height}px`];
+}
+
+for (const { scenario, part } of CONTAINED) {
+  test(`${scenario.component}'s border stays inside its size without a page reset, in every library`, async ({
+    page,
+  }) => {
+    for (const framework of renderedIn(scenario)) {
+      await mountScenario(page, framework, scenario);
+      // Polled, because zag sizes a panel a frame after it opens.
+      await expect
+        .poll(() => page.evaluate(containmentProblems, part), {
+          message: `${framework}: ${scenario.component} / ${scenario.name}`,
+          timeout: 5_000,
+        })
+        .toEqual([]);
+    }
+  });
+}
 
 /**
  * Where a tour is drawn over a page taller than the window, which no attribute

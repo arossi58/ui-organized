@@ -12,6 +12,7 @@
 /* ─── Tab list ────────────────────────────────────────────────────────────── */
 
 .tabs__list {
+  box-sizing: border-box;
   display: flex;
   flex-direction: row;
   gap: 0;

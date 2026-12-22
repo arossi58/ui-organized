@@ -97,6 +97,7 @@
 /* ─── list ─────────────────────────────────────────────────────────────── */
 
 .block-chat-panel__list {
+  box-sizing: border-box;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -328,6 +329,7 @@
 }
 
 .block-chat-panel__aside {
+  box-sizing: border-box;
   display: none;
 }
 

@@ -56,6 +56,7 @@
 }
 
 .tour__content {
+  box-sizing: border-box;
   z-index: calc(var(--z-index-popover, 1200) + var(--tour-layer));
   display: flex;
   flex-direction: column;

@@ -9,6 +9,7 @@
      inline `z-index: var(--z-index)` onto the positioner and fills that
      variable by reading *this* rule. See tokens/definitions/globals.ts. */
   z-index: var(--z-index-tooltip, 1300);
+  box-sizing: border-box;
   /* Figma 2163:923 — a light surface card, not a dark bubble. */
   max-width: 240px;
   padding: var(--spacing-space-01) var(--spacing-space-02);

@@ -25,6 +25,9 @@
 
 .signature-pad__control {
   position: relative;
+  /* The 1px border sits inside the 100% and the size's height, with or without
+     a page reset (#230). */
+  box-sizing: border-box;
   width: 100%;
   height: var(--signature-pad-height);
   background-color: var(--color-surface-secondary);

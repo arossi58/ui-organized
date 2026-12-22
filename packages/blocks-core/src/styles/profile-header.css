@@ -264,6 +264,7 @@
    than wrapping under their own rule. */
 .block-profile-header__tabs {
   display: block;
+  box-sizing: border-box;
   min-inline-size: 0;
   max-inline-size: 100%;
   padding-inline: var(--block-profile-header-inset);
