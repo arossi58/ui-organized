@@ -14,6 +14,7 @@
   import type { TooltipProps } from "./Tooltip.types.js";
   import { warnNestedInteractive } from "./warnNestedInteractive.js";
   import "@ui-organized/core/components/Tooltip/Tooltip.css";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let {
     content,
@@ -31,6 +32,9 @@
     container,
   }: TooltipProps = $props();
 
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => open, (next) => (open = next));
+
   const shared = $derived(getTooltipDelays());
 
   // The tooltip's own button, read once it is in the document. Effects never
@@ -45,10 +49,10 @@
   {#if project}{@render project(() => ({}))}{:else}{@render children?.()}{/if}
 {:else}
   <ArkTooltip.Root
-    bind:open
+    bind:open={kept.get, kept.set}
     {defaultOpen}
     onOpenChange={(details) => {
-      open = details.open;
+      kept.current = details.open;
       onOpenChange?.(details.open);
     }}
     openDelay={delay ?? shared.delay}

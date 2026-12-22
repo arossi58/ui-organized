@@ -11,6 +11,7 @@
   import { glyph } from "../../icons/glyph.js";
   import { onMount } from "svelte";
   import { trackFocusModality } from "@ui-organized/core/focus-modality";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   // Text fields read pointer vs keyboard for a quiet focus state on click.
   onMount(() => trackFocusModality());
@@ -35,6 +36,9 @@
     id,
     class: className,
   }: NumberFieldProps = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => value, (next) => (value = next));
 
   // The label sits on the Field, the input inside Ark's NumberInput — two
   // machines that would otherwise mint unrelated ids, leaving the label pointing
@@ -65,11 +69,11 @@
   -->
   <NumberInput.Root
     ids={{ input: fieldId }}
-    value={value === undefined ? undefined : value === null ? "" : String(value)}
+    value={kept.current === undefined ? undefined : kept.current === null ? "" : String(kept.current)}
     defaultValue={defaultValue != null ? String(defaultValue) : undefined}
     onValueChange={(details) => {
       const next = details.value === "" ? null : details.valueAsNumber;
-      value = next;
+      kept.current = next;
       onValueChange?.(next);
     }}
     {min}

@@ -22,7 +22,7 @@
     dashboardPanelChangeLabel,
     dashboardPanelRange,
   } from "@ui-organized/blocks-core";
-  import { heldValue } from "../../internal/held.svelte.js";
+  import { heldValue, keptValue } from "../../internal/held.svelte.js";
   import type { DashboardPanelProps } from "../../types.js";
 
   let {
@@ -51,6 +51,9 @@
     ...rest
   }: DashboardPanelProps = $props();
 
+  // The range chosen, kept past a change to a spread caller's props.
+  const kept = keptValue(() => rangeValue, (next) => (rangeValue = next));
+
   const titleId = $props.id();
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
 
@@ -61,11 +64,11 @@
   // A range with nothing to choose from is no control.
   const hasRange = $derived(range != null && range.options.length > 0);
   const chosen = $derived(
-    range ? dashboardPanelRange(range.options, rangeValue ?? initialRange) : undefined,
+    range ? dashboardPanelRange(range.options, kept.current ?? initialRange) : undefined,
   );
   function chooseRange(next: string) {
     if (next === chosen) return;
-    rangeValue = next;
+    kept.current = next;
     onRangeChange?.(next);
   }
   // The control's value: still the block's to decide, so a range the caller

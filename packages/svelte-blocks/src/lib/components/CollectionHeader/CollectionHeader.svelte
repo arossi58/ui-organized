@@ -19,7 +19,7 @@
     resolveFilterId,
   } from "@ui-organized/blocks-core";
   import BlockHeader from "../../internal/BlockHeader.svelte";
-  import { heldValue } from "../../internal/held.svelte.js";
+  import { heldValue, keptValue } from "../../internal/held.svelte.js";
   import Section from "../Section/Section.svelte";
   import type { CollectionHeaderProps } from "../../types.js";
 
@@ -44,6 +44,10 @@
     ...rest
   }: CollectionHeaderProps = $props();
 
+  // The category and search chosen, kept past a change to a spread caller's props.
+  const keptCategory = keptValue(() => category, (next) => (category = next));
+  const keptQuery = keptValue(() => query, (next) => (query = next));
+
   const titleId = $props.id();
   const hasTitle = $derived(title != null);
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
@@ -56,19 +60,22 @@
   const initialQuery = defaultQuery;
   const chosen = $derived(
     categories
-      ? resolveFilterId(categories, category !== undefined ? category : initialCategory)
+      ? resolveFilterId(
+          categories,
+          keptCategory.current !== undefined ? keptCategory.current : initialCategory,
+        )
       : null,
   );
-  const searched = $derived(query ?? initialQuery);
+  const searched = $derived(keptQuery.current ?? initialQuery);
 
   function chooseCategory(next: string | null) {
     if (next === chosen) return;
-    category = next;
+    keptCategory.current = next;
     onCategoryChange?.(next);
   }
   function changeQuery(next: string) {
     if (next === searched) return;
-    query = next;
+    keptQuery.current = next;
     onQueryChange?.(next);
   }
 

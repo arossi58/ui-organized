@@ -14,6 +14,7 @@
   import { glyph } from "../../icons/glyph.js";
   import { onMount } from "svelte";
   import { trackFocusModality } from "@ui-organized/core/focus-modality";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   // Text fields read pointer vs keyboard for a quiet focus state on click.
   onMount(() => trackFocusModality());
@@ -30,6 +31,9 @@
     value = $bindable(),
     ...inputProps
   }: PasswordInputProps = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => value, (next) => (value = next));
 
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
@@ -50,7 +54,7 @@
       class={clsx("field__control", showToggle && "field__control--affix-end")}
       {required}
       {disabled}
-      bind:value
+      bind:value={kept.get, kept.set}
       {...inputProps}
     />
     {#if showToggle}

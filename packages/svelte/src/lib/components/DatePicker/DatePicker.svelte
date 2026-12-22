@@ -16,6 +16,7 @@
   import "@ui-organized/core/components/Field/Field.css";
   import "@ui-organized/core/components/DatePicker/DatePicker.css";
   import { glyph } from "../../icons/glyph.js";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   /** Weekday header and navigation glyphs stay one step below the cell text. */
   const NAV_ICON_SIZE = 16;
@@ -45,12 +46,15 @@
     class: className,
   }: DatePickerProps = $props();
 
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => value, (next) => (value = next));
+
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
   const iconSize = $derived(CONTROL_ICON_SIZE[size]);
 
   /** ISO dates in, parsed calendar dates out. */
-  const parsedValue = $derived(value ? value.map((d) => parseDate(d)) : undefined);
+  const parsedValue = $derived(kept.current ? kept.current.map((d) => parseDate(d)) : undefined);
   const parsedDefault = $derived(defaultValue ? defaultValue.map((d) => parseDate(d)) : undefined);
   const parsedMin = $derived(min ? parseDate(min) : undefined);
   const parsedMax = $derived(max ? parseDate(max) : undefined);
@@ -61,8 +65,9 @@
   value={parsedValue}
   defaultValue={parsedDefault}
   onValueChange={(details) => {
-    value = details.value.map(String);
-    onValueChange?.(value);
+    const next = details.value.map(String);
+    kept.current = next;
+    onValueChange?.(next);
   }}
   {selectionMode}
   min={parsedMin}

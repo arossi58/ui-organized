@@ -21,6 +21,7 @@
   import BlockHeader from "../../internal/BlockHeader.svelte";
   import Section from "../Section/Section.svelte";
   import type { WizardProps, WizardStep } from "../../types.js";
+  import { keptValue } from "../../internal/held.svelte.js";
 
   let {
     title,
@@ -48,6 +49,9 @@
     ...rest
   }: WizardProps<Step> = $props();
 
+  // The step reached, kept past a change to a spread caller's props.
+  const kept = keptValue(() => step, (next) => (step = next));
+
   const titleId = $props.id();
   const hasTitle = $derived(title != null);
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
@@ -58,7 +62,7 @@
   // `useState` reads it.
   // svelte-ignore state_referenced_locally
   const initial = defaultStep;
-  const index = $derived(wizardIndex(steps, step ?? initial));
+  const index = $derived(wizardIndex(steps, kept.current ?? initial));
   const current = $derived(steps[index]);
   const currentId = $derived(current?.id);
   const previous = $derived(wizardPrevious(steps, currentId));
@@ -78,7 +82,7 @@
 
   function goTo(id: string) {
     if (id === currentId) return;
-    step = id;
+    kept.current = id;
     onStepChange?.(id);
   }
 

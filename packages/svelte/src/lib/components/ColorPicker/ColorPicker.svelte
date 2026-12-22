@@ -28,6 +28,7 @@
   import "@ui-organized/core/components/Field/Field.css";
   import "@ui-organized/core/components/ColorPicker/ColorPicker.css";
   import { glyph } from "../../icons/glyph.js";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   const DEFAULT_COLOR = "#000000";
 
@@ -69,6 +70,10 @@
     class: className,
   }: ColorPickerProps = $props();
 
+  // Kept as well as written, so a change to a spread caller's props can't undo them.
+  const kept = keptValue(() => value, (next) => (value = next));
+  const keptOpen = keptValue(() => open, (next) => (open = next));
+
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
   const iconSize = $derived(CONTROL_ICON_SIZE[size]);
@@ -86,13 +91,15 @@
      throws. Coerced in here and back out through `toEmitted`, the same boundary
      conversion `Select` does for `string ↔ string[]`.
 
-     `value` is written on every change, bound or not, and comes straight back
-     in. OKLCH, which the parser cannot read, is converted first (#218). Hex,
-     which drops alpha, needs nothing: Ark's root writes the machine's own color
-     over the one parsed here, after `onValueChange` returns, so a written-back
-     string never reaches the machine. React and Vue have to hold that color
-     themselves. */
-  const colorValue = $derived(value != null ? parseColor(toParsableColor(value)) : undefined);
+     The value is held by `kept` (see `keptValue`), written on every change,
+     bound or not, and comes straight back in. OKLCH, which the parser cannot
+     read, is converted first (#218). Hex, which drops alpha, needs nothing:
+     Ark's root writes the machine's own color over the one parsed here, after
+     `onValueChange` returns, so a written-back string never reaches the
+     machine. React and Vue have to hold that color themselves. */
+  const colorValue = $derived(
+    kept.current != null ? parseColor(toParsableColor(kept.current)) : undefined,
+  );
   const colorDefault = $derived(parseColor(toParsableColor(defaultValue)));
 
   /* Which notation the picker's fields are showing. Local, because it is a way
@@ -121,15 +128,15 @@
   defaultValue={colorDefault}
   onValueChange={(details) => {
     const text = toEmitted(details.value);
-    value = text;
+    kept.current = text;
     onValueChange?.(text);
   }}
   onValueChangeEnd={(details) => onValueChangeEnd?.(toEmitted(details.value))}
   format={MACHINE_FORMAT[format]}
-  {open}
+  open={keptOpen.current}
   {defaultOpen}
   onOpenChange={(details) => {
-    open = details.open;
+    keptOpen.current = details.open;
     onOpenChange?.(details.open);
   }}
   invalid={isInvalid}

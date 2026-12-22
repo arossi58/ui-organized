@@ -12,6 +12,7 @@
   import "@ui-organized/core/components/Field/Field.css";
   import "@ui-organized/core/components/Select/Select.css";
   import { glyph } from "../../icons/glyph.js";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let {
     multiple,
@@ -35,6 +36,10 @@
     portalContainer,
     clearLabel = "Clear all",
   }: SelectProps<M> = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo them.
+  const kept = keptValue(() => value, (next) => (value = next));
+  const keptOpen = keptValue(() => open, (next) => (open = next));
 
   let box = $state<HTMLElement | null>(null);
 
@@ -79,7 +84,7 @@
     class="select-field__control"
     {collection}
     {multiple}
-    value={multiple ? (value as string[] | undefined) : value != null ? (value === "" ? [] : [value as string]) : undefined}
+    value={multiple ? (kept.current as string[] | undefined) : kept.current != null ? (kept.current === "" ? [] : [kept.current as string]) : undefined}
     defaultValue={multiple
       ? (defaultValue as string[] | undefined)
       : defaultValue != null
@@ -87,13 +92,13 @@
         : undefined}
     onValueChange={(details) => {
       if (multiple) {
-        value = details.value as typeof value;
+        kept.current = details.value as typeof value;
         (onValueChange as ((v: string[]) => void) | undefined)?.(details.value);
         return;
       }
       const next = details.value[0];
       if (next != null) {
-        value = next as typeof value;
+        kept.current = next as typeof value;
         (onValueChange as ((v: string) => void) | undefined)?.(next);
       }
     }}
@@ -102,10 +107,10 @@
       // list: it must not close what is being chosen from.
       if (multiple && box?.contains(event.target as Node)) event.preventDefault();
     }}
-    {open}
+    open={keptOpen.current}
     {defaultOpen}
     onOpenChange={(details) => {
-      open = details.open;
+      keptOpen.current = details.open;
       onOpenChange?.(details.open);
     }}
     invalid={isInvalid}

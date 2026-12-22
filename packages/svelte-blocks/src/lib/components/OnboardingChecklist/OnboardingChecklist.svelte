@@ -36,7 +36,7 @@
     type OnboardingOpenChoice,
   } from "@ui-organized/blocks-core";
   import BlockLinkButton from "../../internal/BlockLinkButton.svelte";
-  import { heldValue } from "../../internal/held.svelte.js";
+  import { heldValue, keptValue } from "../../internal/held.svelte.js";
   import type { OnboardingChecklistProps, OnboardingChecklistTask } from "../../types.js";
 
   let {
@@ -65,6 +65,9 @@
     ...rest
   }: OnboardingChecklistProps = $props();
 
+  // Whether the checklist is open, kept past a change to a spread caller's props.
+  const kept = keptValue(() => open, (next) => (open = next));
+
   const titleId = $props.id();
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
 
@@ -76,7 +79,7 @@
   const taskLevel = $derived(blockHeadingLevelBelow(headingLevel));
 
   function changeOpen(next: boolean) {
-    open = next;
+    kept.current = next;
     onOpenChange?.(next);
   }
 </script>
@@ -275,8 +278,8 @@
            would render open. -->
       <Collapsible
         class="block-onboarding-checklist__collapsible"
-        {open}
-        defaultOpen={open === undefined ? defaultOpen : undefined}
+        open={kept.current}
+        defaultOpen={kept.current === undefined ? defaultOpen : undefined}
         onOpenChange={changeOpen}
       >
         {@render header()}

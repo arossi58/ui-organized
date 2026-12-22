@@ -4,6 +4,7 @@
   import { OMIT_ARIA } from "@ui-organized/core";
   import type { SwitchProps } from "./Switch.types.js";
   import "@ui-organized/core/components/Switch/Switch.css";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let {
     checked = $bindable(),
@@ -17,6 +18,9 @@
     class: className,
     "aria-label": ariaLabel,
   }: SwitchProps = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => checked, (next) => (checked = next));
 </script>
 
 <!--
@@ -30,10 +34,10 @@
 -->
 <ArkSwitch.Root
   class={clsx("switch", className)}
-  bind:checked
+  bind:checked={kept.get, kept.set}
   {defaultChecked}
   onCheckedChange={(details) => {
-    checked = details.checked;
+    kept.current = details.checked;
     onCheckedChange?.(details.checked);
   }}
   {disabled}

@@ -6,6 +6,7 @@
   import type { AccordionProps } from "./Accordion.types.js";
   import "@ui-organized/core/components/Accordion/Accordion.css";
   import { glyph } from "../../icons/glyph.js";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let {
     items,
@@ -19,6 +20,9 @@
     headingLevel = 3,
     class: className,
   }: AccordionProps = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => value, (next) => (value = next));
 </script>
 
 <!--
@@ -29,10 +33,10 @@
 <ArkAccordion.Root
   {multiple}
   collapsible={!multiple}
-  value={value?.map(String)}
+  value={kept.current?.map(String)}
   defaultValue={defaultValue?.map(String)}
   onValueChange={(details) => {
-    value = details.value;
+    kept.current = details.value;
     onValueChange?.(details.value);
   }}
   {disabled}
