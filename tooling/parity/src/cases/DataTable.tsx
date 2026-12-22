@@ -129,6 +129,11 @@ const spec: ParitySpec = {
     // second set rather than from a prop — see `PINNED_MEMBER_COLUMNS`.
     { name: "pinned column", props: { columnSet: "pinned" } },
     { name: "loading", props: { loading: true } },
+    // Loading with rows already on screen keeps the rows; the skeleton is for
+    // the first load, with nothing to show yet. Angular threw here instead of
+    // rendering it (issue #212).
+    { name: "loading with no rows", props: { loading: true, noData: true } },
+    { name: "column footers", props: { columnSet: "footer" } },
     { name: "empty", props: { noData: true, empty: { title: "No members" } } },
   ],
 };

@@ -150,6 +150,20 @@ export const PINNED_WIDE_MEMBER_COLUMNS = WIDE_MEMBER_COLUMNS.map((column, index
 );
 
 /** Stable row identity, so selection and the cursor survive a sort. */
+/**
+ * Column footers, which only render when a column defines one: a fixed label
+ * under the first column and a computed total under Seats, so both the string
+ * and the function form of `footer` are compared. Angular rendered no
+ * `<tfoot>` at all before 6.4.1 (issue #213).
+ */
+export const FOOTER_MEMBER_COLUMNS = MEMBER_COLUMNS.map((column) =>
+  column.accessorKey === "name"
+    ? { ...column, footer: "Total" }
+    : column.accessorKey === "seats"
+      ? { ...column, footer: () => String(MEMBERS.reduce((sum, row) => sum + row.seats, 0)) }
+      : column,
+);
+
 export const memberRowId = (row: Member) => row.id;
 
 /**
@@ -169,11 +183,12 @@ export const MEMBER_DETAIL = {
  * Which column set a scenario wants. The case passes the name; the fixture
  * resolves it, because only the fixture knows its own package's column type.
  */
-export type ColumnSet = "default" | "pinned" | "wide" | "pinned-wide";
+export type ColumnSet = "default" | "pinned" | "wide" | "pinned-wide" | "footer";
 
 export function columnsFor(set: ColumnSet | undefined) {
   if (set === "pinned") return PINNED_MEMBER_COLUMNS;
   if (set === "wide") return WIDE_MEMBER_COLUMNS;
   if (set === "pinned-wide") return PINNED_WIDE_MEMBER_COLUMNS;
+  if (set === "footer") return FOOTER_MEMBER_COLUMNS;
   return MEMBER_COLUMNS;
 }

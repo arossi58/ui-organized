@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-15T18:56:47.636Z",
+  "generatedAt": "2026-12-21T16:35:40.911Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -7251,6 +7251,12 @@
       "propSignatureHash": "sha256:f9f5c3d770e605a0",
       "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartIndexFormat": "DateTimeFormatOptions | NumberFormatOptions | ((value: unknown) => string)",
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "DateTimeFormatOptions": "Intl.DateTimeFormatOptions & {}",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -7495,6 +7501,12 @@
       "propSignatureHash": "sha256:b497c4cb90bc802f",
       "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartIndexFormat": "DateTimeFormatOptions | NumberFormatOptions | ((value: unknown) => string)",
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "DateTimeFormatOptions": "Intl.DateTimeFormatOptions & {}",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -7785,6 +7797,12 @@
       "propSignatureHash": "sha256:989a91755ec4daed",
       "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartIndexFormat": "DateTimeFormatOptions | NumberFormatOptions | ((value: unknown) => string)",
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "DateTimeFormatOptions": "Intl.DateTimeFormatOptions & {}",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -8031,6 +8049,12 @@
       "propSignatureHash": "sha256:e5bca24f1d5c7944",
       "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartIndexFormat": "DateTimeFormatOptions | NumberFormatOptions | ((value: unknown) => string)",
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "DateTimeFormatOptions": "Intl.DateTimeFormatOptions & {}",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -8226,6 +8250,12 @@
       "propSignatureHash": "sha256:572d32ff1025f4b0",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartIndexFormat": "DateTimeFormatOptions | NumberFormatOptions | ((value: unknown) => string)",
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "DateTimeFormatOptions": "Intl.DateTimeFormatOptions & {}",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -8436,6 +8466,10 @@
       "propSignatureHash": "sha256:3419423ffab9828b",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -8645,6 +8679,12 @@
       "propSignatureHash": "sha256:e2b444ac186da9c4",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartIndexFormat": "DateTimeFormatOptions | NumberFormatOptions | ((value: unknown) => string)",
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "DateTimeFormatOptions": "Intl.DateTimeFormatOptions & {}",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -8857,6 +8897,12 @@
       "propSignatureHash": "sha256:7ce558e6dee36fca",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartIndexFormat": "DateTimeFormatOptions | NumberFormatOptions | ((value: unknown) => string)",
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "DateTimeFormatOptions": "Intl.DateTimeFormatOptions & {}",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -9090,6 +9136,10 @@
       "propSignatureHash": "sha256:55cca7ebe69d307a",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -9312,6 +9362,10 @@
       "propSignatureHash": "sha256:6e642237afa20df0",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -9518,6 +9572,12 @@
       "propSignatureHash": "sha256:892b0ed828610d72",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "ChartIndexFormat": "DateTimeFormatOptions | NumberFormatOptions | ((value: unknown) => string)",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}",
+        "DateTimeFormatOptions": "Intl.DateTimeFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -9729,6 +9789,10 @@
       "propSignatureHash": "sha256:7f776a5fee7f536e",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -9991,6 +10055,12 @@
       "propSignatureHash": "sha256:917581691c7b2ece",
       "lastSyncedAt": "2026-12-15T18:56:47.636Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartIndexFormat": "DateTimeFormatOptions | NumberFormatOptions | ((value: unknown) => string)",
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "DateTimeFormatOptions": "Intl.DateTimeFormatOptions & {}",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -10271,6 +10341,10 @@
       "propSignatureHash": "sha256:fe883400bd7013c9",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -10494,6 +10568,12 @@
       "propSignatureHash": "sha256:3e384dac41a91488",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartIndexFormat": "DateTimeFormatOptions | NumberFormatOptions | ((value: unknown) => string)",
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "DateTimeFormatOptions": "Intl.DateTimeFormatOptions & {}",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -10724,6 +10804,10 @@
       "propSignatureHash": "sha256:c903e349c6b9f62d",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -10917,6 +11001,12 @@
       "propSignatureHash": "sha256:4ee53d3d6a593327",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartIndexFormat": "DateTimeFormatOptions | NumberFormatOptions | ((value: unknown) => string)",
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "DateTimeFormatOptions": "Intl.DateTimeFormatOptions & {}",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -11116,6 +11206,12 @@
       "propSignatureHash": "sha256:c0975ba916cccb22",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartIndexFormat": "DateTimeFormatOptions | NumberFormatOptions | ((value: unknown) => string)",
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "DateTimeFormatOptions": "Intl.DateTimeFormatOptions & {}",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -11322,6 +11418,10 @@
       "propSignatureHash": "sha256:1945746210a44c99",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -11588,6 +11688,12 @@
       "propSignatureHash": "sha256:1c78532ebd0b4850",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "ChartIndexFormat": "DateTimeFormatOptions | NumberFormatOptions | ((value: unknown) => string)",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}",
+        "DateTimeFormatOptions": "Intl.DateTimeFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -11659,7 +11765,11 @@
       "usageSnippet": "<Sparkline :data=\"/* readonly ChartDatum[] */\" :label=\"/* string */\" :value=\"/* string */\">…</Sparkline>",
       "propSignatureHash": "sha256:d37ad514dd36ffbb",
       "lastSyncedAt": "2026-12-01T01:52:29.680Z",
-      "status": "draft"
+      "status": "draft",
+      "referencedTypes": {
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      }
     },
     {
       "figmaComponentKey": "",
@@ -11874,6 +11984,10 @@
       "propSignatureHash": "sha256:5c6f0bff4d692c1f",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -12074,6 +12188,10 @@
       "propSignatureHash": "sha256:efaeae3265449589",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -12298,6 +12416,10 @@
       "propSignatureHash": "sha256:dde97c2b37805d61",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -12505,6 +12627,10 @@
       "propSignatureHash": "sha256:63aed3845f21324c",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -12753,6 +12879,12 @@
       "propSignatureHash": "sha256:8af1137012bc89e6",
       "lastSyncedAt": "2026-12-15T18:50:12.535Z",
       "status": "draft",
+      "referencedTypes": {
+        "ChartIndexFormat": "DateTimeFormatOptions | NumberFormatOptions | ((value: unknown) => string)",
+        "ChartValueFormat": "NumberFormatOptions | ((value: number) => string)",
+        "DateTimeFormatOptions": "Intl.DateTimeFormatOptions & {}",
+        "NumberFormatOptions": "Intl.NumberFormatOptions & {}"
+      },
       "slots": [
         "description",
         "empty"
@@ -15368,6 +15500,12 @@
           "description": "Shorthand for a static label segment — what the chip is *about*."
         },
         {
+          "name": "onRemove",
+          "type": "(event: MouseEvent) => void",
+          "required": false,
+          "description": "Renders a dismiss button as the chip's last segment — a **sibling** of the others, never nested — and calls this when it is pressed: React's `onRemove`."
+        },
+        {
           "name": "operator",
           "type": "string",
           "required": false,
@@ -15377,7 +15515,7 @@
           "name": "removable",
           "type": "boolean",
           "required": false,
-          "description": "Emits `remove` and renders a dismiss button as the chip's last segment — a **sibling** of the others, never nested."
+          "description": "Renders the dismiss button with nothing listening."
         },
         {
           "name": "removeLabel",
@@ -15398,8 +15536,8 @@
         }
       ],
       "usageSnippet": "<Chip>…</Chip>",
-      "propSignatureHash": "sha256:633ea0a757808006",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:691651fa6ca3691a",
+      "lastSyncedAt": "2026-12-21T16:35:40.911Z",
       "status": "draft",
       "slots": [
         "default"
@@ -21890,10 +22028,16 @@
           "description": "Which side of the label the icon sits on."
         },
         {
+          "name": "onRemove",
+          "type": "(event: MouseEvent) => void",
+          "required": false,
+          "description": "Renders a remove button after the label and calls this when it is pressed: React's `onRemove`."
+        },
+        {
           "name": "removable",
           "type": "boolean",
           "required": false,
-          "description": "Renders a remove button after the label, which emits `remove`."
+          "description": "Renders the remove button with nothing listening."
         },
         {
           "name": "removeLabel",
@@ -21924,8 +22068,8 @@
         }
       ],
       "usageSnippet": "<Tag>…</Tag>",
-      "propSignatureHash": "sha256:23d818bd9ad7549d",
-      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
+      "propSignatureHash": "sha256:994283f1b31e6f04",
+      "lastSyncedAt": "2026-12-21T16:35:40.911Z",
       "status": "draft",
       "slots": [
         "default"
