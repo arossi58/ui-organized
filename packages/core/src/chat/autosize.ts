@@ -11,9 +11,21 @@
 // CSS `field-sizing: content` does this without script, but not yet in every
 // browser, and one behaviour everywhere is worth a few lines.
 //
+// A width change is measured in the next animation frame, not in the observer's
+// callback. Setting the height there resizes the very element the browser has
+// just reported on, while it is still delivering, so it gives up with
+// "ResizeObserver loop completed with undelivered notifications". Chromium and
+// Firefox only fire that at `window`; Safari raises it as an uncaught error, so
+// error trackers logged one whenever a Safari user's composer changed width.
+//
 // Core compiles without the DOM lib, so the shapes used here are structural.
 
 import type { ResizeObserverConstructor } from "./stickToBottom.js";
+
+interface FrameClock {
+  requestAnimationFrame?: (callback: () => void) => number;
+  cancelAnimationFrame?: (handle: number) => void;
+}
 
 /** The textarea. An `HTMLTextAreaElement` satisfies it. */
 export interface AutosizeTextarea {
@@ -47,11 +59,23 @@ export function autosize(textarea: AutosizeTextarea, options: AutosizeOptions = 
   };
 
   // Our own height changes resize it too; only a new width rewraps the text.
+  // The width is read here, where layout is already up to date, and the
+  // measuring waits for the next frame. However many resizes arrive before it,
+  // it measures once.
+  const clock = globalThis as FrameClock;
   let width = textarea.clientWidth;
+  let frame: number | null = null;
+  const measure = () => {
+    frame = null;
+    update();
+  };
   const onResize = () => {
     if (textarea.clientWidth === width) return;
     width = textarea.clientWidth;
-    update();
+    if (frame !== null) return;
+    // Without a frame clock there is nothing to wait for.
+    if (clock.requestAnimationFrame) frame = clock.requestAnimationFrame(measure);
+    else update();
   };
 
   textarea.addEventListener("input", update);
@@ -66,6 +90,8 @@ export function autosize(textarea: AutosizeTextarea, options: AutosizeOptions = 
     update,
     destroy() {
       observer?.disconnect();
+      if (frame !== null) clock.cancelAnimationFrame?.(frame);
+      frame = null;
       textarea.removeEventListener("input", update);
     },
   };

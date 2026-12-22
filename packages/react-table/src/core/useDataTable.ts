@@ -14,6 +14,7 @@ import {
   useReducer,
   useDeferredValue,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -53,7 +54,6 @@ import {
   exportRowsToCsv,
   gridKeyDown,
   headerCheckboxState,
-  horizontalScrollState,
   horizontalScrollTarget,
   isEditing as isEditingCell,
   INITIAL_FILTER_STATE,
@@ -68,6 +68,7 @@ import {
   primaryColumnId,
   rangeSelect,
   resolveMode,
+  sameHorizontalScroll,
   selectPage,
   selectAllMatching as selectAllMatchingCore,
   selectionCount as selectionCountCore,
@@ -83,6 +84,7 @@ import {
   toColumnFilters,
   watchWidth,
   watchCells,
+  watchHorizontalScroll,
   floorColumns,
   type CellMetrics,
   type FilterChangeKind,
@@ -282,8 +284,10 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
   // scrollbar appears).
   const [width, setWidth] = useState<number | null>(null);
   const [viewportWidth, setViewportWidth] = useState<number | null>(null);
-  useEffect(() => watchWidth(rootEl, setWidth), [rootEl]);
-  useEffect(() => watchWidth(viewportEl, setViewportWidth), [viewportEl]);
+  // Layout effects, so the first reading lands before the browser paints: a
+  // narrow table paints as cards from its first frame, as in the other three.
+  useLayoutEffect(() => watchWidth(rootEl, setWidth), [rootEl]);
+  useLayoutEffect(() => watchWidth(viewportEl, setViewportWidth), [viewportEl]);
   const mode = resolveMode(responsive, width);
   const scroll = useHorizontalScroll(viewportEl);
   // The cells' real padding and header widths, which a theme's spacing scale
@@ -1246,12 +1250,7 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
 
 /**
  * Whether the viewport is hiding columns off its edges, and how to move it.
- *
- * Three signals, because three different things change the answer: the user
- * scrolls, the viewport is resized, and the content is re-laid out underneath it
- * — a column hidden, a column resized, a page of narrower values. That last one
- * moves neither the scroll offset nor the viewport's own box, which is why the
- * scrolled content is observed and not just its container.
+ * What re-reads it, and when, is table-core's `watchHorizontalScroll`.
  *
  * Every update goes through a bail-out compare. The numbers change on every
  * frame of a scroll; the three booleans they answer change only at the ends, so
@@ -1265,34 +1264,9 @@ function useHorizontalScroll(viewport: HTMLElement | null): HorizontalScrollApi 
       setState(NO_HORIZONTAL_SCROLL);
       return;
     }
-
-    const read = () =>
-      setState((previous) => {
-        const next = horizontalScrollState(viewport);
-        return next.overflowing === previous.overflowing &&
-          next.canScrollLeft === previous.canScrollLeft &&
-          next.canScrollRight === previous.canScrollRight
-          ? previous
-          : next;
-      });
-
-    read();
-    viewport.addEventListener("scroll", read, { passive: true });
-    // Guarded for jsdom and SSR, exactly as `watchWidth` is. Without an observer
-    // the state is still correct on mount and on every scroll — it just stops
-    // noticing a resize, which is the same trade the responsive watcher makes.
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(read);
-    observer?.observe(viewport);
-    // In table mode the scrolled content is the `<table>`. In card mode the list
-    // *is* the scroll container, and is also the mode with nothing to scroll
-    // sideways, so observing its first card costs nothing and reports nothing.
-    const content = viewport.firstElementChild;
-    if (content) observer?.observe(content);
-
-    return () => {
-      viewport.removeEventListener("scroll", read);
-      observer?.disconnect();
-    };
+    return watchHorizontalScroll(viewport, (next) =>
+      setState((previous) => (sameHorizontalScroll(next, previous) ? previous : next)),
+    );
   }, [viewport]);
 
   const by = useCallback(

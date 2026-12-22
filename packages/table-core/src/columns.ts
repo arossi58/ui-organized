@@ -3,6 +3,7 @@
  * of it that TanStack owns (sizing) into the shape TanStack expects.
  */
 import type { ColumnDef, RowData } from "@tanstack/table-core";
+import { observeResizeInFrames } from "./frame.js";
 import type { StickyPosition } from "./props.js";
 import { DEFAULT_COLUMN_WIDTH, MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH } from "./styles.js";
 import type {
@@ -285,7 +286,8 @@ export function measureCells(root: Element | null | undefined): CellMetrics | un
  * theme's spacing scale moves its height too) and the type, and the root's.
  * A web font that loads after the first measure changes the labels' widths but
  * neither of those sizes, so the metrics are read again once the document's
- * fonts are ready and whenever more of them finish loading.
+ * fonts are ready and whenever more of them finish loading. A resize is read in
+ * the next animation frame, once however many arrive before it.
  * Returns the cleanup.
  */
 export function watchCells(
@@ -310,7 +312,9 @@ export function watchCells(
   const fonts = root.ownerDocument?.fonts;
   fonts?.ready?.then(reread, () => {});
   fonts?.addEventListener?.("loadingdone", reread);
-  const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(reread);
+  // Not in the observer's callback (see ./frame). The first reading above
+  // stays synchronous.
+  const observer = observeResizeInFrames(reread);
   observer?.observe(root);
   const head = root.querySelector("thead");
   if (head) observer?.observe(head);
