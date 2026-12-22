@@ -1,4 +1,4 @@
-import { ElementRef, inject } from "@angular/core";
+import { DestroyRef, ElementRef, inject } from "@angular/core";
 
 /**
  * Take a component's own host element out of the DOM, and put it back.
@@ -11,9 +11,12 @@ import { ElementRef, inject } from "@angular/core";
  *
  * That has to be reversible. A one-way removal makes
  * `<span uioFieldError [message]="error()">` permanently dead the first time
- * `error()` is empty — which is its *initial* state on every form. So the
- * position is remembered rather than the element merely detached, and `show()`
- * puts it back where it was rather than at the end of its parent.
+ * `error()` is empty — which is its *initial* state on every form. So an empty
+ * comment holds the host's place while it is out, and `show()` swaps the host
+ * back in for it. The comment is ours, so Angular never moves or removes it;
+ * remembering the host's next sibling instead broke as soon as Angular removed
+ * that sibling, as a DataTable does with its cards when it widens back into a
+ * table (`insertBefore` on a node no longer there).
  *
  * Leaving an empty element behind is not an option: `.icon` and `.field-error`
  * both carry layout, and an empty one holds space in a row that has none in the
@@ -21,21 +24,34 @@ import { ElementRef, inject } from "@angular/core";
  */
 export class HostPresence {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private removed: { parent: Node; before: Node | null } | null = null;
+  /** Where the host was, while it is out of the DOM. */
+  private placeholder: Comment | null = null;
+
+  constructor() {
+    // A host destroyed while out takes its placeholder with it.
+    inject(DestroyRef).onDestroy(() => {
+      this.placeholder?.parentNode?.removeChild(this.placeholder);
+      this.placeholder = null;
+    });
+  }
 
   hide(): void {
     const element = this.host.nativeElement;
     const parent = element.parentNode;
-    if (!parent || this.removed) return;
-    this.removed = { parent, before: element.nextSibling };
+    if (!parent || this.placeholder) return;
+    this.placeholder = element.ownerDocument.createComment("");
+    parent.insertBefore(this.placeholder, element);
     parent.removeChild(element);
   }
 
   show(): void {
-    if (!this.removed) return;
-    const { parent, before } = this.removed;
-    this.removed = null;
-    parent.insertBefore(this.host.nativeElement, before);
+    const placeholder = this.placeholder;
+    if (!placeholder) return;
+    this.placeholder = null;
+    const parent = placeholder.parentNode;
+    if (!parent) return;
+    parent.insertBefore(this.host.nativeElement, placeholder);
+    parent.removeChild(placeholder);
   }
 
   set(present: boolean): void {
