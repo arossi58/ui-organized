@@ -53,29 +53,29 @@ export {
   UioTableViewport,
   UioTableHeader,
   UioTableBody,
+  UioTableFooter,
+  hasColumnFooters,
 } from "./lib/components/table.js";
 export { UioTableHeadCell, UioTableResizeHandle } from "./lib/components/table-head-cell.js";
 export { UioTableRow, UioTableCell } from "./lib/components/table-row.js";
 export { UioTableEmpty, UioTableLoading, UioTableError } from "./lib/components/table-states.js";
-/**
- * One part where the other three libraries export seven.
- *
- * `TableSearch`, `TableSortMenu`, `TableViewOptions`, `TableExportMenu`,
- * `TableActions` and `TableScrollButtons` each render exactly the element they
- * are in React, Vue and Svelte — a fragment, in effect. An Angular component
- * always has a host element, so each of those would put a node in the DOM the
- * other three do not render. They are composed inside `UioTableToolbar`
- * instead; see the note there.
- */
 export { UioTableToolbar } from "./lib/components/table-toolbar.js";
 /**
- * `TableFilterAdd` is not exported: like the six toolbar controls, it renders a
- * trigger and a portalled menu and nothing else, so an Angular host element
- * would be a node the other three libraries do not have. It is composed inside
- * `UioTableToolbar` and `UioTableFilters`.
+ * The toolbar's controls, for a toolbar of your own. Each is written on an
+ * `<ng-container>` (`<ng-container uioTableSortMenu />`) and renders exactly
+ * what React's does, with no host element: see `lib/core/render-in-place.ts`.
  */
 export {
+  UioTableSearch,
+  UioTableScrollButtons,
+  UioTableActions,
+  UioTableSortMenu,
+  UioTableExportMenu,
+} from "./lib/components/table-controls.js";
+export { UioTableViewOptions } from "./lib/components/table-view-options.js";
+export {
   UioTableFilters,
+  UioTableFilterAdd,
   UioTableFilterChip,
   UioTableFilterEditor,
   UioTableFilterValueEditor,
@@ -90,12 +90,12 @@ export { UioTableRowActions } from "./lib/components/table-row-actions.js";
 export { UioTableCards, UioTableCard } from "./lib/components/table-cards.js";
 export { UioTableDetailSheet } from "./lib/components/table-detail-sheet.js";
 /**
- * Card mode's sort and filter sheets. React also exports `TableSheetButton`;
- * Angular's sheet trigger is a directive on a real `<button>`, which a
- * component cannot wrap without a host element in between, so it has no
- * counterpart here.
+ * Card mode's sort and filter sheets, and the button that opens each. Angular's
+ * `UioTableSheetButton` takes the sheet it opens (`[sheet]`), where React's is
+ * wrapped in the sheet's trigger.
  */
 export {
+  UioTableSheetButton,
   UioTableSortSheet,
   UioTableFilterSheet,
   UioTableFilterSheetCondition,

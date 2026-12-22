@@ -326,7 +326,7 @@ export const FAQ_CASES: BlockCase<FAQCaseProps>[] = [
  */
 export type ParityLogo = BlockLogoCloudItemData & { logo: string };
 
-/** No block slots: the title is text. Item slot: `item-logo`. */
+/** No block slots: the title is text. Item slot: `item-logo`. Fixture-only: `asData`. */
 export type LogoCloudCaseProps = {
   title?: string;
   headingLevel?: HeadingLevel;
@@ -337,6 +337,11 @@ export type LogoCloudCaseProps = {
   tone?: BlockTone;
   /** Names the section, so it drops the `aria-labelledby` on its title. */
   "aria-label"?: string;
+  /**
+   * Each `logo` as data, not a slot: React draws the string, and the other
+   * libraries, given no `item-logo`, draw each logo's own (#221).
+   */
+  asData?: boolean;
 };
 
 const logo = (name: string): ParityLogo => ({ name, logo: `${name} logo` });
@@ -389,6 +394,12 @@ export const LOGO_CLOUD_CASES: BlockCase<LogoCloudCaseProps>[] = [
   {
     name: "variant/marquee, linked logos",
     props: { variant: "marquee", "aria-label": "Customers", logos: LINKED },
+  },
+  // Each library draws a logo's own `logo` when it has no `item-logo`.
+  { name: "logo as data", props: { title: "Trusted by 4,000 teams", logos: LINKED, asData: true } },
+  {
+    name: "variant/marquee, logo as data",
+    props: { variant: "marquee", "aria-label": "Customers", logos: LINKED, asData: true },
   },
 ];
 

@@ -593,6 +593,44 @@ describe("UioLogoCloud", () => {
     );
     expect(el("section").hasAttribute("aria-labelledby")).toBe(false);
   });
+
+  // #221: without the template each logo's own `logo` is drawn, as React draws it.
+  it("draws each logo's own `logo` without a template: text, or a TemplateRef", async () => {
+    const { all } = await render(
+      `<ng-template #mark><svg data-mark=""></svg></ng-template>
+      <section uioLogoCloud [logos]="[
+        { name: 'Ottermill', logo: 'Ottermill wordmark' },
+        { name: 'Quillworks', logo: mark },
+        { name: 'Brightfern', logo: { src: 'brightfern.svg' } },
+        { name: 'Tidewell' },
+      ]"></section>`,
+    );
+    const marks = all(".block-logo-cloud__logo");
+    expect(marks.map((m) => m.getAttribute("aria-label"))).toEqual([
+      "Ottermill",
+      "Quillworks",
+      "Brightfern",
+      "Tidewell",
+    ]);
+    // Anything but text or a template is for a template to read: nothing.
+    expect(marks.map(text)).toEqual(["Ottermill wordmark", "", "", ""]);
+    expect(marks.map((m) => m.children.length)).toEqual([0, 1, 0, 0]);
+    expect(marks[1]!.querySelector("svg[data-mark]")).not.toBeNull();
+  });
+
+  it("draws a logo's own `logo` in every copy a marquee draws", async () => {
+    const { all } = await render(
+      `<section uioLogoCloud variant="marquee" [logos]="v.logos()"></section>`,
+      { logos: LOGOS },
+    );
+    const copies = all('.block-logo-cloud__marquee [data-part="content"]');
+    expect(copies.length).toBeGreaterThan(0);
+    for (const copy of copies) {
+      expect([...copy.querySelectorAll(".block-logo-cloud__logo")].map(text)).toEqual(
+        LOGOS.map((l) => l.logo),
+      );
+    }
+  });
 });
 
 // ── Testimonials ────────────────────────────────────────────────────────────

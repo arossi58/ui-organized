@@ -11,7 +11,7 @@
   const noop = () => {};
 </script>
 
-<Chip {...props} onremove={removable ? noop : undefined}>
+<Chip {...props} onRemove={removable ? noop : undefined}>
   {#if segmented}
     <ChipSegment part="label" onclick={noop}>Name</ChipSegment>
     <ChipSegment part="operator" onclick={noop}>is greater than</ChipSegment>

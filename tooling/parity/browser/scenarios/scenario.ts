@@ -205,6 +205,7 @@ export const ANGULAR_COMPONENTS = new Set([
   "Field",
   "FieldError",
   "Fieldset",
+  "Label",
   "FileUpload",
   "FloatingPanel",
   "HoverCard",
@@ -434,15 +435,6 @@ export function notYetIn(
       `notYetIn() call when the package lands and the comparison starts on its own.`,
   }));
 }
-
-/** Shared by every scenario that renders a Select. Checked, like the SSR gate's. */
-export const HIDDEN_SELECT_TEXT: ParityTextAllowance = {
-  selector: "select option",
-  reason:
-    "Ark Vue's HiddenSelect renders an option's text as \"Apple > \". The element " +
-    "is aria-hidden and visually hidden, and exists only so the value is " +
-    "submitted with a form. Same allowance as the SSR gate's.",
-};
 
 /** Open by clicking the trigger, and wait until the content says it is open. */
 export const openViaTrigger = (scope: string): Step[] => [

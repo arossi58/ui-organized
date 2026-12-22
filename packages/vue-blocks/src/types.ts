@@ -1,4 +1,4 @@
-import type { Component } from "vue";
+import type { Component, VNode } from "vue";
 import type { IconComponent, IconName } from "@ui-organized/vue";
 import type {
   BlockAlign,
@@ -706,13 +706,18 @@ export interface FAQProps extends BlockSectionProps, Omit<BlockHeadingProps, "ti
  * empty `alt`, an inline SVG, or a styled wordmark. `name` names it.
  */
 export interface LogoCloudItem extends BlockLogoCloudItemData, Pick<BlockLink, "to" | "onClick"> {
-  /** Whatever the `#item-logo` slot reads, such as an image's URL. */
+  /**
+   * The logo. Without an `#item-logo` slot the block draws it: a string as a
+   * wordmark, and a component or a VNode, such as `h("img", { src, alt: "" })`,
+   * as a picture. With the slot it is whatever the slot reads, such as an
+   * image's URL.
+   */
   logo?: unknown;
 }
 
 /**
- * Slot: `item-logo`, scoped with `{ item, index }`, for every logo. A marquee
- * draws it in each copy of the row.
+ * Slot: `item-logo`, scoped with `{ item, index }`, for every logo, in place of
+ * each logo's own `logo`. A marquee draws it in each copy of the row.
  */
 export interface LogoCloudProps extends BlockSectionProps, Pick<BlockHeadingProps, "headingLevel"> {
   /**
@@ -1529,17 +1534,20 @@ export interface LocationsProps extends BlockSectionProps, BlockHeadingProps {
 
 // ── Wizard ──────────────────────────────────────────────────────────────────
 
-/**
- * One step of a Wizard. Its fields are drawn by the block's `#step-content`
- * slot, which is given the step.
- */
-export type WizardStep = BlockWizardStepData;
+/** One step of a Wizard. */
+export interface WizardStep extends BlockWizardStepData {
+  /**
+   * The step's fields, drawn when the block has no `#step-content` slot: a
+   * component or a VNode, or a string.
+   */
+  content?: string | Component | VNode;
+}
 
 /**
  * Slots: `actions` (buttons or links beside the heading), `footer` (beside
  * the buttons, at the start edge: a way out, such as "Save and exit") and
  * `step-content`, scoped with `{ step, index }`, for the current step's
- * fields. Only the current step's are rendered, so a field's value has to live
+ * fields, in place of each step's own `content`. Only the current step's are rendered, so a field's value has to live
  * in the caller's own state to survive a step change.
  *
  * Emits `update:step` and `stepChange` with a step's id whenever the wizard

@@ -19,19 +19,9 @@ const spec: ParitySpec = {
   svelte: ProductHeaderFixture as unknown as ComponentType<any>,
   vue: VueProductHeaderFixture as unknown as ComponentType<any>,
   cases: PRODUCT_HEADER_CASES,
-  // A sort or a `select` option is the library Select, so its spec's two
-  // allowances apply here for the same reasons (cases/Select.tsx).
+  // A sort or a `select` option is the library Select, so its spec's
+  // exclusion applies here for the same reason (cases/Select.tsx).
   exclude: '[data-scope="select"][data-part="positioner"]',
-  allowTextIn: [
-    {
-      selector: "select option",
-      reason:
-        "Ark Vue's HiddenSelect renders an option's text through the collection's " +
-        "path join. The element is the hidden native select, aria-hidden and " +
-        "visually hidden; the submitted value is the option's `value`. See " +
-        "cases/Select.tsx, which asserts the element stays aria-hidden.",
-    },
-  ],
 };
 
 export default spec;
