@@ -1,4 +1,13 @@
-import { Component, Directive, ElementRef, computed, inject, input, output } from "@angular/core";
+import {
+  Component,
+  Directive,
+  ElementRef,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+  output,
+} from "@angular/core";
 import { UioIcon } from "../icons/icon.js";
 import { clsx } from "clsx";
 import { chipSegmentStyles, chipStyles, type ChipSegmentPart } from "@ui-organized/core";
@@ -58,14 +67,21 @@ export class UioChip {
   readonly operator = input<string | null | undefined>(undefined);
   /** Shorthand for a static value segment. The only part that truncates. */
   readonly value = input<string | null | undefined>(undefined);
+  // The booleans take a bare attribute, as `UioTag`'s do: `<span uioChip
+  // removable>` passes "", which without the transform is falsy and renders no
+  // button at all (#210).
   /** One of its menus is open, or it is toggled on. Fills the chip with brand. */
-  readonly selected = input(false);
+  readonly selected = input(false, { transform: booleanAttribute });
   /** The chip exists but does not yet stand for anything. */
-  readonly incomplete = input(false);
+  readonly incomplete = input(false, { transform: booleanAttribute });
   /** Disables every segment and the dismiss control. */
-  readonly disabled = input(false);
-  /** Renders the dismiss button. `removeLabel` is its whole accessible name. */
-  readonly removable = input(false);
+  readonly disabled = input(false, { transform: booleanAttribute });
+  /**
+   * Renders the dismiss button, which emits `remove`: React's `onRemove` is
+   * `removable` plus `(remove)` here, since Angular cannot tell whether an
+   * output has a listener. `removeLabel` is its whole accessible name.
+   */
+  readonly removable = input(false, { transform: booleanAttribute });
   readonly removeLabel = input<string | undefined>(undefined);
   readonly remove = output<MouseEvent>();
 

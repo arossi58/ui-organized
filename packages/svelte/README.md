@@ -109,8 +109,9 @@ stylesheet in one file, for when you'd rather load them all up front.
 <Button intent="primary">Save</Button>
 ```
 
-Handlers follow Svelte 5's convention rather than React's — `onclick`, `onremove`
-— and two-way props are bindable: `<Select bind:value />`.
+Callback props keep React's names — `onValueChange`, `onRemove` — while the DOM
+events an element passes through are Svelte 5's lowercase `onclick`, and two-way
+props are bindable: `<Select bind:value />`.
 
 ## Theming
 

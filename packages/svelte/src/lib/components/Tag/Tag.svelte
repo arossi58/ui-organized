@@ -20,12 +20,16 @@
     dot = false,
     icon,
     iconPosition = "left",
+    onRemove,
     onremove,
     removeLabel = "Remove",
     class: className,
     children,
     ...rest
   }: TagProps = $props();
+
+  /** `onRemove` is React's spelling; `onremove` was this package's own (#210). */
+  const remove = $derived(onRemove ?? onremove);
 </script>
 
 <span
@@ -40,8 +44,8 @@
   {#if icon && iconPosition === "right"}
     <Icon name={icon} size={ICON_SIZE} class="tag__icon" />
   {/if}
-  {#if onremove}
-    <button type="button" class="tag__remove" aria-label={removeLabel} onclick={onremove}>
+  {#if remove}
+    <button type="button" class="tag__remove" aria-label={removeLabel} onclick={remove}>
       <Icon name={glyph("close")} size={REMOVE_ICON_SIZE} />
     </button>
   {/if}
