@@ -10,6 +10,7 @@
   import "@ui-organized/core/components/Editable/Editable.css";
   import { onMount } from "svelte";
   import { trackFocusModality } from "@ui-organized/core/focus-modality";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   // Text fields read pointer vs keyboard for a quiet focus state on click.
   onMount(() => trackFocusModality());
@@ -36,16 +37,19 @@
     class: className,
   }: EditableProps = $props();
 
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => value, (next) => (value = next));
+
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
 </script>
 
 <ArkEditable.Root
   class={clsx(editableStyles({ size }), className)}
-  {value}
+  value={kept.current}
   {defaultValue}
   onValueChange={(details) => {
-    value = details.value;
+    kept.current = details.value;
     onValueChange?.(details.value);
   }}
   onValueCommit={onValueCommit && ((details) => onValueCommit(details.value))}

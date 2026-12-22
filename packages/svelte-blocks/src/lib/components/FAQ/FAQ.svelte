@@ -13,6 +13,7 @@
   import BlockHeader from "../../internal/BlockHeader.svelte";
   import Section from "../Section/Section.svelte";
   import type { FAQProps } from "../../types.js";
+  import { keptValue } from "../../internal/held.svelte.js";
 
   let {
     title,
@@ -30,6 +31,9 @@
     class: className,
     ...rest
   }: FAQProps = $props();
+
+  // The questions opened, kept past a change to a spread caller's props.
+  const kept = keptValue(() => open, (next) => (open = next));
 
   const titleId = $props.id();
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
@@ -65,11 +69,12 @@
           disabled,
         }))}
         {multiple}
-        value={open}
+        value={kept.current}
         defaultValue={defaultOpen}
         onValueChange={(value) => {
-          open = value.map(String);
-          onOpenChange?.(open);
+          const next = value.map(String);
+          kept.current = next;
+          onOpenChange?.(next);
         }}
         variant={accordionVariant}
         size="lg"

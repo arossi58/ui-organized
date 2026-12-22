@@ -20,6 +20,7 @@
   import EachSnippet from "../../internal/EachSnippet.svelte";
   import Section from "../Section/Section.svelte";
   import type { FeatureTabsItem, FeatureTabsProps } from "../../types.js";
+  import { keptValue } from "../../internal/held.svelte.js";
 
   let {
     title,
@@ -39,6 +40,9 @@
     ...rest
   }: FeatureTabsProps<Item> = $props();
 
+  // The item chosen, kept past a change to a spread caller's props.
+  const kept = keptValue(() => value, (next) => (value = next));
+
   const titleId = $props.id();
   const hasTitle = $derived(title != null);
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
@@ -52,12 +56,12 @@
   // svelte-ignore state_referenced_locally
   const initial = defaultValue;
   const values = $derived(items.map(featureTabsValue));
-  const selected = $derived(featureTabsIndex(values, value ?? initial));
+  const selected = $derived(featureTabsIndex(values, kept.current ?? initial));
 
   function select(index: number) {
     const next = values[index];
     if (next === undefined || index === selected) return;
-    value = next;
+    kept.current = next;
     onValueChange?.(next);
   }
 

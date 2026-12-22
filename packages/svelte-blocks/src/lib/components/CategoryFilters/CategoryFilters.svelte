@@ -43,7 +43,7 @@
     toggleFilterValue,
     type BlockActiveFilterData,
   } from "@ui-organized/blocks-core";
-  import { heldValue } from "../../internal/held.svelte.js";
+  import { heldValue, keptValue } from "../../internal/held.svelte.js";
   import type { CategoryFiltersProps, CategoryFiltersValue } from "../../types.js";
 
   /** The panel in place, and the Sheet: each holds the filters, and focus stays in its own. */
@@ -74,6 +74,9 @@
     ...rest
   }: CategoryFiltersProps = $props();
 
+  // The filters chosen, kept past a change to a spread caller's props.
+  const kept = keptValue(() => value, (next) => (value = next));
+
   const titleId = $props.id();
   const groupLevel = $derived(Math.min(headingLevel + 1, 6) as 2 | 3 | 4 | 5 | 6);
   const responsive = $derived(variant === "responsive");
@@ -82,13 +85,13 @@
   // `useState` reads it.
   // svelte-ignore state_referenced_locally
   const initialValue: CategoryFiltersValue = defaultValue ?? {};
-  const current = $derived(value ?? initialValue);
+  const current = $derived(kept.current ?? initialValue);
   const active = $derived(activeFilters(groups, current));
   const count = $derived(active.length);
 
   function change(next: CategoryFiltersValue) {
     if (next === current) return;
-    value = next;
+    kept.current = next;
     onFiltersChange?.(next);
   }
 

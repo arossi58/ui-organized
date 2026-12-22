@@ -7,6 +7,7 @@
   // The shared field chrome, ahead of this component's own sheet, which may override it.
   import "@ui-organized/core/components/Field/Field.css";
   import "@ui-organized/core/components/AngleSlider/AngleSlider.css";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let {
     label,
@@ -28,16 +29,19 @@
     class: className,
   }: AngleSliderProps = $props();
 
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => value, (next) => (value = next));
+
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
 </script>
 
 <ArkAngleSlider.Root
   class={clsx(angleSliderStyles({ size }), className)}
-  {value}
+  value={kept.current}
   {defaultValue}
   onValueChange={(details) => {
-    value = details.value;
+    kept.current = details.value;
     onValueChange?.(details.value);
   }}
   onValueChangeEnd={onValueChangeEnd && ((details) => onValueChangeEnd(details.value))}

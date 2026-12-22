@@ -44,6 +44,7 @@
   import PersonAvatar from "../../internal/PersonAvatar.svelte";
   import UnreadCount from "../../internal/UnreadCount.svelte";
   import type { ChatPanelConversation, ChatPanelMessage, ChatPanelProps } from "../../types.js";
+  import { keptValue } from "../../internal/held.svelte.js";
 
   let {
     layout = "split",
@@ -87,6 +88,10 @@
     ...rest
   }: ChatPanelProps<Message> = $props();
 
+  // The conversation chosen and the draft typed, kept past a change to a spread caller's props.
+  const keptId = keptValue(() => conversationId, (next) => (conversationId = next));
+  const keptDraft = keptValue(() => draft, (next) => (draft = next));
+
   const titleId = $props.id();
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
   const split = $derived(layout === "split");
@@ -101,7 +106,7 @@
 
   const openId = $derived(
     split
-      ? chatConversation(conversations, conversationId !== undefined ? conversationId : initialId)
+      ? chatConversation(conversations, keptId.current !== undefined ? keptId.current : initialId)
       : null,
   );
   const open = $derived(conversations.find((conversation) => conversation.id === openId));
@@ -110,9 +115,9 @@
   let showing = $state<BlockChatView | null>(null);
   const view = $derived(chatView(layout, openId, showing));
 
-  const text = $derived(draft ?? initialDraft);
+  const text = $derived(keptDraft.current ?? initialDraft);
   function changeDraft(next: string) {
-    draft = next;
+    keptDraft.current = next;
     onDraftChange?.(next);
   }
 
@@ -144,7 +149,7 @@
 
   function choose(id: string) {
     if (id !== openId) {
-      conversationId = id;
+      keptId.current = id;
       onConversationChange?.(id);
     }
     toThread = true;

@@ -32,7 +32,7 @@
     todoRemaining,
   } from "@ui-organized/blocks-core";
   import { announcement } from "../../internal/announce.svelte.js";
-  import { heldValue } from "../../internal/held.svelte.js";
+  import { heldValue, keptValue } from "../../internal/held.svelte.js";
   import type { TodoListProps } from "../../types.js";
 
   /** What the empty state's first tab stop may be. */
@@ -79,11 +79,13 @@
   // `useState` reads it.
   // svelte-ignore state_referenced_locally
   const initialFilter = defaultFilter;
-  const chosen = $derived(todoFilter(filter ?? initialFilter));
+  // The filter picked, kept past a change to a spread caller's props.
+  const kept = keptValue(() => filter, (next) => (filter = next));
+  const chosen = $derived(todoFilter(kept.current ?? initialFilter));
   function choose(value: string | undefined) {
     const next = todoFilter(value);
     if (next === chosen) return;
-    filter = next;
+    kept.current = next;
     onFilterChange?.(next);
   }
   // The control's value: still the block's to decide, so a filter the caller

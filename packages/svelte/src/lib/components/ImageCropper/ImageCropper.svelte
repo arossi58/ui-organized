@@ -6,6 +6,7 @@
   // The shared field chrome, ahead of this component's own sheet, which may override it.
   import "@ui-organized/core/components/Field/Field.css";
   import "@ui-organized/core/components/ImageCropper/ImageCropper.css";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   /** Every corner and edge, in the order zag names them. */
   const HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
@@ -29,6 +30,9 @@
     size = "md",
     class: className,
   }: ImageCropperProps = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => zoom, (next) => (zoom = next));
 </script>
 
 <ArkImageCropper.Root
@@ -37,10 +41,10 @@
   {aspectRatio}
   {cropShape}
   onCropChange={onCropChange && ((details) => onCropChange(details.crop))}
-  {zoom}
+  zoom={kept.current}
   {defaultZoom}
   onZoomChange={(details) => {
-    zoom = details.zoom;
+    kept.current = details.zoom;
     onZoomChange?.(details.zoom);
   }}
   {minZoom}

@@ -23,6 +23,7 @@
   import BlockLinkButton from "../../internal/BlockLinkButton.svelte";
   import Section from "../Section/Section.svelte";
   import type { IntegrationItem, IntegrationsProps } from "../../types.js";
+  import { keptValue } from "../../internal/held.svelte.js";
 
   /** The filter's first option, which shows every category. Categories go by position. */
   const ALL = "all";
@@ -53,6 +54,10 @@
     ...rest
   }: IntegrationsProps<Item> = $props();
 
+  // The category and search chosen, kept past a change to a spread caller's props.
+  const keptCategory = keptValue(() => category, (next) => (category = next));
+  const keptQuery = keptValue(() => query, (next) => (query = next));
+
   const titleId = $props.id();
   const hasTitle = $derived(title != null);
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
@@ -70,10 +75,13 @@
   // Each narrows the list only while its control is shown.
   const chosen = $derived(
     filter
-      ? resolveIntegrationsCategory(categories, category !== undefined ? category : initialCategory)
+      ? resolveIntegrationsCategory(
+          categories,
+          keptCategory.current !== undefined ? keptCategory.current : initialCategory,
+        )
       : null,
   );
-  const searched = $derived(search ? (query ?? initialQuery) : "");
+  const searched = $derived(search ? (keptQuery.current ?? initialQuery) : "");
 
   const shown = $derived(
     items
@@ -85,12 +93,12 @@
 
   function chooseCategory(next: string | null) {
     if (next === chosen) return;
-    category = next;
+    keptCategory.current = next;
     onCategoryChange?.(next);
   }
   function changeQuery(next: string) {
     if (next === searched) return;
-    query = next;
+    keptQuery.current = next;
     onQueryChange?.(next);
   }
 

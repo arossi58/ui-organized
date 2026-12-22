@@ -25,6 +25,7 @@
   import "@ui-organized/core/components/Field/Field.css";
   import "@ui-organized/core/components/ColorPicker/ColorPicker.css";
   import { glyph } from "../../icons/glyph.js";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   const DEFAULT_COLOR = "#000000";
 
@@ -73,6 +74,10 @@
     class: className,
   }: ColorPickerProps = $props();
 
+  // Kept as well as written, so a change to a spread caller's props can't undo them.
+  const kept = keptValue(() => value, (next) => (value = next));
+  const keptOpen = keptValue(() => open, (next) => (open = next));
+
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
   const iconSize = $derived(CONTROL_ICON_SIZE[size]);
@@ -80,7 +85,7 @@
   /* The machine's value is a parsed `Color`, not a string — passing a string
      throws. Coerced in here and back out via `valueAsString`, the same boundary
      conversion `Select` does for `string ↔ string[]`. */
-  const colorValue = $derived(value != null ? parseColor(value) : undefined);
+  const colorValue = $derived(kept.current != null ? parseColor(kept.current) : undefined);
   const colorDefault = $derived(parseColor(defaultValue));
 
   /* Which notation the picker's fields are showing. Local, because it is a way
@@ -108,15 +113,15 @@
   value={colorValue}
   defaultValue={colorDefault}
   onValueChange={(details) => {
-    value = details.valueAsString;
+    kept.current = details.valueAsString;
     onValueChange?.(details.valueAsString);
   }}
   onValueChangeEnd={(details) => onValueChangeEnd?.(details.valueAsString)}
   format={MACHINE_FORMAT[format]}
-  {open}
+  open={keptOpen.current}
   {defaultOpen}
   onOpenChange={(details) => {
-    open = details.open;
+    keptOpen.current = details.open;
     onOpenChange?.(details.open);
   }}
   invalid={isInvalid}

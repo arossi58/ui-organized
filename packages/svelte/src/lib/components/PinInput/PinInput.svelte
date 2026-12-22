@@ -9,6 +9,7 @@
   import "@ui-organized/core/components/PinInput/PinInput.css";
   import { onMount } from "svelte";
   import { trackFocusModality } from "@ui-organized/core/focus-modality";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   // Text fields read pointer vs keyboard for a quiet focus state on click.
   onMount(() => trackFocusModality());
@@ -38,6 +39,9 @@
     class: className,
   }: PinInputProps = $props();
 
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => value, (next) => (value = next));
+
   // The machine models the value as one string per cell; the public API is the
   // whole code as a single string. Same boundary coercion `Select` does for
   // `string ↔ string[]`, for the same reason: the array is an implementation
@@ -56,11 +60,11 @@
 <ArkPinInput.Root
   class={clsx(pinInputStyles({ size, variant }), className)}
   count={length}
-  value={toCells(value, length)}
+  value={toCells(kept.current, length)}
   defaultValue={toCells(defaultValue, length)}
   onValueChange={(details) => {
     const next = details.value.join("");
-    value = next;
+    kept.current = next;
     onValueChange?.(next);
   }}
   onValueComplete={onValueComplete && ((details) => onValueComplete(details.value.join("")))}

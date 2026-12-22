@@ -33,6 +33,7 @@
   import BlockHeader from "../../internal/BlockHeader.svelte";
   import BlockLinkButton from "../../internal/BlockLinkButton.svelte";
   import { fieldErrors } from "../../internal/errors.svelte.js";
+  import { keptValue } from "../../internal/held.svelte.js";
   import Section from "../Section/Section.svelte";
   import type { AuthField, AuthFormProps } from "../../types.js";
 
@@ -99,10 +100,12 @@
   const initialValues = authInitialValues(fields, defaultValues);
   // svelte-ignore state_referenced_locally
   const given = values !== undefined;
+  // What the reader typed, kept past a change to a spread caller's props.
+  const kept = keptValue(() => values, (next) => (values = next));
   // Every field has a value, whatever the caller's record holds.
   const current = $derived(
-    values !== undefined
-      ? authShownValues(fields, values, mounted)
+    kept.current !== undefined
+      ? authShownValues(fields, kept.current, mounted)
       : authShownValues(fields, initialValues, true),
   );
 
@@ -121,7 +124,7 @@
   function change(name: string, value: string) {
     touched.add(name);
     const next = { ...current, [name]: value };
-    values = next;
+    kept.current = next;
     onValuesChange?.(next);
     problems.answer(name);
   }
@@ -168,10 +171,11 @@
   // form's own passwords and codes forgotten. An error keeps what was typed.
   let result: HTMLDivElement | undefined = $state();
   function forget() {
-    if (!given && values !== undefined) {
-      const next = { ...values };
+    const held = kept.current;
+    if (!given && held !== undefined) {
+      const next = { ...held };
       for (const field of fields) if (isAuthSecret(field)) next[field.name] = "";
-      values = next;
+      kept.current = next;
     }
     touched.clear();
   }

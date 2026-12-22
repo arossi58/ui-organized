@@ -7,6 +7,7 @@
   import type { RadioCardGroupProps } from "./RadioCardGroup.types.js";
   import "@ui-organized/core/components/Radio/Radio.css";
   import "@ui-organized/core/components/SelectionCard/SelectionCard.css";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let {
     options,
@@ -23,6 +24,9 @@
     class: className,
     "aria-label": ariaLabel,
   }: RadioCardGroupProps = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => value, (next) => (value = next));
 
   // React uses useId() here; this is Svelte's equivalent. The group label sits
   // outside Ark's Root, so Ark is handed the id of the heading this renders.
@@ -42,11 +46,11 @@
     aria-labelledby={label ? undefined : OMIT_ARIA}
     aria-label={label ? undefined : ariaLabel}
     aria-describedby={errorMessage ? errorId : undefined}
-    {value}
+    value={kept.current}
     {defaultValue}
     onValueChange={(details) => {
       if (details.value != null) {
-        value = details.value;
+        kept.current = details.value;
         onValueChange?.(details.value);
       }
     }}

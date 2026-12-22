@@ -13,17 +13,21 @@
   // through <Button>, so its rules have to come with this component rather than
   // being left to an app that happens to import Button elsewhere.
   import "@ui-organized/core/components/Button/Button.css";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let { open = $bindable(), defaultOpen, onOpenChange, children }: AlertDialogProps = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => open, (next) => (open = next));
 </script>
 
 <!-- role="alertdialog" gives it the alert semantics + no outside-click dismiss. -->
 <ArkDialog.Root
   role="alertdialog"
-  bind:open
+  bind:open={kept.get, kept.set}
   {defaultOpen}
   onOpenChange={(details) => {
-    open = details.open;
+    kept.current = details.open;
     onOpenChange?.(details.open);
   }}
 >

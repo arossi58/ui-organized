@@ -4,6 +4,7 @@
   import { clsx } from "clsx";
   import type { CollapsibleProps } from "./Collapsible.types.js";
   import "@ui-organized/core/components/Collapsible/Collapsible.css";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let {
     open = $bindable(),
@@ -14,6 +15,9 @@
     children,
     ...rest
   }: CollapsibleProps = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => open, (next) => (open = next));
 </script>
 
 <!--
@@ -24,10 +28,10 @@
 -->
 <ArkCollapsible.Root
   class={clsx("collapsible", className)}
-  bind:open
+  bind:open={kept.get, kept.set}
   {defaultOpen}
   onOpenChange={(details) => {
-    open = details.open;
+    kept.current = details.open;
     onOpenChange?.(details.open);
   }}
   {disabled}
