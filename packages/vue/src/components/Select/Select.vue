@@ -7,6 +7,7 @@ import { definedOnly } from "../../props.js";
 import Icon from "../Icon/Icon.vue";
 import FieldError from "../FieldError/FieldError.vue";
 import SelectTrigger from "./SelectTrigger.vue";
+import SelectHiddenSelect from "./SelectHiddenSelect.vue";
 import SelectTags from "./SelectTags.vue";
 import MultiValueText from "./MultiValueText.vue";
 import type { SelectProps } from "./Select.types.js";
@@ -178,7 +179,7 @@ const contentAria = computed(() =>
           </ArkSelect.Content>
         </ArkSelect.Positioner>
       </Teleport>
-      <ArkSelect.HiddenSelect v-bind="contentAria" />
+      <SelectHiddenSelect v-bind="contentAria" />
     </ArkSelect.Root>
     <Field.HelperText v-if="helperText && !isInvalid" class="field__description">
       {{ helperText }}

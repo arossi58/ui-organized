@@ -82,21 +82,6 @@ const spec: ParitySpec = {
     '[data-scope="dialog"][data-part="positioner"]',
     '[data-scope="dialog"][data-part="backdrop"]',
   ].join(", "),
-  allowTextIn: [
-    {
-      selector: "select option",
-      reason:
-        "The pagination row's page-size Select. Ark Vue's HiddenSelect renders " +
-        'an option\'s text as "25 > " where Ark React renders "25" — it ' +
-        "stringifies through the collection's path join. The element is the " +
-        "hidden native select, which exists only so the value is submitted with " +
-        "a form: it is aria-hidden and visually hidden, the submitted value is " +
-        "the option's `value` rather than its text, and no user or screen reader " +
-        "ever encounters the difference. Same allowance the Select case carries, " +
-        "and the assertion below fails if that element ever stops being " +
-        "aria-hidden.",
-    },
-  ],
   cases: [
     { name: "default" },
     { name: "size/sm", props: { size: "sm" } },
