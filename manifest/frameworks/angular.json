@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-21T16:41:31.758Z",
+  "generatedAt": "2026-12-21T17:06:13.660Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -17867,10 +17867,10 @@
         },
         {
           "name": "format",
-          "type": "\"rgba\" | \"hsla\" | \"hsba\"",
+          "type": "\"rgba\" | \"hex\" | \"oklch\" | \"hsla\" | \"hsba\"",
           "required": false,
           "defaultValue": "rgba",
-          "description": "Defaulted, as the other three libraries default it."
+          "description": "The notation this component *emits* — what `value`, `valueChange`, `valueChangeEnd`, the trigger's value text and the form value all use: `rgba`, `hsla`, `hsba`, `hex` or `oklch`."
         },
         {
           "name": "helperText",
@@ -17946,8 +17946,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioColorPicker] -->",
-      "propSignatureHash": "sha256:7731c499f40425fd",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:c92728c71a83ea59",
+      "lastSyncedAt": "2026-12-21T17:06:13.660Z",
       "status": "draft"
     },
     {

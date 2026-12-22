@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-21T16:35:40.911Z",
+  "generatedAt": "2026-12-21T17:06:41.436Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -15864,10 +15864,10 @@
         },
         {
           "name": "format",
-          "type": "\"rgba\" | \"hsla\" | \"hsba\"",
+          "type": "\"rgba\" | \"hsla\" | \"hsba\" | \"hex\" | \"oklch\"",
           "required": false,
           "defaultValue": "rgba",
-          "description": "The notation the color is held and printed in — the value string, the trigger's value text and the hidden form input."
+          "description": "The notation this component *emits* — what `v-model`, `value-change`, `value-change-end`, the trigger's value text and the hidden form input all use: `rgba`, `hsla`, `hsba`, `hex` or `oklch`."
         },
         {
           "name": "helperText",
@@ -15947,8 +15947,8 @@
         }
       ],
       "usageSnippet": "<ColorPicker>…</ColorPicker>",
-      "propSignatureHash": "sha256:6f8d8ac17272c079",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:c63fbd9eefe782a7",
+      "lastSyncedAt": "2026-12-21T17:06:41.436Z",
       "status": "draft"
     },
     {

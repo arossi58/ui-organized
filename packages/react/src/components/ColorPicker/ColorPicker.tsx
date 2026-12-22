@@ -7,8 +7,10 @@ import {
   CONTROL_ICON_SIZE,
   CONTROL_TEXT_CLASS,
   colorPickerStyles,
+  INITIAL_NOTATION,
   MACHINE_FORMAT,
   formatOklch,
+  toParsableColor,
   type ControlSize,
 } from "@ui-organized/core";
 import type { ColorPickerProps } from "./ColorPicker.types.js";
@@ -18,15 +20,6 @@ import { FormatInputs, toRgba, type ColorLike, type InputFormat } from "./channe
 import { glyph } from "../../icons/glyph.js";
 
 const DEFAULT_COLOR = "#000000";
-
-/** Which notation the picker's inputs open on, given what the field emits. */
-const INITIAL_INPUT_FORMAT = {
-  rgba: "rgb",
-  hex: "hex",
-  oklch: "oklch",
-  hsla: "hsl",
-  hsba: "rgb",
-} as const;
 
 /**
  * Checkerboard cell size for the alpha grid.
@@ -68,15 +61,30 @@ export function ColorPicker({
   const portal = useOverlayPortal(container);
   const containedPositioning = useContainedPositioning();
 
+  /* The color behind the string last emitted, kept only while controlled. Hex
+     drops alpha and OKLCH rounds, so a caller handing that string straight back
+     must get this color, not a re-parse of the string: otherwise the alpha
+     slider snaps back to opaque on every move, since its hex never changes. */
+  const [held, setHeld] = useState<{ text: string; color: ColorLike }>();
+
   /* The machine's value is a parsed `Color`, not a string — passing a string
      throws. Coerced in here and back out through `emit`, the same boundary
-     conversion `Select` does for `string ↔ string[]`. */
-  const colorValue = useMemo(() => (value != null ? parseColor(value) : undefined), [value]);
-  const colorDefault = useMemo(() => parseColor(defaultValue), [defaultValue]);
+     conversion `Select` does for `string ↔ string[]`. OKLCH, which the parser
+     cannot read, is converted first (#218). */
+  const colorValue = useMemo(
+    () =>
+      value == null
+        ? undefined
+        : held?.text === value
+          ? held.color
+          : parseColor(toParsableColor(value)),
+    [value, held],
+  );
+  const colorDefault = useMemo(() => parseColor(toParsableColor(defaultValue)), [defaultValue]);
 
   /* Which notation the picker's fields are showing. Local, because it is a way
      of reading the color rather than a property of it — see `format`. */
-  const [inputFormat, setInputFormat] = useState<InputFormat>(INITIAL_INPUT_FORMAT[format]);
+  const [inputFormat, setInputFormat] = useState<InputFormat>(INITIAL_NOTATION[format]);
 
   /* Every string this component hands back goes through here, so a reader
      switching the fields to OKLCH cannot change the shape of what the consumer
@@ -93,7 +101,11 @@ export function ColorPicker({
       className={clsx(colorPickerStyles({ size, variant }), className)}
       value={colorValue}
       defaultValue={colorDefault}
-      onValueChange={(details) => onValueChange?.(emit(details.value))}
+      onValueChange={(details) => {
+        const text = emit(details.value);
+        if (value !== undefined) setHeld({ text, color: details.value });
+        onValueChange?.(text);
+      }}
       onValueChangeEnd={(details) => onValueChangeEnd?.(emit(details.value))}
       format={MACHINE_FORMAT[format]}
       open={open}
