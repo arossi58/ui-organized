@@ -36,8 +36,10 @@ import type {
   OnboardingChecklistProps,
   OnboardingChecklistTask as OnboardingChecklistTaskData,
 } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["complete", "footer"]);
 // `open` defaults to undefined (not held) and the two Booleans that default
 // on to true: Vue casts an absent Boolean prop to false.
 const props = withDefaults(defineProps<OnboardingChecklistProps>(), {

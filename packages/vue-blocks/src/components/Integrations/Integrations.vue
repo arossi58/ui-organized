@@ -27,6 +27,7 @@ import BlockHeader from "../../internal/BlockHeader.vue";
 import BlockLink from "../../internal/BlockLink.vue";
 import Section from "../Section/Section.vue";
 import type { IntegrationItem, IntegrationsProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 /** The filter's first option, which shows every category. Categories go by position. */
 const ALL = "all";
@@ -48,11 +49,14 @@ const emit = defineEmits<{
   "update:query": [query: string];
   queryChange: [query: string];
 }>();
-const slots = defineSlots<{
-  actions?: () => unknown;
-  "no-results"?: () => unknown;
-  "item-logo"?: (scope: { item: IntegrationItem; index: number }) => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    "no-results"?: () => unknown;
+    "item-logo"?: (scope: { item: IntegrationItem; index: number }) => unknown;
+  }>
+>();
+useBlockSlots(["actions", "no-results", "item-logo"]);
 const attrs = useAttrs();
 const titleId = useId();
 

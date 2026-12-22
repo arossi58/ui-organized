@@ -425,7 +425,7 @@ export interface SplitSectionProps extends BlockSectionProps, Omit<BlockHeadingP
 
 /**
  * Slots: `badge` (a short label above the title, usually a `TagGroup` or a
- * `Tag`), `actions` (buttons or links in a row under the description),
+ * `Tag`, in place of the `badge` prop), `actions` (buttons or links in a row under the description),
  * `media` (an image, video or component: under the text, or beside it for
  * `align="start"`) and the default (content under the actions, such as a line
  * of proof: logos, avatars or a rating).
@@ -436,6 +436,11 @@ export interface HeroProps extends BlockSectionProps {
    * names the section, unless `aria-label` or `aria-labelledby` does.
    */
   title: string;
+  /**
+   * A badge over the title, such as a Tag announcing a release: a string, or a
+   * component. A `#badge` slot takes its place.
+   */
+  badge?: string | Component;
   /** A sentence or two under the title. */
   description?: string;
   /**

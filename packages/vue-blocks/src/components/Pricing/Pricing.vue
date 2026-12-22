@@ -30,8 +30,10 @@ import BlockHeader from "../../internal/BlockHeader.vue";
 import BlockLink from "../../internal/BlockLink.vue";
 import Section from "../Section/Section.vue";
 import type { BlockLink as BlockLinkData, PricingPrice, PricingProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["actions", "footer"]);
 const props = withDefaults(defineProps<PricingProps>(), {
   headingLevel: 2,
   periodLabel: "Billing period",

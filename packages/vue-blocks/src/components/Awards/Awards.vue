@@ -17,6 +17,7 @@ import BlockHeader from "../../internal/BlockHeader.vue";
 import BlockLink from "../../internal/BlockLink.vue";
 import Section from "../Section/Section.vue";
 import type { AwardItem, AwardsProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<AwardsProps>(), {
@@ -25,10 +26,13 @@ const props = withDefaults(defineProps<AwardsProps>(), {
   align: "center",
   as: "section",
 });
-const slots = defineSlots<{
-  actions?: () => unknown;
-  "item-logo"?: (scope: { item: AwardItem; index: number }) => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    "item-logo"?: (scope: { item: AwardItem; index: number }) => unknown;
+  }>
+>();
+useBlockSlots(["actions", "item-logo"]);
 const attrs = useAttrs();
 const titleId = useId();
 

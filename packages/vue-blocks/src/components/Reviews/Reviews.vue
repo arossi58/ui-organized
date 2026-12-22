@@ -27,6 +27,7 @@ import BlockHeader from "../../internal/BlockHeader.vue";
 import Section from "../Section/Section.vue";
 import ReviewRating from "./ReviewRating.vue";
 import type { ReviewsProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<ReviewsProps>(), {
@@ -38,12 +39,15 @@ const props = withDefaults(defineProps<ReviewsProps>(), {
   align: "center",
   as: "section",
 });
-const slots = defineSlots<{
-  actions?: () => unknown;
-  action?: () => unknown;
-  footer?: () => unknown;
-  "no-reviews"?: () => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    action?: () => unknown;
+    footer?: () => unknown;
+    "no-reviews"?: () => unknown;
+  }>
+>();
+useBlockSlots(["actions", "action", "footer", "no-reviews"]);
 const attrs = useAttrs();
 const titleId = useId();
 

@@ -22,8 +22,10 @@ import { hostAttrs, namedByCaller } from "../../internal/host.js";
 import BlockHeader from "../../internal/BlockHeader.vue";
 import Section from "../Section/Section.vue";
 import type { CollectionHeaderProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["actions", "featured"]);
 const props = withDefaults(defineProps<CollectionHeaderProps>(), {
   headingLevel: 1,
   align: "start",

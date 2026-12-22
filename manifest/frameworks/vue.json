@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-21T17:06:41.436Z",
+  "generatedAt": "2026-12-21T17:51:41.624Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -3814,6 +3814,12 @@
           "defaultValue": "section"
         },
         {
+          "name": "badge",
+          "type": "string | Component",
+          "required": false,
+          "description": "A badge over the title, such as a Tag announcing a release: a string, or a component."
+        },
+        {
           "name": "description",
           "type": "string",
           "required": false,
@@ -3853,8 +3859,8 @@
         }
       ],
       "usageSnippet": "<Hero :title=\"/* string */\">…</Hero>",
-      "propSignatureHash": "sha256:a9a2ba69b706e4f2",
-      "lastSyncedAt": "2026-12-13T02:51:57.763Z",
+      "propSignatureHash": "sha256:a8bcd18d728ff5ac",
+      "lastSyncedAt": "2026-12-21T17:51:41.624Z",
       "status": "draft",
       "slots": [
         "badge",
@@ -15978,9 +15984,9 @@
         },
         {
           "name": "defaultValue",
-          "type": "string",
+          "type": "string | string[]",
           "required": false,
-          "description": "Initial selected value for uncontrolled usage."
+          "description": "Initial selected value for uncontrolled usage; with `multiple`, the initial values, as React's `defaultValue` takes them."
         },
         {
           "name": "defaultValues",
@@ -16093,8 +16099,8 @@
         }
       ],
       "usageSnippet": "<Combobox :options=\"/* ComboboxOption[] */\">…</Combobox>",
-      "propSignatureHash": "sha256:5fafc91e2bf7a012",
-      "lastSyncedAt": "2026-11-25T23:35:27.095Z",
+      "propSignatureHash": "sha256:50b77f962ebec095",
+      "lastSyncedAt": "2026-12-21T17:51:41.624Z",
       "status": "draft",
       "referencedTypes": {
         "ComboboxOption": "{ value: string; label: string; disabled?: boolean }"
@@ -21183,9 +21189,9 @@
         },
         {
           "name": "defaultValue",
-          "type": "string",
+          "type": "string | string[]",
           "required": false,
-          "description": "Initial selected value for uncontrolled usage."
+          "description": "Initial selected value for uncontrolled usage; with `multiple`, the initial values, as React's `defaultValue` takes them."
         },
         {
           "name": "defaultValues",
@@ -21287,8 +21293,8 @@
         }
       ],
       "usageSnippet": "<Select :options=\"/* SelectOption[] */\">…</Select>",
-      "propSignatureHash": "sha256:dbd1693bd14fbecc",
-      "lastSyncedAt": "2026-11-25T23:35:27.095Z",
+      "propSignatureHash": "sha256:9e501c2ff4b54f4b",
+      "lastSyncedAt": "2026-12-21T17:51:41.624Z",
       "status": "draft",
       "referencedTypes": {
         "SelectOption": "{ value: string; label: string; disabled?: boolean }"

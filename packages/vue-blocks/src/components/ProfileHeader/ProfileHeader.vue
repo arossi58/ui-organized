@@ -23,6 +23,7 @@ import { hostAttrs } from "../../internal/host.js";
 import { BlockHost } from "../../internal/BlockHost.js";
 import BlockLink from "../../internal/BlockLink.vue";
 import type { ProfileHeaderProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<ProfileHeaderProps>(), {
@@ -39,6 +40,7 @@ const slots = defineSlots<{
   actions?: () => unknown;
   tabs?: () => unknown;
 }>();
+useBlockSlots(["cover", "actions", "tabs"]);
 const attrs = useAttrs();
 
 // A link goes somewhere: an `href`, or a `to` the block's `linkAs` can follow.

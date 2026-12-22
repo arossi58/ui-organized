@@ -72,11 +72,7 @@ const rootProps = computed(() =>
           ? []
           : [props.modelValue]
         : undefined,
-    defaultValue: props.multiple
-      ? props.defaultValues
-      : props.defaultValue != null
-        ? [props.defaultValue]
-        : undefined,
+    defaultValue: initialValues(),
     open: props.open,
     defaultOpen: props.defaultOpen,
     disabled: props.disabled,
@@ -105,6 +101,18 @@ function onInteractOutside(event: { target: EventTarget | null; preventDefault()
 const contentAria = computed(() =>
   props.label ? {} : definedOnly({ "aria-labelledby": OMIT_ARIA }),
 );
+
+/**
+ * The values the machine starts with. React's `defaultValue` is an array for a
+ * multiple one, and Vue's takes the same (#220); `defaultValues`, Vue's own name
+ * for it, wins.
+ */
+function initialValues(): string[] | undefined {
+  const value = props.multiple ? (props.defaultValues ?? props.defaultValue) : props.defaultValue;
+  if (value == null) return undefined;
+  if (!Array.isArray(value)) return [value];
+  return props.multiple ? value : value.slice(0, 1);
+}
 </script>
 
 <template>

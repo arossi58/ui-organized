@@ -27,6 +27,7 @@ import BlockHeader from "../../internal/BlockHeader.vue";
 import { ItemContent } from "../../internal/content.js";
 import Section from "../Section/Section.vue";
 import type { WizardProps, WizardStep } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<WizardProps>(), {
@@ -44,11 +45,14 @@ const emit = defineEmits<{
   stepChange: [step: string];
   wizardComplete: [];
 }>();
-const slots = defineSlots<{
-  actions?: () => unknown;
-  footer?: () => unknown;
-  "step-content"?: (scope: { step: WizardStep; index: number }) => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    footer?: () => unknown;
+    "step-content"?: (scope: { step: WizardStep; index: number }) => unknown;
+  }>
+>();
+useBlockSlots(["actions", "footer", "step-content"]);
 const attrs = useAttrs();
 const titleId = useId();
 

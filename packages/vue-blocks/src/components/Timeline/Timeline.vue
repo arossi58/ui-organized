@@ -29,6 +29,7 @@ import { hostAttrs, namedByCaller } from "../../internal/host.js";
 import BlockHeader from "../../internal/BlockHeader.vue";
 import Section from "../Section/Section.vue";
 import type { TimelineItem, TimelineProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<TimelineProps>(), {
@@ -40,10 +41,13 @@ const props = withDefaults(defineProps<TimelineProps>(), {
   label: "Timeline",
   as: "section",
 });
-const slots = defineSlots<{
-  actions?: () => unknown;
-  "item-media"?: (scope: { item: TimelineItem; index: number }) => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    "item-media"?: (scope: { item: TimelineItem; index: number }) => unknown;
+  }>
+>();
+useBlockSlots(["actions", "item-media"]);
 const attrs = useAttrs();
 const titleId = useId();
 

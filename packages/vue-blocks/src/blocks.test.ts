@@ -166,16 +166,27 @@ afterEach(() => {
 
 const content = () => h("p", "Content");
 
-function mount(component: Component, props: Record<string, unknown> = {}) {
+/**
+ * A block mounted with `slots`: by default the content a layout block holds.
+ * Give a block without a default slot none, or it warns about it (#220).
+ */
+function mount(
+  component: Component,
+  props: Record<string, unknown> = {},
+  slots: Record<string, () => unknown> = { default: content },
+) {
   host = document.createElement("div");
   document.body.appendChild(host);
-  app = createApp({ render: () => h(component, props, { default: content }) });
+  app = createApp({ render: () => h(component, props, slots) });
   app.mount(host);
   return host.firstElementChild as HTMLElement;
 }
 
-const ssr = (component: Component, props: Record<string, unknown> = {}) =>
-  renderToString(createSSRApp({ render: () => h(component, props, { default: content }) }));
+const ssr = (
+  component: Component,
+  props: Record<string, unknown> = {},
+  slots: Record<string, () => unknown> = { default: content },
+) => renderToString(createSSRApp({ render: () => h(component, props, slots) }));
 
 /** Vue's fragment anchors (`<!--[-->`, `<!--]-->`) are bookkeeping, not markup. */
 const withoutAnchors = (html: string) => html.replace(/<!--[[\]]-->/g, "");
@@ -586,7 +597,7 @@ describe("eyebrow, removed in 6.4.0", () => {
     ["SplitSection", SplitSection, { title: "Split" }],
     ["Contact", Contact, { title: "Talk", fields: [] }],
   ] as const)("%s drops it", (_, component, props) => {
-    const root = mount(component as Component, { ...props, eyebrow: "Old" });
+    const root = mount(component as Component, { ...props, eyebrow: "Old" }, {});
     expect(root.hasAttribute("eyebrow")).toBe(false);
     expect(host!.innerHTML).not.toContain("Old");
   });
@@ -747,6 +758,23 @@ describe("Hero", () => {
     ]) {
       expect(find(el, `.block-hero__${part} > .slot`)!.dataset.slot).toBe(name);
     }
+  });
+
+  // #220: React takes `badge` as a prop; so does Vue, and it never falls
+  // through to the root as an attribute.
+  it("draws the badge prop, text or a component, where the slot goes", () => {
+    const text = render(Hero, { ...TEXT, badge: "New in 6.5" });
+    expect(text.hasAttribute("badge")).toBe(false);
+    expect(find(text, ".block-hero__heading > .block-hero__badge")!.innerHTML).toBe("New in 6.5");
+    app!.unmount();
+    host!.remove();
+    const Badge = defineComponent({ render: () => h("span", { class: "tag" }, "Beta") });
+    const component = render(Hero, { ...TEXT, badge: Badge });
+    expect(find(component, ".block-hero__badge")!.innerHTML).toBe('<span class="tag">Beta</span>');
+    app!.unmount();
+    host!.remove();
+    const slotted = render(Hero, { ...TEXT, badge: "Prop" }, { badge: slot("badge") });
+    expect(find(slotted, ".block-hero__badge")!.textContent).toBe("badge");
   });
 
   it.each([
@@ -1765,7 +1793,11 @@ describe.each([
     const view = () =>
       createSSRApp({ render: () => [h(block, props, slots), h(block, props, slots)] });
     host = document.createElement("div");
+    // Every block gets every slot here, so each warns, once, about the ones it
+    // doesn't have (#220); hydrating, below, must warn about nothing.
+    const unknownSlots = vi.spyOn(console, "warn").mockImplementation(() => {});
     host.innerHTML = await renderToString(view());
+    unknownSlots.mockRestore();
     document.body.appendChild(host);
     // The DOM's own serialisation, which spells an empty attribute `=""`.
     const before = host.innerHTML;
@@ -7601,7 +7633,7 @@ describe("DetailHeader", () => {
 
   describe("countdown", () => {
     it("a placeholder on the server; once mounted, a running lg boxed Timer", async () => {
-      const html = await ssr(DetailHeader, { title: "P", countdown: { to: FAR } });
+      const html = await ssr(DetailHeader, { title: "P", countdown: { to: FAR } }, {});
       expect(html).toContain("block-detail-header__placeholder");
       const el = render(DetailHeader, { title: "P", countdown: { to: FAR, parts: ["days"] } });
       await settle();
@@ -11002,24 +11034,36 @@ describe("AuthForm", () => {
   });
 
   it("never writes a password or a code into markup a server renders", async () => {
-    const signIn = await ssr(AuthForm, {
-      ...SIGN_IN,
-      defaultValues: { email: "vinny@example.com", password: "hunter2" },
-    });
+    const signIn = await ssr(
+      AuthForm,
+      {
+        ...SIGN_IN,
+        defaultValues: { email: "vinny@example.com", password: "hunter2" },
+      },
+      {},
+    );
     expect(signIn).toContain("vinny@example.com");
     expect(signIn).not.toContain("hunter2");
-    const controlled = await ssr(AuthForm, {
-      ...SIGN_IN,
-      values: { email: "x@y.co", password: "hunter2" },
-    });
+    const controlled = await ssr(
+      AuthForm,
+      {
+        ...SIGN_IN,
+        values: { email: "x@y.co", password: "hunter2" },
+      },
+      {},
+    );
     expect(controlled).not.toContain("hunter2");
-    const code = await ssr(AuthForm, {
-      mode: "verify",
-      title: "T",
-      labels: { code: "Code" },
-      submitLabel: "Go",
-      values: { code: "123456" },
-    });
+    const code = await ssr(
+      AuthForm,
+      {
+        mode: "verify",
+        title: "T",
+        labels: { code: "Code" },
+        submitLabel: "Go",
+        values: { code: "123456" },
+      },
+      {},
+    );
     expect(code).not.toContain("123456");
     expect(code).not.toMatch(/value="\d"/);
   });
@@ -12541,7 +12585,7 @@ describe("ResourcePage", () => {
       expect(panel.value).toBe("none");
       expect(dialog("sheet")).toBeNull();
       expect(dialog("confirm")).toBeNull();
-      const html = await ssr(ResourcePage, { ...BASE, edit: EDIT, panel: "edit" });
+      const html = await ssr(ResourcePage, { ...BASE, edit: EDIT, panel: "edit" }, {});
       expect(html).not.toContain("block-resource-page__sheet");
       expect(html).not.toContain('role="dialog"');
     });

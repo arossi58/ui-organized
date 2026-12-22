@@ -19,8 +19,10 @@ import BlockLink from "../../internal/BlockLink.vue";
 import ProductPrice from "../../internal/ProductPrice.vue";
 import ProductRating from "../../internal/ProductRating.vue";
 import type { ProductCardProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["actions"]);
 const props = withDefaults(defineProps<ProductCardProps>(), {
   layout: "stacked",
   aspectRatio: "square",

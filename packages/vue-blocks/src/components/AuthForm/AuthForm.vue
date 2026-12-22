@@ -39,6 +39,7 @@ import BlockHeader from "../../internal/BlockHeader.vue";
 import BlockLink from "../../internal/BlockLink.vue";
 import Section from "../Section/Section.vue";
 import type { AuthField, AuthFormProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<AuthFormProps>(), {
@@ -59,14 +60,17 @@ const emit = defineEmits<{
   authSubmit: [submission: BlockAuthSubmission];
   resend: [];
 }>();
-const slots = defineSlots<{
-  logo?: () => unknown;
-  providers?: () => unknown;
-  terms?: () => unknown;
-  media?: () => unknown;
-  "error-message"?: () => unknown;
-  "success-message"?: () => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    logo?: () => unknown;
+    providers?: () => unknown;
+    terms?: () => unknown;
+    media?: () => unknown;
+    "error-message"?: () => unknown;
+    "success-message"?: () => unknown;
+  }>
+>();
+useBlockSlots(["logo", "providers", "terms", "media", "error-message", "success-message"]);
 const attrs = useAttrs();
 const titleId = useId();
 

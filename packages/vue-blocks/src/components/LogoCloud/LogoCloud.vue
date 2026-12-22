@@ -19,6 +19,7 @@ import BlockLink from "../../internal/BlockLink.vue";
 import { ItemContent } from "../../internal/content.js";
 import Section from "../Section/Section.vue";
 import type { LogoCloudItem, LogoCloudProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<LogoCloudProps>(), {
@@ -27,9 +28,12 @@ const props = withDefaults(defineProps<LogoCloudProps>(), {
   align: "center",
   as: "section",
 });
-const slots = defineSlots<{
-  "item-logo"?: (scope: { item: LogoCloudItem; index: number }) => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    "item-logo"?: (scope: { item: LogoCloudItem; index: number }) => unknown;
+  }>
+>();
+useBlockSlots(["item-logo"]);
 const attrs = useAttrs();
 const titleId = useId();
 
