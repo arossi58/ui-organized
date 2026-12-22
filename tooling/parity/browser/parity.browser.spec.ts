@@ -4,10 +4,12 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { contractOf, hiddenFromAssistiveTech, type ElementContract } from "../src/contract.js";
 import { SCENARIOS, type BrowserScenario } from "./scenarios/index.js";
+import candlestickScenarios from "./scenarios/CandlestickChart.js";
 import popoverScenarios from "./scenarios/Popover.js";
 import selectInDialogScenarios from "./scenarios/SelectInDialog.js";
 import sheetScenarios from "./scenarios/Sheet.js";
 import toastScenarios from "./scenarios/Toast.js";
+import treemapScenarios from "./scenarios/TreemapChart.js";
 import { FRAMEWORKS, comparedIn, mountScenario, type Framework } from "./mount.js";
 
 /**
@@ -526,6 +528,30 @@ test("rtl: a bottom-end toast lands in the bottom left in every library", async 
     expect(box.bottom, `${framework}: the toast sits in the bottom half`).toBeGreaterThan(
       box.height / 2,
     );
+  }
+});
+
+// A chart's plot is not mirrored, so its SVG keeps left-to-right text anchors.
+// Inherited right to left, they swapped sides, and a reference label ran some
+// 55px off the plot in all four libraries at once, which no comparison sees.
+test("rtl: a chart's labels stay inside its plot in every library", async ({ page }) => {
+  const charts = [
+    rtl(candlestickScenarios, "references, falls hidden, drawn"),
+    rtl(treemapScenarios, "drawn"),
+  ];
+  for (const chart of charts) {
+    for (const framework of ["react", ...comparedIn(chart)] as Framework[]) {
+      await run(page, framework, chart);
+      const outside = await page.evaluate(() => {
+        const plot = document.querySelector(".chart__plot")!.getBoundingClientRect();
+        return [...document.querySelectorAll(".chart__plot svg text")]
+          .map((text) => ({ text: text.textContent ?? "", box: text.getBoundingClientRect() }))
+          .filter(({ box }) => box.width > 0)
+          .filter(({ box }) => box.left < plot.left - 1 || box.right > plot.right + 1)
+          .map(({ text }) => text);
+      });
+      expect(outside, `${framework}: ${chart.name}: labels outside the plot`).toEqual([]);
+    }
   }
 });
 
