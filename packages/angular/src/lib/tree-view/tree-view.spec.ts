@@ -193,4 +193,61 @@ describe("UioTreeView", () => {
     expect(fixture.componentInstance.tree.selectedValue()).toEqual([]);
     fixture.destroy();
   });
+
+  it("focuses the next visible node a typed letter finds", () => {
+    const { fixture, row, press } = render(items, ["src"]);
+    row("src").focus();
+    fixture.detectChanges();
+    press("r");
+    expect(document.activeElement).toBe(row("readme"));
+    expect(row("readme").hasAttribute("data-focus")).toBe(true);
+    fixture.destroy();
+  });
+
+  it("searches only the rows on screen, not those inside a collapsed branch", () => {
+    // util.ts is inside lib, which is closed.
+    const { fixture, row, press } = render(items, ["src"]);
+    row("src").focus();
+    fixture.detectChanges();
+    press("u");
+    expect(document.activeElement).toBe(row("src"));
+    fixture.destroy();
+  });
+
+  it("can land on a disabled node, as zag's can, which refuses Enter and Space", () => {
+    const { fixture, row, press } = render([
+      { id: "alpha", label: "Alpha" },
+      { id: "omega", label: "Omega", disabled: true },
+      { id: "zeta", label: "Zeta" },
+    ]);
+    row("alpha").focus();
+    fixture.detectChanges();
+    press("o");
+    expect(document.activeElement).toBe(row("omega"));
+    press(" ");
+    press("Enter");
+    expect(fixture.componentInstance.tree.selectedValue()).toEqual([]);
+    // The arrows go on from it to its enabled neighbours, as zag's
+    // getNextNode and getPreviousNode do.
+    press("ArrowDown");
+    expect(document.activeElement).toBe(row("zeta"));
+    press("o");
+    expect(document.activeElement).toBe(row("omega"));
+    press("ArrowUp");
+    expect(document.activeElement).toBe(row("alpha"));
+    fixture.destroy();
+  });
+
+  it("takes Space as part of a search in progress rather than selecting", () => {
+    const { fixture, row, press } = render([
+      { id: "ny", label: "New York" },
+      { id: "nj", label: "New Jersey" },
+    ]);
+    row("ny").focus();
+    fixture.detectChanges();
+    for (const key of "new y") press(key);
+    expect(document.activeElement).toBe(row("ny"));
+    expect(fixture.componentInstance.tree.selectedValue()).toEqual([]);
+    fixture.destroy();
+  });
 });

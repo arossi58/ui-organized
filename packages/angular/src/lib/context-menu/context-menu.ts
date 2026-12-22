@@ -25,7 +25,13 @@ import {
   untracked,
 } from "@angular/core";
 import { clsx } from "clsx";
-import { dividerStyles } from "@ui-organized/core";
+import {
+  createTypeaheadState,
+  dividerStyles,
+  isTypeaheadKey,
+  isTypingAhead,
+  typeahead,
+} from "@ui-organized/core";
 import { UioPart } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { HostPresence } from "../host-presence.js";
@@ -91,7 +97,8 @@ interface ContextMenuItemHandle {
  * Focus, dismissal and the highlight are `UioMenu`'s story, written up there:
  * DOM focus stays on the `role="menu"` element and the highlighted item is
  * *named* with `aria-activedescendant`, which is what the shared stylesheet's
- * `[data-highlighted]` rules read.
+ * `[data-highlighted]` rules read. So are the keys, being the same machine's:
+ * arrows that stop at the ends, and type-ahead.
  */
 @Component({
   selector: "uio-context-menu",
@@ -162,6 +169,8 @@ export class UioContextMenu implements OnInit, OnDestroy {
   /** Where the next open should place the surface, set by the right-click. */
   private pending: AnchorPoint | null = null;
   private applied = false;
+  /** The type-ahead search in progress, if any; see `UioMenu`. */
+  private readonly search = createTypeaheadState();
 
   private readonly layer: DismissibleLayer = {
     surface: () => this.contentElement(),
@@ -330,25 +339,27 @@ export class UioContextMenu implements OnInit, OnDestroy {
     const navigable = items.map((item) => ({ disabled: item.disabled() }));
     const current = items.findIndex((item) => item.value() === this.highlighted());
 
-    const move = (step: number) => {
-      const next = items[moveHighlight(navigable, current, step)];
+    // `from` is where the walk starts: the highlight for an arrow, and -1
+    // ("nothing yet") for Home and End. No wrap: zag's menu `loopFocus` is off.
+    const move = (from: number, step: number) => {
+      const next = items[moveHighlight(navigable, from, step, false)];
       if (next) this.highlighted.set(next.value());
       event.preventDefault();
     };
 
     switch (event.key) {
       case "ArrowDown":
-        return move(1);
+        return move(current, 1);
       case "ArrowUp":
-        return move(-1);
+        return move(current, -1);
       case "Home":
-        this.highlighted.set(null);
-        return move(1);
+        return move(-1, 1);
       case "End":
-        this.highlighted.set(null);
-        return move(-1);
+        return move(-1, -1);
       case "Enter":
       case " ": {
+        // Space chooses as Enter does unless a search is in progress.
+        if (event.key === " " && isTypingAhead(this.search)) return this.highlightMatch(event);
         const item = items[current];
         if (!item) return;
         event.preventDefault();
@@ -361,9 +372,28 @@ export class UioContextMenu implements OnInit, OnDestroy {
         this.hide();
         return;
       default:
+        if (isTypeaheadKey(event, { alt: false })) this.highlightMatch(event);
         return;
     }
   }
+
+  /** Type-ahead over the enabled items, as `UioMenu` does it. */
+  private highlightMatch(event: KeyboardEvent): void {
+    event.preventDefault();
+    const items = this.ordered().filter((item) => !item.disabled());
+    const match = typeahead(this.search, event.key, {
+      items,
+      current: items.findIndex((item) => item.value() === this.highlighted()),
+      text: itemText,
+      match: "dom",
+    });
+    if (match) this.highlighted.set(match.value());
+  }
+}
+
+/** What type-ahead reads off an item: zag's `data-valuetext`, else its text. */
+function itemText(item: { readonly element: HTMLElement }): string {
+  return item.element.dataset["valuetext"] ?? item.element.textContent ?? "";
 }
 
 /**
@@ -620,6 +650,8 @@ export class UioContextMenuGroupLabel extends UioPart {
     "[id]": "menu.itemId(itemValue())",
     "[attr.data-ownedby]": "menu.partId('content')",
     "[attr.data-value]": "itemValue()",
+    // Ark's option items carry their value as the text type-ahead finds them by.
+    "[attr.data-valuetext]": "itemValue()",
     "[attr.aria-checked]": "checked()",
     "[attr.aria-disabled]": "disabled() ? 'true' : null",
     "(click)": "toggle()",
@@ -739,6 +771,7 @@ export class UioContextMenuRadioGroup extends UioPart {
     "[id]": "menu.itemId(value())",
     "[attr.data-ownedby]": "menu.partId('content')",
     "[attr.data-value]": "value()",
+    "[attr.data-valuetext]": "value()",
     "[attr.aria-checked]": "isChecked()",
     "[attr.aria-disabled]": "disabled() ? 'true' : null",
     "(click)": "choose()",
