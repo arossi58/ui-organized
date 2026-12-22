@@ -29,6 +29,7 @@ import { flushNow } from "../overlay/flush.js";
 import { focusInside, restoreFocus } from "../overlay/focus.js";
 import { applySurfaceStacking, raiseSurface, setSurfaceInteractive } from "../overlay/surface.js";
 import { UioPart, stateFlag } from "../part.js";
+import { focusClickedInSafari } from "../safari-focus.js";
 import { UioPopoverContext } from "../popover/popover-context.js";
 
 /** Ark's Popover gutter for the date fields — the popup clears the field by 6px. */
@@ -250,6 +251,9 @@ export class UioDatePopover implements OnInit, OnDestroy {
     "[attr.data-placement]": "popover?.anchored?.placement() ?? null",
     "[attr.data-side]": "popover?.anchored?.side() ?? null",
     "(click)": "activate()",
+    // On the press, as zag does, so focus is on the trigger before the surface
+    // opens and returns to it when the surface closes.
+    "(pointerdown)": "onPointerDown($event)",
   },
 })
 export class UioDatePopoverTrigger extends UioPart {
@@ -268,6 +272,10 @@ export class UioDatePopoverTrigger extends UioPart {
     // Before the surface's own `ngOnInit`, so focus returns here rather than to
     // the document body. The row it is anchored *to* is supplied by the field.
     this.popover?.anchorTo(null, this.host.nativeElement);
+  }
+
+  protected onPointerDown(event: PointerEvent): void {
+    if (event.button === 0) focusClickedInSafari(event);
   }
 
   protected activate(): void {
