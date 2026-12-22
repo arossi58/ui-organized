@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-15T18:56:47.636Z",
+  "generatedAt": "2026-12-22T02:19:15.503Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -23042,6 +23042,12 @@
           "required": false
         },
         {
+          "name": "compactLabel",
+          "type": "(page: number, count: number) => string",
+          "required": false,
+          "description": "The text shown between the previous and next controls when the row is too narrow for every page number, which it replaces: \"Page 3 of 9\" unless set."
+        },
+        {
           "name": "count",
           "type": "number",
           "required": true,
@@ -23075,8 +23081,8 @@
         }
       ],
       "usageSnippet": "<Pagination count={/* number */} page={/* number */} />",
-      "propSignatureHash": "sha256:eb9c97a101ff3a12",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:e15385d8e5ba3a5c",
+      "lastSyncedAt": "2026-12-22T02:19:15.503Z",
       "status": "draft"
     },
     {

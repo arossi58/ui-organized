@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-15T22:00:56.874Z",
+  "generatedAt": "2026-12-22T02:18:37.285Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -21609,6 +21609,13 @@
           "description": "Pages always shown at the start and end."
         },
         {
+          "name": "compactLabel",
+          "type": "(page: number, count: number) => string",
+          "required": false,
+          "defaultValue": "defaultPaginationCompactLabel",
+          "description": "The text shown between the previous and next controls when the row is too narrow for every page number, which it replaces: \"Page 3 of 9\" unless set."
+        },
+        {
           "name": "count",
           "type": "number",
           "required": false,
@@ -21638,8 +21645,8 @@
         }
       ],
       "usageSnippet": "<!-- nav[uioPagination] -->",
-      "propSignatureHash": "sha256:4cdaa255b382d2e4",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:ed60fcb33e8c041a",
+      "lastSyncedAt": "2026-12-22T02:18:37.285Z",
       "status": "draft"
     },
     {

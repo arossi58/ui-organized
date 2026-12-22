@@ -16,6 +16,23 @@
   gap: var(--spacing-space-02);
 }
 
+/* A horizontal row wider than its container (three steps on a phone) scrolls
+   sideways, and each library keeps the current step in view
+   (`followCurrentStep` in @ui-organized/core). The padding is room for a step's
+   2px focus ring, which the scroll container would otherwise clip, and the
+   negative margin gives it back, so a row that fits lays out where it did.
+   The root may be squeezed by a parent sized by its content (a flex row), so
+   the row scrolls there too rather than pushing the parent wider. */
+.steps--horizontal {
+  min-inline-size: 0;
+}
+
+.steps--horizontal .steps__list {
+  overflow-x: auto;
+  padding: 2px;
+  margin: -2px;
+}
+
 .steps--vertical .steps__list {
   flex-direction: column;
 }

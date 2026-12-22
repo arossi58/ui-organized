@@ -1143,17 +1143,22 @@
         "aria-current": [
           "page"
         ],
+        "data-compact": [],
         "data-state": [
           "open"
         ]
       },
       "classes": [
+        "pagination",
         "pagination__ellipsis",
         "pagination__ellipsis-menu",
         "pagination__list",
-        "pagination__page"
+        "pagination__page",
+        "pagination__status"
       ],
-      "runtime": []
+      "runtime": [
+        "--pagination-full-width"
+      ]
     },
     "PinInput": {
       "attributes": {
@@ -1524,6 +1529,7 @@
       "classes": [
         "steps",
         "steps--dotted",
+        "steps--horizontal",
         "steps--lg",
         "steps--numbered",
         "steps--sm",

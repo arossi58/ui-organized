@@ -95,6 +95,10 @@ export const RUNTIME_PROVIDED = new Set([
   // Ours: React, Svelte and Vue write the document's scroll height on a
   // tooltip step's backdrop, so it spans the page zag measures its cutout in.
   "--tour-document-height",
+  // Ours: every library's Pagination writes its full row's width on the root
+  // while the row shows its compact form (`fitPagination`), so the root still
+  // asks a parent sized by its content for the room the numbers need.
+  "--pagination-full-width",
 ]);
 
 // ─── Reading ─────────────────────────────────────────────────────────────────

@@ -63,8 +63,16 @@ export type {
   ColorTextField,
 } from "./color/notation.js";
 
-export { getPageItems, range, withEllipsisPages } from "./pagination.js";
-export type { Ellipsis, PageItem } from "./pagination.js";
+export {
+  defaultPaginationCompactLabel,
+  fitPagination,
+  getPageItems,
+  PAGINATION_COMPACT_ATTRIBUTE,
+  PAGINATION_FULL_WIDTH_PROPERTY,
+  range,
+  withEllipsisPages,
+} from "./pagination.js";
+export type { Ellipsis, PageItem, PaginationListLike, PaginationRootLike } from "./pagination.js";
 
 export {
   addDays,
@@ -284,6 +292,8 @@ export { attachmentStyles, formatFileSize, clampProgress } from "./components/At
 export type { AttachmentVariants, AttachmentStatus } from "./components/Attachment/Attachment.styles.js";
 export { fitTagCount, measureTagRow, TAG_MORE_WIDTH } from "./tagOverflow.js";
 export type { TagRowLike } from "./tagOverflow.js";
+export { followCurrentStep, scrollCurrentStepIntoView, STEPS_FOCUS_ROOM } from "./stepsScroll.js";
+export type { StepsListLike, StepsRootLike } from "./stepsScroll.js";
 export { detectPlatform, formatKey, hotkeyKeys, parseHotkey, matchesHotkey, isTextEntry } from "./keys.js";
 export type { KeyPlatform, KeyLabel, Hotkey, KeyEventLike, NavigatorLike } from "./keys.js";
 export {

@@ -3,12 +3,12 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { contractOf, hiddenFromAssistiveTech, type ElementContract } from "../src/contract.js";
-import { SCENARIOS, type BrowserScenario } from "./scenarios/index.js";
+import { SCENARIOS, inFilter, type BrowserScenario } from "./scenarios/index.js";
 import popoverScenarios from "./scenarios/Popover.js";
 import selectInDialogScenarios from "./scenarios/SelectInDialog.js";
 import sheetScenarios from "./scenarios/Sheet.js";
 import toastScenarios from "./scenarios/Toast.js";
-import { FRAMEWORKS, comparedIn, mountScenario, type Framework } from "./mount.js";
+import { FRAMEWORKS, comparedIn, mountScenario, renderedIn, type Framework } from "./mount.js";
 
 /**
  * The browser half of the parity gate.
@@ -431,6 +431,300 @@ test("Angular: a popover opened inside a dialog paints above it", async ({ page 
   expect(measured.popoverIsOnTop, "the popover must be the element under the pointer").toBe(true);
   expect(measured.topLayerSurfaces, "CDK still shows overlays in the top layer").toBe(2);
 });
+
+/**
+ * A 320px phone (#231). The consumer audit that found these laid every
+ * component in a 256px content box, a 320px window less 32px of margin each
+ * side, so the page here does the same: 24px on top of the harness's 8px body
+ * margin, set before anything mounts, so every library measures the same room.
+ *
+ * Nothing in the mount may reach past that box, element or line of text, and
+ * the page may not scroll sideways. Three kinds of box are held to their own
+ * edges instead. A popup (a NavigationMenu panel, placed under its trigger) may
+ * run past the box but not past the window, and its content not past it. A
+ * selection card's content may not run into the card's padding, which is how
+ * text or a control squeezed out of a narrow card shows. And a scroll container
+ * clips what is in it, so only the container is checked, by its content box:
+ * Steps' row pads itself for its focus rings and takes the padding back with a
+ * negative margin.
+ *
+ * One test per case, each mounting it in every library, and filtered like the
+ * scenarios, by the components they name.
+ */
+const NARROW_VIEWPORT = { width: 320, height: 800 };
+const NARROW_PAGE = "#mount { margin-inline: 24px; }";
+const NARROW_POPUP = '[data-scope="navigation-menu"][data-part="content"]';
+const NARROW_CONTAINED = ".selection-card";
+
+/** Every part of the mount that reaches past the edge it is held to, as messages. In the page. */
+function narrowOverflow({ popup, contained }: { popup: string; contained: string }): string[] {
+  const mount = document.getElementById("mount")!;
+  const inside = (r: DOMRect, padding?: CSSStyleDeclaration) =>
+    padding
+      ? {
+          left: r.left + Number.parseFloat(padding.paddingLeft),
+          right: r.right - Number.parseFloat(padding.paddingRight),
+        }
+      : { left: r.left, right: r.right };
+  const scrolls = (el: Element) => getComputedStyle(el).overflowX !== "visible";
+  /** The edges `node` is held to, or `null` when a container clips it. */
+  const edgesOf = (node: Node): { left: number; right: number; what: string } | null => {
+    if (node instanceof Element && node.matches(popup)) {
+      return { left: 0, right: window.innerWidth, what: "the window" };
+    }
+    for (let el = node.parentElement; el && el !== mount; el = el.parentElement) {
+      if (scrolls(el)) return null;
+      if (el.matches(popup)) {
+        return { ...inside(el.getBoundingClientRect()), what: `its ${el.className.split(" ")[0]}` };
+      }
+      if (el.matches(contained)) {
+        const box = inside(el.getBoundingClientRect(), getComputedStyle(el));
+        return { ...box, what: `its ${el.className.split(" ")[0]}'s padding` };
+      }
+    }
+    return { ...inside(mount.getBoundingClientRect()), what: "the 256px box" };
+  };
+  const label = (node: Node) =>
+    node instanceof Element
+      ? `${node.tagName.toLowerCase()}${node.classList.length ? `.${[...node.classList].join(".")}` : ""}`
+      : `"${node.textContent!.trim().slice(0, 24)}"`;
+  const problems: string[] = [];
+  const walker = document.createTreeWalker(mount, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    let rects: DOMRect[];
+    if (node instanceof Element) {
+      const style = getComputedStyle(node);
+      if (style.visibility === "hidden") continue;
+      const r = node.getBoundingClientRect();
+      // Scroll containers by their content box; see above.
+      rects = [scrolls(node) ? Object.assign(r.toJSON(), inside(r, style)) : r];
+    } else {
+      if (!node.textContent?.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      rects = [...range.getClientRects()];
+    }
+    const edges = edgesOf(node);
+    if (!edges) continue;
+    for (const r of rects) {
+      // Nothing laid out, or a visually hidden 1px input.
+      if (r.width <= 1 && r.height <= 1) continue;
+      const past = Math.max(r.right - edges.right, edges.left - r.left);
+      if (past > 0.5) problems.push(`${label(node)} runs ${Math.round(past)}px past ${edges.what}`);
+    }
+  }
+  const sideways = document.documentElement.scrollWidth - window.innerWidth;
+  if (sideways > 0) problems.unshift(`the page scrolls ${sideways}px sideways`);
+  // A calendar's every row and cell says the same thing; the first few name it.
+  return problems.length > 12
+    ? [...problems.slice(0, 12), `and ${problems.length - 12} more`]
+    : problems;
+}
+
+interface NarrowCase {
+  scenario: BrowserScenario;
+  /** What else has to hold, in one library, on the page the scenario left. */
+  also?: (page: Page, framework: Framework) => Promise<void>;
+}
+
+const narrow = (
+  component: string,
+  name: string,
+  props: Record<string, unknown>,
+): BrowserScenario => ({
+  component,
+  name,
+  props,
+  steps: [],
+  regions: [],
+});
+
+const softly = expect.configure({ soft: true });
+const IN_2026 = { min: "2026-01-01", max: "2026-12-31" };
+const STEPS_FIVE = ["Account", "Profile", "Billing", "Review", "Confirm"].map((title) => ({
+  title,
+  description: `${title} details`,
+  content: title,
+}));
+
+/** The current step's trigger lies inside the row's visible part. */
+async function currentStepInView(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const row = document.querySelector("#mount .steps__list");
+    const current = row?.querySelector(".steps__trigger[data-current]");
+    if (!row || !current) return "no current step";
+    const r = row.getBoundingClientRect();
+    const c = current.getBoundingClientRect();
+    return c.left >= r.left - 0.5 && c.right <= r.right + 0.5
+      ? "in view"
+      : `"${current.textContent?.trim()}" at ${Math.round(c.left)}–${Math.round(c.right)}, row ${Math.round(r.left)}–${Math.round(r.right)}`;
+  });
+}
+
+/** From the last step back to the first, each one scrolled to as it becomes current. */
+async function stepsFollowTheCurrentStep(page: Page, framework: Framework): Promise<void> {
+  expect
+    .soft(await currentStepInView(page), `${framework}: the last step, on mount`)
+    .toBe("in view");
+  for (let index = STEPS_FIVE.length - 2; index >= 0; index--) {
+    await page.locator('#mount [data-part="prev-trigger"]').click();
+    await page
+      .locator(`#mount [data-part="trigger"][id$=":${index}"][data-current]`)
+      .waitFor({ state: "attached", timeout: 5_000 });
+  }
+  expect
+    .soft(await currentStepInView(page), `${framework}: the first step, after Back`)
+    .toBe("in view");
+}
+
+/** Which of the pagination row's items are painted, by their names. */
+function paginationShows(): string[] {
+  return [...document.querySelectorAll("#mount .pagination__list > li")]
+    .filter((li) => li.getClientRects().length > 0)
+    .map(
+      (li) =>
+        li.querySelector("[aria-label]")?.getAttribute("aria-label") ?? li.textContent!.trim(),
+    );
+}
+
+const NARROW: NarrowCase[] = [
+  { scenario: narrow("Calendar", "a month", { defaultValue: "2026-03-18", ...IN_2026 }) },
+  {
+    scenario: narrow("Calendar", "a range with presets", {
+      mode: "range",
+      presets: [
+        { label: "Spring break", value: { start: "2026-03-09", end: "2026-03-13" } },
+        { label: "Launch day", value: "2026-03-20" },
+      ],
+      defaultValue: { start: "2026-03-09", end: "2026-03-13" },
+      ...IN_2026,
+    }),
+  },
+  {
+    scenario: narrow("CheckboxCardGroup", "three columns", {
+      label: "Extras",
+      columns: 3,
+      options: [
+        { value: "backups", label: "Backups", description: "Nightly, kept for thirty days." },
+        { value: "support", label: "Support", description: "A reply within a working day." },
+        { value: "audit", label: "Audit log", description: "Every change, with who made it." },
+      ],
+    }),
+  },
+  {
+    scenario: narrow("RadioCardGroup", "four small columns", {
+      label: "Plan",
+      columns: 4,
+      size: "sm",
+      options: [
+        { value: "starter", label: "Starter" },
+        { value: "team", label: "Team" },
+        { value: "business", label: "Business" },
+        { value: "custom", label: "Custom" },
+      ],
+    }),
+  },
+  {
+    scenario: narrow("NavigationMenu", "two columns, open", {
+      defaultValue: "product",
+      items: [
+        {
+          value: "product",
+          label: "Product",
+          columns: 2,
+          links: [
+            { href: "/reports", title: "Reports", description: "Charts of every metric." },
+            { href: "/alerts", title: "Alerts", description: "Hear about changes as they happen." },
+          ],
+        },
+        { value: "pricing", label: "Pricing", href: "/pricing" },
+      ],
+    }),
+  },
+  { scenario: narrow("PinInput", "six large cells", { length: 6, size: "lg", label: "Code" }) },
+  { scenario: narrow("PinInput", "eight cells", { length: 8, label: "Code" }) },
+  {
+    scenario: narrow("Toolbar", "eight buttons", {
+      more: ["Strikethrough", "Code", "Quote", "List"],
+    }),
+  },
+  {
+    scenario: narrow("Pagination", "nine items", { page: 5, count: 10 }),
+    // Previous, "Page 5 of 10" and next, and every number back once the
+    // window is wide enough for them, and gone again when it narrows.
+    also: async (page, framework) => {
+      const compact = ["Previous page", "Page 5 of 10", "Next page"];
+      expect.soft(await page.evaluate(paginationShows), `${framework}: at 320px`).toEqual(compact);
+      await page.setViewportSize({ width: 1280, height: NARROW_VIEWPORT.height });
+      await softly
+        .poll(() => page.evaluate(paginationShows), {
+          message: `${framework}: at 1280px`,
+          timeout: 5_000,
+        })
+        .toEqual([
+          "Previous page",
+          "Go to page 1",
+          "Jump to a page between 2 and 3",
+          "Go to page 4",
+          "Go to page 5",
+          "Go to page 6",
+          "Jump to a page between 7 and 9",
+          "Go to page 10",
+          "Next page",
+        ]);
+      await page.setViewportSize(NARROW_VIEWPORT);
+      await softly
+        .poll(() => page.evaluate(paginationShows), {
+          message: `${framework}: back at 320px`,
+          timeout: 5_000,
+        })
+        .toEqual(compact);
+    },
+  },
+  {
+    scenario: narrow("Steps", "five steps, the last current", {
+      steps: STEPS_FIVE,
+      defaultStep: 4,
+    }),
+    also: stepsFollowTheCurrentStep,
+  },
+  {
+    scenario: {
+      ...narrow("Steps", "rtl: five steps, the last current", {
+        steps: STEPS_FIVE,
+        defaultStep: 4,
+      }),
+      dir: "rtl",
+    },
+    also: stepsFollowTheCurrentStep,
+  },
+];
+
+for (const { scenario, also } of NARROW) {
+  if (!inFilter(scenario.component)) continue;
+  test(`narrow: ${scenario.component} / ${scenario.name} fits a 320px screen in every library`, async ({
+    page,
+  }) => {
+    // Four mounts, and Pagination's resizes and Steps' clicks besides.
+    test.setTimeout(90_000);
+    await page.setViewportSize(NARROW_VIEWPORT);
+    await page.addInitScript((css) => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(css);
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    }, NARROW_PAGE);
+    for (const framework of renderedIn(scenario)) {
+      await run(page, framework, scenario);
+      expect
+        .soft(
+          await page.evaluate(narrowOverflow, { popup: NARROW_POPUP, contained: NARROW_CONTAINED }),
+          `${framework}: ${scenario.component} at 320px`,
+        )
+        .toEqual([]);
+      await also?.(page, framework);
+    }
+  });
+}
 
 /**
  * Where a surface lands right to left, which no attribute records.
