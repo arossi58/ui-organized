@@ -1562,18 +1562,24 @@
     "Tabs": {
       "attributes": {
         "data-disabled": [],
-        "data-selected": []
+        "data-overflowing": [],
+        "data-selected": [],
+        "hidden": []
       },
       "classes": [
         "tabs",
         "tabs--bordered",
+        "tabs--horizontal",
         "tabs--pill",
         "tabs--small",
+        "tabs--underline",
         "tabs--vertical",
         "tabs__count",
+        "tabs__header",
         "tabs__list",
         "tabs__panel",
         "tabs__panels",
+        "tabs__scroll-button",
         "tabs__tab"
       ],
       "runtime": []

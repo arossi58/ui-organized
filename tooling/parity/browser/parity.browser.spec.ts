@@ -690,6 +690,177 @@ test("a tour follows its target down a long page in every library", async ({ pag
 });
 
 /**
+ * Tabs on a phone (#231): nine tabs in a 320px window.
+ *
+ * At 1280px the same scenario fits, and the loop above already holds the four
+ * to a header with no `data-overflowing` and both scroll buttons `hidden`.
+ * Here the list is wider than the header, so it scrolls, and what matters is
+ * geometry no attribute records: the page itself does not scroll sideways, the
+ * selected tab was scrolled into view on mount, the buttons are big enough to
+ * press, and pressing the end one moves the list toward its end without taking
+ * focus. Right to left as well, where the end is on the left and `scrollLeft`
+ * counts down from 0.
+ *
+ * Taken from `SCENARIOS`, so it follows `QUALITY_COMPONENTS` like the loop
+ * above: registered when Tabs is in the run, absent when it is not.
+ */
+const TABS_MANY = SCENARIOS.find((s) => s.component === "Tabs" && s.name === "many tabs");
+
+interface TabsGeometry {
+  overflowing: boolean;
+  /** How far the page itself scrolls sideways. */
+  pageOverflow: number;
+  /** The list's scroll distance from its start edge, whatever the direction. */
+  scrolled: number;
+  /** The selected tab lies wholly inside the part of the list that shows. */
+  selectedShows: boolean;
+  buttons: {
+    direction: string | null;
+    hidden: boolean;
+    disabled: boolean;
+    ariaHidden: string | null;
+    tabIndex: number;
+    width: number;
+    height: number;
+    /** Which side of the list it sits on. */
+    side: "left" | "right" | "over";
+  }[];
+  /** The focused tab's value, or the class of whatever else in the mount has focus. */
+  focused: string;
+}
+
+function tabsGeometry(): TabsGeometry {
+  const header = document.querySelector<HTMLElement>("#mount .tabs__header");
+  const list = document.querySelector<HTMLElement>("#mount .tabs__list");
+  if (!header || !list) throw new Error("no .tabs__header with a .tabs__list in it");
+  const rtl = getComputedStyle(list).direction === "rtl";
+  const box = list.getBoundingClientRect();
+  const selected = list.querySelector('[aria-selected="true"]')?.getBoundingClientRect();
+  const active = document.activeElement;
+  return {
+    overflowing: header.hasAttribute("data-overflowing"),
+    pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    scrolled: rtl ? -list.scrollLeft : list.scrollLeft,
+    selectedShows: !!selected && selected.left >= box.left - 1 && selected.right <= box.right + 1,
+    buttons: [...header.querySelectorAll<HTMLButtonElement>(".tabs__scroll-button")].map((b) => {
+      const r = b.getBoundingClientRect();
+      return {
+        direction: b.getAttribute("data-direction"),
+        hidden: b.hidden,
+        disabled: b.disabled,
+        ariaHidden: b.getAttribute("aria-hidden"),
+        tabIndex: b.tabIndex,
+        width: r.width,
+        height: r.height,
+        side: r.right <= box.left + 0.5 ? "left" : r.left >= box.right - 0.5 ? "right" : "over",
+      };
+    }),
+    focused: active?.closest("#mount")
+      ? (active.getAttribute("data-value") ?? active.className)
+      : "outside",
+  };
+}
+
+if (TABS_MANY) {
+  for (const dir of [undefined, "rtl"] as const) {
+    const scenario: BrowserScenario = { ...TABS_MANY, ...(dir ? { dir } : {}) };
+    test(`Tabs at 320px: the list scrolls between two buttons${dir ? ", rtl" : ""}`, async ({
+      page,
+    }) => {
+      test.setTimeout(60_000);
+      await page.setViewportSize({ width: 320, height: 640 });
+      const captured = {} as Record<Framework, Capture>;
+      for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
+        captured[framework] = await run(page, framework, scenario);
+
+        const mounted = await page.evaluate(tabsGeometry);
+        expect.soft(mounted.overflowing, `${framework}: the header says it overflows`).toBe(true);
+        expect
+          .soft(mounted.pageOverflow, `${framework}: the page scrolls sideways`)
+          .toBeLessThanOrEqual(0);
+        expect.soft(mounted.selectedShows, `${framework}: the selected tab is in view`).toBe(true);
+        expect
+          .soft(
+            mounted.buttons.map(({ direction, hidden, ariaHidden, tabIndex, side }) => ({
+              direction,
+              hidden,
+              ariaHidden,
+              tabIndex,
+              side,
+            })),
+            `${framework}: a pointer-only button at each end, beside the list`,
+          )
+          .toEqual([
+            {
+              direction: "start",
+              hidden: false,
+              ariaHidden: "true",
+              tabIndex: -1,
+              side: dir ? "right" : "left",
+            },
+            {
+              direction: "end",
+              hidden: false,
+              ariaHidden: "true",
+              tabIndex: -1,
+              side: dir ? "left" : "right",
+            },
+          ]);
+        for (const button of mounted.buttons) {
+          // WCAG 2.5.8, target size (minimum).
+          expect
+            .soft(button.width, `${framework}: ${button.direction} button width`)
+            .toBeGreaterThanOrEqual(24);
+          expect
+            .soft(button.height, `${framework}: ${button.direction} button height`)
+            .toBeGreaterThanOrEqual(24);
+        }
+
+        // The eighth of nine tabs is in view, so there is more to see both ways.
+        const end = page.locator('#mount .tabs__scroll-button[data-direction="end"]');
+        await expect.soft(end, `${framework}: the end button can be pressed`).toBeEnabled();
+        await page.locator('#mount .tabs__tab[aria-selected="true"]').focus();
+        await end.click();
+        await page
+          .waitForFunction(
+            (before) => {
+              const list = document.querySelector<HTMLElement>("#mount .tabs__list")!;
+              const rtl = getComputedStyle(list).direction === "rtl";
+              return (rtl ? -list.scrollLeft : list.scrollLeft) > before + 1;
+            },
+            mounted.scrolled,
+            { timeout: 5_000 },
+          )
+          .catch(() => {
+            throw new Error(`${framework}: pressing the end button did not scroll toward the end`);
+          });
+        // Smooth, so wait for it to land: at the end, the end button bows out.
+        await expect
+          .soft(end, `${framework}: at the end, the end button is disabled`)
+          .toBeDisabled({ timeout: 5_000 });
+        // The button is out of the tab order and hidden from assistive tech, so a
+        // press on it must leave focus where it was.
+        const pressed = await page.evaluate(tabsGeometry);
+        expect.soft(pressed.focused, `${framework}: the press moved focus`).toBe("t8");
+        expect
+          .soft(pressed.pageOverflow, `${framework}: the page scrolls sideways`)
+          .toBeLessThanOrEqual(0);
+      }
+
+      // And the same markup in all four while it overflows.
+      const shape = (html: string) => contractOf(html, "#mount");
+      const expected = shape(captured.react.html);
+      expect(expected.length, "#mount matched nothing in the React output").toBeGreaterThan(0);
+      for (const framework of comparedIn(scenario)) {
+        expect
+          .soft(shape(captured[framework].html), `${framework} / #mount at 320px`)
+          .toEqual(expected);
+      }
+    });
+  }
+}
+
+/**
  * Where a sidebar's links go, which the contract cannot see: it compares the
  * tag and the ARIA and data attributes, not `href`. A NavItem or NavSubItem
  * given an `href` is an `<a>`, so a reader can open the page in a new tab or
