@@ -3,6 +3,7 @@
   import { clsx } from "clsx";
   import { tabsStyles } from "@ui-organized/core";
   import Tag from "../Tag/Tag.svelte";
+  import { keptValue } from "../../internal/kept.svelte.js";
   import type { TabsProps } from "./Tabs.types.js";
   import "@ui-organized/core/components/Tabs/Tabs.css";
 
@@ -17,6 +18,9 @@
     class: className,
   }: TabsProps = $props();
 
+  // The chosen tab, kept past a change to a spread caller's props.
+  const kept = keptValue(() => value, (next) => (value = next));
+
   // Zag tabs are keyed by string; coerce at the boundary so numeric tab values
   // keep working.
   const resolvedDefault = $derived(
@@ -29,10 +33,10 @@
 </script>
 
 <ArkTabs.Root
-  value={value != null ? String(value) : undefined}
+  value={kept.current != null ? String(kept.current) : undefined}
   defaultValue={resolvedDefault}
   onValueChange={(details) => {
-    value = details.value;
+    kept.current = details.value;
     onValueChange?.(details.value);
   }}
   {orientation}

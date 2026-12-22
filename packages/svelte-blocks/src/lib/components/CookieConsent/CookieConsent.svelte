@@ -32,6 +32,7 @@
     returnGalleryFocus,
   } from "@ui-organized/blocks-core";
   import type { Consent, ConsentSource, CookieConsentProps } from "../../types.js";
+  import { keptValue } from "../../internal/held.svelte.js";
 
   let {
     variant = "banner",
@@ -56,6 +57,11 @@
     ...rest
   }: CookieConsentProps = $props();
 
+  // Whether the notice is open and what was chosen, kept past a change to a
+  // spread caller's props.
+  const keptOpen = keptValue(() => open, (next) => (open = next));
+  const keptConsent = keptValue(() => consent, (next) => (consent = next));
+
   // What is showing and chosen before either is given or changed: read once,
   // as React's `useState` reads them.
   // svelte-ignore state_referenced_locally
@@ -78,13 +84,13 @@
     mounted = true;
   });
 
-  const showing = $derived((open ?? initialOpen) && (variant !== "dialog" || mounted));
-  const current = $derived(consentDefaults(categories, consent ?? initialConsent));
+  const showing = $derived((keptOpen.current ?? initialOpen) && (variant !== "dialog" || mounted));
+  const current = $derived(consentDefaults(categories, keptConsent.current ?? initialConsent));
   const optional = $derived(hasOptionalConsent(categories));
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
 
   function change(next: Consent) {
-    consent = next;
+    keptConsent.current = next;
     onConsentChange?.(next);
   }
 
@@ -94,7 +100,7 @@
     onConsentSave?.(next, source);
     cancelFocus?.();
     customizing = false;
-    open = false;
+    keptOpen.current = false;
     onOpenChange?.(false);
   }
 

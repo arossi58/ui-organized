@@ -5,6 +5,7 @@
   import Icon from "../Icon/Icon.svelte";
   import type { SegmentedControlProps } from "./SegmentedControl.types.js";
   import "@ui-organized/core/components/SegmentedControl/SegmentedControl.css";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   /** Leading icons render at 16px across every size. */
   const ICON_SIZE = 16;
@@ -21,10 +22,13 @@
     "aria-label": ariaLabel,
   }: SegmentedControlProps = $props();
 
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => value, (next) => (value = next));
+
   // Uncontrolled controls default to the first segment so the indicator has a
   // starting position; ignored when a controlled `value` is supplied.
   const resolvedDefault = $derived(
-    value == null ? (defaultValue ?? items[0]?.value) : undefined,
+    kept.current == null ? (defaultValue ?? items[0]?.value) : undefined,
   );
 </script>
 
@@ -34,11 +38,11 @@
   IDREF outranks the label that is actually there.
 -->
 <ArkSegmentGroup.Root
-  {value}
+  value={kept.current}
   defaultValue={resolvedDefault}
   onValueChange={(details) => {
     if (details.value != null) {
-      value = details.value;
+      kept.current = details.value;
       onValueChange?.(details.value);
     }
   }}

@@ -21,7 +21,7 @@
     productGridColumns,
   } from "@ui-organized/blocks-core";
   import BlockHeader from "../../internal/BlockHeader.svelte";
-  import { heldValue } from "../../internal/held.svelte.js";
+  import { heldValue, keptValue } from "../../internal/held.svelte.js";
   import ProductCard from "../ProductCard/ProductCard.svelte";
   import Section from "../Section/Section.svelte";
   import type { ProductGridProduct, ProductGridProps } from "../../types.js";
@@ -58,6 +58,9 @@
     ...rest
   }: ProductGridProps<Item> = $props();
 
+  // The order chosen, kept past a change to a spread caller's props.
+  const kept = keptValue(() => sortValue, (next) => (sortValue = next));
+
   const titleId = $props.id();
   const hasTitle = $derived(title != null);
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
@@ -72,10 +75,10 @@
   // The Select's value: still the block's to decide, so an order the caller
   // holds stays chosen whatever is picked.
   const order = heldValue<string | undefined>(
-    () => (sortValue !== undefined ? sortValue : initialSort),
+    () => (kept.current !== undefined ? kept.current : initialSort),
     (next) => {
       if (next === undefined) return;
-      sortValue = next;
+      kept.current = next;
       onSortChange?.(next);
     },
   );

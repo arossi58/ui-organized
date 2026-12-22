@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatOklch, oklchToRgba, parseOklch, rgbaToOklch, type Rgba } from "./oklch.js";
+import {
+  formatOklch,
+  oklchToRgba,
+  parseOklch,
+  rgbaToOklch,
+  toParsableColor,
+  type Rgba,
+} from "./oklch.js";
 
 const rgb = (r: number, g: number, b: number, a = 1): Rgba => ({ r, g, b, a });
 
@@ -119,5 +126,18 @@ describe("parseOklch", () => {
     ["a bare hex", "#ff0000"],
   ])("rejects %s", (_name, input) => {
     expect(parseOklch(input)).toBeNull();
+  });
+});
+
+describe("toParsableColor", () => {
+  it("turns an OKLCH color into rgba, alpha included", () => {
+    expect(toParsableColor("oklch(0.62796 0.25768 29.234)")).toBe("rgba(255, 0, 0, 1)");
+    expect(toParsableColor(" OKLCH(0.6279 0.2577 29.23 / 0.5)")).toBe("rgba(255, 0, 0, 0.5)");
+  });
+
+  it("leaves every other notation, and an unreadable OKLCH, as it was", () => {
+    for (const value of ["#2563EB", "rgba(37, 99, 235, 1)", "hsl(221, 83%, 53%)", "oklch(nope)"]) {
+      expect(toParsableColor(value)).toBe(value);
+    }
   });
 });

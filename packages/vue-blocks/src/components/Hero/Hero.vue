@@ -1,6 +1,7 @@
 <!--
   The top of a page: its title, a badge, a lead, the main actions and a picture
-  of the product. Slots: `badge`, `actions`, `media` and the default.
+  of the product. Slots: `badge` (in place of the `badge` prop), `actions`,
+  `media` and the default.
 
   The text comes first in the document at every alignment, so the title is the
   first thing a screen reader meets. React's Hero renders the same markup.
@@ -12,6 +13,7 @@ import { BlockHost } from "../../internal/BlockHost.js";
 import { hostAttrs, namedByCaller } from "../../internal/host.js";
 import Section from "../Section/Section.vue";
 import type { HeroProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<HeroProps>(), {
@@ -26,6 +28,7 @@ const slots = defineSlots<{
   media?: () => unknown;
   default?: () => unknown;
 }>();
+useBlockSlots(["badge", "actions", "media", "default"]);
 const attrs = useAttrs();
 const titleId = useId();
 
@@ -44,6 +47,10 @@ const host = computed(() =>
       <div class="block-hero__body">
         <div class="block-hero__heading">
           <div v-if="slots.badge" class="block-hero__badge"><slot name="badge" /></div>
+          <div v-else-if="badge != null" class="block-hero__badge">
+            <template v-if="typeof badge === 'string'">{{ badge }}</template>
+            <component :is="badge" v-else />
+          </div>
           <BlockHost
             :tag="`h${headingLevel}`"
             :id="titleId"

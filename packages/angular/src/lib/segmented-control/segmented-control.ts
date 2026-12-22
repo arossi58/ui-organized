@@ -16,6 +16,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { segmentedControlStyles, type SegmentedControlVariants } from "@ui-organized/core";
 import { UioPart, stateFlag } from "../part.js";
+import { focusClickedInSafari } from "../safari-focus.js";
 import { VISUALLY_HIDDEN_INPUT, nextMachineId } from "../part-ids.js";
 import { UioIcon } from "../icons/icon.js";
 import { flushNow } from "../overlay/flush.js";
@@ -149,6 +150,7 @@ interface IndicatorRect {
           [checked]="selectedValue() === item.value"
           [disabled]="isItemDisabled(item)"
           (change)="select(item.value)"
+          (click)="focusClickedInSafari($event)"
           (focus)="onFocus($event, item.value)"
           (blur)="onBlur()"
         />
@@ -165,6 +167,8 @@ interface IndicatorRect {
   },
 })
 export class UioSegmentedControl extends UioPart implements ControlValueAccessor {
+  /** A click on the item reaches its input, which Safari does not focus: see `safari-focus.ts`. */
+  protected readonly focusClickedInSafari = focusClickedInSafari;
   readonly scope = "segment-group";
   readonly part = "root";
 

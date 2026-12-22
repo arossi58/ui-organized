@@ -25,8 +25,10 @@ import BlockHeader from "../../internal/BlockHeader.vue";
 import BlockLink from "../../internal/BlockLink.vue";
 import Section from "../Section/Section.vue";
 import type { StatusPageProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["default", "media"]);
 const props = withDefaults(defineProps<StatusPageProps>(), {
   status: "not-found",
   layout: "centered",

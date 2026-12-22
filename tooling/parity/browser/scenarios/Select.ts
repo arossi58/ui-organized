@@ -1,11 +1,4 @@
-import {
-  FRUIT,
-  HIDDEN_SELECT_TEXT,
-  openViaTrigger,
-  part,
-  staticScenarios,
-  type BrowserScenario,
-} from "./scenario.js";
+import { FRUIT, openViaTrigger, part, staticScenarios, type BrowserScenario } from "./scenario.js";
 
 /**
  * A rendered-once Select, compared in every library.
@@ -27,7 +20,6 @@ function fieldChrome(
     props,
     steps: [],
     regions: ["#mount"],
-    allowTextIn: [HIDDEN_SELECT_TEXT],
     ...(skip ? { skip } : {}),
   }));
 }
@@ -62,7 +54,6 @@ const scenarios: BrowserScenario[] = [
     props: { options: FRUIT, label: "Fruit" },
     steps: openViaTrigger("select"),
     regions: [part("select", "positioner"), "#mount"],
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "Select",
@@ -94,7 +85,6 @@ const scenarios: BrowserScenario[] = [
       { do: "wait", target: `${part("select", "trigger")}[data-state="closed"]` },
     ],
     regions: ["#mount"],
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
 ];
 
@@ -102,7 +92,7 @@ scenarios.push(
   ...staticScenarios("Select", [
     { name: "multiple, empty", props: { options: FRUIT, label: "Fruit", multiple: true, placeholder: "Pick some" } },
     { name: "multiple, chosen", props: { options: FRUIT, label: "Fruit", multiple: true, defaultValue: ["a", "b"], name: "fruit" } },
-  ]).map((s) => ({ ...s, allowTextIn: [HIDDEN_SELECT_TEXT] })),
+  ]),
   {
     component: "Select",
     // Choosing toggles and the list stays open: zag's closeOnSelect is !multiple.
@@ -114,7 +104,6 @@ scenarios.push(
       { do: "wait", target: `${part("select", "item")}[data-value="b"][data-state="checked"]` },
     ],
     regions: [part("select", "positioner"), "#mount"],
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "Select",
@@ -126,7 +115,6 @@ scenarios.push(
       { do: "wait", target: `${part("select", "item")}[data-value="a"][data-state="unchecked"]` },
     ],
     regions: ["#mount"],
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
 );
 

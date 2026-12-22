@@ -27,6 +27,7 @@ import {
 import { hostAttrs, namedByCaller } from "../../internal/host.js";
 import { BlockHost } from "../../internal/BlockHost.js";
 import type { DashboardPanelProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<DashboardPanelProps>(), {
@@ -49,6 +50,7 @@ const slots = defineSlots<{
   error?: () => unknown;
   footer?: () => unknown;
 }>();
+useBlockSlots(["default", "actions", "loading", "empty", "error", "footer"]);
 const attrs = useAttrs();
 const titleId = useId();
 

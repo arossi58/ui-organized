@@ -17,7 +17,7 @@ export interface SelectProps {
   multiple?: boolean;
   /** With `multiple`: the chosen values. Use `v-model:values`. */
   values?: string[];
-  /** With `multiple`: the initial values for uncontrolled usage. */
+  /** With `multiple`: the initial values for uncontrolled usage. `defaultValue` takes them too. */
   defaultValues?: string[];
   /** With `multiple`: the clear-all button's accessible name. Defaults to "Clear all". */
   clearLabel?: string;
@@ -25,8 +25,11 @@ export interface SelectProps {
   options: SelectOption[];
   /** Selected value. Use `v-model` for two-way binding. */
   modelValue?: string;
-  /** Initial selected value for uncontrolled usage. */
-  defaultValue?: string;
+  /**
+   * Initial selected value for uncontrolled usage; with `multiple`, the initial
+   * values, as React's `defaultValue` takes them. `defaultValues` wins.
+   */
+  defaultValue?: string | string[];
   /** Open state of the dropdown. */
   open?: boolean;
   /** Initial open state for uncontrolled usage. */

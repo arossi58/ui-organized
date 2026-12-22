@@ -1,8 +1,31 @@
-import { describe, it, expect, beforeAll, afterEach } from "vitest";
+import { describe, it, expect, beforeAll, afterEach, vi } from "vitest";
 import { render, cleanup } from "@testing-library/svelte";
 import { tick } from "svelte";
 import Tour from "./Tour.svelte";
 import type { TourStep } from "./Tour.types.js";
+
+/**
+ * Every `flushSync` zag makes, counted when Svelte was running an effect at
+ * the time; see "Tour and flushSync" below. Passed through unchanged.
+ */
+const flushes = vi.hoisted(() => ({ inEffect: 0 }));
+vi.mock("svelte", async (importOriginal) => {
+  const svelte = await importOriginal<typeof import("svelte")>();
+  // Svelte's own note of the effect it is running, null between them. An
+  // internal: a Svelte that drops it fails here rather than letting the
+  // count below pass with nothing counted.
+  const internal = (await import("svelte/internal/client" as string)) as {
+    active_effect?: unknown;
+  };
+  if (!("active_effect" in internal)) {
+    throw new Error("svelte/internal/client no longer exports active_effect: rewrite this check");
+  }
+  const flushSync = ((fn?: () => unknown) => {
+    if (internal.active_effect != null) flushes.inEffect++;
+    return svelte.flushSync(fn as () => void);
+  }) as typeof svelte.flushSync;
+  return { ...svelte, flushSync };
+});
 
 /**
  * The action row of a running tour, pressed. The parity gate compares the card
@@ -38,7 +61,10 @@ beforeAll(() => {
   (globalThis as { visualViewport?: VisualViewport | null }).visualViewport ??= null;
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 const settle = async () => {
   await tick();
@@ -175,5 +201,30 @@ describe("Tour stepId", () => {
         .querySelector('[data-scope="tour"][data-part="content"]')
         ?.getAttribute("data-state"),
     ).toBe("closed");
+  });
+});
+
+/**
+ * zag commits a tour's step with `flushSync`, which Svelte 6 ignores while
+ * effects are running. Svelte 5.61 warns about it in dev as
+ * `flush_sync_ignored`, and the tour opened on mount and moved by its prop
+ * from an effect (#250). The lockfile's Svelte predates that warning, so the
+ * call is also caught where it is made: no `flushSync` while an effect runs.
+ */
+describe("Tour and flushSync", () => {
+  it("opens on mount and follows a new stepId with no flushSync inside an effect", async () => {
+    const warn = vi.spyOn(console, "warn");
+    flushes.inEffect = 0;
+    const view = render(Tour, { steps: STEPS, stepId: "one" });
+    await settle();
+    expect(title()).toBe("Welcome");
+    await view.rerender({ steps: STEPS, stepId: "three" });
+    await settle();
+    expect(title()).toBe("That's all");
+    expect(flushes.inEffect).toBe(0);
+    const ignored = warn.mock.calls.filter(([message]) =>
+      String(message).includes("flush_sync_ignored"),
+    );
+    expect(ignored).toEqual([]);
   });
 });

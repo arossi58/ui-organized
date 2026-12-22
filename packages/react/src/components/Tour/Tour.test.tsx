@@ -10,9 +10,9 @@
  *   "close tour", over the button's text, so a Start or Done button was
  *   announced as something it does not say (WCAG 2.5.3, label in name).
  */
-import { act, useState } from "react";
+import { StrictMode, act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { describe, it, expect, beforeAll, afterEach } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, afterEach } from "vitest";
 import { Tour } from "./Tour.js";
 import type { TourStep } from "./Tour.types.js";
 import { registerIconSet } from "../../icons/registry.js";
@@ -167,5 +167,99 @@ describe("Tour default actions", () => {
     await act(async () => button("Next")!.click());
     await settle();
     expect(button("Done")!.className).toContain("btn--secondary");
+  });
+});
+
+/**
+ * StrictMode, on in every new React app, mounts each component, unmounts it and
+ * mounts it again in a development build, keeping its refs. Under React 19 that
+ * unmount stops the tour's machine, and the second mount found its step already
+ * applied, so a tour opened at mount never started (issue #211, development
+ * only).
+ *
+ * Rendered without `act`, which runs React's effects before zag's machine has
+ * started and hides the bug; here they run in the order a browser runs them.
+ * Only React 19 orders them so: on React 18 these pass either way, and on 19
+ * the first fails without the fix.
+ */
+describe("Tour under StrictMode", () => {
+  const environment = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+  beforeAll(() => {
+    environment.IS_REACT_ACT_ENVIRONMENT = false;
+  });
+  afterAll(() => {
+    environment.IS_REACT_ACT_ENVIRONMENT = true;
+  });
+
+  const roots: Array<{ root: Root; host: HTMLElement }> = [];
+  afterEach(() => {
+    for (const { root, host } of roots.splice(0)) {
+      root.unmount();
+      host.remove();
+    }
+  });
+
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 50));
+  const state = () =>
+    document.querySelector('[data-scope="tour"][data-part="content"]')?.getAttribute("data-state");
+
+  async function mountStrict(initialStepId: string | null) {
+    const changes: Array<string | null> = [];
+    let open: (id: string) => void = () => {};
+    function Harness() {
+      const [stepId, setStepId] = useState<string | null>(initialStepId);
+      open = setStepId;
+      return (
+        <Tour
+          steps={PLAIN}
+          stepId={stepId}
+          onStepChange={(id) => {
+            changes.push(id);
+            setStepId(id);
+          }}
+        />
+      );
+    }
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    roots.push({ root, host });
+    root.render(
+      <StrictMode>
+        <Harness />
+      </StrictMode>,
+    );
+    await tick();
+    if (initialStepId == null) {
+      open("one");
+      await tick();
+    }
+    return { changes };
+  }
+
+  it("opens the step it mounts with", async () => {
+    await mountStrict("one");
+    expect(state()).toBe("open");
+    expect(title()).toBe("Welcome");
+  });
+
+  it("opens a step set after mount", async () => {
+    await mountStrict(null);
+    expect(state()).toBe("open");
+    expect(title()).toBe("Welcome");
+  });
+
+  it("stays closed once dismissed", async () => {
+    // What the step-applying effect must still never do: closing updates the
+    // machine before the parent's `null` arrives, and a run that saw the old
+    // step on a closed tour would open it again.
+    const { changes } = await mountStrict("one");
+    button("Next")!.click();
+    await tick();
+    button("Done")!.click();
+    await tick();
+    await tick();
+    expect(changes.at(-1)).toBe(null);
+    expect(state()).toBe("closed");
   });
 });

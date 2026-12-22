@@ -25,13 +25,24 @@ import { join } from "node:path";
 
 export const SRC_DIR = "src";
 export const CONTRACT_PATH = "token-contract.json";
+/** The four libraries, each of which ships every contract it renders against. */
+export const LIBRARIES = ["react", "svelte", "vue", "angular"] as const;
+
 /**
- * `@ui-organized/react` publishes its own copy at `./token-contract.json`, and
- * `@ui-organized/cli` reads that file out of a consumer's installed package at
- * runtime. The stylesheets it is derived from live here now, so this script
- * writes both and the checked-in copies are asserted identical.
+ * Where a contract is copied, from its package's root: each library's package,
+ * or with a `suffix` each library's adapter (`-charts` writes
+ * `../react-charts/token-contract.json` and so on).
+ *
+ * An app reads the contract of the package it installed, at
+ * `@ui-organized/<package>/token-contract.json`, and an `exports` map can't
+ * reach into a dependency's files, so each package carries a copy (#222).
+ * `@ui-organized/cli` reads React's out of a consumer's install. The lint gate
+ * regenerates every copy and fails on a difference.
  */
-export const MIRROR_PATHS = ["../react/token-contract.json"];
+export const mirrorPaths = (suffix = ""): string[] =>
+  LIBRARIES.map((library) => `../${library}${suffix}/token-contract.json`);
+
+export const MIRROR_PATHS = mirrorPaths();
 export const VARIABLES_CSS = "../tokens/output/variables.css";
 
 /**
@@ -279,7 +290,6 @@ export function writeContract(): string[] {
   for (const path of [CONTRACT_PATH, ...MIRROR_PATHS]) writeFileSync(path, json, "utf8");
   return required;
 }
-
 
 /**
  * The state contract — what a library must *emit*, as opposed to what a theme

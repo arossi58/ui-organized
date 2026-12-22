@@ -17,7 +17,7 @@ import { clearTextMeasurementCache } from "@unovis/ts/utils/text-measure";
 import { bindLegend } from "./interaction/legend.js";
 import { bindSteps } from "./interaction/steps.js";
 import { bindSync } from "./interaction/sync.js";
-import { watchChartTheme } from "./theme.js";
+import { warnIfNoChartColours, watchChartTheme } from "./theme.js";
 import { withoutMotion } from "./renderers/shared.js";
 import { zoomEnabled, type ChartZoomModule, type ChartZoomSpec } from "./zoom/spec.js";
 
@@ -153,6 +153,7 @@ export function mountRenderer<S>(
   const start = () => {
     if (!destroyed && !current) current = drawer(latest).create(element, latest);
   };
+  warnIfNoChartColours(element);
   const waits = [fontsToLoad(element), loadZoom(latest)].filter(Boolean);
   if (waits.length) void Promise.all(waits).then(start);
   else start();

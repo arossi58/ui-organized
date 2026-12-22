@@ -34,7 +34,14 @@ import type {
   UseDataTableOptions,
 } from "./core/types.js";
 import { UioToolbar } from "@ui-organized/angular";
-import { UioTable, UioTableBody, UioTableHeader, UioTableViewport } from "./components/table.js";
+import {
+  UioTable,
+  UioTableBody,
+  UioTableFooter,
+  UioTableHeader,
+  UioTableViewport,
+  hasColumnFooters,
+} from "./components/table.js";
 import { UioTableCards } from "./components/table-cards.js";
 import { UioTableDetailSheet } from "./components/table-detail-sheet.js";
 import { UioTablePagination } from "./components/table-pagination.js";
@@ -72,6 +79,7 @@ import { UioTableToolbar } from "./components/table-toolbar.js";
     UioTableViewport,
     UioTableHeader,
     UioTableBody,
+    UioTableFooter,
     UioTablePagination,
     UioTableSelectionFooter,
     UioTableCards,
@@ -106,6 +114,9 @@ import { UioTableToolbar } from "./components/table-toolbar.js";
       <div uioTableViewport>
         <thead uioTableHeader></thead>
         <tbody uioTableBody></tbody>
+        @if (hasFooter()) {
+          <tfoot uioTableFooter></tfoot>
+        }
       </div>
     }
 
@@ -268,4 +279,7 @@ export class UioDataTable<T extends RowData> implements OnInit {
   }
 
   protected readonly cards = computed(() => this.ensureApi().mode() === "cards");
+  protected readonly hasFooter = computed(() =>
+    hasColumnFooters(this.ensureApi() as DataTableApi<RowData>),
+  );
 }

@@ -73,11 +73,7 @@ const rootProps = computed(() =>
       : props.modelValue != null
         ? [props.modelValue]
         : undefined,
-    defaultValue: props.multiple
-      ? props.defaultValues
-      : props.defaultValue != null
-        ? [props.defaultValue]
-        : undefined,
+    defaultValue: initialValues(),
     // Multiple: the query clears after each pick and the list stays open.
     selectionBehavior: props.multiple ? ("clear" as const) : undefined,
     closeOnSelect: props.multiple ? false : undefined,
@@ -104,6 +100,18 @@ function onValueChange(details: { value: string[] }) {
 }
 function onInteractOutside(event: { target: EventTarget | null; preventDefault(): void }) {
   if (props.multiple && control.value?.$el?.contains(event.target as Node)) event.preventDefault();
+}
+
+/**
+ * The values the machine starts with. React's `defaultValue` is an array for a
+ * multiple one, and Vue's takes the same (#220); `defaultValues`, Vue's own name
+ * for it, wins.
+ */
+function initialValues(): string[] | undefined {
+  const value = props.multiple ? (props.defaultValues ?? props.defaultValue) : props.defaultValue;
+  if (value == null) return undefined;
+  if (!Array.isArray(value)) return [value];
+  return props.multiple ? value : value.slice(0, 1);
 }
 </script>
 

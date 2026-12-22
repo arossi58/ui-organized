@@ -18,9 +18,17 @@ export interface ChipProps {
   /** Disables every segment and the dismiss control. */
   disabled?: boolean;
   /**
-   * Emits `remove` and renders a dismiss button as the chip's last segment — a
-   * **sibling** of the others, never nested. `removeLabel` is that button's
-   * whole accessible name: it is icon-only.
+   * Renders a dismiss button as the chip's last segment — a **sibling** of the
+   * others, never nested — and calls this when it is pressed: React's
+   * `onRemove`. Declared as a prop so `@remove` binds to it, and the button
+   * shows whenever something listens. `removeLabel` is that button's whole
+   * accessible name: it is icon-only.
+   */
+  onRemove?: (event: MouseEvent) => void;
+  /**
+   * Renders the dismiss button with nothing listening. A `@remove` listener
+   * renders it already, so this is needed only for a button handled some
+   * other way.
    */
   removable?: boolean;
   removeLabel?: string;

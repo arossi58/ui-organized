@@ -19,6 +19,7 @@ import BlockHeader from "../../internal/BlockHeader.vue";
 import Section from "../Section/Section.vue";
 import CartBody from "./CartBody.vue";
 import type { BlockHeadingLevel, CartProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 // `open` defaults to undefined: Vue casts an absent Boolean prop to false,
@@ -50,6 +51,7 @@ const slots = defineSlots<{
   note?: () => unknown;
   footer?: () => unknown;
 }>();
+useBlockSlots(["trigger", "actions", "empty", "note", "footer"]);
 const attrs = useAttrs();
 const titleId = useId();
 

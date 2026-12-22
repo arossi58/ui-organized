@@ -31,7 +31,7 @@
   import OrderSummary from "../../internal/OrderSummary.svelte";
   import ProductPrice from "../../internal/ProductPrice.svelte";
   import { fieldErrors } from "../../internal/errors.svelte.js";
-  import { heldValue } from "../../internal/held.svelte.js";
+  import { heldValue, keptValue } from "../../internal/held.svelte.js";
   import Section from "../Section/Section.svelte";
   import type { CheckoutProps, CheckoutSection } from "../../types.js";
 
@@ -66,6 +66,9 @@
     ...rest
   }: CheckoutProps<Group> = $props();
 
+  // What the reader filled in, kept past a change to a spread caller's props.
+  const kept = keptValue(() => values, (next) => (values = next));
+
   // The title's id, and one from it for the order's heading.
   const titleId = $props.id();
   const summaryId = `${titleId}-summary`;
@@ -79,7 +82,7 @@
   // svelte-ignore state_referenced_locally
   const initialValues = checkoutInitialValues(sections, defaultValues);
   // Every control has a value, whatever the caller's record holds.
-  const current = $derived(checkoutInitialValues(sections, values ?? initialValues));
+  const current = $derived(checkoutInitialValues(sections, kept.current ?? initialValues));
 
   // The block's own errors, from its last submit, with the caller's over
   // them; either leaves its control when the reader changes it.
@@ -87,7 +90,7 @@
 
   function change(name: string, value: string) {
     const next = { ...current, [name]: value };
-    values = next;
+    kept.current = next;
     onValuesChange?.(next);
     problems.answer(name);
   }

@@ -32,6 +32,7 @@ import ServiceIncidents from "./ServiceIncidents.vue";
 import ServiceStateTag from "./ServiceStateTag.vue";
 import ServiceTicks from "./ServiceTicks.vue";
 import type { ServiceStatusProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 // `legend` defaults to undefined: Vue casts an absent Boolean prop to false,
@@ -41,11 +42,14 @@ const props = withDefaults(defineProps<ServiceStatusProps>(), {
   legend: undefined,
   as: "section",
 });
-const slots = defineSlots<{
-  actions?: () => unknown;
-  "no-incidents"?: () => unknown;
-  footer?: () => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    "no-incidents"?: () => unknown;
+    footer?: () => unknown;
+  }>
+>();
+useBlockSlots(["actions", "no-incidents", "footer"]);
 const attrs = useAttrs();
 const titleId = useId();
 

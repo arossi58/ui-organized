@@ -21,8 +21,10 @@ import { BlockHost } from "../../internal/BlockHost.js";
 import { hostAttrs } from "../../internal/host.js";
 import BlockLink from "../../internal/BlockLink.vue";
 import type { LinkPageProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["footer"]);
 const props = withDefaults(defineProps<LinkPageProps>(), {
   tone: "default",
   fill: true,

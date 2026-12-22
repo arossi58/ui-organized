@@ -47,6 +47,7 @@
     },
     "./styles": "./dist/styles.css",
     "./styles.css": "./dist/styles.css",
+    "./token-contract.json": "./token-contract.json",
     "./package.json": "./package.json"
   },
   "files": [
@@ -54,6 +55,7 @@
     "!dist/**/*.test.*",
     "!dist/**/*.spec.*",
     "!dist/**/*.fixture.*",
+    "token-contract.json",
     "README.md",
     "LICENSE"
   ],

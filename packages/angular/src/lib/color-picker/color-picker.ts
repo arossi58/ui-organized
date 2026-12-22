@@ -26,10 +26,15 @@ import {
   COLOR_NOTATION_FIELDS,
   CONTROL_ICON_SIZE,
   CONTROL_TEXT_CLASS,
+  INITIAL_NOTATION,
+  MACHINE_FORMAT,
   colorPickerStyles,
+  formatOklch,
   logicalKey,
+  toParsableColor,
   type ColorField,
   type ColorNotation,
+  type ColorPickerFormat,
   type ColorPickerVariants,
   type ControlSize,
 } from "@ui-organized/core";
@@ -46,7 +51,7 @@ import { pushLayer, removeLayer, type DismissibleLayer } from "../overlay/dismis
 import { flushNow } from "../overlay/flush.js";
 import { focusInside, restoreFocus } from "../overlay/focus.js";
 import { applySurfaceStacking, raiseSurface, setSurfaceInteractive } from "../overlay/surface.js";
-import { readField, writeField } from "./channel-fields.js";
+import { readField, toRgba, writeField } from "./channel-fields.js";
 import {
   channelPercent,
   channelRange,
@@ -207,7 +212,7 @@ const hueTrack = (side: "left" | "right"): string =>
             data-part="value-text"
             [attr.data-disabled]="flag(disabled())"
             [attr.data-focus]="flag(focused())"
-            >{{ valueAsString() }}</span
+            >{{ emittedValue() }}</span
           >
         }
       </button>
@@ -228,13 +233,22 @@ const hueTrack = (side: "left" | "right"): string =>
       tabindex="-1"
       [id]="partId('hidden-input')"
       [attr.aria-label]="label() ?? 'Color'"
-      [attr.name]="name()"
+      [attr.name]="emitsMachineFormat() ? name() : null"
       [attr.disabled]="disabled() ? '' : null"
       [attr.readonly]="readOnly() ? '' : null"
       [attr.required]="required() ? '' : null"
       [value]="valueAsString()"
       [attr.style]="VISUALLY_HIDDEN_INPUT"
     />
+    <!--
+      That input carries the machine's own notation, which is the submitted
+      value for the three formats the machine can hold. Hex and OKLCH it cannot,
+      so for those its name moves here, to an input that writes what this
+      component says it emits. Same pair React renders.
+    -->
+    @if (!emitsMachineFormat() && name()) {
+      <input type="hidden" [attr.name]="name()" [value]="emittedValue()" />
+    }
 
     <ng-container #anchor />
     <ng-template #surface>
@@ -535,14 +549,22 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
   readonly valueChange = output<string>();
   /** Fired once the interaction ends. */
   readonly valueChangeEnd = output<string>();
-  /** Which notation the value is printed in. Defaults to the value's own. */
   /**
+   * The notation this component *emits* — what `value`, `valueChange`,
+   * `valueChangeEnd`, the trigger's value text and the form value all use:
+   * `rgba`, `hsla`, `hsba`, `hex` or `oklch`. Defaults to 'rgba'. Hex leaves
+   * alpha out, as React's does.
+   *
+   * It also picks which notation the picker's fields open on. It does not pin
+   * them there: a reader can switch the fields to any notation without changing
+   * what this component hands back, which stays whatever this names.
+   *
    * Defaulted, as the other three libraries default it. Left undefined the
    * picker falls back to the value's own space (zag's `defaultFormat`), so a
    * picker handed `hsl(...)` announced and submitted in a notation the caller
    * never asked for.
    */
-  readonly format = input<ColorFormat, ColorFormat | undefined>("rgba", {
+  readonly format = input<ColorPickerFormat, ColorPickerFormat | undefined>("rgba", {
     // A transform, not just a default: Angular applies an `input()` default only
     // when the input is *unbound*, so `[format]="undefined"` would otherwise set
     // undefined where the other three libraries' `format = "rgba"` parameter
@@ -639,9 +661,22 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
    * space instead kept a precision the other three libraries never have, and the
    * parity gate reported the thumbs a hundredth apart.
    */
-  protected readonly color = computed<ColorValue>(() =>
-    toColorFormat(parseColor(this.value()), this.resolvedFormat()),
-  );
+  protected readonly color = computed<ColorValue>(() => {
+    const value = this.value();
+    const held = this.held();
+    if (held?.text === value) return held.color;
+    return toColorFormat(parseColor(toParsableColor(value)), this.resolvedFormat());
+  });
+
+  /**
+   * The color behind the string last emitted.
+   *
+   * `value` is written on every change and read straight back, but hex drops
+   * alpha and OKLCH rounds, so re-parsing what was just written would snap the
+   * alpha slider back to opaque on every move (its hex never changes). The
+   * string is parsed again only when it is not the one this picker emitted.
+   */
+  private readonly held = signal<{ text: string; color: ColorValue } | null>(null);
 
   /* ─── The notation row ────────────────────────────────────────────────────
      Which notations exist and which fields each one shows come from
@@ -719,11 +754,31 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
     }
   }
 
-  private readonly resolvedFormat = computed<ColorFormat>(() => this.format());
+  /**
+   * The format the machine runs on. `hex` and `oklch` are renderings it cannot
+   * hold, so they run on rgba underneath — see `MACHINE_FORMAT` in core.
+   */
+  private readonly resolvedFormat = computed<ColorFormat>(() => MACHINE_FORMAT[this.format()]);
 
+  /** The machine's own value string: the trigger's label and the swatch state read it. */
   protected readonly valueAsString = computed(() =>
     colorToString(this.color(), this.resolvedFormat()),
   );
+  /**
+   * The value in the notation this component emits: the trigger's text, every
+   * output, and the form value. OKLCH is the one notation the color maths here
+   * does not print.
+   */
+  protected readonly emittedValue = computed(() => this.toEmitted(this.color()));
+  /** True when the machine's own value string is already the notation we emit. */
+  protected readonly emitsMachineFormat = computed(
+    () => MACHINE_FORMAT[this.format()] === this.format(),
+  );
+
+  private toEmitted(color: ColorValue): string {
+    const format = this.format();
+    return format === "oklch" ? formatOklch(toRgba(color)) : colorToString(color, format);
+  }
   protected readonly valueAsHex = computed(() => colorToString(this.color(), "hex"));
   protected readonly triggerLabel = computed(
     () => `select color. current color is ${this.valueAsString()}`,
@@ -900,7 +955,7 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
        before Angular has set the inputs, so `format()` would still be undefined
        and every picker would open on RGB. Set once, not derived — see the note
        on `inputFormat`. */
-    this.inputFormat.set(this.format() === "hsla" ? "hsl" : "rgb");
+    this.inputFormat.set(INITIAL_NOTATION[this.format()]);
     const ref = this.anchored.create(
       this.trigger.nativeElement,
       // zag's positioning for this component: below the trigger, left edges
@@ -982,7 +1037,8 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
 
   /** Set the color and report it, in the caller's own notation. */
   private commit(color: ColorValue, end = false): void {
-    const next = colorToString(color, this.resolvedFormat());
+    const next = this.toEmitted(color);
+    this.held.set({ text: next, color });
     if (next !== this.value()) {
       this.value.set(next);
       this.valueChange.emit(next);

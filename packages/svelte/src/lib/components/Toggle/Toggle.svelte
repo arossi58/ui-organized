@@ -6,6 +6,7 @@
   import Icon from "../Icon/Icon.svelte";
   import type { ToggleProps } from "./Toggle.types.js";
   import "@ui-organized/core/components/Toggle/Toggle.css";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let {
     pressed = $bindable(),
@@ -18,6 +19,9 @@
     children,
     ...rest
   }: ToggleProps = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => pressed, (next) => (pressed = next));
 
   // An icon with no label collapses to a square (see `.toggle--icon-only`) whose
   // side matches the labelled height for the size, mirroring the Button so icon
@@ -54,10 +58,10 @@
   </ArkToggleGroup.Item>
 {:else}
   <ArkToggle.Root
-    bind:pressed
+    bind:pressed={kept.get, kept.set}
     {defaultPressed}
     onPressedChange={(next) => {
-      pressed = next;
+      kept.current = next;
       onPressedChange?.(next);
     }}
     class={toggleClass}

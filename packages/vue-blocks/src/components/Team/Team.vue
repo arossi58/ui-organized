@@ -26,8 +26,10 @@ import BlockLink from "../../internal/BlockLink.vue";
 import Section from "../Section/Section.vue";
 import TeamLinks from "./TeamLinks.vue";
 import type { TeamMember, TeamMemberLink, TeamProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["actions", "invite"]);
 const props = withDefaults(defineProps<TeamProps>(), {
   headingLevel: 2,
   variant: "grid",

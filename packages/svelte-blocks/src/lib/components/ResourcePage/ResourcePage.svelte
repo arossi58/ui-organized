@@ -44,7 +44,7 @@
     returnGalleryFocus,
     type BlockResourcePanel,
   } from "@ui-organized/blocks-core";
-  import { heldValue } from "../../internal/held.svelte.js";
+  import { heldValue, keptValue } from "../../internal/held.svelte.js";
   import Section from "../Section/Section.svelte";
   import type { ResourcePageProps } from "../../types.js";
 
@@ -90,6 +90,11 @@
     ...rest
   }: ResourcePageProps = $props();
 
+  // The view, search and panel chosen, kept past a change to a spread caller's props.
+  const keptView = keptValue(() => view, (next) => (view = next));
+  const keptQuery = keptValue(() => query, (next) => (query = next));
+  const keptPanel = keptValue(() => panel, (next) => (panel = next));
+
   // What is chosen, typed and open before any is given or changed: read once,
   // as React's `useState` reads them.
   // svelte-ignore state_referenced_locally
@@ -99,10 +104,13 @@
   // svelte-ignore state_referenced_locally
   const initialPanel = defaultPanel;
 
-  const chosen = $derived(resolveResourceView(views, view ?? initialView));
-  const searched = $derived(query ?? initialQuery);
+  const chosen = $derived(resolveResourceView(views, keptView.current ?? initialView));
+  const searched = $derived(keptQuery.current ?? initialQuery);
   const open = $derived(
-    resolveResourcePanel(panel ?? initialPanel, { edit: edit != null, remove: remove != null }),
+    resolveResourcePanel(keptPanel.current ?? initialPanel, {
+      edit: edit != null,
+      remove: remove != null,
+    }),
   );
 
   // A dialog can't trap focus or hide the page behind it in server markup, so
@@ -145,16 +153,16 @@
     if (!views) return;
     const next = resourceViewTabId(views, value);
     if (next == null || next === chosen) return;
-    view = next;
+    keptView.current = next;
     onViewChange?.(next);
   }
   function changeQuery(next: string) {
-    query = next;
+    keptQuery.current = next;
     onQueryChange?.(next);
   }
   function changePanel(next: BlockResourcePanel) {
     if (next === open) return;
-    panel = next;
+    keptPanel.current = next;
     onPanelChange?.(next);
   }
   const close = () => changePanel("none");

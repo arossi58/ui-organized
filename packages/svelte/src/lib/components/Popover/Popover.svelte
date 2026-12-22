@@ -4,6 +4,7 @@
   import { providePositioning } from "./positioning.svelte.js";
   import type { PopoverProps } from "./Popover.types.js";
   import "@ui-organized/core/components/Popover/Popover.css";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let {
     open = $bindable(),
@@ -13,15 +14,18 @@
     children,
   }: PopoverProps = $props();
 
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => open, (next) => (open = next));
+
   // The Content writes its side/align into this during its own initialisation.
   const positioning = providePositioning({ placement: "bottom", gutter: 8 });
 </script>
 
 <ArkPopover.Root
-  bind:open
+  bind:open={kept.get, kept.set}
   {defaultOpen}
   onOpenChange={(details) => {
-    open = details.open;
+    kept.current = details.open;
     onOpenChange?.(details.open);
   }}
   {modal}
