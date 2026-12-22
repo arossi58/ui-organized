@@ -1052,6 +1052,62 @@ describe("Gallery", () => {
       const root = render(Gallery, { variant: "carousel", lightbox: true, images: IMAGES });
       expect(openers(root).map((b) => b.getAttribute("tabindex"))).toEqual([null, "-1", "-1"]);
     });
+
+    // #263: closing lands on the button of the image the lightbox closed on
+    // after the list changes round it, not on the button now at that image's
+    // old place. With ids and without, since an image's id is the key its grid
+    // item is drawn under, and a grid moves an item drawn by id.
+    const studio = (ids: boolean): GalleryImage[] =>
+      [1, 2, 3, 4].map((n) => ({
+        ...(ids ? { id: `studio-${n}` } : {}),
+        src: `/studio-${n}.jpg`,
+        alt: `Studio photo ${n}`,
+      }));
+    const openerOf = (root: Element, alt: string) =>
+      openers(root).find((b) => b.querySelector("img")!.getAttribute("alt") === alt);
+    const changes: Record<string, (images: GalleryImage[]) => GalleryImage[]> = {
+      "the first image is removed": (images) => images.slice(1),
+      "the images are reversed": (images) => [...images].reverse(),
+    };
+
+    for (const variant of ["grid", "masonry", "carousel"] as const) {
+      for (const [change, apply] of Object.entries(changes)) {
+        for (const ids of [true, false]) {
+          it(`closes onto the image it closed on after ${change} (${variant}, ${ids ? "with" : "without"} ids)`, async () => {
+            target = document.createElement("div");
+            document.body.appendChild(target);
+            const props = $state({ variant, lightbox: true, images: studio(ids) });
+            app = mount(Gallery, { target, props });
+            flushSync();
+            const root = target.firstElementChild!;
+            props.images = apply(props.images);
+            flushSync();
+            await settle();
+            // The image now last: Studio photo 4 once the first is removed,
+            // as in the issue, or Studio photo 1 once reversed.
+            const last = props.images.at(-1)!.alt;
+            const button = openerOf(root, last)!;
+            expect(openers(root)).toHaveLength(props.images.length);
+            expect(openers(root).at(-1)).toBe(button);
+            press(button);
+            await settle();
+            // jsdom lays nothing out, so a frame or two after it mounts, the
+            // viewer's carousel finds a single snap point and reports its
+            // first page. Once it has, End puts it back on the image pressed.
+            for (let n = 0; n < 2; n++) {
+              await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+            }
+            flushSync();
+            key(dialog()!, "End");
+            key(document.activeElement!, "Escape");
+            await settle();
+            expect(dialog()).toBeNull();
+            await afterFocusReturns();
+            expect(document.activeElement).toBe(openerOf(root, last));
+          });
+        }
+      }
+    }
   });
 });
 
