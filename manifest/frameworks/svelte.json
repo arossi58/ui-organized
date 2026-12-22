@@ -17462,7 +17462,13 @@
           "name": "onremove",
           "type": "(event: MouseEvent) => void",
           "required": false,
-          "description": "Renders a dismiss button as the last segment — a **sibling**, never nested."
+          "description": "Superseded by `onRemove`, which wins when both are given."
+        },
+        {
+          "name": "onRemove",
+          "type": "(event: MouseEvent) => void",
+          "required": false,
+          "description": "Renders a dismiss button as the last segment — a **sibling**, never nested — and calls this when it is pressed."
         },
         {
           "name": "operator",
@@ -17490,8 +17496,8 @@
         }
       ],
       "usageSnippet": "<Chip>…</Chip>",
-      "propSignatureHash": "sha256:b5b81a3a13ca687b",
-      "lastSyncedAt": "2026-11-17T15:43:02.848Z",
+      "propSignatureHash": "sha256:f57b71003efcb728",
+      "lastSyncedAt": "2026-12-21T16:35:40.911Z",
       "status": "draft",
       "slots": [
         "children"
@@ -25469,6 +25475,12 @@
           "name": "onremove",
           "type": "(event: MouseEvent) => void",
           "required": false,
+          "description": "Superseded by `onRemove`, which wins when both are given."
+        },
+        {
+          "name": "onRemove",
+          "type": "(event: MouseEvent) => void",
+          "required": false,
           "description": "Renders a remove button after the label and calls this when it is pressed."
         },
         {
@@ -25500,8 +25512,8 @@
         }
       ],
       "usageSnippet": "<Tag>…</Tag>",
-      "propSignatureHash": "sha256:3e9388e3dd5e7b63",
-      "lastSyncedAt": "2026-12-06T02:31:29.512Z",
+      "propSignatureHash": "sha256:41cfe19915bf18a9",
+      "lastSyncedAt": "2026-12-21T16:35:40.911Z",
       "status": "draft",
       "slots": [
         "children"

@@ -50,6 +50,21 @@ const scenarios: BrowserScenario[] = [
     regions: [part("combobox", "positioner"), "#mount"],
   },
   /**
+   * Opened holding a value: every option, the chosen one checked. The label in
+   * the box is not a query, since zag fires no change for the text it starts
+   * with; Angular filtered by it and listed the chosen option alone (#217).
+   */
+  {
+    component: "Combobox",
+    name: "open with a value",
+    props: { options: FRUIT, label: "Fruit", defaultValue: "b" },
+    steps: [
+      { do: "click", target: part("combobox", "trigger") },
+      { do: "wait", target: `${part("combobox", "content")}[data-state="open"]` },
+    ],
+    regions: [part("combobox", "positioner"), "#mount"],
+  },
+  /**
    * The value is set at mount and the options arrive 100ms later, the way a
    * saved form meets a list it fetches (see `fixtures/comboboxAsync.ts`).
    *

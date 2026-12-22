@@ -53,4 +53,19 @@ describe("Chip", () => {
     expect(html).toContain('aria-label="Remove role filter"');
     expect(html).not.toMatch(/<button[^>]*>[^]*<button[^>]*>[^]*<\/button>[^]*<\/button>/);
   });
+
+  // React's `onRemove` is how every other library makes a chip removable; a
+  // `@remove` listener compiles to the same prop, so it shows the button (#210).
+  it("renders the dismiss control for a remove listener alone", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const html = await render(() =>
+      h(Chip, { label: "Role", onRemove: () => {}, removeLabel: "Remove role filter" }),
+    );
+    expect(html).toMatch(/<button[^>]*class="chip__remove"[^>]*aria-label="Remove role filter"/);
+  });
+
+  it("renders no dismiss control with neither a listener nor `removable`", async () => {
+    const html = await render(() => h(Chip, { label: "Role", removeLabel: "Remove role filter" }));
+    expect(html).not.toContain("chip__remove");
+  });
 });

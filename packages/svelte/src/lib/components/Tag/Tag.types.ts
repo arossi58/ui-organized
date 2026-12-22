@@ -27,6 +27,12 @@ export interface TagProps extends Omit<HTMLAttributes<HTMLSpanElement>, "class">
    * Renders a remove button after the label and calls this when it is pressed.
    * Give it a `removeLabel`, since the button has no text of its own.
    */
+  onRemove?: (event: MouseEvent) => void;
+  /**
+   * Superseded by `onRemove`, which wins when both are given. `onRemove`
+   * is React's spelling and every other Svelte callback's casing.
+   * @deprecated Use `onRemove`.
+   */
   onremove?: (event: MouseEvent) => void;
   /**
    * The remove button's accessible name. Defaults to "Remove", so the button
