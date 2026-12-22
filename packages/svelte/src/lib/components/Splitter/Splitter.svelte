@@ -4,6 +4,7 @@
   import { splitterStyles } from "@ui-organized/core";
   import type { SplitterProps } from "./Splitter.types.js";
   import "@ui-organized/core/components/Splitter/Splitter.css";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let {
     panels,
@@ -15,6 +16,9 @@
     variant,
     class: className,
   }: SplitterProps = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => size, (next) => (size = next));
 
   /* The machine takes its own panel descriptors, not our render data — strip
      `content` so a changed snippet never looks like a changed constraint. */
@@ -37,7 +41,7 @@
 <ArkSplitter.Root
   class={clsx(splitterStyles({ orientation, variant }), className)}
   panels={panelData}
-  bind:size
+  bind:size={kept.get, kept.set}
   {defaultSize}
   onResize={onResize && ((details) => onResize(details.size))}
   onResizeEnd={onResizeEnd && ((details) => onResizeEnd(details.size))}

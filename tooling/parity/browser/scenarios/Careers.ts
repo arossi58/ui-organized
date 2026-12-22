@@ -1,4 +1,4 @@
-import { HIDDEN_SELECT_TEXT, part, staticScenarios, type BrowserScenario } from "./scenario.js";
+import { part, staticScenarios, type BrowserScenario } from "./scenario.js";
 import { CAREERS_CASES } from "../fixtures/blockCareers.js";
 import { propsOf } from "../fixtures/blockMarketing.js";
 
@@ -105,10 +105,6 @@ const compared: BrowserScenario[] = [
   },
 ];
 
-/** Any Careers scenario may hold a Select: see HIDDEN_SELECT_TEXT. */
-const scenarios: BrowserScenario[] = compared.map((scenario) => ({
-  ...scenario,
-  allowTextIn: [HIDDEN_SELECT_TEXT],
-}));
+const scenarios: BrowserScenario[] = compared;
 
 export default scenarios;

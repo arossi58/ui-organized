@@ -43,6 +43,7 @@ import type {
   CheckoutProps,
   CheckoutSection,
 } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<CheckoutProps>(), {
@@ -60,13 +61,16 @@ const emit = defineEmits<{
   valuesChange: [values: Record<string, string>];
   checkoutSubmit: [values: Record<string, string>];
 }>();
-const slots = defineSlots<{
-  actions?: () => unknown;
-  "summary-note"?: () => unknown;
-  terms?: () => unknown;
-  "error-message"?: () => unknown;
-  "section-content"?: (scope: { section: CheckoutSection; index: number }) => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    "summary-note"?: () => unknown;
+    terms?: () => unknown;
+    "error-message"?: () => unknown;
+    "section-content"?: (scope: { section: CheckoutSection; index: number }) => unknown;
+  }>
+>();
+useBlockSlots(["actions", "summary-note", "terms", "error-message", "section-content"]);
 const attrs = useAttrs();
 const titleId = useId();
 const summaryId = useId();

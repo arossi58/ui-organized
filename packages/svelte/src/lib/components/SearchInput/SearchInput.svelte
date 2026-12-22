@@ -14,6 +14,7 @@
   import { glyph } from "../../icons/glyph.js";
   import { onMount } from "svelte";
   import { trackFocusModality } from "@ui-organized/core/focus-modality";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   // Text fields read pointer vs keyboard for a quiet focus state on click.
   onMount(() => trackFocusModality());
@@ -33,6 +34,9 @@
     ...inputProps
   }: SearchInputProps = $props();
 
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => value, (next) => (value = next));
+
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
 
@@ -42,7 +46,7 @@
   // because a controlled input's value lives outside the component. `bind:value`
   // puts it here whether or not the consumer binds as well, so the clear button
   // can just be derived — no second copy to keep in step.
-  const hasValue = $derived(String((value ?? defaultValue) ?? "").length > 0);
+  const hasValue = $derived(String((kept.current ?? defaultValue) ?? "").length > 0);
   const showClear = $derived(clearable && hasValue && !disabled);
 
   function clear() {
@@ -53,7 +57,7 @@
       inputEl.dispatchEvent(new Event("input", { bubbles: true }));
       inputEl.focus();
     }
-    value = "";
+    kept.current = "";
     onClear?.();
   }
 </script>
@@ -79,7 +83,7 @@
       )}
       {required}
       {disabled}
-      bind:value
+      bind:value={kept.get, kept.set}
       {defaultValue}
       {...inputProps}
     />

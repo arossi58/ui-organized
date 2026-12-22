@@ -1,4 +1,4 @@
-import { HIDDEN_SELECT_TEXT, openViaTrigger, part, type BrowserScenario } from "./scenario.js";
+import { openViaTrigger, part, type BrowserScenario } from "./scenario.js";
 
 /**
  * The same calendar as DateInput's, plus the footer only this field has.
@@ -29,8 +29,6 @@ const scenarios: BrowserScenario[] = [
     props: { label: "Starts at", defaultValue: "2024-03-15T09:30", ...YEARS },
     steps: openViaTrigger("popover"),
     regions: [part("popover", "positioner"), "#mount"],
-    // The year Select's hidden native control — see DateInput.ts.
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DateTimeInput",
@@ -57,7 +55,6 @@ const scenarios: BrowserScenario[] = [
      * element that is still attached. Only the browser can tell.
      */
     visibilityMatches: [part("popover", "content")],
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
   {
     component: "DateTimeInput",

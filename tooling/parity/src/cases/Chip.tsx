@@ -12,8 +12,8 @@ const spec: ParitySpec = {
    * Two flags are translated, not passed, because each stands for handlers —
    * which cannot cross a props object the harness serializes into a URL:
    *
-   * - `removable`: React renders the dismiss control from `onRemove`, Svelte
-   *   from `onremove`; Vue and Angular take the boolean and emit.
+   * - `removable`: React and Svelte render the dismiss control from `onRemove`;
+   *   Vue from `removable` or a `@remove` listener, Angular from `removable`.
    * - `segmented`: the chip composed from three clickable `ChipSegment`s, the
    *   way a filter chip builds it. Every fixture spells the same three segments,
    *   so what is compared is that each library turns a segment with something

@@ -23,6 +23,10 @@ export { Gallery } from "./components/Gallery/index.js";
 export { Banner } from "./components/Banner/index.js";
 export { Awards } from "./components/Awards/index.js";
 export { Integrations } from "./components/Integrations/index.js";
+// The container-query breakpoints the blocks lay out by and the widest each
+// Container `width` gets: the stylesheet's values, for an app sizing its own
+// content to match.
+export { BLOCK_BREAKPOINTS, BLOCK_WIDTHS } from "@ui-organized/blocks-core";
 export { Contact, ContactDialog } from "./components/Contact/index.js";
 export { Locations } from "./components/Locations/index.js";
 export { Wizard } from "./components/Wizard/index.js";
@@ -54,7 +58,7 @@ export { ServiceStatus, worstServiceState } from "./components/ServiceStatus/ind
 export { ActivityFeed } from "./components/ActivityFeed/index.js";
 export { CommentThread } from "./components/CommentThread/index.js";
 export { ChatPanel } from "./components/ChatPanel/index.js";
-export { KanbanBoard } from "./components/KanbanBoard/index.js";
+export { KanbanBoard, kanbanMove } from "./components/KanbanBoard/index.js";
 export { TodoList } from "./components/TodoList/index.js";
 export { EventCalendar } from "./components/EventCalendar/index.js";
 export { OnboardingChecklist } from "./components/OnboardingChecklist/index.js";

@@ -6,6 +6,7 @@
   import type { TreeViewProps, TreeViewNode } from "./TreeView.types.js";
   import "@ui-organized/core/components/TreeView/TreeView.css";
   import { glyph } from "../../icons/glyph.js";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   /** Chevron and node icons stay one step below the text size — they mark the row
    *  rather than compete with it. */
@@ -26,6 +27,10 @@
     showIndentGuides = true,
     class: className,
   }: TreeViewProps = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo them.
+  const keptExpanded = keptValue(() => expandedValue, (next) => (expandedValue = next));
+  const keptSelected = keptValue(() => selectedValue, (next) => (selectedValue = next));
 
   const iconSize = $derived(CONTROL_ICON_SIZE[size]);
 
@@ -142,10 +147,10 @@
 <ArkTreeView.Root
   class={clsx(treeViewStyles({ size, variant }), className)}
   {collection}
-  bind:selectedValue
+  bind:selectedValue={keptSelected.get, keptSelected.set}
   {defaultSelectedValue}
   onSelectionChange={(details) => onSelectionChange?.(details.selectedValue)}
-  bind:expandedValue
+  bind:expandedValue={keptExpanded.get, keptExpanded.set}
   {defaultExpandedValue}
   onExpandedChange={(details) => onExpandedChange?.(details.expandedValue)}
   {selectionMode}

@@ -12,6 +12,7 @@
   import "@ui-organized/core/components/TextArea/TextArea.css";
   import { onMount } from "svelte";
   import { trackFocusModality } from "@ui-organized/core/focus-modality";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   // Text fields read pointer vs keyboard for a quiet focus state on click.
   onMount(() => trackFocusModality());
@@ -28,6 +29,9 @@
     ...textareaProps
   }: TextAreaProps = $props();
 
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => value, (next) => (value = next));
+
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
 </script>
@@ -43,7 +47,7 @@
     class="field__control textarea-field__control"
     {required}
     data-resize={resize}
-    bind:value
+    bind:value={kept.get, kept.set}
     {...textareaProps}
   >
     <!-- A real <textarea>, so the server writes the value as the element's

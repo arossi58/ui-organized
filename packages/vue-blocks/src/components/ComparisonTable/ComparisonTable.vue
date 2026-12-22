@@ -24,8 +24,10 @@ import type {
   ComparisonPlan,
   ComparisonTableProps,
 } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["actions", "footer"]);
 const props = withDefaults(defineProps<ComparisonTableProps>(), {
   headingLevel: 2,
   includedLabel: "Included",

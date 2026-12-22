@@ -67,7 +67,26 @@ import "@ui-organized/tokens/variables.css";
 import "@ui-organized/react/styles";
 import "@ui-organized/react-blocks/styles";
 // An icon set, as every app registers one: Pricing draws its checks with it.
-import "@ui-organized/react/icons/lucide";
+import { registerIcons } from "@ui-organized/react/icons/lucide";
+
+// The data below names its icons "star", so the app registers that name, as
+// every app does since 6.0.0: an unregistered name renders nothing, and says so
+// in a production build too, which this gate fails on (#226). Drawn here rather
+// than imported from lucide-react, which this app doesn't depend on.
+registerIcons({
+  star: ({ size, ...props }) => (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      {...props}
+    >
+      <path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" />
+    </svg>
+  ),
+});
 
 const FEATURES = ["Tokens", "Components", "Themes"];
 

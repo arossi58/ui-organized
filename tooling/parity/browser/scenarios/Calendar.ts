@@ -1,4 +1,4 @@
-import { HIDDEN_SELECT_TEXT, staticScenarios, type BrowserScenario } from "./scenario.js";
+import { staticScenarios, type BrowserScenario } from "./scenario.js";
 
 /** See cases/Calendar.tsx: fixed bounds and absolute presets, so nothing reads the clock. */
 const IN_2026 = { min: "2026-01-01", max: "2026-12-31" };
@@ -16,7 +16,7 @@ const scenarios: BrowserScenario[] = staticScenarios("Calendar", [
     props: { mode: "range", variant: "card", presets: PRESETS, defaultValue: { start: "2026-03-09", end: "2026-03-13" }, ...IN_2026 },
   },
   { name: "footer", props: { defaultValue: "2026-03-18", withFooter: true, ...IN_2026 } },
-]).map((s) => ({ ...s, allowTextIn: [HIDDEN_SELECT_TEXT] }));
+]);
 
 scenarios.push({
   // A preset sets the range, presses itself, and moves the view to its month.
@@ -31,7 +31,6 @@ scenarios.push({
     { do: "wait", target: ".calendar__day[data-selected]" },
   ],
   regions: ["#mount"],
-  allowTextIn: [HIDDEN_SELECT_TEXT],
   cleanConsole: true,
 });
 
@@ -49,7 +48,6 @@ scenarios.push({
     { do: "awaitFocus", target: '.calendar__day[aria-label*="March 19,"]' },
   ],
   regions: ["#mount"],
-  allowTextIn: [HIDDEN_SELECT_TEXT],
 });
 
 export default scenarios;

@@ -23,7 +23,7 @@
   } from "@ui-organized/blocks-core";
   import BlockEntry from "../../internal/BlockEntry.svelte";
   import BlockHeader from "../../internal/BlockHeader.svelte";
-  import { heldValue } from "../../internal/held.svelte.js";
+  import { heldValue, keptValue } from "../../internal/held.svelte.js";
   import Section from "../Section/Section.svelte";
   import type { PortfolioProps } from "../../types.js";
 
@@ -49,6 +49,9 @@
     ...rest
   }: PortfolioProps = $props();
 
+  // The category chosen, kept past a change to a spread caller's props.
+  const kept = keptValue(() => category, (next) => (category = next));
+
   const titleId = $props.id();
   const hasTitle = $derived(title != null);
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
@@ -63,7 +66,7 @@
   // A category narrows the list only while the filter is shown.
   const chosen = $derived(
     filter
-      ? resolveFilterId(categories, category !== undefined ? category : initialCategory)
+      ? resolveFilterId(categories, kept.current !== undefined ? kept.current : initialCategory)
       : null,
   );
   // Each project with its place in the whole list, which its key falls back on.
@@ -76,7 +79,7 @@
 
   function chooseCategory(next: string | null) {
     if (next === chosen) return;
-    category = next;
+    kept.current = next;
     onCategoryChange?.(next);
   }
 

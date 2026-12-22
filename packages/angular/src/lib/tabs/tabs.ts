@@ -27,6 +27,7 @@ import { injectDirection } from "../direction.js";
 import { glyph } from "../icons/glyph.js";
 import { UioIcon } from "../icons/icon.js";
 import { UioPart, stateFlag } from "../part.js";
+import { focusClickedInSafari } from "../safari-focus.js";
 import { nextMachineId } from "../part-ids.js";
 import { flushNow } from "../overlay/flush.js";
 import { firstFocusable } from "../overlay/focus.js";
@@ -154,7 +155,7 @@ export interface TabItem {
             [attr.data-ownedby]="listId"
             [disabled]="!!tab.disabled"
             [tabIndex]="isSelected(keyOf(tab)) ? 0 : -1"
-            (click)="choose(keyOf(tab))"
+            (click)="choose(keyOf(tab), $event)"
             (focus)="onTriggerFocus(keyOf(tab))"
             (blur)="onTriggerBlur($event)"
           >@if (asTemplate(tab.label); as own) {<ng-container [ngTemplateOutlet]="own" />} @else { {{ tab.label }} }@if (tab.count != null) {<span
@@ -391,7 +392,8 @@ export class UioTabs extends UioPart {
   }
 
   /** Clicking a tab both focuses and selects it — Zag's `TAB_CLICK`. */
-  protected choose(value: string): void {
+  protected choose(value: string, event: Event): void {
+    focusClickedInSafari(event);
     this.touched.set(true);
     this.focusedTab.set(value);
     this.select(value);

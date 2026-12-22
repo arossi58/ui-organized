@@ -42,8 +42,10 @@ import { blockLinkKey } from "../../internal/link.js";
 import Section from "../Section/Section.vue";
 import SheetLinks from "./SheetLinks.vue";
 import type { HeaderNavGroup, HeaderNavItem, HeaderNavLink, HeaderNavProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["brand", "actions"]);
 // `open` defaults to `undefined`, not Vue's cast `false`, which would make every
 // HeaderNav a controlled, closed one.
 const props = withDefaults(defineProps<HeaderNavProps>(), {

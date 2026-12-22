@@ -3,6 +3,7 @@
   import { FloatingPanel as ArkFloatingPanel } from "@ark-ui/svelte";
   import type { FloatingPanelProps } from "./FloatingPanel.types.js";
   import "@ui-organized/core/components/FloatingPanel/FloatingPanel.css";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let {
     open = $bindable(),
@@ -17,13 +18,16 @@
     strategy,
     children,
   }: FloatingPanelProps = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => open, (next) => (open = next));
 </script>
 
 <ArkFloatingPanel.Root
-  bind:open
+  bind:open={kept.get, kept.set}
   {defaultOpen}
   onOpenChange={(details) => {
-    open = details.open;
+    kept.current = details.open;
     onOpenChange?.(details.open);
   }}
   {draggable}

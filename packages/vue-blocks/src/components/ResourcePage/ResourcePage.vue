@@ -48,6 +48,7 @@ import {
 import { hostAttrs } from "../../internal/host.js";
 import Section from "../Section/Section.vue";
 import type { ResourcePageProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<ResourcePageProps>(), {
@@ -72,17 +73,30 @@ const emit = defineEmits<{
   editSubmit: [];
   removeConfirm: [];
 }>();
-const slots = defineSlots<{
-  table?: () => unknown;
-  actions?: () => unknown;
-  toolbar?: () => unknown;
-  footer?: () => unknown;
-  "bulk-actions"?: () => unknown;
-  loading?: () => unknown;
-  empty?: () => unknown;
-  error?: () => unknown;
-  "edit-content"?: () => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    table?: () => unknown;
+    actions?: () => unknown;
+    toolbar?: () => unknown;
+    footer?: () => unknown;
+    "bulk-actions"?: () => unknown;
+    loading?: () => unknown;
+    empty?: () => unknown;
+    error?: () => unknown;
+    "edit-content"?: () => unknown;
+  }>
+>();
+useBlockSlots([
+  "table",
+  "actions",
+  "toolbar",
+  "footer",
+  "bulk-actions",
+  "loading",
+  "empty",
+  "error",
+  "edit-content",
+]);
 const attrs = useAttrs();
 
 const ownView = ref(props.defaultView);

@@ -6,6 +6,7 @@
   import type { RadioGroupProps } from "./Radio.types.js";
   import "@ui-organized/core/components/Radio/Radio.css";
   import { glyph } from "../../icons/glyph.js";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let {
     options,
@@ -19,6 +20,9 @@
     class: className,
     "aria-label": ariaLabel,
   }: RadioGroupProps = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => value, (next) => (value = next));
 
   // The group label sits outside Ark's Root — it's a sibling of the items, not a
   // child — so the Label part is never rendered and the radiogroup's
@@ -36,11 +40,11 @@
     ids={label ? { label: labelId } : undefined}
     aria-labelledby={label ? undefined : OMIT_ARIA}
     aria-label={label ? undefined : ariaLabel}
-    {value}
+    value={kept.current}
     {defaultValue}
     onValueChange={(details) => {
       if (details.value != null) {
-        value = details.value;
+        kept.current = details.value;
         onValueChange?.(details.value);
       }
     }}

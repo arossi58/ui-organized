@@ -18,11 +18,20 @@ export interface ChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, "childr
   incomplete?: boolean;
   /** Disables every segment and the dismiss control. */
   disabled?: boolean;
-  /** Renders a dismiss button as the last segment — a **sibling**, never nested. */
+  /**
+   * Renders a dismiss button as the last segment — a **sibling**, never nested —
+   * and calls this when it is pressed.
+   */
+  onRemove?: (event: MouseEvent) => void;
+  /**
+   * Superseded by `onRemove`, which wins when both are given. `onRemove`
+   * is React's spelling and every other Svelte callback's casing.
+   * @deprecated Use `onRemove`.
+   */
   onremove?: (event: MouseEvent) => void;
   /**
    * The dismiss button's accessible name. It is icon-only, so this carries the
-   * whole meaning. Required whenever `onremove` is set.
+   * whole meaning. Required whenever `onRemove` is set.
    */
   removeLabel?: string;
   /**

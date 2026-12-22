@@ -50,11 +50,36 @@
   // focuses a clicked button, whatever had it before).
   let open = $state(false);
   let index = $state(0);
-  let opener = 0;
+  let opener: HTMLButtonElement | null = null;
   let focused: Element | null = null;
-  const buttons: (HTMLButtonElement | null)[] = $state([]);
   let cancelFocus: (() => void) | undefined;
   $effect(() => () => cancelFocus?.());
+
+  // Each image's button, filed under the key its image is drawn by: its id,
+  // or failing that its place in the list. Not by place alone, since a grid
+  // keyed by id moves an image's button along with it when the list changes,
+  // and Svelte never moves a `bind:this` made inside a snippet: an array of
+  // buttons by place goes stale, and closing would focus another image's.
+  const buttons = new Map<string | number, HTMLButtonElement>();
+  const keyOf = (image: GalleryImage | undefined, at: number) => image?.id ?? at;
+
+  /** Files a button under its image's key, and again whenever that key changes. */
+  function fileButton(button: HTMLButtonElement, key: string | number) {
+    // Another button may have taken the key since, if the images moved round:
+    // the key is then that one's to keep.
+    const drop = () => {
+      if (buttons.get(key) === button) buttons.delete(key);
+    };
+    buttons.set(key, button);
+    return {
+      update(next: string | number) {
+        drop();
+        key = next;
+        buttons.set(key, button);
+      },
+      destroy: drop,
+    };
+  }
 
   const count = $derived(images.length);
   const current = $derived(Math.min(index, count - 1));
@@ -62,7 +87,7 @@
 
   function openAt(at: number, button: HTMLButtonElement) {
     cancelFocus?.();
-    opener = at;
+    opener = button;
     focused = button.ownerDocument.activeElement;
     index = at;
     open = true;
@@ -72,8 +97,8 @@
     const closedOn = current;
     open = false;
     if (variant === "carousel") page = closedOn;
-    const target = buttons[closedOn];
-    if (target) cancelFocus = returnGalleryFocus(target, [buttons[opener], focused]);
+    const target = buttons.get(keyOf(images[closedOn], closedOn));
+    if (target) cancelFocus = returnGalleryFocus(target, [opener, focused]);
   }
 
   // The arrows move from anywhere in the dialog. A key the carousel's own
@@ -109,7 +134,7 @@
       <!-- A slide out of view is hidden from screen readers, so its button
            leaves the tab order too. -->
       <button
-        bind:this={buttons[at]}
+        use:fileButton={keyOf(image, at)}
         type="button"
         class="block-gallery__open"
         aria-haspopup="dialog"

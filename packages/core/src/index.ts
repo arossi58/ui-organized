@@ -43,11 +43,13 @@ export {
   oklchToRgba,
   parseOklch,
   rgbaToOklch,
+  toParsableColor,
 } from "./color/oklch.js";
 export type { Oklch, Rgba } from "./color/oklch.js";
 export {
   COLOR_NOTATIONS,
   COLOR_NOTATION_FIELDS,
+  INITIAL_NOTATION,
   MACHINE_FORMAT,
   formatChannel,
   normalizeHex,

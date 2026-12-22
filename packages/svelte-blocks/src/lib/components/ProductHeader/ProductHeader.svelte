@@ -31,7 +31,7 @@
     productOptionValueLabel,
   } from "@ui-organized/blocks-core";
   import BlockHeader from "../../internal/BlockHeader.svelte";
-  import { heldValue } from "../../internal/held.svelte.js";
+  import { heldValue, keptValue } from "../../internal/held.svelte.js";
   import EachSnippet from "../../internal/EachSnippet.svelte";
   import ProductPrice from "../../internal/ProductPrice.svelte";
   import ProductRating from "../../internal/ProductRating.svelte";
@@ -83,6 +83,10 @@
     ...rest
   }: ProductHeaderProps = $props();
 
+  // The options and quantity chosen, kept past a change to a spread caller's props.
+  const keptSelection = keptValue(() => selection, (next) => (selection = next));
+  const keptQuantity = keptValue(() => quantity, (next) => (quantity = next));
+
   // One id for the title, and one from it for each swatch option's label.
   const titleId = $props.id();
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
@@ -99,11 +103,13 @@
   const initialQuantity = defaultQuantity;
 
   // Whatever is held, an option always shows a value it lists.
-  const chosen = $derived(defaultProductSelection(options, selection ?? initialSelection));
+  const chosen = $derived(
+    defaultProductSelection(options, keptSelection.current ?? initialSelection),
+  );
   function choose(name: string, value: string) {
     if (chosen[name] === value) return;
     const next = { ...chosen, [name]: value };
-    selection = next;
+    keptSelection.current = next;
     onSelectionChange?.(next);
   }
 
@@ -121,7 +127,7 @@
   // An emptied field stays empty while it is typed in; the quantity is the
   // last number it held.
   let emptied = $state(false);
-  const count = $derived(clampQuantity(quantity ?? initialQuantity, maxQuantity));
+  const count = $derived(clampQuantity(keptQuantity.current ?? initialQuantity, maxQuantity));
   function changeQuantity(next: number | null | undefined) {
     if (next == null || Number.isNaN(next)) {
       emptied = true;
@@ -130,7 +136,7 @@
     emptied = false;
     const held = clampQuantity(next, maxQuantity);
     if (held === count) return;
-    quantity = held;
+    keptQuantity.current = held;
     onQuantityChange?.(held);
   }
 

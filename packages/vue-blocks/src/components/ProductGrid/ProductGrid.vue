@@ -29,6 +29,7 @@ import BlockHeader from "../../internal/BlockHeader.vue";
 import ProductCard from "../ProductCard/ProductCard.vue";
 import Section from "../Section/Section.vue";
 import type { ProductGridProduct, ProductGridProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<ProductGridProps>(), {
@@ -43,13 +44,16 @@ const emit = defineEmits<{
   "update:sortValue": [value: string];
   sortChange: [value: string];
 }>();
-const slots = defineSlots<{
-  actions?: () => unknown;
-  toolbar?: () => unknown;
-  "product-actions"?: (scope: { product: ProductGridProduct; index: number }) => unknown;
-  "no-products"?: () => unknown;
-  footer?: () => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    toolbar?: () => unknown;
+    "product-actions"?: (scope: { product: ProductGridProduct; index: number }) => unknown;
+    "no-products"?: () => unknown;
+    footer?: () => unknown;
+  }>
+>();
+useBlockSlots(["actions", "toolbar", "product-actions", "no-products", "footer"]);
 const attrs = useAttrs();
 const titleId = useId();
 

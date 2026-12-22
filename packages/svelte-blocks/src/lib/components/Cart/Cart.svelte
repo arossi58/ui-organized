@@ -35,6 +35,7 @@
   import Section from "../Section/Section.svelte";
   import CartQuantity from "./CartQuantity.svelte";
   import type { CartLine, CartProps } from "../../types.js";
+  import { keptValue } from "../../internal/held.svelte.js";
 
   /** What the empty state's first tab stop may be. */
   const FOCUSABLE = [
@@ -84,6 +85,9 @@
     ...rest
   }: CartProps = $props();
 
+  // Whether the cart is open, kept past a change to a spread caller's props.
+  const kept = keptValue(() => open, (next) => (open = next));
+
   const titleId = $props.id();
   const drawer = $derived(variant === "drawer");
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
@@ -92,9 +96,9 @@
   // `useState` reads it.
   // svelte-ignore state_referenced_locally
   const initialOpen = defaultOpen;
-  const isOpen = $derived(open ?? initialOpen);
+  const isOpen = $derived(kept.current ?? initialOpen);
   function changeOpen(next: boolean) {
-    open = next;
+    kept.current = next;
     onOpenChange?.(next);
   }
 

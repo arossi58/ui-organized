@@ -5,6 +5,7 @@
  * link's `onClick`, and the field an item template reads, such as a feature's
  * `media` or a logo's `logo`.
  */
+import type { TemplateRef } from "@angular/core";
 import type {
   BlockActivityGroupData,
   BlockActivityItemData,
@@ -341,9 +342,11 @@ export type FAQItem = BlockFaqItemData;
 /** One logo in a LogoCloud. */
 export interface LogoCloudItem extends BlockLogoCloudItemData {
   /**
-   * What the block's `ng-template[uioLogoCloudItemLogo]` draws: an image's
-   * address, a component's input, or anything else the template reads. The
-   * template runs for every logo, with or without it; `name` names the result.
+   * The logo. Without an `ng-template[uioLogoCloudItemLogo]` the block draws
+   * it: a string as a wordmark, and a `TemplateRef` as a picture. With the
+   * template it is whatever the template reads, such as an image's address;
+   * the template runs for every logo, with or without it. `name` names the
+   * result.
    */
   logo?: unknown;
   /** Runs on a grid logo's click, before any handler its link element has of its own. */
@@ -601,11 +604,14 @@ export interface Location extends Omit<BlockLocationData, "action"> {
 
 // ── Wizard ──────────────────────────────────────────────────────────────────
 
-/**
- * One step of a Wizard. Its content is the block's
- * `ng-template[uioWizardStepContent]`, drawn for the current step.
- */
-export type WizardStep = BlockWizardStepData;
+/** One step of a Wizard. */
+export interface WizardStep extends BlockWizardStepData {
+  /**
+   * The step's fields, drawn when the block has no
+   * `ng-template[uioWizardStepContent]`: a `TemplateRef`, or a string.
+   */
+  content?: string | TemplateRef<unknown>;
+}
 
 /**
  * What an `ng-template[uioWizardStepContent]` gets: the current step, as

@@ -1,4 +1,13 @@
-import { Component, computed, input } from "@angular/core";
+import {
+  Component,
+  Directive,
+  ViewContainerRef,
+  computed,
+  effect,
+  inject,
+  input,
+  untracked,
+} from "@angular/core";
 import {
   UioEmptyState,
   UioEmptyStateActions,
@@ -50,44 +59,72 @@ export class UioTableEmpty {
  * Skeleton rows sized to the real row height, so the table does not resize when
  * the data lands — which is the entire reason to prefer a skeleton to a spinner.
  * (A Spinner would hold no height at all, and the rows would jump when the data lands.)
+ *
+ * One row of them. Not exported: `UioTableLoading` creates as many as it is
+ * asked for.
  */
 @Component({
-  selector: "[uioTableLoading]",
+  selector: "tr[uioTableSkeletonRow]",
   standalone: true,
   imports: [UioSkeleton],
+  host: { class: "data-table__row", "aria-hidden": "true" },
   template: `
-    @for (index of bars(); track index) {
-      <tr class="data-table__row" aria-hidden="true">
-        @for (column of columns(); track column.id) {
-          <td class="data-table__skeleton-cell">
-            <!--
-              Varied but deterministic: identical bars read as a progress bar,
-              and a random width changes on every render.
-            -->
-            <span
-              uioSkeleton
-              variant="text"
-              [width]="widthFor(column.id)"
-              [height]="barHeight()"
-            ></span>
-          </td>
-        }
-      </tr>
+    @for (column of columns(); track column.id) {
+      <td class="data-table__skeleton-cell">
+        <!--
+          Varied but deterministic: identical bars read as a progress bar,
+          and a random width changes on every render.
+        -->
+        <span
+          uioSkeleton
+          variant="text"
+          [width]="widthFor(column.id)"
+          [height]="barHeight()"
+        ></span>
+      </td>
     }
   `,
 })
-export class UioTableLoading {
-  readonly rows = input(8);
-
+export class UioTableSkeletonRow {
   protected readonly table = injectDataTable();
   protected readonly columns = computed(() => this.table.table.getVisibleLeafColumns());
-  protected readonly bars = computed(() =>
-    Array.from({ length: this.rows() }, (_, index) => index),
-  );
   protected readonly barHeight = computed(() => (this.table.size() === "sm" ? 10 : 12));
 
   protected widthFor(columnId: string): string {
     return `${55 + ((columnId.length * 7) % 35)}%`;
+  }
+}
+
+/**
+ * The loading state: `rows` skeleton rows, 8 by default, straight into the
+ * `<tbody>`.
+ *
+ * `<ng-container uioTableLoading />`, as `UioTableBody` writes it. Several rows
+ * and no element around them is what React's `TableLoading` renders (a
+ * fragment), and nothing can sit between `<tbody>` and `<tr>`. So this is a
+ * directive, not a component: Angular cannot host a component on
+ * `<ng-container>`, which is how this part used to fail, with an assertion in
+ * development and an `insertBefore` TypeError in production, and no rows
+ * (issue #212). It creates each row as a `tr[uioTableSkeletonRow]` beside it
+ * instead.
+ */
+@Directive({
+  selector: "[uioTableLoading]",
+  standalone: true,
+})
+export class UioTableLoading {
+  readonly rows = input(8);
+
+  private readonly container = inject(ViewContainerRef);
+
+  constructor() {
+    effect(() => {
+      const count = Math.max(0, Math.floor(this.rows()));
+      untracked(() => {
+        while (this.container.length > count) this.container.remove();
+        while (this.container.length < count) this.container.createComponent(UioTableSkeletonRow);
+      });
+    });
   }
 }
 

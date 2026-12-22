@@ -82,21 +82,6 @@ const spec: ParitySpec = {
     '[data-scope="dialog"][data-part="positioner"]',
     '[data-scope="dialog"][data-part="backdrop"]',
   ].join(", "),
-  allowTextIn: [
-    {
-      selector: "select option",
-      reason:
-        "The pagination row's page-size Select. Ark Vue's HiddenSelect renders " +
-        'an option\'s text as "25 > " where Ark React renders "25" — it ' +
-        "stringifies through the collection's path join. The element is the " +
-        "hidden native select, which exists only so the value is submitted with " +
-        "a form: it is aria-hidden and visually hidden, the submitted value is " +
-        "the option's `value` rather than its text, and no user or screen reader " +
-        "ever encounters the difference. Same allowance the Select case carries, " +
-        "and the assertion below fails if that element ever stops being " +
-        "aria-hidden.",
-    },
-  ],
   cases: [
     { name: "default" },
     { name: "size/sm", props: { size: "sm" } },
@@ -129,6 +114,11 @@ const spec: ParitySpec = {
     // second set rather than from a prop — see `PINNED_MEMBER_COLUMNS`.
     { name: "pinned column", props: { columnSet: "pinned" } },
     { name: "loading", props: { loading: true } },
+    // Loading with rows already on screen keeps the rows; the skeleton is for
+    // the first load, with nothing to show yet. Angular threw here instead of
+    // rendering it (issue #212).
+    { name: "loading with no rows", props: { loading: true, noData: true } },
+    { name: "column footers", props: { columnSet: "footer" } },
     { name: "empty", props: { noData: true, empty: { title: "No members" } } },
   ],
 };

@@ -20,19 +20,9 @@ const spec: ParitySpec = {
   svelte: DashboardPanelFixture as unknown as ComponentType<any>,
   vue: VueDashboardPanelFixture as unknown as ComponentType<any>,
   cases: DASHBOARD_PANEL_CASES,
-  // The range Select is the library Select: its spec's two allowances apply
-  // here for the same reasons (cases/Select.tsx).
+  // The range Select is the library Select: its spec's exclusion applies here
+  // for the same reason (cases/Select.tsx).
   exclude: '[data-scope="select"][data-part="positioner"]',
-  allowTextIn: [
-    {
-      selector: "select option",
-      reason:
-        "Ark Vue's HiddenSelect renders an option's text through the collection's " +
-        "path join. The element is the hidden native select, aria-hidden and " +
-        "visually hidden; the submitted value is the option's `value`. See " +
-        "cases/Select.tsx, which asserts the element stays aria-hidden.",
-    },
-  ],
 };
 
 export default spec;

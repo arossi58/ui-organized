@@ -883,7 +883,9 @@
       title="Activity"
       items={[
         { id: "a", actor: VINNY, text: "Vinny merged #12", date: "2h ago", unread: true },
-        { id: "b", icon: "check", tone: "success", text: "Deploy finished", date: "3h ago" },
+        // A component, as everywhere else here: a name needs registering, and
+        // this app registers none, so "check" drew nothing (#226).
+        { id: "b", icon: Spark, tone: "success", text: "Deploy finished", date: "3h ago" },
       ]}
     />
     <CommentThread

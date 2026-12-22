@@ -6,7 +6,7 @@
  * combination that is easiest to get wrong (a hex or OKLCH field on a machine
  * that can only hold rgba) is exactly the one a consumer would hit first.
  */
-import { type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { act } from "react-dom/test-utils";
 import { describe, it, expect, beforeAll, afterEach } from "vitest";
@@ -229,6 +229,66 @@ describe("editing a field", () => {
     await type(hex!, "#ff0000");
 
     expect(alpha!.value).toBe("0.4");
+  });
+});
+
+/**
+ * A caller that hands every change straight back, as a controlled field does.
+ * OKLCH is a notation the parser cannot read, and hex one with no alpha, so
+ * both used to come back wrong: the first threw, the second made the picker
+ * opaque again on every change (#218).
+ */
+describe("a controlled value", () => {
+  function Controlled({ initial, ...props }: Partial<ColorPickerProps> & { initial: string }) {
+    const [value, setValue] = useState(initial);
+    return (
+      <ColorPicker
+        label="Brand"
+        defaultOpen
+        {...props}
+        value={value}
+        onValueChange={(next) => {
+          setValue(next);
+          props.onValueChange?.(next);
+        }}
+      />
+    );
+  }
+
+  const field = (label: string) =>
+    document.querySelector<HTMLInputElement>(`.color-picker__field input[aria-label="${label}"]`)!;
+  /** The color the machine holds, in its own notation: Ark's input, named by the label. */
+  const held = () => document.querySelector<HTMLInputElement>('input[aria-label="Brand"]')?.value;
+
+  it("takes an OKLCH value, its own output included", async () => {
+    const changes: string[] = [];
+    mount(
+      <Controlled
+        format="oklch"
+        initial="oklch(0.54615 0.21521 262.881)"
+        onValueChangeEnd={(v) => changes.push(v)}
+      />,
+    );
+    expect(trigger()?.textContent).toBe("oklch(0.54615 0.21521 262.881)");
+
+    await type(field("OKLCH"), "0.62796 0.25768 29.234");
+    expect(changes).toEqual(["oklch(0.62796 0.25768 29.234)"]);
+    expect(trigger()?.textContent).toBe("oklch(0.62796 0.25768 29.234)");
+  });
+
+  /* Read off the machine's own input, not the field: a field keeps showing
+     what was typed into it when the color it shows has not moved. */
+  it("keeps alpha through a hex value, which has none", async () => {
+    const changes: string[] = [];
+    mount(<Controlled format="hex" initial="#2563EB" onValueChange={(v) => changes.push(v)} />);
+
+    await type(field("A"), "0.5");
+    expect(changes.at(-1)).toBe("#2563EB");
+    expect(held()).toBe("rgba(37, 99, 235, 0.5)");
+
+    await type(field("HEX"), "#ff0000");
+    expect(changes.at(-1)).toBe("#FF0000");
+    expect(held()).toBe("rgba(255, 0, 0, 0.5)");
   });
 });
 
