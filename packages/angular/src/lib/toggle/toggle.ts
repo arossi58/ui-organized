@@ -20,6 +20,7 @@ import {
   type ToggleVariants,
 } from "@ui-organized/core";
 import { UioPart, stateFlag } from "../part.js";
+import { focusClickedInSafari } from "../safari-focus.js";
 import { UioIcon } from "../icons/icon.js";
 import { flushNow } from "../overlay/flush.js";
 import { UioToggleGroupContext } from "./toggle-group-context.js";
@@ -88,7 +89,7 @@ export type ToggleOrientation = "horizontal" | "vertical";
      * difference from all three other libraries on every item of every group.
      */
     "[attr.data-pressed]": "group ? null : flag(isPressed())",
-    "(click)": "onClick()",
+    "(click)": "onClick($event)",
     "(focus)": "onFocus()",
     "(keydown)": "onKeydown($event)",
   },
@@ -166,10 +167,12 @@ export class UioToggle extends UioPart implements OnInit, OnDestroy {
     this.group?.unregister(this);
   }
 
-  protected onClick(): void {
+  protected onClick(event: Event): void {
     if (this.isDisabled()) return;
     if (this.group) {
       this.group.toggle(this.value());
+      // A group item only, as in zag: its standalone toggle has no such call.
+      focusClickedInSafari(event, { preventScroll: true });
       return;
     }
     const next = !this.pressed();

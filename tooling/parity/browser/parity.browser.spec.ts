@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { contractOf, hiddenFromAssistiveTech, type ElementContract } from "../src/contract.js";
 import { SCENARIOS, type BrowserScenario } from "./scenarios/index.js";
 import popoverScenarios from "./scenarios/Popover.js";
+import pinInputScenarios from "./scenarios/PinInput.js";
 import selectInDialogScenarios from "./scenarios/SelectInDialog.js";
 import sheetScenarios from "./scenarios/Sheet.js";
 import toastScenarios from "./scenarios/Toast.js";
@@ -297,6 +298,24 @@ for (const scenario of SCENARIOS) {
     }
   });
 }
+
+// The contract reads no `required`, so a box that dropped it compared equal.
+// Zag marks every box of a required PinInput, not only its hidden input, and
+// Angular marked none.
+test("a required PinInput marks every box in every library", async ({ page }) => {
+  const scenario = pinInputScenarios.find((s) => s.name === "required");
+  if (!scenario) throw new Error('no PinInput scenario named "required"');
+  for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
+    await run(page, framework, scenario);
+    const boxes = await page.evaluate(() =>
+      [...document.querySelectorAll('[data-scope="pin-input"][data-part="input"]')].map((box) =>
+        box.hasAttribute("required"),
+      ),
+    );
+    expect(boxes.length, `${framework}: boxes`).toBeGreaterThan(0);
+    expect(boxes, `${framework}: every box required`).toEqual(boxes.map(() => true));
+  }
+});
 
 /**
  * The stacking rule, which is a computed style rather than an attribute and so
