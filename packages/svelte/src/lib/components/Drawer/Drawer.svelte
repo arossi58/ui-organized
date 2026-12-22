@@ -5,15 +5,19 @@
   // Reuses the Dialog chrome (title, description, footer, close).
   import "@ui-organized/core/components/Dialog/Dialog.css";
   import "@ui-organized/core/components/Drawer/Drawer.css";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let { open = $bindable(), defaultOpen, onOpenChange, modal, children }: DrawerProps = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => open, (next) => (open = next));
 </script>
 
 <ArkDrawer.Root
-  bind:open
+  bind:open={kept.get, kept.set}
   {defaultOpen}
   onOpenChange={(details) => {
-    open = details.open;
+    kept.current = details.open;
     onOpenChange?.(details.open);
   }}
   {modal}

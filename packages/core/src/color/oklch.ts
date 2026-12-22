@@ -178,3 +178,19 @@ function readAngle(token: string): number | null {
   const degrees = Number(match[1]) * unit;
   return ((degrees % 360) + 360) % 360;
 }
+
+/**
+ * A color string the pickers' parsers can read: an `oklch()` one converted to
+ * `rgba()`, anything else as it is.
+ *
+ * A picker whose `format` is `oklch` hands back `oklch(...)` strings, and a
+ * bound or controlled value hands them straight back in, but neither zag's
+ * parser nor Angular's reads OKLCH (#218). An OKLCH string that cannot be read
+ * passes through unchanged, so the parser rejects it as it rejects any other
+ * bad color.
+ */
+export function toParsableColor(value: string): string {
+  if (!/^\s*oklch\s*\(/i.test(value)) return value;
+  const rgba = parseOklch(value);
+  return rgba ? `rgba(${rgba.r}, ${rgba.g}, ${rgba.b}, ${rgba.a})` : value;
+}

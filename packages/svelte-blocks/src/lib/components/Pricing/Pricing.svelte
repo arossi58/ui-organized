@@ -28,6 +28,7 @@
   import BlockLinkButton from "../../internal/BlockLinkButton.svelte";
   import Section from "../Section/Section.svelte";
   import type { BlockLink, PricingPrice, PricingProps, PricingTier } from "../../types.js";
+  import { keptValue } from "../../internal/held.svelte.js";
 
   let {
     title,
@@ -48,6 +49,9 @@
     ...rest
   }: PricingProps = $props();
 
+  // The period chosen, kept past a change to a spread caller's props.
+  const kept = keptValue(() => period, (next) => (period = next));
+
   const titleId = $props.id();
   const hasTitle = $derived(title != null);
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
@@ -58,11 +62,11 @@
   // `useState` reads it.
   // svelte-ignore state_referenced_locally
   const initial = defaultPeriod ?? periods?.[0]?.id;
-  const chosen = $derived(period ?? initial);
+  const chosen = $derived(kept.current ?? initial);
   const current = $derived(periods?.find((p) => p.id === chosen));
 
   function choose(next: string) {
-    period = next;
+    kept.current = next;
     onPeriodChange?.(next);
   }
 

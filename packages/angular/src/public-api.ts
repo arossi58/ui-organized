@@ -11,6 +11,7 @@ export { UioFieldContext, type FieldDescribedPart } from "./lib/field/field-cont
 export {
   UioField,
   UioFieldLabel,
+  UioLabel,
   UioFieldControl,
   UioFieldDescription,
   type FieldLayout,

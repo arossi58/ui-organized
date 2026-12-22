@@ -18,7 +18,7 @@ import { writeFileSync } from "node:fs";
 // out `@ui-organized/core/contract` (that resolves to dist). It is the same
 // cross-package reach `core`'s own generator already makes to mirror its
 // contract into `packages/react`.
-import { CORE_HOOKS, deriveContract } from "../../core/src/contract.js";
+import { CORE_HOOKS, deriveContract, mirrorPaths } from "../../core/src/contract.js";
 
 const CONTRACT_PATH = "token-contract.json";
 
@@ -37,7 +37,10 @@ const body = {
   // Written only when there are some, as core does; see `Contract.optional`.
   ...(Object.keys(optional).length ? { optional } : {}),
 };
-writeFileSync(CONTRACT_PATH, `${JSON.stringify(body, null, 2)}\n`, "utf8");
+// The four adapters ship it too, as `@ui-organized/<library>-blocks/token-contract.json`.
+for (const path of [CONTRACT_PATH, ...mirrorPaths("-blocks")]) {
+  writeFileSync(path, `${JSON.stringify(body, null, 2)}\n`, "utf8");
+}
 console.log(
   `✓ ${CONTRACT_PATH} — ${required.length} tokens a theme must supply, ${hooks.length} optional hooks`,
 );

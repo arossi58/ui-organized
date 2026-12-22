@@ -9,8 +9,10 @@ import { blockGridStyles } from "@ui-organized/blocks-core";
 import { BlockHost } from "../../internal/BlockHost.js";
 import { hostAttrs } from "../../internal/host.js";
 import type { GridProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["default"]);
 const props = withDefaults(defineProps<GridProps>(), { columns: 3, gap: "md", as: "div" });
 defineSlots<{ default?: () => unknown }>();
 const attrs = useAttrs();

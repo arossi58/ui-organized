@@ -16,6 +16,7 @@
   import { glyph } from "../../icons/glyph.js";
   import { onMount } from "svelte";
   import { trackFocusModality } from "@ui-organized/core/focus-modality";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   // Text fields read pointer vs keyboard for a quiet focus state on click.
   onMount(() => trackFocusModality());
@@ -42,6 +43,11 @@
     emptyMessage = "No results found.",
     portalContainer,
   }: ComboboxProps<M> = $props();
+
+  // Kept as well as written, so a change to a spread caller's props can't undo them.
+  const kept = keptValue(() => value, (next) => (value = next));
+  const keptOpen = keptValue(() => open, (next) => (open = next));
+
   let control = $state<HTMLElement | null>(null);
 
   const isInvalid = $derived(!!error);
@@ -83,7 +89,7 @@
     class="combobox-field__root"
     {collection}
     {multiple}
-    value={multiple ? (value as string[] | undefined) : value != null ? [value as string] : undefined}
+    value={multiple ? (kept.current as string[] | undefined) : kept.current != null ? [kept.current as string] : undefined}
     defaultValue={multiple
       ? (defaultValue as string[] | undefined)
       : defaultValue != null
@@ -91,11 +97,11 @@
         : undefined}
     onValueChange={(details) => {
       if (multiple) {
-        value = details.value as typeof value;
+        kept.current = details.value as typeof value;
         (onValueChange as ((v: string[]) => void) | undefined)?.(details.value);
         return;
       }
-      value = (details.value[0] ?? "") as typeof value;
+      kept.current = (details.value[0] ?? "") as typeof value;
       (onValueChange as ((v: string) => void) | undefined)?.(details.value[0] ?? "");
     }}
     selectionBehavior={multiple ? "clear" : undefined}
@@ -105,10 +111,10 @@
       if (multiple && control?.contains(event.target as Node)) event.preventDefault();
     }}
     onInputValueChange={(details) => (query = details.inputValue)}
-    {open}
+    open={keptOpen.current}
     {defaultOpen}
     onOpenChange={(details) => {
-      open = details.open;
+      keptOpen.current = details.open;
       onOpenChange?.(details.open);
     }}
     invalid={isInvalid}

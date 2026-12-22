@@ -31,6 +31,7 @@ import BlockHeader from "../../internal/BlockHeader.vue";
 import OrderSummary from "../../internal/OrderSummary.vue";
 import Section from "../Section/Section.vue";
 import type { BillingOverviewProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<BillingOverviewProps>(), {
@@ -39,13 +40,16 @@ const props = withDefaults(defineProps<BillingOverviewProps>(), {
   width: "full",
   as: "section",
 });
-const slots = defineSlots<{
-  actions?: () => unknown;
-  notice?: () => unknown;
-  "plan-actions"?: () => unknown;
-  "payment-actions"?: () => unknown;
-  invoices?: () => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    notice?: () => unknown;
+    "plan-actions"?: () => unknown;
+    "payment-actions"?: () => unknown;
+    invoices?: () => unknown;
+  }>
+>();
+useBlockSlots(["actions", "notice", "plan-actions", "payment-actions", "invoices"]);
 const attrs = useAttrs();
 const titleId = useId();
 

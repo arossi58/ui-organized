@@ -26,7 +26,7 @@
   } from "@ui-organized/blocks-core";
   import BlockHeader from "../../internal/BlockHeader.svelte";
   import BlockLinkButton from "../../internal/BlockLinkButton.svelte";
-  import { heldValue } from "../../internal/held.svelte.js";
+  import { heldValue, keptValue } from "../../internal/held.svelte.js";
   import Section from "../Section/Section.svelte";
   import type { CareersJob, CareersProps } from "../../types.js";
 
@@ -54,6 +54,9 @@
     ...rest
   }: CareersProps = $props();
 
+  // The department chosen, kept past a change to a spread caller's props.
+  const kept = keptValue(() => department, (next) => (department = next));
+
   const below = (level: number) => Math.min(level + 1, 6);
 
   const titleId = $props.id();
@@ -71,7 +74,7 @@
   const chosen = $derived(
     filter === "none"
       ? null
-      : resolveFilterId(departments, department !== undefined ? department : initialDepartment),
+      : resolveFilterId(departments, kept.current !== undefined ? kept.current : initialDepartment),
   );
   const groups = $derived(groupCareers(jobs, departments, chosen));
   const count = $derived(careersCount(groups));
@@ -79,7 +82,7 @@
   function choose(value: string | number) {
     const next = filterTabId(departments, value);
     if (next === chosen) return;
-    department = next;
+    kept.current = next;
     onDepartmentChange?.(next);
   }
 

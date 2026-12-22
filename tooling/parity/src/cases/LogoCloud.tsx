@@ -10,16 +10,17 @@ import type { ParitySpec } from "./spec.js";
 
 /**
  * A line over a grid or marquee of logos. Each logo's `logo` is the
- * `item-logo` slot, on every logo: see blockMarketing.ts.
+ * `item-logo` slot, on every logo: see blockMarketing.ts. With `asData` it is
+ * the string itself, which the other libraries draw without the slot.
  */
 const spec: ParitySpec = {
   component: "LogoCloud",
-  react: ({ logos, ...p }) => (
+  react: ({ logos, asData, ...p }) => (
     <RLogoCloud
       {...(p as any)}
       logos={(logos as ParityLogo[]).map(({ logo, ...item }) => ({
         ...item,
-        logo: paritySlot("item-logo", logo),
+        logo: asData ? logo : paritySlot("item-logo", logo),
       }))}
     />
   ),

@@ -1,10 +1,4 @@
-import {
-  HIDDEN_SELECT_TEXT,
-  openViaTrigger,
-  part,
-  staticScenarios,
-  type BrowserScenario,
-} from "./scenario.js";
+import { openViaTrigger, part, staticScenarios, type BrowserScenario } from "./scenario.js";
 import { PRODUCT_GRID_CASES } from "../fixtures/blockProductGrid.js";
 import { propsOf } from "../fixtures/blockMarketing.js";
 
@@ -93,10 +87,6 @@ const compared: BrowserScenario[] = [
   },
 ];
 
-/** Any ProductGrid scenario may hold a Select: see HIDDEN_SELECT_TEXT. */
-const scenarios: BrowserScenario[] = compared.map((scenario) => ({
-  ...scenario,
-  allowTextIn: [HIDDEN_SELECT_TEXT],
-}));
+const scenarios: BrowserScenario[] = compared;
 
 export default scenarios;

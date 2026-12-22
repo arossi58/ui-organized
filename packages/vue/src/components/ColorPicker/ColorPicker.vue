@@ -6,21 +6,24 @@
   color-specific.
 -->
 <script setup lang="ts">
-import { computed, ref, useAttrs } from "vue";
+import { computed, ref, shallowRef, useAttrs } from "vue";
 import { ColorPicker as ArkColorPicker, parseColor } from "@ark-ui/vue";
 import { clsx } from "clsx";
 import {
   CONTROL_ICON_SIZE,
   CONTROL_TEXT_CLASS,
+  INITIAL_NOTATION,
   MACHINE_FORMAT,
   colorPickerStyles,
+  formatOklch,
+  toParsableColor,
   type ColorNotation,
 } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
 import Icon from "../Icon/Icon.vue";
 import FieldError from "../FieldError/FieldError.vue";
 import FormatInputs from "./FormatInputs.vue";
-import type { ColorLike } from "./channelFields.js";
+import { toRgba, type ColorLike } from "./channelFields.js";
 import type { ColorPickerProps } from "./ColorPicker.types.js";
 // The shared field chrome, ahead of this component's own sheet, which may override it.
 import "@ui-organized/core/components/Field/Field.css";
@@ -38,13 +41,6 @@ const DEFAULT_COLOR = "#000000";
  * value that should shift with the spacing scale.
  */
 const TRANSPARENCY_CELL = "12px";
-
-/** Which notation the picker's fields open on, given the machine's format. */
-const INITIAL_INPUT_FORMAT = {
-  rgba: "rgb",
-  hsla: "hsl",
-  hsba: "rgb",
-} as const;
 
 defineOptions({ inheritAttrs: false });
 // Every boolean forwarded to Ark below must default to `undefined`. Vue casts an
@@ -80,35 +76,58 @@ const errorMessage = computed(() => (typeof props.error === "string" ? props.err
 const iconSize = computed(() => CONTROL_ICON_SIZE[props.size]);
 /* Which notation the picker's fields are showing. Local, because it is a way
    of reading the color rather than a property of it — see `format`. */
-const inputFormat = ref<ColorNotation>(INITIAL_INPUT_FORMAT[props.format]);
+const inputFormat = ref<ColorNotation>(INITIAL_NOTATION[props.format]);
+
+/* Every string this component hands back goes through here, so a reader
+   switching the fields to OKLCH cannot change the shape of what the consumer
+   receives. `toString` covers the notations the color object knows; OKLCH is
+   the one it does not. `hex` and `oklch` run on an rgba machine (#218). */
+function toEmitted(color: ColorLike): string {
+  return props.format === "oklch" ? formatOklch(toRgba(color)) : color.toString(props.format);
+}
+/** True when the machine's own value string is already the notation we emit. */
+const emitsMachineFormat = computed(() => MACHINE_FORMAT[props.format] === props.format);
+
+/* The color behind the string last emitted. Hex drops alpha and OKLCH rounds,
+   so a `v-model` that hands that string straight back must get this color, not
+   a re-parse of the string: otherwise the alpha slider snaps back to opaque on
+   every move, since its hex never changes. */
+const held = shallowRef<{ text: string; color: ColorLike }>();
+function toColor(value: string) {
+  return held.value?.text === value ? held.value.color : parseColor(toParsableColor(value));
+}
 
 const rootClass = computed(() =>
   clsx(colorPickerStyles({ size: props.size, variant: props.variant }), attrs.class as string),
 );
 
 /* The machine's value is a parsed `Color`, not a string — passing a string
-   throws. Coerced in here and back out via `valueAsString`, the same boundary
+   throws. Coerced in here and back out through `toEmitted`, the same boundary
    conversion `Select` does for `string ↔ string[]`. */
 const rootProps = computed(() =>
   definedOnly({
-    modelValue: props.modelValue != null ? parseColor(props.modelValue) : undefined,
-    defaultValue: parseColor(props.defaultValue),
+    modelValue: props.modelValue != null ? toColor(props.modelValue) : undefined,
+    defaultValue: parseColor(toParsableColor(props.defaultValue)),
     format: MACHINE_FORMAT[props.format],
     open: props.open,
     defaultOpen: props.defaultOpen,
     required: props.required,
     disabled: props.disabled,
     readOnly: props.readOnly,
-    name: props.name,
+    // Withheld from the machine for a notation it cannot hold, so its hidden
+    // input never submits one the caller did not ask for. See the template.
+    name: emitsMachineFormat.value ? props.name : undefined,
   }),
 );
 
-function onValueChange(details: { valueAsString: string }) {
-  emit("update:modelValue", details.valueAsString);
-  emit("valueChange", details.valueAsString);
+function onValueChange(details: { value: ColorLike }) {
+  const value = toEmitted(details.value);
+  held.value = { text: value, color: details.value };
+  emit("update:modelValue", value);
+  emit("valueChange", value);
 }
-function onValueChangeEnd(details: { valueAsString: string }) {
-  emit("valueChangeEnd", details.valueAsString);
+function onValueChangeEnd(details: { value: ColorLike }) {
+  emit("valueChangeEnd", toEmitted(details.value));
 }
 /**
  * A typed edit, which is a finished interaction: it reports an end as well as a
@@ -118,7 +137,7 @@ function onValueChangeEnd(details: { valueAsString: string }) {
  */
 function commitField(api: { setValue: (next: ColorLike) => void }, next: ColorLike) {
   api.setValue(next);
-  emit("valueChangeEnd", next.toString(props.format));
+  emit("valueChangeEnd", toEmitted(next));
 }
 
 function onOpenChange(details: { open: boolean }) {
@@ -148,10 +167,20 @@ function onOpenChange(details: { open: boolean }) {
           <ArkColorPicker.TransparencyGrid :size="TRANSPARENCY_CELL" class="color-picker__grid" />
           <ArkColorPicker.ValueSwatch class="color-picker__value-swatch" />
         </span>
-        <ArkColorPicker.ValueText
-          v-if="variant !== 'swatch-only'"
-          class="color-picker__value-text"
-        />
+        <!--
+          The trigger reads the value in the notation this component emits, not
+          the one the picker's fields happen to be showing, so it always matches
+          the string `value-change` carries. Ark can render every notation but
+          OKLCH, which needs its own text.
+        -->
+        <template v-if="variant !== 'swatch-only'">
+          <ArkColorPicker.Context v-if="format === 'oklch'" v-slot="api">
+            <ArkColorPicker.ValueText class="color-picker__value-text">
+              {{ formatOklch(toRgba(api.value as ColorLike)) }}
+            </ArkColorPicker.ValueText>
+          </ArkColorPicker.Context>
+          <ArkColorPicker.ValueText v-else :format="format" class="color-picker__value-text" />
+        </template>
       </ArkColorPicker.Trigger>
     </ArkColorPicker.Control>
 
@@ -238,5 +267,16 @@ function onOpenChange(details: { open: boolean }) {
     <!-- The input is the form value and carries no visible label of its own, so
          without a name it is announced as an unlabelled textbox. -->
     <ArkColorPicker.HiddenInput :aria-label="label ?? 'Color'" />
+    <!--
+      Ark's hidden input carries the machine's own notation, which is the
+      submitted value for the three formats the machine can hold. Hex and OKLCH
+      it cannot, so for those the name is withheld from the machine (see
+      `rootProps`) and given to an input that writes what this component says it
+      emits. Ark's input stays either way: the machine finds it by id to track
+      form resets.
+    -->
+    <ArkColorPicker.Context v-if="!emitsMachineFormat && name" v-slot="api">
+      <input type="hidden" :name="name" :value="toEmitted(api.value as ColorLike)" />
+    </ArkColorPicker.Context>
   </ArkColorPicker.Root>
 </template>

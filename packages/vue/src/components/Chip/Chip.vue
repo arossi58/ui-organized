@@ -28,7 +28,8 @@ const props = withDefaults(defineProps<ChipProps>(), {
   disabled: false,
   removable: false,
 });
-const emit = defineEmits<{ remove: [event: MouseEvent] }>();
+/** A listener is reason enough to show the button, as `onRemove` is in React (#210). */
+const hasRemove = computed(() => props.removable || props.onRemove !== undefined);
 
 provide(
   CHIP_DISABLED,
@@ -53,12 +54,12 @@ const rootClass = computed(() =>
     <slot />
 
     <button
-      v-if="removable"
+      v-if="hasRemove"
       type="button"
       class="chip__remove"
       :aria-label="removeLabel"
       :disabled="disabled"
-      @click="emit('remove', $event)"
+      @click="onRemove?.($event)"
     >
       <Icon :name="glyph('close')" :size="ICON_SIZE" />
     </button>

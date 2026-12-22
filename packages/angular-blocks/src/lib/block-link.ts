@@ -7,8 +7,10 @@ import {
   Renderer2,
   TemplateRef,
   booleanAttribute,
+  computed,
   inject,
   input,
+  type Signal,
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { UioButton, UioIcon, UioSpinner, type ButtonIntent } from "@ui-organized/angular";
@@ -200,6 +202,52 @@ export function blockLinkEntries(
   parent: Injector,
   button: Omit<Partial<BlockLinkState>, "link"> = {},
 ): BlockLinkEntry[] {
+  return (links ?? []).map((link) => ({
+    link,
+    injector: Injector.create({
+      providers: [{ provide: BLOCK_LINK, useValue: linkState(() => link, button) }],
+      parent,
+    }),
+  }));
+}
+
+/**
+ * One link a block keeps drawing while it changes, such as AuthForm's footer,
+ * whose own click swaps "Sign up" for "Sign in". Its injector is made once,
+ * and what it provides reads the current link, so the outlet keeps its view
+ * and the element stays, focus and all, while its label and `href` change, as
+ * they do in the other three libraries. `blockLinkEntries` makes a new
+ * injector for every new link, and `ngTemplateOutlet` draws a new element for
+ * a new injector: a link focused when it changed lost focus to the page.
+ *
+ * Call it once, in a field initialiser. It gives the entry to render, or
+ * `undefined` while there is no link.
+ */
+export function blockLinkSlot(
+  link: () => BlockLink | undefined,
+  parent: Injector,
+  button: Omit<Partial<BlockLinkState>, "link"> = {},
+): Signal<BlockLinkEntry | undefined> {
+  const current = computed(link);
+  let last: BlockLink | undefined;
+  let injector: Injector | undefined;
+  return computed(() => {
+    const now = current();
+    if (!now) return undefined;
+    last = now;
+    injector ??= Injector.create({
+      providers: [{ provide: BLOCK_LINK, useValue: linkState(() => current() ?? last!, button) }],
+      parent,
+    });
+    return { link: now, injector };
+  });
+}
+
+/** What a link's `uioBlockLinkButton` reads: the link as it is now, and how the block draws it. */
+function linkState(
+  link: () => BlockLink,
+  button: Omit<Partial<BlockLinkState>, "link">,
+): BlockLinkState {
   const {
     intent = "link-neutral",
     size = "md",
@@ -209,25 +257,16 @@ export function blockLinkEntries(
     ariaLabel,
     loading,
   } = button;
-  return (links ?? []).map((link) => ({
-    link,
-    injector: Injector.create({
-      providers: [
-        {
-          provide: BLOCK_LINK,
-          useValue: {
-            link,
-            intent,
-            size,
-            className,
-            content,
-            icon,
-            ariaLabel,
-            loading,
-          } satisfies BlockLinkState,
-        },
-      ],
-      parent,
-    }),
-  }));
+  return {
+    get link() {
+      return link();
+    },
+    intent,
+    size,
+    className,
+    content,
+    icon,
+    ariaLabel,
+    loading,
+  };
 }

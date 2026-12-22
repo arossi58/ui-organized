@@ -2,7 +2,8 @@
   A form split into steps: an indicator of where the reader is, the current
   step's fields under its title, and buttons to go back and forwards. Slots:
   `actions`, `footer`, and `step-content`, scoped with `{ step, index }`, for
-  the current step's fields.
+  the current step's fields; without it each step's own `content` is drawn, as
+  React draws it.
 
   The content is a real form, so Enter in a field is the forward button. Only
   the current step is rendered. After each change focus moves to the new
@@ -23,8 +24,10 @@ import {
 import { BlockHost } from "../../internal/BlockHost.js";
 import { hostAttrs, namedByCaller } from "../../internal/host.js";
 import BlockHeader from "../../internal/BlockHeader.vue";
+import { ItemContent } from "../../internal/content.js";
 import Section from "../Section/Section.vue";
 import type { WizardProps, WizardStep } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<WizardProps>(), {
@@ -42,11 +45,14 @@ const emit = defineEmits<{
   stepChange: [step: string];
   wizardComplete: [];
 }>();
-const slots = defineSlots<{
-  actions?: () => unknown;
-  footer?: () => unknown;
-  "step-content"?: (scope: { step: WizardStep; index: number }) => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    footer?: () => unknown;
+    "step-content"?: (scope: { step: WizardStep; index: number }) => unknown;
+  }>
+>();
+useBlockSlots(["actions", "footer", "step-content"]);
 const attrs = useAttrs();
 const titleId = useId();
 
@@ -201,7 +207,8 @@ const host = computed(() =>
             </p>
           </div>
           <div :key="current.id" class="block-wizard__content">
-            <slot name="step-content" :step="current" :index="index" />
+            <slot v-if="slots['step-content']" name="step-content" :step="current" :index="index" />
+            <ItemContent v-else :content="current.content" />
           </div>
           <div class="block-wizard__footer">
             <div v-if="slots.footer" class="block-wizard__extra"><slot name="footer" /></div>

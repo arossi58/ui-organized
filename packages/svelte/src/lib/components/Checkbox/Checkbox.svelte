@@ -6,6 +6,7 @@
   import type { CheckboxProps } from "./Checkbox.types.js";
   import "@ui-organized/core/components/Checkbox/Checkbox.css";
   import { glyph } from "../../icons/glyph.js";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let {
     checked = $bindable(),
@@ -21,10 +22,13 @@
     "aria-label": ariaLabel,
   }: CheckboxProps = $props();
 
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => checked, (next) => (checked = next));
+
   // Ark folds indeterminate into the checked value rather than taking it as a
   // separate prop, so the facade's boolean is translated at the boundary — and
   // back again in the callback, where only a true `true` counts as checked.
-  const arkChecked = $derived(indeterminate ? "indeterminate" : checked);
+  const arkChecked = $derived(indeterminate ? "indeterminate" : kept.current);
 </script>
 
 <!-- Ark's Checkbox.Root *is* the <label>. -->
@@ -33,7 +37,7 @@
   checked={arkChecked}
   {defaultChecked}
   onCheckedChange={(details) => {
-    checked = details.checked === true;
+    kept.current = details.checked === true;
     onCheckedChange?.(details.checked === true);
   }}
   {disabled}

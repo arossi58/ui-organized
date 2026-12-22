@@ -22,6 +22,7 @@ import BlockHeader from "../../internal/BlockHeader.vue";
 import BlockLink from "../../internal/BlockLink.vue";
 import Section from "../Section/Section.vue";
 import type { FeatureTabsItem, FeatureTabsProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<FeatureTabsProps>(), {
@@ -35,10 +36,13 @@ const emit = defineEmits<{
   "update:value": [value: string];
   valueChange: [value: string];
 }>();
-const slots = defineSlots<{
-  actions?: () => unknown;
-  "item-media"?: (scope: { item: FeatureTabsItem; index: number }) => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    "item-media"?: (scope: { item: FeatureTabsItem; index: number }) => unknown;
+  }>
+>();
+useBlockSlots(["actions", "item-media"]);
 const attrs = useAttrs();
 const titleId = useId();
 

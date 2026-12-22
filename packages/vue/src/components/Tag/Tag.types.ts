@@ -22,8 +22,16 @@ export interface TagProps {
   /** A leading dot in the label's colour, for a status read at a glance. */
   dot?: boolean;
   /**
-   * Renders a remove button after the label, which emits `remove`. Give it a
-   * `removeLabel`, since the button has no text of its own.
+   * Renders a remove button after the label and calls this when it is pressed:
+   * React's `onRemove`. Declared as a prop so `@remove` binds to it, and the
+   * button shows whenever something listens. Give it a `removeLabel`, since
+   * the button has no text of its own.
+   */
+  onRemove?: (event: MouseEvent) => void;
+  /**
+   * Renders the remove button with nothing listening. A `@remove` listener
+   * renders it already, so this is needed only for a button handled some
+   * other way.
    */
   removable?: boolean;
   /**

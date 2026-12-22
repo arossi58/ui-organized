@@ -1,10 +1,4 @@
-import {
-  FRUIT,
-  HIDDEN_SELECT_TEXT,
-  openViaTrigger,
-  part,
-  type BrowserScenario,
-} from "./scenario.js";
+import { FRUIT, openViaTrigger, part, type BrowserScenario } from "./scenario.js";
 
 const scenarios: BrowserScenario[] = [
   {
@@ -17,7 +11,6 @@ const scenarios: BrowserScenario[] = [
       { do: "wait", target: `${part("select", "content")}[data-state="open"]` },
     ],
     regions: [part("select", "positioner"), part("dialog", "positioner")],
-    allowTextIn: [HIDDEN_SELECT_TEXT],
   },
 ];
 

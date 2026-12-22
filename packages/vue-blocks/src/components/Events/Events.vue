@@ -24,6 +24,7 @@ import BlockHeader from "../../internal/BlockHeader.vue";
 import Section from "../Section/Section.vue";
 import EventDetails from "./EventDetails.vue";
 import type { EventItem, EventsProps } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<EventsProps>(), {
@@ -32,11 +33,14 @@ const props = withDefaults(defineProps<EventsProps>(), {
   align: "start",
   as: "section",
 });
-const slots = defineSlots<{
-  actions?: () => unknown;
-  "no-events"?: () => unknown;
-  footer?: () => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    "no-events"?: () => unknown;
+    footer?: () => unknown;
+  }>
+>();
+useBlockSlots(["actions", "no-events", "footer"]);
 const attrs = useAttrs();
 const titleId = useId();
 

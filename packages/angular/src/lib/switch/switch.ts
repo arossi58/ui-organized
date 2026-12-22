@@ -12,6 +12,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { UioInteractionState } from "../interaction-state.js";
 import { UioPart, stateFlag } from "../part.js";
+import { focusClickedInSafari } from "../safari-focus.js";
 import { VISUALLY_HIDDEN_INPUT, nextMachineId } from "../part-ids.js";
 
 /**
@@ -113,6 +114,7 @@ import { VISUALLY_HIDDEN_INPUT, nextMachineId } from "../part-ids.js";
       [attr.aria-labelledby]="label() ? partId('label') : null"
       [attr.aria-label]="label() ? null : ariaLabel()"
       (change)="toggle($event)"
+      (click)="focusClickedInSafari($event)"
       (blur)="onTouched()"
     />
   `,
@@ -133,6 +135,8 @@ import { VISUALLY_HIDDEN_INPUT, nextMachineId } from "../part-ids.js";
   },
 })
 export class UioSwitch extends UioPart implements ControlValueAccessor {
+  /** A click on the switch reaches its input, which Safari does not focus: see `safari-focus.ts`. */
+  protected readonly focusClickedInSafari = focusClickedInSafari;
   private readonly interaction = inject(UioInteractionState);
   override readonly hover: Signal<boolean> = this.interaction.hover;
   override readonly focus: Signal<boolean> = this.interaction.focus;

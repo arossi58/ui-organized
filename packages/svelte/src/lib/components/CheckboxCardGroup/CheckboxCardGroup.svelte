@@ -7,6 +7,7 @@
   import type { CheckboxCardGroupProps } from "./CheckboxCardGroup.types.js";
   import "@ui-organized/core/components/Checkbox/Checkbox.css";
   import "@ui-organized/core/components/SelectionCard/SelectionCard.css";
+  import { keptValue } from "../../internal/kept.svelte.js";
 
   let {
     options,
@@ -24,6 +25,9 @@
     "aria-label": ariaLabel,
   }: CheckboxCardGroupProps = $props();
 
+  // Kept as well as written, so a change to a spread caller's props can't undo it.
+  const kept = keptValue(() => value, (next) => (value = next));
+
   // React uses useId() here; this is Svelte's equivalent.
   const uid = $props.id();
   const labelId = `${uid}-label`;
@@ -37,10 +41,10 @@
     <div class="selection-card-group__label" id={labelId}>{label}</div>
   {/if}
   <ArkCheckbox.Group
-    {value}
+    value={kept.current}
     {defaultValue}
     onValueChange={(next: string[]) => {
-      value = next;
+      kept.current = next;
       onValueChange?.(next);
     }}
     {disabled}

@@ -23,6 +23,7 @@ import BlockLink from "../../internal/BlockLink.vue";
 import Section from "../Section/Section.vue";
 import { FeatureFrame } from "./FeatureFrame.js";
 import type { FeatureGridProps, FeatureItem } from "../../types.js";
+import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<FeatureGridProps>(), {
@@ -32,11 +33,14 @@ const props = withDefaults(defineProps<FeatureGridProps>(), {
   align: "start",
   as: "section",
 });
-const slots = defineSlots<{
-  actions?: () => unknown;
-  footer?: () => unknown;
-  "item-media"?: (scope: { item: FeatureItem; index: number }) => unknown;
-}>();
+const slots = defineSlots<
+  BlockSlots<{
+    actions?: () => unknown;
+    footer?: () => unknown;
+    "item-media"?: (scope: { item: FeatureItem; index: number }) => unknown;
+  }>
+>();
+useBlockSlots(["actions", "footer", "item-media"]);
 const attrs = useAttrs();
 const titleId = useId();
 

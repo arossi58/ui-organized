@@ -18,8 +18,10 @@ import { blockProseStyles } from "@ui-organized/blocks-core";
 import { BlockHost } from "../../internal/BlockHost.js";
 import { hostAttrs } from "../../internal/host.js";
 import type { ProseProps } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
+useBlockSlots(["default"]);
 const props = withDefaults(defineProps<ProseProps>(), { size: "md", as: "div" });
 const slots = defineSlots<{ default?: () => unknown }>();
 const attrs = useAttrs();

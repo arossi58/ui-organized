@@ -98,6 +98,28 @@ describe("Icon names", () => {
     );
     expect(warn).toHaveBeenCalledTimes(1);
   });
+
+  // #226: an upgraded app's old names reach production, so the warning does too.
+  it("warns once per name in production too, in one line", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    try {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      render(
+        <>
+          <Icon name="settings" />
+          <Icon name="settings" />
+        </>,
+      );
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0]).toEqual([
+        '[@ui-organized/react] <Icon name="settings"> renders nothing: no "lucide" icon is ' +
+          "registered under that name. Names are lucide's own since 6.0.0: register it with " +
+          '`registerIcons` from "@ui-organized/react/icons/lucide".',
+      ]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });
 
 describe("internal glyphs", () => {

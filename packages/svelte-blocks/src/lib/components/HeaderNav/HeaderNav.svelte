@@ -36,6 +36,7 @@
     HeaderNavLink,
     HeaderNavProps,
   } from "../../types.js";
+  import { keptValue } from "../../internal/held.svelte.js";
 
   type SheetRun =
     | { links: HeaderNavLink[]; groups?: undefined }
@@ -59,6 +60,9 @@
     ...rest
   }: HeaderNavProps = $props();
 
+  // Whether the menu is open, kept past a change to a spread caller's props.
+  const kept = keptValue(() => open, (next) => (open = next));
+
   const isGroup = (item: HeaderNavItem): item is HeaderNavGroup =>
     Array.isArray((item as HeaderNavGroup).links);
 
@@ -69,10 +73,10 @@
   // React's `useState` reads it.
   // svelte-ignore state_referenced_locally
   const initial = defaultOpen;
-  const isOpen = $derived(open ?? initial);
+  const isOpen = $derived(kept.current ?? initial);
 
   function setOpen(next: boolean) {
-    open = next;
+    kept.current = next;
     onOpenChange?.(next);
   }
 

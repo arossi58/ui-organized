@@ -33,6 +33,7 @@ import type {
   ProductHeaderProps,
   ProductHeaderSelection,
 } from "../../types.js";
+import { useBlockSlots } from "../../internal/slots.js";
 
 defineOptions({ inheritAttrs: false });
 // `quantity` defaults to undefined so it reads as uncontrolled when left out.
@@ -64,6 +65,7 @@ const slots = defineSlots<{
   details?: () => unknown;
   default?: () => unknown;
 }>();
+useBlockSlots(["actions", "details", "default"]);
 const attrs = useAttrs();
 const titleId = useId();
 
