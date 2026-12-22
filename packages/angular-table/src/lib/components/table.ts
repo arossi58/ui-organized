@@ -1,4 +1,5 @@
 import { Component, Directive, ElementRef, computed, effect, inject } from "@angular/core";
+import { FlexRender } from "@tanstack/angular-table";
 import {
   getCaptionProps,
   getColProps,
@@ -8,7 +9,9 @@ import {
   getTableProps,
   getViewportProps,
 } from "@ui-organized/table-core";
+import type { RowData } from "@ui-organized/table-core";
 import { UioTableProps } from "../core/element-props.js";
+import type { DataTableApi } from "../core/types.js";
 import { UioTablePropsHost } from "../core/table-props-host.js";
 import { injectDataTable } from "../core/table-context.js";
 import { UioTableHeadCell } from "./table-head-cell.js";
@@ -28,6 +31,7 @@ import { UioTableEmpty, UioTableError, UioTableLoading } from "./table-states.js
  *     <div uioTableViewport>    class="data-table__viewport", then <table>
  *       <thead uioTableHeader>
  *       <tbody uioTableBody>    spacer / rows / spacer
+ *       <tfoot uioTableFooter>  when a column has a footer
  *     <div uioTablePagination>
  *
  * ── Why every part is an attribute directive ────────────────────────────────
@@ -227,4 +231,47 @@ export class UioTableBody {
   protected spacerCell(height: number) {
     return getSpacerProps(height, this.table.chrome().colCount).cell;
   }
+}
+
+/** Whether any column defines a `footer`: what decides that a `<tfoot>` renders at all. */
+export function hasColumnFooters(table: DataTableApi<RowData>): boolean {
+  return table.table
+    .getFooterGroups()
+    .some((group) => group.headers.some((header) => header.column.columnDef.footer !== undefined));
+}
+
+/**
+ * The columns' footers (`footer` on a column, as TanStack spells it), a row per
+ * footer group, or whatever is projected into it instead.
+ *
+ * React's `TableFooter` renders nothing at all when no column has a footer and
+ * nothing is passed in. A part here cannot remove its own element, so the
+ * caller decides: `uioDataTable` writes `<tfoot uioTableFooter>` only when
+ * `hasColumnFooters` says so. Angular rendered no footer before this part
+ * existed (issue #213).
+ */
+@Component({
+  selector: "tfoot[uioTableFooter]",
+  standalone: true,
+  imports: [FlexRender],
+  host: { class: "data-table__foot" },
+  template: `
+    <ng-content>
+      @for (group of groups(); track group.id) {
+        <tr class="data-table__row">
+          @for (header of group.headers; track header.id) {
+            <td class="data-table__cell">
+              @if (!header.isPlaceholder) {
+                <ng-container *flexRenderFooter="header; let rendered">{{ rendered }}</ng-container>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </ng-content>
+  `,
+})
+export class UioTableFooter {
+  protected readonly table = injectDataTable();
+  protected readonly groups = computed(() => this.table.table.getFooterGroups());
 }

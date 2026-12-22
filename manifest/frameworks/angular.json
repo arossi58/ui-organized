@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-15T22:00:56.874Z",
+  "generatedAt": "2026-12-21T16:04:05.284Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -15677,6 +15677,21 @@
       "usageSnippet": "<!-- tbody[uioTableBody] -->",
       "propSignatureHash": "sha256:4f53cda18c2baa0c",
       "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "status": "draft"
+    },
+    {
+      "figmaComponentKey": "",
+      "figmaComponentName": "UioTableFooter",
+      "codeName": "UioTableFooter",
+      "codePath": "packages/angular-table/src/lib/components/table.ts",
+      "framework": "angular",
+      "importStatement": "import { UioTableFooter } from '@ui-organized/angular-table';",
+      "selector": "tfoot[uioTableFooter]",
+      "reactName": "TableFooter",
+      "props": [],
+      "usageSnippet": "<!-- tfoot[uioTableFooter] -->",
+      "propSignatureHash": "sha256:4f53cda18c2baa0c",
+      "lastSyncedAt": "2026-12-21T16:04:05.284Z",
       "status": "draft"
     },
     {
