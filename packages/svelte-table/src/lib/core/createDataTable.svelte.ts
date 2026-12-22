@@ -62,7 +62,6 @@ import {
   fromColumnFilters,
   gridKeyDown,
   headerCheckboxState,
-  horizontalScrollState,
   horizontalScrollTarget,
   inferFilterType,
   INITIAL_FILTER_STATE,
@@ -81,6 +80,7 @@ import {
   primaryColumnId,
   rangeSelect,
   resolveMode,
+  sameHorizontalScroll,
   selectAllMatching as selectAllMatchingCore,
   selectPage,
   selectionCount as selectionCountCore,
@@ -91,6 +91,7 @@ import {
   toColumnFilters,
   watchWidth,
   watchCells,
+  watchHorizontalScroll,
   floorColumns,
   type CellMetrics,
   type FilterChangeKind,
@@ -285,14 +286,10 @@ export function createDataTable<T extends RowData>(
   let scrollState = $state<HorizontalScrollState>(NO_HORIZONTAL_SCROLL);
 
   /**
-   * Three signals, because three different things change the answer: the user
-   * scrolls, the viewport is resized, and the content is re-laid out underneath
-   * it. That last one moves neither the scroll offset nor the viewport's own
-   * box, which is why the scrolled content is observed and not just its
-   * container.
-   *
-   * Every update goes through a bail-out compare. The numbers change on every
-   * frame of a scroll; the three booleans they answer change only at the ends.
+   * Re-read on scroll and a frame after a resize by table-core's
+   * `watchHorizontalScroll`. Every update goes through a bail-out compare. The
+   * numbers change on every frame of a scroll; the three booleans they answer
+   * change only at the ends.
    */
   $effect(() => {
     const element = viewportEl;
@@ -300,28 +297,9 @@ export function createDataTable<T extends RowData>(
       scrollState = NO_HORIZONTAL_SCROLL;
       return;
     }
-    const read = () => {
-      const next = horizontalScrollState(element);
-      if (
-        next.overflowing === scrollState.overflowing &&
-        next.canScrollLeft === scrollState.canScrollLeft &&
-        next.canScrollRight === scrollState.canScrollRight
-      ) {
-        return;
-      }
-      scrollState = next;
-    };
-    read();
-    element.addEventListener("scroll", read, { passive: true });
-    // Guarded for jsdom and SSR, exactly as `watchWidth` is.
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(read);
-    observer?.observe(element);
-    const content = element.firstElementChild;
-    if (content) observer?.observe(content);
-    return () => {
-      element.removeEventListener("scroll", read);
-      observer?.disconnect();
-    };
+    return watchHorizontalScroll(element, (next) => {
+      if (!sameHorizontalScroll(next, scrollState)) scrollState = next;
+    });
   });
 
   // ── Columns ───────────────────────────────────────────────────────────────
