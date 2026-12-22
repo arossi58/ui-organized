@@ -1,5 +1,5 @@
 {
-  "$comment": "GENERATED — do not edit. Every CSS custom property the ui-organized chart stylesheets consume but do not define; a theme must supply all of them. Regenerate with `pnpm --filter @ui-organized/charts-core gen:contract`.",
+  "$comment": "GENERATED — do not edit. `tokens`: every CSS custom property the ui-organized charts consume but do not define; a theme must supply all of them. `optional`: tokens a theme may also supply, each with the token the charts draw from in its place when it doesn't. Regenerate with `pnpm --filter @ui-organized/charts-core gen:contract`.",
   "tokens": [
     "--border-radius-02",
     "--color-border-primary",
@@ -61,5 +61,23 @@
     "--type-weight-body-emphasis",
     "--type-weight-body-strong",
     "--type-weight-heading-strong"
-  ]
+  ],
+  "optional": {
+    "--color-chart-seq-1": "--color-chart-1",
+    "--color-chart-seq-2": "--color-chart-1",
+    "--color-chart-seq-3": "--color-chart-1",
+    "--color-chart-seq-4": "--color-chart-1",
+    "--color-chart-seq-5": "--color-chart-1",
+    "--color-chart-seq-6": "--color-chart-1",
+    "--color-chart-seq-7": "--color-chart-1",
+    "--color-chart-div-1": "--color-chart-7",
+    "--color-chart-div-2": "--color-chart-7",
+    "--color-chart-div-3": "--color-chart-7",
+    "--color-chart-div-4": "--color-chart-7",
+    "--color-chart-div-5": "--color-chart-other",
+    "--color-chart-div-6": "--color-chart-1",
+    "--color-chart-div-7": "--color-chart-1",
+    "--color-chart-div-8": "--color-chart-1",
+    "--color-chart-div-9": "--color-chart-1"
+  }
 }
