@@ -6,7 +6,8 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
 
 /**
  * Each logo's `logo` string is the `item-logo` slot, drawn by the item-logo
- * template for every logo. `aria-label` goes on the host, where the block
+ * template for every logo. With `asData` there is no template, and the block
+ * draws the string itself. `aria-label` goes on the host, where the block
  * reads it.
  */
 @Component({
@@ -25,9 +26,11 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [columns]="p['columns']"
       [tone]="p['tone'] ?? 'default'"
     >
-      <ng-template uioLogoCloudItemLogo let-item>
-        <div class="parity-slot" data-slot="item-logo">{{ item.logo }}</div>
-      </ng-template>
+      @if (!p["asData"]) {
+        <ng-template uioLogoCloudItemLogo let-item>
+          <div class="parity-slot" data-slot="item-logo">{{ item.logo }}</div>
+        </ng-template>
+      }
     </section>
   `,
 })

@@ -8,11 +8,13 @@ import ParitySlot from "./ParitySlot.vue";
 import "./vueIcons.js";
 // `slots` and `validate` are the fixture's to read, never the block's: see
 // blockWizard.ts. Each step's `content` stays on it, and is what
-// `#step-content` draws.
+// `#step-content` draws. With `asData` there is no `#step-content`, and the
+// block draws the string itself.
 const props = defineProps<{
   slots?: ParitySlots;
   steps: ParityWizardStep[];
   validate?: WizardCaseProps["validate"];
+  asData?: boolean;
 }>();
 
 /** The case's `validate` as the function it names. */
@@ -32,7 +34,7 @@ const validateStep = computed(() => {
     <template v-if="slots?.footer !== undefined" #footer
       ><ParitySlot name="footer" :text="slots.footer"
     /></template>
-    <template #step-content="{ step }"
+    <template v-if="!asData" #step-content="{ step }"
       ><ParitySlot name="item-content" :text="(step as ParityWizardStep).content"
     /></template>
   </Wizard>

@@ -19,18 +19,19 @@ function validateStep(validate: WizardCaseProps["validate"]) {
 
 /**
  * A form split into steps. `slots`, each step's `content` as the
- * `item-content` slot, and `validate` as `validateStep`: see blockWizard.ts.
+ * `item-content` slot (or, with `asData`, the string itself), and `validate`
+ * as `validateStep`: see blockWizard.ts.
  */
 const spec: ParitySpec = {
   component: "Wizard",
-  react: ({ slots, steps, validate, ...p }) => (
+  react: ({ slots, steps, validate, asData, ...p }) => (
     <RWizard
       {...(p as any)}
       {...slotProps(slots)}
       validateStep={validateStep(validate)}
       steps={(steps as ParityWizardStep[]).map(({ content, ...step }) => ({
         ...step,
-        content: paritySlot("item-content", content),
+        content: asData ? content : paritySlot("item-content", content),
       }))}
     />
   ),

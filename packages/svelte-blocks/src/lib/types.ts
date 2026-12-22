@@ -830,8 +830,14 @@ export interface FAQProps extends BlockSectionProps, Omit<BlockHeadingProps, "ti
 
 // ── LogoCloud ───────────────────────────────────────────────────────────────
 
-/** One logo in a LogoCloud: whose it is, and where it links. Its picture is the block's `itemLogo`. */
+/** One logo in a LogoCloud: whose it is, where it links, and its picture. */
 export interface LogoCloudItem extends BlockLogoCloudItemData {
+  /**
+   * The logo, drawn when the block has no `itemLogo`: a string as a
+   * wordmark, or a snippet for an `<img>` with an empty `alt` or an inline
+   * SVG. The block names it by `name`.
+   */
+  logo?: string | Snippet;
   /** Runs when the logo's link is clicked, in a grid. */
   onClick?: (event: MouseEvent) => void;
 }
@@ -847,12 +853,12 @@ export interface LogoCloudProps<Item extends LogoCloudItem = LogoCloudItem>
   /** The logos, in the order to show them. */
   logos: Item[];
   /**
-   * Each logo's picture: an `<img>` with an empty `alt`, an inline SVG, or a
-   * styled wordmark, called with the logo and its index. Every logo has one,
-   * and the block names it by the logo's `name`. A marquee calls it again for
-   * every copy it draws.
+   * Draws every logo's picture, in place of each logo's own `logo`: an
+   * `<img>` with an empty `alt`, an inline SVG, or a styled wordmark, called
+   * with the logo and its index. The block names it by the logo's `name`. A
+   * marquee calls it again for every copy it draws.
    */
-  itemLogo: Snippet<[Item, number]>;
+  itemLogo?: Snippet<[Item, number]>;
   /**
    * `grid` sets the logos in equal cells that wrap; `marquee` scrolls them in
    * one row, and pauses while hovered or focused. In a marquee the logos are
@@ -1684,11 +1690,15 @@ export interface LocationsProps extends BlockSectionProps, BlockHeadingProps {
 
 // ── Wizard ──────────────────────────────────────────────────────────────────
 
-/**
- * One step of a Wizard. Its fields are the block's `stepContent` snippet,
- * called with the current step.
- */
-export type WizardStep = BlockWizardStepData;
+/** One step of a Wizard. */
+export interface WizardStep extends BlockWizardStepData {
+  /**
+   * The step's fields, drawn when the block has no `stepContent`: a snippet,
+   * or a string. Only the current step's are rendered, so a field's value has
+   * to live in the caller's own state to survive a step change.
+   */
+  content?: string | Snippet;
+}
 
 export interface WizardProps<Step extends WizardStep = WizardStep>
   extends BlockSectionProps, BlockHeadingProps {
@@ -1698,9 +1708,10 @@ export interface WizardProps<Step extends WizardStep = WizardStep>
    */
   steps: Step[];
   /**
-   * The current step's fields, called with the step and its index. Only the
-   * current step's are rendered, so a field's value has to live in the
-   * caller's own state to survive a step change.
+   * Draws the current step's fields, in place of each step's own `content`,
+   * called with the step and its index. Only the current step's are rendered,
+   * so a field's value has to live in the caller's own state to survive a step
+   * change.
    */
   stepContent?: Snippet<[Step, number]>;
   /**

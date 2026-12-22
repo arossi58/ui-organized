@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-21T17:06:13.660Z",
+  "generatedAt": "2026-12-21T17:38:28.759Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -8744,7 +8744,7 @@
         },
         {
           "name": "steps",
-          "type": "readonly BlockWizardStepData[]",
+          "type": "readonly WizardStep[]",
           "required": false,
           "defaultValue": "[]",
           "description": "The steps, in order."
@@ -8777,10 +8777,11 @@
         }
       ],
       "usageSnippet": "<!-- [uioWizard] -->",
-      "propSignatureHash": "sha256:5a62a8e97b79262d",
-      "lastSyncedAt": "2026-12-14T05:58:20.101Z",
+      "propSignatureHash": "sha256:9655b10b587920ac",
+      "lastSyncedAt": "2026-12-21T17:38:28.759Z",
       "status": "draft",
       "referencedTypes": {
+        "WizardStep": "{ id: string; title: string; description?: string; optional?: boolean; content?: string | TemplateRef<unknown> }",
         "BlockWizardDirection": "\"next\" | \"back\" | \"complete\""
       }
     },

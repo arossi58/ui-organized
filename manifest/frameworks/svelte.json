@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-21T17:06:41.436Z",
+  "generatedAt": "2026-12-21T17:38:28.759Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -5049,8 +5049,8 @@
         {
           "name": "itemLogo",
           "type": "Snippet<[Item, number]>",
-          "required": true,
-          "description": "Each logo's picture: an `<img>` with an empty `alt`, an inline SVG, or a styled wordmark, called with the logo and its index."
+          "required": false,
+          "description": "Draws every logo's picture, in place of each logo's own `logo`: an `<img>` with an empty `alt`, an inline SVG, or a styled wordmark, called with the logo and its index."
         },
         {
           "name": "link",
@@ -5104,8 +5104,8 @@
         }
       ],
       "usageSnippet": "<LogoCloud itemLogo={/* Snippet<[Item, number]> */} logos={/* Item[] */} />",
-      "propSignatureHash": "sha256:027de9c7ca1d99ef",
-      "lastSyncedAt": "2026-12-13T13:52:04.921Z",
+      "propSignatureHash": "sha256:151ee917a82b528b",
+      "lastSyncedAt": "2026-12-21T17:38:28.759Z",
       "status": "draft"
     },
     {
@@ -7806,7 +7806,7 @@
           "name": "stepContent",
           "type": "Snippet<[Step, number]>",
           "required": false,
-          "description": "The current step's fields, called with the step and its index."
+          "description": "Draws the current step's fields, in place of each step's own `content`, called with the step and its index."
         },
         {
           "name": "stepLabel",
@@ -7850,6 +7850,10 @@
       "propSignatureHash": "sha256:35f88d77d853bae6",
       "lastSyncedAt": "2026-12-14T05:58:20.101Z",
       "status": "draft",
+      "referencedTypes": {
+        "Step": "WizardStep & { content: string }",
+        "WizardStep": "BlockWizardStepData & { content?: string | Snippet }"
+      },
       "slots": [
         "actions",
         "footer"

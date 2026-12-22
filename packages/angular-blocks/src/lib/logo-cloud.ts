@@ -23,13 +23,16 @@ import {
 import { UioBlockLink, UioBlockLinkButton, blockLinkEntries } from "./block-link";
 import { BlockItemView, itemViews } from "./block-item-view";
 import { TitledBlockSection } from "./block-section";
+import { asTemplate, asText } from "./block-content";
 import type { BlockHeadingLevel, LogoCloudItem, LogoCloudItemContext } from "./types";
 
 /**
  * The logo itself, drawn from the item: an `ng-template` given the logo as
  * `let-item` and its place as `let-index="index"`. It runs for every logo, in
  * the logo's named picture, and in a marquee for every copy the marquee draws.
- * Give an image an empty `alt`: the logo's `name` names it.
+ * Give an image an empty `alt`: the logo's `name` names it. Without one, each
+ * logo's own `logo` is drawn, as React draws it: a string as a wordmark, and a
+ * `TemplateRef` as a picture.
  *
  * ```html
  * <ng-template uioLogoCloudItemLogo let-item>
@@ -160,10 +163,16 @@ const MARQUEE_SPEED = 50;
 
     <ng-template #mark let-item let-index="index">
       <span class="block-logo-cloud__logo" role="img" [attr.aria-label]="item.name">
-        <ng-container
-          [ngTemplateOutlet]="itemLogo()?.template ?? null"
-          [ngTemplateOutletContext]="{ $implicit: item, index: index }"
-        />
+        @if (itemLogo(); as logo) {
+          <ng-container
+            [ngTemplateOutlet]="logo.template"
+            [ngTemplateOutletContext]="{ $implicit: item, index: index }"
+          />
+        } @else if (asTemplate(item.logo); as template) {
+          <ng-container [ngTemplateOutlet]="template" />
+        } @else {
+          {{ asText(item.logo) }}
+        }
       </span>
     </ng-template>
 
@@ -210,6 +219,8 @@ export class UioLogoCloud extends TitledBlockSection {
   readonly speed = input<number | undefined>(undefined);
 
   protected readonly itemLogo = contentChild(UioLogoCloudItemLogo);
+  protected readonly asTemplate = asTemplate;
+  protected readonly asText = asText;
   private readonly linkOverride = contentChild(UioBlockLink);
   protected readonly linkTemplate = computed(() => this.linkOverride()?.template ?? null);
   private readonly markTemplate = viewChild.required<TemplateRef<MarkContext>>("mark");
