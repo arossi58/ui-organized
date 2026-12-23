@@ -118,7 +118,19 @@ export async function mountScenario(
         );
       else if (step.do === "awaitHidden")
         await page.locator(step.target).first().waitFor({ state: "hidden", timeout: 5_000 });
-      else if (step.do === "drag") {
+      else if (step.do === "scroll") {
+        await page
+          .locator(step.target)
+          .first()
+          .evaluate((element, top) => {
+            element.scrollTop = top;
+          }, step.top);
+        // The scroll event is dispatched on the next frame, and the library
+        // renders from it on the one after.
+        await page.evaluate(
+          () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+        );
+      } else if (step.do === "drag") {
         const box = await stableBox(page, step.target);
         const x = box.x + box.width / 2;
         const y = box.y + box.height / 2;

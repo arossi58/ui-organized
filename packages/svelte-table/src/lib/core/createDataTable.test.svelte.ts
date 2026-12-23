@@ -211,4 +211,37 @@ describe("createDataTable", () => {
     expect(cells).toEqual(["name", "seats"]);
     stop();
   });
+
+  describe("virtualization (#279, #282)", () => {
+    const many = (length: number): Member[] =>
+      Array.from({ length }, (_, i) => ({ id: `m${i}`, name: `N${i}`, role: "Admin", seats: i }));
+
+    it("does not virtualize an uncapped table, however long", () => {
+      const { api } = mount({ data: many(200) });
+      expect(api.virtual.enabled).toBe(false);
+      expect(api.renderRows).toHaveLength(200);
+    });
+
+    it("virtualizes a capped one, and its virtualizer follows the row count", () => {
+      const table = mount({ data: many(200), maxHeight: 320 });
+      expect(table.api.virtual.enabled).toBe(true);
+      // The store wrapper froze `count` at its first read; this one follows it.
+      expect(table.api.virtual.virtualizer.options.count).toBe(200);
+      table.set({ data: many(120) });
+      expect(table.api.virtual.virtualizer.options.count).toBe(120);
+      table.set({ data: many(20) });
+      expect(table.api.virtual.enabled).toBe(false);
+      expect(table.api.virtual.virtualizer.options.count).toBe(0);
+    });
+
+    it("counts a cap the viewport part reports", () => {
+      const { api } = mount({ data: many(200) });
+      api.virtual.setViewportCap(320);
+      flushSync();
+      expect(api.virtual.enabled).toBe(true);
+      api.virtual.setViewportCap(undefined);
+      flushSync();
+      expect(api.virtual.enabled).toBe(false);
+    });
+  });
 });

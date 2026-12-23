@@ -5,15 +5,17 @@
 -->
 <script lang="ts">
   import { TableSelectionFooter } from "../TableSelectionFooter/index.js";
-  import type { Snippet } from "svelte";
+  import { onMount, type Snippet } from "svelte";
   import { clsx } from "clsx";
   import {
     getCaptionProps,
     getColProps,
     getTableProps,
     getViewportProps,
+    hasHeightCap,
   } from "@ui-organized/table-core";
   import { getTable } from "../../core/tableContext.js";
+  import { warnVirtualWithoutCap } from "../../core/virtualCapWarning.js";
   import { elementRef } from "../../core/elementRef.js";
   import { svelteProps } from "../../core/props.js";
 
@@ -34,6 +36,15 @@
   const style = $derived(
     cap === undefined ? undefined : `--data-table-max-height: ${lengthOf(cap)}`,
   );
+
+  // This part's own `maxHeight` is a cap too, but the table decides whether to
+  // virtualize before any part renders, so the part reports it (#282). `.pre`,
+  // so it is reported before the body below first reads the rows.
+  $effect.pre(() => {
+    table.virtual.setViewportCap(maxHeight);
+    return () => table.virtual.setViewportCap(undefined);
+  });
+  onMount(() => warnVirtualWithoutCap(table.virtual.virtualizer, table.options.virtual, hasHeightCap(cap)));
 </script>
 
 <div
