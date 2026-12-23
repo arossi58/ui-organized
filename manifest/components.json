@@ -15801,7 +15801,7 @@
       "lastSyncedAt": "2026-08-26T18:19:46.173Z",
       "status": "draft",
       "referencedTypes": {
-        "DataTableApi": "{ table: ReactTable<UioTableFeatures, T, TableState<UioTableFeatures>>; rows: TableRowModel<T>[]; renderRows: { row: TableRowModel<T>; index: number; absoluteIndex: number }[]; chrome: TableChrome; options: UseDataTableOptions<T>; size: TableSize; variant: TableVariant; label: string; captionVisible: boolean; interactive: boolean; mode: TableMode; loading: boolean; search: string; setSearch: (value: string) => void; selection: SelectionApi<T>; filters: FiltersApi; edit: EditApi<T>; detail: DetailApi<T>; focus: FocusApi; virtual: VirtualApi; scroll: HorizontalScrollApi; reorder: ReorderApi; rootRef: (element: HTMLElement | null) => void; viewportRef: (element: HTMLElement | null) => void; exportCsv: (scope?: TableRowScope) => void; copySelection: (scope?: TableRowScope) => Promise<boolean>; onGridKeyDown: (event: import(\"react\").KeyboardEvent<HTMLElement>) => void; columnWidths: Record<string, number>; activate: (row: TableRowModel<T>) => void; primaryColumnId: string | undefined }",
+        "DataTableApi": "{ table: ReactTable<UioTableFeatures, T, TableState<UioTableFeatures>>; rows: TableRowModel<T>[]; renderRows: { row: TableRowModel<T>; index: number; absoluteIndex: number; gapBefore: number }[]; chrome: TableChrome; options: UseDataTableOptions<T>; size: TableSize; variant: TableVariant; label: string; captionVisible: boolean; interactive: boolean; mode: TableMode; loading: boolean; search: string; setSearch: (value: string) => void; selection: SelectionApi<T>; filters: FiltersApi; edit: EditApi<T>; detail: DetailApi<T>; focus: FocusApi; virtual: VirtualApi; scroll: HorizontalScrollApi; reorder: ReorderApi; rootRef: (element: HTMLElement | null) => void; viewportRef: (element: HTMLElement | null) => void; exportCsv: (scope?: TableRowScope) => void; copySelection: (scope?: TableRowScope) => Promise<boolean>; onGridKeyDown: (event: import(\"react\").KeyboardEvent<HTMLElement>) => void; columnWidths: Record<string, number>; activate: (row: TableRowModel<T>) => void; primaryColumnId: string | undefined }",
         "TableChrome": "{ size: TableSize; variant: TableVariant; interactive: boolean; totalWidth: number; rowCount: number; colCount: number; label: string; multiSelectable?: boolean }",
         "UseDataTableOptions": "{ data: readonly T[]; columns: readonly TableColumn<T>[]; label: string; captionVisible?: boolean; getRowId?: (row: T, index: number) => string; size?: TableSize; variant?: TableVariant; selection?: SelectionMode; sortable?: boolean; filterable?: boolean; searchable?: boolean; paginated?: boolean; pageSize?: number; resizable?: boolean; reorderable?: ReorderSetting; hideableColumns?: boolean; sortMenu?: boolean; exportable?: boolean; virtual?: boolean | VirtualConfig; maxHeight?: number | string; loading?: boolean; error?: ReactNode; empty?: EmptyStateConfig; manual?: boolean; rowCount?: number; onQueryChange?: (query: DataTableQuery) => void; onLoadMore?: () => void; onRowClick?: (row: T) => void; onEdit?: (patch: TableEditPatch<T>) => void | Promise<void>; rowActions?: RowAction<T>[]; bulkActions?: BulkAction<T>[]; actions?: TableAction[]; detail?: DetailConfig<T>; responsive?: ResponsiveConfig; defaultSorting?: { id: string; desc: boolean }[]; defaultColumnVisibility?: Record<string, boolean>; defaultFilters?: TableFilterInput[]; filterOperators?: FilterOperatorDef[] }",
         "TableSize": "\"sm\" | \"md\" | \"lg\"",
@@ -15810,7 +15810,7 @@
         "SelectionApi": "{ mode: SelectionMode; state: SelectionState; count: number; rows: T[]; isSelected: (rowId: string) => boolean; toggle: (rowId: string, checked: boolean, shift?: boolean) => void; togglePage: (checked: boolean) => void; selectAllMatching: () => void; clear: () => void; header: { checked: boolean; indeterminate: boolean }; canSelectAllMatching: boolean; totalMatching: number; asBulk: () => BulkSelection }",
         "FiltersApi": "{ conditions: TableFilterCondition[]; fields: FilterableField[]; add: (columnId: string) => string; update: (id: string, patch: Partial<Omit<TableFilterCondition, \"id\" | \"columnId\">>) => void; changeField: (id: string, columnId: string) => void; restore: (condition: TableFilterCondition) => void; remove: (id: string) => void; clear: () => void; describe: (condition: TableFilterCondition) => ConditionDescription; operatorsFor: (condition: TableFilterCondition) => { id: string; label: string }[]; optionsFor: (condition: TableFilterCondition) => TableFilterFacetOption[]; typeOf: (condition: TableFilterCondition) => TableFilterType; arityOf: (condition: TableFilterCondition) => FilterOperatorArity; expanded: boolean; setExpanded: (expanded: boolean) => void; editing: string | null; setEditing: (id: string | null) => void; announcement: string }",
         "EditApi": "{ enabled: boolean; state: EditState; isEditing: (rowId: string, columnId: string) => boolean; start: (row: TableRowModel<T>, columnId: string) => void; setValue: (value: unknown) => void; commit: () => void; cancel: () => void; contextFor: (row: TableRowModel<T>, columnId: string) => TableEditContext<T> | null }",
-        "VirtualApi": "{ enabled: boolean; virtualizer: Virtualizer<HTMLElement, HTMLElement>; spacers: { top: number; bottom: number } }"
+        "HorizontalScrollApi": "{ overflowing: boolean; canScrollLeft: boolean; canScrollRight: boolean; by: (direction: -1 | 1) => void }"
       }
     },
     {
@@ -15940,7 +15940,7 @@
           "name": "maxHeight",
           "type": "number | string",
           "required": false,
-          "description": "Caps the scroll viewport."
+          "description": "Caps the scroll viewport, so the rows scroll inside it, and lets the table virtualize."
         },
         {
           "name": "onEdit",
@@ -16042,7 +16042,7 @@
           "name": "virtual",
           "type": "boolean | VirtualConfig",
           "required": false,
-          "description": "Row virtualization."
+          "description": "Row virtualization: on by default above 50 rows, for a table with a `maxHeight`."
         }
       ],
       "usageSnippet": "<DataTable />",

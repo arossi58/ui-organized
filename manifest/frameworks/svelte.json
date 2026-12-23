@@ -15629,7 +15629,7 @@
           "name": "maxHeight",
           "type": "number | string",
           "required": false,
-          "description": "Caps the scroll viewport."
+          "description": "Caps the scroll viewport, so the rows scroll inside it, and lets the table virtualize."
         },
         {
           "name": "onEdit",
@@ -15724,7 +15724,7 @@
           "name": "virtual",
           "type": "boolean | VirtualConfig",
           "required": false,
-          "description": "Row virtualization."
+          "description": "Row virtualization: on by default above 50 rows, for a table with a `maxHeight`."
         }
       ],
       "usageSnippet": "<DataTable columns={/* readonly TableColumn<T>[] */} data={/* readonly T[] */} label={/* string */} />",

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-21T17:38:28.759Z",
+  "generatedAt": "2026-12-23T17:14:28.632Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -15944,10 +15944,17 @@
       "importStatement": "import { UioTableViewport } from '@ui-organized/angular-table';",
       "selector": "div[uioTableViewport]",
       "reactName": "TableViewport",
-      "props": [],
+      "props": [
+        {
+          "name": "maxHeight",
+          "type": "string | number",
+          "required": false,
+          "description": "Caps this viewport, as the table's own `maxHeight` option does, and wins over it."
+        }
+      ],
       "usageSnippet": "<!-- div[uioTableViewport] -->",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:338b1d3f5fbe9789",
+      "lastSyncedAt": "2026-12-23T17:14:28.632Z",
       "status": "draft"
     },
     {
@@ -16159,7 +16166,8 @@
         {
           "name": "maxHeight",
           "type": "string | number",
-          "required": false
+          "required": false,
+          "description": "Caps the scroll viewport, so the rows scroll inside it, and lets the table virtualize."
         },
         {
           "name": "onEdit",
@@ -16260,12 +16268,12 @@
           "name": "virtual",
           "type": "boolean | VirtualConfig",
           "required": false,
-          "defaultValue": "true"
+          "description": "Row virtualization: on by default above 50 rows, for a table with a `maxHeight`."
         }
       ],
       "usageSnippet": "<!-- div[uioDataTable] -->",
-      "propSignatureHash": "sha256:67ffead4dc20e498",
-      "lastSyncedAt": "2026-11-12T07:22:07.538Z",
+      "propSignatureHash": "sha256:0d234e834d432cc2",
+      "lastSyncedAt": "2026-12-23T17:14:28.632Z",
       "status": "draft",
       "referencedTypes": {
         "VirtualConfig": "{ threshold?: number; overscan?: number }",
