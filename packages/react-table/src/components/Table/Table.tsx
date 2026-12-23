@@ -20,6 +20,7 @@ import {
   metaOf,
   resizeKeyDown,
   tableDirection,
+  isRowActivationClick,
   stickyPositionOf,
   type TableInstance,
 } from "@ui-organized/table-core";
@@ -582,27 +583,6 @@ function CellEditor({ children }: { children: ReactNode }) {
       {children}
     </span>
   );
-}
-
-/** Anything a click can mean something to on its own. */
-const CONTROL_SELECTOR =
-  "a, button, input, select, textarea, label, summary, [contenteditable], [role=button], [role=checkbox], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=option], [role=switch], [role=tab]";
-
-/**
- * Whether a click on a row was aimed at the row itself, rather than at a
- * control inside it. A selection checkbox, the row's action menu and an inline
- * editor all live in the row, and opening the detail sheet over the top of
- * them turns every one into a trap. React also bubbles events out of portals
- * by component tree, so a click on the action menu's items — rendered in a
- * popup far outside the row — arrives here too; that is the
- * `contains` check.
- */
-export function isRowActivationClick(event: React.MouseEvent<HTMLElement>): boolean {
-  const target = event.target as Element | null;
-  const row = event.currentTarget;
-  if (!target || !row.contains(target)) return false;
-  const control = target.closest(CONTROL_SELECTOR);
-  return !control || !row.contains(control);
 }
 
 function TableRowBase<T extends RowData>({

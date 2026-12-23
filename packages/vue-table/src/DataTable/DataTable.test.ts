@@ -129,6 +129,54 @@ describe("the selection's bulk actions", () => {
  * Alt+Arrow on a focused header. Mirrors React's "column reordering"; dragging
  * is native drag and drop, which jsdom does not implement.
  */
+describe("a click on a row", () => {
+  // Mirrors React's: a row with `onRowClick` opens on a click, and the row's own
+  // controls keep their clicks (#281).
+  async function clickable() {
+    const opened: string[] = [];
+    const container = document.createElement("div");
+    document.body.append(container);
+    app = createApp({
+      render: () =>
+        h(DataTable as never, {
+          label: "Team",
+          columns: COLUMNS,
+          data: DATA,
+          getRowId: (row: Row) => row.id,
+          selection: "multiple",
+          rowActions: [{ id: "edit", label: "Edit", onRun: () => {} }],
+          onRowClick: (row: Row) => opened.push(row.id),
+        }),
+    });
+    app.mount(container);
+    await nextTick();
+    const row = (id: string) =>
+      [...container.querySelectorAll<HTMLElement>(".data-table__body .data-table__row")].find(
+        (tr) => tr.textContent?.includes(DATA.find((r) => r.id === id)!.name),
+      )!;
+    return { opened, row };
+  }
+  const click = async (element: Element | null) => {
+    expect(element).not.toBeNull();
+    (element as HTMLElement).click();
+    await nextTick();
+  };
+
+  it("opens the row from its text", async () => {
+    const { opened, row } = await clickable();
+    await click(row("b").querySelector('[data-cell$=":2"]'));
+    expect(opened).toEqual(["b"]);
+  });
+
+  it("leaves its checkbox and actions button to themselves", async () => {
+    const { opened, row } = await clickable();
+    await click(row("b").querySelector('input[type="checkbox"]'));
+    await click(row("b").querySelector("label.checkbox"));
+    await click(row("b").querySelector('button[aria-label="Row actions"]'));
+    expect(opened).toEqual([]);
+  });
+});
+
 describe("column reordering", () => {
   async function reorderable(setting: "always" | "toggle", extra: Record<string, unknown> = {}) {
     const container = document.createElement("div");

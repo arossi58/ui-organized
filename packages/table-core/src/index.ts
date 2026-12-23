@@ -141,6 +141,8 @@ export type {
 
 // ─── Behaviours ──────────────────────────────────────────────────────────────
 export { gridKeyDown } from "./keyboard.js";
+export { isRowActivationClick, ROW_CONTROL_SELECTOR } from "./activation.js";
+export type { RowClickEvent } from "./activation.js";
 export type { GridAction, GridCursor, GridState, KeyEvent, TableDirection } from "./keyboard.js";
 export { forwardArrow } from "./keyboard.js";
 
