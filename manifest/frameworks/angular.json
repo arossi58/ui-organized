@@ -24294,7 +24294,7 @@
           "name": "delay",
           "type": "number",
           "required": false,
-          "description": "Zag's own defaults, so a tooltip feels the same in all four libraries."
+          "description": "Zag's own defaults (400 and 150), so a tooltip feels the same in all four libraries."
         },
         {
           "name": "disabled",
