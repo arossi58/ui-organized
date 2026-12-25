@@ -266,11 +266,18 @@ export interface SelectOption {
         @if (!hasValue()) {
           <option value=""></option>
         }
+        <!--
+          Each option says whether it is chosen, in single mode too. The
+          select's own [value] is set before the @for below has created any
+          options, so on its own it selects nothing, and the browser falls back
+          to the first option: a Select that starts on its second option sent
+          its first one (#317).
+        -->
         @for (option of options(); track option.value) {
           <option
             [value]="option.value"
             [disabled]="!!option.disabled"
-            [selected]="multiple() && isChosen(option.value)"
+            [selected]="isChosen(option.value)"
           >
             {{ option.label }}
           </option>

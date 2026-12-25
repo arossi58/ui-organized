@@ -1,4 +1,11 @@
-import { FRUIT, openViaTrigger, part, staticScenarios, type BrowserScenario } from "./scenario.js";
+import {
+  FRUIT,
+  openViaTrigger,
+  part,
+  staticScenarios,
+  type BrowserScenario,
+  type FormScenario,
+} from "./scenario.js";
 
 /**
  * A rendered-once Select, compared in every library.
@@ -119,3 +126,18 @@ scenarios.push(
 );
 
 export default scenarios;
+
+/**
+ * What the hidden native select sends. Angular's selected nothing until the
+ * value was changed by hand, so a Select that started on its second option sent
+ * its first (#317).
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "Select",
+    name: "starts on its second option",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", defaultValue: "b" },
+    steps: [{ do: "submit" }],
+    expect: { entries: [["fruit", "b"]], submitted: 1 },
+  },
+];

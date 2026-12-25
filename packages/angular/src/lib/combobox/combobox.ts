@@ -753,6 +753,7 @@ export class UioCombobox
   protected onInputBlur(): void {
     this.focused.set(false);
     this.close();
+    this.onTouched();
   }
 
   protected onInputKeydown(event: KeyboardEvent): void {

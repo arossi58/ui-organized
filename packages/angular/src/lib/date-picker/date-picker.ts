@@ -14,6 +14,7 @@ import {
   booleanAttribute,
   computed,
   effect,
+  forwardRef,
   inject,
   input,
   model,
@@ -21,6 +22,7 @@ import {
   untracked,
   type Signal,
 } from "@angular/core";
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import {
   CONTROL_ICON_SIZE,
   compareYMD,
@@ -149,6 +151,9 @@ function longDate(day: YMD, locale: string | undefined): string {
   standalone: true,
   exportAs: "uioDatePicker",
   imports: [UioFieldError, UioIcon],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UioDatePicker), multi: true },
+  ],
   template: `
     @if (label(); as text) {
       <label
@@ -159,7 +164,7 @@ function longDate(day: YMD, locale: string | undefined): string {
         [id]="partId('label:0')"
         [attr.for]="inputId(0)"
         [attr.data-state]="state()"
-        [attr.data-disabled]="flag(disabledInput())"
+        [attr.data-disabled]="flag(isDisabled())"
         [attr.data-readonly]="flag(readOnly())"
         >{{ text }}@if (required()) {<span class="field__required" aria-hidden="true"></span>}</label
       >
@@ -170,7 +175,7 @@ function longDate(day: YMD, locale: string | undefined): string {
       data-scope="date-picker"
       data-part="control"
       [id]="partId('control')"
-      [attr.data-disabled]="flag(disabledInput())"
+      [attr.data-disabled]="flag(isDisabled())"
       [attr.data-placeholder-shown]="flag(isEmpty())"
     >
       @for (index of inputIndexes(); track index) {
@@ -191,9 +196,10 @@ function longDate(day: YMD, locale: string | undefined): string {
           [attr.required]="required() ? '' : null"
           [attr.aria-invalid]="isInvalid() ? 'true' : null"
           [attr.data-invalid]="flag(isInvalid())"
-          [disabled]="disabledInput()"
+          [disabled]="isDisabled()"
           [value]="displayValue(index)"
           (change)="onInputChange($event, index)"
+          (blur)="onTouched()"
         />
       }
       <button
@@ -210,7 +216,7 @@ function longDate(day: YMD, locale: string | undefined): string {
         [attr.data-placeholder-shown]="flag(isEmpty())"
         [attr.data-placement]="anchored.placement()"
         [attr.data-side]="anchored.side()"
-        [disabled]="disabledInput()"
+        [disabled]="isDisabled()"
         (click)="toggle()"
       >
         <span uioIcon [name]="glyph('calendar')" [size]="iconSize()"></span>
@@ -386,7 +392,7 @@ function longDate(day: YMD, locale: string | undefined): string {
     "[attr.data-empty]": "flag(isEmpty())",
   },
 })
-export class UioDatePicker extends UioPart implements OnInit, OnDestroy {
+export class UioDatePicker extends UioPart implements OnInit, OnDestroy, ControlValueAccessor {
   protected readonly glyph = glyph;
   readonly scope = "date-picker";
   readonly part = "root";
@@ -418,7 +424,10 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy {
   });
   readonly name = input<string | undefined>(undefined);
 
-  override readonly disabled: Signal<boolean> = this.disabledInput;
+  private readonly formDisabled = signal(false);
+  /** The `disabled` input, or a form that disabled the control. */
+  protected readonly isDisabled = computed(() => this.disabledInput() || this.formDisabled());
+  override readonly disabled: Signal<boolean> = this.isDisabled;
   override readonly readOnly: Signal<boolean> = this.readOnlyInput;
   /**
    * The open state, and deliberately *not* `data-invalid`.
@@ -749,6 +758,7 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy {
 
   private commit(next: string[]): void {
     this.value.set(next);
+    this.onChange(next);
     flushNow(this.appRef);
   }
 
@@ -777,7 +787,9 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy {
   }
 
   private setOpen(next: boolean): void {
-    if (next && this.disabledInput()) return;
+    if (next && this.isDisabled()) return;
+    // Closing the calendar is leaving the control, wherever focus goes next.
+    if (!next && this.open()) this.onTouched();
     this.open.set(next);
     if (next) pushLayer(this.document, this.layer);
     else removeLayer(this.layer);
@@ -834,5 +846,24 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy {
     if (!positioner) return;
     positioner.style.transform = "";
     positioner.style.pointerEvents = "";
+  }
+
+  // ── Forms ─────────────────────────────────────────────────────────────────
+
+  protected onTouched: () => void = () => {};
+  private onChange: (value: string[]) => void = () => {};
+
+  /** ISO dates, an array as `value` is; `null` (a form's `reset()`) is none. */
+  writeValue(value: string[] | null): void {
+    this.value.set(value ?? []);
+  }
+  registerOnChange(fn: (value: string[]) => void): void {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+  setDisabledState(isDisabled: boolean): void {
+    this.formDisabled.set(isDisabled);
   }
 }

@@ -8,13 +8,16 @@ import {
   afterRenderEffect,
   booleanAttribute,
   computed,
+  forwardRef,
   inject,
   input,
   model,
   numberAttribute,
   output,
+  signal,
   viewChild,
 } from "@angular/core";
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import {
   PROMPT_INPUT_DEFAULTS,
   canSubmitPrompt,
@@ -79,11 +82,19 @@ export class UioPromptInputSubmit {
  *   <div uioPromptInputTools><button uioButton intent="ghost" size="sm" icon="paperclip" aria-label="Attach"></button></div>
  * </form>
  * ```
+ *
+ * A form control too: `[formControl]` and `formControlName` work as on any
+ * other. `[(ngModel)]` needs `[ngModelOptions]="{ standalone: true }"`,
+ * because the host is itself a `<form>`: `FormsModule` puts an `NgForm` on it,
+ * and an `ngModel` inside an `NgForm` otherwise asks for a `name`.
  */
 @Component({
   selector: "form[uioPromptInput]",
   standalone: true,
   imports: [UioButton, UioPromptInputSubmit],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UioPromptInput), multi: true },
+  ],
   template: `
     <ng-content select="[uioPromptInputAttachments]" />
     <textarea
@@ -94,10 +105,11 @@ export class UioPromptInputSubmit {
       [attr.name]="name() ?? null"
       rows="1"
       enterkeyhint="send"
-      [disabled]="disabled()"
+      [disabled]="isDisabled()"
       [value]="value()"
       (input)="setValue(textarea.value)"
       (keydown)="keydown($event)"
+      (blur)="onTouched()"
     ></textarea>
     <div class="prompt-input__footer">
       <ng-content select="[uioPromptInputTools]" />
@@ -110,7 +122,7 @@ export class UioPromptInputSubmit {
         size="sm"
         [icon]="busy() ? STOP : SEND"
         [attr.aria-label]="busy() ? stopLabel() : submitLabel()"
-        [disabled]="disabled()"
+        [disabled]="isDisabled()"
         [attr.data-disabled]="empty() ? 'true' : null"
         (click)="buttonClick()"
       ></button>
@@ -119,13 +131,13 @@ export class UioPromptInputSubmit {
   host: {
     "[class]": "hostClass",
     "[attr.data-status]": "status()",
-    "[attr.data-disabled]": "disabled() ? 'true' : null",
+    "[attr.data-disabled]": "isDisabled() ? 'true' : null",
     "[style.--prompt-input-max-rows]": "maxRows() ?? null",
     "(submit)": "formSubmit($event)",
     "(mousedown)": "mousedown($event)",
   },
 })
-export class UioPromptInput {
+export class UioPromptInput implements ControlValueAccessor {
   /** The text, two-way: `[(value)]`. Emits `''` once a message is sent. */
   readonly value = model("");
   /**
@@ -151,7 +163,10 @@ export class UioPromptInput {
   readonly stopLabel = input(PROMPT_INPUT_DEFAULTS.stopLabel, {
     transform: (label: string | undefined) => label ?? PROMPT_INPUT_DEFAULTS.stopLabel,
   });
-  readonly disabled = input(false, { transform: booleanAttribute });
+  readonly disabledInput = input(false, { alias: "disabled", transform: booleanAttribute });
+  private readonly formDisabled = signal(false);
+  /** The `disabled` input, or a form that disabled the control. */
+  protected readonly isDisabled = computed(() => this.disabledInput() || this.formDisabled());
   /** Emits the text when the reader sends it, by Enter or the send button. Blank text is never sent. */
   readonly submitted = output<string>();
   /** Emits when the reader presses Stop while a reply is on its way. */
@@ -170,7 +185,7 @@ export class UioPromptInput {
    * reply ends and it turns back into an empty Send. `submit` ignores the press.
    */
   protected readonly empty = computed(
-    () => !this.disabled() && !this.busy() && !canSubmitPrompt(this.value(), this.status()),
+    () => !this.isDisabled() && !this.busy() && !canSubmitPrompt(this.value(), this.status()),
   );
 
   constructor() {
@@ -194,11 +209,12 @@ export class UioPromptInput {
 
   protected setValue(next: string): void {
     this.value.set(next);
+    this.onChange(next);
   }
 
   private submit(): void {
     const value = this.value();
-    if (!canSubmitPrompt(value, this.status(), this.disabled())) return;
+    if (!canSubmitPrompt(value, this.status(), this.isDisabled())) return;
     this.submitted.emit(value);
     this.setValue("");
   }
@@ -216,13 +232,32 @@ export class UioPromptInput {
   }
 
   protected mousedown(event: MouseEvent): void {
-    if (event.defaultPrevented || this.disabled() || !pressFocusesPrompt(event.target)) return;
+    if (event.defaultPrevented || this.isDisabled() || !pressFocusesPrompt(event.target)) return;
     event.preventDefault();
     this.textarea().nativeElement.focus();
   }
 
   protected buttonClick(): void {
     if (this.busy()) this.stop.emit();
+  }
+
+  // ── Forms ─────────────────────────────────────────────────────────────────
+
+  protected onTouched: () => void = () => {};
+  private onChange: (value: string) => void = () => {};
+
+  /** The text; `null` (a form's `reset()`) empties it. */
+  writeValue(value: string | null): void {
+    this.value.set(value ?? "");
+  }
+  registerOnChange(fn: (value: string) => void): void {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+  setDisabledState(isDisabled: boolean): void {
+    this.formDisabled.set(isDisabled);
   }
 }
 

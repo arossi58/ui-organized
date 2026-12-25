@@ -14,13 +14,16 @@ import {
   booleanAttribute,
   computed,
   effect,
+  forwardRef,
   inject,
   input,
   model,
   output,
   signal,
   untracked,
+  type Signal,
 } from "@angular/core";
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import {
   COLOR_NOTATIONS,
   COLOR_NOTATION_FIELDS,
@@ -132,6 +135,9 @@ const hueTrack = (side: "left" | "right"): string =>
   standalone: true,
   exportAs: "uioColorPicker",
   imports: [UioFieldError, UioIcon, UioInput, UioSelect],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UioColorPicker), multi: true },
+  ],
   template: `
     @if (label(); as text) {
       <label
@@ -187,7 +193,7 @@ const hueTrack = (side: "left" | "right"): string =>
         [attr.style]="triggerStyle"
         (click)="toggle()"
         (focus)="triggerFocused.set(true)"
-        (blur)="triggerFocused.set(false)"
+        (blur)="triggerFocused.set(false); open() || onTouched()"
       >
         <span class="color-picker__swatch-well">
           <div
@@ -535,7 +541,7 @@ const hueTrack = (side: "left" | "right"): string =>
     "[attr.style]": "rootStyle()",
   },
 })
-export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
+export class UioColorPicker extends UioPart implements OnInit, OnDestroy, ControlValueAccessor {
   protected readonly glyph = glyph;
   readonly scope = "color-picker";
   readonly part = "root";
@@ -584,7 +590,12 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
   readonly size = input<ColorPickerSize>("md");
   readonly variant = input<ColorPickerVariant>("default");
   readonly required = input(false, { transform: booleanAttribute });
-  override readonly disabled = input(false, { transform: booleanAttribute });
+  readonly disabledInput = input(false, { alias: "disabled", transform: booleanAttribute });
+  private readonly formDisabled = signal(false);
+  /** The `disabled` input, or a form that disabled the control. */
+  override readonly disabled: Signal<boolean> = computed(
+    () => this.disabledInput() || this.formDisabled(),
+  );
   override readonly readOnly = input(false, { transform: booleanAttribute });
   readonly name = input<string | undefined>(undefined);
 
@@ -991,6 +1002,8 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
     this.openChange.emit(next);
     if (next) pushLayer(this.document, this.layer);
     else removeLayer(this.layer);
+    // Leaving the popup is leaving the control, wherever focus goes next.
+    if (!next) this.onTouched();
     flushNow(this.appRef);
   }
 
@@ -1042,6 +1055,7 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
     if (next !== this.value()) {
       this.value.set(next);
       this.valueChange.emit(next);
+      this.onChange(next);
     }
     if (end) this.valueChangeEnd.emit(next);
     flushNow(this.appRef);
@@ -1174,5 +1188,24 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy {
     document.addEventListener("pointermove", onMove);
     document.addEventListener("pointerup", stop);
     document.addEventListener("pointercancel", stop);
+  }
+
+  // ── Forms ─────────────────────────────────────────────────────────────────
+
+  protected onTouched: () => void = () => {};
+  private onChange: (value: string) => void = () => {};
+
+  /** A color in any notation the picker reads; `null` (a form's `reset()`) is black, as unbound. */
+  writeValue(value: string | null): void {
+    this.value.set(value ?? DEFAULT_COLOR);
+  }
+  registerOnChange(fn: (value: string) => void): void {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+  setDisabledState(isDisabled: boolean): void {
+    this.formDisabled.set(isDisabled);
   }
 }
