@@ -4,7 +4,7 @@ import { act, createRef } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Breadcrumb, DirectionProvider } from "@ui-organized/react";
+import { Breadcrumb, DirectionProvider, Timer } from "@ui-organized/react";
 import { DetailHeader, type DetailHeaderBreadcrumb } from "../../index.js";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -435,5 +435,57 @@ describe("DetailHeader countdown", () => {
       await act(async () => root!.unmount());
       host.remove();
     }
+  });
+});
+
+describe("DetailHeader countdown's clock", () => {
+  const T0 = Date.UTC(2030, 0, 1);
+
+  it("completes at its end, not a second after, and runs again at one second a second", async () => {
+    vi.useFakeTimers({ now: T0 });
+    const completed: number[] = [];
+    const ui = (to: number) => (
+      <DetailHeader
+        title="Launch"
+        countdown={{ to, parts: ["minutes", "seconds"] }}
+        onCountdownComplete={() => completed.push(Date.now())}
+      />
+    );
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    unmount = () => root.unmount();
+    const advance = (ms: number) => act(async () => void vi.advanceTimersByTime(ms));
+    const seconds = () => host.querySelector('[data-type="seconds"]')?.textContent ?? null;
+
+    await act(async () => root.render(ui(T0 + 2000)));
+    await advance(1999);
+    expect(seconds()).toBe("01");
+    expect(completed).toEqual([]);
+    await advance(1);
+    expect(completed).toEqual([T0 + 2000]);
+    expect(host.querySelector(".block-detail-header__countdown")).toBeNull();
+
+    await act(async () => root.render(ui(T0 + 6000)));
+    expect(seconds()).toBe("04");
+    await advance(1000);
+    expect(seconds()).toBe("03");
+    await advance(1000);
+    expect(seconds()).toBe("02");
+    await advance(2000);
+    expect(completed).toEqual([T0 + 2000, T0 + 6000]);
+  });
+
+  it("draws the library Timer's markup, at zero before mount", () => {
+    const doc = document.createElement("div");
+    doc.innerHTML = renderToString(
+      <DetailHeader title="Launch" countdown={{ to: Date.now() + 86_400_000 }} />,
+    );
+    const placeholder = doc.querySelector(".block-detail-header__placeholder")!;
+    const timer = renderToStaticMarkup(
+      <Timer parts={["days", "hours", "minutes", "seconds"]} size="lg" variant="boxed" />,
+    );
+    // The same but for zag's ids, which named its machine's elements.
+    expect(placeholder.innerHTML).toBe(timer.replace(/ id="[^"]*"/g, ""));
   });
 });

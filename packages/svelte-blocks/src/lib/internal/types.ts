@@ -1,6 +1,6 @@
 import type { Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
-import type { ButtonProps, TimerProps } from "@ui-organized/svelte";
+import type { ButtonProps } from "@ui-organized/svelte";
 import type {
   BlockAlign,
   BlockAuthFieldData,
@@ -14,6 +14,8 @@ import type {
   BlockProductRatingData,
   BlockProductRatingVariants,
   BlockPersonData,
+  CountdownTimerSize,
+  CountdownTimerVariant,
 } from "@ui-organized/blocks-core";
 import type { BlockLink, BlockLinkSnippet } from "../types.js";
 
@@ -65,17 +67,17 @@ export interface BlockHeaderProps {
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
-/** BlockCountdown's props: when it ends, the block's own classes, and how its Timer is drawn. */
+/** BlockCountdown's props: when it ends, the block's own classes, and how its timer is drawn. */
 export interface BlockCountdownProps {
   /** When it ends, and the units it shows. */
   countdown: BlockCountdownData;
   /** The block's own class for the wrapper, such as `block-banner__countdown`. */
   class: string;
-  /** The block's own class for the invisible Timer that holds the place before mount. */
+  /** The block's own class for the invisible timer that holds the place before mount. */
   placeholderClass: string;
-  /** How the block draws its Timer, the placeholder and the running one alike. */
-  size?: TimerProps["size"];
-  variant?: TimerProps["variant"];
+  /** How the block draws its timer, the placeholder and the running one alike. */
+  size?: CountdownTimerSize;
+  variant?: CountdownTimerVariant;
   /** Runs when the countdown reaches zero, or after mount when it already has. */
   onComplete?: () => void;
 }

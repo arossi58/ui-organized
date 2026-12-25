@@ -653,7 +653,7 @@ describe("UioDetailHeader", () => {
     const { el, all, log, set } = await render(
       `<section uioDetailHeader title="T" [countdown]="v.countdown()"
          (countdownComplete)="log.push('done')"></section>`,
-      { countdown: { to: Date.now() + 3 * 86_400_000, parts: ["days", "hours"] } },
+      { countdown: { to: Date.now() + 2.5 * 86_400_000, parts: ["days", "hours"] } },
     );
     expect(el(".block-detail-header__placeholder")).toBeNull();
     expectHasClasses(el(".block-detail-header__countdown > .timer"), "timer--lg timer--boxed");
