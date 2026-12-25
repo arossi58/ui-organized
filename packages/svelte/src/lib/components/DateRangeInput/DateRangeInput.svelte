@@ -36,7 +36,8 @@
   import "@ui-organized/core/components/Input/InputAffix.css";
   import "@ui-organized/core/components/DateRangeInput/DateRangeInput.css";
   import { glyph } from "../../icons/glyph.js";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
+  import { formReset } from "../../internal/formReset.svelte.js";
   import { trackFocusModality } from "@ui-organized/core/focus-modality";
 
   // Text fields read pointer vs keyboard for a quiet focus state on click.
@@ -101,6 +102,20 @@
     else internal = next;
     onChange?.(next);
   }
+
+  // A form reset brings back the starting range, the value at mount if
+  // controlled, and reports it as an edit would (see formReset).
+  const start = untrack(() => ({
+    start: (value ?? defaultValue)?.start ?? "",
+    end: (value ?? defaultValue)?.end ?? "",
+  }));
+  formReset(
+    () => rowEl,
+    () => {
+      if (current.start === start.start && current.end === start.end) return;
+      update({ ...start });
+    },
+  );
 
   /**
    * Captures each end's DOM node so the touch path can call `showPicker()` on

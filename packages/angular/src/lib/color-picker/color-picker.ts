@@ -70,6 +70,7 @@ import {
   type ColorValue,
 } from "./color.js";
 import { glyph } from "../icons/glyph.js";
+import { formReset } from "../form-reset.js";
 
 export type ColorPickerSize = ControlSize;
 export type ColorPickerVariant = NonNullable<ColorPickerVariants["variant"]>;
@@ -1060,6 +1061,15 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy, Contro
     if (end) this.valueChangeEnd.emit(next);
     flushNow(this.appRef);
   }
+
+  /** A form reset brings back the starting colour and reports it, as a pick would. */
+  protected readonly formResetTracker = formReset(
+    () => this.value(),
+    (start) => {
+      if (this.value() === start) return;
+      this.commit(toColorFormat(parseColor(toParsableColor(start)), this.resolvedFormat()));
+    },
+  );
 
   protected choose(swatch: string): void {
     if (!this.interactive()) return;

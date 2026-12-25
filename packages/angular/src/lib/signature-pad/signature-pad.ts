@@ -25,6 +25,7 @@ import {
   type SignaturePoint,
 } from "./signature-stroke.js";
 import { glyph } from "../icons/glyph.js";
+import { formReset } from "../form-reset.js";
 
 export type SignaturePadSize = ControlSize;
 export type SignaturePadVariant = NonNullable<SignaturePadVariants["variant"]>;
@@ -432,6 +433,16 @@ export class UioSignaturePad extends UioPart implements ControlValueAccessor {
     this.draw.emit(paths);
     this.onChange(paths);
   }
+
+  /** A form reset clears the drawing. */
+  protected readonly formResetTracker = formReset(
+    () => null,
+    () => {
+      if (this.paths().length === 0) return;
+      this.commit([]);
+      flushNow(this.appRef);
+    },
+  );
 
   private pointFrom(event: PointerEvent, control: HTMLElement): SignaturePoint {
     const box = control.getBoundingClientRect();

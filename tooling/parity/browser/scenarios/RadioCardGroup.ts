@@ -1,3 +1,4 @@
+import type { FormScenario } from "./scenario.js";
 import { part, CLICKED, staticScenarios, type BrowserScenario } from "./scenario.js";
 
 const PLANS = [
@@ -41,3 +42,26 @@ scenarios.push(
 );
 
 export default scenarios;
+
+/**
+ * Reset brings back the starting value and shows it (#320): the form's own
+ * Reset button, after the value was changed, must leave the component showing
+ * and sending what it started with.
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "RadioCardGroup",
+    name: "changed, then reset",
+    props: { options: PLANS, label: "Plan", name: "plan", defaultValue: "team" },
+    steps: [
+      { do: "click", target: '[data-part="item"]:has(input[value="starter"])' },
+      { do: "reset" },
+    ],
+    expect: {
+      entries: [["plan", "team"]],
+      shows: [
+        { selector: '[data-part="item"][data-state="checked"]:has(input[value="team"])', count: 1 },
+      ],
+    },
+  },
+];

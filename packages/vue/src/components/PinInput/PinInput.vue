@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, useAttrs, onMounted } from "vue";
-import { PinInput as ArkPinInput } from "@ark-ui/vue";
+import { PinInput as ArkPinInput, usePinInputContext } from "@ark-ui/vue";
 import { clsx } from "clsx";
 import { pinInputStyles } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
+import { MachineReset, machineReset } from "../../formReset.js";
 import FieldError from "../FieldError/FieldError.vue";
 import PinInputCells from "./PinInputCells.vue";
 import type { PinInputProps } from "./PinInput.types.js";
@@ -84,6 +85,15 @@ function onValueChange(details: { value: string[] }) {
 function onValueComplete(details: { value: string[] }) {
   emit("valueComplete", details.value.join(""));
 }
+// A form reset brings back the starting code, the value at mount if
+// controlled, and reports it as typing would; no code clears the cells.
+const start = props.modelValue ?? props.defaultValue;
+const reset = machineReset(usePinInputContext, (api) => {
+  if (api.valueAsString === (start ?? "")) return;
+  const cells = toCells(start, props.length);
+  if (cells) api.setValue(cells);
+  else api.clearValue();
+});
 </script>
 
 <template>
@@ -96,6 +106,7 @@ function onValueComplete(details: { value: string[] }) {
     @value-change="onValueChange"
     @value-complete="onValueComplete"
   >
+    <MachineReset v-bind="reset" />
     <ArkPinInput.Label v-if="label" class="field__label">
       {{ label }}
       <span v-if="required" class="field__required" aria-hidden="true" />

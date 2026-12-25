@@ -1,3 +1,4 @@
+import type { FormScenario } from "./scenario.js";
 import { part, type BrowserScenario } from "./scenario.js";
 
 /**
@@ -111,3 +112,28 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+/**
+ * Reset brings back the starting value and shows it (#320): the form's own
+ * Reset button, after the value was changed, must leave the component showing
+ * and sending what it started with.
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "DatePicker",
+    name: "changed, then reset",
+    props: { label: "Date", name: "date", defaultValue: ["2024-03-15"] },
+    // Tab, not Enter, commits the typed date: Enter in Angular's input submits
+    // the form (implicit submission), which zag's input in the other three
+    // prevents. That is a difference of its own, not the reset's.
+    steps: [
+      { do: "fill", target: '[data-part="input"]', text: "04/01/2024" },
+      { do: "press", key: "Tab" },
+      { do: "reset" },
+    ],
+    expect: {
+      entries: [["date", "03/15/2024"]],
+      shows: [{ selector: '[data-part="input"]', value: "03/15/2024" }],
+    },
+  },
+];

@@ -8,9 +8,10 @@
   // The shared field chrome, ahead of this component's own sheet, which may override it.
   import "@ui-organized/core/components/Field/Field.css";
   import "@ui-organized/core/components/Editable/Editable.css";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { trackFocusModality } from "@ui-organized/core/focus-modality";
   import { keptValue } from "../../internal/kept.svelte.js";
+  import { formReset, sameValue } from "../../internal/formReset.svelte.js";
 
   // Text fields read pointer vs keyboard for a quiet focus state on click.
   onMount(() => trackFocusModality());
@@ -40,11 +41,26 @@
   // Kept as well as written, so a change to a spread caller's props can't undo it.
   const kept = keptValue(() => value, (next) => (value = next));
 
+  // A form reset brings back the starting value, the value at mount if
+  // controlled, and reports it as an edit would (see formReset).
+  let resetRoot = $state<HTMLElement | null>(null);
+  const start = untrack(() => value ?? defaultValue);
+  formReset(
+    () => resetRoot,
+    () => {
+      const next = start ?? "";
+      if (kept.current === undefined || sameValue(kept.current, next)) return;
+      kept.current = next;
+      onValueChange?.(next);
+    },
+  );
+
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
 </script>
 
 <ArkEditable.Root
+  bind:ref={resetRoot}
   class={clsx(editableStyles({ size }), className)}
   value={kept.current}
   {defaultValue}

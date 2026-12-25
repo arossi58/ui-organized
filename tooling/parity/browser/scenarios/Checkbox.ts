@@ -89,4 +89,15 @@ export const forms: FormScenario[] = [
     steps: [{ do: "submit" }],
     expect: { entries: [], valid: false, submitted: 0, reportable: true },
   },
+  // Reset brings back the starting value and shows it (#320).
+  {
+    component: "Checkbox",
+    name: "changed, then reset",
+    props: { name: "accept", label: "Accept", defaultChecked: true },
+    steps: [{ do: "click", target: "label.checkbox" }, { do: "reset" }],
+    expect: {
+      entries: [["accept", "on"]],
+      shows: [{ selector: '[data-part="root"][data-state="checked"]', count: 1 }],
+    },
+  },
 ];

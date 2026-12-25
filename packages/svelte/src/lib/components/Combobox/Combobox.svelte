@@ -9,13 +9,14 @@
   import SelectedLabelSync from "./SelectedLabelSync.svelte";
   import ComboboxTags from "./ComboboxTags.svelte";
   import ComboboxMultiParts from "./ComboboxMultiParts.svelte";
+  import ComboboxReset from "./ComboboxReset.svelte";
   import ComboboxSingleInput from "./ComboboxSingleInput.svelte";
   import type { ComboboxProps } from "./Combobox.types.js";
   // The shared field chrome, ahead of this component's own sheet, which may override it.
   import "@ui-organized/core/components/Field/Field.css";
   import "@ui-organized/core/components/Combobox/Combobox.css";
   import { glyph } from "../../icons/glyph.js";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { trackFocusModality } from "@ui-organized/core/focus-modality";
   import { keptValue } from "../../internal/kept.svelte.js";
 
@@ -50,6 +51,13 @@
   const keptOpen = keptValue(() => open, (next) => (open = next));
 
   let control = $state<HTMLElement | null>(null);
+
+  // What a form reset brings back: the values and, in single mode, the text.
+  const start = untrack(() => value ?? defaultValue) as string | string[] | undefined;
+  const startValues = start == null ? [] : Array.isArray(start) ? start : [start];
+  const startText = $derived(
+    multiple ? "" : (options.find((o) => o.value === startValues[0])?.label ?? ""),
+  );
 
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
@@ -125,6 +133,7 @@
     positioning={{ placement: "bottom-start", gutter: 4, strategy: "fixed" }}
   >
     {#if !multiple}<SelectedLabelSync {options} />{/if}
+    <ComboboxReset root={() => control} values={startValues} text={startText} />
     {#if label}
       <ArkCombobox.Label class="field__label">
         {label}

@@ -23,6 +23,7 @@ import { glyph } from "../../icons/glyph.js";
 import { useFocusModality } from "../../utils/useFocusModality.js";
 import { useComposedRefs } from "../../utils/composeRefs.js";
 import { forwardRefNamed } from "../../utils/forwardRefNamed.js";
+import { useNativeInputReset, useStartingValue } from "../../utils/useFormReset.js";
 
 function splitDateTime(value: string): { date: string; time: string } {
   const [date = "", time = ""] = value.split("T");
@@ -84,6 +85,10 @@ export const DateFieldBase = /* @__PURE__ */ forwardRefNamed<HTMLInputElement, D
     useEffect(() => {
       if (isControlled) setInternalValue(String(value ?? ""));
     }, [isControlled, value]);
+    // A form reset brings back the starting value, controlled or not, and
+    // reports it through onChange like an edit.
+    const start = useStartingValue(value, defaultValue);
+    useNativeInputReset(inputRef, start === undefined ? undefined : String(start));
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
       if (!isControlled) setInternalValue(event.target.value);

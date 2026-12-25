@@ -1,3 +1,4 @@
+import type { FormScenario } from "./scenario.js";
 import { staticScenarios, type BrowserScenario } from "./scenario.js";
 
 /**
@@ -61,3 +62,25 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+/**
+ * Reset brings back the starting value and shows it (#320): the form's own
+ * Reset button, after the value was changed, must leave the component showing
+ * and sending what it started with.
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "RatingGroup",
+    name: "changed, then reset",
+    props: { label: "Rating", name: "rating", defaultValue: 3 },
+    steps: [
+      { do: "focus", target: '[data-part="item"][aria-posinset="3"]' },
+      { do: "press", key: "ArrowRight" },
+      { do: "reset" },
+    ],
+    expect: {
+      entries: [["rating", "3"]],
+      shows: [{ selector: '[data-part="item"][aria-checked="true"][aria-posinset="3"]', count: 1 }],
+    },
+  },
+];

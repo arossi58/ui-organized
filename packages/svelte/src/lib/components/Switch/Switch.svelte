@@ -5,6 +5,8 @@
   import type { SwitchProps } from "./Switch.types.js";
   import "@ui-organized/core/components/Switch/Switch.css";
   import { keptValue } from "../../internal/kept.svelte.js";
+  import { untrack } from "svelte";
+  import { formReset, sameValue } from "../../internal/formReset.svelte.js";
 
   let {
     checked = $bindable(),
@@ -21,6 +23,20 @@
 
   // Kept as well as written, so a change to a spread caller's props can't undo it.
   const kept = keptValue(() => checked, (next) => (checked = next));
+
+  // A form reset brings back the starting value, the value at mount if
+  // controlled, and reports it as an edit would (see formReset).
+  let resetRoot = $state<HTMLElement | null>(null);
+  const start = untrack(() => checked ?? defaultChecked);
+  formReset(
+    () => resetRoot,
+    () => {
+      const next = start ?? false;
+      if (kept.current === undefined || sameValue(kept.current, next)) return;
+      kept.current = next;
+      onCheckedChange?.(next);
+    },
+  );
 </script>
 
 <!--
@@ -33,6 +49,7 @@
   here so the facade's signature is `(checked: boolean)` in both libraries.
 -->
 <ArkSwitch.Root
+  bind:ref={resetRoot}
   class={clsx("switch", className)}
   bind:checked={kept.get, kept.set}
   {defaultChecked}

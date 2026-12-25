@@ -20,6 +20,7 @@ import {
   toISODate,
 } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
+import { onFormReset } from "../../formReset.js";
 import Icon from "../Icon/Icon.vue";
 import FieldError from "../FieldError/FieldError.vue";
 import CalendarGrid from "../Calendar/CalendarGrid.vue";
@@ -105,6 +106,20 @@ function update(next: DateRangeValue) {
   emit("update:modelValue", next);
   emit("valueChange", next);
 }
+
+// A form reset brings back the starting range, the value at mount if
+// controlled, and reports it as an edit would.
+const start: DateRangeValue = {
+  start: (props.modelValue ?? props.defaultValue)?.start ?? "",
+  end: (props.modelValue ?? props.defaultValue)?.end ?? "",
+};
+onFormReset(
+  () => rowEl.value,
+  () => {
+    if (current.value.start === start.start && current.value.end === start.end) return;
+    update({ ...start });
+  },
+);
 
 function onFieldInput(side: Side, event: Event) {
   const next = (event.target as HTMLInputElement).value;

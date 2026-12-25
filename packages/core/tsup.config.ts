@@ -7,9 +7,10 @@ import { defineConfig } from "tsup";
  * imported by every framework package and must stay free of DOM and framework
  * references.
  *
- * `focus-modality` and `chat` are the DOM-touching helpers: pointer vs keyboard,
- * for the text fields' focus state, and the chat components' stick-to-bottom
- * scrolling and auto-growing textarea. They stay out of `index` so `index` never touches the DOM; the
+ * `focus-modality`, `chat` and `form-reset` are the DOM-touching helpers: pointer
+ * vs keyboard, for the text fields' focus state, the chat components'
+ * stick-to-bottom scrolling and auto-growing textarea, and the form components'
+ * return to their starting value when their form is reset. They stay out of `index` so `index` never touches the DOM; the
  * libraries import them by subpath.
  *
  * `styles` exists only for its side effects: it imports every component
@@ -29,10 +30,11 @@ export default defineConfig((options) => ({
     contract: "src/contract.ts",
     "focus-modality": "src/focusModality.ts",
     chat: "src/chat.ts",
+    "form-reset": "src/formReset.ts",
     styles: "src/styles.ts",
   },
   format: ["esm", "cjs"],
-  dts: { entry: { index: "src/index.ts", contract: "src/contract.ts", "focus-modality": "src/focusModality.ts", chat: "src/chat.ts" } },
+  dts: { entry: { index: "src/index.ts", contract: "src/contract.ts", "focus-modality": "src/focusModality.ts", chat: "src/chat.ts", "form-reset": "src/formReset.ts" } },
   splitting: false,
   sourcemap: false,
   // Clean only for one-off builds. A watcher that wipes dist on start races

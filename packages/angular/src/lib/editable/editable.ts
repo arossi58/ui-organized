@@ -18,6 +18,7 @@ import { nextMachineId } from "../part-ids.js";
 import { UioButton } from "../button/button.js";
 import { UioFieldError } from "../field-error/field-error.js";
 import { trackFocusModality } from "@ui-organized/core/focus-modality";
+import { formReset } from "../form-reset.js";
 
 export type EditableSize = ControlSize;
 /** What turns the preview into an input. */
@@ -435,6 +436,12 @@ export class UioEditable extends UioPart implements ControlValueAccessor {
 
   protected onTouched: () => void = () => {};
   private onChange: (value: string) => void = () => {};
+
+  /** A form reset brings back the starting text and reports it, as an edit would. */
+  protected readonly formResetTracker = formReset(
+    () => this.value(),
+    (start) => this.write(start),
+  );
 
   writeValue(value: string | null): void {
     this.value.set(value ?? "");

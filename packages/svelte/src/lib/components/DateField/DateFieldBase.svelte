@@ -38,7 +38,8 @@
   import "@ui-organized/core/components/Input/Input.css";
   import "@ui-organized/core/components/Input/InputAffix.css";
   import { glyph } from "../../icons/glyph.js";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
+  import { formReset } from "../../internal/formReset.svelte.js";
   import { trackFocusModality } from "@ui-organized/core/focus-modality";
 
   // Text fields read pointer vs keyboard for a quiet focus state on click.
@@ -84,6 +85,17 @@
   $effect(() => {
     if (value !== undefined) internalValue = String(value);
   });
+
+  // A form reset brings back the starting value, the value at mount if
+  // controlled, typed in as an edit would be, so `bind:value` and `oninput`
+  // both hear of it (see formReset).
+  const start = untrack(() => String((value ?? defaultValue) ?? ""));
+  formReset(
+    () => inputEl,
+    () => {
+      if (inputEl && inputEl.value !== start) setNativeInputValue(inputEl, start);
+    },
+  );
 
   function handleInput(event: Event & { currentTarget: HTMLInputElement }) {
     internalValue = event.currentTarget.value;

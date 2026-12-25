@@ -104,4 +104,16 @@ export const forms: FormScenario[] = [
       shows: [{ selector: part("number-input", "input"), value: "$2,000.00" }],
     },
   },
+  // Reset brings back the starting value and shows it (#320).
+  {
+    component: "NumberField",
+    name: "changed, then reset",
+    props: { name: "qty", label: "Quantity", defaultValue: 3 },
+    steps: [
+      { do: "fill", target: '[data-part="input"]', text: "7" },
+      { do: "press", key: "Tab" },
+      { do: "reset" },
+    ],
+    expect: { entries: [["qty", "3"]], shows: [{ selector: '[data-part="input"]', value: "3" }] },
+  },
 ];

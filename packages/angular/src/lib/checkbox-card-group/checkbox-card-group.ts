@@ -21,6 +21,7 @@ import type {
   SelectionCardOption,
   SelectionCardSize,
 } from "../radio-card-group/radio-card-group.js";
+import { formReset, sameValue } from "../form-reset.js";
 
 /**
  * Any number of choices from a set of cards: add-ons, interests, permissions.
@@ -238,6 +239,17 @@ export class UioCheckboxCardGroup implements ControlValueAccessor {
     this.valueChange.emit(next);
     this.onChange(next);
   }
+
+  /** A form reset brings back the starting choices and reports them, as a click would. */
+  protected readonly formResetTracker = formReset(
+    () => this.value(),
+    (start) => {
+      if (sameValue(this.value(), start)) return;
+      this.value.set(start);
+      this.valueChange.emit(start);
+      this.onChange(start);
+    },
+  );
 
   writeValue(value: string[] | null): void {
     this.value.set(value ?? []);

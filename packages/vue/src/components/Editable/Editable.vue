@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, useAttrs, onMounted } from "vue";
-import { Editable as ArkEditable } from "@ark-ui/vue";
+import { Editable as ArkEditable, useEditableContext } from "@ark-ui/vue";
 import { clsx } from "clsx";
 import { OMIT_ARIA, editableStyles } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
+import { MachineReset, machineReset } from "../../formReset.js";
 import Button from "../Button/Button.vue";
 import FieldError from "../FieldError/FieldError.vue";
 import type { EditableProps } from "./Editable.types.js";
@@ -80,6 +81,12 @@ function previewProps(editable: { getPreviewProps(): object }): Record<string, u
   delete props.innerHTML;
   return props;
 }
+// A form reset brings back the starting text, the value at mount if
+// controlled, and reports it as an edit would.
+const start = props.modelValue ?? props.defaultValue ?? "";
+const reset = machineReset(useEditableContext, (api) => {
+  if (api.value !== start) api.setValue(start);
+});
 </script>
 
 <template>
@@ -90,6 +97,7 @@ function previewProps(editable: { getPreviewProps(): object }): Record<string, u
     @value-change="onValueChange"
     @value-commit="onValueCommit"
   >
+    <MachineReset v-bind="reset" />
     <ArkEditable.Label v-if="label" class="field__label">
       {{ label }}
       <span v-if="required" class="field__required" aria-hidden="true" />

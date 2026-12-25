@@ -1,3 +1,4 @@
+import type { FormScenario } from "./scenario.js";
 import { SIZES, type ParityAllowance } from "../../src/cases/spec.js";
 import { part, type BrowserScenario, type Step } from "./scenario.js";
 
@@ -239,3 +240,18 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+/**
+ * Reset brings back the starting value and shows it (#320): the form's own
+ * Reset button, after the value was changed, must leave the component showing
+ * and sending what it started with.
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "ColorPicker",
+    name: "changed, then reset",
+    props: { label: "Brand", name: "brand", swatches, defaultValue: "#2563eb" },
+    steps: [{ do: "click", target: part("color-picker", "trigger") }, { do: "click", target: `${part("color-picker", "swatch-trigger")}[data-value="#22C55E"]` }, { do: "press", key: "Escape" }, { do: "reset" }],
+    expect: { entries: [["brand", "rgba(37, 99, 235, 1)"]], shows: [{ selector: '[data-part="value-text"]', text: "rgba(37, 99, 235, 1)" }] },
+  },
+];

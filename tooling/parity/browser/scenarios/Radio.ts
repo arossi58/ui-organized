@@ -1,3 +1,4 @@
+import type { FormScenario } from "./scenario.js";
 import { part, CLICKED, FRUIT, staticScenarios, type BrowserScenario } from "./scenario.js";
 
 /**
@@ -64,3 +65,21 @@ scenarios.push(
 );
 
 export default scenarios;
+
+/**
+ * Reset brings back the starting value and shows it (#320): the form's own
+ * Reset button, after the value was changed, must leave the component showing
+ * and sending what it started with.
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "RadioGroup",
+    name: "changed, then reset",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", defaultValue: "b" },
+    steps: [{ do: "click", target: '[data-part="item"]:has(input[value="a"])' }, { do: "reset" }],
+    expect: {
+      entries: [["fruit", "b"]],
+      shows: [{ selector: '[data-part="item"][data-state="checked"]', text: "Banana" }],
+    },
+  },
+];

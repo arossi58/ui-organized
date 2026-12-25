@@ -49,6 +49,7 @@ import { restoreFocus } from "../overlay/focus.js";
 import { moveHighlight } from "../overlay/roving.js";
 import { applySurfaceStacking, raiseSurface, setSurfaceInteractive } from "../overlay/surface.js";
 import { glyph } from "../icons/glyph.js";
+import { formReset, sameValue } from "../form-reset.js";
 
 export type SelectSize = NonNullable<SelectVariants["size"]>;
 export type SelectVariant = NonNullable<SelectVariants["variant"]>;
@@ -777,6 +778,29 @@ export class UioSelect
 
   protected onTouched: () => void = () => {};
   private onChange: (value: string | string[]) => void = () => {};
+
+  /**
+   * A form reset brings back the starting choice, or choices, and reports
+   * them as a pick would. Back to no choice, a form control hears `null`, and
+   * there is no `valueChange`, as in the other three libraries.
+   */
+  protected readonly formResetTracker = formReset(
+    () => ({ one: this.value(), many: this.values() }),
+    (start) => {
+      if (this.multiple()) {
+        if (!sameValue(this.values(), start.many)) this.setValues(start.many);
+        return;
+      }
+      if (this.value() === start.one) return;
+      this.value.set(start.one);
+      if (start.one === undefined) (this.onChange as (value: string | null) => void)(null);
+      else {
+        this.valueChange.emit(start.one);
+        this.onChange(start.one);
+      }
+      flushNow(this.appRef);
+    },
+  );
 
   writeValue(value: string | string[] | null): void {
     if (this.multiple()) this.values.set(Array.isArray(value) ? value : []);

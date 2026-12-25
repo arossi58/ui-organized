@@ -1,3 +1,4 @@
+import type { FormScenario } from "./scenario.js";
 import { part, CLICKED, staticScenarios, type BrowserScenario } from "./scenario.js";
 
 const ITEMS = [
@@ -64,3 +65,21 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+/**
+ * Reset brings back the starting value and shows it (#320): the form's own
+ * Reset button, after the value was changed, must leave the component showing
+ * and sending what it started with.
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "SegmentedControl",
+    name: "changed, then reset",
+    props: { items: ITEMS, name: "range", defaultValue: "week" },
+    steps: [{ do: "click", target: '[data-part="item"]:has(input[value="day"])' }, { do: "reset" }],
+    expect: {
+      entries: [["range", "week"]],
+      shows: [{ selector: '[data-part="item"][data-state="checked"]', text: "Week" }],
+    },
+  },
+];

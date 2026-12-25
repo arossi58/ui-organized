@@ -20,6 +20,7 @@ import "@ui-organized/core/components/Input/InputAffix.css";
 import "@ui-organized/core/components/DateRangeInput/DateRangeInput.css";
 import { glyph } from "../../icons/glyph.js";
 import { useFocusModality } from "../../utils/useFocusModality.js";
+import { useFormReset, useStartingValue } from "../../utils/useFormReset.js";
 
 /**
  * A from–to date range built from two native `<input type="date">` controls on
@@ -84,6 +85,15 @@ export function DateRangeInput({
     if (!isControlled) setInternal(next);
     onChange?.(next);
   };
+
+  // Both inputs are always controlled by this component, so the browser's
+  // reset cannot move them: put the starting range back here, through
+  // onChange, controlled or not.
+  const start = useStartingValue(value, defaultValue);
+  useFormReset(startRef, () => {
+    const next = { start: start?.start ?? "", end: start?.end ?? "" };
+    if (next.start !== current.start || next.end !== current.end) update(next);
+  });
 
   const describedBy =
     [

@@ -6,6 +6,8 @@
   import type { SegmentedControlProps } from "./SegmentedControl.types.js";
   import "@ui-organized/core/components/SegmentedControl/SegmentedControl.css";
   import { keptValue } from "../../internal/kept.svelte.js";
+  import { untrack } from "svelte";
+  import { formReset, sameValue } from "../../internal/formReset.svelte.js";
 
   /** Leading icons render at 16px across every size. */
   const ICON_SIZE = 16;
@@ -25,6 +27,20 @@
   // Kept as well as written, so a change to a spread caller's props can't undo it.
   const kept = keptValue(() => value, (next) => (value = next));
 
+  // A form reset brings back the starting value, the value at mount if
+  // controlled, and reports it as an edit would (see formReset).
+  let resetRoot = $state<HTMLElement | null>(null);
+  const start = untrack(() => value ?? defaultValue ?? items[0]?.value);
+  formReset(
+    () => resetRoot,
+    () => {
+      const next = start ?? "";
+      if (kept.current === undefined || sameValue(kept.current, next)) return;
+      kept.current = next;
+      onValueChange?.(next);
+    },
+  );
+
   // Uncontrolled controls default to the first segment so the indicator has a
   // starting position; ignored when a controlled `value` is supplied.
   const resolvedDefault = $derived(
@@ -38,6 +54,7 @@
   IDREF outranks the label that is actually there.
 -->
 <ArkSegmentGroup.Root
+  bind:ref={resetRoot}
   value={kept.current}
   defaultValue={resolvedDefault}
   onValueChange={(details) => {

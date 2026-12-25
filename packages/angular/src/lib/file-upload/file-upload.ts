@@ -28,6 +28,7 @@ import { UioButton } from "../button/button.js";
 import { UioIcon } from "../icons/icon.js";
 import { UioFieldError } from "../field-error/field-error.js";
 import { glyph } from "../icons/glyph.js";
+import { formReset } from "../form-reset.js";
 
 /** What `fileStatus` reports for one file. */
 export interface FileUploadStatus {
@@ -664,6 +665,14 @@ export class UioFileUpload extends UioPart implements ControlValueAccessor {
     this.onChange(accepted);
   }
 
+  /** A form reset drops the files, as it empties a native file input. */
+  protected readonly formResetTracker = formReset(
+    () => null,
+    () => {
+      if (this.acceptedFiles().length > 0) this.setFiles([], []);
+    },
+  );
+
   // ── Forms ─────────────────────────────────────────────────────────────────
 
   /** Touched once focus leaves the whole control, not each of its buttons. */
@@ -709,4 +718,5 @@ function writeInputFiles(element: HTMLInputElement, files: readonly File[]): voi
   } catch {
     // A browser that refuses the assignment keeps the picker's own selection.
   }
+
 }

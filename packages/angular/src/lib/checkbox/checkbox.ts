@@ -17,6 +17,7 @@ import { UioPart } from "../part.js";
 import { VISUALLY_HIDDEN_INPUT, nextMachineId } from "../part-ids.js";
 import { UioIcon } from "../icons/icon.js";
 import { glyph } from "../icons/glyph.js";
+import { formReset } from "../form-reset.js";
 
 /**
  * A box that is ticked, empty, or neither.
@@ -203,6 +204,17 @@ export class UioCheckbox extends UioPart implements ControlValueAccessor {
       input.indeterminate = true;
     }
   }
+
+  /** A form reset brings back the starting state and reports it, as a click would. */
+  protected readonly formResetTracker = formReset(
+    () => this.checked(),
+    (start) => {
+      if (this.checked() === start) return;
+      this.checked.set(start);
+      this.checkedChange.emit(start);
+      this.onChange(start);
+    },
+  );
 
   writeValue(value: boolean): void {
     this.checked.set(!!value);

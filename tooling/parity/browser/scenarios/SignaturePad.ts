@@ -1,3 +1,4 @@
+import type { FormScenario } from "./scenario.js";
 import { SIZES } from "../../src/cases/spec.js";
 import { part, staticScenarios, type BrowserScenario } from "./scenario.js";
 
@@ -70,3 +71,25 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+/**
+ * Reset brings back the starting value and shows it (#320): the form's own
+ * Reset button, after the value was changed, must leave the component showing
+ * and sending what it started with.
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "SignaturePad",
+    name: "signed, then reset",
+    props: { label: "Signature", name: "signature" },
+    steps: [
+      { do: "drag", target: '[data-part="control"]', dy: 40 },
+      { do: "wait", target: '[data-part="segment"] path' },
+      { do: "reset" },
+    ],
+    expect: {
+      entries: [["signature", ""]],
+      shows: [{ selector: '[data-part="segment"] path', count: 0 }],
+    },
+  },
+];

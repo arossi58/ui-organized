@@ -54,6 +54,7 @@ import { nextMachineId } from "../part-ids.js";
 import { UioPart, stateFlag } from "../part.js";
 import { datePickerWeeks, shiftMonths } from "./date-picker-grid.js";
 import { glyph } from "../icons/glyph.js";
+import { formReset, sameValue } from "../form-reset.js";
 
 export type DatePickerSize = NonNullable<DatePickerVariants["size"]>;
 export type DatePickerVariant = NonNullable<DatePickerVariants["variant"]>;
@@ -761,6 +762,14 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
     this.onChange(next);
     flushNow(this.appRef);
   }
+
+  /** A form reset brings back the starting dates; the model reports them, as a pick would. */
+  protected readonly formResetTracker = formReset(
+    () => this.value(),
+    (start) => {
+      if (!sameValue(this.value(), start)) this.commit(start);
+    },
+  );
 
   private triggerElement(): HTMLElement | null {
     return this.host.nativeElement.querySelector<HTMLElement>('[data-part="trigger"]');

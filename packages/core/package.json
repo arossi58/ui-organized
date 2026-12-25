@@ -47,6 +47,11 @@
       "import": "./dist/chat.mjs",
       "require": "./dist/chat.js"
     },
+    "./form-reset": {
+      "types": "./dist/form-reset.d.ts",
+      "import": "./dist/form-reset.mjs",
+      "require": "./dist/form-reset.js"
+    },
     "./components/*": "./dist/components/*",
     "./typography.css": "./dist/typography.css",
     "./base.css": "./dist/base.css",
