@@ -48,6 +48,10 @@ export const comboboxUsage: UsageGuide = {
       do: "Write an `emptyMessage` that suggests what to try instead.",
       dont: "Show an empty list, which reads as a broken field rather than a narrow filter.",
     },
+    {
+      do: "Keep `limit` at its default of 100, so the list opens at once and typing narrows the rest. Past a few thousand options, fetch the matches from a server as the reader types.",
+      dont: "Set `limit` to `Infinity` over thousands of options, which slows opening and every arrow key.",
+    },
   ],
   accessibility: [
     "It is a text field with a list attached, so the label belongs on the field itself.",

@@ -139,4 +139,28 @@ scenarios.push(
   },
 );
 
+/**
+ * More options than the list draws (#283): the first hundred, then a row that
+ * says to keep typing, which is not an option. Opened holding a value past the
+ * cap, that one is drawn after the hundred, since zag works the box's text out
+ * from the drawn collection. The capping is core's `limitMatches`, so the four
+ * libraries agree on which options are drawn; this compares how they draw them.
+ */
+const MANY = Array.from({ length: 150 }, (_, i) => ({ value: `v${i}`, label: `Option ${i + 1}` }));
+const openMany = (name: string, props: Record<string, unknown>): BrowserScenario => ({
+  component: "Combobox",
+  name,
+  props: { options: MANY, label: "Pick", ...props },
+  steps: [
+    { do: "click", target: part("combobox", "trigger") },
+    { do: "wait", target: `${part("combobox", "content")}[data-state="open"]` },
+    { do: "wait", target: ".combobox-popup__more" },
+  ],
+  regions: [part("combobox", "positioner"), "#mount"],
+});
+scenarios.push(
+  openMany("open, more options than it draws", {}),
+  openMany("open, chosen past the cap", { defaultValue: "v139" }),
+);
+
 export default scenarios;

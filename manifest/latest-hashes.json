@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T18:56:47.636Z",
+  "generatedAt": "2026-12-23T21:21:08.310Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts::ActivityFeed": "sha256:4352ce3473bec7c4",
@@ -54,7 +54,7 @@
     "packages/react/src/components/Collapsible/Collapsible.types.ts::CollapsibleTrigger": "sha256:36a696a8661c284e",
     "packages/react-blocks/src/components/CollectionHeader/CollectionHeader.types.ts::CollectionHeader": "sha256:fa43f0f991fc1aef",
     "packages/react/src/components/ColorPicker/ColorPicker.types.ts::ColorPicker": "sha256:986a424f729e6c35",
-    "packages/react/src/components/Combobox/Combobox.types.ts::Combobox": "sha256:cc4796c046c537e1",
+    "packages/react/src/components/Combobox/Combobox.types.ts::Combobox": "sha256:204693189f2810ad",
     "packages/react/src/components/CommandMenu/CommandMenu.types.ts::CommandMenu": "sha256:ee936c7daf517091",
     "packages/react-blocks/src/components/CommentThread/CommentThread.types.ts::CommentThread": "sha256:29cf76d8008742de",
     "packages/react-blocks/src/components/ComparisonTable/ComparisonTable.types.ts::ComparisonTable": "sha256:298f9a03d8fb314f",
@@ -4597,6 +4597,20 @@
         "type": "string",
         "required": false,
         "description": "Accessible label rendered above the control."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "required": false,
+        "defaultValue": "100",
+        "description": "The most matches the list draws at once."
+      },
+      {
+        "name": "moreMessage",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Keep typing to see more results.",
+        "description": "The row after a capped list, shown while some matches are not drawn."
       },
       {
         "name": "multiple",

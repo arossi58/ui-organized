@@ -299,6 +299,8 @@ export {
 } from "./direction.js";
 export type { Direction } from "./direction.js";
 export { createContains } from "./contains.js";
+export { COMBOBOX_LIMIT, COMBOBOX_MORE_MESSAGE, limitMatches } from "./comboboxLimit.js";
+export type { LimitedMatches } from "./comboboxLimit.js";
 export { kbdStyles, kbdLabels } from "./components/Kbd/Kbd.styles.js";
 export type { KbdVariants, KbdPlatform } from "./components/Kbd/Kbd.styles.js";
 export {
