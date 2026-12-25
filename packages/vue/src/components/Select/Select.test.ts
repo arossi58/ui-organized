@@ -54,6 +54,15 @@ describe("Select's hidden select", () => {
     expect(new FormData(form).get("country")).toBe("ca");
   });
 
+  // #318: zag-vue turns zag's `defaultValue` into `value`, and Vue set the
+  // array as a string, "us,ca", which matches no option and unmarked them all.
+  it("submits every chosen value of a multiple one", async () => {
+    const { form } = await mount({ multiple: true, defaultValue: ["us", "ca"] });
+    // The first render is right; the next one, once zag has started, is not.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(new FormData(form).getAll("country")).toEqual(["us", "ca"]);
+  });
+
   it("moves the mark when the value changes", async () => {
     const value = ref("ca");
     const form = document.createElement("form");

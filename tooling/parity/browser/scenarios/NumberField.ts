@@ -1,4 +1,4 @@
-import { part, staticScenarios, type BrowserScenario } from "./scenario.js";
+import { part, staticScenarios, type BrowserScenario, type FormScenario } from "./scenario.js";
 
 const SIZES = ["sm", "md", "lg"] as const;
 const INCREMENT = part("number-input", "increment-trigger");
@@ -80,3 +80,28 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+export const forms: FormScenario[] = [
+  {
+    component: "NumberField",
+    // #306: Vue reformatted the text after every key, so with a currency format
+    // the next digits landed after the decimals and "2000" became "$2.00".
+    name: "currency format, retyped",
+    props: {
+      label: "Budget",
+      name: "budget",
+      defaultValue: 1299.5,
+      format: { style: "currency", currency: "USD" },
+    },
+    steps: [
+      { do: "click", target: part("number-input", "input") },
+      { do: "press", key: "ControlOrMeta+a" },
+      { do: "type", text: "2000" },
+      { do: "press", key: "Tab" },
+    ],
+    expect: {
+      entries: [["budget", "$2,000.00"]],
+      shows: [{ selector: part("number-input", "input"), value: "$2,000.00" }],
+    },
+  },
+];

@@ -10,8 +10,8 @@ import { UioPinInput, toCells } from "./pin-input.js";
  *
  * The gate drives two keystrokes and compares the DOM afterwards. It cannot
  * check that a code pasted from an email lands one character per cell, that
- * Backspace closes the gap rather than leaving one, or that a form sees the
- * whole string — and those are the three ways a pin input goes wrong in use.
+ * Backspace blanks the cell it is in, or that a form sees the whole string —
+ * and those are the three ways a pin input goes wrong in use.
  *
  * Inputs are replaced with writable signals rather than bound: JIT never
  * registers initializer-based inputs. See `select.spec.ts`.
@@ -138,11 +138,27 @@ describe("UioPinInput", () => {
     expect(hidden().value).toBe("");
   });
 
-  it("closes the gap when a filled cell is backspaced", () => {
+  it("blanks a filled cell in place when it is backspaced", () => {
     const { values, press } = render({ length: 4, value: "1234" });
     press(1, "Backspace");
-    // Spliced, not blanked: the code shifts left and an empty cell is pushed
-    // onto the end. Blanking in place would leave a hole to navigate back into.
+    // Blanked, not spliced: the rest of the code stays where it was.
+    expect(values()).toEqual(["1", "", "3", "4"]);
+  });
+
+  it("stays on the cell it blanked, so the next character replaces it (#307)", async () => {
+    const { cells, hidden, press, type } = render({ length: 6, value: "418023" });
+    cells()[5]!.focus();
+    press(5, "Backspace");
+    // Focus moves in a microtask; see `focusAt`.
+    await Promise.resolve();
+    expect(document.activeElement).toBe(cells()[5]);
+    type(5, "9");
+    expect(hidden().value).toBe("418029");
+  });
+
+  it("still splices on Delete, as zag does", () => {
+    const { values, press } = render({ length: 4, value: "1234" });
+    press(1, "Delete");
     expect(values()).toEqual(["1", "3", "4", ""]);
   });
 

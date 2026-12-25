@@ -100,6 +100,7 @@ function onValueChangeEnd(details: { value: number }) {
     </ArkAngleSlider.Control>
     <span v-if="helperText && !isInvalid" class="field__description">{{ helperText }}</span>
     <FieldError v-if="isInvalid && errorMessage" :message="errorMessage" />
-    <ArkAngleSlider.HiddenInput />
+    <!-- zag's hidden input leaves `disabled` off, so a disabled one was still sent (#323). -->
+    <ArkAngleSlider.HiddenInput :disabled="disabled" />
   </ArkAngleSlider.Root>
 </template>

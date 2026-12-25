@@ -6,6 +6,7 @@ import { CONTROL_ICON_SIZE, numberFieldStyles } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
 import Icon from "../Icon/Icon.vue";
 import FieldError from "../FieldError/FieldError.vue";
+import NumberFieldInput from "./NumberFieldInput.vue";
 import type { NumberFieldProps } from "./NumberField.types.js";
 // The shared field chrome, ahead of this component's own sheet, which may override it.
 import "@ui-organized/core/components/Field/Field.css";
@@ -104,7 +105,7 @@ function onValueChange(details: { value: string; valueAsNumber: number }) {
         <NumberInput.DecrementTrigger class="number-field__stepper" aria-label="Decrease">
           <Icon :name="glyph('minus')" :size="CONTROL_ICON_SIZE[size]" />
         </NumberInput.DecrementTrigger>
-        <NumberInput.Input class="field__control number-field__input" :placeholder="placeholder" />
+        <NumberFieldInput class="field__control number-field__input" :placeholder="placeholder" />
         <NumberInput.IncrementTrigger class="number-field__stepper" aria-label="Increase">
           <Icon :name="glyph('plus')" :size="CONTROL_ICON_SIZE[size]" />
         </NumberInput.IncrementTrigger>

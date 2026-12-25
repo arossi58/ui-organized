@@ -100,3 +100,86 @@ describe("Combobox options that load after the value", () => {
     expect(input.value).toBe("ch");
   });
 });
+
+/**
+ * #325 and #323. The box submits its text, so text that isn't an option must
+ * not survive focus leaving it; zag puts it back when the list is open and
+ * focus goes elsewhere, but not once Escape has closed the list. A multiple
+ * one's values are hidden inputs, never validated and never disabled.
+ */
+describe("Combobox in a form", () => {
+  function mountWith(props: Record<string, unknown>) {
+    const view = render(Combobox, { props: { label: "Fruit", options: FRUIT, ...props } });
+    const input = view.container.querySelector<HTMLInputElement>('[data-part="input"]')!;
+    const type = async (text: string) => {
+      input.focus();
+      input.value = text;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await settle();
+    };
+    const leave = async () => {
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await settle();
+      input.blur();
+      await settle();
+    };
+    const hidden = () => [
+      ...view.container.querySelectorAll<HTMLInputElement>('input[type="hidden"][name="fruit"]'),
+    ];
+    return { input, type, leave, hidden };
+  }
+
+  it("puts the chosen label back after Escape", async () => {
+    const { input, type, leave } = mountWith({ defaultValue: "a" });
+    await type("nowhere");
+    await leave();
+    expect(input.value).toBe("Apple");
+  });
+
+  it("empties the box when nothing is chosen", async () => {
+    const { input, type, leave } = mountWith({});
+    await type("nowhere");
+    await leave();
+    expect(input.value).toBe("");
+  });
+
+  it("multiple: empties the query when focus leaves, and keeps the values", async () => {
+    const { input, type, leave, hidden } = mountWith({
+      multiple: true,
+      name: "fruit",
+      defaultValue: ["a"],
+    });
+    await type("ban");
+    await leave();
+    expect(input.value).toBe("");
+    expect(hidden().map((el) => el.value)).toEqual(["a"]);
+  });
+
+  it("multiple: is required only while nothing is chosen", async () => {
+    const empty = mountWith({ multiple: true, name: "fruit", required: true });
+    await settle();
+    expect(empty.input.required).toBe(true);
+    expect(empty.input.getAttribute("aria-required")).toBe("true");
+    const chosen = mountWith({
+      multiple: true,
+      name: "fruit",
+      required: true,
+      defaultValue: ["a"],
+    });
+    await settle();
+    expect(chosen.input.required).toBe(false);
+    expect(chosen.input.getAttribute("aria-required")).toBe("true");
+  });
+
+  it("multiple: sends nothing when disabled", async () => {
+    const { hidden } = mountWith({
+      multiple: true,
+      name: "fruit",
+      defaultValue: ["a", "b"],
+      disabled: true,
+    });
+    await settle();
+    expect(hidden().map((el) => el.value)).toEqual(["a", "b"]);
+    expect(hidden().every((el) => el.disabled)).toBe(true);
+  });
+});

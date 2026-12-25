@@ -1,4 +1,4 @@
-import { Component, provideZonelessChangeDetection } from "@angular/core";
+import { Component, ViewChild, provideZonelessChangeDetection, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
@@ -87,5 +87,44 @@ describe("UioCheckbox as a form control", () => {
     root.dispatchEvent(new PointerEvent("pointerleave"));
     fixture.detectChanges();
     expect(indicator.hasAttribute("data-hover")).toBe(false);
+  });
+});
+
+/**
+ * #308: a click on an indeterminate box. The browser checks the input and clears
+ * its `indeterminate`; the page still says indeterminate, so the box must too,
+ * and send nothing, as React's does. Inputs are replaced with writable signals
+ * rather than bound: JIT never registers initializer-based inputs.
+ */
+@Component({
+  standalone: true,
+  imports: [UioCheckbox],
+  template: `<form><label uioCheckbox></label></form>`,
+})
+class MixedHost {
+  @ViewChild(UioCheckbox, { static: true }) checkbox!: UioCheckbox;
+}
+
+describe("UioCheckbox indeterminate", () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+  });
+  afterEach(() => TestBed.resetTestingModule());
+
+  it("stays indeterminate, and unchecked, after a click (#308)", () => {
+    const fixture = TestBed.createComponent(MixedHost);
+    const instance = fixture.componentInstance.checkbox as unknown as Record<string, unknown>;
+    instance["indeterminate"] = signal(true);
+    instance["name"] = signal("accept");
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector("input") as HTMLInputElement;
+    const form = fixture.nativeElement.querySelector("form") as HTMLFormElement;
+    expect(input.indeterminate).toBe(true);
+
+    input.click();
+    fixture.detectChanges();
+    expect(input.indeterminate).toBe(true);
+    expect(input.checked).toBe(false);
+    expect([...new FormData(form)]).toEqual([]);
   });
 });

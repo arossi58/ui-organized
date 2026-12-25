@@ -193,6 +193,67 @@ describe("Combobox multiple", () => {
     await settle();
     expect(submitted(host)).toEqual(["a"]);
   });
+
+  // #323: hidden inputs are never validated and were never disabled.
+  it("sends nothing when disabled", () => {
+    const host = mount(<Combobox {...MULTI} defaultValue={["a", "b"]} disabled />);
+    expect(submitted(host)).toEqual([]);
+  });
+
+  it("is required only while nothing is chosen", () => {
+    const empty = mount(<Combobox {...MULTI} required />);
+    expect(input(empty).required).toBe(true);
+    expect(input(empty).getAttribute("aria-required")).toBe("true");
+    const chosen = mount(<Combobox {...MULTI} defaultValue={["a"]} required />);
+    expect(input(chosen).required).toBe(false);
+    expect(input(chosen).getAttribute("aria-required")).toBe("true");
+  });
+
+  it("empties the query when focus leaves, and keeps the values", async () => {
+    const host = mount(<Combobox {...MULTI} defaultValue={["a"]} />);
+    await type(input(host), "ban");
+    press("Escape");
+    // zag re-renders in a microtask; two real key presses are further apart.
+    await settle();
+    act(() => input(host).blur());
+    await settle();
+    expect(input(host).value).toBe("");
+    expect(submitted(host)).toEqual(["a"]);
+  });
+});
+
+/**
+ * #325: the box submits its text, so text that isn't an option must not
+ * survive focus leaving it. zag puts it back when the list is open and focus
+ * goes elsewhere, but not once Escape has closed the list.
+ */
+describe("Combobox leaving the box", () => {
+  const press = (key: string) =>
+    act(() => {
+      input(document.body).dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    });
+
+  it("puts the chosen label back after Escape", async () => {
+    const host = mount(<Combobox label="Fruit" options={FRUIT} defaultValue="a" />);
+    await type(input(host), "nowhere");
+    press("Escape");
+    // zag re-renders in a microtask; two real key presses are further apart.
+    await settle();
+    act(() => input(host).blur());
+    await settle();
+    expect(input(host).value).toBe("Apple");
+  });
+
+  it("empties the box when nothing is chosen", async () => {
+    const host = mount(<Combobox label="Fruit" options={FRUIT} />);
+    await type(input(host), "nowhere");
+    press("Escape");
+    // zag re-renders in a microtask; two real key presses are further apart.
+    await settle();
+    act(() => input(host).blur());
+    await settle();
+    expect(input(host).value).toBe("");
+  });
 });
 
 describe("Combobox multiple overflow", () => {

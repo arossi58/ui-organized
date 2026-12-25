@@ -9,6 +9,7 @@ import FieldError from "../FieldError/FieldError.vue";
 import SelectedLabelSync from "./SelectedLabelSync.vue";
 import ComboboxTags from "./ComboboxTags.vue";
 import ComboboxMultiParts from "./ComboboxMultiParts.vue";
+import ComboboxSingleInput from "./ComboboxSingleInput.vue";
 import type { ComboboxProps } from "./Combobox.types.js";
 // The shared field chrome, ahead of this component's own sheet, which may override it.
 import "@ui-organized/core/components/Field/Field.css";
@@ -139,12 +140,14 @@ function initialValues(): string[] | undefined {
       </ArkCombobox.Label>
       <ArkCombobox.Control ref="control" class="combobox-field__control">
         <ComboboxTags v-if="multiple" :options="options" />
-        <ComboboxMultiParts v-if="multiple" part="input" :placeholder="placeholder" />
-        <ArkCombobox.Input
-          v-else
-          class="field__control combobox-field__input"
+        <ComboboxMultiParts
+          v-if="multiple"
+          part="input"
           :placeholder="placeholder"
+          :options="options"
+          :required="required"
         />
+        <ComboboxSingleInput v-else :options="options" :placeholder="placeholder" />
         <ArkCombobox.ClearTrigger
           v-if="multiple"
           class="combobox-field__clear"
@@ -183,7 +186,7 @@ function initialValues(): string[] | undefined {
           </ArkCombobox.Content>
         </ArkCombobox.Positioner>
       </Teleport>
-      <ComboboxMultiParts v-if="multiple && name" part="values" :name="name" />
+      <ComboboxMultiParts v-if="multiple && name" part="values" :name="name" :disabled="disabled" />
     </ArkCombobox.Root>
     <Field.HelperText v-if="helperText && !isInvalid" class="field__description">
       {{ helperText }}

@@ -1,8 +1,9 @@
 <script lang="ts">
   import { PinInput as ArkPinInput } from "@ark-ui/svelte";
   import { clsx } from "clsx";
-  import { OMIT_ARIA, pinInputStyles } from "@ui-organized/core";
+  import { pinInputStyles } from "@ui-organized/core";
   import FieldError from "../FieldError/FieldError.svelte";
+  import PinInputCells from "./PinInputCells.svelte";
   import type { PinInputProps } from "./PinInput.types.js";
   // The shared field chrome, ahead of this component's own sheet, which may override it.
   import "@ui-organized/core/components/Field/Field.css";
@@ -51,8 +52,6 @@
     return Array.from({ length: count }, (_, i) => code[i] ?? "");
   }
 
-  const cellIndexes = $derived(Array.from({ length }, (_, i) => i));
-
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
 </script>
@@ -86,11 +85,7 @@
     </ArkPinInput.Label>
   {/if}
   <!-- zag names the group by the label part whether or not one is rendered. -->
-  <ArkPinInput.Control class="pin-input__control" aria-labelledby={label ? undefined : OMIT_ARIA}>
-    {#each cellIndexes as index (index)}
-      <ArkPinInput.Input {index} class="pin-input__cell" />
-    {/each}
-  </ArkPinInput.Control>
+  <PinInputCells {length} labelled={!!label} {readOnly} />
   {#if helperText && !isInvalid}
     <span class="field__description">{helperText}</span>
   {/if}

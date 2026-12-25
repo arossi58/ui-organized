@@ -1,4 +1,4 @@
-import { part, staticScenarios, type BrowserScenario } from "./scenario.js";
+import { part, staticScenarios, type BrowserScenario, type FormScenario } from "./scenario.js";
 
 /**
  * The cells, and then what typing into them does.
@@ -86,9 +86,10 @@ const scenarios: BrowserScenario[] = [
   },
   {
     /**
-     * Backspace *shifts* the code left rather than blanking one cell, so the
-     * cell that was cleared reports `data-filled` from the character that moved
-     * into it. A port that blanked in place would look right until this case.
+     * Backspace on a cell with a digit blanks that cell and stays (#307). The
+     * middle cell, because that is where blanking and zag's own splice differ:
+     * blanked, 123 reads 1_3; spliced, it reads 13_ and the cell reports
+     * `data-filled` from the 3 that moved into it.
      */
     component: "PinInput",
     name: "backspaced",
@@ -96,10 +97,10 @@ const scenarios: BrowserScenario[] = [
     // backspace would have nothing to change.
     props: { length: 3, defaultValue: "123" },
     steps: [
-      { do: "click", target: cell(2) },
+      { do: "click", target: cell(1) },
       { do: "awaitFocus", target: CONTROL },
       { do: "press", key: "Backspace" },
-      { do: "wait", target: `${part("pin-input", "root")}:not([data-complete])` },
+      { do: "wait", target: `${cell(1)}:not([data-filled])` },
     ],
     regions: ["#mount"],
   },
@@ -124,3 +125,36 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+export const forms: FormScenario[] = [
+  {
+    component: "PinInput",
+    // #307: Backspace on the last digit used to move back too, so the 9 then
+    // replaced the 2 and the code sent was 41809.
+    name: "the last digit corrected",
+    props: { length: 6, name: "code", defaultValue: "418023" },
+    steps: [
+      { do: "click", target: cell(5) },
+      { do: "awaitFocus", target: CONTROL },
+      { do: "press", key: "Backspace" },
+      { do: "type", text: "9" },
+    ],
+    expect: { entries: [["code", "418029"]] },
+  },
+  {
+    component: "PinInput",
+    // From an empty cell Backspace moves back and blanks the one before it.
+    // Typed back to a whole code: the three zag libraries hold an incomplete
+    // one invalid (their hidden input has a length and a pattern) and Angular
+    // does not, which is a gap of its own.
+    name: "Backspace from an empty cell",
+    props: { length: 6, name: "code", defaultValue: "41802" },
+    steps: [
+      { do: "click", target: cell(5) },
+      { do: "awaitFocus", target: CONTROL },
+      { do: "press", key: "Backspace" },
+      { do: "type", text: "79" },
+    ],
+    expect: { entries: [["code", "418079"]] },
+  },
+];

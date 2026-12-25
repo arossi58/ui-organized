@@ -31,6 +31,7 @@ import { clsx } from "clsx";
 import {
   CONTROL_ICON_SIZE,
   comboboxFieldStyles,
+  comboboxTextOnLeave,
   createContains,
   measureTagRow,
   tagStyles,
@@ -103,7 +104,16 @@ export interface ComboboxOption {
  * tags before the text box. Picking toggles a value, clears the query and keeps
  * the list open; Backspace in an empty box removes the last value. The text box
  * holds the query, so the values are submitted as one hidden input each under
- * `name`, and a multiple combobox is never `required`.
+ * `name`, disabled with the field. The browser never validates a hidden input,
+ * so with nothing chosen a `required` one marks the text box itself required,
+ * and leaving the box empties the query: an empty box is then exactly "nothing
+ * chosen".
+ *
+ * ── Leaving the box ─────────────────────────────────────────────────────────
+ *
+ * The box submits its text, so leaving it puts back the chosen option's label,
+ * or empties it when nothing is chosen (`comboboxTextOnLeave` in core). Text
+ * that isn't an option was otherwise sent as if it were one (#325).
  *
  * ── The Angular-specific win ────────────────────────────────────────────────
  *
@@ -215,7 +225,8 @@ function tagRowExtra(row: HTMLElement): number {
           [value]="inputValue()"
           [attr.placeholder]="multiple() && values().length ? null : placeholder()"
           [attr.name]="multiple() ? null : name()"
-          [attr.required]="!multiple() && required() ? '' : null"
+          [attr.required]="required() && !(multiple() && values().length) ? '' : null"
+          [attr.aria-required]="multiple() && required() ? 'true' : null"
           [disabled]="isDisabled()"
           [attr.aria-controls]="partId('content')"
           [attr.aria-expanded]="open() ? 'true' : 'false'"
@@ -275,7 +286,7 @@ function tagRowExtra(row: HTMLElement): number {
       </div>
       @if (multiple() && name()) {
         @for (v of values(); track v) {
-          <input type="hidden" [attr.name]="name()" [attr.value]="v" />
+          <input type="hidden" [attr.name]="name()" [attr.value]="v" [disabled]="isDisabled()" />
         }
       }
     </div>
@@ -753,6 +764,14 @@ export class UioCombobox
   protected onInputBlur(): void {
     this.focused.set(false);
     this.close();
+    const value = this.value();
+    const text = comboboxTextOnLeave({
+      text: this.inputValue(),
+      values: this.multiple() ? this.values() : value != null ? [value] : [],
+      options: this.options(),
+      multiple: this.multiple(),
+    });
+    if (text !== null) this.setText(text);
     this.onTouched();
   }
 

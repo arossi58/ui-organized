@@ -97,8 +97,20 @@ const scenarios: BrowserScenario[] = [
 
 scenarios.push(
   ...staticScenarios("Select", [
-    { name: "multiple, empty", props: { options: FRUIT, label: "Fruit", multiple: true, placeholder: "Pick some" } },
-    { name: "multiple, chosen", props: { options: FRUIT, label: "Fruit", multiple: true, defaultValue: ["a", "b"], name: "fruit" } },
+    {
+      name: "multiple, empty",
+      props: { options: FRUIT, label: "Fruit", multiple: true, placeholder: "Pick some" },
+    },
+    {
+      name: "multiple, chosen",
+      props: {
+        options: FRUIT,
+        label: "Fruit",
+        multiple: true,
+        defaultValue: ["a", "b"],
+        name: "fruit",
+      },
+    },
   ]),
   {
     component: "Select",
@@ -128,13 +140,33 @@ scenarios.push(
 export default scenarios;
 
 /**
- * What the hidden native select sends. Angular's selected nothing until the
- * value was changed by hand, so a Select that started on its second option sent
- * its first (#317).
+ * What a Select sends: one entry per chosen option, its value rather than its
+ * label, from the hidden native select.
  */
 export const forms: FormScenario[] = [
   {
     component: "Select",
+    // #318: Vue's hidden <select multiple> marked no option once two were chosen.
+    name: "multiple, two chosen from the start",
+    props: {
+      options: FRUIT,
+      label: "Fruit",
+      name: "fruit",
+      multiple: true,
+      defaultValue: ["a", "b"],
+    },
+    steps: [],
+    expect: {
+      entries: [
+        ["fruit", "a"],
+        ["fruit", "b"],
+      ],
+    },
+  },
+  {
+    component: "Select",
+    // #317: Angular's selected nothing until the value was changed by hand, so a
+    // Select that started on its second option sent its first.
     name: "starts on its second option",
     props: { options: FRUIT, label: "Fruit", name: "fruit", defaultValue: "b" },
     steps: [{ do: "submit" }],

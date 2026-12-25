@@ -9,6 +9,7 @@
   import SelectedLabelSync from "./SelectedLabelSync.svelte";
   import ComboboxTags from "./ComboboxTags.svelte";
   import ComboboxMultiParts from "./ComboboxMultiParts.svelte";
+  import ComboboxSingleInput from "./ComboboxSingleInput.svelte";
   import type { ComboboxProps } from "./Combobox.types.js";
   // The shared field chrome, ahead of this component's own sheet, which may override it.
   import "@ui-organized/core/components/Field/Field.css";
@@ -154,17 +155,9 @@
         that safe either way, since the machine supplies no competing value.
       -->
       {#if multiple}
-        <ComboboxMultiParts part="input" {placeholder} />
+        <ComboboxMultiParts part="input" {placeholder} {options} {required} />
       {:else}
-        <Field.Context>
-          {#snippet render(field)}
-            <ArkCombobox.Input
-              class="field__control combobox-field__input"
-              {placeholder}
-              aria-describedby={field()?.ariaDescribedby}
-            />
-          {/snippet}
-        </Field.Context>
+        <ComboboxSingleInput {options} {placeholder} />
       {/if}
       {#if multiple}
         <ArkCombobox.ClearTrigger class="combobox-field__clear" aria-label={clearLabel}>
@@ -198,7 +191,7 @@
         </ArkCombobox.Content>
       </ArkCombobox.Positioner>
     </Portal>
-    {#if multiple && name}<ComboboxMultiParts part="values" {name} />{/if}
+    {#if multiple && name}<ComboboxMultiParts part="values" {name} {disabled} />{/if}
   </ArkCombobox.Root>
   {#if helperText && !isInvalid}
     <Field.HelperText class="field__description">{helperText}</Field.HelperText>

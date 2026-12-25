@@ -161,7 +161,8 @@
             aria-labelledby={label ? undefined : OMIT_ARIA}
             aria-label={label ? undefined : ariaLabel}
           >
-            <Slider.HiddenInput />
+            <!-- zag's hidden input leaves `disabled` off, so a disabled one was still sent (#323). -->
+            <Slider.HiddenInput {disabled} />
           </Slider.Thumb>
         </Slider.Track>
       </Slider.Control>

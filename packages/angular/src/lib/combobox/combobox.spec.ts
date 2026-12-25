@@ -334,4 +334,59 @@ describe("UioCombobox", () => {
     expect(content().getAttribute("data-state")).toBe("closed");
     expect(fixture.nativeElement.querySelector("div[uioCombobox]").getAttribute("data-disabled")).toBe("");
   });
+
+  // #325: the box submits its text, so text that isn't an option must not
+  // survive focus leaving it.
+  it("puts the chosen label back when focus leaves with other text (#325)", () => {
+    const { fixture, input, type, press } = render({ value: "a" }, undefined, PlainHost);
+    type("nowhere");
+    press("Escape");
+    input.dispatchEvent(new FocusEvent("blur"));
+    fixture.detectChanges();
+    expect(input.value).toBe("Apple");
+  });
+
+  it("empties the box when focus leaves with nothing chosen", () => {
+    const { fixture, input, type } = render({}, undefined, PlainHost);
+    type("nowhere");
+    input.dispatchEvent(new FocusEvent("blur"));
+    fixture.detectChanges();
+    expect(input.value).toBe("");
+  });
+
+  it("multiple: empties the query when focus leaves, and keeps the values", () => {
+    const { fixture, input, type } = render(
+      { multiple: true, values: ["a"] },
+      undefined,
+      PlainHost,
+    );
+    type("ban");
+    input.dispatchEvent(new FocusEvent("blur"));
+    fixture.detectChanges();
+    expect(input.value).toBe("");
+    const instance = fixture.componentInstance.combobox as unknown as { values(): string[] };
+    expect(instance.values()).toEqual(["a"]);
+  });
+
+  it("multiple: is required only while nothing is chosen", () => {
+    const empty = render({ multiple: true, name: "fruit", required: true, values: [] }, undefined, PlainHost);
+    expect(empty.input.required).toBe(true);
+    expect(empty.input.getAttribute("aria-required")).toBe("true");
+    expect(empty.input.checkValidity()).toBe(false);
+
+    const chosen = render({ multiple: true, name: "fruit", required: true, values: ["a"] }, undefined, PlainHost);
+    expect(chosen.input.required).toBe(false);
+    expect(chosen.input.getAttribute("aria-required")).toBe("true");
+  });
+
+  it("multiple: sends nothing when disabled (#323)", () => {
+    const { host } = render(
+      { multiple: true, name: "fruit", values: ["a", "b"], disabledInput: true },
+      undefined,
+      PlainHost,
+    );
+    const hidden = [...host.querySelectorAll<HTMLInputElement>('input[type="hidden"][name="fruit"]')];
+    expect(hidden.map((input) => input.value)).toEqual(["a", "b"]);
+    expect(hidden.every((input) => input.disabled)).toBe(true);
+  });
 });

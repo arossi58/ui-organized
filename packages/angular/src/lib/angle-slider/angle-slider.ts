@@ -205,7 +205,13 @@ const QUIET_FOCUS: FocusOptions & { focusVisible?: boolean } = { focusVisible: f
       <span class="field__description">{{ helperText() }}</span>
     }
     <span uioFieldError [message]="errorMessage()"></span>
-    <input type="hidden" [id]="partId('input')" [attr.name]="name()" [value]="current()" />
+    <input
+      type="hidden"
+      [id]="partId('input')"
+      [attr.name]="name()"
+      [value]="current()"
+      [disabled]="disabled()"
+    />
   `,
   host: {
     "[class]": "hostClass()",

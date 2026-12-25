@@ -140,7 +140,7 @@ export { clipboardStyles } from "./components/Clipboard/Clipboard.styles.js";
 export type { ClipboardVariants } from "./components/Clipboard/Clipboard.styles.js";
 export { colorPickerStyles } from "./components/ColorPicker/ColorPicker.styles.js";
 export type { ColorPickerVariants } from "./components/ColorPicker/ColorPicker.styles.js";
-export { comboboxFieldStyles } from "./components/Combobox/Combobox.styles.js";
+export { comboboxFieldStyles, comboboxTextOnLeave } from "./components/Combobox/Combobox.styles.js";
 export type { ComboboxVariants } from "./components/Combobox/Combobox.styles.js";
 export { dateInputFieldStyles } from "./components/DateInput/DateInput.styles.js";
 export type { DateInputVariants } from "./components/DateInput/DateInput.styles.js";
@@ -204,7 +204,7 @@ export { numberFieldStyles } from "./components/NumberField/NumberField.styles.j
 export type { NumberFieldVariants } from "./components/NumberField/NumberField.styles.js";
 export { passwordInputFieldStyles } from "./components/PasswordInput/PasswordInput.styles.js";
 export type { PasswordInputVariants } from "./components/PasswordInput/PasswordInput.styles.js";
-export { pinInputStyles } from "./components/PinInput/PinInput.styles.js";
+export { pinInputBackspace, pinInputStyles } from "./components/PinInput/PinInput.styles.js";
 export type { PinInputVariants } from "./components/PinInput/PinInput.styles.js";
 export { progressStyles } from "./components/Progress/Progress.styles.js";
 export type { ProgressVariants } from "./components/Progress/Progress.styles.js";
