@@ -11,7 +11,7 @@
   ProductHeader renders the same markup.
 -->
 <script setup lang="ts">
-import { computed, h, markRaw, ref, useAttrs, useId, type FunctionalComponent } from "vue";
+import { computed, h, ref, useAttrs, useId, type FunctionalComponent } from "vue";
 import { Button, Carousel, NumberField, Tag } from "@ui-organized/vue";
 import {
   PRODUCT_MAX_QUANTITY,
@@ -22,6 +22,7 @@ import {
   productImageLabel,
 } from "@ui-organized/blocks-core";
 import { hostAttrs, namedByCaller } from "../../internal/host.js";
+import { keyedParts } from "../../internal/keyed.js";
 import BlockHeader from "../../internal/BlockHeader.vue";
 import ProductPrice from "../../internal/ProductPrice.vue";
 import ProductRating from "../../internal/ProductRating.vue";
@@ -121,12 +122,14 @@ const picture = (image: ProductHeaderImage) =>
     decoding: "async",
   });
 
-// A carousel takes each slide's content as a component.
+// A carousel takes each slide's content as a component, kept by the image's
+// key, so equal images in new objects redraw a slide and never remount it.
+const slideParts = keyedParts(() => props.images, productImageKey, { content: picture });
 const slides = computed(() =>
-  props.images.map((image, index) => {
-    const Slide: FunctionalComponent = () => picture(image);
-    return { id: productImageKey(image, index), content: markRaw(Slide) };
-  }),
+  slideParts.value.map(({ item, index, parts }) => ({
+    id: productImageKey(item, index),
+    content: parts.content,
+  })),
 );
 const Single: FunctionalComponent = () => picture(props.images[0]!);
 

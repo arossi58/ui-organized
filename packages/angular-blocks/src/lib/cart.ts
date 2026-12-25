@@ -39,7 +39,7 @@ import {
   type BlockOrderSummaryData,
 } from "@ui-organized/blocks-core";
 import { BlockHeading } from "./block-heading";
-import { UioBlockLink, UioBlockLinkButton, blockLinkEntries } from "./block-link";
+import { UioBlockLink, UioBlockLinkButton, blockLinkList } from "./block-link";
 import { BlockOrderSummary } from "./block-order-summary";
 import { BlockProductPrice } from "./block-product";
 import { TitledBlockSection } from "./block-section";
@@ -493,7 +493,7 @@ export class UioCart extends TitledBlockSection {
   );
 
   /** Each line with its most, the names of its two controls, and its link when it has an `href`. */
-  protected readonly entries = computed(() => {
+  protected readonly entries = blockLinkList(this.injector, (entry) => {
     const quantityLabel = this.quantityLabel();
     const removeLabel = this.removeLabel();
     return this.lines().map((line) => ({
@@ -503,35 +503,38 @@ export class UioCart extends TitledBlockSection {
       removeLabel: formatCartLabel(removeLabel, { title: line.title }),
       link:
         line.href != null
-          ? blockLinkEntries([{ label: line.title, href: line.href }], this.injector, {
-              className: "block-cart__link",
-            })[0]
+          ? entry(
+              line.id,
+              { label: line.title, href: line.href },
+              { className: "block-cart__link" },
+            )
           : undefined,
     }));
   });
 
-  protected readonly checkoutLink = computed(() => {
+  protected readonly checkoutLink = blockLinkList(this.injector, (entry) => {
     const href = this.checkoutHref();
     return href != null
-      ? blockLinkEntries(
-          [{ label: this.checkoutLabel(), href, onClick: () => this.checkout.emit() }],
-          this.injector,
+      ? entry(
+          "checkout",
+          { label: this.checkoutLabel(), href, onClick: () => this.checkout.emit() },
           {
             intent: "primary",
             className: "block-cart__checkout",
             loading: () => this.checkingOut(),
           },
-        )[0]
+        )
       : undefined;
   });
-  protected readonly continueLink = computed(() => {
+  protected readonly continueLink = blockLinkList(this.injector, (entry) => {
     const href = this.continueHref();
     const label = this.continueLabel();
     return href != null && label != null
-      ? blockLinkEntries([{ label, href, onClick: () => this.continue.emit() }], this.injector, {
-          intent: "secondary",
-          className: "block-cart__continue",
-        })[0]
+      ? entry(
+          "continue",
+          { label, href, onClick: () => this.continue.emit() },
+          { intent: "secondary", className: "block-cart__continue" },
+        )
       : undefined;
   });
 

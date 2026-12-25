@@ -38,7 +38,7 @@ import { BlockHeading } from "./block-heading";
 import {
   UioBlockLink,
   UioBlockLinkButton,
-  blockLinkEntries,
+  blockLinkList,
   type BlockLinkEntry,
 } from "./block-link";
 import { TitledBlockSection } from "./block-section";
@@ -385,8 +385,8 @@ export class UioIntegrations extends TitledBlockSection {
       : String(this.categories().findIndex((entry) => entry.id === chosen));
   });
 
-  /** Every integration with its key, its links and its logo's context. */
-  private readonly entries = computed<IntegrationEntry[]>(() => {
+  /** Every integration with its key, its links, kept by that key, and its logo's context. */
+  private readonly entries = blockLinkList<IntegrationEntry[]>(this.injector, (link) => {
     const cards = this.variant() === "cards";
     return this.items().map((item, index) => {
       const entry: IntegrationEntry = {
@@ -398,13 +398,13 @@ export class UioIntegrations extends TitledBlockSection {
         action: undefined,
       };
       if (item.action && cards) {
-        entry.action = blockLinkEntries([item.action], this.injector, { intent: "link" })[0];
+        entry.action = link([entry.key, "action"], item.action, { intent: "link" });
       } else if (item.action) {
         const context = { $implicit: entry };
-        entry.tile = blockLinkEntries([item.action], this.injector, {
+        entry.tile = link([entry.key, "tile"], item.action, {
           className: "block-integration__tile",
           content: () => ({ template: this.tileTemplate(), context }),
-        })[0];
+        });
       }
       return entry;
     });

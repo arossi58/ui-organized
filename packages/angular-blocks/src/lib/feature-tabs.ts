@@ -29,7 +29,7 @@ import {
 } from "@ui-organized/blocks-core";
 import { BlockHeading } from "./block-heading";
 import { BlockItemView, itemViews } from "./block-item-view";
-import { UioBlockLink, UioBlockLinkButton, blockLinkEntries } from "./block-link";
+import { UioBlockLink, UioBlockLinkButton, blockLinkList } from "./block-link";
 import { TitledBlockSection } from "./block-section";
 import type { BlockHeadingLevel, FeatureTabsItem, FeatureTabsItemContext } from "./types";
 
@@ -321,18 +321,16 @@ export class UioFeatureTabs extends TitledBlockSection {
   );
 
   /**
-   * Each item with its key, its media's context and its action's link. The
-   * block takes and reports items' values; the Tabs and the Accordion
-   * underneath are keyed by position (blocks-core's feature-tabs.ts).
+   * Each item with its key, its media's context and its action's link, kept
+   * by that key. The block takes and reports items' values; the Tabs and the
+   * Accordion underneath are keyed by position (blocks-core's feature-tabs.ts).
    */
-  protected readonly entries = computed(() =>
+  protected readonly entries = blockLinkList(this.injector, (entry) =>
     this.items().map((item, index) => ({
       key: String(index),
       item,
       media: { $implicit: item, index } satisfies FeatureTabsItemContext,
-      action: item.action
-        ? blockLinkEntries([item.action], this.injector, { intent: "link" })[0]
-        : undefined,
+      action: item.action ? entry(index, item.action, { intent: "link" }) : undefined,
     })),
   );
   private readonly values = computed(() => this.items().map(featureTabsValue));

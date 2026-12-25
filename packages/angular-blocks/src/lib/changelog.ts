@@ -24,7 +24,7 @@ import { BlockHeading } from "./block-heading";
 import {
   UioBlockLink,
   UioBlockLinkButton,
-  blockLinkEntries,
+  blockLinkList,
   type BlockLinkEntry,
 } from "./block-link";
 import { TitledBlockSection } from "./block-section";
@@ -360,8 +360,11 @@ export class UioChangelog extends TitledBlockSection {
     this.title() != null ? Math.min(this.headingLevel() + 1, 6) : this.headingLevel(),
   );
 
-  /** Each release with its id, its content's context and its changes, flat and by kind. */
-  protected readonly entries = computed<ReleaseEntry[]>(() => {
+  /**
+   * Each release with its id, its content's context and its changes, flat and
+   * by kind. A change's link is kept by its release's id and its place.
+   */
+  protected readonly entries = blockLinkList<ReleaseEntry[]>(this.injector, (entry) => {
     const labels = this.changeLabels();
     const linkLabel = this.changeLinkLabel();
     const kind = (type: BlockChangelogChangeType | undefined): KindEntry | undefined =>
@@ -372,23 +375,28 @@ export class UioChangelog extends TitledBlockSection {
           }
         : undefined;
     return this.releases().map((release, index) => {
-      const changes = (release.changes ?? []).map<ChangeEntry>((change) => ({
+      const id = changelogReleaseId(release);
+      const changes = (release.changes ?? []).map<ChangeEntry>((change, at) => ({
         change,
         kind: kind(change.type),
         link:
           change.href != null
-            ? blockLinkEntries([{ label: "", href: change.href }], this.injector, {
-                intent: "ghost",
-                size: "sm",
-                icon: arrow,
-                className: "block-changelog__change-link",
-                ariaLabel: `${linkLabel}: ${change.text}`,
-              })[0]
+            ? entry(
+                [id, at],
+                { label: "", href: change.href },
+                {
+                  intent: "ghost",
+                  size: "sm",
+                  icon: arrow,
+                  className: "block-changelog__change-link",
+                  ariaLabel: `${linkLabel}: ${change.text}`,
+                },
+              )
             : undefined,
       }));
       const lines = new Map(changes.map((line) => [line.change, line]));
       return {
-        id: changelogReleaseId(release),
+        id,
         release,
         content: { $implicit: release, index },
         changes,

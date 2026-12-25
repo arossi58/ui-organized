@@ -32,10 +32,11 @@ import {
 } from "@ui-organized/blocks-core";
 import { BlockCountdown, blockCountdownClock } from "./block-countdown";
 import { BlockHeading } from "./block-heading";
+import { keyedInjectors } from "./block-injectors";
 import {
   UioBlockLink,
   UioBlockLinkButton,
-  blockLinkEntries,
+  blockLinkList,
   type BlockLinkEntry,
 } from "./block-link";
 import { TitledBlockSection } from "./block-section";
@@ -88,11 +89,12 @@ export class UioDetailHeaderCrumb {
 }
 
 /** Provided per crumb, for the `uioDetailHeaderCrumbLink` a caller renders it with. */
-const DETAIL_HEADER_CRUMB = new InjectionToken<DetailHeaderBreadcrumb>(
+/** The crumb as it is now: the injector is kept while its key is, and the crumb changes under it. */
+const DETAIL_HEADER_CRUMB = new InjectionToken<() => DetailHeaderBreadcrumb>(
   "ui-organized detail header crumb",
 );
 
-function injectCrumb(): DetailHeaderBreadcrumb {
+function injectCrumb(): () => DetailHeaderBreadcrumb {
   const crumb = inject(DETAIL_HEADER_CRUMB, { optional: true });
   if (!crumb) {
     throw new Error(
@@ -114,7 +116,7 @@ function injectCrumb(): DetailHeaderBreadcrumb {
 @Component({
   selector: "a[uioDetailHeaderCrumbLink]",
   standalone: true,
-  template: `<ng-content>{{ crumb.label }}</ng-content>`,
+  template: `<ng-content>{{ crumb().label }}</ng-content>`,
   host: {
     class: "breadcrumb__link",
     "(click)": "onClick($event)",
@@ -124,7 +126,7 @@ export class UioDetailHeaderCrumbLink {
   protected readonly crumb = injectCrumb();
 
   protected onClick(event: MouseEvent): void {
-    this.crumb.onClick?.(event);
+    this.crumb().onClick?.(event);
   }
 }
 
@@ -378,33 +380,38 @@ export class UioDetailHeader extends TitledBlockSection {
     detailHeaderIsCover(this.layout(), this.media() != null) ? DETAIL_HEADER_COVER_THEME : null,
   );
 
-  /** Each crumb with its key and its kind: a link, plain text, or the current page. */
-  protected readonly crumbs = computed<CrumbEntry[]>(() => {
+  /**
+   * Each crumb with its key and its kind: a link, plain text, or the current
+   * page. Its injector is kept by that key, so a caller's crumb link stays.
+   */
+  protected readonly crumbs = keyedInjectors<CrumbEntry[]>(this.injector, (keep) => {
     const crumbs = this.breadcrumbs() ?? [];
     const override = this.crumbTemplate() != null;
-    return crumbs.map((crumb, index) => ({
-      key: detailHeaderCrumbKey(crumb, index),
-      crumb,
-      kind: detailHeaderCrumbKind(index, crumbs.length, override || Boolean(crumb.href)),
-      context: { $implicit: crumb, index },
-      injector: Injector.create({
-        providers: [{ provide: DETAIL_HEADER_CRUMB, useValue: crumb }],
-        parent: this.injector,
-      }),
-    }));
+    return crumbs.map((crumb, index) => {
+      const key = detailHeaderCrumbKey(crumb, index);
+      return {
+        key,
+        crumb,
+        kind: detailHeaderCrumbKind(index, crumbs.length, override || Boolean(crumb.href)),
+        context: { $implicit: crumb, index },
+        injector: keep(key, crumb, (current) => [
+          { provide: DETAIL_HEADER_CRUMB, useValue: current },
+        ]),
+      };
+    });
   });
 
-  /** Each fact, with its link when it has somewhere to go. */
-  protected readonly facts = computed<MetaEntry[]>(() =>
-    (this.meta() ?? []).map((item) => ({
+  /** Each fact, with its link when it has somewhere to go, kept by its place, as it is tracked. */
+  protected readonly facts = blockLinkList<MetaEntry[]>(this.injector, (entry) =>
+    (this.meta() ?? []).map((item, index) => ({
       item,
       link:
         item.href != null
-          ? blockLinkEntries(
-              [{ label: item.value, href: item.href, onClick: item.onClick }],
-              this.injector,
+          ? entry(
+              index,
+              { label: item.value, href: item.href, onClick: item.onClick },
               { intent: "link" },
-            )[0]
+            )
           : undefined,
     })),
   );

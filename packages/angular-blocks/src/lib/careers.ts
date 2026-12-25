@@ -34,7 +34,7 @@ import { BlockHeading } from "./block-heading";
 import {
   UioBlockLink,
   UioBlockLinkButton,
-  blockLinkEntries,
+  blockLinkList,
   type BlockLinkEntry,
 } from "./block-link";
 import { TitledBlockSection } from "./block-section";
@@ -440,20 +440,21 @@ export class UioCareers extends TitledBlockSection {
       .map((tab) => ({ ...tab, content: tab.value === selected ? openings : undefined }));
   });
 
-  /** Every job with its key and its link, by the job it was built from. */
-  private readonly entries = computed(() => {
+  /** Every job with its key and its link, kept by that key, by the job it was built from. */
+  private readonly entries = blockLinkList(this.injector, (entry) => {
     const entries = new Map<CareersJob, JobEntry>();
     this.jobs().forEach((job, index) => {
+      const key = careersJobKey(job) || String(index);
       entries.set(job, {
-        key: careersJobKey(job) || String(index),
+        key,
         job,
         link:
           job.href != null
-            ? blockLinkEntries(
-                [{ id: job.id, label: job.title, href: job.href, onClick: job.onClick }],
-                this.injector,
+            ? entry(
+                key,
+                { id: job.id, label: job.title, href: job.href, onClick: job.onClick },
                 { className: "block-careers__link" },
-              )[0]
+              )
             : undefined,
       });
     });

@@ -23,7 +23,7 @@ import { BlockHeading } from "./block-heading";
 import {
   UioBlockLink,
   UioBlockLinkButton,
-  blockLinkEntries,
+  blockLinkList,
   type BlockLinkEntry,
 } from "./block-link";
 import { TitledBlockSection } from "./block-section";
@@ -325,23 +325,26 @@ export class UioEvents extends TitledBlockSection {
     ),
   );
 
-  /** Each event with its key, its title's link and its action. */
-  protected readonly entries = computed<EventEntry[]>(() =>
-    this.events().map((event, index) => ({
-      key: eventKey(event) || String(index),
-      event,
-      link:
-        event.href != null
-          ? blockLinkEntries(
-              [{ id: event.id, label: event.title, href: event.href, onClick: event.onClick }],
-              this.injector,
-              { className: "block-event__link" },
-            )[0]
+  /** Each event with its key, and its title's link and its action, kept by that key. */
+  protected readonly entries = blockLinkList<EventEntry[]>(this.injector, (entry) =>
+    this.events().map((event, index) => {
+      const key = eventKey(event) || String(index);
+      return {
+        key,
+        event,
+        link:
+          event.href != null
+            ? entry(
+                [key, "title"],
+                { id: event.id, label: event.title, href: event.href, onClick: event.onClick },
+                { className: "block-event__link" },
+              )
+            : undefined,
+        action: event.action
+          ? entry([key, "action"], event.action, { intent: "secondary", size: "sm" })
           : undefined,
-      action: event.action
-        ? blockLinkEntries([event.action], this.injector, { intent: "secondary", size: "sm" })[0]
-        : undefined,
-    })),
+      };
+    }),
   );
 
   protected override hasTitle(): boolean {

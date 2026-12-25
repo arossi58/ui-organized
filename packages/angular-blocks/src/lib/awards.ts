@@ -20,7 +20,7 @@ import {
   type BlockAwardsVariant,
 } from "@ui-organized/blocks-core";
 import { BlockHeading } from "./block-heading";
-import { UioBlockLink, UioBlockLinkButton, blockLinkEntries } from "./block-link";
+import { UioBlockLink, UioBlockLinkButton, blockLinkList } from "./block-link";
 import { TitledBlockSection } from "./block-section";
 import type { AwardItem, AwardItemContext, BlockHeadingLevel } from "./types";
 
@@ -181,18 +181,18 @@ export class UioAwards extends TitledBlockSection {
   );
 
   /** Each award with its key, its logo's context, and its link when it has an `href`. */
-  protected readonly entries = computed(() =>
+  protected readonly entries = blockLinkList(this.injector, (entry) =>
     this.items().map((item, index) => ({
       key: awardKey(item),
       item,
       logo: { $implicit: item, index } satisfies AwardItemContext,
       link:
         item.href != null
-          ? blockLinkEntries(
-              [{ id: item.id, label: item.title, href: item.href, onClick: item.onClick }],
-              this.injector,
+          ? entry(
+              awardKey(item),
+              { id: item.id, label: item.title, href: item.href, onClick: item.onClick },
               { className: "block-awards__link" },
-            )[0]
+            )
           : undefined,
     })),
   );

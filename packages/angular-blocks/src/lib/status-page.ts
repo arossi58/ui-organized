@@ -25,7 +25,7 @@ import { BlockHeading } from "./block-heading";
 import {
   UioBlockLink,
   UioBlockLinkButton,
-  blockLinkEntries,
+  blockLinkList,
   type BlockLinkEntry,
 } from "./block-link";
 import { TitledBlockSection } from "./block-section";
@@ -166,15 +166,18 @@ export class UioStatusPage extends TitledBlockSection {
   protected readonly resolvedAlign = computed(() => statusPageAlign(this.layout(), this.align()));
   protected readonly role = computed(() => statusPageRole(this.status()) ?? this.ownRole);
 
-  protected readonly entries = computed<(BlockLinkEntry & { key: string })[]>(() =>
-    (this.actions() ?? []).map((action, index) => {
-      const { intent: _intent, ...link } = action;
-      const entry = blockLinkEntries([link], this.injector, {
-        intent: statusPageActionIntent(action, index),
-        size: "lg",
-      })[0]!;
-      return { ...entry, key: link.id ?? link.label ?? String(index) };
-    }),
+  /** Each action as a large Button, kept by its key. */
+  protected readonly entries = blockLinkList<(BlockLinkEntry & { key: string })[]>(
+    this.injector,
+    (entry) =>
+      (this.actions() ?? []).map((action, index) => {
+        const { intent: _intent, ...link } = action;
+        const key = link.id ?? link.label ?? String(index);
+        return {
+          ...entry(key, link, { intent: statusPageActionIntent(action, index), size: "lg" }),
+          key,
+        };
+      }),
   );
 
   protected override blockClass(): string {
