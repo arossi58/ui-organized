@@ -54,7 +54,7 @@ import type { ChartDatum, ChartDistributionVariant, ChartIndexFormat } from "../
 import { PlacedTooltip } from "./held-tooltip.js";
 import { markActive } from "./mark-state.js";
 import { build_, duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
-import { SIDE_BY_SIDE_THINNING, stackedLabelThinning } from "./category-labels.js";
+import { SIDE_BY_SIDE_THINNING, categoryTicks, stackedLabelThinning } from "./category-labels.js";
 
 export interface DistributionChartSpec extends ChartSpecBase {
   kind: "distribution";
@@ -307,7 +307,7 @@ function buildDistribution(element: HTMLElement, spec: DistributionChartSpec): D
       const group = groups[Math.round(i)];
       return group ? header(group) : "";
     },
-    tickValues: groups.map((g) => g.position),
+    tickValues: categoryTicks(groups.length, groupThinning),
     // As on horizontal bars: a long name beside a ridge wraps at a width in
     // ems of the axis labels, instead of Unovis measuring it short.
     ...(ridge
