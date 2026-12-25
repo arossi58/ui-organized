@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-21T17:51:41.624Z",
+  "generatedAt": "2026-12-25T01:20:20.567Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -16013,6 +16013,13 @@
           "description": "Error state."
         },
         {
+          "name": "formValue",
+          "type": "\"text\" | \"data\"",
+          "required": false,
+          "defaultValue": "text",
+          "description": "What the form receives on submit."
+        },
+        {
           "name": "helperText",
           "type": "string",
           "required": false,
@@ -16099,8 +16106,8 @@
         }
       ],
       "usageSnippet": "<Combobox :options=\"/* ComboboxOption[] */\">…</Combobox>",
-      "propSignatureHash": "sha256:50b77f962ebec095",
-      "lastSyncedAt": "2026-12-21T17:51:41.624Z",
+      "propSignatureHash": "sha256:2311fa1eee3362e8",
+      "lastSyncedAt": "2026-12-25T01:20:20.567Z",
       "status": "draft",
       "referencedTypes": {
         "ComboboxOption": "{ value: string; label: string; disabled?: boolean }"
@@ -16565,6 +16572,13 @@
           "description": "Error state."
         },
         {
+          "name": "formValue",
+          "type": "\"text\" | \"data\"",
+          "required": false,
+          "defaultValue": "text",
+          "description": "What the form receives on submit."
+        },
+        {
           "name": "helperText",
           "type": "string",
           "required": false,
@@ -16660,8 +16674,8 @@
         }
       ],
       "usageSnippet": "<DatePicker>…</DatePicker>",
-      "propSignatureHash": "sha256:98db4ea18b8d7f7e",
-      "lastSyncedAt": "2026-11-09T18:50:58.301Z",
+      "propSignatureHash": "sha256:9686df6cb139665a",
+      "lastSyncedAt": "2026-12-25T01:20:20.567Z",
       "status": "draft"
     },
     {
@@ -19781,6 +19795,13 @@
           "description": "`Intl.NumberFormat` options for displaying the value (e.g. currency)."
         },
         {
+          "name": "formValue",
+          "type": "\"text\" | \"data\"",
+          "required": false,
+          "defaultValue": "text",
+          "description": "What the form receives on submit."
+        },
+        {
           "name": "helperText",
           "type": "string",
           "required": false,
@@ -19856,8 +19877,8 @@
         }
       ],
       "usageSnippet": "<NumberField>…</NumberField>",
-      "propSignatureHash": "sha256:ac268b4a2e8578a6",
-      "lastSyncedAt": "2026-11-09T18:50:58.301Z",
+      "propSignatureHash": "sha256:8487e9ea8e1646cc",
+      "lastSyncedAt": "2026-12-25T01:20:20.567Z",
       "status": "draft"
     },
     {
@@ -22202,6 +22223,13 @@
           "description": "Error state."
         },
         {
+          "name": "formValue",
+          "type": "\"text\" | \"data\"",
+          "required": false,
+          "defaultValue": "text",
+          "description": "What the form receives on submit."
+        },
+        {
           "name": "helperText",
           "type": "string",
           "required": false,
@@ -22258,8 +22286,8 @@
         }
       ],
       "usageSnippet": "<TagsInput>…</TagsInput>",
-      "propSignatureHash": "sha256:00b7e447d0ad0ec9",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:ca7ef7daac7ffe75",
+      "lastSyncedAt": "2026-12-25T01:20:20.567Z",
       "status": "draft"
     },
     {

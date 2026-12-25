@@ -13,7 +13,10 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import {
   CONTROL_ICON_SIZE,
+  VISUALLY_HIDDEN_CSS,
   logicalKey,
+  passFocus,
+  ratingFormValue,
   ratingGroupStyles,
   type ControlSize,
   type RatingGroupVariants,
@@ -155,15 +158,23 @@ const EMPTY = -1;
       <span class="field__description">{{ helperText() }}</span>
     }
     <span uioFieldError [message]="errorMessage()"></span>
+    <!--
+      Empty while unrated, not -1, so a server never reads it as an answer and
+      required blocks the submit; visually hidden rather than hidden, so the
+      browser can say why. Focus moves on to the star that takes it.
+    -->
     <input
       type="text"
-      hidden
+      tabindex="-1"
+      aria-hidden="true"
+      [attr.style]="hiddenStyle"
       [id]="partId('input')"
       [attr.name]="name()"
       [attr.required]="required() ? '' : null"
       [attr.readonly]="readOnlyInput() ? '' : null"
       [disabled]="isDisabled()"
-      [value]="value()"
+      [value]="inputValue()"
+      (focus)="passFocusOn($event)"
     />
   `,
   host: {
@@ -191,6 +202,14 @@ export class UioRatingGroup extends UioPart implements ControlValueAccessor {
   readonly required = input(false, { transform: booleanAttribute });
   /** Ark's default, so an unnamed rating still submits under a sensible key. */
   readonly name = input("rating");
+
+  protected readonly hiddenStyle = VISUALLY_HIDDEN_CSS;
+  /** What the form sends: the rating, or empty while unrated. */
+  protected readonly inputValue = computed(() => ratingFormValue(this.value()));
+
+  protected passFocusOn(event: FocusEvent): void {
+    passFocus(event.currentTarget as Element, this.scope, '[data-part="item"][tabindex="0"]');
+  }
 
   /**
    * Neither of these overrides its `UioPart` field, deliberately.

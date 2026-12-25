@@ -43,6 +43,10 @@ export const tagsInputUsage: UsageGuide = {
       do: "Check each value as it is added and say which one is wrong.",
       dont: "Accept everything and report one vague error at submit, leaving the reader to hunt for the bad chip.",
     },
+    {
+      do: 'Set `formValue="data"` so a form submits one entry per tag. It becomes the default in 7.0.',
+      dont: "Split the submitted text on commas on the server, which breaks every tag that contains one.",
+    },
   ],
   accessibility: [
     "Each remove button is labelled with the value it removes, so keep chip values distinct and readable.",

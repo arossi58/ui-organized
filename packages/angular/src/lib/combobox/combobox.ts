@@ -36,6 +36,7 @@ import {
   measureTagRow,
   tagStyles,
   type ControlSize,
+  type FormValue,
 } from "@ui-organized/core";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
@@ -225,7 +226,7 @@ function tagRowExtra(row: HTMLElement): number {
           [id]="field.controlId"
           [value]="inputValue()"
           [attr.placeholder]="multiple() && values().length ? null : placeholder()"
-          [attr.name]="multiple() ? null : name()"
+          [attr.name]="multiple() || formValue() === 'data' ? null : name()"
           [attr.required]="required() && !(multiple() && values().length) ? '' : null"
           [attr.aria-required]="multiple() && required() ? 'true' : null"
           [disabled]="isDisabled()"
@@ -289,6 +290,10 @@ function tagRowExtra(row: HTMLElement): number {
         @for (v of values(); track v) {
           <input type="hidden" [attr.name]="name()" [attr.value]="v" [disabled]="isDisabled()" />
         }
+      }
+      <!-- formValue "data": the chosen option's value, or empty for none. The input keeps required. -->
+      @if (!multiple() && formValue() === "data" && name()) {
+        <input type="hidden" [attr.name]="name()" [value]="value() ?? ''" [disabled]="isDisabled()" />
       }
     </div>
     @if (helperVisible()) {
@@ -402,6 +407,13 @@ export class UioCombobox
   readonly error = input<string | boolean | undefined>(undefined);
   readonly size = input<ComboboxSize>("md");
   readonly name = input<string | undefined>(undefined);
+  /**
+   * What the form receives on submit. "text", the default, sends what the input
+   * shows, the chosen option's label ("Canada"); "data" sends the option's
+   * value ("ca"), or an empty value for none. Multiple mode always sends one
+   * value per choice. "data" becomes the default in 7.0.
+   */
+  readonly formValue = input<FormValue>("text");
   readonly required = input(false, { transform: booleanAttribute });
   readonly emptyMessage = input("No results found.");
   /** Any number of choices. See "Multiple" in the class comment. */

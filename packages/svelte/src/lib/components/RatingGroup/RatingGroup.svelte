@@ -1,7 +1,12 @@
 <script lang="ts">
   import { RatingGroup as ArkRatingGroup } from "@ark-ui/svelte";
   import { clsx } from "clsx";
-  import { CONTROL_ICON_SIZE, ratingGroupStyles, type ControlSize } from "@ui-organized/core";
+  import {
+    CONTROL_ICON_SIZE,
+    ratingFormValue,
+    ratingGroupStyles,
+    type ControlSize,
+  } from "@ui-organized/core";
   import Icon from "../Icon/Icon.svelte";
   import FieldError from "../FieldError/FieldError.svelte";
   import type { RatingGroupProps } from "./RatingGroup.types.js";
@@ -12,6 +17,7 @@
   import { keptValue } from "../../internal/kept.svelte.js";
   import { untrack } from "svelte";
   import { formReset, sameValue } from "../../internal/formReset.svelte.js";
+  import { reportableInput } from "../../internal/reportableInput.js";
 
   const DEFAULT_COUNT = 5;
 
@@ -53,6 +59,7 @@
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
   const iconSize = $derived(CONTROL_ICON_SIZE[size as ControlSize]);
+  const hiddenInput = reportableInput("rating-group", '[data-part="item"][tabindex="0"]');
 </script>
 
 <ArkRatingGroup.Root
@@ -109,5 +116,14 @@
   {#if isInvalid && errorMessage}
     <FieldError message={errorMessage} />
   {/if}
-  <ArkRatingGroup.HiddenInput />
+  <!--
+    Empty while unrated, not Ark's -1, so a server never reads it as an answer
+    and `required` blocks the submit; visually hidden rather than `hidden`, so
+    the browser can say why. Focus moves on to the star that takes it.
+  -->
+  <ArkRatingGroup.Context>
+    {#snippet render(api)}
+      <ArkRatingGroup.HiddenInput {...hiddenInput} value={ratingFormValue(api().value)} />
+    {/snippet}
+  </ArkRatingGroup.Context>
 </ArkRatingGroup.Root>

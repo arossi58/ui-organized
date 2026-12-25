@@ -11,6 +11,7 @@ import type { TagsInputProps } from "./TagsInput.types.js";
 import "@ui-organized/core/components/Field/Field.css";
 import "@ui-organized/core/components/TagsInput/TagsInput.css";
 import { glyph } from "../../icons/glyph.js";
+import { reportableInput } from "../../reportableInput.js";
 import { trackFocusModality } from "@ui-organized/core/focus-modality";
 
 // Text fields read pointer vs keyboard for a quiet focus state on click.
@@ -31,6 +32,7 @@ const props = withDefaults(defineProps<TagsInputProps>(), {
   required: undefined,
   disabled: undefined,
   readOnly: undefined,
+  formValue: "text",
 });
 const emit = defineEmits<{
   "update:modelValue": [value: string[]];
@@ -56,9 +58,11 @@ const rootProps = computed(() =>
     required: props.required,
     disabled: props.disabled,
     readOnly: props.readOnly,
-    name: props.name,
+    name: props.formValue === "data" ? undefined : props.name,
   }),
 );
+
+const hiddenInput = reportableInput("tags-input", '[data-part="input"]');
 
 // Written here rather than inline: a Vue template expression cannot carry an
 // object type annotation, and the handler's details argument needs one.
@@ -105,6 +109,22 @@ function onValueChange(details: { value: string[] }) {
     </ArkTagsInput.Control>
     <span v-if="helperText && !isInvalid" class="field__description">{{ helperText }}</span>
     <FieldError v-if="isInvalid && errorMessage" :message="errorMessage" />
-    <ArkTagsInput.HiddenInput />
+    <!--
+      Ark's input carries `required`. Visually hidden rather than `hidden`, so
+      an empty required one can be reported, with focus moving on to the
+      field. With `formValue="data"` it has no name, and each tag is its own
+      entry instead.
+    -->
+    <ArkTagsInput.HiddenInput v-bind="hiddenInput" />
+    <ArkTagsInput.Context v-if="formValue === 'data' && name" v-slot="api">
+      <input
+        v-for="(tag, index) in api.value"
+        :key="`${tag}-${index}`"
+        type="hidden"
+        :name="name"
+        :value="tag"
+        :disabled="disabled"
+      />
+    </ArkTagsInput.Context>
   </ArkTagsInput.Root>
 </template>

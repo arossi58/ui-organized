@@ -48,6 +48,10 @@ export const comboboxUsage: UsageGuide = {
       do: "Write an `emptyMessage` that suggests what to try instead.",
       dont: "Show an empty list, which reads as a broken field rather than a narrow filter.",
     },
+    {
+      do: 'Set `formValue="data"` so a form submits the option\'s value, such as `ca`, rather than its label. It becomes the default in 7.0.',
+      dont: "Look the option up by its label on the server, which breaks as soon as a label is reworded or translated.",
+    },
   ],
   accessibility: [
     "It is a text field with a list attached, so the label belongs on the field itself.",

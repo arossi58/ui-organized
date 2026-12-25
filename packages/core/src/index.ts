@@ -68,6 +68,18 @@ export type {
 export { getPageItems, range, withEllipsisPages } from "./pagination.js";
 export type { Ellipsis, PageItem } from "./pagination.js";
 
+// What form controls submit: `formValue="data"`, the rating's empty value, and
+// the visually-hidden style that lets the browser report a required field.
+export {
+  VISUALLY_HIDDEN_CSS,
+  dateFormValues,
+  numberFormValue,
+  passFocus,
+  ratingFormValue,
+  visuallyHiddenStyle,
+} from "./formValue.js";
+export type { FormValue } from "./formValue.js";
+
 export {
   addDays,
   addMonths,

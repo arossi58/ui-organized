@@ -12,7 +12,7 @@ import {
   afterNextRender,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
-import { editableStyles, type ControlSize } from "@ui-organized/core";
+import { VISUALLY_HIDDEN_CSS, editableStyles, type ControlSize } from "@ui-organized/core";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { UioButton } from "../button/button.js";
@@ -127,7 +127,9 @@ export type EditableSubmitMode = "blur" | "enter" | "both" | "none";
         [id]="partId('input')"
         [attr.aria-labelledby]="label() ? partId('label') : null"
         [attr.name]="name()"
-        [attr.hidden]="inputHidden()"
+        [style]="editing() ? null : hiddenStyle"
+        [attr.tabindex]="editing() ? null : -1"
+        [attr.aria-hidden]="editing() ? null : 'true'"
         [attr.placeholder]="placeholder()"
         [attr.maxlength]="maxLength()"
         [attr.required]="required() ? '' : null"
@@ -139,9 +141,9 @@ export type EditableSubmitMode = "blur" | "enter" | "both" | "none";
         [attr.data-autoresize]="flag(autoResize())"
         [attr.size]="autoResize() ? 1 : null"
         [style.grid-area]="autoResize() ? '1 / 1' : null"
-        [style.visibility]="autoResize() && !editing() ? 'hidden' : null"
         [disabled]="isDisabled()"
         [value]="value()"
+        (focus)="onInputFocus()"
         (input)="onInput($event)"
         (keydown)="onKeydown($event)"
         (blur)="onInputBlur($event)"
@@ -266,16 +268,20 @@ export class UioEditable extends UioPart implements ControlValueAccessor {
   protected readonly editing = signal(false);
   protected readonly empty = computed(() => this.value().trim() === "");
   /**
-   * `hidden` is what swaps the two halves — except with `autoResize`, where they
-   * are stacked in one grid cell and `visibility` does it instead, so the
-   * preview keeps reserving the width the input has to grow into.
+   * `hidden` is what hides the preview while editing — except with
+   * `autoResize`, where the two are stacked in one grid cell and `visibility`
+   * does it instead, so the preview keeps reserving the width the input has to
+   * grow into.
+   *
+   * The input is the form's value, so while the preview shows it is visually
+   * hidden rather than `hidden`, as in the other three libraries: an empty
+   * required one can then be focused by the browser and reported, and that
+   * focus opens it for typing (`onInputFocus`).
    */
   protected readonly previewHidden = computed(() =>
     !this.autoResize() && this.editing() ? "" : null,
   );
-  protected readonly inputHidden = computed(() =>
-    !this.autoResize() && !this.editing() ? "" : null,
-  );
+  protected readonly hiddenStyle = VISUALLY_HIDDEN_CSS;
   /** The placeholder is the preview's own text when there is no value — not a
    *  `::placeholder`, because a span has none. */
   protected readonly previewText = computed(() =>
@@ -340,6 +346,11 @@ export class UioEditable extends UioPart implements ControlValueAccessor {
   protected focusPreview(): void {
     if (this.editing()) return;
     this.el<HTMLElement>("preview")?.focus({ preventScroll: true });
+  }
+
+  /** The browser focusing the visually hidden input, to report it, starts an edit. */
+  protected onInputFocus(): void {
+    if (!this.editing()) this.edit();
   }
 
   /** Public so a caller can start an edit from their own affordance. */

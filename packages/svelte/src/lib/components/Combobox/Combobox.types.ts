@@ -1,4 +1,4 @@
-import type { ControlSize } from "@ui-organized/core";
+import type { FormValue, ControlSize } from "@ui-organized/core";
 export interface ComboboxOption {
   value: string;
   label: string;
@@ -47,6 +47,14 @@ export interface ComboboxProps<M extends boolean = false> {
   disabled?: boolean;
   /** Name attribute for form submission. */
   name?: string;
+  /**
+   * What the form receives on submit. `"text"`, the default, sends what the
+   * input shows, the chosen option's label (`Canada`); `"data"` sends the
+   * option's value (`ca`), or an empty value for none. Multiple mode always
+   * sends one value per choice. `"data"` becomes the default in 7.0.
+   * @default "text"
+   */
+  formValue?: FormValue;
   /** Whether a value is required for form submission. */
   required?: boolean;
   class?: string;

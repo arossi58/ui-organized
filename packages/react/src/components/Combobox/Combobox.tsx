@@ -49,6 +49,7 @@ function ComboboxImpl(props: ComboboxProps) {
   disabled,
   name,
   required,
+  formValue = "text",
   className,
   emptyMessage = "No results found.",
   portalContainer,
@@ -125,7 +126,7 @@ function ComboboxImpl(props: ComboboxProps) {
         disabled={disabled}
         // With multiple, the input holds the query, not the value: each value is
         // submitted as a hidden input instead (see HiddenValues).
-        name={multiple ? undefined : name}
+        name={multiple || formValue === "data" ? undefined : name}
         required={multiple ? undefined : required}
         positioning={{ placement: "bottom-start", gutter: 4, strategy: "fixed", ...containedPositioning }}
       >
@@ -176,6 +177,9 @@ function ComboboxImpl(props: ComboboxProps) {
           </ArkCombobox.Positioner>
         </Portal>
         {multiple && name && <HiddenValues name={name} disabled={disabled} />}
+        {!multiple && formValue === "data" && name && (
+          <HiddenValue name={name} disabled={disabled} />
+        )}
         <MachineReset
           useApi={useComboboxContext}
           root={controlRef}
@@ -343,6 +347,12 @@ function HiddenValues({ name, disabled }: { name: string; disabled?: boolean }) 
       ))}
     </>
   );
+}
+
+/** `formValue="data"`: the chosen option's value, or empty for none. The input keeps `required`. */
+function HiddenValue({ name, disabled }: { name: string; disabled?: boolean }) {
+  const combobox = useComboboxContext();
+  return <input type="hidden" name={name} value={combobox.value[0] ?? ""} disabled={disabled} />;
 }
 
 /**

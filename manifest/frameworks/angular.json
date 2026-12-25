@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-21T17:38:28.759Z",
+  "generatedAt": "2026-12-25T01:20:20.567Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -17988,6 +17988,13 @@
           "description": "A string shows a message; `true` marks the field invalid without one."
         },
         {
+          "name": "formValue",
+          "type": "\"text\" | \"data\"",
+          "required": false,
+          "defaultValue": "text",
+          "description": "What the form receives on submit."
+        },
+        {
           "name": "helperText",
           "type": "string",
           "required": false
@@ -18054,8 +18061,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioCombobox] -->",
-      "propSignatureHash": "sha256:170798c42b473f18",
-      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
+      "propSignatureHash": "sha256:872f74a161ed454a",
+      "lastSyncedAt": "2026-12-25T01:20:20.567Z",
       "status": "draft",
       "referencedTypes": {
         "ComboboxOption": "{ value: string; label: string; disabled?: boolean }"
@@ -18457,6 +18464,13 @@
           "description": "A string shows an error message; `true` marks the field invalid without one."
         },
         {
+          "name": "formValue",
+          "type": "\"text\" | \"data\"",
+          "required": false,
+          "defaultValue": "text",
+          "description": "What the form receives on submit."
+        },
+        {
           "name": "helperText",
           "type": "string",
           "required": false
@@ -18540,8 +18554,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioDatePicker] -->",
-      "propSignatureHash": "sha256:775cd75e92684a50",
-      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
+      "propSignatureHash": "sha256:d3163a4ca3294130",
+      "lastSyncedAt": "2026-12-25T01:20:20.567Z",
       "status": "draft"
     },
     {
@@ -21583,6 +21597,13 @@
           "description": "`Intl.NumberFormat` options — a currency or percent field formats its value."
         },
         {
+          "name": "formValue",
+          "type": "\"text\" | \"data\"",
+          "required": false,
+          "defaultValue": "text",
+          "description": "What the form receives on submit."
+        },
+        {
           "name": "helperText",
           "type": "string",
           "required": false
@@ -21645,8 +21666,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioNumberField] -->",
-      "propSignatureHash": "sha256:4ad27cae2b05e946",
-      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
+      "propSignatureHash": "sha256:abdeba987467dd1d",
+      "lastSyncedAt": "2026-12-25T01:20:20.567Z",
       "status": "draft"
     },
     {
@@ -23895,6 +23916,13 @@
           "description": "A string shows a message; `true` marks the field invalid without one."
         },
         {
+          "name": "formValue",
+          "type": "\"text\" | \"data\"",
+          "required": false,
+          "defaultValue": "text",
+          "description": "What the form receives on submit."
+        },
+        {
           "name": "helperText",
           "type": "string",
           "required": false
@@ -23948,8 +23976,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioTagsInput] -->",
-      "propSignatureHash": "sha256:ba9715f008555af8",
-      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
+      "propSignatureHash": "sha256:271f19f1f6b48216",
+      "lastSyncedAt": "2026-12-25T01:20:20.567Z",
       "status": "draft"
     },
     {

@@ -1,5 +1,4 @@
-import type { FormScenario } from "./scenario.js";
-import { staticScenarios, type BrowserScenario } from "./scenario.js";
+import { staticScenarios, type BrowserScenario, type FormScenario } from "./scenario.js";
 
 /**
  * The stars, and the two attributes that are not the same thing.
@@ -64,11 +63,47 @@ const scenarios: BrowserScenario[] = [
 export default scenarios;
 
 /**
- * Reset brings back the starting value and shows it (#320): the form's own
- * Reset button, after the value was changed, must leave the component showing
- * and sending what it started with.
+ * An unset rating sends an empty value rather than -1 (or 0), which a server
+ * would read as an answer, and a required one blocks the submit until it is
+ * rated, with the browser's message pointing at the stars.
  */
 export const forms: FormScenario[] = [
+  {
+    component: "RatingGroup",
+    name: "unset, submitted",
+    props: { name: "rating", label: "Rating" },
+    steps: [{ do: "submit" }],
+    expect: { entries: [["rating", ""]], submitted: 1 },
+  },
+  {
+    component: "RatingGroup",
+    name: "required and unset, submitted",
+    props: { name: "rating", label: "Rating", required: true },
+    steps: [{ do: "submit" }],
+    expect: {
+      entries: [["rating", ""]],
+      valid: false,
+      submitted: 0,
+      reportable: true,
+      focus: "span[data-part=item]",
+    },
+  },
+  {
+    component: "RatingGroup",
+    name: "required, rated from the keyboard, submitted",
+    props: { name: "rating", label: "Rating", required: true },
+    steps: [
+      { do: "press", key: "Tab" },
+      { do: "press", key: "End" },
+      { do: "wait", target: '[data-part="item"][aria-posinset="5"][data-checked]' },
+      { do: "submit" },
+    ],
+    expect: { entries: [["rating", "5"]], valid: true, submitted: 1 },
+  },
+  // Reset brings back the starting value and shows it (#320): the form's own
+  // Reset button, after the value was changed, must leave the component showing
+  // and sending what it started with.
+  //
   {
     component: "RatingGroup",
     name: "changed, then reset",

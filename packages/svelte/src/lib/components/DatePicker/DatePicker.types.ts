@@ -1,4 +1,4 @@
-import type { ControlSize } from "@ui-organized/core";
+import type { FormValue, ControlSize } from "@ui-organized/core";
 
 export interface DatePickerProps {
   /** Accessible label rendered above the control. */
@@ -48,6 +48,14 @@ export interface DatePickerProps {
   readOnly?: boolean;
   /** Form field name for the hidden input. */
   name?: string;
+  /**
+   * What the form receives on submit. `"text"`, the default, sends what the
+   * field shows, such as `03/14/2026`; `"data"` sends ISO dates, `2026-03-14`:
+   * one entry for a single date (empty for none), start then end for a range,
+   * one per date in multiple mode.
+   * @default "text"
+   */
+  formValue?: FormValue;
   /**
    * DOM element to portal the calendar surface into. Defaults to `document.body`.
    *

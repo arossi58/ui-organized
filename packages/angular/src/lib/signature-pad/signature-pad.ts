@@ -13,7 +13,13 @@ import {
   type Signal,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
-import { signaturePadStyles, type ControlSize, type SignaturePadVariants } from "@ui-organized/core";
+import {
+  VISUALLY_HIDDEN_CSS,
+  passFocus,
+  signaturePadStyles,
+  type ControlSize,
+  type SignaturePadVariants,
+} from "@ui-organized/core";
 import { UioPart, stateFlag } from "../part.js";
 import { UioButton } from "../button/button.js";
 import { UioFieldError } from "../field-error/field-error.js";
@@ -210,13 +216,17 @@ export function signatureDataUrl(
     <!--
       The paths, not a raster. They are lossless, resolution independent and
       deterministic; reach for the PNG through "drawEnd", whose details carry
-      "getDataUrl". Not a hidden input in the CSS sense — "hidden" is the real
-      attribute, which is what the other three render.
+      "getDataUrl". Visually hidden and writable, as in the other three: read
+      only takes it out of validation, so required never blocked an empty pad,
+      and the hidden attribute would block it with no message. Focus moves on
+      to the pad.
     -->
     <input
       type="text"
-      hidden
-      readonly
+      tabindex="-1"
+      aria-hidden="true"
+      [attr.style]="hiddenStyle"
+      (focus)="passFocusOn($event)"
       [id]="partId('input')"
       [attr.name]="name()"
       [attr.required]="required() ? '' : null"
@@ -266,6 +276,12 @@ export class UioSignaturePad extends UioPart implements ControlValueAccessor {
   );
   override readonly readOnly = input(false, { transform: booleanAttribute });
   readonly name = input<string | undefined>(undefined);
+
+  protected readonly hiddenStyle = VISUALLY_HIDDEN_CSS;
+
+  protected passFocusOn(event: FocusEvent): void {
+    passFocus(event.currentTarget as Element, this.scope, '[data-part="control"]');
+  }
 
   /** Fires continuously while a stroke is being drawn. */
   readonly draw = output<string[]>();

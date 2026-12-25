@@ -2,7 +2,7 @@
 import { computed, useAttrs, onMounted } from "vue";
 import { Editable as ArkEditable, useEditableContext } from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { OMIT_ARIA, editableStyles } from "@ui-organized/core";
+import { OMIT_ARIA, editableStyles, visuallyHiddenStyle } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
 import { MachineReset, machineReset } from "../../formReset.js";
 import Button from "../Button/Button.vue";
@@ -114,10 +114,29 @@ const reset = machineReset(useEditableContext, (api) => {
         An object, not `:aria-labelledby="label ? undefined : …"`: Vue passes an
         explicit undefined through and it would drop the label's id too.
       -->
-      <ArkEditable.Input
-        class="editable__input"
-        v-bind="label ? {} : { 'aria-labelledby': OMIT_ARIA }"
-      />
+      <!--
+        The input is the form's value, and Ark hides it while the preview
+        shows, so an empty required one blocked the submit with no message.
+        Visually hidden instead, the browser can focus it, and that focus opens
+        it for typing, with the message on it.
+      -->
+      <ArkEditable.Context v-slot="api">
+        <ArkEditable.Input
+          class="editable__input"
+          v-bind="{
+            ...(label ? {} : { 'aria-labelledby': OMIT_ARIA }),
+            ...(api.editing
+              ? {}
+              : {
+                  hidden: false,
+                  tabindex: -1,
+                  'aria-hidden': 'true',
+                  style: { ...visuallyHiddenStyle, visibility: 'visible' },
+                  onFocus: () => api.edit(),
+                }),
+          }"
+        />
+      </ArkEditable.Context>
     </ArkEditable.Area>
     <!--
       Ark keeps the edit trigger and the submit/cancel pair mounted in opposite

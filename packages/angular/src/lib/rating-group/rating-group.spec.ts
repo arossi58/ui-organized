@@ -50,7 +50,8 @@ describe("UioRatingGroup", () => {
     const items = () => [...host.querySelectorAll<HTMLElement>('[data-part="item"]')];
     /** Star numbers are one-based, so an item is addressed the way ARIA names it. */
     const star = (index: number) => items()[index - 1]!;
-    const hidden = () => host.querySelector<HTMLInputElement>("input[hidden]")!;
+    /** The form's field, visually hidden rather than `hidden`. */
+    const hidden = () => host.querySelector<HTMLInputElement>('input[type="text"]')!;
     const checked = () =>
       items()
         .filter((item) => item.hasAttribute("data-checked"))
@@ -146,10 +147,11 @@ describe("UioRatingGroup", () => {
   });
 
   it("keeps the first star checked while empty, so the group has a tab stop", () => {
-    const { checked, highlighted, hidden } = render({ count: 5 });
-    // No rating is -1, not 0 — and nothing is filled, even though one star
-    // reports itself checked for the roving tab index.
-    expect(hidden().value).toBe("-1");
+    const { component, checked, highlighted, hidden } = render({ count: 5 });
+    // No rating submits as empty, not -1 or 0 — and nothing is filled, even
+    // though one star reports itself checked for the roving tab index.
+    expect(component.value()).toBe(-1);
+    expect(hidden().value).toBe("");
     expect(checked()).toEqual([1]);
     expect(highlighted()).toEqual([]);
   });

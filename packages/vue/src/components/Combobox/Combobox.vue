@@ -37,6 +37,7 @@ const props = withDefaults(defineProps<ComboboxProps>(), {
   defaultOpen: undefined,
   disabled: undefined,
   required: undefined,
+  formValue: "text",
 });
 const emit = defineEmits<{
   "update:modelValue": [value: string];
@@ -89,7 +90,7 @@ const rootProps = computed(() =>
     defaultOpen: props.defaultOpen,
     disabled: props.disabled,
     // Multiple submits its own hidden inputs; the text box holds the query.
-    name: props.multiple ? undefined : props.name,
+    name: props.multiple || props.formValue === "data" ? undefined : props.name,
     required: props.multiple ? undefined : props.required,
   }),
 );
@@ -215,6 +216,10 @@ const reset = machineReset(useComboboxContext, (api) => {
         </ArkCombobox.Positioner>
       </Teleport>
       <ComboboxMultiParts v-if="multiple && name" part="values" :name="name" :disabled="disabled" />
+      <!-- `formValue="data"`: the chosen option's value, or empty for none. The input keeps `required`. -->
+      <ArkCombobox.Context v-if="!multiple && formValue === 'data' && name" v-slot="api">
+        <input type="hidden" :name="name" :value="api.value[0] ?? ''" :disabled="disabled" />
+      </ArkCombobox.Context>
     </ArkCombobox.Root>
     <Field.HelperText v-if="helperText && !isInvalid" class="field__description">
       {{ helperText }}
