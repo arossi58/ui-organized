@@ -131,7 +131,17 @@ export async function mountScenario(
         // See the step's own comment: no fling, so the distance alone decides.
         await page.waitForTimeout(DRAG_HOLD_MS);
         await page.mouse.up();
-      }
+      } else if (step.do === "clipboard")
+        await page.evaluate((succeed) => {
+          const writeText = () =>
+            succeed
+              ? Promise.resolve()
+              : Promise.reject(new DOMException("Write permission denied.", "NotAllowedError"));
+          Object.defineProperty(navigator, "clipboard", {
+            configurable: true,
+            value: { writeText },
+          });
+        }, step.writes === "succeed");
       // Short, so a state that never arrives reports as itself rather than as
       // the whole test running out of time 25 seconds later.
       else await page.locator(step.target).first().waitFor({ state: "attached", timeout: 5_000 });

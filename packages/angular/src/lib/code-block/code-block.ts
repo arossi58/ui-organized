@@ -8,6 +8,7 @@ import {
   effect,
   inject,
   input,
+  output,
 } from "@angular/core";
 import { clsx } from "clsx";
 import {
@@ -91,6 +92,7 @@ export class UioCodeBlockLineHtml {
             [value]="code()"
             [copyLabel]="copyLabel()"
             [copiedLabel]="copiedLabel()"
+            (copyError)="copyError.emit($event)"
           ></div>
         }
       </div>
@@ -128,6 +130,8 @@ export class UioCodeBlock {
   readonly copyable = input(true, { transform: booleanAttribute });
   readonly copyLabel = input("Copy");
   readonly copiedLabel = input("Copied");
+  /** The reason a copy failed, such as a browser refusing clipboard access. */
+  readonly copyError = output<unknown>();
 
   protected readonly NEWLINE = "\n";
   protected readonly titleClass = clsx("code-block__title", CODE_BLOCK_TITLE_CLASS);

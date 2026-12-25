@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-21T17:38:28.759Z",
+  "generatedAt": "2026-12-25T04:29:07.524Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -17577,10 +17577,16 @@
           "description": "Accessible label text rendered above the control."
         },
         {
+          "name": "onCopyError",
+          "type": "(error: unknown) => void",
+          "required": false,
+          "description": "Called with the reason when a copy fails, such as a browser refusing clipboard access."
+        },
+        {
           "name": "onStatusChange",
           "type": "(copied: boolean) => void",
           "required": false,
-          "description": "Called when the copied state changes."
+          "description": "Called with `true` each time a copy succeeds."
         },
         {
           "name": "size",
@@ -17611,8 +17617,8 @@
         }
       ],
       "usageSnippet": "<Clipboard value={/* string */} />",
-      "propSignatureHash": "sha256:3e05d94a411b2b80",
-      "lastSyncedAt": "2026-11-09T18:50:58.301Z",
+      "propSignatureHash": "sha256:94f7fa9002c64825",
+      "lastSyncedAt": "2026-12-25T04:29:07.524Z",
       "status": "draft"
     },
     {
@@ -17695,6 +17701,12 @@
           "description": "Scroll the code past this height: a number of pixels, or any CSS length."
         },
         {
+          "name": "onCopyError",
+          "type": "(error: unknown) => void",
+          "required": false,
+          "description": "Called with the reason when a copy fails, such as a browser refusing clipboard access."
+        },
+        {
           "name": "title",
           "type": "string",
           "required": false,
@@ -17716,8 +17728,8 @@
         }
       ],
       "usageSnippet": "<CodeBlock code={/* string */} />",
-      "propSignatureHash": "sha256:cc9a1536a03f7867",
-      "lastSyncedAt": "2026-11-26T13:45:39.535Z",
+      "propSignatureHash": "sha256:d08a474afc49c9a0",
+      "lastSyncedAt": "2026-12-25T04:29:07.524Z",
       "status": "draft",
       "referencedTypes": {
         "CodeHighlighter": "(code: string, language?: string) => string",

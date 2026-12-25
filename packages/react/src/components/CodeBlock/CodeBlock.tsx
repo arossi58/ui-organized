@@ -31,6 +31,7 @@ export function CodeBlock({
   copyable = true,
   copyLabel = "Copy",
   copiedLabel = "Copied",
+  onCopyError,
   className,
   ...props
 }: CodeBlockProps) {
@@ -65,6 +66,7 @@ export function CodeBlock({
               value={code}
               copyLabel={copyLabel}
               copiedLabel={copiedLabel}
+              onCopyError={onCopyError}
             />
           )}
         </div>
