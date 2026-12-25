@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-22T20:47:02.873Z",
+  "syncedAt": "2026-12-25T06:49:07.754Z",
   "projectUrl": "https://github.com/users/arossi58/projects/2",
   "doneOverflowUrl": "https://github.com/users/arossi58/projects/2/views/1?filterQuery=status%3ADone",
   "columns": [
@@ -65,6 +65,20 @@
           "labels": [
             "bug"
           ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTrXxQ",
+          "title": "Combobox is slow to open with thousands of options, mostly in Svelte and Vue",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/283",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTrXyE",
+          "title": "LineChart slows down faster than its data grows",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/284",
+          "labels": []
         },
         {
           "id": "PVTI_lAHOAd2RT84BaZqpzhTsGtc",
