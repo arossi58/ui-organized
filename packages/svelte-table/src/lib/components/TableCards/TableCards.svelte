@@ -7,9 +7,11 @@
   all keep working, because they are table state rather than table markup.
 -->
 <script lang="ts">
+  import { onMount } from "svelte";
   import { clsx } from "clsx";
-  import { cardFieldOrder } from "@ui-organized/table-core";
+  import { cardFieldOrder, hasHeightCap } from "@ui-organized/table-core";
   import { getTable } from "../../core/tableContext.js";
+  import { warnVirtualWithoutCap } from "../../core/virtualCapWarning.js";
   import { elementRef } from "../../core/elementRef.js";
   import { TableEmpty } from "../TableStates/index.js";
   import TableCard from "./TableCard.svelte";
@@ -23,6 +25,7 @@
     table.virtual.enabled ? table.virtual.spacers : { top: 0, bottom: 0 },
   );
   const cap = $derived(table.options.maxHeight);
+  onMount(() => warnVirtualWithoutCap(table.virtual.virtualizer, table.options.virtual, hasHeightCap(cap)));
   const style = $derived(
     cap === undefined
       ? undefined
@@ -48,6 +51,14 @@
       <li class="data-table__card-spacer" aria-hidden="true" style={`height: ${spacers.top}px`}></li>
     {/if}
     {#each renderRows as entry (entry.row.id)}
+      <!-- The hole before a focused card kept rendered off screen (#285). -->
+      {#if entry.gapBefore > 0}
+        <li
+          class="data-table__card-spacer"
+          aria-hidden="true"
+          style={`height: ${entry.gapBefore}px`}
+        ></li>
+      {/if}
       <TableCard row={entry.row} index={entry.index} {fields} />
     {/each}
     {#if spacers.bottom > 0}

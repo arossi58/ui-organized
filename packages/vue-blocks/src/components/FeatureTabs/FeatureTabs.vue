@@ -10,7 +10,7 @@
   React's FeatureTabs renders the same markup.
 -->
 <script setup lang="ts">
-import { computed, h, markRaw, ref, useAttrs, useId, type FunctionalComponent } from "vue";
+import { computed, h, ref, useAttrs, useId, type FunctionalComponent } from "vue";
 import { Accordion, Icon, Tabs } from "@ui-organized/vue";
 import {
   blockFeatureTabsStyles,
@@ -20,6 +20,7 @@ import {
 import { hostAttrs, namedByCaller } from "../../internal/host.js";
 import BlockHeader from "../../internal/BlockHeader.vue";
 import BlockLink from "../../internal/BlockLink.vue";
+import { keyedParts } from "../../internal/keyed.js";
 import Section from "../Section/Section.vue";
 import type { FeatureTabsItem, FeatureTabsProps } from "../../types.js";
 import { useBlockSlots, type BlockSlots } from "../../internal/slots.js";
@@ -88,10 +89,14 @@ const media = (item: FeatureTabsItem, index: number, key?: number) =>
       ])
     : null;
 
-const tabs = computed(() =>
-  props.items.map((item, index) => {
-    const Label: FunctionalComponent = () => label(item);
-    const Panel: FunctionalComponent = () =>
+// Each item's parts are kept by its place, as the Tabs and the Accordion key
+// them, so equal items in new objects redraw the parts and remount nothing.
+const tabParts = keyedParts(
+  () => props.items,
+  (_, index) => String(index),
+  {
+    label,
+    panel: (item, index) =>
       h("div", { class: "block-feature-tabs__panel" }, [
         h("div", { class: "block-feature-tabs__text" }, [
           item.title != null
@@ -111,15 +116,23 @@ const tabs = computed(() =>
           action(item),
         ]),
         media(item, index),
-      ]);
-    return { value: String(index), label: markRaw(Label), content: markRaw(Panel) };
-  }),
+      ]),
+  },
+);
+const tabs = computed(() =>
+  tabParts.value.map(({ index, parts }) => ({
+    value: String(index),
+    label: parts.label,
+    content: parts.panel,
+  })),
 );
 
-const accordionItems = computed(() =>
-  props.items.map((item, index) => {
-    const Title: FunctionalComponent = () => label(item);
-    const Panel: FunctionalComponent = () =>
+const accordionParts = keyedParts(
+  () => props.items,
+  (_, index) => String(index),
+  {
+    title: label,
+    panel: (item, index) =>
       h("div", { class: "block-feature-tabs__panel" }, [
         item.description != null
           ? h(
@@ -130,9 +143,15 @@ const accordionItems = computed(() =>
           : null,
         action(item),
         media(item, index),
-      ]);
-    return { value: String(index), title: markRaw(Title), content: markRaw(Panel) };
-  }),
+      ]),
+  },
+);
+const accordionItems = computed(() =>
+  accordionParts.value.map(({ index, parts }) => ({
+    value: String(index),
+    title: parts.title,
+    content: parts.panel,
+  })),
 );
 // The column beside the accordion: the open item's media, drawn afresh when
 // the selection changes.

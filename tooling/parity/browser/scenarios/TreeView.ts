@@ -136,6 +136,43 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: ["#mount"],
   },
+  {
+    // Type-ahead focuses the next *visible* node starting with the letter:
+    // util.ts is inside lib, which is closed, so "l" finds lib itself.
+    component: "TreeView",
+    name: "type-ahead: a letter focuses the next visible match",
+    props: { items, label, defaultExpandedValue: ["src"] },
+    steps: [
+      { do: "press", key: "Tab" },
+      { do: "awaitFocus", target: branchControl },
+      { do: "press", key: "l" },
+      { do: "awaitFocus", target: `${branchControl}[data-value="lib"]` },
+      { do: "wait", target: `${branchControl}[data-value="lib"][data-focus]` },
+    ],
+    regions: ["#mount"],
+  },
+  {
+    // Zag searches every visible node, disabled ones included, so a typed
+    // letter can land on a disabled node.
+    component: "TreeView",
+    name: "type-ahead: a letter can focus a disabled node",
+    props: {
+      items: [
+        { id: "alpha", label: "Alpha" },
+        { id: "omega", label: "Omega", disabled: true },
+        { id: "zeta", label: "Zeta" },
+      ],
+      label,
+    },
+    steps: [
+      { do: "press", key: "Tab" },
+      { do: "awaitFocus", target: `${part("tree-view", "item")}[data-value="alpha"]` },
+      { do: "press", key: "o" },
+      { do: "awaitFocus", target: `${part("tree-view", "item")}[data-value="omega"]` },
+      { do: "wait", target: `${part("tree-view", "item")}[data-value="omega"][data-focus]` },
+    ],
+    regions: ["#mount"],
+  },
 ];
 
 export default scenarios;

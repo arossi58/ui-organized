@@ -42,6 +42,11 @@
       "import": "./dist/focus-modality.mjs",
       "require": "./dist/focus-modality.js"
     },
+    "./inline-scroll": {
+      "types": "./dist/inline-scroll.d.ts",
+      "import": "./dist/inline-scroll.mjs",
+      "require": "./dist/inline-scroll.js"
+    },
     "./chat": {
       "types": "./dist/chat.d.ts",
       "import": "./dist/chat.mjs",

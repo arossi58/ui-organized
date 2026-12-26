@@ -106,3 +106,25 @@
   font-size: var(--type-size-body-large);
   line-height: var(--type-leading-body-large);
 }
+
+/* ─── Forced colors ───────────────────────────────────────────────────────────
+   Windows high contrast repaints every background in Canvas, and the pill is
+   the only thing that says which segment is chosen, so the choice vanished. A
+   system color is left as written: the pill takes Highlight and the label on
+   it HighlightText, the pair the system itself uses for a selection. The label
+   opts out of forcing, or the browser lays a Canvas backplate behind its text
+   and HighlightText on Canvas disappears. */
+
+@media (forced-colors: active) {
+  .segmented__indicator {
+    background-color: Highlight;
+  }
+
+  .segmented__item[data-state="checked"] {
+    color: HighlightText;
+  }
+
+  .segmented__item[data-state="checked"] .segmented__item-text {
+    forced-color-adjust: none;
+  }
+}

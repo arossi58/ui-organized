@@ -72,12 +72,22 @@ describe("variables.css", () => {
     expect(inverseLight).toBeDefined();
   });
 
-  it("repeats each mode block exactly, plus its color-scheme", () => {
+  it("repeats each mode block exactly, color-scheme included", () => {
     expect(inverseDark!.get("color-scheme")).toBe("dark");
     expect(inverseLight!.get("color-scheme")).toBe("light");
-    const strip = (m: Map<string, string>) => new Map([...m].filter(([k]) => k !== "color-scheme"));
-    expect(strip(inverseDark!)).toEqual(dark);
-    expect(strip(inverseLight!)).toEqual(light);
+    expect(inverseDark).toEqual(dark);
+    expect(inverseLight).toEqual(light);
+  });
+
+  // Without it, scrollbars, form controls, autofill and native date pickers
+  // stay light on a dark page (#235).
+  it("gives each mode block, and the bare dark :root, its color-scheme", () => {
+    expect(dark.get("color-scheme")).toBe("dark");
+    expect(light.get("color-scheme")).toBe("light");
+    const root = css.indexOf("\n:root {\n  color-scheme: dark;\n}");
+    expect(root).toBeGreaterThan(-1);
+    // Ahead of the mode blocks, which tie with it and must win on order.
+    expect(root).toBeLessThan(css.indexOf('\n[data-theme="light"] {'));
   });
 
   it("puts the inverse blocks after the mode blocks, so they win on order at equal weight", () => {

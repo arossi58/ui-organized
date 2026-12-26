@@ -186,6 +186,48 @@ describe("UioEditable", () => {
     expect(component.value()).toBe("Vinny");
   });
 
+  /**
+   * Safari focuses no button on a click, so the blur says nothing about where
+   * focus went (#309). The press on the control comes first, as in a browser.
+   */
+  it.each([
+    ["blur", "cancel-trigger", "Vinny"],
+    ["both", "cancel-trigger", "Vinny"],
+    ["enter", "submit-trigger", "Tony"],
+    ["none", "submit-trigger", "Tony"],
+  ])("in %s mode, a click on %s that focuses nothing leaves %s", (submitMode, part, kept) => {
+    const { component, preview, trigger, typeInto, blur, click } = render({
+      value: "Vinny",
+      activationMode: "click",
+      showControls: true,
+      submitMode,
+    });
+    click(preview());
+    typeInto("Tony");
+    const button = trigger(part)!;
+    button.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    blur(null);
+    click(button);
+    expect(component.value()).toBe(kept);
+  });
+
+  it("still counts a blur that no press on the controls caused", async () => {
+    const { component, preview, trigger, typeInto, blur, click, editing } = render({
+      value: "Vinny",
+      activationMode: "click",
+      showControls: true,
+      submitMode: "blur",
+    });
+    click(preview());
+    // A press that came to nothing, such as one dragged off the button.
+    trigger("cancel-trigger")!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve));
+    typeInto("Tony");
+    blur(null);
+    expect(editing()).toBe(false);
+    expect(component.value()).toBe("Tony");
+  });
+
   it("swaps the three control buttons by hidden alone", () => {
     const { preview, trigger, click } = render({
       value: "Vinny",

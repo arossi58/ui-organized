@@ -34,7 +34,7 @@ import { BlockHeading } from "./block-heading";
 import {
   UioBlockLink,
   UioBlockLinkButton,
-  blockLinkEntries,
+  blockLinkList,
   type BlockLinkEntry,
 } from "./block-link";
 import { TitledBlockSection } from "./block-section";
@@ -100,6 +100,10 @@ interface GroupEntry {
  */
 @Component({
   selector: "[uioCareers]",
+  host: {
+    // `align` is an input; left as an attribute it right-aligns a div's text (#293).
+    "[attr.align]": "null",
+  },
   standalone: true,
   imports: [
     BlockHeading,
@@ -307,15 +311,19 @@ interface GroupEntry {
                     </div>
                     @if (entry.job.location != null || entry.job.type != null) {
                       <ul class="block-careers__facts text-default-body-medium">
+                        <!-- [textContent]: a space around the text would sit before the dot
+                             between facts (#292). See Events. -->
                         @if (entry.job.location != null) {
-                          <li class="block-careers__fact block-careers__fact--location">
-                            {{ entry.job.location }}
-                          </li>
+                          <li
+                            class="block-careers__fact block-careers__fact--location"
+                            [textContent]="entry.job.location"
+                          ></li>
                         }
                         @if (entry.job.type != null) {
-                          <li class="block-careers__fact block-careers__fact--type">
-                            {{ entry.job.type }}
-                          </li>
+                          <li
+                            class="block-careers__fact block-careers__fact--type"
+                            [textContent]="entry.job.type"
+                          ></li>
                         }
                       </ul>
                     }
@@ -440,20 +448,21 @@ export class UioCareers extends TitledBlockSection {
       .map((tab) => ({ ...tab, content: tab.value === selected ? openings : undefined }));
   });
 
-  /** Every job with its key and its link, by the job it was built from. */
-  private readonly entries = computed(() => {
+  /** Every job with its key and its link, kept by that key, by the job it was built from. */
+  private readonly entries = blockLinkList(this.injector, (entry) => {
     const entries = new Map<CareersJob, JobEntry>();
     this.jobs().forEach((job, index) => {
+      const key = careersJobKey(job) || String(index);
       entries.set(job, {
-        key: careersJobKey(job) || String(index),
+        key,
         job,
         link:
           job.href != null
-            ? blockLinkEntries(
-                [{ id: job.id, label: job.title, href: job.href, onClick: job.onClick }],
-                this.injector,
+            ? entry(
+                key,
+                { id: job.id, label: job.title, href: job.href, onClick: job.onClick },
                 { className: "block-careers__link" },
-              )[0]
+              )
             : undefined,
       });
     });

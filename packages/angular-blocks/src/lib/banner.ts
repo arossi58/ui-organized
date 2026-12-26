@@ -26,7 +26,7 @@ import {
   type BlockWidth,
 } from "@ui-organized/blocks-core";
 import { BlockCountdown, blockCountdownClock } from "./block-countdown";
-import { UioBlockLink, UioBlockLinkButton, blockLinkEntries } from "./block-link";
+import { UioBlockLink, UioBlockLinkButton, blockLinkList } from "./block-link";
 import type { BannerCountdown, BannerTone, BlockHeadingLevel, BlockLink } from "./types";
 
 /**
@@ -107,14 +107,13 @@ import type { BannerCountdown, BannerTone, BlockHeadingLevel, BlockLink } from "
               </p>
             }
           </div>
-          @if (countdown() != null && clock.remaining() !== 0) {
+          @if (countdown() != null && !clock.ended()) {
             <div
               uioBlockCountdown
               class="block-banner__countdown"
               [placeholderClass]="'block-banner__placeholder'"
               [clock]="clock"
               [size]="timerSize()"
-              (complete)="countdownComplete.emit()"
             ></div>
           }
           @if (actionEntry(); as link) {
@@ -242,13 +241,10 @@ export class UioBanner {
     return blockToneAttributes(tone === "brand" ? "default" : tone)["data-tone"];
   });
 
-  protected readonly actionEntry = computed(() => {
+  protected readonly actionEntry = blockLinkList(this.injector, (entry) => {
     const action = this.action();
     return action
-      ? blockLinkEntries([action], this.injector, {
-          intent: "link",
-          size: this.card() ? "md" : "sm",
-        })[0]
+      ? entry("action", action, { intent: "link", size: this.card() ? "md" : "sm" })
       : undefined;
   });
 

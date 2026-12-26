@@ -62,6 +62,14 @@
       <tr {...svelteProps(props.row)}><td {...svelteProps(props.cell)}></td></tr>
     {/if}
     {#each renderRows as entry (entry.row.id)}
+      <!--
+        The hole between a focused row kept rendered off screen and the rows on
+        screen (#285). Inside the keyed block, so nothing remounts when it opens.
+      -->
+      {#if entry.gapBefore > 0}
+        {@const props = spacerProps(entry.gapBefore)}
+        <tr {...svelteProps(props.row)}><td {...svelteProps(props.cell)}></td></tr>
+      {/if}
       <TableRow
         row={entry.row}
         index={entry.index}

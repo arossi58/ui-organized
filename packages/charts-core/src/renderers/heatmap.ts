@@ -34,7 +34,7 @@ import type { ChartDatum, ChartIndexFormat } from "../types.js";
 import { PlacedTooltip } from "./held-tooltip.js";
 import { markActive } from "./mark-state.js";
 import { build_, duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
-import { SIDE_BY_SIDE_THINNING, stackedLabelThinning } from "./category-labels.js";
+import { SIDE_BY_SIDE_THINNING, categoryTicks, stackedLabelThinning } from "./category-labels.js";
 
 export interface HeatmapChartSpec extends ChartSpecBase {
   kind: "heatmap";
@@ -208,13 +208,13 @@ function buildHeatmap(element: HTMLElement, spec: HeatmapChartSpec): HeatmapBuil
       ...category,
       ...SIDE_BY_SIDE_THINNING,
       tickFormat: (i: number) => columnText(Math.round(i)),
-      tickValues: layout.columns.map((_, i) => i),
+      tickValues: categoryTicks(layout.columns.length, SIDE_BY_SIDE_THINNING),
     },
     yAxis: {
       ...category,
       ...rowThinning,
       tickFormat: (i: number) => rowText(Math.round(i)),
-      tickValues: layout.rows.map((_, i) => i),
+      tickValues: categoryTicks(layout.rows.length, rowThinning),
       // As on horizontal bars: a long row name wraps at a width in ems of the
       // axis labels, instead of Unovis measuring it short and cutting it off.
       tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize),

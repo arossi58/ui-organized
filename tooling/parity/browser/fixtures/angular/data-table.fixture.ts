@@ -1,10 +1,10 @@
 import { Component } from "@angular/core";
 import { UioDataTable, type TableColumn } from "@ui-organized/angular-table";
 import {
-  MEMBERS,
   MEMBER_DETAIL,
   columnsFor,
   memberRowId,
+  membersFor,
   type ColumnSet,
   type Member,
 } from "../../../src/fixtures/tableFixture.js";
@@ -38,7 +38,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [pageSize]="p['pageSize']"
       [searchable]="p['searchable'] ?? true"
       [loading]="!!p['loading']"
-      [virtual]="p['virtual'] ?? true"
+      [virtual]="p['virtual']"
       [maxHeight]="p['maxHeight']"
       [empty]="p['empty']"
       [rowActions]="rowActions"
@@ -56,7 +56,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
 export class DataTableFixture {
   protected readonly p = parityProps();
   protected readonly rowId = memberRowId;
-  protected readonly data = (this.p["noData"] ? [] : MEMBERS) as Member[];
+  protected readonly data = membersFor(this.p) as Member[];
   protected readonly columns = columnsFor(
     this.p["columnSet"] as ColumnSet,
   ) as unknown as TableColumn<Member>[];

@@ -2,8 +2,9 @@ import { Fragment, useMemo, type CSSProperties } from "react";
 import { clsx } from "clsx";
 import { flexRender } from "@tanstack/react-table";
 import { Checkbox } from "@ui-organized/react";
-import { cardFieldOrder, type RowData } from "@ui-organized/table-core";
+import { cardFieldOrder, hasHeightCap, type RowData } from "@ui-organized/table-core";
 import { useTableContext } from "../../core/TableContext.js";
+import { useVirtualCapWarning } from "../../core/virtualCapWarning.js";
 import { TableRowActions } from "../TableRowActions/index.js";
 import { TableEmpty } from "../TableStates/index.js";
 import type { TableCardProps, TableCardsProps } from "./TableCards.types.js";
@@ -22,6 +23,7 @@ export function TableCards({ className }: TableCardsProps) {
   const fields = useMemo(() => cardFieldOrder(options.columns), [options.columns]);
   const spacers = virtual.enabled ? virtual.spacers : { top: 0, bottom: 0 };
   const cap = options.maxHeight;
+  useVirtualCapWarning(virtual.virtualizer, options.virtual, hasHeightCap(cap));
 
   if (renderRows.length === 0) {
     return (
@@ -56,15 +58,26 @@ export function TableCards({ className }: TableCardsProps) {
           style={{ height: spacers.top }}
         />
       )}
-      {renderRows.map(({ row, index }) => (
+      {renderRows.flatMap(({ row, index, gapBefore }) => [
+        // See `TableBody`: the hole before a focused card kept off screen.
+        ...(gapBefore > 0
+          ? [
+              <li
+                key={`gap:${row.id}`}
+                className="data-table__card-spacer"
+                aria-hidden="true"
+                style={{ height: gapBefore }}
+              />,
+            ]
+          : []),
         <TableCard
           key={row.id}
           row={row}
           index={index}
           fields={fields}
           measureElement={virtual.enabled ? virtual.virtualizer.measureElement : undefined}
-        />
-      ))}
+        />,
+      ])}
       {spacers.bottom > 0 && (
         <li
           className="data-table__card-spacer"

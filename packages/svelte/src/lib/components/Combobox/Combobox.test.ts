@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeAll } from "vitest";
-import { render } from "@testing-library/svelte";
+import { describe, it, expect, beforeAll, beforeEach, afterEach } from "vitest";
+import { cleanup, render } from "@testing-library/svelte";
 import { tick } from "svelte";
 import Combobox from "./Combobox.svelte";
 import type { ComboboxOption } from "./Combobox.types.js";
@@ -98,5 +98,85 @@ describe("Combobox options that load after the value", () => {
     // rebuilds the list every render — must not put the label back.
     await load(FRUIT.map((option) => ({ ...option })));
     expect(input.value).toBe("ch");
+  });
+});
+
+describe("Combobox with more matches than it draws (#283)", () => {
+  /** Option 1 … Option 150: "Option 14" matches eleven of them. */
+  const MANY: ComboboxOption[] = Array.from({ length: 150 }, (_, i) => ({
+    value: `v${i}`,
+    label: `Option ${i + 1}`,
+  }));
+  const items = () => [...document.querySelectorAll<HTMLElement>('[data-part="item"]')];
+  const more = () => document.querySelector(".combobox-popup__more");
+  // The lists are portalled to the body, so each test starts and ends with none.
+  beforeEach(() => cleanup());
+  afterEach(() => cleanup());
+
+  async function show(props: Record<string, unknown>) {
+    const view = render(Combobox, { props: { label: "Pick", options: MANY, ...props } });
+    await settle();
+    const input = view.container.querySelector<HTMLInputElement>('[data-part="input"]')!;
+    const type = async (text: string) => {
+      input.focus();
+      input.value = text;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await settle();
+    };
+    return { container: view.container, input, type };
+  }
+
+  it("draws the first hundred, then a row that says to keep typing", async () => {
+    await show({ defaultOpen: true });
+    expect(items()).toHaveLength(100);
+    expect(items()[99]?.dataset.value).toBe("v99");
+    expect(more()?.textContent?.trim()).toBe("Keep typing to see more results.");
+    expect(more()?.getAttribute("role")).toBe("presentation");
+    expect(more()?.previousElementSibling).toBe(items()[99]);
+  });
+
+  it("drops the row once typing narrows the matches below the cap", async () => {
+    const { type } = await show({});
+    await type("Option 14");
+    expect(items().map((item) => item.dataset.value)).toEqual([
+      "v13",
+      ...Array.from({ length: 10 }, (_, i) => `v${139 + i}`),
+    ]);
+    expect(more()).toBeNull();
+  });
+
+  it("draws a chosen option past the cap, and shows its label in the box", async () => {
+    const { input } = await show({ defaultValue: "v139", defaultOpen: true });
+    expect(input.value).toBe("Option 140");
+    expect(items()).toHaveLength(101);
+    expect(items()[100]?.dataset.value).toBe("v139");
+    expect(more()).not.toBeNull();
+  });
+
+  it("does the same for a bound value", async () => {
+    const { input } = await show({ value: "v120" });
+    expect(input.value).toBe("Option 121");
+    expect(items().at(-1)?.dataset.value).toBe("v120");
+  });
+
+  it("keeps the tags of chosen options past the cap in multiple mode", async () => {
+    const { container } = await show({ multiple: true, defaultValue: ["v2", "v130"] });
+    const tags = [...container.querySelectorAll(".combobox-field__tags .tag__label")].map(
+      (tag) => tag.textContent,
+    );
+    expect(tags).toEqual(["Option 3", "Option 131"]);
+    expect(items()).toHaveLength(101);
+  });
+
+  it("draws every match for limit={Infinity}, with no row", async () => {
+    await show({ limit: Infinity, defaultOpen: true });
+    expect(items()).toHaveLength(150);
+    expect(more()).toBeNull();
+  });
+
+  it("takes its own limit and message", async () => {
+    await show({ limit: 20, moreMessage: "Type to narrow", defaultOpen: true });
+    expect(items()).toHaveLength(20);
+    expect(more()?.textContent?.trim()).toBe("Type to narrow");
   });
 });

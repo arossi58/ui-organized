@@ -1,6 +1,21 @@
 import { type Page } from "@playwright/test";
 import type { ParityWindow } from "./harness.js";
-import { ANGULAR_COMPONENTS, SCENARIOS, type BrowserScenario } from "./scenarios/index.js";
+import {
+  ANGULAR_COMPONENTS,
+  SCENARIOS,
+  type BrowserScenario,
+  type FormStep,
+} from "./scenarios/index.js";
+
+/** What deciding which libraries take part reads from a scenario of either kind. */
+type Participation = Pick<BrowserScenario, "component" | "skip">;
+
+/** What mounting reads: a `BrowserScenario`, or a `FormScenario` with its extra steps. */
+interface Mountable extends Participation {
+  props?: Record<string, unknown>;
+  steps: FormStep[];
+  dir?: "rtl";
+}
 
 /**
  * Mounting a scenario, shared by every gate that drives one.
@@ -23,7 +38,7 @@ export type Framework = (typeof FRAMEWORKS)[number];
  * Angular joins only for what it has implemented — a scenario it cannot render
  * yet is compared across the other three rather than skipped.
  */
-export function comparedIn(scenario: BrowserScenario): Framework[] {
+export function comparedIn(scenario: Participation): Framework[] {
   const others: Framework[] = ["svelte", "vue"];
   if (ANGULAR_COMPONENTS.has(scenario.component)) others.push("angular");
   const skipped = new Set((scenario.skip ?? []).map((entry) => entry.framework));
@@ -31,7 +46,7 @@ export function comparedIn(scenario: BrowserScenario): Framework[] {
 }
 
 /** Every library that can render this scenario at all, React included. */
-export function renderedIn(scenario: BrowserScenario): Framework[] {
+export function renderedIn(scenario: Participation): Framework[] {
   return ["react", ...comparedIn(scenario)];
 }
 
@@ -60,6 +75,43 @@ export function inDialect(
  * fails to reach reports as an anonymous timeout and finding out which of the
  * four it was means running them by hand.
  */
+/**
+ * A `copyProps` step: hand the page's fixture its props again as deep copies
+ * (see registerCopyProps in harness.ts), let it render, and say what that
+ * replaced. Every control on the page before (links, buttons, form fields,
+ * anything with a tabindex) should still be in the document, and focus should
+ * still be where it was. `null` when both hold.
+ *
+ * Exported for the interaction gate's sweep of the blocks.
+ */
+export async function copyProps(page: Page): Promise<string | null> {
+  return page.evaluate(async () => {
+    const parity = window as ParityWindow;
+    if (!parity.__parityCopyProps) return "the page has no way to hand its fixture new props";
+    const describe = (el: Element | null) => {
+      if (!el) return "(nothing)";
+      const cls = typeof (el as HTMLElement).className === "string" ? (el as HTMLElement).className : "";
+      return `<${el.tagName.toLowerCase()}${cls ? ` class="${cls}"` : ""}>`;
+    };
+    const CONTROLS = "a[href], button, input, select, textarea, [tabindex]";
+    const before = [...document.querySelectorAll(CONTROLS)];
+    const focused = document.activeElement;
+    await parity.__parityCopyProps();
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await parity.__paritySettle?.();
+    const problems: string[] = [];
+    const replaced = before.filter((el) => !el.isConnected);
+    if (replaced.length > 0) {
+      const named = [...new Set(replaced.map(describe))].slice(0, 5).join(", ");
+      problems.push(`${replaced.length} of ${before.length} controls were replaced (${named})`);
+    }
+    if (document.activeElement !== focused) {
+      problems.push(`focus moved from ${describe(focused)} to ${describe(document.activeElement)}`);
+    }
+    return problems.length ? problems.join("; ") : null;
+  });
+}
+
 /** A `drag` step's moves, and its hold before letting go. See the step's comment in scenario.ts. */
 const DRAG_STEPS = 12;
 const DRAG_HOLD_MS = 120;
@@ -83,14 +135,20 @@ async function stableBox(page: Page, selector: string) {
   throw new Error(`${selector} never stopped moving`);
 }
 
+/**
+ * `form` mounts inside the harness's form wrapper (`?form`, see `wrapInForm`),
+ * which the form steps need; the forms spec passes it, and nothing else does.
+ */
 export async function mountScenario(
   page: Page,
   framework: Framework,
-  scenario: BrowserScenario,
+  scenario: Mountable,
+  { form = false }: { form?: boolean } = {},
 ): Promise<void> {
   const props = encodeURIComponent(JSON.stringify(inDialect(scenario.props ?? {}, framework)));
   const dir = scenario.dir === "rtl" ? "&dir=rtl" : "";
-  await page.goto(`/${framework}.html?component=${scenario.component}&props=${props}${dir}`);
+  const wrap = form ? "&form" : "";
+  await page.goto(`/${framework}.html?component=${scenario.component}&props=${props}${dir}${wrap}`);
   try {
     await page.waitForSelector("html[data-parity-ready]", { state: "attached", timeout: 10_000 });
   } catch (cause) {
@@ -100,13 +158,32 @@ export async function mountScenario(
   }
 
   for (const step of scenario.steps) {
+    let broke: string | null = null;
     try {
-      if (step.do === "click") await page.locator(step.target).first().click({ timeout: 5_000 });
+      if (step.do === "copyProps") broke = await copyProps(page);
+      else if (step.do === "click") await page.locator(step.target).first().click({ timeout: 5_000 });
       else if (step.do === "focus")
         await page.locator(step.target).first().focus({ timeout: 5_000 });
       else if (step.do === "hover")
         await page.locator(step.target).first().hover({ timeout: 5_000 });
       else if (step.do === "press") await page.keyboard.press(step.key);
+      else if (step.do === "type") await page.keyboard.type(step.text);
+      else if (step.do === "fill")
+        await page.locator(step.target).first().fill(step.text, { timeout: 5_000 });
+      else if (step.do === "submit" || step.do === "reset")
+        await page.locator(`#parity-${step.do}`).click({ timeout: 5_000 });
+      else if (step.do === "upload")
+        await page
+          .locator(step.target)
+          .first()
+          .setInputFiles(
+            step.files.map((file) => ({
+              name: file.name,
+              mimeType: file.type ?? "text/plain",
+              buffer: Buffer.from(file.content ?? file.name),
+            })),
+            { timeout: 5_000 },
+          );
       else if (step.do === "awaitFocus")
         await page.waitForFunction(
           (selector) => {
@@ -118,7 +195,19 @@ export async function mountScenario(
         );
       else if (step.do === "awaitHidden")
         await page.locator(step.target).first().waitFor({ state: "hidden", timeout: 5_000 });
-      else if (step.do === "drag") {
+      else if (step.do === "scroll") {
+        await page
+          .locator(step.target)
+          .first()
+          .evaluate((element, top) => {
+            element.scrollTop = top;
+          }, step.top);
+        // The scroll event is dispatched on the next frame, and the library
+        // renders from it on the one after.
+        await page.evaluate(
+          () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+        );
+      } else if (step.do === "drag") {
         const box = await stableBox(page, step.target);
         const x = box.x + box.width / 2;
         const y = box.y + box.height / 2;
@@ -148,6 +237,10 @@ export async function mountScenario(
     } catch (cause) {
       throw new Error(`${framework}: step ${JSON.stringify(step)} did not complete`, { cause });
     }
+    // Outside the catch, so the message says what was lost rather than that a
+    // step "did not complete".
+    if (broke)
+      throw new Error(`${framework}: ${scenario.component} handed equal props in new objects: ${broke}`);
   }
 
   // The last step's render, before anything reads the page. See registerSettle

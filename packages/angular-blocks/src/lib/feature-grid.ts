@@ -19,7 +19,7 @@ import {
   type BlockFeatureVariant,
 } from "@ui-organized/blocks-core";
 import { BlockHeading } from "./block-heading";
-import { UioBlockLink, UioBlockLinkButton, blockLinkEntries } from "./block-link";
+import { UioBlockLink, UioBlockLinkButton, blockLinkList } from "./block-link";
 import { TitledBlockSection } from "./block-section";
 import type { BlockHeadingLevel, FeatureGridItemContext, FeatureItem } from "./types";
 
@@ -74,6 +74,10 @@ export class UioFeatureGridItemMedia {
  */
 @Component({
   selector: "[uioFeatureGrid]",
+  host: {
+    // `align` is an input; left as an attribute it right-aligns a div's text (#293).
+    "[attr.align]": "null",
+  },
   standalone: true,
   imports: [
     BlockHeading,
@@ -231,8 +235,11 @@ export class UioFeatureGrid extends TitledBlockSection {
       "block-feature-grid__list",
     ),
   );
-  /** Each item with its class, and its action with the injector its link reads. */
-  protected readonly entries = computed(() => {
+  /**
+   * Each item with its class, and its action with the injector its link
+   * reads, kept by the item's key.
+   */
+  protected readonly entries = blockLinkList(this.injector, (entry) => {
     const bento = this.variant() === "bento";
     const columns = this.columns();
     return this.items().map((item, index) => ({
@@ -240,9 +247,7 @@ export class UioFeatureGrid extends TitledBlockSection {
       index,
       key: item.id ?? index,
       className: cx("block-feature", bento && featureSpanClass(item.span, columns)),
-      action: item.action
-        ? blockLinkEntries([item.action], this.injector, { intent: "link" })[0]
-        : undefined,
+      action: item.action ? entry(item.id ?? index, item.action, { intent: "link" }) : undefined,
     }));
   });
 

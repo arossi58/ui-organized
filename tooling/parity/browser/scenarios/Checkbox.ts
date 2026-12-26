@@ -1,4 +1,10 @@
-import { part, CLICKED, staticScenarios, type BrowserScenario } from "./scenario.js";
+import {
+  part,
+  CLICKED,
+  staticScenarios,
+  type BrowserScenario,
+  type FormScenario,
+} from "./scenario.js";
 
 const scenarios: BrowserScenario[] = staticScenarios("Checkbox", [
   { name: "default" },
@@ -34,3 +40,28 @@ scenarios.push({
 });
 
 export default scenarios;
+
+/** What a checkbox puts in its form: its name with "on" while checked, nothing while not. */
+export const forms: FormScenario[] = [
+  {
+    component: "Checkbox",
+    name: "checked by clicking, then submitted",
+    props: { name: "accept", label: "Accept" },
+    steps: [{ do: "click", target: "label.checkbox" }, { do: "submit" }],
+    expect: { entries: [["accept", "on"]], submitted: 1 },
+  },
+  {
+    component: "Checkbox",
+    name: "unchecked by clicking",
+    props: { name: "accept", label: "Accept", defaultChecked: true },
+    steps: [{ do: "click", target: "label.checkbox" }],
+    expect: { entries: [] },
+  },
+  {
+    component: "Checkbox",
+    name: "required and unchecked, submitted",
+    props: { name: "accept", label: "Accept", required: true },
+    steps: [{ do: "submit" }],
+    expect: { entries: [], valid: false, submitted: 0, reportable: true },
+  },
+];

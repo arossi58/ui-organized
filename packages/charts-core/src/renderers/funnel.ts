@@ -29,7 +29,7 @@ import type { ChartDatum, ChartIndexFormat, ChartOrientation, ChartValueFormat }
 import { PlacedTooltip } from "./held-tooltip.js";
 import { markActive } from "./mark-state.js";
 import { build_, duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
-import { SIDE_BY_SIDE_THINNING, stackedLabelThinning } from "./category-labels.js";
+import { SIDE_BY_SIDE_THINNING, categoryTicks, stackedLabelThinning } from "./category-labels.js";
 
 /** What a funnel calls its two rates, in the readout and the table. */
 export interface FunnelLabels {
@@ -196,7 +196,7 @@ function buildFunnel(element: HTMLElement, spec: FunnelChartSpec): FunnelBuild {
     : SIDE_BY_SIDE_THINNING;
   const axis = {
     tickFormat: (i: number) => indexText(data[Math.round(i)]?.[spec.index]),
-    tickValues: data.map((_, i) => i),
+    tickValues: categoryTicks(data.length, indexThinning),
     // As on horizontal bars: a long name wraps at a width in ems of the axis
     // labels, instead of Unovis measuring it short and cutting it off.
     ...(horizontal

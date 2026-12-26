@@ -43,16 +43,22 @@ export function firstEnabled(items: readonly Navigable[], from: number, step: nu
 }
 
 /**
- * The next selectable index from `current`, wrapping at the ends.
+ * The next selectable index from `current`, wrapping at the ends unless `loop`
+ * is false.
  *
  * `current` of -1 means nothing is highlighted yet, which is the state a menu
  * opens in: the first ArrowDown lands on the first option and the first ArrowUp
  * on the last, in every library here.
+ *
+ * `loop` is zag's `loopFocus`, and its default differs by machine: on for a
+ * combobox, off for select, menu and listbox, whose arrows stop at the last
+ * option and stay there.
  */
 export function moveHighlight(
   items: readonly Navigable[],
   current: number,
   step: number,
+  loop = true,
 ): number {
   if (!items.length) return -1;
   if (current === -1) {
@@ -60,6 +66,7 @@ export function moveHighlight(
   }
   const forward = firstEnabled(items, current + step, step);
   if (forward !== -1) return forward;
+  if (!loop) return current;
   // Wrapped: start again from the far end. A list with one enabled option
   // therefore stays on it rather than losing the highlight.
   return step > 0 ? firstEnabled(items, 0, 1) : firstEnabled(items, items.length - 1, -1);

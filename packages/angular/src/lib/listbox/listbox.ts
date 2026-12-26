@@ -14,7 +14,11 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { clsx } from "clsx";
 import {
   CONTROL_ICON_SIZE,
+  createTypeaheadState,
+  isTypeaheadKey,
+  isTypingAhead,
   listboxStyles,
+  typeahead,
   type ControlSize,
   type ListboxVariants,
 } from "@ui-organized/core";
@@ -87,7 +91,16 @@ interface OptionGroup {
  * Arrow keys do **not** wrap — `loopFocus` is off — so ArrowDown at the end of
  * the list stays put rather than jumping to the top. And arrowing does not
  * select: `selectOnHighlight` is off, so the selection only moves on click,
- * Enter or Space. Both differ from `UioMenu`, and both are Ark's.
+ * Enter or Space. The first differs from `UioCombobox` and the second from
+ * `UioMenu`, and both are Ark's.
+ *
+ * ── Type-ahead ──────────────────────────────────────────────────────────────
+ *
+ * A typed letter highlights the next option that starts with it, and does not
+ * select it either; typing quickly spells out more of a label. It is zag's
+ * collection search, ported to core as `typeahead`, so it skips disabled
+ * options and wraps round the end even though the arrows do not. Space is part
+ * of the search while one is in progress and chooses only once it has lapsed.
  */
 @Component({
   selector: "div[uioListbox]",
@@ -278,6 +291,8 @@ export class UioListbox extends UioPart implements ControlValueAccessor {
    */
   protected readonly keyboardModality = signal(false);
   private readonly highlightedValue = signal<string | null>(null);
+  /** The type-ahead search in progress, if any; see the class note. */
+  private readonly search = createTypeaheadState();
 
   protected readonly flag = stateFlag;
   protected readonly iconSize = computed(() => CONTROL_ICON_SIZE[this.size() as ControlSize]);
@@ -395,6 +410,8 @@ export class UioListbox extends UioPart implements ControlValueAccessor {
         return moveTo(this.enabledIndex(options.length - 1, -1));
       case "Enter":
       case " ": {
+        // Space chooses as Enter does unless a search is in progress.
+        if (event.key === " " && isTypingAhead(this.search)) return this.highlightMatch(event);
         event.preventDefault();
         this.keyboardModality.set(true);
         const option = options[current];
@@ -404,8 +421,30 @@ export class UioListbox extends UioPart implements ControlValueAccessor {
         return;
       }
       default:
+        if (isTypeaheadKey(event)) this.highlightMatch(event);
         return;
     }
+  }
+
+  /**
+   * Type-ahead: highlight the next option starting with what has been typed.
+   *
+   * The modality turns to keyboard whether or not anything matched, as zag's
+   * document-wide one does on any keypress, so the highlight already there is
+   * painted either way.
+   */
+  private highlightMatch(event: KeyboardEvent): void {
+    if (this.disabled()) return;
+    event.preventDefault();
+    this.keyboardModality.set(true);
+    const options = this.options();
+    const match = typeahead(this.search, event.key, {
+      items: options,
+      current: options.findIndex((option) => option.value === this.highlightedValue()),
+      text: (option) => option.label,
+      disabled: (option) => this.isDisabled(option),
+    });
+    if (match) this.highlightedValue.set(match.value);
   }
 
   private enabledIndex(from: number, step: number): number {
