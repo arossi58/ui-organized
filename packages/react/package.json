@@ -78,7 +78,8 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "test": "vitest run",
+    "test": "vitest run && vitest run --config vitest.react19.config.mts",
+    "test:react19": "vitest run --config vitest.react19.config.mts",
     "lint": "eslint src/",
     "typecheck": "tsc --noEmit",
     "test:smoke": "node scripts/smoke-icons.mjs"
@@ -113,6 +114,7 @@
     "@tabler/icons-react": "^3.0.0",
     "@types/react": "^18.0.0",
     "@types/react-dom": "^18.0.0",
+    "@ui-organized/react-19": "workspace:*",
     "@ui-organized/tsconfig": "workspace:*",
     "jsdom": "^29.1.1",
     "lucide-react": "^0.400.0",

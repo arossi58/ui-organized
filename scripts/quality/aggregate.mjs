@@ -137,7 +137,10 @@ const unit = existsSync(Q("unit")) ? JSON.parse(readFileSync(Q("unit"), "utf8"))
 if (unit?.tests) {
   for (const test of unit.tests) {
     const slug = slugForFilePath(test.file ?? "");
-    const row = { title: test.name, status: test.status, project: "vitest", attachments: [] };
+    // `project` is the React a run of React's suite used (unit.mjs runs it on
+    // 18 and 19), so `describeChecks` files the pair as one check on two Reacts.
+    const project = test.project ?? "vitest";
+    const row = { title: test.name, status: test.status, project, attachments: [] };
     if (byGate.interaction) byGate.interaction.push(row);
     if (slug && perComponent.has(slug)) perComponent.get(slug).interaction.push(row);
   }
