@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-25T20:12:59.026Z",
+  "syncedAt": "2026-12-26T04:51:16.751Z",
   "projectUrl": "https://github.com/users/arossi58/projects/2",
   "doneOverflowUrl": "https://github.com/users/arossi58/projects/2/views/1?filterQuery=status%3ADone",
   "columns": [
@@ -17,24 +17,6 @@
           "title": "Windows high-contrast mode erases bar, dot and swatch indicators",
           "type": "development",
           "url": "https://github.com/arossi58/ui-organized/issues/227",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCLM",
-          "title": "Touch targets smaller than 24px (WCAG 2.5.8)",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/228",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCLc",
-          "title": "Clipboard and Popover buttons' accessible names don't contain their visible text (WCAG 2.5.3)",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/229",
           "labels": [
             "bug"
           ]
