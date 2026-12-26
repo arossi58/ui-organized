@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-26T04:51:16.751Z",
+  "syncedAt": "2026-12-26T05:02:32.480Z",
   "projectUrl": "https://github.com/users/arossi58/projects/2",
   "doneOverflowUrl": "https://github.com/users/arossi58/projects/2/views/1?filterQuery=status%3ADone",
   "columns": [
@@ -13,15 +13,6 @@
       "title": "In progress",
       "items": [
         {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCKA",
-          "title": "Windows high-contrast mode erases bar, dot and swatch indicators",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/227",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
           "id": "PVTI_lAHOAd2RT84BaZqpzhTJCM4",
           "title": "Components rely on the app's box-sizing reset and overflow their container without one",
           "type": "development",
@@ -31,126 +22,10 @@
           ]
         },
         {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCPI",
-          "title": "angular: open Combobox list keeps its width after the window narrows",
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTqMKA",
+          "title": "Clipboard shows \"Copied\" when the copy failed, and leaves the rejection unhandled",
           "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/234",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCPo",
-          "title": "Low contrast: success/caution Tag labels, LinkPage detail, error text in dark mode",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/235",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTqMIw",
-          "title": "Angular and Vue blocks re-create links and controls when passed equal data in new objects, losing focus",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/269",
-          "labels": []
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTq40U",
-          "title": "Vue and Svelte countdowns run at 2x speed after being extended past their end",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/272",
-          "labels": []
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTq41E",
-          "title": "Banner and DetailHeader: onCountdownComplete fires about a second late",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/273",
-          "labels": []
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTrXxQ",
-          "title": "Combobox is slow to open with thousands of options, mostly in Svelte and Vue",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/283",
-          "labels": []
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTrXyE",
-          "title": "LineChart slows down faster than its data grows",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/284",
-          "labels": []
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTsGtc",
-          "title": "angular: Popover and DatePicker can touch the edge of the screen",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/288",
-          "labels": []
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTsGuE",
-          "title": "angular: ColorPicker's hue thumb shows the chosen colour, not the hue",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/289",
-          "labels": []
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTsGvc",
-          "title": "angular: TagsInput hides its placeholder once there is a tag",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/290",
-          "labels": []
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTsGwA",
-          "title": "angular: Tour focuses the whole card instead of the close button",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/291",
-          "labels": []
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTsGw0",
-          "title": "angular: Careers has extra space before the dot between facts",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/292",
-          "labels": []
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTsGxk",
-          "title": "angular: Bubble and Message text is right-aligned with align=\"end\"",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/293",
-          "labels": []
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhT6Qxc",
-          "title": "angular: DatePicker can't pick any date (clicking a day does nothing)",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/303",
-          "labels": []
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhT6QyQ",
-          "title": "angular: Select's arrow keys wrap at the end of the list",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/304",
-          "labels": []
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhT6z74",
-          "title": "angular: Select ignores typed letters (no type-ahead)",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/305",
-          "labels": []
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhT60Bg",
-          "title": "angular: Editable's Cancel saves the edit in Safari/WebKit",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/309",
+          "url": "https://github.com/arossi58/ui-organized/issues/271",
           "labels": []
         }
       ]
