@@ -58,6 +58,21 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: ["#mount"],
   },
+  {
+    component: "Pricing",
+    /**
+     * Equal tiers in new objects, as a refetch hands them over: each tier's
+     * button stays the element it was, and keeps focus (#269).
+     */
+    name: "a tier's button kept through equal tiers",
+    props: propsOf(PRICING_CASES, "default"),
+    steps: [
+      { do: "focus", target: ".block-pricing__action a" },
+      { do: "awaitFocus", target: ".block-pricing__action a" },
+      { do: "copyProps" },
+    ],
+    regions: ["#mount"],
+  },
 ];
 
 export default scenarios;

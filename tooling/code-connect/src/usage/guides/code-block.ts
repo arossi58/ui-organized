@@ -38,7 +38,7 @@ export const codeBlockUsage: UsageGuide = {
   ],
   accessibility: [
     "The code is a real pre element and takes focus, so a keyboard can scroll code wider or taller than the block.",
-    "The copy button says when it has copied; change its words with copyLabel and copiedLabel.",
+    "The copy button says Copied only once the copy worked, and `onCopyError` reports a refused one; change its words with copyLabel and copiedLabel.",
     "Line numbers are drawn rather than written, so neither a screen reader nor a copy includes them.",
     "Diff lines keep their plus and minus characters, so a change never relies on colour alone.",
   ],

@@ -32,7 +32,7 @@ import {
   type RowData,
   type TableState,
 } from "@tanstack/react-table";
-import { useVirtualizer } from "@tanstack/react-virtual";
+import { defaultRangeExtractor, useVirtualizer, type Range } from "@tanstack/react-virtual";
 import { useDirection } from "@ui-organized/react";
 import {
   CARD_HEIGHT,
@@ -65,6 +65,10 @@ import {
   isSelected as isRowSelected,
   metaOf,
   overscanFor,
+  focusedRowIndex,
+  gapsBefore,
+  hasHeightCap,
+  rangeWithKept,
   primaryColumnId,
   rangeSelect,
   resolveMode,
@@ -449,7 +453,41 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
   const rowOffset = paginated && !manual ? pagination.pageIndex * pagination.pageSize : 0;
 
   // ── Virtualization ────────────────────────────────────────────────────────
-  const virtualizing = shouldVirtualize(rows.length, virtual);
+  // Only a capped table virtualizes (#282): the option, or the `maxHeight` the
+  // viewport part reports through `virtual.setViewportCap`.
+  const [viewportCap, setViewportCap] = useState<number | string | undefined>(undefined);
+  const capped = hasHeightCap(options.maxHeight, viewportCap);
+  const virtualizing = shouldVirtualize(rows.length, virtual, capped);
+  // The row holding focus, kept rendered while it is scrolled away (#285).
+  // Tracked only while virtualizing, so a plain table does not re-render on
+  // every focus move between rows.
+  const [keptRow, setKeptRow] = useState<number | null>(null);
+  const virtualizingRef = useRef(virtualizing);
+  virtualizingRef.current = virtualizing;
+  useEffect(() => {
+    const viewport = viewportEl;
+    if (!viewport) return;
+    const onFocusIn = (event: FocusEvent) => {
+      if (virtualizingRef.current) setKeptRow(focusedRowIndex(event.target, viewport));
+    };
+    // A microtask, so focus moving to another row reads as a move rather than a
+    // leave, and a window losing focus (which leaves `activeElement` alone)
+    // does not count as leaving.
+    const onFocusOut = () =>
+      queueMicrotask(() => {
+        if (!viewport.contains(viewport.ownerDocument.activeElement)) setKeptRow(null);
+      });
+    viewport.addEventListener("focusin", onFocusIn);
+    viewport.addEventListener("focusout", onFocusOut);
+    return () => {
+      viewport.removeEventListener("focusin", onFocusIn);
+      viewport.removeEventListener("focusout", onFocusOut);
+    };
+  }, [viewportEl]);
+  const rangeExtractor = useCallback(
+    (range: Range) => rangeWithKept(defaultRangeExtractor(range), keptRow, range.count),
+    [keptRow],
+  );
   // Always constructed: hooks cannot be conditional, and an idle virtualizer
   // over a short list costs one scroll listener.
   const virtualizer = useVirtualizer<HTMLElement, HTMLElement>({
@@ -465,6 +503,7 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
     // tokens, and a re-themed table would otherwise mis-position its scroll
     // content by a few pixels per row.
     measureElement: (element) => element.getBoundingClientRect().height,
+    rangeExtractor,
   });
 
   // Read unconditionally: TanStack memoizes this internally, so its identity is
@@ -476,20 +515,22 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
     : NO_SPACERS;
 
   const renderRows = useMemo(() => {
-    const build = (row: TableRowModel<T>, index: number) => ({
+    const build = (row: TableRowModel<T>, index: number, gapBefore = 0) => ({
       row,
       // The cursor coordinate: where the row sits on the current page.
       index,
       // What `aria-rowindex` reports: where it sits in the whole dataset, so a
       // screen reader says "row 4,312 of 100,000" rather than "row 4 of 30".
       absoluteIndex: index + rowOffset,
+      gapBefore,
     });
-    if (!virtualizing) return rows.map(build);
-    const out: { row: TableRowModel<T>; index: number; absoluteIndex: number }[] = [];
-    for (const item of virtualItems) {
+    if (!virtualizing) return rows.map((row, index) => build(row, index));
+    const gaps = gapsBefore(virtualItems);
+    const out: DataTableApi<T>["renderRows"] = [];
+    virtualItems.forEach((item, i) => {
       const row = rows[item.index];
-      if (row) out.push(build(row, item.index));
-    }
+      if (row) out.push(build(row, item.index, gaps[i]));
+    });
     return out;
     // `virtualItems` is a new array every scroll frame by design.
   }, [virtualizing, rows, virtualItems, rowOffset]);
@@ -1224,7 +1265,7 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
       isFocused: (rowIndex, colIndex) =>
         effectiveCursor.row === rowIndex && effectiveCursor.col === colIndex,
     },
-    virtual: { enabled: virtualizing, virtualizer, spacers },
+    virtual: { enabled: virtualizing, virtualizer, spacers, setViewportCap },
     scroll,
     reorder: {
       mode: reorderMode,

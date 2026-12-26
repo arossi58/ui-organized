@@ -1,8 +1,9 @@
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Steps as ArkSteps } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { Button } from "../Button/index.js";
 import { Icon } from "../Icon/index.js";
-import { OMIT_ARIA, stepsStyles } from "@ui-organized/core";
+import { OMIT_ARIA, followCurrentStep, stepsStyles } from "@ui-organized/core";
 import type { StepsProps } from "./Steps.types.js";
 import "@ui-organized/core/components/Steps/Steps.css";
 import { glyph } from "../../icons/glyph.js";
@@ -10,6 +11,9 @@ import { glyph } from "../../icons/glyph.js";
 /** The completed tick sits inside the indicator circle at every size — it marks
  *  the step rather than scaling with the surrounding text. */
 const COMPLETE_ICON_SIZE = 16;
+
+/** Layout effects warn during server rendering, where there is nothing to measure. */
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export function Steps({
   steps,
@@ -25,8 +29,17 @@ export function Steps({
   completedContent,
   className,
 }: StepsProps) {
+  // A horizontal row too wide for its container scrolls; keep the current step
+  // in view of it, on mount and whenever the step moves.
+  const rootRef = useRef<HTMLDivElement>(null);
+  useIsomorphicLayoutEffect(
+    () => (rootRef.current ? followCurrentStep(rootRef.current) : undefined),
+    [],
+  );
+
   return (
     <ArkSteps.Root
+      ref={rootRef}
       className={clsx(stepsStyles({ orientation, size, variant }), className)}
       // `count` is derived, never a prop: a count out of step with `steps` would
       // desync the progress bar and the trigger list against each other.

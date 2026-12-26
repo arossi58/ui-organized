@@ -116,3 +116,25 @@
     transition: none;
   }
 }
+
+/* ─── Forced colors ───────────────────────────────────────────────────────────
+   Windows high contrast repaints every background in Canvas, and the handle's
+   rule is a background, so nothing marked where the panes divide or that they
+   can be resized. A system color is left as written: the rule takes
+   CanvasText, and Highlight while it is hovered, focused or dragged. The
+   subtle variant keeps its rule hidden until then, as it does elsewhere. */
+
+@media (forced-colors: active) {
+  .splitter__trigger {
+    background-color: CanvasText;
+  }
+
+  .splitter__trigger:hover,
+  .splitter__trigger[data-focus],
+  .splitter__trigger[data-dragging],
+  .splitter--subtle .splitter__trigger:hover,
+  .splitter--subtle .splitter__trigger[data-focus],
+  .splitter--subtle .splitter__trigger[data-dragging] {
+    background-color: Highlight;
+  }
+}

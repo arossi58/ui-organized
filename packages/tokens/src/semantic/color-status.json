@@ -86,7 +86,7 @@
     },
     "error-message": {
       "$type": "color",
-      "$value": "{crimson.1400}"
+      "$value": "{crimson.900}"
     },
     "error-bg": {
       "$type": "color",

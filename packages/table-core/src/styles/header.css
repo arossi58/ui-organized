@@ -270,3 +270,20 @@
   outline: 2px solid var(--color-interactive-focus);
   outline-offset: 0;
 }
+
+/* ─── Forced colors ───────────────────────────────────────────────────────────
+   Windows high contrast repaints every background in Canvas, and the resize
+   handle's line is a background, so a resizable column showed no handle. A
+   system color is left as written: the line takes CanvasText, and Highlight
+   while it is hovered or dragged. */
+
+@media (forced-colors: active) {
+  .data-table__resize-handle::after {
+    background-color: CanvasText;
+  }
+
+  .data-table__resize-handle:hover::after,
+  .data-table__resize-handle--active::after {
+    background-color: Highlight;
+  }
+}

@@ -3,7 +3,9 @@ import {
   ApplicationRef,
   Component,
   ElementRef,
+  Injector,
   TemplateRef,
+  afterNextRender,
   afterRenderEffect,
   computed,
   inject,
@@ -11,10 +13,19 @@ import {
   model,
   output,
   signal,
+  untracked,
   type Signal,
 } from "@angular/core";
 import { logicalKey, tabsStyles, type TabsVariants } from "@ui-organized/core";
+import {
+  NO_INLINE_SCROLL,
+  createInlineScroller,
+  type InlineScrollState,
+  type InlineScroller,
+} from "@ui-organized/core/inline-scroll";
 import { injectDirection } from "../direction.js";
+import { glyph } from "../icons/glyph.js";
+import { UioIcon } from "../icons/icon.js";
 import { UioPart, stateFlag } from "../part.js";
 import { focusClickedInSafari } from "../safari-focus.js";
 import { nextMachineId } from "../part-ids.js";
@@ -88,55 +99,86 @@ export interface TabItem {
   selector: "div[uioTabs]",
   standalone: true,
   exportAs: "uioTabs",
-  imports: [NgTemplateOutlet, UioTag],
+  imports: [NgTemplateOutlet, UioIcon, UioTag],
   template: `
-    <div
-      class="tabs__list"
-      data-scope="tabs"
-      data-part="list"
-      role="tablist"
-      [id]="listId"
-      [attr.data-focus]="flag(focus())"
-      [attr.aria-orientation]="orientation()"
-      [attr.data-orientation]="orientation()"
-      (keydown)="onKeydown($event)"
-    >
-      @for (tab of tabs(); track keyOf(tab)) {
-        <!--
-          aria-controls is bound only while the tab is selected: every other
-          panel is hidden, and a reference to something no user can reach is the
-          dangling-IDREF failure in a different disguise. Ark drops it too.
-        -->
-        <button
-          class="tabs__tab text-emphasis-body-large"
-          data-scope="tabs"
-          data-part="trigger"
-          role="tab"
-          type="button"
-          [id]="triggerId(keyOf(tab))"
-          [attr.data-orientation]="orientation()"
-          [attr.data-value]="keyOf(tab)"
-          [attr.data-disabled]="flag(tab.disabled)"
-          [attr.aria-disabled]="tab.disabled ? 'true' : null"
-          [attr.aria-selected]="isSelected(keyOf(tab))"
-          [attr.data-selected]="flag(isSelected(keyOf(tab)))"
-          [attr.data-focus]="flag(focusedValue() === keyOf(tab))"
-          [attr.aria-controls]="isSelected(keyOf(tab)) ? contentId(keyOf(tab)) : null"
-          [attr.data-ownedby]="listId"
-          [disabled]="!!tab.disabled"
-          [tabIndex]="isSelected(keyOf(tab)) ? 0 : -1"
-          (click)="choose(keyOf(tab), $event)"
-          (focus)="onTriggerFocus(keyOf(tab))"
-          (blur)="onTriggerBlur($event)"
-        >@if (asTemplate(tab.label); as own) {<ng-container [ngTemplateOutlet]="own" />} @else { {{ tab.label }} }@if (tab.count != null) {<span
-            uioTag
-            variant="neutral"
-            appearance="subtle"
-            shape="pill"
-            size="sm"
-            class="tabs__count"
-          >{{ tab.count }}</span>}</button>
-      }
+    <!--
+      Not Ark parts: the header and its scroll buttons are the design system's
+      own, as in the other three libraries. The buttons are for a pointer; a
+      keyboard moves along the tabs and the list follows its focus, so they are
+      out of the tab order and out of the accessibility tree, and a press on
+      one leaves focus where it was.
+    -->
+    <div class="tabs__header" [attr.data-overflowing]="flag(scroll().overflowing)">
+      <button
+        type="button"
+        class="tabs__scroll-button"
+        data-direction="start"
+        tabindex="-1"
+        aria-hidden="true"
+        [hidden]="!scroll().overflowing"
+        [disabled]="!scroll().canScrollStart"
+        (mousedown)="$event.preventDefault()"
+        (click)="scrollBy(-1)"
+      ><span uioIcon [name]="CHEVRON_START" [size]="16"></span></button>
+      <div
+        class="tabs__list"
+        data-scope="tabs"
+        data-part="list"
+        role="tablist"
+        [id]="listId"
+        [attr.data-focus]="flag(focus())"
+        [attr.aria-orientation]="orientation()"
+        [attr.data-orientation]="orientation()"
+        (keydown)="onKeydown($event)"
+      >
+        @for (tab of tabs(); track keyOf(tab)) {
+          <!--
+            aria-controls is bound only while the tab is selected: every other
+            panel is hidden, and a reference to something no user can reach is the
+            dangling-IDREF failure in a different disguise. Ark drops it too.
+          -->
+          <button
+            class="tabs__tab text-emphasis-body-large"
+            data-scope="tabs"
+            data-part="trigger"
+            role="tab"
+            type="button"
+            [id]="triggerId(keyOf(tab))"
+            [attr.data-orientation]="orientation()"
+            [attr.data-value]="keyOf(tab)"
+            [attr.data-disabled]="flag(tab.disabled)"
+            [attr.aria-disabled]="tab.disabled ? 'true' : null"
+            [attr.aria-selected]="isSelected(keyOf(tab))"
+            [attr.data-selected]="flag(isSelected(keyOf(tab)))"
+            [attr.data-focus]="flag(focusedValue() === keyOf(tab))"
+            [attr.aria-controls]="isSelected(keyOf(tab)) ? contentId(keyOf(tab)) : null"
+            [attr.data-ownedby]="listId"
+            [disabled]="!!tab.disabled"
+            [tabIndex]="isSelected(keyOf(tab)) ? 0 : -1"
+            (click)="choose(keyOf(tab), $event)"
+            (focus)="onTriggerFocus(keyOf(tab))"
+            (blur)="onTriggerBlur($event)"
+          >@if (asTemplate(tab.label); as own) {<ng-container [ngTemplateOutlet]="own" />} @else { {{ tab.label }} }@if (tab.count != null) {<span
+              uioTag
+              variant="neutral"
+              appearance="subtle"
+              shape="pill"
+              size="sm"
+              class="tabs__count"
+            >{{ tab.count }}</span>}</button>
+        }
+      </div>
+      <button
+        type="button"
+        class="tabs__scroll-button"
+        data-direction="end"
+        tabindex="-1"
+        aria-hidden="true"
+        [hidden]="!scroll().overflowing"
+        [disabled]="!scroll().canScrollEnd"
+        (mousedown)="$event.preventDefault()"
+        (click)="scrollBy(1)"
+      ><span uioIcon [name]="CHEVRON_END" [size]="16"></span></button>
     </div>
     <!--
       Not an Ark part: Ark renders each Content straight into the root, and this
@@ -197,9 +239,20 @@ export class UioTabs extends UioPart {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly appRef = inject(ApplicationRef);
+  private readonly injector = inject(Injector);
   private readonly direction = injectDirection();
 
   protected readonly flag = stateFlag;
+  protected readonly CHEVRON_START = glyph("chevron-left");
+  protected readonly CHEVRON_END = glyph("chevron-right");
+
+  /**
+   * A horizontal list wider than the header scrolls, with a button at each end.
+   * core's `createInlineScroller` measures and scrolls, as in the other three
+   * libraries; this renders its state.
+   */
+  protected readonly scroll = signal<InlineScrollState>(NO_INLINE_SCROLL);
+  private scroller: InlineScroller | null = null;
   protected readonly hostClass = computed(() =>
     tabsStyles({ orientation: this.orientation(), size: this.size(), variant: this.variant() }),
   );
@@ -287,6 +340,47 @@ export class UioTabs extends UioPart {
 
   constructor() {
     super();
+    // After render and before paint, so a list that mounts overflowing is drawn
+    // with its buttons: the first reading is synchronous, and the pass it dirties
+    // runs inside the same tick.
+    afterRenderEffect((onCleanup) => {
+      const horizontal = this.orientation() === "horizontal";
+      untracked(() => {
+        const header = this.host.nativeElement.querySelector<HTMLElement>(".tabs__header");
+        const list = header?.querySelector<HTMLElement>(".tabs__list");
+        if (!horizontal || !header || !list) {
+          this.scroll.set(NO_INLINE_SCROLL);
+          return;
+        }
+        const scroller = createInlineScroller({
+          frame: header,
+          row: list,
+          onChange: (state) => this.scroll.set(state),
+        });
+        this.scroller = scroller;
+        onCleanup(() => {
+          scroller.destroy();
+          this.scroller = null;
+        });
+      });
+    });
+    // Once the list scrolls, the selected tab is in view: on mount, and whenever
+    // the header narrows past the tabs. After the render that makes the list a
+    // scroller, which the state change above has only just asked for. A tab
+    // reached by keyboard or click is brought into view by the scroller itself,
+    // as it takes focus.
+    afterRenderEffect(() => {
+      if (!this.scroll().overflowing) return;
+      untracked(() =>
+        afterNextRender(
+          () =>
+            this.scroller?.reveal(
+              this.host.nativeElement.querySelector('.tabs__tab[aria-selected="true"]'),
+            ),
+          { injector: this.injector },
+        ),
+      );
+    });
     afterRenderEffect(() => {
       // Read through the signal so the hook re-runs when the selection moves.
       this.selectedValue();
@@ -326,6 +420,10 @@ export class UioTabs extends UioPart {
     this.touched.set(true);
     this.focusedTab.set(null);
     flushNow(this.appRef);
+  }
+
+  protected scrollBy(direction: -1 | 1): void {
+    this.scroller?.scrollBy(direction);
   }
 
   private select(value: string): void {

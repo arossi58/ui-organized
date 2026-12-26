@@ -9,16 +9,7 @@
   of the image it closed on. React's Gallery renders the same markup.
 -->
 <script setup lang="ts">
-import {
-  computed,
-  h,
-  markRaw,
-  onBeforeUnmount,
-  ref,
-  useAttrs,
-  useId,
-  type FunctionalComponent,
-} from "vue";
+import { computed, h, onBeforeUnmount, ref, useAttrs, useId } from "vue";
 import { Carousel, Dialog, DialogContent } from "@ui-organized/vue";
 import {
   blockGalleryListStyles,
@@ -28,6 +19,7 @@ import {
   returnGalleryFocus,
 } from "@ui-organized/blocks-core";
 import { hostAttrs, namedByCaller } from "../../internal/host.js";
+import { keyedParts } from "../../internal/keyed.js";
 import BlockHeader from "../../internal/BlockHeader.vue";
 import Section from "../Section/Section.vue";
 import GalleryFigure from "./GalleryFigure.vue";
@@ -100,46 +92,44 @@ const setButton = (at: number) => (button: HTMLButtonElement | null) => {
   buttons[at] = button;
 };
 
-// A carousel takes each slide's content as a component. A slide out of view
-// is hidden from screen readers, so its button leaves the tab order too.
+// A carousel takes each slide's content as a component, kept by the image's
+// key, so equal images in new objects redraw a slide and never remount it. A
+// slide out of view is hidden from screen readers, so its button leaves the
+// tab order too.
+const figures = keyedParts(() => props.images, galleryImageKey, {
+  slide: (image, at) =>
+    h(GalleryFigure, {
+      image,
+      lightbox: props.lightbox,
+      hidden: at !== page.value,
+      buttonRef: setButton(at),
+      onOpen: (button: HTMLButtonElement) => openAt(at, button),
+    }),
+  view: (image) =>
+    h("figure", { class: "block-gallery__view" }, [
+      h("img", {
+        class: "block-gallery__view-image",
+        src: image.src,
+        alt: image.alt,
+        width: image.width,
+        height: image.height,
+        loading: "lazy",
+        decoding: "async",
+      }),
+      image.caption != null
+        ? h(
+            "figcaption",
+            { class: "block-gallery__view-caption text-default-body-medium" },
+            image.caption,
+          )
+        : null,
+    ]),
+});
 const slides = computed(() =>
-  props.images.map((image, at) => {
-    const lightbox = props.lightbox;
-    const Slide: FunctionalComponent = () =>
-      h(GalleryFigure, {
-        image,
-        lightbox,
-        hidden: at !== page.value,
-        buttonRef: setButton(at),
-        onOpen: (button: HTMLButtonElement) => openAt(at, button),
-      });
-    return { id: galleryImageKey(image), content: markRaw(Slide) };
-  }),
+  figures.value.map(({ item, parts }) => ({ id: galleryImageKey(item), content: parts.slide })),
 );
-
 const views = computed(() =>
-  props.images.map((image) => {
-    const View: FunctionalComponent = () =>
-      h("figure", { class: "block-gallery__view" }, [
-        h("img", {
-          class: "block-gallery__view-image",
-          src: image.src,
-          alt: image.alt,
-          width: image.width,
-          height: image.height,
-          loading: "lazy",
-          decoding: "async",
-        }),
-        image.caption != null
-          ? h(
-              "figcaption",
-              { class: "block-gallery__view-caption text-default-body-medium" },
-              image.caption,
-            )
-          : null,
-      ]);
-    return { id: galleryImageKey(image), content: markRaw(View) };
-  }),
+  figures.value.map(({ item, parts }) => ({ id: galleryImageKey(item), content: parts.view })),
 );
 
 const host = computed(() =>

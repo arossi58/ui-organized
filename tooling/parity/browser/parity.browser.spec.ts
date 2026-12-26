@@ -3,15 +3,20 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { contractOf, hiddenFromAssistiveTech, type ElementContract } from "../src/contract.js";
-import { SCENARIOS, type BrowserScenario } from "./scenarios/index.js";
+import { SCENARIOS, inFilter, type BrowserScenario } from "./scenarios/index.js";
 import candlestickScenarios from "./scenarios/CandlestickChart.js";
+import colorPickerScenarios from "./scenarios/ColorPicker.js";
+import comboboxScenarios from "./scenarios/Combobox.js";
+import contextMenuScenarios from "./scenarios/ContextMenu.js";
 import popoverScenarios from "./scenarios/Popover.js";
+import selectScenarios from "./scenarios/Select.js";
 import pinInputScenarios from "./scenarios/PinInput.js";
 import selectInDialogScenarios from "./scenarios/SelectInDialog.js";
+import { FRUIT, part, type Step } from "./scenarios/scenario.js";
 import sheetScenarios from "./scenarios/Sheet.js";
 import toastScenarios from "./scenarios/Toast.js";
 import treemapScenarios from "./scenarios/TreemapChart.js";
-import { FRAMEWORKS, comparedIn, mountScenario, type Framework } from "./mount.js";
+import { FRAMEWORKS, comparedIn, mountScenario, renderedIn, type Framework } from "./mount.js";
 
 /**
  * The browser half of the parity gate.
@@ -380,6 +385,88 @@ test("a Select inside a Dialog paints above it", async ({ page }) => {
 });
 
 /**
+ * Every pointer target issue #228 found under 24px square (WCAG 2.5.8), which
+ * the contract cannot see: a size is a computed style, not an attribute. The
+ * a11y gate does not see it either, because axe-core ships its `target-size`
+ * rule disabled, so axe's defaults never run it.
+ *
+ * Measured rather than left to axe, which passes a small target with nothing
+ * close by and so would pass most of these on a bare harness page. Each case
+ * is the smallest size the component comes in, and a selector that matches
+ * nothing fails rather than passing on zero targets.
+ *
+ * Imported nowhere else and filtered by nothing, like the stacking tests, so it
+ * runs on every run. The input adornment's rule lives in InputAffix.css, which
+ * narrows to `input` rather than to any of the components that use it.
+ */
+const target = (
+  component: string,
+  name: string,
+  props: Record<string, unknown>,
+  targets: string,
+  steps: Step[] = [],
+): { scenario: BrowserScenario; targets: string } => ({
+  scenario: { component, name, props, steps, regions: [] },
+  targets,
+});
+
+const MULTIPLE = {
+  options: FRUIT,
+  label: "Fruit",
+  size: "sm",
+  multiple: true,
+  defaultValue: ["a", "b"],
+};
+const SLIDES = ["First", "Second", "Third"].map((content) => ({ id: content, content }));
+const CRUMBS = [
+  { label: "Home", href: "/" },
+  { label: "Library", href: "/library" },
+  { label: "Data" },
+];
+
+const TARGETS = [
+  target("DateInput", "sm", { label: "Date", size: "sm" }, ".input-affix__action"),
+  target("PasswordInput", "sm", { label: "Password", size: "sm" }, ".input-affix__action"),
+  target("DatePicker", "sm", { label: "Date", size: "sm" }, ".date-picker__trigger"),
+  target("Select", "multiple, sm", MULTIPLE, ".select-field__clear, .tag__remove"),
+  target("Combobox", "multiple, sm", MULTIPLE, ".combobox-field__clear, .tag__remove"),
+  target("Tag", "removable, sm", { removable: true, size: "sm" }, ".tag__remove"),
+  // The current dot is marked once the observer has measured a page.
+  target("Carousel", "sm", { size: "sm", slides: SLIDES }, ".carousel__indicator", [
+    { do: "wait", target: `${part("carousel", "indicator")}[data-current]` },
+  ]),
+  target("Breadcrumb", "default", { items: CRUMBS }, ".breadcrumb__link"),
+];
+
+/** Each visible target under `#mount` that is smaller than 24px either way, by its box. */
+function undersizedTargets(selector: string): { count: number; small: string[] } {
+  const targets = [...document.querySelectorAll<HTMLElement>(`#mount :is(${selector})`)].filter(
+    (el) => el.checkVisibility({ visibilityProperty: true }),
+  );
+  const small = targets.flatMap((el) => {
+    const { width, height } = el.getBoundingClientRect();
+    // A hair under, for a subpixel layout rounding a 24px box down.
+    return width < 23.99 || height < 23.99
+      ? [`${el.className} ${Math.round(width * 10) / 10}x${Math.round(height * 10) / 10}`]
+      : [];
+  });
+  return { count: targets.length, small };
+}
+
+for (const { scenario, targets } of TARGETS) {
+  test(`touch targets: ${scenario.component} / ${scenario.name} is 24px square in every library`, async ({
+    page,
+  }) => {
+    for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
+      await mountScenario(page, framework, scenario);
+      const { count, small } = await page.evaluate(undersizedTargets, targets);
+      expect.soft(count, `${framework}: no ${targets} to measure`).toBeGreaterThan(0);
+      expect.soft(small, `${framework}: targets under 24px`).toEqual([]);
+    }
+  });
+}
+
+/**
  * The same stacking rule, in the one framework with no mechanism for it.
  *
  * Zag gives the other three libraries this for free: it writes the positioner's
@@ -454,6 +541,300 @@ test("Angular: a popover opened inside a dialog paints above it", async ({ page 
 });
 
 /**
+ * A 320px phone (#231). The consumer audit that found these laid every
+ * component in a 256px content box, a 320px window less 32px of margin each
+ * side, so the page here does the same: 24px on top of the harness's 8px body
+ * margin, set before anything mounts, so every library measures the same room.
+ *
+ * Nothing in the mount may reach past that box, element or line of text, and
+ * the page may not scroll sideways. Three kinds of box are held to their own
+ * edges instead. A popup (a NavigationMenu panel, placed under its trigger) may
+ * run past the box but not past the window, and its content not past it. A
+ * selection card's content may not run into the card's padding, which is how
+ * text or a control squeezed out of a narrow card shows. And a scroll container
+ * clips what is in it, so only the container is checked, by its content box:
+ * Steps' row pads itself for its focus rings and takes the padding back with a
+ * negative margin.
+ *
+ * One test per case, each mounting it in every library, and filtered like the
+ * scenarios, by the components they name.
+ */
+const NARROW_VIEWPORT = { width: 320, height: 800 };
+const NARROW_PAGE = "#mount { margin-inline: 24px; }";
+const NARROW_POPUP = '[data-scope="navigation-menu"][data-part="content"]';
+const NARROW_CONTAINED = ".selection-card";
+
+/** Every part of the mount that reaches past the edge it is held to, as messages. In the page. */
+function narrowOverflow({ popup, contained }: { popup: string; contained: string }): string[] {
+  const mount = document.getElementById("mount")!;
+  const inside = (r: DOMRect, padding?: CSSStyleDeclaration) =>
+    padding
+      ? {
+          left: r.left + Number.parseFloat(padding.paddingLeft),
+          right: r.right - Number.parseFloat(padding.paddingRight),
+        }
+      : { left: r.left, right: r.right };
+  const scrolls = (el: Element) => getComputedStyle(el).overflowX !== "visible";
+  /** The edges `node` is held to, or `null` when a container clips it. */
+  const edgesOf = (node: Node): { left: number; right: number; what: string } | null => {
+    if (node instanceof Element && node.matches(popup)) {
+      return { left: 0, right: window.innerWidth, what: "the window" };
+    }
+    for (let el = node.parentElement; el && el !== mount; el = el.parentElement) {
+      if (scrolls(el)) return null;
+      if (el.matches(popup)) {
+        return { ...inside(el.getBoundingClientRect()), what: `its ${el.className.split(" ")[0]}` };
+      }
+      if (el.matches(contained)) {
+        const box = inside(el.getBoundingClientRect(), getComputedStyle(el));
+        return { ...box, what: `its ${el.className.split(" ")[0]}'s padding` };
+      }
+    }
+    return { ...inside(mount.getBoundingClientRect()), what: "the 256px box" };
+  };
+  const label = (node: Node) =>
+    node instanceof Element
+      ? `${node.tagName.toLowerCase()}${node.classList.length ? `.${[...node.classList].join(".")}` : ""}`
+      : `"${node.textContent!.trim().slice(0, 24)}"`;
+  const problems: string[] = [];
+  const walker = document.createTreeWalker(mount, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    let rects: DOMRect[];
+    if (node instanceof Element) {
+      const style = getComputedStyle(node);
+      if (style.visibility === "hidden") continue;
+      const r = node.getBoundingClientRect();
+      // Scroll containers by their content box; see above.
+      rects = [scrolls(node) ? Object.assign(r.toJSON(), inside(r, style)) : r];
+    } else {
+      if (!node.textContent?.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      rects = [...range.getClientRects()];
+    }
+    const edges = edgesOf(node);
+    if (!edges) continue;
+    for (const r of rects) {
+      // Nothing laid out, or a visually hidden 1px input.
+      if (r.width <= 1 && r.height <= 1) continue;
+      const past = Math.max(r.right - edges.right, edges.left - r.left);
+      if (past > 0.5) problems.push(`${label(node)} runs ${Math.round(past)}px past ${edges.what}`);
+    }
+  }
+  const sideways = document.documentElement.scrollWidth - window.innerWidth;
+  if (sideways > 0) problems.unshift(`the page scrolls ${sideways}px sideways`);
+  // A calendar's every row and cell says the same thing; the first few name it.
+  return problems.length > 12
+    ? [...problems.slice(0, 12), `and ${problems.length - 12} more`]
+    : problems;
+}
+
+interface NarrowCase {
+  scenario: BrowserScenario;
+  /** What else has to hold, in one library, on the page the scenario left. */
+  also?: (page: Page, framework: Framework) => Promise<void>;
+}
+
+const narrow = (
+  component: string,
+  name: string,
+  props: Record<string, unknown>,
+): BrowserScenario => ({
+  component,
+  name,
+  props,
+  steps: [],
+  regions: [],
+});
+
+const softly = expect.configure({ soft: true });
+const IN_2026 = { min: "2026-01-01", max: "2026-12-31" };
+const STEPS_FIVE = ["Account", "Profile", "Billing", "Review", "Confirm"].map((title) => ({
+  title,
+  description: `${title} details`,
+  content: title,
+}));
+
+/** The current step's trigger lies inside the row's visible part. */
+async function currentStepInView(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const row = document.querySelector("#mount .steps__list");
+    const current = row?.querySelector(".steps__trigger[data-current]");
+    if (!row || !current) return "no current step";
+    const r = row.getBoundingClientRect();
+    const c = current.getBoundingClientRect();
+    return c.left >= r.left - 0.5 && c.right <= r.right + 0.5
+      ? "in view"
+      : `"${current.textContent?.trim()}" at ${Math.round(c.left)}–${Math.round(c.right)}, row ${Math.round(r.left)}–${Math.round(r.right)}`;
+  });
+}
+
+/** From the last step back to the first, each one scrolled to as it becomes current. */
+async function stepsFollowTheCurrentStep(page: Page, framework: Framework): Promise<void> {
+  expect
+    .soft(await currentStepInView(page), `${framework}: the last step, on mount`)
+    .toBe("in view");
+  for (let index = STEPS_FIVE.length - 2; index >= 0; index--) {
+    await page.locator('#mount [data-part="prev-trigger"]').click();
+    await page
+      .locator(`#mount [data-part="trigger"][id$=":${index}"][data-current]`)
+      .waitFor({ state: "attached", timeout: 5_000 });
+  }
+  expect
+    .soft(await currentStepInView(page), `${framework}: the first step, after Back`)
+    .toBe("in view");
+}
+
+/** Which of the pagination row's items are painted, by their names. */
+function paginationShows(): string[] {
+  return [...document.querySelectorAll("#mount .pagination__list > li")]
+    .filter((li) => li.getClientRects().length > 0)
+    .map(
+      (li) =>
+        li.querySelector("[aria-label]")?.getAttribute("aria-label") ?? li.textContent!.trim(),
+    );
+}
+
+const NARROW: NarrowCase[] = [
+  { scenario: narrow("Calendar", "a month", { defaultValue: "2026-03-18", ...IN_2026 }) },
+  {
+    scenario: narrow("Calendar", "a range with presets", {
+      mode: "range",
+      presets: [
+        { label: "Spring break", value: { start: "2026-03-09", end: "2026-03-13" } },
+        { label: "Launch day", value: "2026-03-20" },
+      ],
+      defaultValue: { start: "2026-03-09", end: "2026-03-13" },
+      ...IN_2026,
+    }),
+  },
+  {
+    scenario: narrow("CheckboxCardGroup", "three columns", {
+      label: "Extras",
+      columns: 3,
+      options: [
+        { value: "backups", label: "Backups", description: "Nightly, kept for thirty days." },
+        { value: "support", label: "Support", description: "A reply within a working day." },
+        { value: "audit", label: "Audit log", description: "Every change, with who made it." },
+      ],
+    }),
+  },
+  {
+    scenario: narrow("RadioCardGroup", "four small columns", {
+      label: "Plan",
+      columns: 4,
+      size: "sm",
+      options: [
+        { value: "starter", label: "Starter" },
+        { value: "team", label: "Team" },
+        { value: "business", label: "Business" },
+        { value: "custom", label: "Custom" },
+      ],
+    }),
+  },
+  {
+    scenario: narrow("NavigationMenu", "two columns, open", {
+      defaultValue: "product",
+      items: [
+        {
+          value: "product",
+          label: "Product",
+          columns: 2,
+          links: [
+            { href: "/reports", title: "Reports", description: "Charts of every metric." },
+            { href: "/alerts", title: "Alerts", description: "Hear about changes as they happen." },
+          ],
+        },
+        { value: "pricing", label: "Pricing", href: "/pricing" },
+      ],
+    }),
+  },
+  { scenario: narrow("PinInput", "six large cells", { length: 6, size: "lg", label: "Code" }) },
+  { scenario: narrow("PinInput", "eight cells", { length: 8, label: "Code" }) },
+  {
+    scenario: narrow("Toolbar", "eight buttons", {
+      more: ["Strikethrough", "Code", "Quote", "List"],
+    }),
+  },
+  {
+    scenario: narrow("Pagination", "nine items", { page: 5, count: 10 }),
+    // Previous, "Page 5 of 10" and next, and every number back once the
+    // window is wide enough for them, and gone again when it narrows.
+    also: async (page, framework) => {
+      const compact = ["Previous page", "Page 5 of 10", "Next page"];
+      expect.soft(await page.evaluate(paginationShows), `${framework}: at 320px`).toEqual(compact);
+      await page.setViewportSize({ width: 1280, height: NARROW_VIEWPORT.height });
+      await softly
+        .poll(() => page.evaluate(paginationShows), {
+          message: `${framework}: at 1280px`,
+          timeout: 5_000,
+        })
+        .toEqual([
+          "Previous page",
+          "Go to page 1",
+          "Jump to a page between 2 and 3",
+          "Go to page 4",
+          "Go to page 5",
+          "Go to page 6",
+          "Jump to a page between 7 and 9",
+          "Go to page 10",
+          "Next page",
+        ]);
+      await page.setViewportSize(NARROW_VIEWPORT);
+      await softly
+        .poll(() => page.evaluate(paginationShows), {
+          message: `${framework}: back at 320px`,
+          timeout: 5_000,
+        })
+        .toEqual(compact);
+    },
+  },
+  {
+    scenario: narrow("Steps", "five steps, the last current", {
+      steps: STEPS_FIVE,
+      defaultStep: 4,
+    }),
+    also: stepsFollowTheCurrentStep,
+  },
+  {
+    scenario: {
+      ...narrow("Steps", "rtl: five steps, the last current", {
+        steps: STEPS_FIVE,
+        defaultStep: 4,
+      }),
+      dir: "rtl",
+    },
+    also: stepsFollowTheCurrentStep,
+  },
+];
+
+for (const { scenario, also } of NARROW) {
+  if (!inFilter(scenario.component)) continue;
+  test(`narrow: ${scenario.component} / ${scenario.name} fits a 320px screen in every library`, async ({
+    page,
+  }) => {
+    // Four mounts, and Pagination's resizes and Steps' clicks besides.
+    test.setTimeout(90_000);
+    await page.setViewportSize(NARROW_VIEWPORT);
+    await page.addInitScript((css) => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(css);
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    }, NARROW_PAGE);
+    for (const framework of renderedIn(scenario)) {
+      await run(page, framework, scenario);
+      expect
+        .soft(
+          await page.evaluate(narrowOverflow, { popup: NARROW_POPUP, contained: NARROW_CONTAINED }),
+          `${framework}: ${scenario.component} at 320px`,
+        )
+        .toEqual([]);
+      await also?.(page, framework);
+    }
+  });
+}
+
+/**
  * Where a surface lands right to left, which no attribute records.
  *
  * The contract compares `data-side` and `data-placement`, so the four already
@@ -468,6 +849,160 @@ test("Angular: a popover opened inside a dialog paints above it", async ({ page 
  * Imported directly rather than taken from `SCENARIOS`, like the stacking tests
  * above, so it runs on every run whatever the narrowing.
  */
+/**
+ * An anchored surface keeps zag's 8px `overflowPadding` from the window's edge
+ * (#288). Angular's CDK surfaces had no viewport margin, so a popover pushed
+ * back on screen sat against the edge. A geometry check, because positions are
+ * not part of the contract. 390px wide, as the issue measured it.
+ *
+ * The popover is aligned to its trigger's end, so it would run off the left
+ * edge and has to be pushed in. The context menu is opened at the right end of
+ * its target, where it no longer fits beside the cursor: every library has to
+ * keep 8px clear, and Angular has to land where zag does (`bottom-end`, the
+ * other alignment, before trying another side).
+ */
+const EDGE = 8;
+
+test("a popover pushed back on screen keeps 8px from the edge in every library", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  const base = popoverScenarios.find((s) => s.name === "open")!;
+  const popover = { ...base, name: "open at the end", props: { contentProps: { align: "end" } } };
+  for (const framework of ["react", ...comparedIn(popover)] as Framework[]) {
+    await run(page, framework, popover);
+    // Polled: the positioner is placed a frame or two after the content opens.
+    await page
+      .waitForFunction(
+        (edge) => {
+          const content = document.querySelector('[data-scope="popover"][data-part="content"]');
+          if (!content) return false;
+          const box = content.getBoundingClientRect();
+          return box.width > 0 && Math.abs(box.left - edge) <= 0.5;
+        },
+        EDGE,
+        { timeout: 5_000 },
+      )
+      .catch(async () => {
+        const left = await page
+          .locator('[data-scope="popover"][data-part="content"]')
+          .evaluate((el) => el.getBoundingClientRect().left);
+        throw new Error(`${framework}: the popover's left edge is at ${left}px, not ${EDGE}px`);
+      });
+  }
+});
+
+test("a context menu opened by the right edge keeps 8px from it in every library", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  const closed = contextMenuScenarios.find((s) => s.name === "closed")!;
+  const placements = new Map<Framework, string | null>();
+  for (const framework of ["react", ...comparedIn(closed)] as Framework[]) {
+    await run(page, framework, closed);
+    const target = (await page
+      .locator('[data-scope="menu"][data-part="context-trigger"]')
+      .first()
+      .boundingBox())!;
+    await page.mouse.click(target.x + target.width - 4, target.y + 4, { button: "right" });
+    const content = page.locator('[data-scope="menu"][data-part="content"][data-state="open"]');
+    await expect(content).toBeVisible();
+    await page.waitForFunction(
+      () => !!document.querySelector('[data-scope="menu"][data-part="content"][data-placement]'),
+      undefined,
+      { timeout: 5_000 },
+    );
+    const { right, placement } = await content.evaluate((el) => ({
+      right: el.getBoundingClientRect().right,
+      placement: el.getAttribute("data-placement"),
+    }));
+    expect.soft(right, `${framework}: the menu's right edge`).toBeLessThanOrEqual(390 - EDGE + 0.5);
+    placements.set(framework, placement);
+  }
+  for (const [framework, placement] of placements) {
+    expect.soft(placement, `${framework}: data-placement`).toBe(placements.get("react"));
+  }
+});
+
+/**
+ * What a ColorPicker's slider thumbs are filled with (#289): the hue thumb with
+ * the pure hue, so it matches its track, and the alpha thumb with the colour at
+ * its transparency. Inline styles are not part of the contract, so the computed
+ * fills are compared with React's. A colour with alpha, so the two differ.
+ */
+test("a ColorPicker's slider thumbs are filled as Ark fills them in every library", async ({ page }) => {
+  const picker = colorPickerScenarios.find((s) => s.name === "hex with alpha")!;
+  const fills = new Map<Framework, Record<string, string>>();
+  for (const framework of ["react", ...comparedIn(picker)] as Framework[]) {
+    await run(page, framework, picker);
+    fills.set(
+      framework,
+      await page.evaluate(() =>
+        Object.fromEntries(
+          ["hue", "alpha"].map((channel) => {
+            const thumb = document.querySelector(
+              `[data-scope="color-picker"][data-part="channel-slider-thumb"][data-channel="${channel}"]`,
+            );
+            return [channel, thumb ? getComputedStyle(thumb).backgroundColor : "missing"];
+          }),
+        ),
+      ),
+    );
+  }
+  for (const [framework, fill] of fills) {
+    expect.soft(fill, `${framework}: thumb fills`).toEqual(fills.get("react"));
+  }
+});
+
+/**
+ * An open list follows its field's width when the window narrows (#234).
+ * zag's popper watches the reference and re-measures `--reference-width`; the
+ * CDK re-placed Angular's list but kept its first width, so a list sized to a
+ * full-width field ran off a narrowed window. Widths are not in the contract.
+ */
+for (const [component, scenarios, reference] of [
+  ["Select", selectScenarios, '[data-scope="select"][data-part="trigger"]'],
+  ["Combobox", comboboxScenarios, '[data-scope="combobox"][data-part="control"]'],
+] as const) {
+  test(`an open ${component} list follows its field when the window narrows in every library`, async ({
+    page,
+  }) => {
+    const open = scenarios.find((s) => s.name === "open")!;
+    const content = `[data-scope="${component.toLowerCase()}"][data-part="content"]`;
+    const widths = () =>
+      page.evaluate(
+        ([reference, content]) => ({
+          field: document.querySelector(reference)!.getBoundingClientRect().width,
+          list: document.querySelector(content)!.getBoundingClientRect().width,
+        }),
+        [reference, content] as const,
+      );
+    // The list is a little wider than its field in every library; what must
+    // hold is that the difference survives the resize, and is React's.
+    const overhang = new Map<Framework, number>();
+    for (const framework of ["react", ...comparedIn(open)] as Framework[]) {
+      // The field fills the harness's page, so the window resizes it.
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await run(page, framework, open);
+      await expect.poll(async () => (await widths()).list).toBeGreaterThan(1000);
+      const wide = await widths();
+      overhang.set(framework, Math.round(wide.list - wide.field));
+      await page.setViewportSize({ width: 600, height: 800 });
+      await expect
+        .poll(async () => (await widths()).field, { message: `${framework}: the field narrowed` })
+        .toBeLessThan(wide.field - 100);
+      await expect
+        .poll(
+          async () => {
+            const { field, list } = await widths();
+            return Math.round(list - field);
+          },
+          { message: `${framework}: the list's width less the field's, narrowed`, timeout: 5_000 },
+        )
+        .toBe(overhang.get(framework));
+    }
+    for (const [framework, by] of overhang) {
+      expect.soft(by, `${framework}: the list's width less the field's`).toBe(overhang.get("react"));
+    }
+  });
+}
+
 const rtl = (scenarios: BrowserScenario[], name: string): BrowserScenario => {
   const scenario = scenarios.find((s) => s.name === name);
   if (!scenario) throw new Error(`no scenario named "${name}"`);
@@ -735,6 +1270,177 @@ test("a tour follows its target down a long page in every library", async ({ pag
 });
 
 /**
+ * Tabs on a phone (#231): nine tabs in a 320px window.
+ *
+ * At 1280px the same scenario fits, and the loop above already holds the four
+ * to a header with no `data-overflowing` and both scroll buttons `hidden`.
+ * Here the list is wider than the header, so it scrolls, and what matters is
+ * geometry no attribute records: the page itself does not scroll sideways, the
+ * selected tab was scrolled into view on mount, the buttons are big enough to
+ * press, and pressing the end one moves the list toward its end without taking
+ * focus. Right to left as well, where the end is on the left and `scrollLeft`
+ * counts down from 0.
+ *
+ * Taken from `SCENARIOS`, so it follows `QUALITY_COMPONENTS` like the loop
+ * above: registered when Tabs is in the run, absent when it is not.
+ */
+const TABS_MANY = SCENARIOS.find((s) => s.component === "Tabs" && s.name === "many tabs");
+
+interface TabsGeometry {
+  overflowing: boolean;
+  /** How far the page itself scrolls sideways. */
+  pageOverflow: number;
+  /** The list's scroll distance from its start edge, whatever the direction. */
+  scrolled: number;
+  /** The selected tab lies wholly inside the part of the list that shows. */
+  selectedShows: boolean;
+  buttons: {
+    direction: string | null;
+    hidden: boolean;
+    disabled: boolean;
+    ariaHidden: string | null;
+    tabIndex: number;
+    width: number;
+    height: number;
+    /** Which side of the list it sits on. */
+    side: "left" | "right" | "over";
+  }[];
+  /** The focused tab's value, or the class of whatever else in the mount has focus. */
+  focused: string;
+}
+
+function tabsGeometry(): TabsGeometry {
+  const header = document.querySelector<HTMLElement>("#mount .tabs__header");
+  const list = document.querySelector<HTMLElement>("#mount .tabs__list");
+  if (!header || !list) throw new Error("no .tabs__header with a .tabs__list in it");
+  const rtl = getComputedStyle(list).direction === "rtl";
+  const box = list.getBoundingClientRect();
+  const selected = list.querySelector('[aria-selected="true"]')?.getBoundingClientRect();
+  const active = document.activeElement;
+  return {
+    overflowing: header.hasAttribute("data-overflowing"),
+    pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    scrolled: rtl ? -list.scrollLeft : list.scrollLeft,
+    selectedShows: !!selected && selected.left >= box.left - 1 && selected.right <= box.right + 1,
+    buttons: [...header.querySelectorAll<HTMLButtonElement>(".tabs__scroll-button")].map((b) => {
+      const r = b.getBoundingClientRect();
+      return {
+        direction: b.getAttribute("data-direction"),
+        hidden: b.hidden,
+        disabled: b.disabled,
+        ariaHidden: b.getAttribute("aria-hidden"),
+        tabIndex: b.tabIndex,
+        width: r.width,
+        height: r.height,
+        side: r.right <= box.left + 0.5 ? "left" : r.left >= box.right - 0.5 ? "right" : "over",
+      };
+    }),
+    focused: active?.closest("#mount")
+      ? (active.getAttribute("data-value") ?? active.className)
+      : "outside",
+  };
+}
+
+if (TABS_MANY) {
+  for (const dir of [undefined, "rtl"] as const) {
+    const scenario: BrowserScenario = { ...TABS_MANY, ...(dir ? { dir } : {}) };
+    test(`Tabs at 320px: the list scrolls between two buttons${dir ? ", rtl" : ""}`, async ({
+      page,
+    }) => {
+      test.setTimeout(60_000);
+      await page.setViewportSize({ width: 320, height: 640 });
+      const captured = {} as Record<Framework, Capture>;
+      for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
+        captured[framework] = await run(page, framework, scenario);
+
+        const mounted = await page.evaluate(tabsGeometry);
+        expect.soft(mounted.overflowing, `${framework}: the header says it overflows`).toBe(true);
+        expect
+          .soft(mounted.pageOverflow, `${framework}: the page scrolls sideways`)
+          .toBeLessThanOrEqual(0);
+        expect.soft(mounted.selectedShows, `${framework}: the selected tab is in view`).toBe(true);
+        expect
+          .soft(
+            mounted.buttons.map(({ direction, hidden, ariaHidden, tabIndex, side }) => ({
+              direction,
+              hidden,
+              ariaHidden,
+              tabIndex,
+              side,
+            })),
+            `${framework}: a pointer-only button at each end, beside the list`,
+          )
+          .toEqual([
+            {
+              direction: "start",
+              hidden: false,
+              ariaHidden: "true",
+              tabIndex: -1,
+              side: dir ? "right" : "left",
+            },
+            {
+              direction: "end",
+              hidden: false,
+              ariaHidden: "true",
+              tabIndex: -1,
+              side: dir ? "left" : "right",
+            },
+          ]);
+        for (const button of mounted.buttons) {
+          // WCAG 2.5.8, target size (minimum).
+          expect
+            .soft(button.width, `${framework}: ${button.direction} button width`)
+            .toBeGreaterThanOrEqual(24);
+          expect
+            .soft(button.height, `${framework}: ${button.direction} button height`)
+            .toBeGreaterThanOrEqual(24);
+        }
+
+        // The eighth of nine tabs is in view, so there is more to see both ways.
+        const end = page.locator('#mount .tabs__scroll-button[data-direction="end"]');
+        await expect.soft(end, `${framework}: the end button can be pressed`).toBeEnabled();
+        await page.locator('#mount .tabs__tab[aria-selected="true"]').focus();
+        await end.click();
+        await page
+          .waitForFunction(
+            (before) => {
+              const list = document.querySelector<HTMLElement>("#mount .tabs__list")!;
+              const rtl = getComputedStyle(list).direction === "rtl";
+              return (rtl ? -list.scrollLeft : list.scrollLeft) > before + 1;
+            },
+            mounted.scrolled,
+            { timeout: 5_000 },
+          )
+          .catch(() => {
+            throw new Error(`${framework}: pressing the end button did not scroll toward the end`);
+          });
+        // Smooth, so wait for it to land: at the end, the end button bows out.
+        await expect
+          .soft(end, `${framework}: at the end, the end button is disabled`)
+          .toBeDisabled({ timeout: 5_000 });
+        // The button is out of the tab order and hidden from assistive tech, so a
+        // press on it must leave focus where it was.
+        const pressed = await page.evaluate(tabsGeometry);
+        expect.soft(pressed.focused, `${framework}: the press moved focus`).toBe("t8");
+        expect
+          .soft(pressed.pageOverflow, `${framework}: the page scrolls sideways`)
+          .toBeLessThanOrEqual(0);
+      }
+
+      // And the same markup in all four while it overflows.
+      const shape = (html: string) => contractOf(html, "#mount");
+      const expected = shape(captured.react.html);
+      expect(expected.length, "#mount matched nothing in the React output").toBeGreaterThan(0);
+      for (const framework of comparedIn(scenario)) {
+        expect
+          .soft(shape(captured[framework].html), `${framework} / #mount at 320px`)
+          .toEqual(expected);
+      }
+    });
+  }
+}
+
+/**
  * Where a sidebar's links go, which the contract cannot see: it compares the
  * tag and the ARIA and data attributes, not `href`. A NavItem or NavSubItem
  * given an `href` is an `<a>`, so a reader can open the page in a new tab or
@@ -797,3 +1503,228 @@ test("sidebar links carry their href in every library", async ({ page }) => {
     }
   }
 });
+
+/**
+ * Windows high contrast, which no attribute records either (#227).
+ *
+ * Under `forced-colors: active` the browser repaints every background in
+ * Canvas, the page's own background. A part drawn by its background alone (a
+ * progress fill, a carousel dot, a switch, a radio's dot, a colour swatch)
+ * then vanishes, in all four libraries at once, since all four draw it from
+ * the same stylesheet. Each part named here has to stay painted against what
+ * is behind it: by a background that differs from its backdrop's, a surviving
+ * background image, a border or an outline. A swatch has to keep its own
+ * colour, since that colour is the whole of what it shows, and a label on a
+ * Highlight fill has to escape the Canvas backplate forced text is drawn on.
+ *
+ * Taken from `SCENARIOS`, so a run narrowed to other components registers none
+ * of these and reports them as untested rather than passed. A scenario renamed
+ * out from under its check fails instead of silently dropping it.
+ */
+interface ForcedColorsCheck {
+  component: string;
+  scenario: string;
+  /** Selectors, optionally ending `::before` or `::after`. Each must match. */
+  painted: string[];
+  /** Painted parts that need a fill, where an edge alone could be lost. */
+  filled?: string[];
+  /**
+   * Parts that must opt out of forcing: a swatch, whose colour is its content,
+   * and text on a Highlight fill, which would otherwise sit on the Canvas
+   * backplate the browser lays under forced text, invisible in HighlightText.
+   */
+  unforced?: string[];
+  /** Libraries the scenario skips for a DOM difference that has no bearing on paint. */
+  alsoIn?: Framework[];
+}
+
+const FORCED_COLORS: ForcedColorsCheck[] = [
+  {
+    component: "Progress",
+    scenario: "at 40",
+    painted: [".progress__track", ".progress__indicator"],
+  },
+  { component: "Meter", scenario: "default", painted: [".meter__track", ".meter__indicator"] },
+  {
+    component: "Carousel",
+    scenario: "default",
+    painted: [".carousel__indicator::before", ".carousel__indicator[data-current]::before"],
+  },
+  {
+    component: "ServiceStatus",
+    scenario: "every state",
+    painted: [".block-service-status__tick", ".block-service-status__swatch"],
+  },
+  {
+    component: "AngleSlider",
+    scenario: "default value",
+    painted: [".angle-slider__control::before", ".angle-slider__thumb::before"],
+  },
+  // The handles sit on a photograph, where a 1px edge alone can disappear.
+  {
+    component: "ImageCropper",
+    scenario: "default",
+    painted: [".image-cropper__handle::after"],
+    filled: [".image-cropper__handle::after"],
+  },
+  {
+    component: "DataTable",
+    scenario: "the column settings drawer opened",
+    painted: [".data-table__resize-handle::after"],
+  },
+  {
+    component: "ColorPicker",
+    scenario: "opened by clicking the trigger",
+    painted: [".color-picker__swatch", ".color-picker__value-swatch"],
+    unforced: [".color-picker__swatch", ".color-picker__value-swatch"],
+    // Skipped for Ark Vue's swatch group, which lacks its role; it paints the same.
+    alsoIn: ["vue"],
+  },
+  { component: "Switch", scenario: "default", painted: [".switch__track", ".switch__thumb"] },
+  { component: "Switch", scenario: "checked", painted: [".switch__track", ".switch__thumb"] },
+  {
+    component: "RadioGroup",
+    scenario: "selected",
+    painted: ['.radio-item__control[data-state="checked"] .radio-item__indicator'],
+  },
+  {
+    component: "Range",
+    scenario: "default value",
+    painted: [".range__track", ".range__indicator", ".range__thumb"],
+  },
+  {
+    component: "Checkbox",
+    scenario: "indeterminate",
+    painted: [".checkbox__indicator--indeterminate"],
+  },
+  {
+    component: "SegmentedControl",
+    scenario: "selected",
+    painted: [".segmented__indicator"],
+    unforced: ['.segmented__item[data-state="checked"] .segmented__item-text'],
+  },
+  {
+    component: "Steps",
+    scenario: "current step",
+    painted: [
+      ".steps__trigger[data-complete] .steps__indicator",
+      ".steps__trigger[data-current] .steps__indicator",
+      ".steps__trigger[data-incomplete] .steps__indicator",
+      ".steps__separator:not([hidden])",
+    ],
+    unforced: [
+      ".steps__trigger[data-complete] .steps__indicator",
+      ".steps__trigger[data-current] .steps__indicator",
+    ],
+  },
+  { component: "Steps", scenario: "variant/dotted", painted: [".steps__indicator"] },
+  { component: "ScrollArea", scenario: "measured", painted: [".scroll-area__thumb"] },
+  { component: "Splitter", scenario: "default", painted: [".splitter__trigger"] },
+  { component: "Drawer", scenario: "open", painted: [".drawer__grabber-indicator"] },
+  { component: "Input", scenario: "required", painted: [".field__required"] },
+];
+
+/** Run in the page: every named part that is not painted, with why. */
+function unpainted({
+  painted,
+  filled,
+  unforced,
+}: {
+  painted: string[];
+  filled: string[];
+  unforced: string[];
+}): string[] {
+  const probe = document.createElement("div");
+  probe.style.backgroundColor = "Canvas";
+  document.body.append(probe);
+  const canvas = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+
+  const channels = (color: string) => {
+    const [r = 0, g = 0, b = 0, a = 1] = (color.match(/[\d.]+/g) ?? []).map(Number);
+    return { rgb: `${r},${g},${b}`, alpha: color.startsWith("rgba") ? a : 1 };
+  };
+  /** The first opaque background at or above `el`, else the page's Canvas. */
+  const backdrop = (el: Element | null): string => {
+    for (let node = el; node; node = node.parentElement) {
+      const { rgb, alpha } = channels(getComputedStyle(node).backgroundColor);
+      if (alpha > 0.5) return rgb;
+    }
+    return channels(canvas).rgb;
+  };
+  const shows = (color: string, behind: string) => {
+    const { rgb, alpha } = channels(color);
+    return alpha > 0.15 && rgb !== behind;
+  };
+
+  const failures: string[] = [];
+  const parts = (selector: string) => {
+    const [, base = selector, pseudo] = selector.match(/^(.*?)(::before|::after)?$/) ?? [];
+    const found = [...document.querySelectorAll(base)].map((el) => ({ el, pseudo }));
+    // Pseudo-elements a rule switches off (`content: none`) are not drawn at all.
+    const drawn = found.filter(({ el, pseudo }) => {
+      if (!pseudo) return true;
+      const style = getComputedStyle(el, pseudo);
+      return style.content !== "none" && style.display !== "none";
+    });
+    if (!drawn.length) failures.push(`${selector}: matched nothing`);
+    return drawn;
+  };
+
+  for (const selector of painted) {
+    for (const { el, pseudo } of parts(selector)) {
+      const style = getComputedStyle(el, pseudo ?? null);
+      // A pseudo-element sits on its element; an element on its parent.
+      const behind = backdrop(pseudo ? el : el.parentElement);
+      const edges = ["top", "right", "bottom", "left"].some(
+        (side) =>
+          parseFloat(style.getPropertyValue(`border-${side}-width`)) > 0 &&
+          !["none", "hidden"].includes(style.getPropertyValue(`border-${side}-style`)) &&
+          shows(style.getPropertyValue(`border-${side}-color`), behind),
+      );
+      const outline =
+        style.outlineStyle !== "none" &&
+        parseFloat(style.outlineWidth) > 0 &&
+        shows(style.outlineColor, behind);
+      const fill = shows(style.backgroundColor, behind) || style.backgroundImage !== "none";
+      if (!fill && (filled.includes(selector) || (!edges && !outline))) {
+        failures.push(`${selector}: painted ${style.backgroundColor} on ${behind}`);
+      }
+    }
+  }
+  for (const selector of unforced) {
+    for (const { el, pseudo } of parts(selector)) {
+      const adjust = getComputedStyle(el, pseudo ?? null).forcedColorAdjust;
+      if (adjust !== "none") failures.push(`${selector}: forced-color-adjust is ${adjust}`);
+    }
+  }
+  return failures;
+}
+
+for (const check of FORCED_COLORS) {
+  const ofComponent = SCENARIOS.filter((s) => s.component === check.component);
+  // Narrowed away by QUALITY_COMPONENTS: register nothing, so it reports none.
+  if (!ofComponent.length) continue;
+  const scenario = ofComponent.find((s) => s.name === check.scenario);
+  if (!scenario) {
+    throw new Error(`forced colors: no ${check.component} scenario named "${check.scenario}"`);
+  }
+
+  test(`${check.component} / forced colors: ${check.scenario}`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    const frameworks = new Set<Framework>([
+      "react",
+      ...comparedIn(scenario),
+      ...(check.alsoIn ?? []),
+    ]);
+    for (const framework of frameworks) {
+      await mountScenario(page, framework, scenario);
+      const failures = await page.evaluate(unpainted, {
+        painted: check.painted,
+        filled: check.filled ?? [],
+        unforced: check.unforced ?? [],
+      });
+      expect.soft(failures, `${framework}: parts lost to forced colors`).toEqual([]);
+    }
+  });
+}

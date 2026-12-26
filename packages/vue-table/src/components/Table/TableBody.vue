@@ -51,15 +51,23 @@ const editContextFor = (row: (typeof renderRows.value)[number]["row"]) =>
       <tr v-if="spacers.top > 0" v-bind="vueProps(spacerProps(spacers.top).row)">
         <td v-bind="vueProps(spacerProps(spacers.top).cell)" />
       </tr>
-      <TableRow
-        v-for="entry in renderRows"
-        :key="entry.row.id"
-        :row="entry.row"
-        :index="entry.index"
-        :absolute-index="entry.absoluteIndex"
-        :focused-col="focusedColFor(entry.index)"
-        :edit-context="editContextFor(entry.row)"
-      />
+      <template v-for="entry in renderRows" :key="entry.row.id">
+        <!--
+          The hole between a focused row kept rendered off screen and the rows on
+          screen (#285). Inside the keyed fragment, so the row keeps its key and
+          nothing remounts when the hole opens.
+        -->
+        <tr v-if="entry.gapBefore > 0" v-bind="vueProps(spacerProps(entry.gapBefore).row)">
+          <td v-bind="vueProps(spacerProps(entry.gapBefore).cell)" />
+        </tr>
+        <TableRow
+          :row="entry.row"
+          :index="entry.index"
+          :absolute-index="entry.absoluteIndex"
+          :focused-col="focusedColFor(entry.index)"
+          :edit-context="editContextFor(entry.row)"
+        />
+      </template>
       <tr v-if="spacers.bottom > 0" v-bind="vueProps(spacerProps(spacers.bottom).row)">
         <td v-bind="vueProps(spacerProps(spacers.bottom).cell)" />
       </tr>

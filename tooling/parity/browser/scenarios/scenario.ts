@@ -76,7 +76,41 @@ export type Step =
    * distance to decide, which is the same in every library: only end states
    * are compared.
    */
-  | { do: "drag"; target: string; dy: number };
+  | { do: "drag"; target: string; dy: number }
+  /**
+   * Give the page a clipboard whose writes all succeed, or all fail the way a
+   * page without clipboard permission sees them (`NotAllowedError`). Run it
+   * before the step that copies.
+   *
+   * A headless page's own clipboard cannot be relied on either way: whether
+   * `writeText` resolves depends on the browser's permission state and on
+   * whether the page has focus, so the same click could copy on one machine
+   * and be refused on the next.
+   */
+  | { do: "clipboard"; writes: "succeed" | "fail" }
+  /**
+   * Hand the component its props again, as deep copies (`structuredClone`),
+   * without remounting it, and fail if that replaced a control or moved focus.
+   *
+   * What a refetch does, or a parent that builds its arrays anew on every
+   * render: equal data in new objects. Every key survives, so every element
+   * should, and focus with it. React and Svelte kept them, and Angular and Vue
+   * blocks rebuilt their links and checkboxes and dropped focus on the page
+   * (#269). Focus the target first; the capture after it is of the updated
+   * component, so the DOM it is compared on is the copy's.
+   */
+  | { do: "copyProps" }
+  /**
+   * Set `target`'s `scrollTop` to `top`, then wait two frames.
+   *
+   * For a virtualized list, whose window of rendered rows moves with the scroll
+   * offset and with nothing else. Set rather than wheeled: a wheel scrolls by a
+   * distance the platform picks, and it is the offset that decides which rows
+   * render. Follow it with a `wait` on a row the new window must hold, since how
+   * soon a library renders the new window after the scroll event is its own
+   * business.
+   */
+  | { do: "scroll"; target: string; top: number };
 
 export interface BrowserScenario {
   /** A key in BROWSER_SPECS. */
@@ -162,6 +196,74 @@ export interface BrowserScenario {
    */
   dir?: "rtl";
 }
+
+/**
+ * The blocks, which every library has (`@ui-organized/<framework>-blocks`).
+ *
+ * Named apart from the rest because the interaction gate holds them to one
+ * more invariant than a component: handed equal props in new objects, a block
+ * keeps every element it rendered (see the `copyProps` step).
+ */
+export const BLOCK_COMPONENTS: readonly string[] = [
+  "Section",
+  "Container",
+  "Grid",
+  "SplitSection",
+  "Hero",
+  "FeatureGrid",
+  "Metrics",
+  "CallToAction",
+  "Prose",
+  "Footer",
+  "Pricing",
+  "FAQ",
+  "LogoCloud",
+  "Testimonials",
+  "ComparisonTable",
+  "HeaderNav",
+  "FeatureTabs",
+  "Team",
+  "Timeline",
+  "Gallery",
+  "Banner",
+  "Awards",
+  "Integrations",
+  "Contact",
+  "Locations",
+  "Wizard",
+  "CookieConsent",
+  "StatusPage",
+  "Reviews",
+  "CollectionHeader",
+  "DetailHeader",
+  "BlogPosts",
+  "Portfolio",
+  "Careers",
+  "Events",
+  "Changelog",
+  "LinkPage",
+  "PageLoader",
+  "ProductCard",
+  "ProductGrid",
+  "ProductHeader",
+  "CategoryFilters",
+  "Cart",
+  "Checkout",
+  "AuthForm",
+  "SettingsSection",
+  "BillingOverview",
+  "ProfileHeader",
+  "ResourcePage",
+  "DashboardPanel",
+  "ServiceStatus",
+  "ActivityFeed",
+  "OnboardingChecklist",
+  "CommentThread",
+  "TodoList",
+  "ChatPanel",
+  "KanbanBoard",
+  "EventCalendar",
+];
 
 /**
  * A step a form scenario can take on top of the ordinary ones.
@@ -382,64 +484,7 @@ export const ANGULAR_COMPONENTS = new Set([
   "Tour",
   "TreeView",
   // The blocks (@ui-organized/angular-blocks).
-  "Section",
-  "Container",
-  "Grid",
-  "SplitSection",
-  "Hero",
-  "FeatureGrid",
-  "Metrics",
-  "CallToAction",
-  "Prose",
-  "Footer",
-  "Pricing",
-  "FAQ",
-  "LogoCloud",
-  "Testimonials",
-  "ComparisonTable",
-  "HeaderNav",
-  "FeatureTabs",
-  "Team",
-  "Timeline",
-  "Gallery",
-  "Banner",
-  "Awards",
-  "Integrations",
-  "Contact",
-  "Locations",
-  "Wizard",
-  "CookieConsent",
-  "StatusPage",
-  "Reviews",
-  "CollectionHeader",
-  "DetailHeader",
-  "BlogPosts",
-  "Portfolio",
-  "Careers",
-  "Events",
-  "Changelog",
-  "LinkPage",
-  "PageLoader",
-  "ProductCard",
-  "ProductGrid",
-  "ProductHeader",
-  "CategoryFilters",
-  "Cart",
-  "Checkout",
-  "AuthForm",
-  "SettingsSection",
-  "BillingOverview",
-  "ProfileHeader",
-  "ResourcePage",
-  "DashboardPanel",
-  "ServiceStatus",
-  "ActivityFeed",
-  "OnboardingChecklist",
-  "CommentThread",
-  "TodoList",
-  "ChatPanel",
-  "KanbanBoard",
-  "EventCalendar",
+  ...BLOCK_COMPONENTS,
 ]);
 
 export const FRUIT = [

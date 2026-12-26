@@ -18,6 +18,9 @@ import {
  * left and top would be asserting zeroes. What *is* assertable is the input to
  * that positioning — the point the surface was told to sit at — which is
  * precisely what a wrong pointer handler gets wrong.
+ *
+ * And the keys, which are the menu machine's: arrows that stop at the ends and
+ * type-ahead, the same as `UioMenu`'s (whose spec covers them in full).
  */
 @Component({
   standalone: true,
@@ -142,6 +145,38 @@ describe("UioContextMenu", () => {
     // last thing chosen would arrow from there rather than from the top, which
     // is not what any of the four libraries do.
     expect(content().hasAttribute("aria-activedescendant")).toBe(false);
+    fixture.destroy();
+  });
+
+  it("stops at the ends rather than wrapping, and finds an item by its first letter", () => {
+    const { fixture, content, rightClick } = render();
+    rightClick(10, 10);
+    const press = (key: string) => {
+      content().dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+      fixture.detectChanges();
+    };
+    const highlighted = () =>
+      [...content().querySelectorAll<HTMLElement>('[data-part="item"]')]
+        .filter((item) => item.hasAttribute("data-highlighted"))
+        .map((item) => item.textContent?.trim());
+
+    // zag's menu has loopFocus off: three presses down a two-item menu stay on
+    // the last item, and three up stay on the first.
+    for (let i = 0; i < 3; i++) press("ArrowDown");
+    expect(highlighted()).toEqual(["Delete"]);
+    for (let i = 0; i < 3; i++) press("ArrowUp");
+    expect(highlighted()).toEqual(["Cut"]);
+    press("End");
+    expect(highlighted()).toEqual(["Delete"]);
+    press("Home");
+    expect(highlighted()).toEqual(["Cut"]);
+
+    press("d");
+    expect(highlighted()).toEqual(["Delete"]);
+    // Space continues the search ("d " matches nothing) rather than choosing.
+    press(" ");
+    expect(content().getAttribute("data-state")).toBe("open");
+    expect(highlighted()).toEqual(["Delete"]);
     fixture.destroy();
   });
 });

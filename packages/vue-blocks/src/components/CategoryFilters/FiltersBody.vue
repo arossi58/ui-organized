@@ -4,13 +4,14 @@
   copy keeps its own open groups.
 -->
 <script setup lang="ts">
-import { computed, h, markRaw, type FunctionalComponent } from "vue";
+import { computed, h } from "vue";
 import { Accordion, Tag } from "@ui-organized/vue";
 import {
   activeFilterKey,
   removeFilterLabel,
   type BlockActiveFilterData,
 } from "@ui-organized/blocks-core";
+import { keyedParts } from "../../internal/keyed.js";
 import FilterControl from "./FilterControl.vue";
 import type { CategoryFiltersGroup, CategoryFiltersValue } from "../../types.js";
 
@@ -31,20 +32,29 @@ const emit = defineEmits<{
   remove: [event: MouseEvent, chip: BlockActiveFilterData, at: number];
 }>();
 
-// An accordion takes each item's content as a component. Each reads the value
-// when it renders, so a change redraws the control and never remounts it.
-const items = computed(() =>
-  props.groups.map((group) => {
-    const Control: FunctionalComponent = () =>
+// An accordion takes each item's content as a component. Each is kept by its
+// group's id and reads the group and the value when it renders, so a change,
+// or equal groups in new objects, redraws the control and never remounts it.
+const controls = keyedParts(
+  () => props.groups,
+  (group) => group.id,
+  {
+    content: (group) =>
       h(FilterControl, {
         group,
         value: props.value,
         rangeMinLabel: props.rangeMinLabel,
         rangeMaxLabel: props.rangeMaxLabel,
         onChange: (next: CategoryFiltersValue) => emit("change", next),
-      });
-    return { value: group.id, title: group.label, content: markRaw(Control) };
-  }),
+      }),
+  },
+);
+const items = computed(() =>
+  controls.value.map(({ item: group, parts }) => ({
+    value: group.id,
+    title: group.label,
+    content: parts.content,
+  })),
 );
 const opened = computed(() => props.groups.map((group) => group.id));
 </script>

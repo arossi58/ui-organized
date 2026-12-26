@@ -10,7 +10,7 @@
   React's Testimonials renders the same markup.
 -->
 <script setup lang="ts">
-import { computed, h, markRaw, useAttrs, useId, type FunctionalComponent, type VNode } from "vue";
+import { computed, h, useAttrs, useId, type VNode } from "vue";
 import { Card, Carousel, Marquee } from "@ui-organized/vue";
 import {
   blockGridStyles,
@@ -19,6 +19,7 @@ import {
   testimonialsColumns,
 } from "@ui-organized/blocks-core";
 import { hostAttrs, namedByCaller } from "../../internal/host.js";
+import { keyedParts } from "../../internal/keyed.js";
 import BlockHeader from "../../internal/BlockHeader.vue";
 import Section from "../Section/Section.vue";
 import TestimonialQuote from "./TestimonialQuote.vue";
@@ -95,31 +96,37 @@ function card(item: TestimonialItem, index: number): VNode {
   );
 }
 
-const slides = computed(() => {
-  const out: { id: string; content: FunctionalComponent }[] = [];
+// Each slide and each marquee item is kept by its key, so equal items in new
+// objects redraw it and never remount it.
+const slideGroups = computed(() => {
+  const out: { start: number; items: TestimonialItem[] }[] = [];
   for (let start = 0; start < props.items.length; start += props.perSlide) {
-    const group = props.items.slice(start, start + props.perSlide);
-    const perSlide = props.perSlide;
-    const Slide: FunctionalComponent = () =>
-      h(
-        "div",
-        { class: cx("block-testimonials__slide", `block-testimonials__slide--${perSlide}`) },
-        group.map((item, i) =>
-          perSlide === 1 ? quote(item, start + i, true) : card(item, start + i),
-        ),
-      );
-    out.push({ id: group.map(key).join("|"), content: markRaw(Slide) });
+    out.push({ start, items: props.items.slice(start, start + props.perSlide) });
   }
   return out;
 });
+const slideKey = (group: { items: TestimonialItem[] }) => group.items.map(key).join("|");
+const slideParts = keyedParts(() => slideGroups.value, slideKey, {
+  content: ({ start, items }) =>
+    h(
+      "div",
+      {
+        class: cx("block-testimonials__slide", `block-testimonials__slide--${props.perSlide}`),
+      },
+      items.map((item, i) =>
+        props.perSlide === 1 ? quote(item, start + i, true) : card(item, start + i),
+      ),
+    ),
+});
+const slides = computed(() =>
+  slideParts.value.map(({ item, parts }) => ({ id: slideKey(item), content: parts.content })),
+);
 
 // The cards sit space-06 apart, as a slide's do. The pause button is the
 // Marquee's own, named for what it holds.
+const marqueeParts = keyedParts(() => props.items, key, { content: card });
 const marqueeItems = computed(() =>
-  props.items.map((item, index) => {
-    const Item: FunctionalComponent = () => card(item, index);
-    return { id: key(item), content: markRaw(Item) };
-  }),
+  marqueeParts.value.map(({ item, parts }) => ({ id: key(item), content: parts.content })),
 );
 </script>
 

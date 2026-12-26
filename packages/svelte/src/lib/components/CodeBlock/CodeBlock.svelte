@@ -27,6 +27,7 @@
     copyable = true,
     copyLabel = "Copy",
     copiedLabel = "Copied",
+    onCopyError,
     class: className,
     ...rest
   }: CodeBlockProps = $props();
@@ -47,7 +48,15 @@
       {#if title != null}<span class={clsx("code-block__title", CODE_BLOCK_TITLE_CLASS)}>{title}</span>{/if}
       {#if language != null}<span class="code-block__language">{language}</span>{/if}
       {#if copyable}
-        <Clipboard class="code-block__copy" variant="button" size="sm" value={code} {copyLabel} {copiedLabel} />
+        <Clipboard
+          class="code-block__copy"
+          variant="button"
+          size="sm"
+          value={code}
+          {copyLabel}
+          {copiedLabel}
+          {onCopyError}
+        />
       {/if}
     </div>
   {/if}

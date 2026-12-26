@@ -24,6 +24,10 @@ const props = withDefaults(defineProps<CodeBlockProps>(), {
   copyLabel: "Copy",
   copiedLabel: "Copied",
 });
+const emit = defineEmits<{
+  /** The reason a copy failed, such as a browser refusing clipboard access. */
+  copyError: [error: unknown];
+}>();
 const attrs = useAttrs();
 
 const lines = computed(() =>
@@ -66,6 +70,7 @@ const preStyle = computed(() => ({
         :value="code"
         :copy-label="copyLabel"
         :copied-label="copiedLabel"
+        @copy-error="emit('copyError', $event)"
       />
     </div>
     <!-- Focusable, so a keyboard can scroll code wider or taller than the block. -->

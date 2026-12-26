@@ -235,3 +235,48 @@
   background-color: var(--color-content-tertiary);
   transform-origin: 50% calc(var(--angle-slider-dial) / 2 - var(--angle-slider-track) / 4);
 }
+
+/* ─── Forced colors ───────────────────────────────────────────────────────────
+   Windows high contrast drops every gradient and repaints every background in
+   Canvas, so the ring went entirely and the markers with it. The arc keeps its
+   gradient by opting out of forcing, drawn in Highlight; the rest of the band
+   is left empty, between a CanvasText edge on either side: the control's
+   outline outside, `::after` inside. Disabled, all three take GrayText. The
+   knob needs nothing: its fill becomes Canvas and its border CanvasText. */
+
+@media (forced-colors: active) {
+  .angle-slider__control,
+  .angle-slider__control[data-invalid] {
+    --angle-slider-range: Highlight;
+    --angle-slider-edge: CanvasText;
+  }
+
+  .angle-slider__control[data-disabled] {
+    --angle-slider-range: GrayText;
+    --angle-slider-edge: GrayText;
+  }
+
+  .angle-slider__control {
+    outline: 1px solid var(--angle-slider-edge);
+    outline-offset: -1px;
+  }
+
+  .angle-slider__control::before {
+    forced-color-adjust: none;
+    background-image: conic-gradient(var(--angle-slider-range) var(--angle, 0deg), transparent 0);
+  }
+
+  .angle-slider__control::after {
+    content: "";
+    position: absolute;
+    inset: var(--angle-slider-track);
+    box-sizing: border-box;
+    border: 1px solid var(--angle-slider-edge);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .angle-slider__marker {
+    background-color: CanvasText;
+  }
+}

@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-21T17:51:41.624Z",
+  "generatedAt": "2026-12-23T21:21:08.310Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -14029,7 +14029,7 @@
           "name": "maxHeight",
           "type": "number | string",
           "required": false,
-          "description": "Caps the scroll viewport."
+          "description": "Caps the scroll viewport, so the rows scroll inside it, and lets the table virtualize."
         },
         {
           "name": "onEdit",
@@ -14124,7 +14124,7 @@
           "name": "virtual",
           "type": "boolean | VirtualConfig",
           "required": false,
-          "description": "Row virtualization."
+          "description": "Row virtualization: on by default above 50 rows, for a table with a `maxHeight`."
         }
       ],
       "usageSnippet": "<DataTable :columns=\"/* readonly TableColumn<T>[] */\" :data=\"/* readonly T[] */\" :label=\"/* string */\">…</DataTable>",
@@ -16025,10 +16025,24 @@
           "description": "Accessible label rendered above the control."
         },
         {
+          "name": "limit",
+          "type": "number",
+          "required": false,
+          "defaultValue": "100",
+          "description": "The most matches the list draws at once."
+        },
+        {
           "name": "modelValue",
           "type": "string",
           "required": false,
           "description": "Selected value."
+        },
+        {
+          "name": "moreMessage",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Keep typing to see more results.",
+          "description": "The row after a capped list, shown while some matches are not drawn."
         },
         {
           "name": "multiple",
@@ -16099,8 +16113,8 @@
         }
       ],
       "usageSnippet": "<Combobox :options=\"/* ComboboxOption[] */\">…</Combobox>",
-      "propSignatureHash": "sha256:50b77f962ebec095",
-      "lastSyncedAt": "2026-12-21T17:51:41.624Z",
+      "propSignatureHash": "sha256:294553976583739f",
+      "lastSyncedAt": "2026-12-23T21:21:08.310Z",
       "status": "draft",
       "referencedTypes": {
         "ComboboxOption": "{ value: string; label: string; disabled?: boolean }"
@@ -20017,6 +20031,12 @@
           "description": "Pages always shown at the start and end."
         },
         {
+          "name": "compactLabel",
+          "type": "(page: number, count: number) => string",
+          "required": false,
+          "description": "The text shown between the previous and next controls when the row is too narrow for every page number, which it replaces: \"Page 3 of 9\" unless set."
+        },
+        {
           "name": "count",
           "type": "number",
           "required": true,
@@ -20044,8 +20064,8 @@
         }
       ],
       "usageSnippet": "<Pagination :count=\"/* number */\" :page=\"/* number */\">…</Pagination>",
-      "propSignatureHash": "sha256:c48a7978128c8d1a",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:1affb62ecb75bdc0",
+      "lastSyncedAt": "2026-12-22T02:19:15.503Z",
       "status": "draft"
     },
     {

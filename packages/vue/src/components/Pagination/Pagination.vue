@@ -13,9 +13,14 @@
   shape every other stateful component in this package already has.
 -->
 <script setup lang="ts">
-import { computed, useAttrs } from "vue";
+import { computed, onBeforeUnmount, onMounted, onUpdated, ref, useAttrs } from "vue";
 import { clsx } from "clsx";
-import { getPageItems, withEllipsisPages } from "@ui-organized/core";
+import {
+  defaultPaginationCompactLabel,
+  fitPagination,
+  getPageItems,
+  withEllipsisPages,
+} from "@ui-organized/core";
 import Button from "../Button/Button.vue";
 import Menu from "../Menu/Menu.vue";
 import MenuContent from "../Menu/MenuContent.vue";
@@ -33,6 +38,7 @@ const props = withDefaults(defineProps<PaginationProps>(), {
   siblingCount: 1,
   boundaryCount: 1,
   showPrevNext: true,
+  compactLabel: defaultPaginationCompactLabel,
 });
 const emit = defineEmits<{
   "update:page": [page: number];
@@ -80,10 +86,34 @@ const goTo = (page: number) => {
   emit("update:page", page);
   emit("pageChange", page);
 };
+
+const compactText = computed(() => props.compactLabel(props.page, props.count));
+
+// Every page number, or the compact form when they do not fit: decided again
+// after every render, since the page and the count change the row, and
+// whenever the row's room changes.
+const nav = ref<HTMLElement>();
+const fit = () => {
+  if (nav.value) fitPagination(nav.value);
+};
+let observer: ResizeObserver | undefined;
+onMounted(() => {
+  fit();
+  if (!nav.value || typeof ResizeObserver === "undefined") return;
+  observer = new ResizeObserver(fit);
+  observer.observe(nav.value);
+});
+onUpdated(fit);
+onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <template>
-  <nav aria-label="Pagination" :class="rootClass" v-bind="{ ...$attrs, class: undefined }">
+  <nav
+    ref="nav"
+    aria-label="Pagination"
+    :class="rootClass"
+    v-bind="{ ...$attrs, class: undefined }"
+  >
     <ul class="pagination__list">
       <li v-if="showPrevNext">
         <Button
@@ -124,6 +154,8 @@ const goTo = (page: number) => {
           </MenuContent>
         </Menu>
       </li>
+      <!-- Shown only in the compact form, in place of the numbers. -->
+      <li class="pagination__status text-default-body-medium">{{ compactText }}</li>
       <li v-if="showPrevNext">
         <Button
           intent="ghost"

@@ -59,3 +59,23 @@
 @media (prefers-reduced-motion: reduce) {
   .meter__indicator { transition: none; }
 }
+
+/* ─── Forced colors ───────────────────────────────────────────────────────────
+   Windows high contrast repaints every background in Canvas, which erased the
+   track and the fill alike. A system color is left as written, so the track
+   takes a CanvasText edge and the fill takes Highlight, whatever its variant.
+   The edge is an inset outline, so the bar keeps its height. */
+
+@media (forced-colors: active) {
+  .meter__track {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .meter__indicator,
+  .meter--success .meter__indicator,
+  .meter--warning .meter__indicator,
+  .meter--error .meter__indicator {
+    background-color: Highlight;
+  }
+}

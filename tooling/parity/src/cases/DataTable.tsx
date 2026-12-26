@@ -1,10 +1,10 @@
 import type { ComponentType } from "react";
 import { DataTable as RDataTable, type TableColumn } from "@ui-organized/react-table";
 import {
-  MEMBERS,
   MEMBER_DETAIL,
   columnsFor,
   memberRowId,
+  membersFor,
   type ColumnSet,
   type Member,
 } from "../fixtures/tableFixture.js";
@@ -40,9 +40,9 @@ import type { ParitySpec } from "./spec.js";
  */
 const spec: ParitySpec = {
   component: "DataTable",
-  react: ({ columnSet, rowActions, detail, noData, ...p }) => (
+  react: ({ columnSet, rowActions, detail, noData, rowCount, ...p }) => (
     <RDataTable<Member>
-      data={noData ? [] : MEMBERS}
+      data={membersFor({ noData, rowCount })}
       columns={columnsFor(columnSet as ColumnSet) as unknown as TableColumn<Member>[]}
       getRowId={memberRowId}
       label="Members"
