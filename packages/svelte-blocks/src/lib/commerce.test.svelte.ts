@@ -69,6 +69,15 @@ async function settle() {
   flushSync();
 }
 
+/**
+ * Lets a frame pass. zag writes a NumberField's text a frame after its value
+ * settles (`syncInputElement`), and Svelte, as React, leaves the box to it, so
+ * a quantity that goes back to its value on leaving shows it then.
+ */
+function nextFrame() {
+  return new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+}
+
 /** Presses a control as a pointer does: focus, then click. */
 function press(el: Element) {
   (el as HTMLElement).focus();
@@ -1715,6 +1724,7 @@ describe("Cart, page", () => {
       .dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
     flushSync();
     await settle();
+    await nextFrame();
     expect(quantityOf(root, "coast").value).toBe("1");
   });
 
@@ -2263,6 +2273,7 @@ describe("bindable state", () => {
     set("filters");
     set("values");
     await settle();
+    await nextFrame();
     expect(text(grid.querySelector(part("select", "value-text")))).toBe("Price");
     expect(segment(header, "a3").checked).toBe(true);
     expect(text(header.querySelector(part("select", "value-text")))).toBe("No frame");
@@ -2319,6 +2330,7 @@ describe("bindable state", () => {
     expect(onChange).toHaveBeenLastCalledWith("quantity", 4);
     quantityInput(header).blur();
     await settle();
+    await nextFrame();
     expect(quantityInput(header).value).toBe("2");
 
     press(radio(checkout, "express"));
