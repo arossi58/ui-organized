@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-26T05:44:25.772Z",
+  "generatedAt": "2026-12-26T16:50:52.707Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -18351,7 +18351,7 @@
           "name": "maxZoom",
           "type": "number",
           "required": false,
-          "defaultValue": "3",
+          "defaultValue": "5",
           "description": "Largest zoom level."
         },
         {
@@ -18373,7 +18373,7 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant, driving the viewport's height."
+          "description": "Size variant, setting the viewport's greatest height."
         },
         {
           "name": "src",
@@ -18389,8 +18389,8 @@
         }
       ],
       "usageSnippet": "<ImageCropper :src=\"/* string */\">…</ImageCropper>",
-      "propSignatureHash": "sha256:8c4f00da08f5897d",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:db1925398810e3e8",
+      "lastSyncedAt": "2026-12-26T16:50:52.707Z",
       "status": "draft",
       "referencedTypes": {
         "CropRect": "{ x: number; y: number; width: number; height: number }"

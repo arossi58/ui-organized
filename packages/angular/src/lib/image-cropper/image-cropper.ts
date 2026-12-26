@@ -14,6 +14,7 @@ import {
   untracked,
 } from "@angular/core";
 import { imageCropperStyles, type ControlSize, type ImageCropperVariants } from "@ui-organized/core";
+import { IMAGE_CROPPER_RATIO, roundZoom } from "@ui-organized/core/image-cropper";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { flushNow } from "../overlay/flush.js";
@@ -91,6 +92,15 @@ const HANDLE_STYLES: Record<HandlePosition, string> = {
  * three libraries render, and the reason a browser scenario has to wait for
  * `[data-measured]` before comparing anything.
  *
+ * ── The viewport takes the picture's shape ──────────────────────────────────
+ *
+ * The stylesheet sizes it from `--image-cropper-ratio`, which the other three
+ * write from core's `trackImageCropperFit` and this writes from `naturalSize`.
+ * Until the picture loads the viewport is out of the layout and has no box, so
+ * nothing is measured against a shape the picture will not keep. Each load lays
+ * the crop out afresh, as zag's `SET_NATURAL_SIZE` does, after rendering the
+ * new shape so that the measurement reads it.
+ *
  * ── `fixedCropArea` disables, it does not remove ────────────────────────────
  *
  * The handles stay in the DOM and take `data-disabled`, so the box keeps its
@@ -115,7 +125,7 @@ const HANDLE_STYLES: Record<HandlePosition, string> = {
       [id]="partId('viewport')"
       [attr.data-ownedby]="rootId"
       [attr.data-disabled]="flag(fixedCropArea())"
-      [attr.style]="viewportStyle"
+      [attr.style]="viewportStyle()"
       (pointerdown)="onViewportPointerDown($event)"
     >
       <img
@@ -337,8 +347,19 @@ export class UioImageCropper extends UioPart {
     );
   });
 
-  protected readonly viewportStyle =
-    "position: relative; overflow: hidden; touch-action: none; user-select: none;";
+  /** The picture's width over its height, once it has loaded. */
+  private readonly imageRatio = computed(() => {
+    const size = this.naturalSize();
+    return isVisibleRect(size) ? size.width / size.height : undefined;
+  });
+
+  protected readonly viewportStyle = computed(() => {
+    const ratio = this.imageRatio();
+    return (
+      "position: relative; overflow: hidden; touch-action: none; user-select: none;" +
+      (ratio === undefined ? "" : ` ${IMAGE_CROPPER_RATIO}: ${ratio};`)
+    );
+  });
 
   protected readonly imageStyle = computed(
     () =>
@@ -399,7 +420,8 @@ export class UioImageCropper extends UioPart {
     return this.host.nativeElement.querySelector<HTMLElement>('[data-part="viewport"]');
   }
 
-  private measureViewport(): void {
+  /** `reset` lays the crop out afresh, as a newly loaded picture does in zag. */
+  private measureViewport(reset = false): void {
     const el = this.viewportEl();
     if (!el) return;
 
@@ -421,7 +443,7 @@ export class UioImageCropper extends UioPart {
     if (!sameViewport) this.viewportRect.set(next);
 
     const crop = this.crop();
-    if (!isVisibleRect(crop)) {
+    if (reset || !isVisibleRect(crop)) {
       this.setCrop(
         computeInitialCrop({
           viewportRect: next,
@@ -471,9 +493,11 @@ export class UioImageCropper extends UioPart {
     const size = { width: image.naturalWidth, height: image.naturalHeight };
     if (!isVisibleRect(size)) return;
     this.naturalSize.set(size);
-    // A loaded image is the machine's cue to lay the default crop out, which is
-    // usually a no-op here because the viewport already had a width.
-    this.measureViewport();
+    // The viewport takes the new picture's shape in this render, and only then
+    // is it measured: a loaded image is the machine's cue to lay the default
+    // crop out against it.
+    flushNow(this.appRef);
+    this.measureViewport(true);
     flushNow(this.appRef);
   }
 
@@ -622,10 +646,13 @@ export class UioImageCropper extends UioPart {
     this.setZoom(this.zoom() + delta);
   }
 
+  /** Rounded as the other three report it, so forty steps out from 5 land on 1. */
   setZoom(value: number): void {
-    const next = Math.min(
-      Math.max(value, this.minZoom() ?? DEFAULT_MIN_ZOOM),
-      this.maxZoom() ?? DEFAULT_MAX_ZOOM,
+    const next = roundZoom(
+      Math.min(
+        Math.max(value, this.minZoom() ?? DEFAULT_MIN_ZOOM),
+        this.maxZoom() ?? DEFAULT_MAX_ZOOM,
+      ),
     );
     if (next === this.zoom()) return;
     this.zoom.set(next);

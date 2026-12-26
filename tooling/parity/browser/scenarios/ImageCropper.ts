@@ -1,7 +1,14 @@
 import { SIZES } from "../../src/cases/spec.js";
 import { part, type BrowserScenario, type Step } from "./scenario.js";
 
-const src = "/photo.png";
+/**
+ * A 3:2 picture, so the viewport it shapes comes out in whole pixels at every
+ * size: 420 by 280 at `md`, the default, 300 by 200 at `sm`, 540 by 360 at `lg`.
+ */
+const src = "/media/photo.svg";
+
+/** One the harness does not serve. */
+const missing = "/photo.png";
 
 /**
  * ── What the browser adds that a static render cannot ───────────────────────
@@ -21,11 +28,15 @@ const src = "/photo.png";
  * no zag, so its arithmetic is a transcription of the machine's; these cases are
  * what hold it to the transcription being right.
  *
- * The image is deliberately one the harness does not serve. It 404s in every
- * library, which pins the loading half of the contract — `aria-busy="true"`, the
- * "preview loading" description, no `data-ready` — and leaves the crop derived
- * from the viewport alone rather than from an image whose decode timing would
- * differ between runs.
+ * The picture has to load. The viewport takes its shape (#310), so until it
+ * has loaded the viewport is out of the layout and nothing is measured; the
+ * crop is laid out once, against the box the picture keeps. That also makes the
+ * crop independent of when the picture decoded: whatever the order, the machine
+ * measures a viewport that already has the picture's shape.
+ *
+ * The loading half of the contract — `aria-busy="true"`, the "preview loading"
+ * description, no `data-ready`, no `data-measured` — is pinned by "never
+ * loads", whose picture 404s in every library.
  */
 const settled: Step[] = [
   { do: "wait", target: `${part("image-cropper", "selection")}[data-measured]` },
@@ -75,6 +86,15 @@ const scenarios: BrowserScenario[] = [
   laidOut("extra class", { src, className: "custom" }),
   {
     component: "ImageCropper",
+    // Nothing to wait for: the picture 404s, so nothing is ever measured, and
+    // what the four render at the start is what they render for good.
+    name: "never loads",
+    props: { src: missing, label: "Crop your photo" },
+    steps: [],
+    regions: ["#mount"],
+  },
+  {
+    component: "ImageCropper",
     // The component's whole point, and unreachable without a keypress: the box
     // moves by one pixel and says so through `aria-valuenow` and
     // `aria-valuetext`. A library whose nudge arithmetic drifts reports a
@@ -89,7 +109,7 @@ const scenarios: BrowserScenario[] = [
       { do: "click", target: part("image-cropper", "selection") },
       { do: "awaitFocus", target: part("image-cropper", "selection") },
       { do: "press", key: "ArrowRight" },
-      { do: "wait", target: `${part("image-cropper", "selection")}[aria-valuenow="127"]` },
+      { do: "wait", target: `${part("image-cropper", "selection")}[aria-valuenow="43"]` },
     ],
     regions: ["#mount"],
   },
@@ -105,7 +125,7 @@ const scenarios: BrowserScenario[] = [
       { do: "click", target: part("image-cropper", "selection") },
       { do: "awaitFocus", target: part("image-cropper", "selection") },
       { do: "press", key: "Shift+ArrowRight" },
-      { do: "wait", target: `${part("image-cropper", "selection")}[aria-valuenow="136"]` },
+      { do: "wait", target: `${part("image-cropper", "selection")}[aria-valuenow="52"]` },
     ],
     regions: ["#mount"],
   },

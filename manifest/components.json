@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-26T05:44:25.772Z",
+  "generatedAt": "2026-12-26T16:50:52.707Z",
   "components": [
     {
       "figmaComponentKey": "304b8c85089908426917afbd5488f1ac128ed1dd",
@@ -20474,7 +20474,7 @@
           "name": "maxZoom",
           "type": "number",
           "required": false,
-          "defaultValue": "3",
+          "defaultValue": "5",
           "description": "Largest zoom level."
         },
         {
@@ -20494,7 +20494,7 @@
           "name": "onZoomChange",
           "type": "(zoom: number) => void",
           "required": false,
-          "description": "Called when the zoom changes."
+          "description": "Called when the zoom changes, with the zoom rounded to six decimal places."
         },
         {
           "name": "showGrid",
@@ -20508,7 +20508,7 @@
           "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "defaultValue": "md",
-          "description": "Size variant, driving the viewport's height."
+          "description": "Size variant, setting the viewport's greatest height."
         },
         {
           "name": "src",
@@ -20524,8 +20524,8 @@
         }
       ],
       "usageSnippet": "<ImageCropper src={/* string */} />",
-      "propSignatureHash": "sha256:3487396be4c6ffc5",
-      "lastSyncedAt": "2026-08-02T18:39:22.446Z",
+      "propSignatureHash": "sha256:58ea672733f9d66e",
+      "lastSyncedAt": "2026-12-26T16:50:52.707Z",
       "status": "active",
       "referencedTypes": {
         "CropRect": "{ x: number; y: number; width: number; height: number }"

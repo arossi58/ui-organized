@@ -67,6 +67,11 @@
       "import": "./dist/form-reset.mjs",
       "require": "./dist/form-reset.js"
     },
+    "./image-cropper": {
+      "types": "./dist/image-cropper.d.ts",
+      "import": "./dist/image-cropper.mjs",
+      "require": "./dist/image-cropper.js"
+    },
     "./components/*": "./dist/components/*",
     "./typography.css": "./dist/typography.css",
     "./base.css": "./dist/base.css",

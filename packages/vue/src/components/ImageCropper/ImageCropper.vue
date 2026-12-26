@@ -2,14 +2,15 @@
 import { computed, useAttrs } from "vue";
 import {
   ImageCropper as ArkImageCropper,
-  useImageCropper,
   type ImageCropperCropChangeDetails,
   type ImageCropperZoomChangeDetails,
 } from "@ark-ui/vue";
 import { clsx } from "clsx";
 import { imageCropperStyles } from "@ui-organized/core";
+import { createZoomRounder, roundZoom } from "@ui-organized/core/image-cropper";
 import { definedOnly } from "../../props.js";
 import type { ImageCropperProps } from "./ImageCropper.types.js";
+import ImageCropperMachine from "./ImageCropperMachine.vue";
 // The shared field chrome, ahead of this component's own sheet, which may override it.
 import "@ui-organized/core/components/Field/Field.css";
 import "@ui-organized/core/components/ImageCropper/ImageCropper.css";
@@ -36,6 +37,12 @@ const emit = defineEmits<{
 
 const attrs = useAttrs();
 
+// Every change goes through it, reported or not, so it knows the last zoom.
+const roundZoomChange = createZoomRounder(props.zoom ?? props.defaultZoom ?? 1);
+// Where the zoom is, so the next picture's machine starts there. Not reactive:
+// it is read when a new machine renders, and a change re-renders nothing.
+const zoomNow = { current: props.zoom ?? props.defaultZoom ?? 1 };
+
 const rootClass = computed(() =>
   clsx(
     imageCropperStyles({ size: props.size, cropShape: props.cropShape }),
@@ -44,8 +51,8 @@ const rootClass = computed(() =>
 );
 
 /**
- * The machine is built here and handed to `RootProvider`, rather than letting
- * `ImageCropper.Root` build it.
+ * The machine is built with `useImageCropper` and handed to `RootProvider`
+ * (in ImageCropperMachine.vue), rather than letting `ImageCropper.Root` build it.
  *
  * Ark Vue 5.39's `image-cropper-root` calls `useImageCropper({}, emit)` — an
  * empty object where its own props should go — so every prop it declares
@@ -75,16 +82,23 @@ const machineProps = computed(() => ({
     emit("cropChange", details.crop);
   },
   onZoomChange(details: ImageCropperZoomChangeDetails) {
-    emit("update:zoom", details.zoom);
-    emit("zoomChange", details.zoom);
+    zoomNow.current = roundZoom(details.zoom);
+    const zoom = roundZoomChange(details.zoom);
+    if (zoom === undefined) return;
+    emit("update:zoom", zoom);
+    emit("zoomChange", zoom);
   },
 }));
-
-const cropper = useImageCropper(machineProps);
 </script>
 
 <template>
-  <ArkImageCropper.RootProvider :value="cropper" :class="rootClass">
+  <!-- A new picture gets a new machine (core's imageCropper.ts says why). -->
+  <ImageCropperMachine
+    :key="src"
+    :options="machineProps"
+    :start-zoom="zoomNow.current"
+    :root-class="rootClass"
+  >
     <span v-if="label" class="field__label">{{ label }}</span>
 
     <ArkImageCropper.Viewport class="image-cropper__viewport">
@@ -108,5 +122,5 @@ const cropper = useImageCropper(machineProps);
     </ArkImageCropper.Viewport>
 
     <span v-if="helperText" class="field__description">{{ helperText }}</span>
-  </ArkImageCropper.RootProvider>
+  </ImageCropperMachine>
 </template>

@@ -19,6 +19,8 @@ import { defineConfig } from "tsup";
  * - `clipboard`: copying text, and the copy button's copied state.
  * - `form-reset`: the form components' return to their starting value when
  *   their form is reset.
+ * - `image-cropper`: the ImageCropper's viewport taking its picture's shape,
+ *   and the zoom it reports.
  *
  * `styles` exists only for its side effects: it imports every component
  * stylesheet in cascade order, so esbuild emits `dist/styles.css` as one
@@ -41,6 +43,7 @@ export default defineConfig((options) => ({
     "content-name": "src/contentName.ts",
     clipboard: "src/clipboard.ts",
     "form-reset": "src/formReset.ts",
+    "image-cropper": "src/imageCropper.ts",
     styles: "src/styles.ts",
   },
   format: ["esm", "cjs"],
@@ -54,6 +57,7 @@ export default defineConfig((options) => ({
       "content-name": "src/contentName.ts",
       clipboard: "src/clipboard.ts",
       "form-reset": "src/formReset.ts",
+      "image-cropper": "src/imageCropper.ts",
     },
   },
   splitting: false,

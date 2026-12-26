@@ -522,6 +522,13 @@ export function staticScenarios(
 export const part = (scope: string, name: string) => `[data-scope="${scope}"][data-part="${name}"]`;
 
 /**
+ * A callback prop a spec wants to see called: `{ onZoomChange: RECORD }`. The
+ * harness swaps it for a function that appends what it was called with to
+ * `window.__parityCalls[name]` (see `withRecorders` in harness.ts).
+ */
+export const RECORD = { $record: true } as const;
+
+/**
  * Appended to the target of the `wait` after a pointer click on a control that
  * tracks hover: the end state is checked *and* hovered, because the pointer
  * stays where the click left it.
