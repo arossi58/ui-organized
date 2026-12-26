@@ -1,9 +1,9 @@
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { BrowserScenario } from "./scenario.js";
+import type { BrowserScenario, FormScenario } from "./scenario.js";
 
 export { ANGULAR_COMPONENTS } from "./scenario.js";
-export type { BrowserScenario, Step } from "./scenario.js";
+export type { BrowserScenario, FormExpectation, FormScenario, FormStep, Step } from "./scenario.js";
 
 /**
  * Every scenario module in this directory, collected without a list anyone has
@@ -73,7 +73,11 @@ const files = readdirSync(HERE)
 
 const modules = await Promise.all(
   files.map(
-    (name) => import(`./${name.slice(0, -".ts".length)}.js`) as Promise<{ default?: unknown }>,
+    (name) =>
+      import(`./${name.slice(0, -".ts".length)}.js`) as Promise<{
+        default?: unknown;
+        forms?: unknown;
+      }>,
   ),
 );
 
@@ -87,4 +91,17 @@ export const SCENARIOS: BrowserScenario[] = modules.flatMap((module, index) => {
     );
   }
   return module.default as BrowserScenario[];
+});
+
+/**
+ * The form scenarios, from each file's optional `forms` export, for
+ * `forms.browser.spec.ts`. Read from the same modules, so the component filter
+ * above narrows these too, and a component's form cases sit beside its others.
+ */
+export const FORM_SCENARIOS: FormScenario[] = modules.flatMap((module, index) => {
+  if (module.forms === undefined) return [];
+  if (!Array.isArray(module.forms)) {
+    throw new Error(`parity harness: scenarios/${files[index]} \`forms\` must be a FormScenario[]`);
+  }
+  return module.forms as FormScenario[];
 });

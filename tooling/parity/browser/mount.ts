@@ -1,6 +1,21 @@
 import { type Page } from "@playwright/test";
 import type { ParityWindow } from "./harness.js";
-import { ANGULAR_COMPONENTS, SCENARIOS, type BrowserScenario } from "./scenarios/index.js";
+import {
+  ANGULAR_COMPONENTS,
+  SCENARIOS,
+  type BrowserScenario,
+  type FormStep,
+} from "./scenarios/index.js";
+
+/** What deciding which libraries take part reads from a scenario of either kind. */
+type Participation = Pick<BrowserScenario, "component" | "skip">;
+
+/** What mounting reads: a `BrowserScenario`, or a `FormScenario` with its extra steps. */
+interface Mountable extends Participation {
+  props?: Record<string, unknown>;
+  steps: FormStep[];
+  dir?: "rtl";
+}
 
 /**
  * Mounting a scenario, shared by every gate that drives one.
@@ -23,7 +38,7 @@ export type Framework = (typeof FRAMEWORKS)[number];
  * Angular joins only for what it has implemented — a scenario it cannot render
  * yet is compared across the other three rather than skipped.
  */
-export function comparedIn(scenario: BrowserScenario): Framework[] {
+export function comparedIn(scenario: Participation): Framework[] {
   const others: Framework[] = ["svelte", "vue"];
   if (ANGULAR_COMPONENTS.has(scenario.component)) others.push("angular");
   const skipped = new Set((scenario.skip ?? []).map((entry) => entry.framework));
@@ -31,7 +46,7 @@ export function comparedIn(scenario: BrowserScenario): Framework[] {
 }
 
 /** Every library that can render this scenario at all, React included. */
-export function renderedIn(scenario: BrowserScenario): Framework[] {
+export function renderedIn(scenario: Participation): Framework[] {
   return ["react", ...comparedIn(scenario)];
 }
 
@@ -83,14 +98,20 @@ async function stableBox(page: Page, selector: string) {
   throw new Error(`${selector} never stopped moving`);
 }
 
+/**
+ * `form` mounts inside the harness's form wrapper (`?form`, see `wrapInForm`),
+ * which the form steps need; the forms spec passes it, and nothing else does.
+ */
 export async function mountScenario(
   page: Page,
   framework: Framework,
-  scenario: BrowserScenario,
+  scenario: Mountable,
+  { form = false }: { form?: boolean } = {},
 ): Promise<void> {
   const props = encodeURIComponent(JSON.stringify(inDialect(scenario.props ?? {}, framework)));
   const dir = scenario.dir === "rtl" ? "&dir=rtl" : "";
-  await page.goto(`/${framework}.html?component=${scenario.component}&props=${props}${dir}`);
+  const wrap = form ? "&form" : "";
+  await page.goto(`/${framework}.html?component=${scenario.component}&props=${props}${dir}${wrap}`);
   try {
     await page.waitForSelector("html[data-parity-ready]", { state: "attached", timeout: 10_000 });
   } catch (cause) {
@@ -107,6 +128,23 @@ export async function mountScenario(
       else if (step.do === "hover")
         await page.locator(step.target).first().hover({ timeout: 5_000 });
       else if (step.do === "press") await page.keyboard.press(step.key);
+      else if (step.do === "type") await page.keyboard.type(step.text);
+      else if (step.do === "fill")
+        await page.locator(step.target).first().fill(step.text, { timeout: 5_000 });
+      else if (step.do === "submit" || step.do === "reset")
+        await page.locator(`#parity-${step.do}`).click({ timeout: 5_000 });
+      else if (step.do === "upload")
+        await page
+          .locator(step.target)
+          .first()
+          .setInputFiles(
+            step.files.map((file) => ({
+              name: file.name,
+              mimeType: file.type ?? "text/plain",
+              buffer: Buffer.from(file.content ?? file.name),
+            })),
+            { timeout: 5_000 },
+          );
       else if (step.do === "awaitFocus")
         await page.waitForFunction(
           (selector) => {
