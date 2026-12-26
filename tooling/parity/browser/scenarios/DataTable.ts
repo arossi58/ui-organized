@@ -528,6 +528,39 @@ const scenarios: BrowserScenario[] = [
     regions: [".data-table__detail"],
     exclude: DETAIL_NOISE,
   },
+  {
+    component: "DataTable",
+    /**
+     * A row's own controls are theirs, not the row's (#281).
+     *
+     * With `detail` on, a click on the row opens its panel, and Svelte, Vue and
+     * Angular opened it for a click on the row's checkbox or actions button
+     * too: the sheet came up over whatever the control had just done. Each
+     * later click is the assertion. The sheet is modal, so had it opened, its
+     * backdrop would cover the table and the next click could not land.
+     * Playwright waits two frames for a target to hold still before it clicks,
+     * which is time enough for any of the four to have opened it.
+     */
+    name: "a row's controls leave its details closed",
+    props: { detail: true, selection: "multiple", rowActions: true },
+    steps: [
+      { do: "click", target: `${ROW}:nth-child(1) .data-table__select-hit label.checkbox` },
+      { do: "wait", target: `${ROW}:nth-child(1)[data-selected]` },
+      { do: "click", target: `${ROW}:nth-child(2) button[aria-label="Row actions"]` },
+      { do: "wait", target: '[data-scope="menu"][data-part="content"][data-state="open"]' },
+      { do: "press", key: "Escape" },
+      { do: "awaitHidden", target: '[data-scope="menu"][data-part="content"]' },
+      { do: "click", target: `${ROW}:nth-child(3) .data-table__select-hit label.checkbox` },
+      { do: "wait", target: `${ROW}:nth-child(3)[data-selected]` },
+    ],
+    hidden: [".data-table__detail"],
+    // The selection bar rather than the whole table: it says two rows ended up
+    // selected, which is what the clicks were for. The whole table would also
+    // compare the actions column, where Angular renders its own wrapper
+    // elements around the header and each menu, a divergence older than this.
+    regions: [".data-table__selection-bar"],
+    exclude: SELECTION_NOISE,
+  },
 ];
 
 export default scenarios;
