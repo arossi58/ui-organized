@@ -12,14 +12,17 @@ import {
   OnDestroy,
   OnInit,
   type Provider,
+  afterNextRender,
   booleanAttribute,
   computed,
   effect,
   inject,
   input,
   model,
+  signal,
   untracked,
 } from "@angular/core";
+import { FOCUS_MODALITY_ATTRIBUTE, trackFocusModality } from "@ui-organized/core/focus-modality";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { AnchoredSurface } from "../overlay/anchored.js";
@@ -27,6 +30,7 @@ import { anchoredPositions, type OverlayAlign, type OverlaySide } from "../overl
 import { pushLayer, removeLayer, type DismissibleLayer } from "../overlay/dismiss.js";
 import { flushNow } from "../overlay/flush.js";
 import { applySurfaceStacking, raiseSurface, setSurfaceInteractive } from "../overlay/surface.js";
+import { claimTooltip, releaseTooltip, subscribeTooltips, visibleTooltip } from "./tooltip-store.js";
 
 /**
  * Shared open/close delays for every tooltip below a provider.
@@ -72,6 +76,8 @@ export interface TooltipSurfaceState {
   /** The placement the surface *ended up* at, which is what Ark reflects. */
   placement(): string | null;
   resolvedSide(): string | null;
+  /** zag's `data-instant`: this content is part of a switch between triggers. */
+  instant(): boolean;
 }
 
 @Component({
@@ -97,6 +103,7 @@ export interface TooltipSurfaceState {
         [attr.hidden]="tooltip.open() ? null : ''"
         [attr.data-placement]="tooltip.placement()"
         [attr.data-side]="tooltip.resolvedSide()"
+        [attr.data-instant]="tooltip.instant() ? '' : null"
       >{{ tooltip.content() }}</div>
     </div>
   `,
@@ -104,6 +111,15 @@ export interface TooltipSurfaceState {
 export class UioTooltipSurface {
   protected readonly tooltip: TooltipSurfaceState = inject(UioTooltip);
 }
+
+/**
+ * Where the tooltip is in zag's machine.
+ *
+ * `opening` and `closing` are the two delays. The popup shows in `open` and
+ * `closing`, so a tooltip in its close delay is still on screen and a pointer
+ * coming back to the trigger keeps it there.
+ */
+type TooltipPhase = "closed" | "opening" | "open" | "closing";
 
 /**
  * A small label that appears beside a control on hover or focus.
@@ -125,6 +141,22 @@ export class UioTooltipSurface {
  * when the child is not an element and adds the class there; here the caller's
  * element always *is* the trigger, so the class applies unless `triggerClass`
  * is turned off. It is `display: inline-flex` and nothing else.
+ *
+ * ── The behaviour is zag's ──────────────────────────────────────────────────
+ *
+ * The other three libraries run zag's tooltip machine (1.49.2) through Ark, and
+ * this is a port of it rather than an approximation:
+ *
+ * - **Hover** waits `delay` (400ms) to open and `closeDelay` (150ms) to close.
+ *   It is driven by `pointermove`, not `pointerenter`, and never by touch: a tap
+ *   is a press, and a tooltip opening under the finger hides what it pressed.
+ * - **Focus** opens at once, but only *visible* focus. A mouse press focuses a
+ *   button too, and a tooltip that opened on that focus would reappear over the
+ *   result of the click it had just closed for.
+ * - **A press, a click, Escape, a scroll** of anything that contains the
+ *   trigger, and a pointer-lock change all close it at once. After a press it
+ *   stays closed until the pointer leaves and comes back.
+ * - **One at a time, and instant between triggers.** See `tooltip-store.ts`.
  */
 @Directive({
   selector: "[uioTooltip]",
@@ -138,13 +170,14 @@ export class UioTooltipSurface {
     "[attr.data-ownedby]": "machine",
     "[attr.data-expanded]": "flag(open())",
     "[attr.aria-describedby]": "open() ? partId('content') : null",
-    "(pointerenter)": "openSoon()",
-    "(pointerleave)": "closeSoon()",
-    "(focus)": "openNow()",
-    "(blur)": "closeNow()",
-    // Ark closes on press: a tooltip hanging over the thing the user just
-    // clicked is in the way of the result.
-    "(pointerdown)": "closeNow()",
+    "(pointermove)": "onPointerMove($event)",
+    "(pointerover)": "onPointerMove($event)",
+    "(pointerleave)": "onPointerLeave()",
+    "(pointercancel)": "onPointerLeave()",
+    "(focus)": "onFocus($event)",
+    "(blur)": "onBlur($event)",
+    "(pointerdown)": "onPointerDown($event)",
+    "(click)": "onClick($event)",
   },
 })
 export class UioTooltip extends UioPart implements OnInit, OnDestroy, TooltipSurfaceState {
@@ -170,6 +203,10 @@ export class UioTooltip extends UioPart implements OnInit, OnDestroy, TooltipSur
   /**
    * No tooltip is attached and nothing opens.
    *
+   * It follows the input both ways, as the other three libraries do: a tooltip
+   * enabled later attaches then, and one disabled while showing closes and
+   * detaches, taking its `aria-describedby` with it.
+   *
    * The trigger keeps its part identity, where React's `disabled` returns the
    * child untouched and renders no trigger at all. Angular cannot un-declare the
    * element the caller decorated, and a `data-scope` on a control that shows
@@ -178,13 +215,13 @@ export class UioTooltip extends UioPart implements OnInit, OnDestroy, TooltipSur
    */
   override readonly disabled = input(false, { transform: booleanAttribute });
 
-  /** Zag's own defaults, so a tooltip feels the same in all four libraries. */
+  /** Zag's own defaults (400 and 150), so a tooltip feels the same in all four libraries. */
   readonly delay = input<number | undefined>(undefined);
   readonly closeDelay = input<number | undefined>(undefined);
 
   private readonly shared = inject(UioTooltipDelays, { optional: true });
-  private readonly openDelay = computed(() => this.delay() ?? this.shared?.delay ?? 1000);
-  private readonly hideDelay = computed(() => this.closeDelay() ?? this.shared?.closeDelay ?? 500);
+  private readonly openDelay = computed(() => this.delay() ?? this.shared?.delay ?? 400);
+  private readonly hideDelay = computed(() => this.closeDelay() ?? this.shared?.closeDelay ?? 150);
 
   override readonly state = computed(() => (this.open() ? "open" : "closed"));
   protected readonly flag = stateFlag;
@@ -196,8 +233,19 @@ export class UioTooltip extends UioPart implements OnInit, OnDestroy, TooltipSur
   private readonly injector = inject(Injector);
   private readonly anchored = new AnchoredSurface(inject(Overlay));
 
+  private readonly phase = signal<TooltipPhase>("closed");
+  private readonly instantFlag = signal(false);
+  /**
+   * zag's `hasPointerMoveOpened`: the pointer opened this tooltip and has not
+   * left the trigger since. While it is set, moving the pointer does not open
+   * it again, which is what keeps a tooltip closed after a press.
+   */
+  private pointerOpened = false;
   private timer?: ReturnType<typeof setTimeout>;
+  private untrack?: () => void;
+  private readonly unsubscribe = subscribeTooltips(() => this.onStoreChange());
   private surfaceRef?: ComponentRef<UioTooltipSurface>;
+  private initialised = false;
   private applied = false;
 
   private readonly layer: DismissibleLayer = {
@@ -205,18 +253,36 @@ export class UioTooltip extends UioPart implements OnInit, OnDestroy, TooltipSur
     // purposes — an outside click closes it, and so does Escape.
     surface: () => null,
     trigger: () => this.host.nativeElement,
-    dismiss: () => this.closeNow(),
+    dismiss: () => this.close(),
   };
+
+  /**
+   * Text fields match `:focus-visible` on a mouse press too, so the focus check
+   * also asks which modality the user last drove with. The same tracker draws
+   * the fields' quieter pointer-focus ring.
+   */
+  protected readonly focusModalityTracker = afterNextRender(() => trackFocusModality());
 
   constructor() {
     super();
     effect(() => {
-      this.open();
-      untracked(() => this.sync());
+      const open = this.open();
+      untracked(() => this.followOpen(open));
     });
     effect(() => {
       const candidates = anchoredPositions(this.side(), this.align(), this.sideOffset());
       untracked(() => this.anchored.setCandidates(candidates));
+    });
+    effect(() => {
+      const disabled = this.disabled();
+      untracked(() => {
+        if (disabled) {
+          this.close();
+          this.detach();
+        } else {
+          this.attach();
+        }
+      });
     });
   }
 
@@ -234,6 +300,9 @@ export class UioTooltip extends UioPart implements OnInit, OnDestroy, TooltipSur
   resolvedSide(): string | null {
     return this.anchored.side();
   }
+  instant(): boolean {
+    return this.instantFlag();
+  }
 
   /**
    * `ngOnInit`, not `ngAfterViewInit`, for the reason the other four surfaces
@@ -243,7 +312,182 @@ export class UioTooltip extends UioPart implements OnInit, OnDestroy, TooltipSur
    * children do.
    */
   ngOnInit(): void {
+    this.initialised = true;
+    this.attach();
+  }
+
+  ngOnDestroy(): void {
+    clearTimeout(this.timer);
+    this.untrack?.();
+    this.unsubscribe();
+    releaseTooltip(this);
+    removeLayer(this.layer);
+    this.anchored.dispose();
+  }
+
+  // ── Events, as zag's connect sends them ────────────────────────────────────
+
+  protected onPointerMove(event: PointerEvent): void {
+    if (event.defaultPrevented || this.disabled() || event.pointerType === "touch") return;
+    const phase = this.phase();
+    if (phase === "closed") {
+      if (this.pointerOpened) return;
+      // A tooltip already on screen means the user is reading along a row of
+      // controls: skip the delay.
+      if (visibleTooltip().id === null) {
+        this.go("opening");
+      } else {
+        this.pointerOpened = true;
+        this.go("open");
+      }
+    } else if (phase === "closing") {
+      this.pointerOpened = true;
+      this.go("open");
+    }
+  }
+
+  protected onPointerLeave(): void {
+    this.pointerOpened = false;
     if (this.disabled()) return;
+    const phase = this.phase();
+    if (phase === "opening") this.go("closed");
+    else if (phase === "open") this.go(visibleTooltip().id === this ? "closing" : "closed");
+  }
+
+  protected onFocus(event: FocusEvent): void {
+    if (event.defaultPrevented || this.disabled() || !this.keyboardFocused()) return;
+    const phase = this.phase();
+    if (phase === "closed" || phase === "opening") this.go("open");
+  }
+
+  protected onBlur(event: FocusEvent): void {
+    if (event.defaultPrevented || this.disabled()) return;
+    if (visibleTooltip().id !== this) return;
+    this.close();
+  }
+
+  protected onPointerDown(event: PointerEvent): void {
+    if (event.defaultPrevented || this.disabled() || event.button !== 0) return;
+    // Ark closes on press: a tooltip hanging over the thing the user just
+    // pressed is in the way of the result.
+    if (visibleTooltip().id === this) this.close();
+  }
+
+  protected onClick(event: MouseEvent): void {
+    if (event.defaultPrevented || this.disabled()) return;
+    // A click also cancels a pending open, and covers Enter and Space, which
+    // press a focused button without a pointer.
+    this.close();
+  }
+
+  // ── The machine ────────────────────────────────────────────────────────────
+
+  private close(): void {
+    if (this.phase() !== "closed") this.go("closed");
+  }
+
+  private go(next: TooltipPhase): void {
+    if (this.phase() === next) return;
+    clearTimeout(this.timer);
+    this.untrack?.();
+    this.untrack = undefined;
+    this.phase.set(next);
+
+    if (next === "opening") {
+      this.timer = setTimeout(() => {
+        this.pointerOpened = true;
+        this.go("open");
+      }, this.openDelay());
+    } else if (next === "closing") {
+      this.timer = setTimeout(() => this.go("closed"), this.hideDelay());
+    }
+    if (next === "opening" || next === "open") this.trackDismissals();
+    if (next === "open") claimTooltip(this);
+    else if (next === "closed") releaseTooltip(this);
+
+    this.refreshInstant();
+    this.setOpen(next === "open" || next === "closing");
+  }
+
+  /**
+   * A write to `open` from outside, which zag calls a controlled open or close.
+   * Its own writes arrive here too, already agreeing with the phase.
+   */
+  private followOpen(open: boolean): void {
+    const phase = this.phase();
+    const showing = phase === "open" || phase === "closing";
+    if (open !== showing) this.go(open ? "open" : "closed");
+    this.sync();
+  }
+
+  /** zag's `trackStore`: another tooltip claiming the screen closes this one. */
+  private onStoreChange(): void {
+    if (visibleTooltip().id !== this) this.close();
+    this.refreshInstant();
+  }
+
+  private refreshInstant(): void {
+    const { id, prevId, instant } = visibleTooltip();
+    const phase = this.phase();
+    const showing = phase === "open" || phase === "closing";
+    this.instantFlag.set(instant && ((showing && id === this) || prevId === this));
+  }
+
+  /**
+   * zag's `trackScroll` and `trackPointerlockChange`, while opening or open.
+   *
+   * zag listens on the trigger's scrolling ancestors. Scroll events do not
+   * bubble but are captured on the way down, so one capturing listener on the
+   * document hears them all, and the target says whether it holds the trigger.
+   * This is what closes a tooltip in WebKit, which sends no `pointerleave` when
+   * the page scrolls out from under a pointer that is standing still.
+   */
+  private trackDismissals(): void {
+    const doc = this.document;
+    const trigger = this.host.nativeElement;
+    const onScroll = (event: Event) => {
+      const target = event.target as Node | Window | null;
+      if (target === doc || target === doc.defaultView || (target as Node | null)?.contains?.(trigger)) {
+        this.close();
+      }
+    };
+    const onPointerLock = () => this.close();
+    doc.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    doc.addEventListener("pointerlockchange", onPointerLock);
+    this.untrack = () => {
+      doc.removeEventListener("scroll", onScroll, { capture: true });
+      doc.removeEventListener("pointerlockchange", onPointerLock);
+    };
+  }
+
+  /**
+   * zag's `isFocusVisible`: keyboard focus, not the focus a press gives.
+   *
+   * `:focus-visible` is asked of the browser, as `UioInteractionState` does,
+   * and the modality covers the text fields it always matches.
+   */
+  private keyboardFocused(): boolean {
+    const modality = this.document.documentElement.getAttribute(FOCUS_MODALITY_ATTRIBUTE);
+    if (modality === "pointer") return false;
+    try {
+      return this.host.nativeElement.matches(":focus-visible");
+    } catch {
+      return true;
+    }
+  }
+
+  private setOpen(next: boolean): void {
+    if (this.open() === next) return;
+    this.open.set(next);
+    if (next) pushLayer(this.document, this.layer);
+    else removeLayer(this.layer);
+    flushNow(this.appRef);
+  }
+
+  // ── The surface ────────────────────────────────────────────────────────────
+
+  private attach(): void {
+    if (!this.initialised || this.surfaceRef || this.disabled()) return;
     const ref = this.anchored.create(
       this.host.nativeElement,
       anchoredPositions(this.side(), this.align(), this.sideOffset()),
@@ -260,43 +504,16 @@ export class UioTooltip extends UioPart implements OnInit, OnDestroy, TooltipSur
     );
     applySurfaceStacking(ref);
     setSurfaceInteractive(ref, false);
+    this.applied = false;
+    this.sync();
   }
 
-  ngOnDestroy(): void {
-    clearTimeout(this.timer);
-    removeLayer(this.layer);
+  /** What the other three render for a disabled tooltip: none at all. */
+  private detach(): void {
+    if (!this.surfaceRef) return;
     this.anchored.dispose();
-  }
-
-  protected openSoon(): void {
-    this.after(this.openDelay(), true);
-  }
-  protected closeSoon(): void {
-    this.after(this.hideDelay(), false);
-  }
-  protected openNow(): void {
-    this.after(0, true);
-  }
-  protected closeNow(): void {
-    this.after(0, false);
-  }
-
-  private after(delay: number, next: boolean): void {
-    if (this.disabled()) return;
-    clearTimeout(this.timer);
-    if (delay === 0) {
-      this.setOpen(next);
-      return;
-    }
-    this.timer = setTimeout(() => this.setOpen(next), delay);
-  }
-
-  private setOpen(next: boolean): void {
-    if (this.open() === next) return;
-    this.open.set(next);
-    if (next) pushLayer(this.document, this.layer);
-    else removeLayer(this.layer);
-    flushNow(this.appRef);
+    this.surfaceRef = undefined;
+    this.applied = false;
   }
 
   private sync(): void {
