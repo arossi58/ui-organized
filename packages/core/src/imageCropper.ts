@@ -1,5 +1,6 @@
 // What the ImageCropper's four libraries share outside its stylesheet: the
-// viewport taking its picture's shape, and the zoom it reports.
+// viewport taking its picture's shape, the zoom it reports, and when it reports
+// its area (imageCropperArea.ts).
 //
 // The viewport has the picture's aspect ratio, so the picture is shown whole
 // (#310). zag's machine assumes the image exactly fills the viewport at zoom 1:
@@ -33,6 +34,17 @@
 //
 // DOM-touching, like focusModality and formReset, so it lives behind its own
 // "./image-cropper" entry and never reaches the recipes in "./index".
+
+export {
+  IMAGE_CROPPER_WHEEL_REST_MS,
+  readImageCropperArea,
+  trackImageCropperArea,
+  type ImageCropperArea,
+  type ImageCropperAreaApi,
+  type ImageCropperAreaRoot,
+  type ImageCropperAreaSource,
+  type ImageCropperAreaTracker,
+} from "./imageCropperArea.js";
 
 /** The custom property the stylesheet sizes the viewport from: the picture's width over its height. */
 export const IMAGE_CROPPER_RATIO = "--image-cropper-ratio";

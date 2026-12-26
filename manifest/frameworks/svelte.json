@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-26T16:50:52.707Z",
+  "generatedAt": "2026-12-26T18:04:00.695Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -20984,6 +20984,12 @@
           "description": "Smallest zoom level."
         },
         {
+          "name": "onAreaChange",
+          "type": "(area: ImageCropperArea, getCroppedImage: GetCroppedImage) => void",
+          "required": false,
+          "description": "Called with the part of the picture the crop box holds, in the picture's own pixels, and `getCroppedImage` to draw it."
+        },
+        {
           "name": "onCropChange",
           "type": "(crop: CropRect) => void",
           "required": false,
@@ -21023,11 +21029,12 @@
         }
       ],
       "usageSnippet": "<ImageCropper src={/* string */} />",
-      "propSignatureHash": "sha256:3b00aedfebfd12d0",
-      "lastSyncedAt": "2026-12-26T16:50:52.707Z",
+      "propSignatureHash": "sha256:ea5b2726045104cb",
+      "lastSyncedAt": "2026-12-26T18:04:00.695Z",
       "status": "draft",
       "referencedTypes": {
-        "CropRect": "{ x: number; y: number; width: number; height: number }"
+        "CropRect": "{ x: number; y: number; width: number; height: number }",
+        "ImageCropperArea": "{ x: number; y: number; width: number; height: number }"
       }
     },
     {

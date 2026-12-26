@@ -331,7 +331,8 @@ export type { QRCodeProps, QRCodeVariants } from "./components/QRCode/index.js";
 
 export { ImageCropper } from "./components/ImageCropper/index.js";
 export type {
-  ImageCropperProps, CropRect, ImageCropperVariants,
+  ImageCropperProps, CropRect, ImageCropperArea, CroppedImageOptions, GetCroppedImage,
+  ImageCropperVariants,
 } from "./components/ImageCropper/index.js";
 
 export { SignaturePad } from "./components/SignaturePad/index.js";
