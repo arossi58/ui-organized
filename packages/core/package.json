@@ -52,6 +52,11 @@
       "import": "./dist/chat.mjs",
       "require": "./dist/chat.js"
     },
+    "./content-name": {
+      "types": "./dist/content-name.d.ts",
+      "import": "./dist/content-name.mjs",
+      "require": "./dist/content-name.js"
+    },
     "./components/*": "./dist/components/*",
     "./typography.css": "./dist/typography.css",
     "./base.css": "./dist/base.css",

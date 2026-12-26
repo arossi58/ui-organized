@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-22T01:29:03.481Z",
+  "syncedAt": "2026-12-26T04:51:16.751Z",
   "projectUrl": "https://github.com/users/arossi58/projects/2",
   "doneOverflowUrl": "https://github.com/users/arossi58/projects/2/views/1?filterQuery=status%3ADone",
   "columns": [
@@ -13,233 +13,144 @@
       "title": "In progress",
       "items": [
         {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9CI",
-          "title": "Standalone Label crashes in Vue; Angular has no standalone Label",
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCKA",
+          "title": "Windows high-contrast mode erases bar, dot and swatch indicators",
           "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/208",
+          "url": "https://github.com/arossi58/ui-organized/issues/227",
           "labels": [
             "bug"
           ]
         },
         {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9CU",
-          "title": "vue: Select's hidden native <select> appends \" > \" to every option",
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCM4",
+          "title": "Components rely on the app's box-sizing reset and overflow their container without one",
           "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/207",
+          "url": "https://github.com/arossi58/ui-organized/issues/230",
           "labels": [
             "bug"
           ]
         },
         {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9DQ",
-          "title": "vue, svelte: Tooltip nests its child Button inside another <button>",
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCPI",
+          "title": "angular: open Combobox list keeps its width after the window narrows",
           "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/209",
+          "url": "https://github.com/arossi58/ui-organized/issues/234",
           "labels": [
             "bug"
           ]
         },
         {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9Dc",
-          "title": "Chip and Tag remove API is spelled differently in each framework (silent no-op)",
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCPo",
+          "title": "Low contrast: success/caution Tag labels, LinkPage detail, error text in dark mode",
           "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/210",
+          "url": "https://github.com/arossi58/ui-organized/issues/235",
           "labels": [
             "bug"
           ]
         },
         {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9E0",
-          "title": "react: Tour never starts under StrictMode (dev)",
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTqMIw",
+          "title": "Angular and Vue blocks re-create links and controls when passed equal data in new objects, losing focus",
           "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/211",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9FA",
-          "title": "angular: DataTable loading state throws, no skeleton rows",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/212",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9Go",
-          "title": "angular: DataTable never renders column footers",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/213",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9G4",
-          "title": "angular: DataTable filter chip's \"Remove filter\" icon is blank",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/214",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9Hc",
-          "title": "angular-table: nine table parts exported elsewhere are missing",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/215",
-          "labels": [
-            "enhancement"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9I0",
-          "title": "angular: closed overlays are mounted differently from React/Vue/Svelte",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/216",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9I8",
-          "title": "angular: Combobox filters the open list by its initial value",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/217",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9JY",
-          "title": "ColorPicker format=\"hex\" and \"oklch\" exist only in React",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/218",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9J0",
-          "title": "vue-charts: valueFormat declared Function-only, object form warns",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/219",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9Lk",
-          "title": "vue: React spellings silently do nothing (slots, defaultValues, style)",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/220",
-          "labels": [
-            "enhancement"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9MI",
-          "title": "LogoCloud and Wizard need scoped slots in Vue/Svelte; Svelte LogoCloud throws without one",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/221",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9NI",
-          "title": "Charts, blocks and table ship no token contract; missing chart colours draw black silently",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/222",
-          "labels": [
-            "enhancement"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9OU",
-          "title": "kanbanMove isn't exported from svelte-blocks or angular-blocks",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/223",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9OY",
-          "title": "worstServiceState isn't exported from angular-blocks",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/224",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9P8",
-          "title": "Unregistered icon names render nothing with no production warning",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/226",
-          "labels": [
-            "enhancement"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCOA",
-          "title": "Charts in right-to-left: reference label and axis labels overflow",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/232",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCOU",
-          "title": "angular: DataTable throws when switching from cards back to table",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/233",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCQg",
-          "title": "ResizeObserver loop errors (reported as uncaught errors in Safari)",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/236",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhThjDs",
-          "title": "Angular: clicking accordion, radio and switch controls doesn't focus them in Safari/WebKit",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/239",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTi370",
-          "title": "Vue Editable warns: innerHTML prop on <span> will override its children",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/251",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTljyQ",
-          "title": "Svelte blocks lose their own state when props are passed as a spread (AuthForm clears typed values, TodoList filter resets)",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/261",
+          "url": "https://github.com/arossi58/ui-organized/issues/269",
           "labels": []
         },
         {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTlj0Q",
-          "title": "Svelte Gallery lightbox returns focus to the wrong image after images change",
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTq40U",
+          "title": "Vue and Svelte countdowns run at 2x speed after being extended past their end",
           "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/263",
+          "url": "https://github.com/arossi58/ui-organized/issues/272",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTq41E",
+          "title": "Banner and DetailHeader: onCountdownComplete fires about a second late",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/273",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTrXxQ",
+          "title": "Combobox is slow to open with thousands of options, mostly in Svelte and Vue",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/283",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTrXyE",
+          "title": "LineChart slows down faster than its data grows",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/284",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTsGtc",
+          "title": "angular: Popover and DatePicker can touch the edge of the screen",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/288",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTsGuE",
+          "title": "angular: ColorPicker's hue thumb shows the chosen colour, not the hue",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/289",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTsGvc",
+          "title": "angular: TagsInput hides its placeholder once there is a tag",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/290",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTsGwA",
+          "title": "angular: Tour focuses the whole card instead of the close button",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/291",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTsGw0",
+          "title": "angular: Careers has extra space before the dot between facts",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/292",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTsGxk",
+          "title": "angular: Bubble and Message text is right-aligned with align=\"end\"",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/293",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhT6Qxc",
+          "title": "angular: DatePicker can't pick any date (clicking a day does nothing)",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/303",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhT6QyQ",
+          "title": "angular: Select's arrow keys wrap at the end of the list",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/304",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhT6z74",
+          "title": "angular: Select ignores typed letters (no type-ahead)",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/305",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhT60Bg",
+          "title": "angular: Editable's Cancel saves the edit in Safari/WebKit",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/309",
           "labels": []
         }
       ]
@@ -317,6 +228,24 @@
           "type": "development",
           "url": "https://github.com/arossi58/ui-organized/issues/3",
           "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9CI",
+          "title": "Standalone Label crashes in Vue; Angular has no standalone Label",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/208",
+          "labels": [
+            "bug"
+          ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9CU",
+          "title": "vue: Select's hidden native <select> appends \" > \" to every option",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/207",
+          "labels": [
+            "bug"
+          ]
         }
       ]
     }

@@ -7,14 +7,16 @@
  * appears on hover all leave the same gap — the columns past the right edge are
  * reachable but not obviously *there*. Two buttons in the toolbar say they are.
  *
- * Kept here rather than in the adapter because none of it is React: the only
- * framework-shaped part is attaching the listener that re-reads the numbers.
+ * Kept here rather than in the adapter because none of it is React, and that
+ * includes the listener and observer that re-read the numbers: the adapters only
+ * store what `watchHorizontalScroll` reports.
  *
  * The arithmetic assumes a left-to-right viewport, as the rest of the table
  * does — pinned columns are positioned with physical `left`/`right` offsets, so
  * RTL is a table-wide piece of work rather than something this file can fix on
  * its own.
  */
+import { observeResizeInFrames } from "./frame.js";
 import { MIN_COLUMN_WIDTH } from "./styles.js";
 
 export interface HorizontalScrollPosition {
@@ -64,6 +66,57 @@ export function horizontalScrollState(position: HorizontalScrollPosition): Horiz
     overflowing: true,
     canScrollLeft: left > EPSILON,
     canScrollRight: left < max - EPSILON,
+  };
+}
+
+/**
+ * Whether two readings answer the same. The numbers change on every frame of a
+ * scroll; the three booleans change only at the ends, so an adapter that keeps
+ * its state when this is true re-renders twice per traversal rather than once
+ * per frame.
+ */
+export function sameHorizontalScroll(a: HorizontalScrollState, b: HorizontalScrollState): boolean {
+  return (
+    a.overflowing === b.overflowing &&
+    a.canScrollLeft === b.canScrollLeft &&
+    a.canScrollRight === b.canScrollRight
+  );
+}
+
+/**
+ * Reports the viewport's horizontal scroll state now, on every scroll, and in
+ * the animation frame after the viewport or its content resizes (see ./frame
+ * for why not in the observer's callback). Returns the cleanup.
+ *
+ * Three signals, because three different things change the answer: the user
+ * scrolls, the viewport is resized, and the content is re-laid out underneath
+ * it (a column hidden, a column resized, a page of narrower values). That last
+ * one moves neither the scroll offset nor the viewport's own box, which is why
+ * the scrolled content is observed and not just its container.
+ *
+ * Every reading is reported; compare with `sameHorizontalScroll` to skip the
+ * ones that change nothing.
+ */
+export function watchHorizontalScroll(
+  viewport: HTMLElement,
+  onState: (state: HorizontalScrollState) => void,
+): () => void {
+  const read = () => onState(horizontalScrollState(viewport));
+  read();
+  viewport.addEventListener("scroll", read, { passive: true });
+  // Guarded for jsdom and SSR, exactly as `watchWidth` is. Without an observer
+  // the state is still right on mount and on every scroll; it just stops
+  // noticing a resize, the same trade the responsive watcher makes.
+  const observer = observeResizeInFrames(read);
+  observer?.observe(viewport);
+  // In table mode the scrolled content is the `<table>`. In card mode the list
+  // *is* the scroll container, and is also the mode with nothing to scroll
+  // sideways, so observing its first card costs nothing and reports nothing.
+  const content = viewport.firstElementChild;
+  if (content) observer?.observe(content);
+  return () => {
+    viewport.removeEventListener("scroll", read);
+    observer?.disconnect();
   };
 }
 

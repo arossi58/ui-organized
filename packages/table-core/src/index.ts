@@ -327,5 +327,11 @@ export {
 export type { ScrollPosition, VirtualConfig } from "./virtual.js";
 
 // ─── Horizontal scroll ───────────────────────────────────────────────────────
-export { NO_HORIZONTAL_SCROLL, horizontalScrollState, horizontalScrollTarget } from "./scroll.js";
+export {
+  NO_HORIZONTAL_SCROLL,
+  horizontalScrollState,
+  horizontalScrollTarget,
+  sameHorizontalScroll,
+  watchHorizontalScroll,
+} from "./scroll.js";
 export type { HorizontalScrollPosition, HorizontalScrollState } from "./scroll.js";

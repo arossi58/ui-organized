@@ -60,7 +60,6 @@ import {
   fromColumnFilters,
   gridKeyDown,
   headerCheckboxState,
-  horizontalScrollState,
   horizontalScrollTarget,
   inferFilterType,
   INITIAL_FILTER_STATE,
@@ -79,6 +78,7 @@ import {
   primaryColumnId,
   rangeSelect,
   resolveMode,
+  sameHorizontalScroll,
   selectAllMatching as selectAllMatchingCore,
   selectPage,
   selectionCount as selectionCountCore,
@@ -89,6 +89,7 @@ import {
   toColumnFilters,
   watchWidth,
   watchCells,
+  watchHorizontalScroll,
   floorColumns,
   type CellMetrics,
   type FilterChangeKind,
@@ -1195,12 +1196,7 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
 
 /**
  * Whether the viewport is hiding columns off its edges, and how to move it.
- *
- * Three signals, because three different things change the answer: the user
- * scrolls, the viewport is resized, and the content is re-laid out underneath it
- * — a column hidden, a column resized, a page of narrower values. That last one
- * moves neither the scroll offset nor the viewport's own box, which is why the
- * scrolled content is observed and not just its container.
+ * What re-reads it, and when, is table-core's `watchHorizontalScroll`.
  *
  * Every update goes through a bail-out compare. The numbers change on every
  * frame of a scroll; the three booleans they answer change only at the ends, so
@@ -1216,38 +1212,11 @@ function useHorizontalScroll(viewport: Ref<HTMLElement | null>): HorizontalScrol
         state.value = NO_HORIZONTAL_SCROLL;
         return;
       }
-
-      const read = () => {
-        const next = horizontalScrollState(element);
-        const previous = state.value;
-        if (
-          next.overflowing === previous.overflowing &&
-          next.canScrollLeft === previous.canScrollLeft &&
-          next.canScrollRight === previous.canScrollRight
-        ) {
-          return;
-        }
-        state.value = next;
-      };
-
-      read();
-      element.addEventListener("scroll", read, { passive: true });
-      // Guarded for jsdom and SSR, exactly as `watchWidth` is. Without an
-      // observer the state is still correct on mount and on every scroll — it
-      // just stops noticing a resize, which is the same trade the responsive
-      // watcher makes.
-      const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(read);
-      observer?.observe(element);
-      // In table mode the scrolled content is the `<table>`. In card mode the
-      // list *is* the scroll container, and is also the mode with nothing to
-      // scroll sideways, so observing its first card costs nothing.
-      const content = element.firstElementChild;
-      if (content) observer?.observe(content);
-
-      onCleanup(() => {
-        element.removeEventListener("scroll", read);
-        observer?.disconnect();
-      });
+      onCleanup(
+        watchHorizontalScroll(element, (next) => {
+          if (!sameHorizontalScroll(next, state.value)) state.value = next;
+        }),
+      );
     },
     { immediate: true },
   );

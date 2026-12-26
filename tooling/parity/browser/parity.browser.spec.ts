@@ -8,6 +8,7 @@ import candlestickScenarios from "./scenarios/CandlestickChart.js";
 import popoverScenarios from "./scenarios/Popover.js";
 import pinInputScenarios from "./scenarios/PinInput.js";
 import selectInDialogScenarios from "./scenarios/SelectInDialog.js";
+import { FRUIT, part, type Step } from "./scenarios/scenario.js";
 import sheetScenarios from "./scenarios/Sheet.js";
 import toastScenarios from "./scenarios/Toast.js";
 import treemapScenarios from "./scenarios/TreemapChart.js";
@@ -378,6 +379,88 @@ test("a Select inside a Dialog paints above it", async ({ page }) => {
     expect.soft(select, `${framework}: select must paint above dialog`).toBeGreaterThan(dialog);
   }
 });
+
+/**
+ * Every pointer target issue #228 found under 24px square (WCAG 2.5.8), which
+ * the contract cannot see: a size is a computed style, not an attribute. The
+ * a11y gate does not see it either, because axe-core ships its `target-size`
+ * rule disabled, so axe's defaults never run it.
+ *
+ * Measured rather than left to axe, which passes a small target with nothing
+ * close by and so would pass most of these on a bare harness page. Each case
+ * is the smallest size the component comes in, and a selector that matches
+ * nothing fails rather than passing on zero targets.
+ *
+ * Imported nowhere else and filtered by nothing, like the stacking tests, so it
+ * runs on every run. The input adornment's rule lives in InputAffix.css, which
+ * narrows to `input` rather than to any of the components that use it.
+ */
+const target = (
+  component: string,
+  name: string,
+  props: Record<string, unknown>,
+  targets: string,
+  steps: Step[] = [],
+): { scenario: BrowserScenario; targets: string } => ({
+  scenario: { component, name, props, steps, regions: [] },
+  targets,
+});
+
+const MULTIPLE = {
+  options: FRUIT,
+  label: "Fruit",
+  size: "sm",
+  multiple: true,
+  defaultValue: ["a", "b"],
+};
+const SLIDES = ["First", "Second", "Third"].map((content) => ({ id: content, content }));
+const CRUMBS = [
+  { label: "Home", href: "/" },
+  { label: "Library", href: "/library" },
+  { label: "Data" },
+];
+
+const TARGETS = [
+  target("DateInput", "sm", { label: "Date", size: "sm" }, ".input-affix__action"),
+  target("PasswordInput", "sm", { label: "Password", size: "sm" }, ".input-affix__action"),
+  target("DatePicker", "sm", { label: "Date", size: "sm" }, ".date-picker__trigger"),
+  target("Select", "multiple, sm", MULTIPLE, ".select-field__clear, .tag__remove"),
+  target("Combobox", "multiple, sm", MULTIPLE, ".combobox-field__clear, .tag__remove"),
+  target("Tag", "removable, sm", { removable: true, size: "sm" }, ".tag__remove"),
+  // The current dot is marked once the observer has measured a page.
+  target("Carousel", "sm", { size: "sm", slides: SLIDES }, ".carousel__indicator", [
+    { do: "wait", target: `${part("carousel", "indicator")}[data-current]` },
+  ]),
+  target("Breadcrumb", "default", { items: CRUMBS }, ".breadcrumb__link"),
+];
+
+/** Each visible target under `#mount` that is smaller than 24px either way, by its box. */
+function undersizedTargets(selector: string): { count: number; small: string[] } {
+  const targets = [...document.querySelectorAll<HTMLElement>(`#mount :is(${selector})`)].filter(
+    (el) => el.checkVisibility({ visibilityProperty: true }),
+  );
+  const small = targets.flatMap((el) => {
+    const { width, height } = el.getBoundingClientRect();
+    // A hair under, for a subpixel layout rounding a 24px box down.
+    return width < 23.99 || height < 23.99
+      ? [`${el.className} ${Math.round(width * 10) / 10}x${Math.round(height * 10) / 10}`]
+      : [];
+  });
+  return { count: targets.length, small };
+}
+
+for (const { scenario, targets } of TARGETS) {
+  test(`touch targets: ${scenario.component} / ${scenario.name} is 24px square in every library`, async ({
+    page,
+  }) => {
+    for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
+      await mountScenario(page, framework, scenario);
+      const { count, small } = await page.evaluate(undersizedTargets, targets);
+      expect.soft(count, `${framework}: no ${targets} to measure`).toBeGreaterThan(0);
+      expect.soft(small, `${framework}: targets under 24px`).toEqual([]);
+    }
+  });
+}
 
 /**
  * The same stacking rule, in the one framework with no mechanism for it.

@@ -26,6 +26,7 @@
  */
 import {
   DestroyRef,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -68,7 +69,6 @@ import {
   fromColumnFilters,
   gridKeyDown,
   headerCheckboxState,
-  horizontalScrollState,
   horizontalScrollTarget,
   inferFilterType,
   INITIAL_FILTER_STATE,
@@ -87,6 +87,7 @@ import {
   rangeSelect,
   resolveMode,
   retargetCondition,
+  sameHorizontalScroll,
   selectAllMatching as selectAllMatchingCore,
   selectPage,
   selectionCount as selectionCountCore,
@@ -97,6 +98,7 @@ import {
   toColumnFilters,
   watchWidth,
   watchCells,
+  watchHorizontalScroll,
   floorColumns,
   type CellMetrics,
   type FilterChangeKind,
@@ -293,13 +295,20 @@ export function createDataTable<T extends RowData>(
   // Two widths, because they answer different questions. The root's width picks
   // the responsive mode; the viewport's content width decides how much room the
   // columns actually have.
+  //
+  // After render, not in a plain `effect`: `watchWidth` reads the width at setup,
+  // which forces a style pass, and a plain effect can run before the toolbar's
+  // bindings are applied. The scroll-button pair is then styled once without its
+  // `hidden`, and fades out over its exit transition instead of never appearing.
+  // An after-render effect still runs before paint, and the widths it sets are
+  // rendered in the same tick.
   const width = signal<number | null>(null);
   const viewportWidth = signal<number | null>(null);
-  effect((onCleanup) => {
+  afterRenderEffect((onCleanup) => {
     const stop = watchWidth(rootRef(), (value) => width.set(value));
     onCleanup(stop);
   });
-  effect((onCleanup) => {
+  afterRenderEffect((onCleanup) => {
     const stop = watchWidth(viewportRef(), (value) => viewportWidth.set(value));
     onCleanup(stop);
   });
@@ -318,14 +327,10 @@ export function createDataTable<T extends RowData>(
   const scrollState = signal<HorizontalScrollState>(NO_HORIZONTAL_SCROLL);
 
   /**
-   * Three signals, because three different things change the answer: the user
-   * scrolls, the viewport is resized, and the content is re-laid out underneath
-   * it. That last one moves neither the scroll offset nor the viewport's own
-   * box, which is why the scrolled content is observed and not just its
-   * container.
-   *
-   * Every update goes through a bail-out compare. The numbers change on every
-   * frame of a scroll; the three booleans they answer change only at the ends.
+   * Re-read on scroll and a frame after a resize by table-core's
+   * `watchHorizontalScroll`. Every update goes through a bail-out compare. The
+   * numbers change on every frame of a scroll; the three booleans they answer
+   * change only at the ends.
    */
   effect((onCleanup) => {
     const element = viewportRef();
@@ -333,29 +338,11 @@ export function createDataTable<T extends RowData>(
       scrollState.set(NO_HORIZONTAL_SCROLL);
       return;
     }
-    const read = () => {
-      const next = horizontalScrollState(element);
-      const previous = untracked(scrollState);
-      if (
-        next.overflowing === previous.overflowing &&
-        next.canScrollLeft === previous.canScrollLeft &&
-        next.canScrollRight === previous.canScrollRight
-      ) {
-        return;
-      }
-      scrollState.set(next);
-    };
-    read();
-    element.addEventListener("scroll", read, { passive: true });
-    // Guarded for jsdom and SSR, exactly as `watchWidth` is.
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(read);
-    observer?.observe(element);
-    const content = element.firstElementChild;
-    if (content) observer?.observe(content);
-    onCleanup(() => {
-      element.removeEventListener("scroll", read);
-      observer?.disconnect();
-    });
+    onCleanup(
+      watchHorizontalScroll(element, (next) => {
+        if (!sameHorizontalScroll(next, untracked(scrollState))) scrollState.set(next);
+      }),
+    );
   });
 
   // ── Columns ───────────────────────────────────────────────────────────────
