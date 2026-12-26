@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-26T05:05:32.062Z",
+  "syncedAt": "2026-12-26T05:19:52.130Z",
   "projectUrl": "https://github.com/users/arossi58/projects/2",
   "doneOverflowUrl": "https://github.com/users/arossi58/projects/2/views/1?filterQuery=status%3ADone",
   "columns": [
@@ -20,6 +20,34 @@
           "labels": [
             "bug"
           ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhT6z8U",
+          "title": "vue: NumberField with a currency format can't be typed in (upstream in Ark UI)",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/306",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhT6z9s",
+          "title": "PinInput: deleting and retyping the last digit overwrites the one before it",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/307",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhT6z-s",
+          "title": "Clicking an indeterminate Checkbox: Angular shows a dash but is checked, Svelte becomes checked",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/308",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhT8Cfo",
+          "title": "vue: Select with multiple sends nothing in a form once two or more are chosen",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/318",
+          "labels": []
         }
       ]
     },
