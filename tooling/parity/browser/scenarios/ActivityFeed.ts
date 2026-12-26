@@ -75,6 +75,18 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: ["#mount"],
   },
+  {
+    /** Equal items in new objects keep each item's button, and focus on it (#269). */
+    component: "ActivityFeed",
+    name: "an item's button kept through equal items",
+    props: ACTIVATABLE,
+    steps: [
+      { do: "focus", target: link(3) },
+      { do: "awaitFocus", target: `${link(3)}:is(button)` },
+      { do: "copyProps" },
+    ],
+    regions: ["#mount"],
+  },
 ];
 
 export default scenarios;

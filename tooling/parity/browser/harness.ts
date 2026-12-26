@@ -68,8 +68,31 @@ export function registerSettle(settle: () => Promise<unknown>): void {
   (window as ParityWindow).__paritySettle = settle;
 }
 
+/**
+ * How a page hands its mounted fixture the props again, as deep copies,
+ * without remounting it: a `copyProps` step (see scenario.ts).
+ *
+ * A refetch, or a parent rebuilding its arrays, gives a component equal data
+ * in new objects. Each library updates what it already rendered in its own
+ * way, so each page registers its own: React renders the tree again, Svelte
+ * and Vue swap a reactive props object, Angular writes the copy into the
+ * object its fixture reads and runs change detection. The copy is made here,
+ * so all four get the same one.
+ */
+export function registerCopyProps(
+  props: Record<string, unknown>,
+  resupply: (next: Record<string, unknown>) => unknown,
+): void {
+  let current = props;
+  (window as ParityWindow).__parityCopyProps = async () => {
+    current = structuredClone(current);
+    await resupply(current);
+  };
+}
+
 export interface ParityWindow extends Window {
   __paritySettle?: () => Promise<unknown>;
+  __parityCopyProps?: () => Promise<void>;
   /** How many times the form wrapper's submit went through; see `wrapInForm`. */
   __paritySubmits?: number;
 }

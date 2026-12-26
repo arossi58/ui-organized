@@ -32,8 +32,9 @@ import { BlockHeading } from "./block-heading";
 import {
   UioBlockLink,
   UioBlockLinkButton,
-  blockLinkEntries,
+  blockLinkList,
   type BlockLinkEntry,
+  type BlockLinkKeeper,
 } from "./block-link";
 import { TitledBlockSection } from "./block-section";
 import type { BlockHeadingLevel, TeamMember, TeamMemberLink } from "./types";
@@ -316,42 +317,37 @@ export class UioTeam extends TitledBlockSection {
     );
   });
 
-  protected readonly entries = computed<MemberEntry[]>(() => {
+  /** Each member, its links kept by the member's key and each link's, as they are tracked. */
+  protected readonly entries = blockLinkList<MemberEntry[]>(this.injector, (entry) => {
     const variant = this.variant();
     return this.members().map((member) => {
       const listed = variant === "cards" || variant === "list";
       const first = variant === "wall" ? teamWallLink(member.links) : undefined;
+      const key = teamMemberKey(member);
       return {
-        key: teamMemberKey(member),
+        key,
         member,
         links: listed
-          ? (member.links ?? []).map((link, index) => this.memberLink(link, index))
+          ? (member.links ?? []).map((link, index) => memberLink(entry, key, link, index))
           : [],
         // The link holds the avatar, so the member's name is its label and its name.
         wall: first
-          ? blockLinkEntries([{ ...first, label: member.name }], this.injector, {
-              className: "block-team__wall-link",
-              ariaLabel: member.name,
-              content: () => ({ template: this.avatarTemplate(), context: { $implicit: member } }),
-            })[0]
+          ? entry(
+              [key, "wall"],
+              { ...first, label: member.name },
+              {
+                className: "block-team__wall-link",
+                ariaLabel: member.name,
+                content: () => ({
+                  template: this.avatarTemplate(),
+                  context: { $implicit: member },
+                }),
+              },
+            )
           : undefined,
       };
     });
   });
-
-  /** One link: the icon alone, named by its label, or the label as a text link. */
-  private memberLink(link: TeamMemberLink, index: number): BlockLinkEntry & { key: string } {
-    const entry =
-      link.icon != null
-        ? blockLinkEntries([link], this.injector, {
-            intent: "ghost",
-            size: "sm",
-            icon: link.icon,
-            ariaLabel: link.label,
-          })[0]!
-        : blockLinkEntries([link], this.injector)[0]!;
-    return { ...entry, key: link.id ?? link.label ?? String(index) };
-  }
 
   protected override hasTitle(): boolean {
     return this.title() != null;
@@ -360,4 +356,24 @@ export class UioTeam extends TitledBlockSection {
   protected override blockClass(): string {
     return blockTeamStyles({ variant: this.variant(), align: this.align() });
   }
+}
+
+/** One of a member's links: the icon alone, named by its label, or the label as a text link. */
+function memberLink(
+  entry: BlockLinkKeeper,
+  member: string,
+  link: TeamMemberLink,
+  index: number,
+): BlockLinkEntry & { key: string } {
+  const key = link.id ?? link.label ?? String(index);
+  const kept =
+    link.icon != null
+      ? entry([member, "link", key], link, {
+          intent: "ghost",
+          size: "sm",
+          icon: link.icon,
+          ariaLabel: link.label,
+        })
+      : entry([member, "link", key], link);
+  return { ...kept, key };
 }

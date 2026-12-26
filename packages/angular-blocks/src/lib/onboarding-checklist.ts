@@ -40,7 +40,7 @@ import {
 import {
   UioBlockLink,
   UioBlockLinkButton,
-  blockLinkEntries,
+  blockLinkList,
   type BlockLinkEntry,
 } from "./block-link";
 import { blockLabelledBy } from "./block-section";
@@ -451,7 +451,8 @@ export class UioOnboardingChecklist {
   );
   protected readonly taskLevel = computed(() => blockHeadingLevelBelow(this.headingLevel()));
 
-  protected readonly entries = computed<TaskEntry[]>(() =>
+  /** Each task; its link is kept by the task's id, as it is tracked. */
+  protected readonly entries = blockLinkList<TaskEntry[]>(this.injector, (entry) =>
     this.tasks().map((task) => {
       const completed = task.completed === true;
       const intent = completed ? "secondary" : "primary";
@@ -462,10 +463,11 @@ export class UioOnboardingChecklist {
         intent,
         link:
           task.actionLabel != null && task.href != null
-            ? blockLinkEntries([{ label: task.actionLabel, href: task.href }], this.injector, {
-                intent,
-                size: "sm",
-              })[0]
+            ? entry(
+                task.id,
+                { label: task.actionLabel, href: task.href },
+                { intent, size: "sm" },
+              )
             : undefined,
       };
     }),

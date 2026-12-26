@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-26T04:57:23.399Z",
+  "generatedAt": "2026-12-26T05:00:44.222Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -4829,27 +4829,27 @@
           "name": "current",
           "type": "boolean",
           "required": false,
-          "defaultValue": "!!this.navLink.current",
+          "defaultValue": "!!this.navLink().current",
           "description": "The link's."
         },
         {
           "name": "description",
           "type": "string | undefined",
           "required": false,
-          "defaultValue": "this.navLink.description as ReturnType<UioNavigationMenuLink[\"description\"]>",
+          "defaultValue": "this.navLink().description as ReturnType<UioNavigationMenuLink[\"description\"]>",
           "description": "The link's: a line under the title, in a panel."
         },
         {
           "name": "icon",
           "type": "string | IconGlyph | undefined",
           "required": false,
-          "defaultValue": "this.navLink.icon as ReturnType<UioNavigationMenuLink[\"icon\"]>",
+          "defaultValue": "this.navLink().icon as ReturnType<UioNavigationMenuLink[\"icon\"]>",
           "description": "The link's: an icon before the title, in a panel."
         }
       ],
       "usageSnippet": "<!-- a[uioHeaderNavMenuLink] -->",
-      "propSignatureHash": "sha256:ee18d3ade68a839b",
-      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
+      "propSignatureHash": "sha256:f88b62dfb3302b76",
+      "lastSyncedAt": "2026-12-26T05:00:44.222Z",
       "status": "draft"
     },
     {

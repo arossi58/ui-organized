@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
-import { type BrowserScenario } from "./scenarios/index.js";
-import { audited, mountScenario, renderedIn, type Framework } from "./mount.js";
+import { BLOCK_COMPONENTS, type BrowserScenario } from "./scenarios/index.js";
+import { audited, copyProps, mountScenario, renderedIn, type Framework } from "./mount.js";
 
 /**
  * The keyboard contract every component owes, in every library.
@@ -114,6 +114,8 @@ interface Breach {
   detail: string;
 }
 
+const BLOCKS = new Set(BLOCK_COMPONENTS);
+
 for (const scenario of audited()) {
   test(`${scenario.component} / ${scenario.name}`, async ({ page }, testInfo) => {
     const breaches: Breach[] = [];
@@ -147,6 +149,28 @@ for (const scenario of audited()) {
       }
 
       /**
+       * 4 — A block handed equal props in new objects keeps its elements.
+       *
+       * A refetch, or a page that builds its arrays anew on every render,
+       * gives a block equal data in new objects. Every item's key survives, so
+       * every element should, and focus with it: Angular and Vue blocks rebuilt
+       * their links, buttons and checkboxes instead, and focus fell to the page
+       * (#269). Checked from wherever focus is: the scenario's steps put it
+       * somewhere, and a plain mount checks it below, after the first Tab.
+       */
+      const keepsElements = async () => {
+        if (!BLOCKS.has(scenario.component)) return;
+        const lost = await copyProps(page);
+        if (lost) {
+          breaches.push({
+            framework,
+            invariant: "keeps its elements when handed equal props",
+            detail: lost,
+          });
+        }
+      };
+
+      /**
        * The remaining two invariants need a *fresh* mount, so they only run on
        * scenarios that replay no steps.
        *
@@ -163,7 +187,10 @@ for (const scenario of audited()) {
        * richest, and the first is the plain mount, so this still covers
        * essentially every component.
        */
-      if (scenario.steps.length > 0) continue;
+      if (scenario.steps.length > 0) {
+        await keepsElements();
+        continue;
+      }
 
       /**
        * Counted across the document, not inside `#mount`.
@@ -230,6 +257,8 @@ for (const scenario of audited()) {
           detail: `focus moved to ${element} and nothing in the mount changed appearance — a keyboard user cannot see where they are`,
         });
       }
+
+      await keepsElements();
     }
 
     await testInfo.attach("interaction", {

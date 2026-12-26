@@ -78,6 +78,18 @@ export type Step =
    */
   | { do: "drag"; target: string; dy: number }
   /**
+   * Hand the component its props again, as deep copies (`structuredClone`),
+   * without remounting it, and fail if that replaced a control or moved focus.
+   *
+   * What a refetch does, or a parent that builds its arrays anew on every
+   * render: equal data in new objects. Every key survives, so every element
+   * should, and focus with it. React and Svelte kept them, and Angular and Vue
+   * blocks rebuilt their links and checkboxes and dropped focus on the page
+   * (#269). Focus the target first; the capture after it is of the updated
+   * component, so the DOM it is compared on is the copy's.
+   */
+  | { do: "copyProps" }
+  /**
    * Set `target`'s `scrollTop` to `top`, then wait two frames.
    *
    * For a virtualized list, whose window of rendered rows moves with the scroll
@@ -173,6 +185,74 @@ export interface BrowserScenario {
    */
   dir?: "rtl";
 }
+
+/**
+ * The blocks, which every library has (`@ui-organized/<framework>-blocks`).
+ *
+ * Named apart from the rest because the interaction gate holds them to one
+ * more invariant than a component: handed equal props in new objects, a block
+ * keeps every element it rendered (see the `copyProps` step).
+ */
+export const BLOCK_COMPONENTS: readonly string[] = [
+  "Section",
+  "Container",
+  "Grid",
+  "SplitSection",
+  "Hero",
+  "FeatureGrid",
+  "Metrics",
+  "CallToAction",
+  "Prose",
+  "Footer",
+  "Pricing",
+  "FAQ",
+  "LogoCloud",
+  "Testimonials",
+  "ComparisonTable",
+  "HeaderNav",
+  "FeatureTabs",
+  "Team",
+  "Timeline",
+  "Gallery",
+  "Banner",
+  "Awards",
+  "Integrations",
+  "Contact",
+  "Locations",
+  "Wizard",
+  "CookieConsent",
+  "StatusPage",
+  "Reviews",
+  "CollectionHeader",
+  "DetailHeader",
+  "BlogPosts",
+  "Portfolio",
+  "Careers",
+  "Events",
+  "Changelog",
+  "LinkPage",
+  "PageLoader",
+  "ProductCard",
+  "ProductGrid",
+  "ProductHeader",
+  "CategoryFilters",
+  "Cart",
+  "Checkout",
+  "AuthForm",
+  "SettingsSection",
+  "BillingOverview",
+  "ProfileHeader",
+  "ResourcePage",
+  "DashboardPanel",
+  "ServiceStatus",
+  "ActivityFeed",
+  "OnboardingChecklist",
+  "CommentThread",
+  "TodoList",
+  "ChatPanel",
+  "KanbanBoard",
+  "EventCalendar",
+];
 
 /**
  * A step a form scenario can take on top of the ordinary ones.
@@ -393,64 +473,7 @@ export const ANGULAR_COMPONENTS = new Set([
   "Tour",
   "TreeView",
   // The blocks (@ui-organized/angular-blocks).
-  "Section",
-  "Container",
-  "Grid",
-  "SplitSection",
-  "Hero",
-  "FeatureGrid",
-  "Metrics",
-  "CallToAction",
-  "Prose",
-  "Footer",
-  "Pricing",
-  "FAQ",
-  "LogoCloud",
-  "Testimonials",
-  "ComparisonTable",
-  "HeaderNav",
-  "FeatureTabs",
-  "Team",
-  "Timeline",
-  "Gallery",
-  "Banner",
-  "Awards",
-  "Integrations",
-  "Contact",
-  "Locations",
-  "Wizard",
-  "CookieConsent",
-  "StatusPage",
-  "Reviews",
-  "CollectionHeader",
-  "DetailHeader",
-  "BlogPosts",
-  "Portfolio",
-  "Careers",
-  "Events",
-  "Changelog",
-  "LinkPage",
-  "PageLoader",
-  "ProductCard",
-  "ProductGrid",
-  "ProductHeader",
-  "CategoryFilters",
-  "Cart",
-  "Checkout",
-  "AuthForm",
-  "SettingsSection",
-  "BillingOverview",
-  "ProfileHeader",
-  "ResourcePage",
-  "DashboardPanel",
-  "ServiceStatus",
-  "ActivityFeed",
-  "OnboardingChecklist",
-  "CommentThread",
-  "TodoList",
-  "ChatPanel",
-  "KanbanBoard",
-  "EventCalendar",
+  ...BLOCK_COMPONENTS,
 ]);
 
 export const FRUIT = [

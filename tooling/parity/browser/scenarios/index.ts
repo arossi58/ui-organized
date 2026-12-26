@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { BrowserScenario, FormScenario } from "./scenario.js";
 
-export { ANGULAR_COMPONENTS } from "./scenario.js";
+export { ANGULAR_COMPONENTS, BLOCK_COMPONENTS } from "./scenario.js";
 export type { BrowserScenario, FormExpectation, FormScenario, FormStep, Step } from "./scenario.js";
 
 /**

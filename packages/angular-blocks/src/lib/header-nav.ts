@@ -38,7 +38,7 @@ import {
 import {
   UioBlockLink,
   UioBlockLinkButton,
-  blockLinkEntries,
+  blockLinkList,
   type BlockLinkEntry,
 } from "./block-link";
 import { BlockInjector, BlockItemView, itemViews } from "./block-item-view";
@@ -97,10 +97,14 @@ export class UioHeaderNavLink {
   }
 }
 
-/** Provided per bar or panel link, for the `uioHeaderNavMenuLink` a caller renders it with. */
-const HEADER_NAV_LINK = new InjectionToken<HeaderNavLink>("ui-organized header nav link");
+/**
+ * Provided per bar or panel link, for the `uioHeaderNavMenuLink` a caller
+ * renders it with: the link as it is now, since the injector is kept while
+ * the link's place is, and the link changes under it.
+ */
+const HEADER_NAV_LINK = new InjectionToken<() => HeaderNavLink>("ui-organized header nav link");
 
-function injectHeaderNavLink(): HeaderNavLink {
+function injectHeaderNavLink(): () => HeaderNavLink {
   const link = inject(HEADER_NAV_LINK, { optional: true });
   if (!link) {
     throw new Error(
@@ -127,7 +131,7 @@ function injectHeaderNavLink(): HeaderNavLink {
   // NavigationMenuLink's template, with the label as the default content.
   template: `
     <ng-template #title
-      ><ng-content>{{ navLink.label }}</ng-content></ng-template
+      ><ng-content>{{ navLink().label }}</ng-content></ng-template
     >
     @if (inPanel()) {
       @if (icon(); as name) {
@@ -147,21 +151,21 @@ function injectHeaderNavLink(): HeaderNavLink {
   `,
   host: {
     "data-block-link": "",
-    "(click)": "navLink.onClick?.($event)",
+    "(click)": "navLink().onClick?.($event)",
   },
 })
 export class UioHeaderNavMenuLink extends UioNavigationMenuLink {
   protected readonly navLink = injectHeaderNavLink();
   /** The link's. */
-  override readonly current = input(!!this.navLink.current, { transform: booleanAttribute });
+  override readonly current = input(!!this.navLink().current, { transform: booleanAttribute });
   /** The link's: an icon before the title, in a panel. */
   override readonly icon = input(
     // The library's declarations drop `| undefined` from these two inputs.
-    this.navLink.icon as ReturnType<UioNavigationMenuLink["icon"]>,
+    this.navLink().icon as ReturnType<UioNavigationMenuLink["icon"]>,
   );
   /** The link's: a line under the title, in a panel. */
   override readonly description = input(
-    this.navLink.description as ReturnType<UioNavigationMenuLink["description"]>,
+    this.navLink().description as ReturnType<UioNavigationMenuLink["description"]>,
   );
 }
 
@@ -170,6 +174,13 @@ const isGroup = (item: HeaderNavItem): item is HeaderNavGroup =>
 
 const groupKey = (group: HeaderNavGroup, index: number) => group.id ?? group.label ?? String(index);
 const linkKey = (link: HeaderNavLink, index: number) => link.id ?? link.label ?? String(index);
+
+/** A bar link's kept injector, and what its link reads once. */
+interface MenuLinkInjector {
+  injector: Injector;
+  variant: readonly unknown[];
+  last: HeaderNavLink;
+}
 
 interface SheetGroup {
   key: string;
@@ -260,7 +271,7 @@ type SheetRun =
                         #at="uioBlockInjector"
                         [ngTemplateOutlet]="template"
                         [ngTemplateOutletContext]="{ $implicit: link }"
-                        [ngTemplateOutletInjector]="menuLinkInjector(link, at.injector)"
+                        [ngTemplateOutletInjector]="menuLinkInjector(entry.key, $index, at.injector)"
                       />
                     } @else {
                       <a
@@ -439,23 +450,31 @@ export class UioHeaderNav extends BlockSection {
   /**
    * The items in order, as runs: consecutive links as one list, and
    * consecutive groups as one accordion, so the sheet reads in the bar's order.
+   * Each link is kept by its place, as the sheet tracks it: in its group, or
+   * in its run.
    */
-  protected readonly sheetRuns = computed<SheetRun[]>(() => {
+  protected readonly sheetRuns = blockLinkList<SheetRun[]>(this.injector, (entry) => {
     const runs: SheetRun[] = [];
-    const entries = (links: readonly HeaderNavLink[]) =>
-      blockLinkEntries(links, this.injector, {
-        intent: "ghost",
-        size: "lg",
-        className: "block-header-nav__sheet-link",
-      });
+    const button = {
+      intent: "ghost",
+      size: "lg",
+      className: "block-header-nav__sheet-link",
+    } as const;
     this.items().forEach((item, index) => {
       const last = runs[runs.length - 1];
       if (isGroup(item)) {
-        const group = { key: groupKey(item, index), label: item.label, links: entries(item.links) };
+        const key = groupKey(item, index);
+        const links = item.links.map((link, at) => entry(["group", key, at], link, button));
+        const group = { key, label: item.label, links };
         if (last?.groups) last.groups.push(group);
         else runs.push({ groups: [group] });
-      } else if (last?.links) last.links.push(...entries([item]));
-      else runs.push({ links: entries([item]) });
+      } else {
+        const run = last?.links ? runs.length - 1 : runs.length;
+        const at = last?.links?.length ?? 0;
+        const link = entry(["run", run, at], item, button);
+        if (last?.links) last.links.push(link);
+        else runs.push({ links: [link] });
+      }
     });
     return runs;
   });
@@ -472,22 +491,32 @@ export class UioHeaderNav extends BlockSection {
     }));
   }
 
-  private readonly menuLinkInjectors = new WeakMap<HeaderNavLink, Injector>();
+  /** Each bar link's injector, by the `uioBlockInjector` it sits under: one per link. */
+  private readonly menuLinkInjectors = new WeakMap<Injector, MenuLinkInjector>();
 
   /**
    * The injector a caller's `uioHeaderNavMenuLink` reads its link from, under
-   * the NavigationMenuItem it sits in. One per link, so the outlet keeps its view.
+   * the NavigationMenuItem it sits in. One per link's place in its item, as
+   * the bar tracks it, so the outlet keeps its view (element and focus) while
+   * equal links arrive in new objects: it provides the link as it is now. What
+   * the link reads once (`current`, `icon` and `description`) makes a new one
+   * when it changes. It goes with the `uioBlockInjector` it is kept by.
    */
-  protected menuLinkInjector(link: HeaderNavLink, parent: Injector): Injector {
-    let injector = this.menuLinkInjectors.get(link);
-    if (!injector) {
-      injector = Injector.create({
-        providers: [{ provide: HEADER_NAV_LINK, useValue: link }],
+  protected menuLinkInjector(key: string, at: number, parent: Injector): Injector {
+    const linkAt = () => this.barEntries().find((entry) => entry.key === key)?.links[at];
+    const link = linkAt()!;
+    const variant = [!!link.current, link.icon, link.description];
+    let kept = this.menuLinkInjectors.get(parent);
+    if (!kept || !kept.variant.every((value, i) => Object.is(value, variant[i]))) {
+      const made: MenuLinkInjector = { injector: parent, variant, last: link };
+      const current = () => (made.last = linkAt() ?? made.last);
+      made.injector = Injector.create({
+        providers: [{ provide: HEADER_NAV_LINK, useValue: current }],
         parent,
       });
-      this.menuLinkInjectors.set(link, injector);
+      this.menuLinkInjectors.set(parent, (kept = made));
     }
-    return injector;
+    return kept.injector;
   }
 
   protected runOnClick(link: HeaderNavLink, event: MouseEvent): void {

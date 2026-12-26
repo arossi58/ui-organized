@@ -21,7 +21,7 @@ import {
 } from "@ui-organized/blocks-core";
 import { BlockEntry } from "./block-entry";
 import { BlockHeading } from "./block-heading";
-import { UioBlockLink, blockLinkEntries } from "./block-link";
+import { UioBlockLink, blockLinkList } from "./block-link";
 import { TitledBlockSection } from "./block-section";
 import type { BlockHeadingLevel, BlogPost } from "./types";
 
@@ -204,7 +204,7 @@ export class UioBlogPosts extends TitledBlockSection {
   );
 
   /** Each post with its key, its layout, and its link when it has an `href`. */
-  protected readonly entries = computed(() => {
+  protected readonly entries = blockLinkList(this.injector, (entry) => {
     const variant = this.variant();
     return this.posts().map((post, index) => ({
       key: blogPostKey(post, index),
@@ -212,11 +212,11 @@ export class UioBlogPosts extends TitledBlockSection {
       layout: blogPostLayout(variant, index),
       link:
         post.href != null
-          ? blockLinkEntries(
-              [{ id: post.id, label: post.title, href: post.href, onClick: post.onClick }],
-              this.injector,
+          ? entry(
+              blogPostKey(post, index),
+              { id: post.id, label: post.title, href: post.href, onClick: post.onClick },
               { className: "block-entry__link" },
-            )[0]
+            )
           : undefined,
     }));
   });

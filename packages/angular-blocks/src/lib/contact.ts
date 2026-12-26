@@ -37,7 +37,7 @@ import { BlockHeading } from "./block-heading";
 import {
   UioBlockLink,
   UioBlockLinkButton,
-  blockLinkEntries,
+  blockLinkList,
   type BlockLinkEntry,
 } from "./block-link";
 import { TitledBlockSection } from "./block-section";
@@ -377,12 +377,12 @@ export class UioContact extends TitledBlockSection {
     this.title() != null ? Math.min(this.headingLevel() + 1, 6) : this.headingLevel(),
   );
 
-  protected readonly entries = computed<MethodEntry[]>(() =>
+  protected readonly entries = blockLinkList<MethodEntry[]>(this.injector, (entry) =>
     (this.methods() ?? []).map((method) => ({
       key: contactMethodKey(method),
       method,
       action: method.action
-        ? blockLinkEntries([method.action], this.injector, { intent: "link" })[0]
+        ? entry(contactMethodKey(method), method.action, { intent: "link" })
         : undefined,
     })),
   );

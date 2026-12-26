@@ -272,6 +272,30 @@ const scenarios: BrowserScenario[] = [
     steps: openSheet,
     regions: OPEN_REGIONS,
   },
+  // Equal groups in new objects, as a refetch hands them over: each control
+  // stays the element it was, and keeps focus (#269).
+  {
+    component: "CategoryFilters",
+    name: "a checkbox kept through equal groups",
+    props: INLINE,
+    steps: [
+      { do: "focus", target: `${PANEL} input[type="checkbox"] >> nth=0` },
+      { do: "awaitFocus", target: `${PANEL} input[type="checkbox"]` },
+      { do: "copyProps" },
+    ],
+    regions: ["#mount"],
+  },
+  {
+    component: "CategoryFilters",
+    name: "a radio kept through equal groups",
+    props: INLINE,
+    steps: [
+      { do: "focus", target: `${PANEL} input[type="radio"] >> nth=0` },
+      { do: "awaitFocus", target: `${PANEL} input[type="radio"]` },
+      { do: "copyProps" },
+    ],
+    regions: ["#mount"],
+  },
 ];
 
 export default scenarios;

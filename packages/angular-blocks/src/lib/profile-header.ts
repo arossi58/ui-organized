@@ -21,7 +21,7 @@ import {
 import {
   UioBlockLink,
   UioBlockLinkButton,
-  blockLinkEntries,
+  blockLinkList,
   type BlockLinkEntry,
 } from "./block-link";
 import type {
@@ -248,35 +248,40 @@ export class UioProfileHeader {
 
   protected readonly nameClass = "block-profile-header__name text-strong-heading-large";
 
-  protected readonly details = computed<DetailEntry[]>(() =>
-    (this.profile().details ?? []).map((detail, index) => ({
-      key: profileDetailKey(detail, index),
-      detail,
-      link:
-        detail.href != null
-          ? blockLinkEntries(
-              [{ label: detail.label, href: detail.href, onClick: detail.onClick }],
-              this.injector,
-              { className: "block-profile-header__link" },
-            )[0]
-          : undefined,
-    })),
+  /** Each detail, its link kept by the detail's key. */
+  protected readonly details = blockLinkList<DetailEntry[]>(this.injector, (entry) =>
+    (this.profile().details ?? []).map((detail, index) => {
+      const key = profileDetailKey(detail, index);
+      return {
+        key,
+        detail,
+        link:
+          detail.href != null
+            ? entry(
+                key,
+                { label: detail.label, href: detail.href, onClick: detail.onClick },
+                { className: "block-profile-header__link" },
+              )
+            : undefined,
+      };
+    }),
   );
 
-  protected readonly statEntries = computed<StatEntry[]>(() =>
+  /** Each stat, its link kept by the stat's key. */
+  protected readonly statEntries = blockLinkList<StatEntry[]>(this.injector, (entry) =>
     (this.stats() ?? []).map((stat) => ({
       key: profileStatKey(stat),
       stat,
       link:
         stat.href != null
-          ? blockLinkEntries(
-              [{ label: stat.value, href: stat.href, onClick: stat.onClick }],
-              this.injector,
+          ? entry(
+              profileStatKey(stat),
+              { label: stat.value, href: stat.href, onClick: stat.onClick },
               {
                 className: "block-profile-header__link",
                 ariaLabel: `${stat.value} ${stat.label}`,
               },
-            )[0]
+            )
           : undefined,
     })),
   );

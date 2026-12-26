@@ -32,7 +32,7 @@ import { BlockHeading } from "./block-heading";
 import {
   UioBlockLink,
   UioBlockLinkButton,
-  blockLinkEntries,
+  blockLinkList,
   type BlockLinkEntry,
 } from "./block-link";
 import { TitledBlockSection } from "./block-section";
@@ -322,12 +322,12 @@ export class UioLocations extends TitledBlockSection {
     );
   });
 
-  protected readonly entries = computed<LocationEntry[]>(() =>
+  protected readonly entries = blockLinkList<LocationEntry[]>(this.injector, (entry) =>
     this.locations().map((location) => ({
       key: locationKey(location),
       location,
       action: location.action
-        ? blockLinkEntries([location.action], this.injector, { intent: "link" })[0]
+        ? entry(locationKey(location), location.action, { intent: "link" })
         : undefined,
     })),
   );
