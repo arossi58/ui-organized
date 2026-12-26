@@ -308,6 +308,14 @@ export {
   localeForDirection,
 } from "./direction.js";
 export type { Direction } from "./direction.js";
+export {
+  TYPEAHEAD_TIMEOUT,
+  createTypeaheadState,
+  isTypingAhead,
+  isTypeaheadKey,
+  typeahead,
+} from "./typeahead.js";
+export type { TypeaheadState, TypeaheadKeyEvent, TypeaheadOptions } from "./typeahead.js";
 export { createContains } from "./contains.js";
 export { kbdStyles, kbdLabels } from "./components/Kbd/Kbd.styles.js";
 export type { KbdVariants, KbdPlatform } from "./components/Kbd/Kbd.styles.js";

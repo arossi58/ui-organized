@@ -26,7 +26,13 @@ import {
   type Signal,
 } from "@angular/core";
 import { clsx } from "clsx";
-import { dividerStyles } from "@ui-organized/core";
+import {
+  createTypeaheadState,
+  dividerStyles,
+  isTypeaheadKey,
+  isTypingAhead,
+  typeahead,
+} from "@ui-organized/core";
 import { UioPart } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { UioMenubarContext } from "../menubar/menubar-context.js";
@@ -97,6 +103,15 @@ interface MenuItemHandle {
  * The pointer highlights too, for the same reason: `[data-highlighted]` *is* the
  * hover state in this system, so a mouse and a keyboard have to write the same
  * attribute or a menu looks dead under the pointer.
+ *
+ * ── The keys are zag's menu's ───────────────────────────────────────────────
+ *
+ * The arrows stop at the first and last items rather than wrapping: zag's
+ * `loopFocus` is off for a menu. A typed letter highlights the next item whose
+ * text starts with it — zag's DOM search, `typeahead` with `match: "dom"` in
+ * core — which reads an item's `data-valuetext` before its text, so a checkbox
+ * or radio item is found by its value, as Ark finds it. Alt+letter is not
+ * typing here, and Space extends a search in progress instead of choosing.
  */
 @Component({
   selector: "uio-menu",
@@ -189,6 +204,8 @@ export class UioMenu implements OnInit, OnDestroy {
   private opener: HTMLElement | null = null;
   private applied = false;
   private openEdge: MenuEdge | null = null;
+  /** The type-ahead search in progress, if any; see the class note. */
+  private readonly search = createTypeaheadState();
 
   private readonly layer: DismissibleLayer = {
     surface: () => this.contentElement(),
@@ -392,25 +409,27 @@ export class UioMenu implements OnInit, OnDestroy {
     const navigable = items.map((item) => ({ disabled: item.disabled() }));
     const current = items.findIndex((item) => item.value() === this.highlighted());
 
-    const move = (step: number) => {
-      const next = items[moveHighlight(navigable, current, step)];
+    // `from` is where the walk starts: the highlight for an arrow, and -1
+    // ("nothing yet") for Home and End, which go to an end wherever it is.
+    const move = (from: number, step: number) => {
+      const next = items[moveHighlight(navigable, from, step, false)];
       if (next) this.highlighted.set(next.value());
       event.preventDefault();
     };
 
     switch (event.key) {
       case "ArrowDown":
-        return move(1);
+        return move(current, 1);
       case "ArrowUp":
-        return move(-1);
+        return move(current, -1);
       case "Home":
-        this.highlighted.set(null);
-        return move(1);
+        return move(-1, 1);
       case "End":
-        this.highlighted.set(null);
-        return move(-1);
+        return move(-1, -1);
       case "Enter":
       case " ": {
+        // Space chooses as Enter does unless a search is in progress.
+        if (event.key === " " && isTypingAhead(this.search)) return this.highlightMatch(event);
         const item = items[current];
         if (!item) return;
         event.preventDefault();
@@ -424,9 +443,32 @@ export class UioMenu implements OnInit, OnDestroy {
         this.hide();
         return;
       default:
+        if (isTypeaheadKey(event, { alt: false })) this.highlightMatch(event);
         return;
     }
   }
+
+  /**
+   * Type-ahead over the items that can be chosen. Disabled ones are left out of
+   * the list rather than skipped, as zag's `getElements` leaves them out, so the
+   * search starts from the highlight among the enabled items.
+   */
+  private highlightMatch(event: KeyboardEvent): void {
+    event.preventDefault();
+    const items = this.ordered().filter((item) => !item.disabled());
+    const match = typeahead(this.search, event.key, {
+      items,
+      current: items.findIndex((item) => item.value() === this.highlighted()),
+      text: itemText,
+      match: "dom",
+    });
+    if (match) this.highlighted.set(match.value());
+  }
+}
+
+/** What type-ahead reads off an item: zag's `data-valuetext`, else its text. */
+function itemText(item: { readonly element: HTMLElement }): string {
+  return item.element.dataset["valuetext"] ?? item.element.textContent ?? "";
 }
 
 /**
