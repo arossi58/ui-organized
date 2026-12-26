@@ -1,5 +1,4 @@
-import type { FormScenario } from "./scenario.js";
-import { part, type BrowserScenario } from "./scenario.js";
+import { part, type BrowserScenario, type FormScenario } from "./scenario.js";
 
 /**
  * The other date component — Ark's own, not the hand-written calendar.
@@ -172,12 +171,77 @@ const scenarios: BrowserScenario[] = [
 
 export default scenarios;
 
-/**
- * Reset brings back the starting value and shows it (#320): the form's own
- * Reset button, after the value was changed, must leave the component showing
- * and sending what it started with.
- */
+/** A DatePicker sends its display text by default, and ISO dates with `formValue="data"`. */
 export const forms: FormScenario[] = [
+  {
+    component: "DatePicker",
+    name: "a date, as text",
+    props: { name: "when", label: "Date", locale: "en-US", defaultValue: ["2026-03-14"] },
+    steps: [],
+    expect: { entries: [["when", "03/14/2026"]] },
+  },
+  {
+    component: "DatePicker",
+    name: "a date, as data",
+    props: {
+      name: "when",
+      label: "Date",
+      locale: "en-US",
+      defaultValue: ["2026-03-14"],
+      formValue: "data",
+    },
+    steps: [],
+    expect: { entries: [["when", "2026-03-14"]] },
+  },
+  {
+    component: "DatePicker",
+    name: "no date, as data",
+    props: { name: "when", label: "Date", locale: "en-US", formValue: "data" },
+    steps: [],
+    expect: { entries: [["when", ""]] },
+  },
+  {
+    component: "DatePicker",
+    name: "a range, as data",
+    props: {
+      name: "when",
+      label: "Dates",
+      locale: "en-US",
+      selectionMode: "range",
+      defaultValue: ["2026-03-14", "2026-03-20"],
+      formValue: "data",
+    },
+    steps: [],
+    expect: {
+      entries: [
+        ["when", "2026-03-14"],
+        ["when", "2026-03-20"],
+      ],
+    },
+  },
+  {
+    component: "DatePicker",
+    name: "several dates, as data",
+    props: {
+      name: "when",
+      label: "Dates",
+      locale: "en-US",
+      selectionMode: "multiple",
+      defaultValue: ["2026-03-14", "2026-03-20"],
+      formValue: "data",
+    },
+    steps: [],
+    expect: {
+      entries: [
+        ["when", "2026-03-14"],
+        ["when", "2026-03-20"],
+      ],
+    },
+  },
+  // Reset brings back the starting value and shows it (#320): the form's own
+  // Reset button, after the value was changed, must leave the component showing
+  // and sending what it started with.
+  //
   {
     component: "DatePicker",
     name: "changed, then reset",

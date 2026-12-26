@@ -11,6 +11,9 @@
   import { glyph } from "../../icons/glyph.js";
   import { keptValue } from "../../internal/kept.svelte.js";
   import MachineReset from "../../internal/MachineReset.svelte";
+  import { reportableInput } from "../../internal/reportableInput.js";
+
+  const hiddenInput = reportableInput("signature-pad", '[data-part="control"]');
 
   const DEFAULT_STROKE_WIDTH = 2;
 
@@ -123,7 +126,17 @@
   -->
   <ArkSignaturePad.Context>
     {#snippet render(api)}
-      <ArkSignaturePad.HiddenInput value={api().paths.join(" ")} />
+      <!--
+        Ark makes it read-only, which takes it out of validation, so `required`
+        never blocked an empty pad; and `hidden`, which would block it with no
+        message. Visually hidden and writable instead, with focus moving on to
+        the pad.
+      -->
+      <ArkSignaturePad.HiddenInput
+        {...hiddenInput}
+        value={api().paths.join(" ")}
+        readonly={false}
+      />
     {/snippet}
   </ArkSignaturePad.Context>
   <!-- A form reset clears the drawing. -->

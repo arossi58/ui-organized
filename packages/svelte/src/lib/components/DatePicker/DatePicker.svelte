@@ -8,7 +8,7 @@
 <script lang="ts">
   import { DatePicker as ArkDatePicker, Portal, parseDate } from "@ark-ui/svelte";
   import { clsx } from "clsx";
-  import { CONTROL_ICON_SIZE, datePickerStyles } from "@ui-organized/core";
+  import { CONTROL_ICON_SIZE, dateFormValues, datePickerStyles } from "@ui-organized/core";
   import Icon from "../Icon/Icon.svelte";
   import FieldError from "../FieldError/FieldError.svelte";
   import type { DatePickerProps } from "./DatePicker.types.js";
@@ -44,6 +44,7 @@
     disabled,
     readOnly,
     name,
+    formValue = "text",
     portalContainer,
     class: className,
   }: DatePickerProps = $props();
@@ -98,7 +99,7 @@
   {required}
   {disabled}
   {readOnly}
-  {name}
+  name={formValue === "data" ? undefined : name}
   positioning={{ placement: "bottom-start", gutter: 4 }}
 >
   {#if label}
@@ -117,6 +118,17 @@
       <Icon name={glyph("calendar")} size={iconSize} />
     </ArkDatePicker.Trigger>
   </ArkDatePicker.Control>
+
+  <!-- The inputs keep `required`; the ISO dates go in entries of their own. -->
+  {#if formValue === "data" && name}
+    <ArkDatePicker.Context>
+      {#snippet render(api)}
+        {#each dateFormValues(api().value.map(String), selectionMode) as date, index (index)}
+          <input type="hidden" {name} value={date} {disabled} />
+        {/each}
+      {/snippet}
+    </ArkDatePicker.Context>
+  {/if}
 
   <Portal container={portalContainer ?? undefined}>
     <!--

@@ -59,8 +59,8 @@ describe("UioTagsInput", () => {
       [...host.querySelectorAll<HTMLElement>('[data-part="item-text"]')].map((el) =>
         el.textContent?.trim(),
       );
-    /** The form's field, not the per-chip edit inputs — those are hidden too. */
-    const hidden = () => host.querySelector<HTMLInputElement>('input[type="text"][hidden]')!;
+    /** The form's field, visually hidden rather than `hidden`, unlike the chips' edit inputs. */
+    const hidden = () => host.querySelector<HTMLInputElement>('input[type="text"][aria-hidden="true"]')!;
     /** Typing means "the element's value changed", which is what the handler reads. */
     const typeInto = (element: HTMLInputElement, text: string) => {
       element.value = text;

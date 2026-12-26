@@ -39,6 +39,10 @@ export const numberFieldUsage: UsageGuide = {
       do: "Keep typing available alongside the steppers, for values far from the default.",
       dont: "Force forty presses on someone who knows the number they want.",
     },
+    {
+      do: 'Set `formValue="data"` so a form submits the number, `1299.5`, rather than the text the field shows. It becomes the default in 7.0.',
+      dont: "Parse `$1,299.50` back into a number on the server, which has to guess the currency and the locale.",
+    },
   ],
   accessibility: [
     "The steppers are real buttons, and the arrow keys move the value for anyone on a keyboard.",

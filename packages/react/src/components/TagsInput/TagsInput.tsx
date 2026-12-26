@@ -6,6 +6,7 @@ import { tagsInputStyles } from "@ui-organized/core";
 import type { TagsInputProps } from "./TagsInput.types.js";
 import "@ui-organized/core/components/TagsInput/TagsInput.css";
 import { glyph } from "../../icons/glyph.js";
+import { reportableInput } from "../../utils/reportableInput.js";
 import { useFocusModality } from "../../utils/useFocusModality.js";
 
 /** Delete affordance inside a tag — always the small edge, at every control
@@ -29,6 +30,7 @@ export function TagsInput({
   disabled,
   readOnly,
   name,
+  formValue = "text",
   className,
 }: TagsInputProps) {
   useFocusModality();
@@ -49,7 +51,7 @@ export function TagsInput({
       required={required}
       disabled={disabled}
       readOnly={readOnly}
-      name={name}
+      name={formValue === "data" ? undefined : name}
     >
       {label && (
         <ArkTagsInput.Label className="field__label">
@@ -82,7 +84,26 @@ export function TagsInput({
       </ArkTagsInput.Control>
       {helperText && !isInvalid && <span className="field__description">{helperText}</span>}
       {isInvalid && errorMessage && <FieldError>{errorMessage}</FieldError>}
-      <ArkTagsInput.HiddenInput />
+      {/* Ark's input carries `required`. Visually hidden rather than `hidden`,
+          so an empty required one can be reported, with focus moving on to
+          the field. With `formValue="data"` it has no name, and each tag is
+          its own entry instead. */}
+      <ArkTagsInput.HiddenInput {...reportableInput("tags-input", '[data-part="input"]')} />
+      {formValue === "data" && name && (
+        <ArkTagsInput.Context>
+          {(api) =>
+            api.value.map((tag, index) => (
+              <input
+                key={`${tag}-${index}`}
+                type="hidden"
+                name={name}
+                value={tag}
+                disabled={disabled}
+              />
+            ))
+          }
+        </ArkTagsInput.Context>
+      )}
     </ArkTagsInput.Root>
   );
 }

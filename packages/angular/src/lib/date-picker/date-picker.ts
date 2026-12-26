@@ -37,8 +37,10 @@ import {
   toISODate,
   todayYMD,
   ymdToDate,
+  dateFormValues,
   type ControlSize,
   type DatePickerVariants,
+  type FormValue,
   type YMD,
 } from "@ui-organized/core";
 import { injectDirection } from "../direction.js";
@@ -195,7 +197,7 @@ function longDate(day: YMD, locale: string | undefined): string {
           spellcheck="false"
           placeholder="mm/dd/yyyy"
           [id]="inputId(index)"
-          [attr.name]="name()"
+          [attr.name]="formValue() === 'data' ? null : name()"
           [attr.data-index]="index"
           [attr.data-state]="state()"
           [attr.data-placeholder-shown]="flag(isEmpty())"
@@ -229,6 +231,12 @@ function longDate(day: YMD, locale: string | undefined): string {
         <span uioIcon [name]="glyph('calendar')" [size]="iconSize()"></span>
       </button>
     </div>
+    <!-- The inputs keep required; the ISO dates go in entries of their own. -->
+    @if (formValue() === "data" && name()) {
+      @for (date of dataValues(); track $index) {
+        <input type="hidden" [attr.name]="name()" [value]="date" [disabled]="disabledInput()" />
+      }
+    }
 
     @if (helperVisible()) {
       <span class="field__description">{{ helperText() }}</span>
@@ -430,6 +438,17 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
     transform: booleanAttribute,
   });
   readonly name = input<string | undefined>(undefined);
+  /**
+   * What the form receives on submit. "text", the default, sends what the field
+   * shows, such as "03/14/2026"; "data" sends ISO dates, "2026-03-14": one entry
+   * for a single date (empty for none), start then end for a range, one per
+   * date in multiple mode.
+   */
+  readonly formValue = input<FormValue>("text");
+  /** `formValue="data"`: the ISO dates as a form sends them. */
+  protected readonly dataValues = computed(() =>
+    dateFormValues(this.value(), this.selectionMode()),
+  );
 
   private readonly formDisabled = signal(false);
   /** The `disabled` input, or a form that disabled the control. */

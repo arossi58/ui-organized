@@ -12,6 +12,9 @@ import type { SignaturePadProps } from "./SignaturePad.types.js";
 import "@ui-organized/core/components/Field/Field.css";
 import "@ui-organized/core/components/SignaturePad/SignaturePad.css";
 import { glyph } from "../../icons/glyph.js";
+import { reportableInput } from "../../reportableInput.js";
+
+const hiddenInput = reportableInput("signature-pad", '[data-part="control"]');
 
 const DEFAULT_STROKE_WIDTH = 2;
 
@@ -155,8 +158,18 @@ const reset = machineReset(useSignaturePadContext, (api) => {
       deterministic. Reach for the PNG via `@draw-end`, whose second argument is
       `getDataUrl`, when a raster is what the server wants.
     -->
+    <!--
+      Ark makes it read-only, which takes it out of validation, so `required`
+      never blocked an empty pad; and `hidden`, which would block it with no
+      message. Visually hidden and writable instead, with focus moving on to
+      the pad.
+    -->
     <ArkSignaturePad.Context v-slot="api">
-      <ArkSignaturePad.HiddenInput :value="api.paths.join(' ')" />
+      <ArkSignaturePad.HiddenInput
+        v-bind="hiddenInput"
+        :value="api.paths.join(' ')"
+        :readonly="false"
+      />
     </ArkSignaturePad.Context>
   </ArkSignaturePad.Root>
 </template>

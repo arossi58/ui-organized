@@ -175,12 +175,53 @@ const leftWithText = (leave: string[]) => [
 ];
 
 /**
- * What a Combobox sends. Text that is not an option never is (#325): leaving
- * the box puts the chosen option's label back, or empties it when nothing is
- * chosen, however you leave. In multiple mode each value is its own entry, and
- * `disabled` and `required` hold there too.
+ * A single Combobox sends its chosen option's label by default, and the
+ * option's value with `formValue="data"`. Multiple mode already sends values.
  */
 export const forms: FormScenario[] = [
+  {
+    component: "Combobox",
+    name: "a choice, as text",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", defaultValue: "b" },
+    steps: [],
+    expect: { entries: [["fruit", "Banana"]] },
+  },
+  {
+    component: "Combobox",
+    name: "a choice, as data",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", defaultValue: "b", formValue: "data" },
+    steps: [],
+    expect: { entries: [["fruit", "b"]] },
+  },
+  {
+    component: "Combobox",
+    name: "no choice, as data",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", formValue: "data" },
+    steps: [],
+    expect: { entries: [["fruit", ""]] },
+  },
+  {
+    component: "Combobox",
+    name: "chosen by clicking, as data",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", formValue: "data" },
+    steps: [
+      { do: "click", target: "[data-part=trigger]" },
+      { do: "click", target: "[data-part=item][data-value=a]" },
+    ],
+    expect: { entries: [["fruit", "a"]] },
+  },
+  {
+    component: "Combobox",
+    name: "required and empty, as data, submitted",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", required: true, formValue: "data" },
+    steps: [{ do: "submit" }],
+    expect: { entries: [["fruit", ""]], valid: false, submitted: 0, reportable: true },
+  },
+  // What a Combobox sends. Text that is not an option never is (#325): leaving
+  // the box puts the chosen option's label back, or empties it when nothing is
+  // chosen, however you leave. In multiple mode each value is its own entry, and
+  // `disabled` and `required` hold there too.
+  //
   {
     component: "Combobox",
     name: "free text, then Tab",

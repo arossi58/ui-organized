@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Editable as ArkEditable } from "@ark-ui/svelte";
   import { clsx } from "clsx";
-  import { OMIT_ARIA, editableStyles } from "@ui-organized/core";
+  import { OMIT_ARIA, VISUALLY_HIDDEN_CSS, editableStyles } from "@ui-organized/core";
   import Button from "../Button/Button.svelte";
   import FieldError from "../FieldError/FieldError.svelte";
   import type { EditableProps } from "./Editable.types.js";
@@ -89,7 +89,29 @@
   <ArkEditable.Area class="editable__area">
     <ArkEditable.Preview class="editable__preview" />
     <!-- zag points the input at the label part whether or not one is rendered. -->
-    <ArkEditable.Input class="editable__input" aria-labelledby={label ? undefined : OMIT_ARIA} />
+    <!--
+      The input is the form's value, and Ark hides it while the preview shows,
+      so an empty required one blocked the submit with no message. Visually
+      hidden instead, the browser can focus it, and that focus opens it for
+      typing, with the message on it.
+    -->
+    <ArkEditable.Context>
+      {#snippet render(api)}
+        <ArkEditable.Input
+          class="editable__input"
+          aria-labelledby={label ? undefined : OMIT_ARIA}
+          {...api().editing
+            ? {}
+            : {
+                hidden: false,
+                tabindex: -1,
+                "aria-hidden": "true" as const,
+                style: `${VISUALLY_HIDDEN_CSS};visibility:visible`,
+                onfocus: () => api().edit(),
+              }}
+        />
+      {/snippet}
+    </ArkEditable.Context>
   </ArkEditable.Area>
   <!--
     Ark keeps the edit trigger and the submit/cancel pair mounted in opposite

@@ -1,3 +1,4 @@
+import type { FormValue } from "@ui-organized/core";
 export interface NumberFieldProps {
   /** Controlled numeric value. `null` means empty. */
   value?: number | null;
@@ -34,6 +35,13 @@ export interface NumberFieldProps {
   required?: boolean;
   /** Name attribute for form submission. */
   name?: string;
+  /**
+   * What the form receives on submit. `"text"`, the default, sends what the
+   * field shows, such as `$1,299.50`; `"data"` sends the number, `1299.5`, or
+   * an empty value for none. `"data"` becomes the default in 7.0.
+   * @default "text"
+   */
+  formValue?: FormValue;
   /** Explicit id for the input (label association). Auto-generated otherwise. */
   id?: string;
   className?: string;

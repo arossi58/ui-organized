@@ -2,10 +2,16 @@ import { RatingGroup as ArkRatingGroup } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { Icon } from "../Icon/Icon.js";
 import { FieldError } from "../FieldError/index.js";
-import { CONTROL_ICON_SIZE, ratingGroupStyles, type ControlSize } from "@ui-organized/core";
+import {
+  CONTROL_ICON_SIZE,
+  ratingFormValue,
+  ratingGroupStyles,
+  type ControlSize,
+} from "@ui-organized/core";
 import type { RatingGroupProps } from "./RatingGroup.types.js";
 import "@ui-organized/core/components/RatingGroup/RatingGroup.css";
 import { glyph } from "../../icons/glyph.js";
+import { reportableInput } from "../../utils/reportableInput.js";
 
 const DEFAULT_COUNT = 5;
 
@@ -72,7 +78,18 @@ export function RatingGroup({
       </ArkRatingGroup.Control>
       {helperText && !isInvalid && <span className="field__description">{helperText}</span>}
       {isInvalid && errorMessage && <FieldError>{errorMessage}</FieldError>}
-      <ArkRatingGroup.HiddenInput />
+      {/* Empty while unrated, not Ark's -1, so a server never reads it as an
+          answer and `required` blocks the submit; visually hidden rather than
+          `hidden`, so the browser can say why. Focus moves on to the star
+          that takes it. */}
+      <ArkRatingGroup.Context>
+        {(api) => (
+          <ArkRatingGroup.HiddenInput
+            defaultValue={ratingFormValue(api.value)}
+            {...reportableInput("rating-group", '[data-part="item"][tabindex="0"]')}
+          />
+        )}
+      </ArkRatingGroup.Context>
     </ArkRatingGroup.Root>
   );
 }

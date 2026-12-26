@@ -72,10 +72,13 @@ describe("Editable's preview still behaves as Ark's did", () => {
     expect(preview.id).toMatch(/preview/);
 
     const input = host.querySelector<HTMLInputElement>('[data-part="input"]')!;
-    expect(input.hidden).toBe(true);
+    // Visually hidden while the preview shows, not `hidden`, so that a required
+    // one can be reported (see formValue.test.ts).
+    expect(input.getAttribute("aria-hidden")).toBe("true");
+    expect(preview.hidden).toBe(false);
     preview.click();
     await nextTick();
-    expect(input.hidden).toBe(false);
+    expect(input.hasAttribute("aria-hidden")).toBe(false);
     expect(preview.hidden).toBe(true);
   });
 

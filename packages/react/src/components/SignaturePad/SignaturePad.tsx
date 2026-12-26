@@ -8,6 +8,9 @@ import type { SignaturePadProps } from "./SignaturePad.types.js";
 import "@ui-organized/core/components/SignaturePad/SignaturePad.css";
 import { glyph } from "../../icons/glyph.js";
 import { MachineReset } from "../../utils/useFormReset.js";
+import { reportableInput } from "../../utils/reportableInput.js";
+
+const noop = () => {};
 
 const DEFAULT_STROKE_WIDTH = 2;
 
@@ -94,7 +97,18 @@ export function SignaturePad({
           whose details carry `getDataUrl`, when a raster is what the server
           wants. */}
       <ArkSignaturePad.Context>
-        {(api) => <ArkSignaturePad.HiddenInput value={api.paths.join(" ")} />}
+        {/* Ark makes it read-only, which takes it out of validation, so
+            `required` never blocked an empty pad; and `hidden`, which would
+            block it with no message. Visually hidden and writable instead,
+            with focus moving on to the pad. */}
+        {(api) => (
+          <ArkSignaturePad.HiddenInput
+            value={api.paths.join(" ")}
+            readOnly={false}
+            onChange={noop}
+            {...reportableInput("signature-pad", '[data-part="control"]')}
+          />
+        )}
       </ArkSignaturePad.Context>
       {/* A form reset clears the drawing, and the hidden input with it. */}
       <MachineReset

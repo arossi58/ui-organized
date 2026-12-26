@@ -1,7 +1,7 @@
 <script lang="ts">
   import { NumberInput, Field } from "@ark-ui/svelte";
   import { clsx } from "clsx";
-  import { CONTROL_ICON_SIZE, numberFieldStyles } from "@ui-organized/core";
+  import { CONTROL_ICON_SIZE, numberFieldStyles, numberFormValue } from "@ui-organized/core";
   import Icon from "../Icon/Icon.svelte";
   import FieldError from "../FieldError/FieldError.svelte";
   import NumberFieldInput from "./NumberFieldInput.svelte";
@@ -35,6 +35,7 @@
     readOnly,
     required,
     name,
+    formValue = "text",
     id,
     class: className,
   }: NumberFieldProps = $props();
@@ -100,7 +101,7 @@
     {disabled}
     {readOnly}
     {required}
-    {name}
+    name={formValue === "data" ? undefined : name}
   >
     <NumberInput.Control class="number-field__group">
       <NumberInput.DecrementTrigger class="number-field__stepper" aria-label="Decrease">
@@ -111,6 +112,14 @@
         <Icon name={glyph("plus")} size={CONTROL_ICON_SIZE[size]} />
       </NumberInput.IncrementTrigger>
     </NumberInput.Control>
+    <!-- The field keeps `required`; the number goes in its own entry. -->
+    {#if formValue === "data" && name}
+      <NumberInput.Context>
+        {#snippet render(api)}
+          <input type="hidden" {name} value={numberFormValue(api().valueAsNumber)} {disabled} />
+        {/snippet}
+      </NumberInput.Context>
+    {/if}
   </NumberInput.Root>
   {#if helperText && !isInvalid}
     <Field.HelperText class="field__description">{helperText}</Field.HelperText>

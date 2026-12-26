@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T05:03:02.916Z",
+  "generatedAt": "2026-12-26T05:44:25.772Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts::ActivityFeed": "sha256:4352ce3473bec7c4",
@@ -54,7 +54,7 @@
     "packages/react/src/components/Collapsible/Collapsible.types.ts::CollapsibleTrigger": "sha256:36a696a8661c284e",
     "packages/react-blocks/src/components/CollectionHeader/CollectionHeader.types.ts::CollectionHeader": "sha256:fa43f0f991fc1aef",
     "packages/react/src/components/ColorPicker/ColorPicker.types.ts::ColorPicker": "sha256:986a424f729e6c35",
-    "packages/react/src/components/Combobox/Combobox.types.ts::Combobox": "sha256:204693189f2810ad",
+    "packages/react/src/components/Combobox/Combobox.types.ts::Combobox": "sha256:c8881fe45556a839",
     "packages/react/src/components/CommandMenu/CommandMenu.types.ts::CommandMenu": "sha256:ee936c7daf517091",
     "packages/react-blocks/src/components/CommentThread/CommentThread.types.ts::CommentThread": "sha256:29cf76d8008742de",
     "packages/react-blocks/src/components/ComparisonTable/ComparisonTable.types.ts::ComparisonTable": "sha256:298f9a03d8fb314f",
@@ -76,7 +76,7 @@
     "packages/react-blocks/src/components/DashboardPanel/DashboardPanel.types.ts::DashboardPanel": "sha256:090cb8d077ade5f4",
     "packages/react-table/src/DataTable/DataTable.types.ts::DataTable": "sha256:a769880d950878d9",
     "packages/react/src/components/DateInput/DateInput.types.ts::DateInput": "sha256:be543467ad5a668c",
-    "packages/react/src/components/DatePicker/DatePicker.types.ts::DatePicker": "sha256:8201be7c1bd86fd5",
+    "packages/react/src/components/DatePicker/DatePicker.types.ts::DatePicker": "sha256:40f5850ba7a9a526",
     "packages/react/src/components/DateRangeInput/DateRangeInput.types.ts::DateRangeInput": "sha256:1cb7da49ba7e06a9",
     "packages/react/src/components/DateTimeInput/DateTimeInput.types.ts::DateTimeInput": "sha256:be543467ad5a668c",
     "packages/react/src/components/DescriptionList/DescriptionList.types.ts::DescriptionList": "sha256:c8c205713828c286",
@@ -179,7 +179,7 @@
     "packages/react/src/components/Navigation/NavContext.tsx::NavProvider": "sha256:c3f9c36951922c79",
     "packages/react/src/components/Navigation/Navigation.types.ts::NavSubItem": "sha256:71a4c5933abab159",
     "packages/react-charts/src/components/NetworkChart/NetworkChart.types.ts::NetworkChart": "sha256:ddf3e500b2e5521f",
-    "packages/react/src/components/NumberField/NumberField.types.ts::NumberField": "sha256:b91cfb22028b086d",
+    "packages/react/src/components/NumberField/NumberField.types.ts::NumberField": "sha256:a79633b316fcad97",
     "packages/react-blocks/src/components/OnboardingChecklist/OnboardingChecklist.types.ts::OnboardingChecklist": "sha256:132965af6a7c7ed1",
     "packages/react/src/components/PageHeader/PageHeader.types.ts::PageHeader": "sha256:a0a571d42ff635a8",
     "packages/react-blocks/src/components/PageLoader/PageLoader.types.ts::PageLoader": "sha256:c3c90f8e12a0fcef",
@@ -279,7 +279,7 @@
     "packages/react/src/components/Tabs/Tabs.types.ts::Tabs": "sha256:83aef997089ad117",
     "packages/react/src/components/Tag/Tag.types.ts::Tag": "sha256:810ef15b1427d810",
     "packages/react/src/components/TagGroup/TagGroup.types.ts::TagGroup": "sha256:199676f8d2d2a85f",
-    "packages/react/src/components/TagsInput/TagsInput.types.ts::TagsInput": "sha256:552c98b946bd1448",
+    "packages/react/src/components/TagsInput/TagsInput.types.ts::TagsInput": "sha256:9afdc2a17e28e2b5",
     "packages/react-blocks/src/components/Team/Team.types.ts::Team": "sha256:66833edca8fa2fff",
     "packages/react-blocks/src/components/Testimonials/Testimonials.types.ts::Testimonials": "sha256:46ba2f703d53947a",
     "packages/react/src/components/TextArea/TextArea.types.ts::TextArea": "sha256:44fdc445b5e5ca23",
@@ -4599,6 +4599,13 @@
         "description": "Error state."
       },
       {
+        "name": "formValue",
+        "type": "\"text\" | \"data\"",
+        "required": false,
+        "defaultValue": "text",
+        "description": "What the form receives on submit."
+      },
+      {
         "name": "helperText",
         "type": "string",
         "required": false,
@@ -6279,6 +6286,13 @@
         "type": "string | boolean",
         "required": false,
         "description": "Error state."
+      },
+      {
+        "name": "formValue",
+        "type": "\"text\" | \"data\"",
+        "required": false,
+        "defaultValue": "text",
+        "description": "What the form receives on submit."
       },
       {
         "name": "helperText",
@@ -13231,6 +13245,13 @@
         "description": "`Intl.NumberFormat` options for displaying the value (e.g. currency)."
       },
       {
+        "name": "formValue",
+        "type": "\"text\" | \"data\"",
+        "required": false,
+        "defaultValue": "text",
+        "description": "What the form receives on submit."
+      },
+      {
         "name": "helperText",
         "type": "string",
         "required": false,
@@ -19043,6 +19064,13 @@
         "type": "string | boolean",
         "required": false,
         "description": "Error state."
+      },
+      {
+        "name": "formValue",
+        "type": "\"text\" | \"data\"",
+        "required": false,
+        "defaultValue": "text",
+        "description": "What the form receives on submit."
       },
       {
         "name": "helperText",

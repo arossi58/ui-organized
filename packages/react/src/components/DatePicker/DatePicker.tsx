@@ -8,7 +8,12 @@ import {
 import { clsx } from "clsx";
 import { Icon } from "../Icon/index.js";
 import { FieldError } from "../FieldError/index.js";
-import { CONTROL_ICON_SIZE, datePickerStyles, type ControlSize } from "@ui-organized/core";
+import {
+  CONTROL_ICON_SIZE,
+  dateFormValues,
+  datePickerStyles,
+  type ControlSize,
+} from "@ui-organized/core";
 import type { DatePickerProps } from "./DatePicker.types.js";
 import "@ui-organized/core/components/DatePicker/DatePicker.css";
 import { useContainedPositioning, useOverlayPortal } from "../../preview/useOverlayPortal.js";
@@ -45,6 +50,7 @@ export function DatePicker({
   disabled,
   readOnly,
   name,
+  formValue = "text",
   container,
   className,
 }: DatePickerProps) {
@@ -80,7 +86,7 @@ export function DatePicker({
       required={required}
       disabled={disabled}
       readOnly={readOnly}
-      name={name}
+      name={formValue === "data" ? undefined : name}
       positioning={{ placement: "bottom-start", gutter: 4, ...containedPositioning }}
     >
       {label && (
@@ -99,6 +105,17 @@ export function DatePicker({
           <Icon name={glyph("calendar")} size={iconSize} />
         </ArkDatePicker.Trigger>
       </ArkDatePicker.Control>
+
+      {/* The inputs keep `required`; the ISO dates go in entries of their own. */}
+      {formValue === "data" && name && (
+        <ArkDatePicker.Context>
+          {(api) =>
+            dateFormValues(api.value.map(String), selectionMode).map((date, index) => (
+              <input key={index} type="hidden" name={name} value={date} disabled={disabled} />
+            ))
+          }
+        </ArkDatePicker.Context>
+      )}
 
       <Portal {...portal}>
         {/* The positioner className must stay a plain string literal — the

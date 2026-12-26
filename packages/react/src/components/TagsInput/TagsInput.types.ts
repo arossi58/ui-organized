@@ -1,3 +1,4 @@
+import type { FormValue } from "@ui-organized/core";
 export interface TagsInputProps {
   /** Accessible label text rendered above the control. */
   label?: string;
@@ -34,5 +35,12 @@ export interface TagsInputProps {
   readOnly?: boolean;
   /** Form field name for the hidden inputs. */
   name?: string;
+  /**
+   * What the form receives on submit. `"text"`, the default, sends every tag
+   * in one entry, such as `react, vue`; `"data"` sends one entry per tag, so a
+   * tag containing a comma stays one tag. `"data"` becomes the default in 7.0.
+   * @default "text"
+   */
+  formValue?: FormValue;
   className?: string;
 }

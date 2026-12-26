@@ -1,7 +1,7 @@
 import * as React from "react";
 import { NumberInput, Field } from "@ark-ui/react";
 import { clsx } from "clsx";
-import { CONTROL_ICON_SIZE, numberFieldStyles } from "@ui-organized/core";
+import { CONTROL_ICON_SIZE, numberFieldStyles, numberFormValue } from "@ui-organized/core";
 import { Icon } from "../Icon/index.js";
 import { FieldError } from "../FieldError/index.js";
 import type { NumberFieldProps } from "./NumberField.types.js";
@@ -26,6 +26,7 @@ export function NumberField({
   readOnly,
   required,
   name,
+  formValue = "text",
   id,
   className,
 }: NumberFieldProps) {
@@ -64,7 +65,7 @@ export function NumberField({
         disabled={disabled}
         readOnly={readOnly}
         required={required}
-        name={name}
+        name={formValue === "data" ? undefined : name}
       >
         <NumberInput.Control className="number-field__group">
           <NumberInput.DecrementTrigger className="number-field__stepper" aria-label="Decrease">
@@ -78,6 +79,19 @@ export function NumberField({
             <Icon name={glyph("plus")} size={CONTROL_ICON_SIZE[size ?? "md"]} />
           </NumberInput.IncrementTrigger>
         </NumberInput.Control>
+        {/* The field keeps `required`; the number goes in its own entry. */}
+        {formValue === "data" && name && (
+          <NumberInput.Context>
+            {(api) => (
+              <input
+                type="hidden"
+                name={name}
+                value={numberFormValue(api.valueAsNumber)}
+                disabled={disabled}
+              />
+            )}
+          </NumberInput.Context>
+        )}
       </NumberInput.Root>
       {helperText && !isInvalid && (
         <Field.HelperText className="field__description">{helperText}</Field.HelperText>

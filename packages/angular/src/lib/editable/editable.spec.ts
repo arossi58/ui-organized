@@ -8,7 +8,7 @@ import { UioEditable } from "./editable.js";
  * Committing an edit, and abandoning one — the difference the DOM cannot show.
  *
  * Both exits look identical a frame later: the preview is back and the input is
- * `hidden` again. What separates them is the *value*, and whether
+ * visually hidden again. What separates them is the *value*, and whether
  * `valueCommit` fired. Everything here is about that.
  *
  * It is also the only place the edit is exercised at all. `@ark-ui/react` 5.37
@@ -55,7 +55,9 @@ describe("UioEditable", () => {
     const input = () => host.querySelector<HTMLInputElement>('[data-part="input"]')!;
     const area = () => host.querySelector<HTMLElement>('[data-part="area"]')!;
     const trigger = (part: string) => host.querySelector<HTMLButtonElement>(`[data-part="${part}"]`);
-    const editing = () => !input().hasAttribute("hidden");
+    // The preview is `hidden` while editing; the input is only visually hidden
+    // while not, so the browser can still report it.
+    const editing = () => preview().hasAttribute("hidden");
     const typeInto = (text: string) => {
       input().value = text;
       input().dispatchEvent(new Event("input", { bubbles: true }));

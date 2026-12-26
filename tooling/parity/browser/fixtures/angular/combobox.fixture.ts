@@ -21,6 +21,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [error]="p['error']"
       [size]="p['size'] ?? 'md'"
       [name]="p['name']"
+      [formValue]="p['formValue'] ?? 'text'"
       [required]="p['required'] ?? false"
       [disabled]="p['disabled'] ?? false"
       [emptyMessage]="p['emptyMessage'] ?? 'No results found.'"

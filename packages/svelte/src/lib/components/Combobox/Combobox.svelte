@@ -47,6 +47,7 @@
     disabled,
     name,
     required,
+    formValue = "text",
     class: className,
     emptyMessage = "No results found.",
     limit = COMBOBOX_LIMIT,
@@ -148,7 +149,7 @@
     }}
     invalid={isInvalid}
     {disabled}
-    name={multiple ? undefined : name}
+    name={multiple || formValue === "data" ? undefined : name}
     required={multiple ? undefined : required}
     positioning={{ placement: "bottom-start", gutter: 4, strategy: "fixed" }}
   >
@@ -226,6 +227,14 @@
       </ArkCombobox.Positioner>
     </Portal>
     {#if multiple && name}<ComboboxMultiParts part="values" {name} {disabled} />{/if}
+    <!-- `formValue="data"`: the chosen option's value, or empty for none. The input keeps `required`. -->
+    {#if !multiple && formValue === "data" && name}
+      <ArkCombobox.Context>
+        {#snippet render(api)}
+          <input type="hidden" {name} value={api().value[0] ?? ""} {disabled} />
+        {/snippet}
+      </ArkCombobox.Context>
+    {/if}
   </ArkCombobox.Root>
   {#if helperText && !isInvalid}
     <Field.HelperText class="field__description">{helperText}</Field.HelperText>

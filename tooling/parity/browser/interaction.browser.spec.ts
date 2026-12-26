@@ -37,13 +37,19 @@ import { audited, copyProps, mountScenario, renderedIn, type Framework } from ".
  *
  * Two gates over one design system that disagree about what "focusable" means
  * would be worse than either alone.
+ *
+ * A control at `tabindex="-1"` is out of the tab order on purpose, native or
+ * not. The form inputs a RatingGroup, SignaturePad or TagsInput keep for the
+ * browser's validation are such controls: visually hidden rather than
+ * `hidden`, so a required one can say why it blocks a submit. Counted, they
+ * made Reviews, whose stars only display a score, look unreachable.
  */
 const FOCUSABLE_PARTS = [
   "a[href]",
-  "button:not([disabled])",
-  "input:not([disabled])",
-  "select:not([disabled])",
-  "textarea:not([disabled])",
+  'button:not([disabled]):not([tabindex="-1"])',
+  'input:not([disabled]):not([tabindex="-1"])',
+  'select:not([disabled]):not([tabindex="-1"])',
+  'textarea:not([disabled]):not([tabindex="-1"])',
   '[tabindex]:not([tabindex="-1"])',
 ];
 
