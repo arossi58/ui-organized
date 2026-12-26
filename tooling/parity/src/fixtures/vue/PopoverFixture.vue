@@ -2,7 +2,9 @@
 import {
   Popover, PopoverTrigger, PopoverContent, PopoverTitle, PopoverDescription, PopoverClose,
 } from "@ui-organized/vue";
-defineProps<{ contentProps?: Record<string, unknown> }>();
+withDefaults(defineProps<{ contentProps?: Record<string, unknown>; closeText?: string }>(), {
+  closeText: "Close",
+});
 </script>
 
 <template>
@@ -11,7 +13,7 @@ defineProps<{ contentProps?: Record<string, unknown> }>();
     <PopoverContent v-bind="contentProps">
       <PopoverTitle>Title</PopoverTitle>
       <PopoverDescription>Description</PopoverDescription>
-      <PopoverClose>Close</PopoverClose>
+      <PopoverClose>{{ closeText }}</PopoverClose>
     </PopoverContent>
   </Popover>
 </template>

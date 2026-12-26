@@ -1092,8 +1092,9 @@ export const LargeDataset: Story = {
     docs: {
       source: {
         code: `
-// Nothing to switch on: rows virtualize above 50, and \`maxHeight\` is what
-// gives the viewport something to scroll. Pass a stable \`data\` reference:
+// Nothing to switch on: a table with a \`maxHeight\` virtualizes above 50
+// rows. Without one every row renders, so the cap is what turns 100,000 rows
+// into a window. Pass a stable \`data\` reference:
 // a new array every render invalidates every row model, and the table warns
 // about it in development.
 <DataTable
@@ -1108,7 +1109,7 @@ export const LargeDataset: Story = {
       },
       description: {
         story:
-          "Row virtualization above 50 rows. The DOM node count stays flat as you scroll, and `aria-rowindex` reports the real position in the dataset rather than the position in the rendered window.",
+          "Row virtualization above 50 rows, for a table with a `maxHeight`. The DOM node count stays flat as you scroll, and `aria-rowindex` reports the real position in the dataset rather than the position in the rendered window.",
       },
     },
   },

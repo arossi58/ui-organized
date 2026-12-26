@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, useAttrs } from "vue";
-import { Clipboard as ArkClipboard } from "@ark-ui/vue";
+import { computed, onBeforeUnmount, ref, useAttrs, useId } from "vue";
 import { clsx } from "clsx";
-import { CONTROL_ICON_SIZE, clipboardStyles } from "@ui-organized/core";
+import { CONTROL_ICON_SIZE, clipboardStyles, clipboardTriggerLabel } from "@ui-organized/core";
+import { createCopyStatus, type CopyCallbacks } from "@ui-organized/core/clipboard";
 import Button from "../Button/Button.vue";
 import Icon from "../Icon/Icon.vue";
 import type { ClipboardProps } from "./Clipboard.types.js";
@@ -18,69 +18,101 @@ const props = withDefaults(defineProps<ClipboardProps>(), {
   copyLabel: "Copy",
   copiedLabel: "Copied",
 });
-const emit = defineEmits<{ statusChange: [copied: boolean] }>();
+const emit = defineEmits<{
+  /** `true` each time a copy succeeds. */
+  statusChange: [copied: boolean];
+  /** The reason a copy failed, such as a browser refusing clipboard access. */
+  copyError: [error: unknown];
+}>();
 
 const attrs = useAttrs();
 const iconSize = computed(() => CONTROL_ICON_SIZE[props.size]);
 const rootClass = computed(() =>
-  clsx(
-    clipboardStyles({ size: props.size, variant: props.variant }),
-    attrs.class as string,
-  ),
+  clsx(clipboardStyles({ size: props.size, variant: props.variant }), attrs.class as string),
 );
 
 /**
- * Ark Vue calls the copied text `modelValue`, not `value`.
- *
- * Its single-value props are named for `v-model`, so `:value="..."` would be an
- * unknown attribute on the root div and the machine would copy an empty string.
- * The facade keeps `value` so the API matches React and Svelte, and translates
- * here — the same rename Progress needs.
+ * The copy is this component's own, not Ark's Clipboard machine: that machine
+ * enters its copied state on every press without waiting for the write, so a
+ * refused copy read "Copied" and its rejection went unhandled. See
+ * `@ui-organized/core/clipboard`. The markup is still Ark's, part for part.
  */
-const arkValue = computed(() => props.value);
+const id = `clip:${useId()}`;
+const copied = ref(false);
+const status = createCopyStatus((next) => (copied.value = next));
+onBeforeUnmount(() => status.destroy());
 
-// Written here rather than inline: a Vue template expression cannot carry an
-// object type annotation, and the handler's details argument needs one.
-function onStatusChange(details: { copied: boolean }) {
-  emit("statusChange", details.copied);
+const callbacks = (): CopyCallbacks => ({
+  timeout: props.timeout,
+  onStatusChange: (value) => emit("statusChange", value),
+  onCopyError: (error) => emit("copyError", error),
+});
+// Started from the press itself: the clipboard needs its user activation.
+function copy(event: MouseEvent) {
+  void status.copy(props.value, callbacks(), (event.currentTarget as Element).ownerDocument);
 }
+function selectAll(event: FocusEvent) {
+  (event.currentTarget as HTMLInputElement).select();
+}
+
+// zag's `data-*` spelling: present and empty when true, absent when false.
+const flag = computed(() => (copied.value ? "" : undefined));
+// The trigger's accessible name is its visible label. See `clipboardTriggerLabel`.
+const triggerLabel = computed(() =>
+  clipboardTriggerLabel(copied.value, props.copyLabel, props.copiedLabel),
+);
 </script>
 
 <template>
-  <ArkClipboard.Root
-    :class="rootClass"
-    :model-value="arkValue"
-    :timeout="timeout"
-    @status-change="onStatusChange"
-  >
-    <ArkClipboard.Label v-if="label" class="field__label">{{ label }}</ArkClipboard.Label>
-    <ArkClipboard.Control class="clipboard__control">
-      <ArkClipboard.Input v-if="variant === 'input'" class="clipboard__input" />
-      <!--
-        The trigger *is* the library Button: Ark hands its props to whatever the
-        `as-child` slot renders, so the copy control inherits every interactive
-        token instead of restating them.
-      -->
-      <ArkClipboard.Trigger as-child>
-        <Button intent="secondary" :size="size" type="button">
-          <!--
-            The trigger swaps both its icon and its label on copy. Indicator
-            renders its `copied` slot in the copied state and its own children
-            otherwise, so the swap costs no local state. The icon goes through an
-            Indicator rather than the Button's `icon` prop because only the
-            Indicator knows the state.
-          -->
-          <ArkClipboard.Indicator class="clipboard__indicator">
-            <template #copied><Icon :name="glyph('check')" :size="iconSize" /></template>
-            <Icon :name="glyph('copy')" :size="iconSize" />
-          </ArkClipboard.Indicator>
-          <ArkClipboard.Indicator>
-            <template #copied>{{ copiedLabel }}</template>
-            {{ copyLabel }}
-          </ArkClipboard.Indicator>
-        </Button>
-      </ArkClipboard.Trigger>
-    </ArkClipboard.Control>
+  <div data-scope="clipboard" data-part="root" :id="id" :class="rootClass" :data-copied="flag">
+    <label
+      v-if="label"
+      data-scope="clipboard"
+      data-part="label"
+      :for="`${id}:input`"
+      :id="`${id}:label`"
+      class="field__label"
+      :data-copied="flag"
+      >{{ label }}</label
+    >
+    <div data-scope="clipboard" data-part="control" class="clipboard__control" :data-copied="flag">
+      <!-- Focusing the value box selects it, so a keyboard user can copy it. -->
+      <input
+        v-if="variant === 'input'"
+        data-scope="clipboard"
+        data-part="input"
+        readonly
+        data-readonly="true"
+        :id="`${id}:input`"
+        class="clipboard__input"
+        :value="value"
+        :data-copied="flag"
+        @focus="selectAll"
+        @copy="status.copied(callbacks())"
+      />
+      <!-- The trigger *is* the library Button, so it inherits every interactive token. -->
+      <Button
+        intent="secondary"
+        :size="size"
+        type="button"
+        data-scope="clipboard"
+        data-part="trigger"
+        :aria-label="triggerLabel"
+        :data-copied="flag"
+        @click="copy"
+      >
+        <!--
+          Both the glyph and the word swap, each in its own indicator, as Ark
+          renders them; `.clipboard__indicator` selects the glyph alone.
+        -->
+        <div data-scope="clipboard" data-part="indicator" class="clipboard__indicator">
+          <Icon :name="glyph(copied ? 'check' : 'copy')" :size="iconSize" />
+        </div>
+        <div data-scope="clipboard" data-part="indicator">
+          {{ copied ? copiedLabel : copyLabel }}
+        </div>
+      </Button>
+    </div>
     <span v-if="helperText" class="field__description">{{ helperText }}</span>
-  </ArkClipboard.Root>
+  </div>
 </template>

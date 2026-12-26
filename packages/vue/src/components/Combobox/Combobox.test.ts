@@ -122,6 +122,90 @@ describe("Combobox options that load after the value", () => {
   });
 });
 
+describe("Combobox with more matches than it draws (#283)", () => {
+  /** Option 1 … Option 150: "Option 14" matches eleven of them. */
+  const MANY: ComboboxOption[] = Array.from({ length: 150 }, (_, i) => ({
+    value: `v${i}`,
+    label: `Option ${i + 1}`,
+  }));
+  const items = () => [...document.querySelectorAll<HTMLElement>('[data-part="item"]')];
+  const more = () => document.querySelector(".combobox-popup__more");
+
+  async function render(props: Record<string, unknown>) {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const host = document.createElement("div");
+    document.body.append(host);
+    const app = createApp({
+      render: () => h(Combobox, { label: "Pick", options: MANY, ...props }),
+    });
+    app.mount(host);
+    mounted.push({ app, host });
+    await settle();
+    const input = host.querySelector<HTMLInputElement>('[data-part="input"]')!;
+    const type = async (text: string) => {
+      input.focus();
+      input.value = text;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await settle();
+    };
+    return { host, input, type };
+  }
+
+  it("draws the first hundred, then a row that says to keep typing", async () => {
+    await render({ defaultOpen: true });
+    expect(items()).toHaveLength(100);
+    expect(items()[99]?.dataset.value).toBe("v99");
+    expect(more()?.textContent?.trim()).toBe("Keep typing to see more results.");
+    expect(more()?.getAttribute("role")).toBe("presentation");
+    expect(more()?.previousElementSibling).toBe(items()[99]);
+  });
+
+  it("drops the row once typing narrows the matches below the cap", async () => {
+    const { type } = await render({});
+    await type("Option 14");
+    expect(items().map((item) => item.dataset.value)).toEqual([
+      "v13",
+      ...Array.from({ length: 10 }, (_, i) => `v${139 + i}`),
+    ]);
+    expect(more()).toBeNull();
+  });
+
+  it("draws a chosen option past the cap, and shows its label in the box", async () => {
+    const { input } = await render({ defaultValue: "v139", defaultOpen: true });
+    expect(input.value).toBe("Option 140");
+    expect(items()).toHaveLength(101);
+    expect(items()[100]?.dataset.value).toBe("v139");
+    expect(more()).not.toBeNull();
+  });
+
+  it("does the same for a v-model value", async () => {
+    const { input } = await render({ modelValue: "v120" });
+    expect(input.value).toBe("Option 121");
+    expect(items().at(-1)?.dataset.value).toBe("v120");
+  });
+
+  it("keeps the tags of chosen options past the cap in multiple mode", async () => {
+    const { host } = await render({ multiple: true, values: ["v2", "v130"] });
+    const tags = [...host.querySelectorAll(".combobox-field__tags .tag__label")].map(
+      (tag) => tag.textContent,
+    );
+    expect(tags).toEqual(["Option 3", "Option 131"]);
+    expect(items()).toHaveLength(101);
+  });
+
+  it('draws every match for :limit="Infinity", with no row', async () => {
+    await render({ limit: Infinity, defaultOpen: true });
+    expect(items()).toHaveLength(150);
+    expect(more()).toBeNull();
+  });
+
+  it("takes its own limit and message", async () => {
+    await render({ limit: 20, moreMessage: "Type to narrow", defaultOpen: true });
+    expect(items()).toHaveLength(20);
+    expect(more()?.textContent?.trim()).toBe("Type to narrow");
+  });
+});
+
 /**
  * #325 and #323. The box submits its text, so text that isn't an option must
  * not survive focus leaving it; zag puts it back when the list is open and

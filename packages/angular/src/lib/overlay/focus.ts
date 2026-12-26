@@ -53,6 +53,31 @@ export function focusInside(root: HTMLElement): void {
  * its own trigger would otherwise focus a detached node, which silently sends
  * focus to `<body>` and loses the user's place entirely.
  */
+/**
+ * Where focus goes back to when a dialog closes, read as it opens and before
+ * focus moves inside: its trigger, or else whatever had focus.
+ *
+ * zag's dialog returns focus to its trigger and, without one, to the element
+ * its focus trap found focused when it started. Only a trigger ever set the
+ * opener here, so a dialog the page opened through `[open]` gave focus to
+ * nothing, and it fell to `<body>` (#327).
+ */
+export function returnTarget(opener: HTMLElement | null, document: Document): HTMLElement | null {
+  if (opener) return opener;
+  const active = document.activeElement;
+  return active instanceof HTMLElement && active !== document.body ? active : null;
+}
+
+/**
+ * Whether focus is still a closing surface's to give back: inside it, or
+ * nowhere. A `select` handler that opened a dialog has already moved it on,
+ * and taking it back would pull it out of the dialog.
+ */
+export function focusLeftWith(surface: HTMLElement | null, document: Document): boolean {
+  const active = document.activeElement;
+  return !active || active === document.body || !!surface?.contains(active);
+}
+
 export function restoreFocus(trigger: HTMLElement | null): void {
   if (trigger?.isConnected) trigger.focus({ preventScroll: true });
 }

@@ -2,6 +2,7 @@ import { Component, ViewChild, provideZonelessChangeDetection, signal } from "@a
 import { TestBed } from "@angular/core/testing";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { TYPEAHEAD_TIMEOUT } from "@ui-organized/core";
 import { UioSelect, type SelectOption } from "./select.js";
 
 /**
@@ -27,6 +28,16 @@ const FRUIT: SelectOption[] = [
   { value: "c", label: "Cherry", disabled: true },
 ];
 
+/** The lists in issues 304 and 305. */
+const COUNTRIES: SelectOption[] = [
+  { value: "us", label: "United States" },
+  { value: "ca", label: "Canada" },
+  { value: "mx", label: "Mexico" },
+];
+
+/** Longer than a type-ahead search waits for its next key. */
+const pause = () => new Promise((resolve) => setTimeout(resolve, TYPEAHEAD_TIMEOUT + 50));
+
 @Component({
   standalone: true,
   imports: [UioSelect, ReactiveFormsModule],
@@ -43,11 +54,12 @@ describe("UioSelect", () => {
   });
   afterEach(() => TestBed.resetTestingModule());
 
-  const render = (options: SelectOption[] = FRUIT) => {
+  const render = (options: SelectOption[] = FRUIT, inputs: Record<string, unknown> = {}) => {
     const fixture = TestBed.createComponent(Host);
     // Before the first pass, so the popup is rendered with them.
-    (fixture.componentInstance.select as unknown as Record<string, unknown>)["options"] =
-      signal(options);
+    const select = fixture.componentInstance.select as unknown as Record<string, unknown>;
+    select["options"] = signal(options);
+    for (const [name, value] of Object.entries(inputs)) select[name] = signal(value);
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
@@ -63,7 +75,28 @@ describe("UioSelect", () => {
       content().dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
       fixture.detectChanges();
     };
-    return { fixture, host, trigger, valueText, native, content, items, press };
+    const pressTrigger = (key: string, init: KeyboardEventInit = {}) => {
+      const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
+      trigger.dispatchEvent(event);
+      fixture.detectChanges();
+      return event;
+    };
+    const highlighted = () =>
+      items()
+        .filter((item) => item.hasAttribute("data-highlighted"))
+        .map((item) => item.getAttribute("data-value"));
+    return {
+      fixture,
+      host,
+      trigger,
+      valueText,
+      native,
+      content,
+      items,
+      press,
+      pressTrigger,
+      highlighted,
+    };
   };
 
   it("submits the value it starts with, not the first option (#317)", () => {
@@ -152,9 +185,9 @@ describe("UioSelect", () => {
     fixture.destroy();
   });
 
-  it("steps over a disabled option", () => {
+  it("steps over a disabled option, and stops at the last one it can reach", () => {
     // Cherry is disabled. An arrow key that landed on it would look right and
-    // do nothing on Enter.
+    // do nothing on Enter; one that wrapped would be Angular's alone.
     const { fixture, trigger, items, press } = render();
     trigger.click();
     fixture.detectChanges();
@@ -162,7 +195,127 @@ describe("UioSelect", () => {
     press("ArrowDown");
     press("ArrowDown");
     expect(items()[2]!.hasAttribute("data-highlighted")).toBe(false);
-    expect(items()[0]!.hasAttribute("data-highlighted")).toBe(true);
+    expect(items()[1]!.hasAttribute("data-highlighted")).toBe(true);
+    fixture.destroy();
+  });
+
+  it("stops at both ends rather than wrapping, as zag's select does (#304)", () => {
+    // loopFocus is off for a select and on for a combobox.
+    const { fixture, trigger, press, highlighted } = render(COUNTRIES);
+    fixture.componentInstance.control.setValue("ca");
+    fixture.detectChanges();
+    trigger.click();
+    fixture.detectChanges();
+    const seen: (string | null | undefined)[] = [];
+    for (let i = 0; i < 3; i++) {
+      press("ArrowDown");
+      seen.push(highlighted()[0]);
+    }
+    expect(seen).toEqual(["mx", "mx", "mx"]);
+    for (let i = 0; i < 3; i++) press("ArrowUp");
+    expect(highlighted()).toEqual(["us"]);
+    fixture.destroy();
+  });
+
+  it("goes to the ends with Home and End from anywhere in the list", () => {
+    const { fixture, trigger, press, highlighted } = render(COUNTRIES);
+    fixture.componentInstance.control.setValue("ca");
+    fixture.detectChanges();
+    trigger.click();
+    fixture.detectChanges();
+    press("Home");
+    expect(highlighted()).toEqual(["us"]);
+    press("End");
+    expect(highlighted()).toEqual(["mx"]);
+    fixture.destroy();
+  });
+
+  it("open, highlights the next option starting with a typed letter, and Enter chooses it (#305)", () => {
+    const { fixture, trigger, press, highlighted } = render(COUNTRIES);
+    fixture.componentInstance.control.setValue("ca");
+    fixture.detectChanges();
+    trigger.click();
+    fixture.detectChanges();
+    // From Canada, round the end of the list to United States.
+    press("U");
+    expect(highlighted()).toEqual(["us"]);
+    expect(fixture.componentInstance.control.value).toBe("ca");
+    press("Enter");
+    expect(fixture.componentInstance.control.value).toBe("us");
+    fixture.destroy();
+  });
+
+  it("open, passes over a disabled option when typing", () => {
+    const { fixture, trigger, press, highlighted } = render();
+    trigger.click();
+    fixture.detectChanges();
+    press("c");
+    expect(highlighted()).toEqual([]);
+    fixture.destroy();
+  });
+
+  it("closed, chooses the typed option from the trigger without opening (#305)", () => {
+    const { fixture, trigger, content, valueText, pressTrigger } = render(COUNTRIES);
+    fixture.componentInstance.control.setValue("ca");
+    fixture.detectChanges();
+    trigger.focus();
+    const event = pressTrigger("m");
+    expect(event.defaultPrevented).toBe(true);
+    expect(fixture.componentInstance.control.value).toBe("mx");
+    expect(valueText.textContent).toBe("Mexico");
+    expect(content().getAttribute("data-state")).toBe("closed");
+    // A shortcut is not typing.
+    pressTrigger("u", { ctrlKey: true });
+    pressTrigger("u", { metaKey: true });
+    expect(fixture.componentInstance.control.value).toBe("mx");
+    fixture.destroy();
+  });
+
+  it("takes Space as part of a search in progress, and as choosing once it has lapsed", async () => {
+    const CITIES: SelectOption[] = [
+      { value: "lp", label: "La Paz" },
+      { value: "lg", label: "Lagos" },
+      { value: "li", label: "Lima" },
+    ];
+    const { fixture, trigger, content, press, highlighted } = render(CITIES);
+    trigger.click();
+    fixture.detectChanges();
+    // "la" moves on to Lagos; Space keeps the search going rather than
+    // choosing it, and "la p" lands back on La Paz.
+    for (const key of ["l", "a"]) press(key);
+    expect(highlighted()).toEqual(["lg"]);
+    for (const key of [" ", "p"]) press(key);
+    expect(highlighted()).toEqual(["lp"]);
+    expect(content().getAttribute("data-state")).toBe("open");
+
+    await pause();
+    press(" ");
+    expect(fixture.componentInstance.control.value).toBe("lp");
+    expect(content().getAttribute("data-state")).toBe("closed");
+    fixture.destroy();
+  });
+
+  it("with multiple, ignores a typed letter while closed, as zag guards it", () => {
+    const { fixture, trigger, content, pressTrigger } = render(COUNTRIES, { multiple: true });
+    trigger.focus();
+    pressTrigger("m");
+    expect(fixture.componentInstance.control.value).toBeNull();
+    // Nothing was searched for, so Space still opens.
+    pressTrigger(" ");
+    expect(content().getAttribute("data-state")).toBe("open");
+    fixture.destroy();
+  });
+
+  it("closed, opens on Space unless a search from the trigger is in progress", async () => {
+    const { fixture, trigger, content, pressTrigger } = render(COUNTRIES);
+    trigger.focus();
+    pressTrigger("c");
+    expect(fixture.componentInstance.control.value).toBe("ca");
+    pressTrigger(" ");
+    expect(content().getAttribute("data-state")).toBe("closed");
+    await pause();
+    pressTrigger(" ");
+    expect(content().getAttribute("data-state")).toBe("open");
     fixture.destroy();
   });
 

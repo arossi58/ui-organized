@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { BrowserScenario, FormScenario } from "./scenario.js";
 
-export { ANGULAR_COMPONENTS } from "./scenario.js";
+export { ANGULAR_COMPONENTS, BLOCK_COMPONENTS } from "./scenario.js";
 export type { BrowserScenario, FormExpectation, FormScenario, FormStep, Step } from "./scenario.js";
 
 /**
@@ -57,6 +57,14 @@ const only = new Set(
     .map((s) => s.trim())
     .filter(Boolean),
 );
+
+/**
+ * Whether the filter keeps `component`, for a test that names its components
+ * itself rather than reading them from `SCENARIOS`, so it narrows with the rest.
+ */
+export function inFilter(component: string): boolean {
+  return only.size === 0 || only.has(slugOf(`${component}.ts`));
+}
 
 const files = readdirSync(HERE)
   .filter((name) => name.endsWith(".ts") && !name.endsWith(".d.ts") && !SHARED.has(name))

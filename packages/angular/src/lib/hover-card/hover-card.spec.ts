@@ -93,12 +93,15 @@ describe("UioHoverCard", () => {
     fixture.destroy();
   });
 
-  it("opens and closes at once for a keyboard", () => {
-    // A keyboard user has already committed to the control; making them wait
-    // 600ms for the preview they tabbed to is the wrong trade, and zag makes
-    // the same one.
+  it("waits the open delay on keyboard focus too (#302)", () => {
+    // zag's rule, which the other three follow: tabbing along a line of links
+    // must not flash a card at each one it passes.
     const { fixture, trigger, state } = render();
     trigger.dispatchEvent(new FocusEvent("focus"));
+    vi.advanceTimersByTime(599);
+    fixture.detectChanges();
+    expect(state()).toBe("closed");
+    vi.advanceTimersByTime(1);
     fixture.detectChanges();
     expect(state()).toBe("open");
 
@@ -106,6 +109,67 @@ describe("UioHoverCard", () => {
     fixture.detectChanges();
     expect(state()).toBe("closed");
     fixture.destroy();
+  });
+
+  it("does not open when focus passes straight through", () => {
+    const { fixture, trigger, state } = render();
+    trigger.dispatchEvent(new FocusEvent("focus"));
+    vi.advanceTimersByTime(200);
+    trigger.dispatchEvent(new FocusEvent("blur"));
+    vi.advanceTimersByTime(2000);
+    fixture.detectChanges();
+    expect(state()).toBe("closed");
+    fixture.destroy();
+  });
+
+  it("stays open when focus leaves while the pointer is still on the trigger (#302)", () => {
+    const { fixture, trigger, state, enter } = render();
+    enter(trigger);
+    trigger.dispatchEvent(new FocusEvent("focus"));
+    vi.advanceTimersByTime(600);
+    fixture.detectChanges();
+    expect(state()).toBe("open");
+
+    trigger.dispatchEvent(new FocusEvent("blur"));
+    vi.advanceTimersByTime(1000);
+    fixture.detectChanges();
+    expect(state()).toBe("open");
+    fixture.destroy();
+  });
+
+  describe("disabled (#295)", () => {
+    it("opens for nothing", () => {
+      const { fixture, trigger, state, enter } = render();
+      (fixture.componentInstance.card as unknown as Record<string, unknown>)["disabled"] = signal(true);
+      fixture.detectChanges();
+      enter(trigger);
+      trigger.dispatchEvent(new FocusEvent("focus"));
+      vi.advanceTimersByTime(2000);
+      fixture.detectChanges();
+      expect(state()).toBe("closed");
+      fixture.destroy();
+    });
+
+    it("closes a card that is showing when it becomes disabled", () => {
+      const disabled = signal(false);
+      const fixture = TestBed.createComponent(Host);
+      (fixture.componentInstance.card as unknown as Record<string, unknown>)["disabled"] = disabled;
+      fixture.detectChanges();
+      const trigger = fixture.nativeElement.querySelector("button") as HTMLButtonElement;
+      const state = () =>
+        document
+          .querySelector('.cdk-overlay-container [data-part="content"]')!
+          .getAttribute("data-state");
+      trigger.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
+      vi.advanceTimersByTime(600);
+      fixture.detectChanges();
+      expect(state()).toBe("open");
+
+      disabled.set(true);
+      fixture.detectChanges();
+      expect(state()).toBe("closed");
+      fixture.destroy();
+    });
   });
 
   it("ignores touch, which has no hover to express intent with", () => {
@@ -126,6 +190,8 @@ describe("UioHoverCard", () => {
     fixture.detectChanges();
     const trigger = fixture.nativeElement.querySelector("button") as HTMLButtonElement;
     trigger.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
+    // Still a timer, as in zag: a delay of 0 opens on the next task.
+    vi.advanceTimersByTime(0);
     fixture.detectChanges();
     expect(
       document

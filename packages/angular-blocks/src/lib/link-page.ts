@@ -21,7 +21,7 @@ import {
 import {
   UioBlockLink,
   UioBlockLinkButton,
-  blockLinkEntries,
+  blockLinkList,
   type BlockLinkEntry,
 } from "./block-link";
 import type { BlockHeadingLevel, LinkPageItem, LinkPageSocial } from "./types";
@@ -191,36 +191,43 @@ export class UioLinkPage {
   /** `"inverse"` or `undefined`, which leaves the attribute off. */
   protected readonly dataTone = computed(() => blockToneAttributes(this.tone())["data-tone"]);
 
-  /** Each stacked link as a large Button holding its icon and its text. */
-  protected readonly linkEntries = computed<(BlockLinkEntry & { key: string })[]>(() =>
-    this.links().map((item) => {
-      const { description: _description, icon, featured, ...link } = item;
-      const context = { $implicit: item };
-      const entry = blockLinkEntries([link], this.injector, {
-        intent: linkPageItemIntent({ featured }),
-        size: "lg",
-        icon,
-        className: "block-link-page__link",
-        content: () => ({ template: this.textTemplate(), context }),
-      })[0]!;
-      return { ...entry, key: linkPageItemKey(item) };
-    }),
+  /** Each stacked link as a large Button holding its icon and its text, kept by its key. */
+  protected readonly linkEntries = blockLinkList<(BlockLinkEntry & { key: string })[]>(
+    this.injector,
+    (entry) =>
+      this.links().map((item) => {
+        const { description: _description, icon, featured, ...link } = item;
+        const context = { $implicit: item };
+        const key = linkPageItemKey(item);
+        return {
+          ...entry(key, link, {
+            intent: linkPageItemIntent({ featured }),
+            size: "lg",
+            icon,
+            className: "block-link-page__link",
+            content: () => ({ template: this.textTemplate(), context }),
+          }),
+          key,
+        };
+      }),
   );
 
-  /** Each social link: the icon alone, named by its label, or the label as a text link. */
-  protected readonly socialEntries = computed<(BlockLinkEntry & { key: string })[]>(() =>
-    (this.socials() ?? []).map((social) => {
-      const { icon, ...link } = social;
-      const entry =
-        icon != null
-          ? blockLinkEntries([link], this.injector, {
-              intent: "ghost",
-              size: "md",
-              icon,
-              ariaLabel: link.label,
-            })[0]!
-          : blockLinkEntries([link], this.injector)[0]!;
-      return { ...entry, key: linkPageItemKey(social) };
-    }),
+  /**
+   * Each social link: the icon alone, named by its label, or the label as a
+   * text link. Kept by its key.
+   */
+  protected readonly socialEntries = blockLinkList<(BlockLinkEntry & { key: string })[]>(
+    this.injector,
+    (entry) =>
+      (this.socials() ?? []).map((social) => {
+        const { icon, ...link } = social;
+        const key = linkPageItemKey(social);
+        return {
+          ...(icon != null
+            ? entry(key, link, { intent: "ghost", size: "md", icon, ariaLabel: link.label })
+            : entry(key, link)),
+          key,
+        };
+      }),
   );
 }

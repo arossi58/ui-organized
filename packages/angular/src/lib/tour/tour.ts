@@ -46,11 +46,13 @@ import { UioButton } from "../button/button.js";
 import { UioIcon } from "../icons/icon.js";
 import { nextMachineId } from "../part-ids.js";
 import { flushNow } from "../overlay/flush.js";
+import { focusInside } from "../overlay/focus.js";
 import { createSurface, raiseSurface, setSurfaceInteractive } from "../overlay/surface.js";
 import {
   anchoredPositions,
   forDirection,
   sideOf,
+  withEvenMargin,
   type AnchoredPosition,
   type OverlayAlign,
   type OverlayPlacement,
@@ -89,8 +91,6 @@ export interface TourStep {
 
 const CLOSE_ICON_SIZE = 16;
 
-/** zag's `overflowPadding`: how close the card may come to the window's edge. */
-const VIEWPORT_MARGIN = 8;
 /** zag's `arrowPadding`: how close the arrow may come to the card's corner. */
 const ARROW_PADDING = 4;
 
@@ -732,7 +732,11 @@ export class UioTour implements OnInit, OnDestroy {
     if (!open) return;
     raiseSurface(scrim);
     raiseSurface(card);
-    this.contentElement()?.focus({ preventScroll: true });
+    // zag's focus trap starts on the first tabbable control, which is the
+    // close button, and falls back to the card only when it has none. Focusing
+    // the card itself painted the browser's outline round all of it (#291).
+    const content = this.contentElement();
+    if (content) focusInside(content);
   }
 
   /**
@@ -793,13 +797,14 @@ export class UioTour implements OnInit, OnDestroy {
       anchoredPositions(side, align, TOUR_GUTTER + arrowHalf).slice(0, 2),
       this.directionality.value,
     );
-    const strategy = this.overlay
-      .position()
-      .flexibleConnectedTo(this.targetRect())
-      .withPositions(this.candidates.map((candidate) => candidate.position))
-      .withFlexibleDimensions(false)
-      .withPush(true)
-      .withViewportMargin(VIEWPORT_MARGIN);
+    const strategy = withEvenMargin(
+      this.overlay
+        .position()
+        .flexibleConnectedTo(this.targetRect())
+        .withPositions(this.candidates.map((candidate) => candidate.position))
+        .withFlexibleDimensions(false)
+        .withPush(true),
+    );
     this.positionChanges = strategy.positionChanges.subscribe((change) => {
       const match = this.candidates.find(
         (candidate) => candidate.position === change.connectionPair,

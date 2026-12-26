@@ -28,7 +28,7 @@ import {
   type BlockAlign,
 } from "@ui-organized/blocks-core";
 import { BlockHeading } from "./block-heading";
-import { UioBlockLink, UioBlockLinkButton, blockLinkEntries } from "./block-link";
+import { UioBlockLink, UioBlockLinkButton, blockLinkList } from "./block-link";
 import { TitledBlockSection } from "./block-section";
 import type {
   BlockHeadingLevel,
@@ -69,6 +69,10 @@ export class UioPricingFooter {}
  */
 @Component({
   selector: "[uioPricing]",
+  host: {
+    // `align` is an input; left as an attribute it right-aligns a div's text (#293).
+    "[attr.align]": "null",
+  },
   standalone: true,
   imports: [
     BlockHeading,
@@ -301,8 +305,9 @@ export class UioPricing extends TitledBlockSection {
    * Each tier with its class and its button. The button's `onClick` runs the
    * action's own and then reports the tier, reading the period when it's
    * pressed, so the buttons are built once per tier list and not per period.
+   * Each button is kept by its tier's id, as the list is tracked.
    */
-  protected readonly entries = computed(() =>
+  protected readonly entries = blockLinkList(this.injector, (entry) =>
     this.tiers().map((tier) => {
       const { intent, ...link } = tier.action;
       const action = {
@@ -318,10 +323,10 @@ export class UioPricing extends TitledBlockSection {
           "block-pricing__tier",
           tier.highlighted && "block-pricing__tier--highlighted",
         ),
-        action: blockLinkEntries([action], this.injector, {
+        action: entry(tier.id, action, {
           intent: intent ?? (tier.highlighted ? "primary" : "secondary"),
           size: "lg",
-        })[0]!,
+        }),
       };
     }),
   );

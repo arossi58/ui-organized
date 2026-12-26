@@ -17,7 +17,7 @@ import {
   type BlockGalleryAspectRatio,
   type BlockProductCardLayout,
 } from "@ui-organized/blocks-core";
-import { UioBlockLink, UioBlockLinkButton, blockLinkEntries } from "./block-link";
+import { UioBlockLink, UioBlockLinkButton, blockLinkList } from "./block-link";
 import { BlockProductPrice, BlockProductRating } from "./block-product";
 import type { BlockHeadingLevel, BlockLinkContext, Product } from "./types";
 
@@ -238,22 +238,15 @@ export class UioProductCard {
   protected readonly titleId = `block:${nextMachineId()}:title`;
   protected readonly titleClass = "block-product-card__title text-strong-body-large";
 
-  /** The product's link, when it has an `href`. */
-  protected readonly link = computed(() => {
+  /** The product's link, when it has an `href`: kept while the product changes, as one link. */
+  protected readonly link = blockLinkList(this.injector, (entry) => {
     const product = this.product();
     return product.href != null
-      ? blockLinkEntries(
-          [
-            {
-              id: product.id,
-              label: product.title,
-              href: product.href,
-              onClick: product.onClick,
-            },
-          ],
-          this.injector,
+      ? entry(
+          "link",
+          { id: product.id, label: product.title, href: product.href, onClick: product.onClick },
           { className: "block-product-card__link" },
-        )[0]
+        )
       : undefined;
   });
 

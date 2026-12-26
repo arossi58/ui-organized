@@ -11,6 +11,7 @@
 <script lang="ts" generics="T extends RowData">
   import {
     getRowProps,
+    isRowActivationClick,
     type RowData,
     type TableEditContext,
     type TableRowModel,
@@ -55,6 +56,11 @@
 
   const cells = $derived(row.getVisibleCells());
 
+  /** A click on the row's own controls is that control's, never the row's (#281). */
+  const onclick = (event: MouseEvent) => {
+    if (isRowActivationClick(event)) table.activate(row);
+  };
+
   /**
    * The virtualizer measures the real row rather than trusting the estimate, so
    * a re-themed row height corrects itself on the first frame.
@@ -68,7 +74,7 @@
   {...svelteProps(rowProps)}
   data-index={index}
   use:elementRef={measure}
-  onclick={() => table.activate(row)}
+  {onclick}
 >
   {#each cells as cell, colIndex (cell.id)}
     <TableCell

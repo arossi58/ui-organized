@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T18:56:47.636Z",
+  "generatedAt": "2026-12-26T05:03:02.916Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts::ActivityFeed": "sha256:4352ce3473bec7c4",
@@ -47,14 +47,14 @@
     "packages/react-blocks/src/components/Checkout/Checkout.types.ts::Checkout": "sha256:403967984ea16fb3",
     "packages/react/src/components/Chip/Chip.types.ts::Chip": "sha256:4cd111a1f868c3b9",
     "packages/react/src/components/Chip/Chip.types.ts::ChipSegment": "sha256:9ccd14beb2c04af9",
-    "packages/react/src/components/Clipboard/Clipboard.types.ts::Clipboard": "sha256:1f0e2a3c80b01679",
-    "packages/react/src/components/CodeBlock/CodeBlock.types.ts::CodeBlock": "sha256:41f8e66f42dc6965",
+    "packages/react/src/components/Clipboard/Clipboard.types.ts::Clipboard": "sha256:d8bc39aa136fd11e",
+    "packages/react/src/components/CodeBlock/CodeBlock.types.ts::CodeBlock": "sha256:35f7fe6a7362caaa",
     "packages/react/src/components/Collapsible/Collapsible.types.ts::Collapsible": "sha256:0ef3e7cc9393ef49",
     "packages/react/src/components/Collapsible/Collapsible.types.ts::CollapsibleContent": "sha256:36a696a8661c284e",
     "packages/react/src/components/Collapsible/Collapsible.types.ts::CollapsibleTrigger": "sha256:36a696a8661c284e",
     "packages/react-blocks/src/components/CollectionHeader/CollectionHeader.types.ts::CollectionHeader": "sha256:fa43f0f991fc1aef",
     "packages/react/src/components/ColorPicker/ColorPicker.types.ts::ColorPicker": "sha256:986a424f729e6c35",
-    "packages/react/src/components/Combobox/Combobox.types.ts::Combobox": "sha256:cc4796c046c537e1",
+    "packages/react/src/components/Combobox/Combobox.types.ts::Combobox": "sha256:204693189f2810ad",
     "packages/react/src/components/CommandMenu/CommandMenu.types.ts::CommandMenu": "sha256:ee936c7daf517091",
     "packages/react-blocks/src/components/CommentThread/CommentThread.types.ts::CommentThread": "sha256:29cf76d8008742de",
     "packages/react-blocks/src/components/ComparisonTable/ComparisonTable.types.ts::ComparisonTable": "sha256:298f9a03d8fb314f",
@@ -183,7 +183,7 @@
     "packages/react-blocks/src/components/OnboardingChecklist/OnboardingChecklist.types.ts::OnboardingChecklist": "sha256:132965af6a7c7ed1",
     "packages/react/src/components/PageHeader/PageHeader.types.ts::PageHeader": "sha256:a0a571d42ff635a8",
     "packages/react-blocks/src/components/PageLoader/PageLoader.types.ts::PageLoader": "sha256:c3c90f8e12a0fcef",
-    "packages/react/src/components/Pagination/Pagination.types.ts::Pagination": "sha256:3db469cd143dd0c1",
+    "packages/react/src/components/Pagination/Pagination.types.ts::Pagination": "sha256:2c8cd44e446e908b",
     "packages/react/src/components/PasswordInput/PasswordInput.types.ts::PasswordInput": "sha256:c14424eb19ef5d89",
     "packages/react/src/components/PinInput/PinInput.types.ts::PinInput": "sha256:7bb9543b95a35aa0",
     "packages/react/src/components/Popover/Popover.types.ts::Popover": "sha256:a93ae00228c7bad7",
@@ -263,7 +263,7 @@
     "packages/react-table/src/components/TablePagination/TablePagination.types.ts::TablePagination": "sha256:14711ae142cd3385",
     "packages/react-table/src/core/TableContext.tsx::TableProvider": "sha256:1df0f2ad5f9cd57e",
     "packages/react-table/src/components/TableToolbar/TableToolbar.types.ts::TableReorderToggle": "sha256:1d83a9eaf1f23632",
-    "packages/react-table/src/components/Table/Table.types.ts::TableRow": "sha256:507e642786d79565",
+    "packages/react-table/src/components/Table/Table.types.ts::TableRow": "sha256:3b60dba0f8db1f6b",
     "packages/react-table/src/components/TableRowActions/TableRowActions.types.ts::TableRowActions": "sha256:4a089adf1b634630",
     "packages/react-table/src/components/TableToolbar/TableToolbar.types.ts::TableScrollButtons": "sha256:e2c49e4d0da60133",
     "packages/react-table/src/components/TableToolbar/TableToolbar.types.ts::TableSearch": "sha256:94cab4cb15698d5d",
@@ -4117,10 +4117,16 @@
         "description": "Accessible label text rendered above the control."
       },
       {
+        "name": "onCopyError",
+        "type": "(error: unknown) => void",
+        "required": false,
+        "description": "Called with the reason when a copy fails, such as a browser refusing clipboard access."
+      },
+      {
         "name": "onStatusChange",
         "type": "(copied: boolean) => void",
         "required": false,
-        "description": "Called when the copied state changes."
+        "description": "Called with `true` each time a copy succeeds."
       },
       {
         "name": "size",
@@ -4215,6 +4221,12 @@
         "type": "number | string",
         "required": false,
         "description": "Scroll the code past this height: a number of pixels, or any CSS length."
+      },
+      {
+        "name": "onCopyError",
+        "type": "(error: unknown) => void",
+        "required": false,
+        "description": "Called with the reason when a copy fails, such as a browser refusing clipboard access."
       },
       {
         "name": "title",
@@ -4597,6 +4609,20 @@
         "type": "string",
         "required": false,
         "description": "Accessible label rendered above the control."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "required": false,
+        "defaultValue": "100",
+        "description": "The most matches the list draws at once."
+      },
+      {
+        "name": "moreMessage",
+        "type": "string",
+        "required": false,
+        "defaultValue": "Keep typing to see more results.",
+        "description": "The row after a capped list, shown while some matches are not drawn."
       },
       {
         "name": "multiple",
@@ -6086,7 +6112,7 @@
         "name": "maxHeight",
         "type": "number | string",
         "required": false,
-        "description": "Caps the scroll viewport."
+        "description": "Caps the scroll viewport, so the rows scroll inside it, and lets the table virtualize."
       },
       {
         "name": "onEdit",
@@ -6181,7 +6207,7 @@
         "name": "virtual",
         "type": "boolean | VirtualConfig",
         "required": false,
-        "description": "Row virtualization."
+        "description": "Row virtualization: on by default above 50 rows, for a table with a `maxHeight`."
       }
     ],
     "packages/react/src/components/DateInput/DateInput.types.ts::DateInput": [
@@ -13536,6 +13562,12 @@
         "description": "Pages always shown at the start and end."
       },
       {
+        "name": "compactLabel",
+        "type": "(page: number, count: number) => string",
+        "required": false,
+        "description": "The text shown between the previous and next controls when the row is too narrow for every page number, which it replaces: \"Page 3 of 9\" unless set."
+      },
+      {
         "name": "count",
         "type": "number",
         "required": true,
@@ -18505,6 +18537,12 @@
         "name": "clickable",
         "type": "boolean",
         "required": true
+      },
+      {
+        "name": "columnDefs",
+        "type": "readonly unknown[]",
+        "required": false,
+        "description": "The column definitions, by identity."
       },
       {
         "name": "columnLayout",

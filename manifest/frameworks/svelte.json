@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-21T17:38:28.759Z",
+  "generatedAt": "2026-12-26T05:03:02.916Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -15629,7 +15629,7 @@
           "name": "maxHeight",
           "type": "number | string",
           "required": false,
-          "description": "Caps the scroll viewport."
+          "description": "Caps the scroll viewport, so the rows scroll inside it, and lets the table virtualize."
         },
         {
           "name": "onEdit",
@@ -15724,7 +15724,7 @@
           "name": "virtual",
           "type": "boolean | VirtualConfig",
           "required": false,
-          "description": "Row virtualization."
+          "description": "Row virtualization: on by default above 50 rows, for a table with a `maxHeight`."
         }
       ],
       "usageSnippet": "<DataTable columns={/* readonly TableColumn<T>[] */} data={/* readonly T[] */} label={/* string */} />",
@@ -17577,10 +17577,16 @@
           "description": "Accessible label text rendered above the control."
         },
         {
+          "name": "onCopyError",
+          "type": "(error: unknown) => void",
+          "required": false,
+          "description": "Called with the reason when a copy fails, such as a browser refusing clipboard access."
+        },
+        {
           "name": "onStatusChange",
           "type": "(copied: boolean) => void",
           "required": false,
-          "description": "Called when the copied state changes."
+          "description": "Called with `true` each time a copy succeeds."
         },
         {
           "name": "size",
@@ -17611,8 +17617,8 @@
         }
       ],
       "usageSnippet": "<Clipboard value={/* string */} />",
-      "propSignatureHash": "sha256:3e05d94a411b2b80",
-      "lastSyncedAt": "2026-11-09T18:50:58.301Z",
+      "propSignatureHash": "sha256:94f7fa9002c64825",
+      "lastSyncedAt": "2026-12-26T05:03:02.916Z",
       "status": "draft"
     },
     {
@@ -17695,6 +17701,12 @@
           "description": "Scroll the code past this height: a number of pixels, or any CSS length."
         },
         {
+          "name": "onCopyError",
+          "type": "(error: unknown) => void",
+          "required": false,
+          "description": "Called with the reason when a copy fails, such as a browser refusing clipboard access."
+        },
+        {
           "name": "title",
           "type": "string",
           "required": false,
@@ -17716,8 +17728,8 @@
         }
       ],
       "usageSnippet": "<CodeBlock code={/* string */} />",
-      "propSignatureHash": "sha256:cc9a1536a03f7867",
-      "lastSyncedAt": "2026-11-26T13:45:39.535Z",
+      "propSignatureHash": "sha256:d08a474afc49c9a0",
+      "lastSyncedAt": "2026-12-26T05:03:02.916Z",
       "status": "draft",
       "referencedTypes": {
         "CodeHighlighter": "(code: string, language?: string) => string",
@@ -18060,6 +18072,20 @@
           "description": "Accessible label rendered above the control."
         },
         {
+          "name": "limit",
+          "type": "number",
+          "required": false,
+          "defaultValue": "100",
+          "description": "The most matches the list draws at once."
+        },
+        {
+          "name": "moreMessage",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Keep typing to see more results.",
+          "description": "The row after a capped list, shown while some matches are not drawn."
+        },
+        {
           "name": "multiple",
           "type": "boolean",
           "required": false,
@@ -18128,8 +18154,8 @@
         }
       ],
       "usageSnippet": "<Combobox options={/* ComboboxOption[] */} />",
-      "propSignatureHash": "sha256:73531607fcdf3c23",
-      "lastSyncedAt": "2026-11-25T23:35:27.095Z",
+      "propSignatureHash": "sha256:dfd44a1bf31e9d09",
+      "lastSyncedAt": "2026-12-23T21:21:08.310Z",
       "status": "draft",
       "referencedTypes": {
         "ComboboxOption": "{ value: string; label: string; disabled?: boolean }"
@@ -23052,6 +23078,12 @@
           "required": false
         },
         {
+          "name": "compactLabel",
+          "type": "(page: number, count: number) => string",
+          "required": false,
+          "description": "The text shown between the previous and next controls when the row is too narrow for every page number, which it replaces: \"Page 3 of 9\" unless set."
+        },
+        {
           "name": "count",
           "type": "number",
           "required": true,
@@ -23085,8 +23117,8 @@
         }
       ],
       "usageSnippet": "<Pagination count={/* number */} page={/* number */} />",
-      "propSignatureHash": "sha256:eb9c97a101ff3a12",
-      "lastSyncedAt": "2026-11-09T18:48:30.648Z",
+      "propSignatureHash": "sha256:e15385d8e5ba3a5c",
+      "lastSyncedAt": "2026-12-22T02:19:15.503Z",
       "status": "draft"
     },
     {

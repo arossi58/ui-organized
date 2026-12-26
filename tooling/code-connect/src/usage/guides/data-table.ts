@@ -44,6 +44,10 @@ export const dataTableUsage: UsageGuide = {
       example: "empty-state",
     },
     {
+      do: "Give a long table a `maxHeight`, so its rows scroll inside it and only the rows on screen render.",
+      dont: "Leave hundreds of rows uncapped, where every one renders and the page grows to hold them all.",
+    },
+    {
       do: "Give the table a `label` that names its records, like Team members.",
       dont: "Call it Table or Data, which tells a screen reader nothing about what the rows are.",
     },

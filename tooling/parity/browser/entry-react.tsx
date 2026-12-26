@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { DirectionProvider } from "@ui-organized/react";
 import "@ui-organized/tokens/variables.css";
@@ -16,13 +17,23 @@ import "@ui-organized/react-table/styles";
 import "@ui-organized/react-charts/styles";
 // The blocks, the same way.
 import "@ui-organized/react-blocks/styles";
-import { applyDirection, caseFromUrl, mountPoint, signalReady } from "./harness.js";
+import {
+  applyDirection,
+  caseFromUrl,
+  mountPoint,
+  registerCopyProps,
+  signalReady,
+} from "./harness.js";
 import { specFor } from "./specs.js";
 
 const { component, props, dir } = caseFromUrl();
 applyDirection(dir);
-const tree = specFor(component).react(props);
-createRoot(mountPoint()).render(
-  dir === "rtl" ? <DirectionProvider dir="rtl">{tree}</DirectionProvider> : tree,
-);
+const root = createRoot(mountPoint());
+const render = (next: Record<string, unknown>) => {
+  const tree = specFor(component).react(next);
+  root.render(dir === "rtl" ? <DirectionProvider dir="rtl">{tree}</DirectionProvider> : tree);
+};
+render(props);
+// The same tree with new props: React keeps what it rendered and updates it.
+registerCopyProps(props, (next) => flushSync(() => render(next)));
 signalReady();

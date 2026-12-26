@@ -5,6 +5,7 @@ import {
   staticScenarios,
   type BrowserScenario,
   type FormScenario,
+  type Step,
 } from "./scenario.js";
 
 /**
@@ -30,6 +31,20 @@ function fieldChrome(
     ...(skip ? { skip } : {}),
   }));
 }
+
+/** The list issues 304 and 305 were reported against. */
+const COUNTRIES = [
+  { value: "us", label: "United States" },
+  { value: "ca", label: "Canada" },
+  { value: "mx", label: "Mexico" },
+];
+const country = (value: string) => `${part("select", "item")}[data-value="${value}"]`;
+/** Open, with Canada chosen and so highlighted, and focus in the list. */
+const openOnCanada: Step[] = [
+  ...openViaTrigger("select"),
+  { do: "awaitFocus", target: part("select", "content") },
+  { do: "wait", target: `${country("ca")}[data-highlighted]` },
+];
 
 const scenarios: BrowserScenario[] = [
   /**
@@ -134,6 +149,110 @@ scenarios.push(
       { do: "wait", target: `${part("select", "item")}[data-value="a"][data-state="unchecked"]` },
     ],
     regions: ["#mount"],
+  },
+);
+
+/**
+ * The keyboard past its first press: type-ahead and the ends of the list.
+ *
+ * Arrows that stop at the first and last options (zag's `loopFocus` is off for
+ * a select) and type-ahead were both missing from the Angular port (#304,
+ * #305). Each case waits on the state it expects, so a library that wrapped or
+ * ignored the letter times out there rather than comparing two absences.
+ */
+scenarios.push(
+  {
+    component: "Select",
+    name: "keyboard: ArrowDown stops at the last option",
+    props: { options: COUNTRIES, label: "Country", defaultValue: "ca" },
+    steps: [
+      ...openOnCanada,
+      { do: "press", key: "ArrowDown" },
+      { do: "press", key: "ArrowDown" },
+      { do: "press", key: "ArrowDown" },
+      { do: "wait", target: `${country("mx")}[data-highlighted]` },
+    ],
+    regions: [part("select", "positioner")],
+  },
+  {
+    component: "Select",
+    name: "keyboard: ArrowUp stops at the first option",
+    props: { options: COUNTRIES, label: "Country", defaultValue: "ca" },
+    steps: [
+      ...openOnCanada,
+      { do: "press", key: "ArrowUp" },
+      { do: "press", key: "ArrowUp" },
+      { do: "press", key: "ArrowUp" },
+      { do: "wait", target: `${country("us")}[data-highlighted]` },
+    ],
+    regions: [part("select", "positioner")],
+  },
+  {
+    component: "Select",
+    // From Canada, round the end of the list to United States: the search
+    // starts after the highlighted option and wraps.
+    name: "type-ahead: open, a letter highlights the next match",
+    props: { options: COUNTRIES, label: "Country", defaultValue: "ca" },
+    steps: [
+      ...openOnCanada,
+      { do: "press", key: "u" },
+      { do: "wait", target: `${country("us")}[data-highlighted]` },
+    ],
+    regions: [part("select", "positioner")],
+  },
+  {
+    component: "Select",
+    name: "type-ahead: open, Enter chooses the match",
+    props: { options: COUNTRIES, label: "Country", defaultValue: "ca" },
+    steps: [
+      ...openOnCanada,
+      { do: "press", key: "u" },
+      { do: "wait", target: `${country("us")}[data-highlighted]` },
+      { do: "press", key: "Enter" },
+      { do: "wait", target: `${part("select", "trigger")}[data-state="closed"]` },
+    ],
+    regions: ["#mount"],
+  },
+  {
+    component: "Select",
+    // Closed, a letter on the trigger chooses without opening.
+    name: "type-ahead: closed, a letter on the trigger chooses",
+    props: { options: COUNTRIES, label: "Country", defaultValue: "ca" },
+    steps: [
+      { do: "focus", target: part("select", "trigger") },
+      { do: "press", key: "m" },
+      { do: "wait", target: `${country("mx")}[data-state="checked"]` },
+    ],
+    regions: ["#mount"],
+  },
+  {
+    component: "Select",
+    /**
+     * Space mid-search is a search character, not a choice. "la" moves on to
+     * Lagos (the search tries the option after the highlighted one first), and
+     * a Space that chose would close the list on it; "la p" instead comes back
+     * round to La Paz with the list still open.
+     */
+    name: "type-ahead: Space continues a search in progress",
+    props: {
+      options: [
+        { value: "lp", label: "La Paz" },
+        { value: "lg", label: "Lagos" },
+        { value: "li", label: "Lima" },
+      ],
+      label: "City",
+    },
+    steps: [
+      ...openViaTrigger("select"),
+      { do: "awaitFocus", target: part("select", "content") },
+      { do: "press", key: "l" },
+      { do: "press", key: "a" },
+      { do: "wait", target: `${part("select", "item")}[data-value="lg"][data-highlighted]` },
+      { do: "press", key: " " },
+      { do: "press", key: "p" },
+      { do: "wait", target: `${part("select", "item")}[data-value="lp"][data-highlighted]` },
+    ],
+    regions: [part("select", "positioner"), "#mount"],
   },
 );
 

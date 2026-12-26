@@ -3,7 +3,13 @@
     Combobox as ArkCombobox, Field, Portal, createListCollection, useFilter,
   } from "@ark-ui/svelte";
   import { clsx } from "clsx";
-  import { CONTROL_ICON_SIZE, comboboxFieldStyles } from "@ui-organized/core";
+  import {
+    COMBOBOX_LIMIT,
+    COMBOBOX_MORE_MESSAGE,
+    CONTROL_ICON_SIZE,
+    comboboxFieldStyles,
+    limitMatches,
+  } from "@ui-organized/core";
   import Icon from "../Icon/Icon.svelte";
   import FieldError from "../FieldError/FieldError.svelte";
   import SelectedLabelSync from "./SelectedLabelSync.svelte";
@@ -42,6 +48,8 @@
     required,
     class: className,
     emptyMessage = "No results found.",
+    limit = COMBOBOX_LIMIT,
+    moreMessage = COMBOBOX_MORE_MESSAGE,
     portalContainer,
   }: ComboboxProps<M> = $props();
 
@@ -64,12 +72,24 @@
   // reads rather than an argument identity — so the options are inline here.
   const filter = useFilter({ sensitivity: "base" });
   let query = $state("");
+  const matches = $derived(
+    query.trim().length ? options.filter((o) => filter().contains(o.label, query)) : options,
+  );
 
+  // The chosen values, which a capped list keeps drawing (see limitMatches):
+  // the kept value once there is one, and the initial value until then.
+  const chosen = $derived.by((): string[] => {
+    const current = kept.current ?? defaultValue;
+    if (current == null) return [];
+    return Array.isArray(current) ? current : [current as string];
+  });
+
+  // Only the first `limit` matches are drawn, and the machine's collection is
+  // exactly those, so the arrow keys walk the list on screen.
+  const limited = $derived(limitMatches(matches, limit, chosen));
   const collection = $derived(
     createListCollection({
-      items: query.trim().length
-        ? options.filter((o) => filter().contains(o.label, query))
-        : options,
+      items: limited.items,
       itemToValue: (o) => o.value,
       itemToString: (o) => o.label,
       isItemDisabled: (o) => !!o.disabled,
@@ -188,6 +208,11 @@
               </ArkCombobox.ItemIndicator>
             </ArkCombobox.Item>
           {/each}
+          {#if limited.more}
+            <div class="combobox-popup__more text-default-body-medium" role="presentation">
+              {moreMessage}
+            </div>
+          {/if}
         </ArkCombobox.Content>
       </ArkCombobox.Positioner>
     </Portal>

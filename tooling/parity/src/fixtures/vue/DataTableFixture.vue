@@ -2,10 +2,10 @@
 import { computed } from "vue";
 import { DataTable, type TableColumn } from "@ui-organized/vue-table";
 import {
-  MEMBERS,
   MEMBER_DETAIL,
   columnsFor,
   memberRowId,
+  membersFor,
   type ColumnSet,
   type Member,
 } from "../tableFixture.js";
@@ -20,10 +20,11 @@ const props = defineProps<{
   rowActions?: boolean;
   detail?: boolean;
   noData?: boolean;
+  rowCount?: number;
 }>();
 
 const columns = computed(() => columnsFor(props.columnSet) as unknown as TableColumn<Member>[]);
-const data = computed(() => (props.noData ? [] : MEMBERS));
+const data = computed(() => membersFor(props));
 // The functions the case cannot carry, built here — the one place a fixture
 // writes framework-specific code, and exactly what a consumer writes.
 const rowActions = computed(() =>
