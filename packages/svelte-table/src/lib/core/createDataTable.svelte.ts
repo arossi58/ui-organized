@@ -39,7 +39,18 @@ import {
   type TableState,
   type Updater,
 } from "@tanstack/svelte-table";
-import { createVirtualizer, type Virtualizer } from "@tanstack/svelte-virtual";
+// The virtual-core class, through svelte-virtual's re-export, rather than
+// `createVirtualizer`: see "Virtualization" below for why the store wrapper
+// does not fit runes (#279).
+import {
+  Virtualizer,
+  defaultRangeExtractor,
+  elementScroll,
+  observeElementOffset,
+  observeElementRect,
+  type Range,
+  type VirtualizerOptions,
+} from "@tanstack/svelte-virtual";
 import { useDirection } from "@ui-organized/svelte";
 import {
   CARD_HEIGHT,
@@ -77,6 +88,10 @@ import {
   retargetCondition,
   orderFilterableFields,
   overscanFor,
+  focusedRowIndex,
+  gapsBefore,
+  hasHeightCap,
+  rangeWithKept,
   primaryColumnId,
   rangeSelect,
   resolveMode,
@@ -560,45 +575,108 @@ export function createDataTable<T extends RowData>(
   const rowOffset = $derived(paginated && !manual ? pagination.pageIndex * pagination.pageSize : 0);
 
   // ── Virtualization ────────────────────────────────────────────────────────
-  const virtualizing = $derived(shouldVirtualize(rows.length, virtualOption));
+  // Only a capped table virtualizes (#282): the option, or the `maxHeight` the
+  // viewport part reports through `virtual.setViewportCap`.
+  let viewportCap = $state<number | string | undefined>(undefined);
+  const virtualizing = $derived(
+    shouldVirtualize(rows.length, virtualOption, hasHeightCap(options().maxHeight, viewportCap)),
+  );
+
+  // The row holding focus, kept rendered while it is scrolled away (#285).
+  // Tracked only while virtualizing, so a plain table does not rebuild its
+  // virtualizer options on every focus move between rows.
+  let keptRow = $state<number | null>(null);
+  $effect(() => {
+    const viewport = viewportEl;
+    if (!viewport) return;
+    const onFocusIn = (event: FocusEvent) => {
+      if (untrack(() => virtualizing)) keptRow = focusedRowIndex(event.target, viewport);
+    };
+    // A microtask, so focus moving to another row reads as a move rather than a
+    // leave, and a window losing focus (which leaves `activeElement` alone)
+    // does not count as leaving.
+    const onFocusOut = () =>
+      queueMicrotask(() => {
+        if (!viewport.contains(viewport.ownerDocument.activeElement)) keptRow = null;
+      });
+    viewport.addEventListener("focusin", onFocusIn);
+    viewport.addEventListener("focusout", onFocusOut);
+    return () => {
+      viewport.removeEventListener("focusin", onFocusIn);
+      viewport.removeEventListener("focusout", onFocusOut);
+    };
+  });
+
+  // TanStack's own class, driven by runes, and not `createVirtualizer` (#279).
+  // That returns a Svelte store, which has no `.current`, and its `setOptions`
+  // spreads the options object, so getters for `count` and `overscan` are read
+  // once at the first subscription and never again: the row count a filter
+  // changed would never reach it. Here every option is re-read by an effect,
+  // and a version counter is what tells the deriveds below that the range moved.
+  let virtualVersion = $state(0);
+  const bumpVirtual = () => {
+    virtualVersion = untrack(() => virtualVersion) + 1;
+  };
+  const virtualOptions = (): VirtualizerOptions<HTMLElement, HTMLElement> => {
+    const kept = keptRow;
+    return {
+      count: virtualizing ? rows.length : 0,
+      getScrollElement: () => viewportEl,
+      // Cards are much taller than rows and vary far more, so the first guess
+      // differs by mode. Both are corrected by `measureElement` on the first frame.
+      estimateSize: () => (mode === "cards" ? CARD_HEIGHT : estimateRowHeight(size)),
+      overscan: overscanFor(virtualOption),
+      // Rows are measured rather than trusted: the estimate is derived from
+      // tokens, and a re-themed table would otherwise mis-position its content.
+      measureElement: (element: HTMLElement) => element.getBoundingClientRect().height,
+      // A new function whenever the kept row changes: TanStack memoizes its
+      // range on the extractor's identity.
+      rangeExtractor: (range: Range) =>
+        rangeWithKept(defaultRangeExtractor(range), kept, range.count),
+      observeElementRect,
+      observeElementOffset,
+      scrollToFn: elementScroll,
+      onChange: bumpVirtual,
+    };
+  };
   // Always constructed — tearing a virtualizer down when a filter drops the row
   // count below the threshold would lose the scroll position. An idle one costs
   // one scroll listener.
-  const virtualizer = createVirtualizer<HTMLElement, HTMLElement>({
-    get count() {
-      return virtualizing ? rows.length : 0;
-    },
-    getScrollElement: () => viewportEl,
-    // Cards are much taller than rows and vary far more, so the first guess
-    // differs by mode. Both are corrected by `measureElement` on the first frame.
-    estimateSize: () => (mode === "cards" ? CARD_HEIGHT : estimateRowHeight(size)),
-    get overscan() {
-      return overscanFor(virtualOption);
-    },
-    // Rows are measured rather than trusted: the estimate is derived from
-    // tokens, and a re-themed table would otherwise mis-position its content.
-    measureElement: (element: HTMLElement) => element.getBoundingClientRect().height,
-  }) as unknown as { current: Virtualizer<HTMLElement, HTMLElement> };
+  const virtualizer = new Virtualizer<HTMLElement, HTMLElement>(untrack(virtualOptions));
+  // `.pre`, so the options are current before the rows below are read for the
+  // DOM. `_willUpdate` reads the scroll element, so a viewport arriving (or
+  // swapping between table and cards) re-runs this and re-attaches the observers.
+  $effect.pre(() => {
+    virtualizer.setOptions(virtualOptions());
+    virtualizer._willUpdate();
+    bumpVirtual();
+  });
+  $effect(() => virtualizer._didMount());
 
-  const spacers = $derived(
-    virtualizing
-      ? spacerHeights(virtualizer.current.getVirtualItems(), virtualizer.current.getTotalSize())
-      : NO_SPACERS,
-  );
+  const spacers = $derived.by(() => {
+    void virtualVersion;
+    return virtualizing
+      ? spacerHeights(virtualizer.getVirtualItems(), virtualizer.getTotalSize())
+      : NO_SPACERS;
+  });
 
   const renderRows = $derived.by<RenderRow<T>[]>(() => {
-    const build = (row: TableRowModel<T>, index: number): RenderRow<T> => ({
+    const build = (row: TableRowModel<T>, index: number, gapBefore = 0): RenderRow<T> => ({
       row,
       index,
       // What `aria-rowindex` reports: where it sits in the whole dataset.
       absoluteIndex: index + rowOffset,
+      gapBefore,
     });
-    if (!virtualizing) return rows.map(build);
+    if (!virtualizing) return rows.map((row, index) => build(row, index));
+    void virtualVersion;
+    const items = virtualizer.getVirtualItems();
+    const gaps = gapsBefore(items);
     const out: RenderRow<T>[] = [];
-    for (const item of virtualizer.current.getVirtualItems()) {
+    items.forEach((item, i) => {
       const row = rows[item.index];
-      if (row) out.push(build(row, item.index));
-    }
+      if (row) out.push(build(row, item.index, gaps[i]));
+    });
     return out;
   });
 
@@ -898,7 +976,7 @@ export function createDataTable<T extends RowData>(
         }
         break;
       case "page":
-        if (virtualizing) virtualizer.current.scrollToIndex(action.cursor.row, { align: "center" });
+        if (virtualizing) virtualizer.scrollToIndex(action.cursor.row, { align: "center" });
         focusCell(action.cursor);
         break;
       case "extend": {
@@ -1296,10 +1374,13 @@ export function createDataTable<T extends RowData>(
         return virtualizing;
       },
       get virtualizer() {
-        return virtualizer.current;
+        return virtualizer;
       },
       get spacers() {
         return spacers;
+      },
+      setViewportCap: (cap: number | string | undefined) => {
+        viewportCap = cap;
       },
     },
     scroll: {

@@ -76,7 +76,18 @@ export type Step =
    * distance to decide, which is the same in every library: only end states
    * are compared.
    */
-  | { do: "drag"; target: string; dy: number };
+  | { do: "drag"; target: string; dy: number }
+  /**
+   * Set `target`'s `scrollTop` to `top`, then wait two frames.
+   *
+   * For a virtualized list, whose window of rendered rows moves with the scroll
+   * offset and with nothing else. Set rather than wheeled: a wheel scrolls by a
+   * distance the platform picks, and it is the offset that decides which rows
+   * render. Follow it with a `wait` on a row the new window must hold, since how
+   * soon a library renders the new window after the scroll event is its own
+   * business.
+   */
+  | { do: "scroll"; target: string; top: number };
 
 export interface BrowserScenario {
   /** A key in BROWSER_SPECS. */
