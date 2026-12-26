@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-21T17:51:41.624Z",
+  "generatedAt": "2026-12-23T21:21:08.310Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -16025,10 +16025,24 @@
           "description": "Accessible label rendered above the control."
         },
         {
+          "name": "limit",
+          "type": "number",
+          "required": false,
+          "defaultValue": "100",
+          "description": "The most matches the list draws at once."
+        },
+        {
           "name": "modelValue",
           "type": "string",
           "required": false,
           "description": "Selected value."
+        },
+        {
+          "name": "moreMessage",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Keep typing to see more results.",
+          "description": "The row after a capped list, shown while some matches are not drawn."
         },
         {
           "name": "multiple",
@@ -16099,8 +16113,8 @@
         }
       ],
       "usageSnippet": "<Combobox :options=\"/* ComboboxOption[] */\">…</Combobox>",
-      "propSignatureHash": "sha256:50b77f962ebec095",
-      "lastSyncedAt": "2026-12-21T17:51:41.624Z",
+      "propSignatureHash": "sha256:294553976583739f",
+      "lastSyncedAt": "2026-12-23T21:21:08.310Z",
       "status": "draft",
       "referencedTypes": {
         "ComboboxOption": "{ value: string; label: string; disabled?: boolean }"

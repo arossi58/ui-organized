@@ -24,6 +24,8 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [required]="p['required'] ?? false"
       [disabled]="p['disabled'] ?? false"
       [emptyMessage]="p['emptyMessage'] ?? 'No results found.'"
+      [limit]="p['limit'] ?? 100"
+      [moreMessage]="p['moreMessage'] ?? 'Keep typing to see more results.'"
       [value]="p['multiple'] ? undefined : (p['defaultValue'] ?? p['value'])"
       [multiple]="!!p['multiple']"
       [values]="values"

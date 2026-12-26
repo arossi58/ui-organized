@@ -176,6 +176,15 @@
   color: var(--color-content-tertiary);
 }
 
+/* ─── More matches than are drawn ─────────────────────────────────────────────
+   After the items when the list is capped (`limit`): typing narrows the rest.
+   Not an option, so it is never highlighted or chosen. */
+
+.combobox-popup__more {
+  padding: var(--spacing-space-02) var(--spacing-space-03);
+  color: var(--color-content-tertiary);
+}
+
 /* ─── Items ───────────────────────────────────────────────────────────────── */
 
 .combobox-popup__item {

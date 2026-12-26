@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-23T17:14:28.632Z",
+  "generatedAt": "2026-12-26T04:57:23.399Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -18006,6 +18006,20 @@
           "required": false
         },
         {
+          "name": "limit",
+          "type": "number",
+          "required": false,
+          "defaultValue": "100",
+          "description": "The most matches the list draws at once."
+        },
+        {
+          "name": "moreMessage",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Keep typing to see more results.",
+          "description": "The row after a capped list, shown while some matches are not drawn."
+        },
+        {
           "name": "multiple",
           "type": "boolean",
           "required": false,
@@ -18062,8 +18076,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioCombobox] -->",
-      "propSignatureHash": "sha256:170798c42b473f18",
-      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
+      "propSignatureHash": "sha256:99d72ce51492de67",
+      "lastSyncedAt": "2026-12-26T04:57:23.399Z",
       "status": "draft",
       "referencedTypes": {
         "ComboboxOption": "{ value: string; label: string; disabled?: boolean }"

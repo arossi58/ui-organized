@@ -431,6 +431,7 @@
         "combobox-popup__item",
         "combobox-popup__item-indicator",
         "combobox-popup__item-label",
+        "combobox-popup__more",
         "field",
         "field--lg",
         "field--sm",
