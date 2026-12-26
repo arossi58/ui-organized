@@ -99,6 +99,21 @@ describe("UioSelect", () => {
     };
   };
 
+  it("submits the value it starts with, not the first option (#317)", () => {
+    const fixture = TestBed.createComponent(Host);
+    (fixture.componentInstance.select as unknown as Record<string, unknown>)["options"] =
+      signal(FRUIT);
+    // Before the first pass: the select's own [value] then runs before its
+    // options exist, and selects nothing.
+    fixture.componentInstance.control.setValue("b");
+    fixture.detectChanges();
+    const native = (fixture.nativeElement as HTMLElement).querySelector<HTMLSelectElement>(
+      "select",
+    )!;
+    expect(native.value).toBe("b");
+    expect([...native.selectedOptions].map((option) => option.value)).toEqual(["b"]);
+  });
+
   it("writes the form's value into the trigger and the control a form submits", () => {
     const { fixture, valueText, native } = render();
     fixture.componentInstance.control.setValue("b");

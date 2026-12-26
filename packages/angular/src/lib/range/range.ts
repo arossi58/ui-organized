@@ -6,12 +6,15 @@ import {
   ElementRef,
   booleanAttribute,
   computed,
+  forwardRef,
   inject,
   input,
   model,
   output,
   signal,
+  type Signal,
 } from "@angular/core";
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { logicalKey, rangeStyles, type RangeVariants } from "@ui-organized/core";
 import { injectDirection } from "../direction.js";
 import { UioPart, stateFlag } from "../part.js";
@@ -105,7 +108,10 @@ function roundToStepPrecision(value: number, step: number): number {
   selector: "div[uioRange]",
   standalone: true,
   exportAs: "uioRange",
-  providers: [UioFieldContext],
+  providers: [
+    UioFieldContext,
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UioRange), multi: true },
+  ],
   imports: [UioFieldError],
   template: `
     <div class="range__header">
@@ -213,7 +219,7 @@ function roundToStepPrecision(value: number, step: number): number {
               [style]="thumbStyle()"
               (keydown)="onKeydown($event)"
               (focus)="focused.set(true)"
-              (blur)="focused.set(false)"
+              (blur)="focused.set(false); onTouched()"
               (pointerdown)="onThumbPointerDown($event)"
             >
               <input
@@ -242,7 +248,7 @@ function roundToStepPrecision(value: number, step: number): number {
     "[id]": "field.rootId",
   },
 })
-export class UioRange extends UioPart implements AfterViewInit {
+export class UioRange extends UioPart implements AfterViewInit, ControlValueAccessor {
   readonly scope = "field";
   readonly part = "root";
 
@@ -264,7 +270,12 @@ export class UioRange extends UioPart implements AfterViewInit {
   readonly size = input<RangeSize>("md");
   /** A string shows a message below the track; `true` marks it invalid without one. */
   readonly error = input<string | boolean | undefined>(undefined);
-  override readonly disabled = input(false, { transform: booleanAttribute });
+  readonly disabledInput = input(false, { alias: "disabled", transform: booleanAttribute });
+  private readonly formDisabled = signal(false);
+  /** The `disabled` input, or a form that disabled the control. */
+  override readonly disabled: Signal<boolean> = computed(
+    () => this.disabledInput() || this.formDisabled(),
+  );
   readonly hideValue = input(false, { transform: booleanAttribute });
   /** Formats the readout above the track. */
   readonly formatValue = input<((value: number) => string) | undefined>(undefined);
@@ -546,10 +557,30 @@ export class UioRange extends UioPart implements AfterViewInit {
     const published = points ? (points[Math.round(snapped)] ?? this.resolvedMin()) : snapped;
     if (published !== this.current()) {
       this.value.set(published);
+      this.onChange(published);
     }
     // A keypress is a whole gesture, so the commit fires with it; a drag waits
     // for the pointer to come up.
     if (ends) this.valueCommitted.emit(published);
     flushNow(this.appRef);
+  }
+
+  // ── Forms ─────────────────────────────────────────────────────────────────
+
+  protected onTouched: () => void = () => {};
+  private onChange: (value: number) => void = () => {};
+
+  /** `null` (a form's `reset()`) puts the thumb back at the start, as unbound. */
+  writeValue(value: number | null): void {
+    this.value.set(value ?? undefined);
+  }
+  registerOnChange(fn: (value: number) => void): void {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+  setDisabledState(isDisabled: boolean): void {
+    this.formDisabled.set(isDisabled);
   }
 }

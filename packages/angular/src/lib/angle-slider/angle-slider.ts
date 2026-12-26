@@ -4,12 +4,15 @@ import {
   ElementRef,
   booleanAttribute,
   computed,
+  forwardRef,
   inject,
   input,
   model,
   output,
   signal,
+  type Signal,
 } from "@angular/core";
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { angleSliderStyles, logicalKey, type AngleSliderVariants } from "@ui-organized/core";
 import { injectDirection } from "../direction.js";
 import { UioPart, stateFlag } from "../part.js";
@@ -114,6 +117,9 @@ const QUIET_FOCUS: FocusOptions & { focusVisible?: boolean } = { focusVisible: f
   standalone: true,
   exportAs: "uioAngleSlider",
   imports: [UioFieldError],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UioAngleSlider), multi: true },
+  ],
   template: `
     <div
       class="angle-slider__control"
@@ -191,6 +197,7 @@ const QUIET_FOCUS: FocusOptions & { focusVisible?: boolean } = { focusVisible: f
         [attr.data-readonly]="flag(readOnly())"
         [style.rotate]="'var(--angle)'"
         (keydown)="onKeydown($event)"
+        (blur)="onTouched()"
       ></div>
     </div>
 
@@ -207,7 +214,7 @@ const QUIET_FOCUS: FocusOptions & { focusVisible?: boolean } = { focusVisible: f
     "[style.--angle]": "displayAngle(current()) + 'deg'",
   },
 })
-export class UioAngleSlider extends UioPart {
+export class UioAngleSlider extends UioPart implements ControlValueAccessor {
   readonly scope = "angle-slider";
   readonly part = "root";
 
@@ -231,7 +238,12 @@ export class UioAngleSlider extends UioPart {
     transform: (value) => (value === undefined ? true : booleanAttribute(value)),
   });
   readonly size = input<AngleSliderSize>("md");
-  override readonly disabled = input(false, { transform: booleanAttribute });
+  readonly disabledInput = input(false, { alias: "disabled", transform: booleanAttribute });
+  private readonly formDisabled = signal(false);
+  /** The `disabled` input, or a form that disabled the control. */
+  override readonly disabled: Signal<boolean> = computed(
+    () => this.disabledInput() || this.formDisabled(),
+  );
   override readonly readOnly = input(false, { transform: booleanAttribute });
   readonly name = input<string | undefined>(undefined);
 
@@ -372,5 +384,23 @@ export class UioAngleSlider extends UioPart {
     const clamped = clampAngle(next);
     if (clamped === this.current()) return;
     this.value.set(clamped);
+    this.onChange(clamped);
+  }
+  // ── Forms ─────────────────────────────────────────────────────────────────
+
+  protected onTouched: () => void = () => {};
+  private onChange: (value: number) => void = () => {};
+
+  writeValue(value: number | null): void {
+    this.value.set(value ?? 0);
+  }
+  registerOnChange(fn: (value: number) => void): void {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+  setDisabledState(isDisabled: boolean): void {
+    this.formDisabled.set(isDisabled);
   }
 }

@@ -1,4 +1,4 @@
-import { staticScenarios, type BrowserScenario } from "./scenario.js";
+import { staticScenarios, type BrowserScenario, type FormScenario } from "./scenario.js";
 
 /**
  * The dropzone, the trigger and the empty list.
@@ -46,3 +46,42 @@ const scenarios: BrowserScenario[] = staticScenarios("FileUpload", [
 ]);
 
 export default scenarios;
+
+const FILE_INPUT = 'input[type="file"]';
+
+/**
+ * What a form receives once a file is chosen. Angular cleared its file input
+ * after every pick, so the form sent an empty field and a required one could
+ * never be submitted (#319).
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "FileUpload",
+    name: "a chosen file is sent",
+    props: { label: "Attachments", name: "files" },
+    steps: [{ do: "upload", target: FILE_INPUT, files: [{ name: "notes.txt" }] }, { do: "submit" }],
+    expect: { entries: [["files", "file:notes.txt"]], submitted: 1 },
+  },
+  {
+    component: "FileUpload",
+    name: "required, with a file chosen",
+    props: { label: "Attachments", name: "files", required: true },
+    steps: [{ do: "upload", target: FILE_INPUT, files: [{ name: "notes.txt" }] }, { do: "submit" }],
+    expect: { entries: [["files", "file:notes.txt"]], valid: true, submitted: 1 },
+  },
+  {
+    component: "FileUpload",
+    name: "two files, one removed",
+    props: { label: "Attachments", name: "files", maxFiles: 3 },
+    steps: [
+      {
+        do: "upload",
+        target: FILE_INPUT,
+        files: [{ name: "a.txt" }, { name: "b.txt" }],
+      },
+      { do: "click", target: '[data-part="item-delete-trigger"]' },
+      { do: "submit" },
+    ],
+    expect: { entries: [["files", "file:b.txt"]], submitted: 1 },
+  },
+];

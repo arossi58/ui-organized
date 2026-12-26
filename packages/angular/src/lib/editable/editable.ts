@@ -394,7 +394,6 @@ export class UioEditable extends UioPart implements ControlValueAccessor {
     if (!this.editing()) return;
     const next = event.relatedTarget as HTMLElement | null;
     if (this.pressingControl || next?.closest('[data-part="control"]')) return;
-    this.onTouched();
     const mode = this.submitMode();
     if (mode === "blur" || mode === "both") this.submit();
     else this.cancel();
@@ -416,6 +415,9 @@ export class UioEditable extends UioPart implements ControlValueAccessor {
     if (!this.editing()) return;
     this.previousValue = this.value();
     this.editing.set(false);
+    // However the edit ends (Enter, Save, a blur), the reader has left the
+    // field. Enter used to end it without a blur, so it was never touched.
+    this.onTouched();
     this.valueCommit.emit(this.value());
     this.restoreFocus();
   }
@@ -424,6 +426,7 @@ export class UioEditable extends UioPart implements ControlValueAccessor {
   cancel(): void {
     if (!this.editing()) return;
     this.editing.set(false);
+    this.onTouched();
     // Zag reverts only to a non-empty previous value: cancelling an edit that
     // started from nothing leaves what was typed rather than blanking it.
     if (this.previousValue) this.write(this.previousValue);

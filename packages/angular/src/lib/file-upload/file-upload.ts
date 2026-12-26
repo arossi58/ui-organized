@@ -4,6 +4,8 @@ import {
   ElementRef,
   booleanAttribute,
   computed,
+  effect,
+  forwardRef,
   inject,
   input,
   model,
@@ -11,6 +13,7 @@ import {
   signal,
   type Signal,
 } from "@angular/core";
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import {
   CONTROL_ICON_SIZE,
   clampProgress,
@@ -109,16 +112,26 @@ export function acceptsFile(file: File, accept: string | undefined): boolean {
  * parts with different filters, of which only the matching ones render — and the
  * stylesheet is written against both being present for an image.
  *
- * There is no `ControlValueAccessor` here, unlike the other controls in this
- * wave: a form posts files through `<input type="file">` and its `FileList`,
- * which is exactly what the hidden input below already is. Wrapping it in a
- * value accessor would give Angular's forms a `File[]` it cannot serialise.
+ * ── Two ways into a form ────────────────────────────────────────────────────
+ *
+ * A plain HTML form posts the hidden `<input type="file">`, so the accepted
+ * files are written back onto it whenever the list changes, as zag does: the
+ * picker's own selection is cleared on each click so that choosing the same
+ * file again still fires `change`, and a removed row has to leave the input
+ * too. Before, the input was emptied after every pick and the form sent an
+ * empty field (#319).
+ *
+ * Angular's own forms get a `ControlValueAccessor` whose value is the
+ * `File[]`, so `[formControl]` and `[(ngModel)]` work as on every other control.
  */
 @Component({
   selector: "div[uioFileUpload]",
   standalone: true,
   exportAs: "uioFileUpload",
   imports: [NgTemplateOutlet, UioButton, UioIcon, UioFieldError],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UioFileUpload), multi: true },
+  ],
   template: `
     @if (label(); as text) {
       <!-- data-invalid as zag (1.43 on) stamps it on the label in the other three. -->
@@ -328,7 +341,7 @@ export function acceptsFile(file: File, accept: string | undefined): boolean {
       [attr.webkitdirectory]="directory() ? '' : null"
       [attr.multiple]="multiple() ? '' : null"
       [disabled]="isDisabled()"
-      (click)="$event.stopPropagation()"
+      (click)="onInputClick($event)"
       (change)="onPicked($event)"
     />
   `,
@@ -340,9 +353,10 @@ export function acceptsFile(file: File, accept: string | undefined): boolean {
      * styled off, and Ark puts it on the root as well as the dropzone.
      */
     "[attr.data-dragging]": "flag(dragging())",
+    "(focusout)": "onFocusOut($event)",
   },
 })
-export class UioFileUpload extends UioPart {
+export class UioFileUpload extends UioPart implements ControlValueAccessor {
   protected readonly glyph = glyph;
   readonly scope = "file-upload";
   readonly part = "root";
@@ -513,12 +527,45 @@ export class UioFileUpload extends UioPart {
     this.inputEl()?.click();
   }
 
+  /**
+   * Cleared as the picker opens, not after it closes, so re-picking the same
+   * file fires `change` again while the input still holds the accepted files
+   * in between. zag clears it at the same moment.
+   */
+  protected onInputClick(event: MouseEvent): void {
+    event.stopPropagation();
+    (event.target as HTMLInputElement).value = "";
+  }
+
   protected onPicked(event: Event): void {
+    // The `change` this component dispatches after writing the files back.
+    if (this.syncing) return;
     const element = event.target as HTMLInputElement;
     this.add(Array.from(element.files ?? []));
-    // Cleared so that re-picking the same file fires `change` again.
-    element.value = "";
   }
+
+  /**
+   * The accepted files, written back onto the hidden input: zag's
+   * `syncInputElement`. A microtask later, as there, so the input is in the
+   * DOM, and followed by a bubbling `change` for anything listening on it.
+   * Skipped when the input already holds exactly these files, which is every
+   * render that changed nothing, the first one included.
+   */
+  private syncing = false;
+  protected readonly syncInput = effect(() => {
+    const files = this.acceptedFiles();
+    queueMicrotask(() => {
+      const element = this.inputEl();
+      if (!element || sameFiles(element.files, files)) return;
+      writeInputFiles(element, files);
+      this.syncing = true;
+      try {
+        element.dispatchEvent(new Event("change", { bubbles: true }));
+      } finally {
+        this.syncing = false;
+      }
+    });
+  });
 
   // ── Dropping ──────────────────────────────────────────────────────────────
 
@@ -614,5 +661,52 @@ export class UioFileUpload extends UioPart {
     this.acceptedFiles.set(accepted);
     this.fileChange.emit({ acceptedFiles: accepted, rejectedFiles: rejected });
     if (rejected.length) this.fileReject.emit(rejected);
+    this.onChange(accepted);
+  }
+
+  // ── Forms ─────────────────────────────────────────────────────────────────
+
+  /** Touched once focus leaves the whole control, not each of its buttons. */
+  protected onFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+    if (next && this.host.nativeElement.contains(next)) return;
+    this.onTouched();
+  }
+
+  private onTouched: () => void = () => {};
+  private onChange: (files: File[]) => void = () => {};
+
+  /** The files, as `File[]`; `null` (a form's `reset()`) empties the list. */
+  writeValue(files: File[] | null): void {
+    this.acceptedFiles.set(files ?? []);
+  }
+  registerOnChange(fn: (files: File[]) => void): void {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+  setDisabledState(isDisabled: boolean): void {
+    this.formDisabled.set(isDisabled);
+  }
+}
+
+function sameFiles(current: FileList | null, files: readonly File[]): boolean {
+  const list = current ? Array.from(current) : [];
+  return list.length === files.length && list.every((file, index) => file === files[index]);
+}
+
+/**
+ * zag's `setInputFiles`: a `FileList` can only be built through a
+ * `DataTransfer`. Where there is none (jsdom), the input is left as it is.
+ */
+function writeInputFiles(element: HTMLInputElement, files: readonly File[]): void {
+  if (typeof DataTransfer === "undefined") return;
+  try {
+    const transfer = new DataTransfer();
+    for (const file of files) transfer.items.add(file);
+    element.files = transfer.files;
+  } catch {
+    // A browser that refuses the assignment keeps the picker's own selection.
   }
 }

@@ -4,12 +4,15 @@ import {
   ElementRef,
   booleanAttribute,
   computed,
+  forwardRef,
   inject,
   input,
   model,
   output,
   signal,
+  type Signal,
 } from "@angular/core";
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { signaturePadStyles, type ControlSize, type SignaturePadVariants } from "@ui-organized/core";
 import { UioPart, stateFlag } from "../part.js";
 import { UioButton } from "../button/button.js";
@@ -121,6 +124,9 @@ export function signatureDataUrl(
   standalone: true,
   exportAs: "uioSignaturePad",
   imports: [UioButton, UioFieldError],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UioSignaturePad), multi: true },
+  ],
   template: `
     @if (label(); as text) {
       <label
@@ -151,6 +157,7 @@ export function signatureDataUrl(
       [attr.style]="controlStyle"
       (pointerdown)="onPointerDown($event)"
       (pointerup)="onPointerUp($event)"
+      (blur)="onTouched()"
     >
       <svg
         class="signature-pad__segment"
@@ -236,7 +243,7 @@ export function signatureDataUrl(
     "[attr.data-invalid]": "null",
   },
 })
-export class UioSignaturePad extends UioPart {
+export class UioSignaturePad extends UioPart implements ControlValueAccessor {
   protected readonly glyph = glyph;
   readonly scope = "signature-pad";
   readonly part = "root";
@@ -255,7 +262,12 @@ export class UioSignaturePad extends UioPart {
   readonly size = input<SignaturePadSize>("md");
   readonly variant = input<SignaturePadVariant>("default");
   readonly required = input(false, { transform: booleanAttribute });
-  override readonly disabled = input(false, { transform: booleanAttribute });
+  readonly disabledInput = input(false, { alias: "disabled", transform: booleanAttribute });
+  private readonly formDisabled = signal(false);
+  /** The `disabled` input, or a form that disabled the control. */
+  override readonly disabled: Signal<boolean> = computed(
+    () => this.disabledInput() || this.formDisabled(),
+  );
   override readonly readOnly = input(false, { transform: booleanAttribute });
   readonly name = input<string | undefined>(undefined);
 
@@ -423,6 +435,7 @@ export class UioSignaturePad extends UioPart {
   private commit(paths: string[]): void {
     this.paths.set(paths);
     this.draw.emit(paths);
+    this.onChange(paths);
   }
 
   private pointFrom(event: PointerEvent, control: HTMLElement): SignaturePoint {
@@ -436,5 +449,24 @@ export class UioSignaturePad extends UioPart {
 
   private strokeFrom(points: readonly SignaturePoint[]): string {
     return signatureStroke(points, { size: this.strokeWidth() });
+  }
+
+  // ── Forms ─────────────────────────────────────────────────────────────────
+
+  protected onTouched: () => void = () => {};
+  private onChange: (value: string[]) => void = () => {};
+
+  /** The strokes, as `paths` holds them; `null` (a form's `reset()`) clears the pad. */
+  writeValue(value: string[] | null): void {
+    this.paths.set(value ?? []);
+  }
+  registerOnChange(fn: (value: string[]) => void): void {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+  setDisabledState(isDisabled: boolean): void {
+    this.formDisabled.set(isDisabled);
   }
 }
