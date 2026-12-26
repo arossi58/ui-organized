@@ -58,6 +58,14 @@ const only = new Set(
     .filter(Boolean),
 );
 
+/**
+ * Whether the filter keeps `component`, for a test that names its components
+ * itself rather than reading them from `SCENARIOS`, so it narrows with the rest.
+ */
+export function inFilter(component: string): boolean {
+  return only.size === 0 || only.has(slugOf(`${component}.ts`));
+}
+
 const files = readdirSync(HERE)
   .filter((name) => name.endsWith(".ts") && !name.endsWith(".d.ts") && !SHARED.has(name))
   .filter((name) => only.size === 0 || only.has(slugOf(name)))
