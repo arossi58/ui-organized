@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T02:19:15.503Z",
+  "generatedAt": "2026-12-26T04:55:11.485Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts::ActivityFeed": "sha256:4352ce3473bec7c4",
@@ -263,7 +263,7 @@
     "packages/react-table/src/components/TablePagination/TablePagination.types.ts::TablePagination": "sha256:14711ae142cd3385",
     "packages/react-table/src/core/TableContext.tsx::TableProvider": "sha256:1df0f2ad5f9cd57e",
     "packages/react-table/src/components/TableToolbar/TableToolbar.types.ts::TableReorderToggle": "sha256:1d83a9eaf1f23632",
-    "packages/react-table/src/components/Table/Table.types.ts::TableRow": "sha256:507e642786d79565",
+    "packages/react-table/src/components/Table/Table.types.ts::TableRow": "sha256:3b60dba0f8db1f6b",
     "packages/react-table/src/components/TableRowActions/TableRowActions.types.ts::TableRowActions": "sha256:4a089adf1b634630",
     "packages/react-table/src/components/TableToolbar/TableToolbar.types.ts::TableScrollButtons": "sha256:e2c49e4d0da60133",
     "packages/react-table/src/components/TableToolbar/TableToolbar.types.ts::TableSearch": "sha256:94cab4cb15698d5d",
@@ -18511,6 +18511,12 @@
         "name": "clickable",
         "type": "boolean",
         "required": true
+      },
+      {
+        "name": "columnDefs",
+        "type": "readonly unknown[]",
+        "required": false,
+        "description": "The column definitions, by identity."
       },
       {
         "name": "columnLayout",

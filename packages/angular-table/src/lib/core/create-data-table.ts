@@ -353,12 +353,24 @@ export function createDataTable<T extends RowData>(
   // Date columns rewritten once, up front: everything below — filter types,
   // chips, sorting, export — then sees ISO days and the column's own format.
   // Same array back when no column declares `meta.date`.
-  const userColumns = computed(() => withDateColumns(options().columns));
+  //
+  // Every read here is a narrow computed, never `options()` itself (#270).
+  // `options()` is a new object whenever any input changes, `data` included, and
+  // a column list rebuilt on a data change gave every row new cells: the rows
+  // replaced their checkboxes and actions buttons, and focus on one fell to the
+  // page on every refresh. A computed that returns an equal value stops there.
+  const columnsOption = computed(() => options().columns);
+  const userColumns = computed(() => withDateColumns(columnsOption()));
+  const hasRowActions = computed(() => !!options().rowActions?.length);
+  // Built once: they depend on nothing, and the same column object is the same
+  // renderer to every row.
+  const selectionDef = selectionColumn<T>();
+  const actionsDef = actionsColumn<T>();
 
   const allColumns = computed(() => {
     const out: TableColumn<T>[] = [...userColumns()];
-    if (selectionMode() !== "none") out.unshift(selectionColumn<T>());
-    if (options().rowActions?.length) out.push(actionsColumn<T>());
+    if (selectionMode() !== "none") out.unshift(selectionDef);
+    if (hasRowActions()) out.push(actionsDef);
     return floorColumns(out, cellMetrics());
   });
 

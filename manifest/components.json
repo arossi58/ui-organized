@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-22T02:19:15.503Z",
+  "generatedAt": "2026-12-26T04:55:11.485Z",
   "components": [
     {
       "figmaComponentKey": "304b8c85089908426917afbd5488f1ac128ed1dd",
@@ -14876,6 +14876,12 @@
           "required": true
         },
         {
+          "name": "columnDefs",
+          "type": "readonly unknown[]",
+          "required": false,
+          "description": "The column definitions, by identity."
+        },
+        {
           "name": "columnLayout",
           "type": "string",
           "required": false,
@@ -14959,8 +14965,8 @@
         }
       ],
       "usageSnippet": "<TableRow absoluteIndex={/* number */} clickable={/* boolean */} editContext={/* TableEditContext<T> | null */} editing={/* boolean */} focusedCol={/* number | null */} index={/* number */} interactive={/* boolean */} primaryColumnId={/* string | undefined */} row={/* TableRowModel<T> */} selectable={/* boolean */} selected={/* boolean */} table={/* TableInstance<T> */} />",
-      "propSignatureHash": "sha256:507e642786d79565",
-      "lastSyncedAt": "2026-11-12T21:38:41.039Z",
+      "propSignatureHash": "sha256:3b60dba0f8db1f6b",
+      "lastSyncedAt": "2026-12-26T04:55:11.485Z",
       "status": "draft",
       "referencedTypes": {
         "TableEditContext": "{ row: T; rowId: string; columnId: string; value: unknown; setValue: (value: unknown) => void; commit: () => void; cancel: () => void; invalid: string | null; size: TableSize }",

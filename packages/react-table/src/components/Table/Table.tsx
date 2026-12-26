@@ -492,6 +492,7 @@ export function TableBody({ children }: TableBodyProps) {
           interactive={interactive}
           clickable={clickable}
           columnLayout={columnLayout}
+          columnDefs={table.options.columns}
           primaryColumnId={api.primaryColumnId}
           table={table}
           onFocusCell={focus.setCursor}
@@ -688,8 +689,9 @@ function TableRowBase<T extends RowData>({
  * the row changing. Everything the row needs arrives as a prop for exactly this
  * reason: a row that read the table from context would re-render on every state
  * change in the table, which is the case memoizing exists to avoid. That
- * includes the column layout: reordering, hiding or pinning a column changes
- * every row's cells and no row's identity.
+ * includes the column layout and the column definitions: reordering, hiding or
+ * pinning a column, or rebuilding one, changes every row's cells and no row's
+ * identity.
  */
 export const TableRow = memo(
   TableRowBase,
@@ -703,6 +705,7 @@ export const TableRow = memo(
     prev.editContext === next.editContext &&
     prev.interactive === next.interactive &&
     prev.columnLayout === next.columnLayout &&
+    prev.columnDefs === next.columnDefs &&
     prev.onActivate === next.onActivate,
 ) as typeof TableRowBase;
 
