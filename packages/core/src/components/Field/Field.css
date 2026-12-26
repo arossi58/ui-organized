@@ -308,3 +308,14 @@
   height: 100%;
   border-radius: 0;
 }
+
+/* ─── Forced colors ───────────────────────────────────────────────────────────
+   Windows high contrast repaints every background in Canvas, and the required
+   dot is nothing but one, so a required field looked optional. A system color
+   is left as written, so the dot takes CanvasText. */
+
+@media (forced-colors: active) {
+  .field__required {
+    background-color: CanvasText;
+  }
+}

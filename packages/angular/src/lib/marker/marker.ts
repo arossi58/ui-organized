@@ -37,6 +37,8 @@ export type { MarkerAlign, MarkerVariant };
     <span class="marker__label"><ng-content /></span
   ></span>`,
   host: {
+    // `align` is an input; left as an attribute it right-aligns a div's text (#293).
+    "[attr.align]": "null",
     "[class]": "hostClass()",
     "[attr.role]": "live() ? 'status' : null",
   },

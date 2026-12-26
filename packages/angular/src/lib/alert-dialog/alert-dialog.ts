@@ -38,7 +38,7 @@ import { UioDialogContext } from "../dialog/dialog-context.js";
 import { hideOthersFrom } from "../overlay/aria-hidden.js";
 import { pushLayer, removeLayer, type DismissibleLayer } from "../overlay/dismiss.js";
 import { flushNow } from "../overlay/flush.js";
-import { focusInside, restoreFocus } from "../overlay/focus.js";
+import { focusInside, restoreFocus, returnTarget } from "../overlay/focus.js";
 import {
   applySurfaceStacking,
   createSurface,
@@ -204,6 +204,8 @@ export class UioAlertDialog implements OnInit, OnDestroy {
   private trap?: FocusTrap;
   private restoreAria?: () => void;
   private opener: HTMLElement | null = null;
+  /** Where focus goes on close, taken on open. See `returnTarget`. */
+  private returnTo: HTMLElement | null = null;
   private applied = false;
 
   private readonly layer: DismissibleLayer = {
@@ -299,6 +301,7 @@ export class UioAlertDialog implements OnInit, OnDestroy {
 
   private applyOpen(): void {
     this.applied = true;
+    this.returnTo = returnTarget(this.opener, this.document);
     const ref = this.overlayRef;
     if (!ref) return;
     this.surfaceView?.detectChanges();
@@ -333,7 +336,8 @@ export class UioAlertDialog implements OnInit, OnDestroy {
     this.scrollBlock?.disable();
     this.surfaceView?.detectChanges();
     if (this.overlayRef) setSurfaceInteractive(this.overlayRef, false);
-    restoreFocus(this.opener);
+    restoreFocus(this.returnTo);
+    this.returnTo = null;
   }
 }
 

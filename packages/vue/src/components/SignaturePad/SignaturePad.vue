@@ -2,7 +2,7 @@
 import { computed, useAttrs } from "vue";
 import { SignaturePad as ArkSignaturePad } from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { signaturePadStyles } from "@ui-organized/core";
+import { OMIT_ARIA, signaturePadStyles } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
 import Button from "../Button/Button.vue";
 import FieldError from "../FieldError/FieldError.vue";
@@ -123,8 +123,17 @@ function onDrawEnd(details: {
       `as-child` so it inherits every interactive token instead of restating
       them. zag hides the trigger until there is something to clear, and that
       `hidden` rides across with the rest of the projected props.
+
+      Named by its label. zag's "clear signature" replaced it, which failed WCAG
+      2.5.3 (label in name) once `clearLabel` was anything but "Clear". An empty
+      label leaves the icon alone, and zag's name with it: an object, because
+      Vue drops an attribute bound to `undefined` rather than keeping Ark's.
     -->
-    <ArkSignaturePad.ClearTrigger v-if="showClear" as-child>
+    <ArkSignaturePad.ClearTrigger
+      v-if="showClear"
+      as-child
+      v-bind="clearLabel ? { 'aria-label': OMIT_ARIA } : {}"
+    >
       <Button intent="ghost" :size="size" type="button" :icon="glyph('refresh')">
         {{ clearLabel }}
       </Button>

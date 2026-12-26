@@ -2,9 +2,11 @@ import { Overlay } from "@angular/cdk/overlay";
 import { TemplatePortal } from "@angular/cdk/portal";
 import { FocusTrapFactory, type FocusTrap } from "@angular/cdk/a11y";
 import {
+  AfterContentInit,
   ApplicationRef,
   Component,
   DOCUMENT,
+  DestroyRef,
   Directive,
   ElementRef,
   EmbeddedViewRef,
@@ -14,15 +16,19 @@ import {
   TemplateRef,
   ViewChild,
   ViewContainerRef,
+  afterNextRender,
   booleanAttribute,
   computed,
   effect,
   inject,
   input,
   model,
+  signal,
   untracked,
   type Signal,
 } from "@angular/core";
+import { closeTriggerLabel } from "@ui-organized/core";
+import { nameFromContent, watchContentName } from "@ui-organized/core/content-name";
 import { UioPart, stateFlag } from "../part.js";
 import { focusClickedInSafari } from "../safari-focus.js";
 import { HostPresence } from "../host-presence.js";
@@ -366,23 +372,49 @@ export class UioPopoverDescription extends UioPart {
 /**
  * Closes the popover from inside it.
  *
- * `aria-label="close"` in Ark's own lower-case spelling, because Ark's
- * CloseTrigger supplies it and the popover facade does not override it — unlike
- * the Dialog's, which does and is therefore capitalised. Reproduced rather than
- * tidied: the two libraries render the same element.
+ * Named by its content, as the other three are: Ark's `aria-label="close"`
+ * replaced whatever the button said, so "Got it" answered only to "close"
+ * (WCAG 2.5.3). The label is dropped when the content names the button (any
+ * text, or a labelled icon), and kept, as "Close", when it names nothing (an
+ * icon alone). A caller's own `aria-label` always wins. See `closeTriggerLabel`.
+ *
+ * The text is read once the content is in place, before the first host binding
+ * is written, and then kept current by an observer.
  */
 @Directive({
   selector: "button[uioPopoverClose]",
   standalone: true,
   host: {
     type: "button",
-    "aria-label": "close",
+    "[attr.aria-label]": "label()",
     "[id]": "popover.popoverContext.partId('close')",
     "(click)": "popover.hide()",
   },
 })
-export class UioPopoverClose extends UioPart {
+export class UioPopoverClose extends UioPart implements AfterContentInit {
   readonly scope = "popover";
   readonly part = "close-trigger";
+  /** The caller's own name for the control, which replaces the one its text gives. */
+  readonly ariaLabel = input<string | undefined>(undefined, { alias: "aria-label" });
   protected readonly popover = inject(UioPopover);
+
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly contentName = signal<string | null>(null);
+  protected readonly label = computed(
+    () => this.ariaLabel() ?? closeTriggerLabel(this.contentName())["aria-label"] ?? null,
+  );
+
+  constructor() {
+    super();
+    const destroyRef = inject(DestroyRef);
+    // Read again and kept current from here, for text a child component
+    // rendered after the first read.
+    afterNextRender(() => {
+      destroyRef.onDestroy(watchContentName(this.host, (name) => this.contentName.set(name)));
+    });
+  }
+
+  ngAfterContentInit(): void {
+    this.contentName.set(nameFromContent(this.host));
+  }
 }

@@ -329,19 +329,27 @@
   visibility: hidden;
 }
 
-/* TAG_MORE_WIDTH in core, which fitTagCount reserves for it. */
+/* TAG_MORE_WIDTH in core, which fitTagCount reserves for it. As tall as the
+   chosen tags beside it, which their 24px remove buttons make. */
 .combobox-field__tag-more {
   box-sizing: border-box;
   min-width: 32px;
+  min-height: 24px;
   justify-content: center;
 }
 
+/* Never under 24px square, the minimum pointer target (WCAG 2.5.8): its 16px
+   icon and padding came to 20, between the text box and the chevron. A
+   pointer-accuracy constant, not a spacing step. */
 .combobox-field__clear {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
   align-self: center;
+  box-sizing: border-box;
+  min-inline-size: 24px;
+  min-block-size: 24px;
   padding: var(--spacing-space-005);
   border: 0;
   border-radius: var(--radius-interactive);

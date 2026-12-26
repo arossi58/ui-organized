@@ -66,6 +66,13 @@ export interface TableRowProps<T extends RowData> {
    * row memo re-renders when the columns change and the row does not.
    */
   columnLayout?: string;
+  /**
+   * The column definitions, by identity. Also never read: a rebuilt column (new
+   * cell metrics, a consumer's new `cell` renderer) changes every row's cells
+   * without changing any row, and a row that kept its old cells would keep
+   * rendering the old definitions.
+   */
+  columnDefs?: readonly unknown[];
   primaryColumnId: string | undefined;
   table: TableInstance<T>;
   onFocusCell: (cursor: GridCursor) => void;

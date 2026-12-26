@@ -126,3 +126,113 @@ describe("UioPopover", () => {
     fixture.destroy();
   });
 });
+
+/**
+ * The close control is named by its content (WCAG 2.5.3, Label in Name).
+ *
+ * It carried Ark's `aria-label="close"`, which *replaces* the name its text
+ * gives it: "Done" answered only to "close", so a voice-control user saying the
+ * word on the button reached nothing. The fixture above says "Close", the one
+ * text that label happens to contain, and so did the parity gate's. The other
+ * three libraries pin the same cases in their own Popover tests.
+ */
+@Component({
+  standalone: true,
+  imports: [UioPopover, UioPopoverClose],
+  template: `
+    <uio-popover>
+      @switch (shape) {
+        @case ("text") {
+          <button uioPopoverClose>Done</button>
+        }
+        @case ("icon") {
+          <button uioPopoverClose><svg aria-hidden="true"></svg></button>
+        }
+        @case ("hidden") {
+          <button uioPopoverClose><span aria-hidden="true">×</span></button>
+        }
+        @default {
+          <button uioPopoverClose></button>
+        }
+      }
+    </uio-popover>
+  `,
+})
+class CloseHost {
+  shape: "text" | "icon" | "hidden" | "empty" = "text";
+}
+
+/** Outside any control-flow block, so the query resolves before the first render. */
+@Component({
+  standalone: true,
+  imports: [UioPopover, UioPopoverClose],
+  template: `
+    <uio-popover>
+      <button uioPopoverClose>Done</button>
+    </uio-popover>
+  `,
+})
+class LabelledCloseHost {
+  @ViewChild(UioPopoverClose, { static: true }) close!: UioPopoverClose;
+}
+
+describe("UioPopoverClose name", () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+  });
+  afterEach(() => TestBed.resetTestingModule());
+
+  const render = async (shape: CloseHost["shape"]) => {
+    const fixture = TestBed.createComponent(CloseHost);
+    fixture.componentInstance.shape = shape;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const close = document.querySelector<HTMLElement>(
+      '[data-scope="popover"][data-part="close-trigger"]',
+    )!;
+    return { fixture, close };
+  };
+
+  it("is its own text, with no label to replace it", async () => {
+    const { fixture, close } = await render("text");
+    expect(close.textContent).toBe("Done");
+    expect(close.hasAttribute("aria-label")).toBe(false);
+    fixture.destroy();
+  });
+
+  it("is 'Close' when it shows no text, an icon alone", async () => {
+    const { fixture, close } = await render("icon");
+    expect(close.getAttribute("aria-label")).toBe("Close");
+    fixture.destroy();
+  });
+
+  it("is 'Close' when its only text is hidden from assistive technology", async () => {
+    const { fixture, close } = await render("hidden");
+    expect(close.getAttribute("aria-label")).toBe("Close");
+    fixture.destroy();
+  });
+
+  it("is the caller's own label when given one", () => {
+    const fixture = TestBed.createComponent(LabelledCloseHost);
+    // JIT never registers initializer-based inputs, so the alias is stood in
+    // for the way the rest of this package's specs do it. See `select.spec.ts`.
+    (fixture.componentInstance.close as unknown as Record<string, unknown>)["ariaLabel"] =
+      signal("Dismiss tips");
+    fixture.detectChanges();
+    const close = document.querySelector('[data-scope="popover"][data-part="close-trigger"]')!;
+    expect(close.getAttribute("aria-label")).toBe("Dismiss tips");
+    fixture.destroy();
+  });
+
+  it("follows its text when the text arrives after mount", async () => {
+    const { fixture, close } = await render("empty");
+    expect(close.getAttribute("aria-label")).toBe("Close");
+    close.append("Done");
+    // A MutationObserver reports on a microtask; the signal it sets schedules
+    // the host binding.
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+    expect(close.hasAttribute("aria-label")).toBe(false);
+    fixture.destroy();
+  });
+});

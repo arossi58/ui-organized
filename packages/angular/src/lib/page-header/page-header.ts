@@ -160,7 +160,12 @@ export class UioSectionHeaderActions {}
     </div>
     <ng-content select="[uioSectionHeaderActions]" />
   `,
-  host: { "[class]": "hostClass()", "[attr.title]": "null" },
+  host: {
+    // `align` is an input; left as an attribute it right-aligns a div's text (#293).
+    "[attr.align]": "null",
+    "[class]": "hostClass()",
+    "[attr.title]": "null",
+  },
 })
 export class UioSectionHeader {
   /** A word or two above the title naming the section's topic, such as "Pricing". */

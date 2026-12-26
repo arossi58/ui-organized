@@ -2,7 +2,12 @@ import { Clipboard as ArkClipboard } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { Button } from "../Button/index.js";
 import { Icon } from "../Icon/Icon.js";
-import { CONTROL_ICON_SIZE, clipboardStyles, type ControlSize } from "@ui-organized/core";
+import {
+  CONTROL_ICON_SIZE,
+  clipboardStyles,
+  clipboardTriggerLabel,
+  type ControlSize,
+} from "@ui-organized/core";
 import type { ClipboardProps } from "./Clipboard.types.js";
 import "@ui-organized/core/components/Clipboard/Clipboard.css";
 import { glyph } from "../../icons/glyph.js";
@@ -44,6 +49,11 @@ export function Clipboard({
       className={clsx(clipboardStyles({ size, variant }), className)}
       value={value}
       timeout={timeout}
+      // The trigger's accessible name is its visible label, not Ark's fixed
+      // "Copy to clipboard". See `clipboardTriggerLabel`.
+      translations={{
+        triggerLabel: (copied) => clipboardTriggerLabel(copied, copyLabel, copiedLabel),
+      }}
       onStatusChange={onStatusChange && ((details) => onStatusChange(details.copied))}
     >
       {label && <ArkClipboard.Label className="field__label">{label}</ArkClipboard.Label>}

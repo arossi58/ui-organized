@@ -629,3 +629,60 @@ describe("inline editing", () => {
     view.destroy();
   });
 });
+
+/**
+ * #279 and #282. A capped table over the threshold is the one that virtualizes,
+ * and it used to throw here: the store `createVirtualizer` returns has no
+ * `.current`. An uncapped one renders every row with no virtualizer at all.
+ */
+describe("virtualization", () => {
+  const many = (length: number): M[] =>
+    Array.from({ length }, (_, index) => ({ id: `v-${index}`, name: `Name ${index}` }));
+
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+
+  it("renders every row of an uncapped table, with no spacers", () => {
+    const view = render({ data: many(200) });
+    expect(view.rowIds()).toHaveLength(200);
+    expect(view.target.querySelector(".data-table__spacer")).toBeNull();
+    view.destroy();
+  });
+
+  it("virtualizes a capped table, and follows its row count", () => {
+    const props = $state({ data: many(200), maxHeight: 320 });
+    const target = document.createElement("div");
+    document.body.appendChild(target);
+    const app = mount(DataTable as never, {
+      target,
+      props: {
+        get data() {
+          return props.data;
+        },
+        get maxHeight() {
+          return props.maxHeight;
+        },
+        columns: COLUMNS,
+        label: "Members",
+        getRowId: (r: M) => r.id,
+      },
+    } as never);
+    flushSync();
+    const rendered = () => target.querySelectorAll("tbody tr[data-row-id]").length;
+    // jsdom lays nothing out, so the window is empty here; what matters is that
+    // it is a window, and that building it did not throw.
+    expect(rendered()).toBeLessThan(200);
+
+    // Under the threshold: every row, and the virtualizer's window gone.
+    props.data = many(20);
+    flushSync();
+    expect(rendered()).toBe(20);
+    expect(target.querySelector(".data-table__spacer")).toBeNull();
+
+    unmount(app);
+    target.remove();
+  });
+});

@@ -31,7 +31,7 @@ import { UioIcon } from "../icons/icon.js";
 import { hideOthersFrom } from "../overlay/aria-hidden.js";
 import { pushLayer, removeLayer, type DismissibleLayer } from "../overlay/dismiss.js";
 import { flushNow } from "../overlay/flush.js";
-import { focusInside, restoreFocus } from "../overlay/focus.js";
+import { focusInside, restoreFocus, returnTarget } from "../overlay/focus.js";
 import { applySurfaceStacking, createSurface, raiseSurface, setSurfaceInteractive } from "../overlay/surface.js";
 import { UioDialogContext } from "./dialog-context.js";
 import { glyph } from "../icons/glyph.js";
@@ -199,6 +199,8 @@ export class UioDialog implements OnInit, OnDestroy {
   private trap?: FocusTrap;
   private restoreAria?: () => void;
   private opener: HTMLElement | null = null;
+  /** Where focus goes on close, taken on open. See `returnTarget`. */
+  private returnTo: HTMLElement | null = null;
   /** What the DOM has actually been told, so the effect can see a transition. */
   private applied = false;
 
@@ -325,6 +327,7 @@ export class UioDialog implements OnInit, OnDestroy {
 
   private applyOpen(): void {
     this.applied = true;
+    this.returnTo = returnTarget(this.opener, this.document);
     const ref = this.overlayRef;
     if (!ref) return;
     this.surfaceView?.detectChanges();
@@ -359,7 +362,8 @@ export class UioDialog implements OnInit, OnDestroy {
     this.scrollBlock?.disable();
     this.surfaceView?.detectChanges();
     if (this.overlayRef) setSurfaceInteractive(this.overlayRef, false);
-    restoreFocus(this.opener);
+    restoreFocus(this.returnTo);
+    this.returnTo = null;
   }
 }
 

@@ -84,7 +84,7 @@
       },
       "default-ghost": {
         "$type": "color",
-        "$value": "{crimson.1100}"
+        "$value": "{crimson.900}"
       },
       "hover": {
         "$type": "color",

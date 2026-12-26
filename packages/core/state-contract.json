@@ -1144,17 +1144,22 @@
         "aria-current": [
           "page"
         ],
+        "data-compact": [],
         "data-state": [
           "open"
         ]
       },
       "classes": [
+        "pagination",
         "pagination__ellipsis",
         "pagination__ellipsis-menu",
         "pagination__list",
-        "pagination__page"
+        "pagination__page",
+        "pagination__status"
       ],
-      "runtime": []
+      "runtime": [
+        "--pagination-full-width"
+      ]
     },
     "PinInput": {
       "attributes": {
@@ -1243,6 +1248,7 @@
     },
     "Radio": {
       "attributes": {
+        "data-disabled": [],
         "data-focus-visible": [],
         "data-state": [
           "checked"
@@ -1525,6 +1531,7 @@
       "classes": [
         "steps",
         "steps--dotted",
+        "steps--horizontal",
         "steps--lg",
         "steps--numbered",
         "steps--sm",
@@ -1563,18 +1570,24 @@
     "Tabs": {
       "attributes": {
         "data-disabled": [],
-        "data-selected": []
+        "data-overflowing": [],
+        "data-selected": [],
+        "hidden": []
       },
       "classes": [
         "tabs",
         "tabs--bordered",
+        "tabs--horizontal",
         "tabs--pill",
         "tabs--small",
+        "tabs--underline",
         "tabs--vertical",
         "tabs__count",
+        "tabs__header",
         "tabs__list",
         "tabs__panel",
         "tabs__panels",
+        "tabs__scroll-button",
         "tabs__tab"
       ],
       "runtime": []

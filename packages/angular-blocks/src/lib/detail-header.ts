@@ -167,6 +167,10 @@ interface MetaEntry {
  */
 @Component({
   selector: "[uioDetailHeader]",
+  host: {
+    // `align` is an input; left as an attribute it right-aligns a div's text (#293).
+    "[attr.align]": "null",
+  },
   standalone: true,
   imports: [
     BlockCountdown,
@@ -275,7 +279,7 @@ interface MetaEntry {
               }
             </dl>
           }
-          @if (countdown() != null && clock.remaining() !== 0) {
+          @if (countdown() != null && !clock.ended()) {
             <div
               uioBlockCountdown
               class="block-detail-header__countdown"
@@ -283,7 +287,6 @@ interface MetaEntry {
               [clock]="clock"
               [size]="'lg'"
               [variant]="'boxed'"
-              (complete)="countdownComplete.emit()"
             ></div>
           }
           @if (actions()) {

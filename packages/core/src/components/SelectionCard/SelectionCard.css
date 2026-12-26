@@ -20,26 +20,51 @@
   margin-bottom: var(--spacing-space-01);
 }
 
+/* `columns` is a maximum. Every track is at least a 1/columns share of the row,
+   so no more than that many fit; and at least --selection-card-min, so a row
+   too narrow for that many cards holds fewer (on a phone, one card a row, or
+   two small ones) instead of squeezing the control out of each card. At or
+   above the minimum the tracks are the same equal shares as
+   `repeat(columns, minmax(0, 1fr))`, empty ones included; the 0.1px keeps
+   rounding from ever costing a column that fits exactly. The minimum is about
+   the narrowest card that still holds its padding, its control and a word
+   beside it, kept low so that only a row that would break gives up a column:
+   the small size's example on the docs site, three cards about 128px wide,
+   keeps all three. */
 .selection-card-group__items {
+  --selection-card-columns: 1;
+  --selection-card-gap: var(--spacing-space-03);
+  --selection-card-min: 8rem;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--spacing-space-03);
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(
+      max(
+        min(var(--selection-card-min), 100%),
+        (100% - (var(--selection-card-columns) - 1) * var(--selection-card-gap)) /
+          var(--selection-card-columns) - 0.1px
+      ),
+      1fr
+    )
+  );
+  gap: var(--selection-card-gap);
 }
 
 .selection-card-group--columns-2 .selection-card-group__items {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --selection-card-columns: 2;
 }
 
 .selection-card-group--columns-3 .selection-card-group__items {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  --selection-card-columns: 3;
 }
 
 .selection-card-group--columns-4 .selection-card-group__items {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  --selection-card-columns: 4;
 }
 
 .selection-card-group--sm .selection-card-group__items {
-  gap: var(--spacing-space-02);
+  --selection-card-gap: var(--spacing-space-02);
+  --selection-card-min: 6rem;
 }
 
 /* ─── Card ────────────────────────────────────────────────────────────────── */
