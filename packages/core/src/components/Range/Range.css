@@ -161,3 +161,41 @@
 .range--lg {
   gap: calc(var(--spacing-space-02) + var(--spacing-space-01));
 }
+
+/* ─── Forced colors ───────────────────────────────────────────────────────────
+   Windows high contrast repaints every background in Canvas, which erased the
+   rail and its fill. A system color is left as written, so the rail takes a
+   CanvasText edge (an inset outline, so it keeps its height) and the fill
+   Highlight. The thumb survives as a Canvas disc in a CanvasText border; the
+   error and focus states, which clear that border, keep it here. Disabled
+   takes GrayText throughout. */
+
+@media (forced-colors: active) {
+  .range__track {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .range__indicator {
+    background-color: Highlight;
+  }
+
+  .range__thumb,
+  .range__thumb:focus-visible,
+  .range__thumb:has(input:focus-visible),
+  .range[data-invalid] .range__thumb {
+    border-color: CanvasText;
+  }
+
+  .range[data-disabled] .range__track {
+    outline-color: GrayText;
+  }
+
+  .range[data-disabled] .range__indicator {
+    background-color: GrayText;
+  }
+
+  .range[data-disabled] .range__thumb {
+    border-color: GrayText;
+  }
+}

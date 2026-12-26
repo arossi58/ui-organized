@@ -76,3 +76,49 @@
   color: var(--color-content-primary);
   user-select: none;
 }
+
+/* ─── Forced colors ───────────────────────────────────────────────────────────
+   Windows high contrast repaints every background in Canvas, and the track
+   and the thumb are nothing but backgrounds, so the whole control vanished. A
+   system color is left as written: off is a CanvasText edge around a
+   CanvasText thumb, on is a Highlight track around a HighlightText one, and
+   disabled trades both for GrayText. The edge is a border, since the focus ring
+   is the track's outline; content-box keeps the thumb's geometry inside it
+   even under a page-wide border-box reset. */
+
+@media (forced-colors: active) {
+  .switch__track {
+    box-sizing: content-box;
+    border: 1px solid CanvasText;
+  }
+
+  .switch__thumb {
+    background-color: CanvasText;
+  }
+
+  .switch__track[data-state="checked"],
+  .switch__track:hover:not([data-disabled])[data-state="checked"] {
+    background-color: Highlight;
+    border-color: Highlight;
+  }
+
+  .switch__track[data-state="checked"] .switch__thumb {
+    background-color: HighlightText;
+  }
+
+  .switch__track[data-disabled] {
+    border-color: GrayText;
+  }
+
+  .switch__track[data-disabled] .switch__thumb {
+    background-color: GrayText;
+  }
+
+  .switch__track[data-disabled][data-state="checked"] {
+    background-color: GrayText;
+  }
+
+  .switch__track[data-disabled][data-state="checked"] .switch__thumb {
+    background-color: Canvas;
+  }
+}

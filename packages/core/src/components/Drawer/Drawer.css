@@ -182,3 +182,14 @@
     animation: drawer-fade-out 100ms ease-in both;
   }
 }
+
+/* ─── Forced colors ───────────────────────────────────────────────────────────
+   Windows high contrast repaints every background in Canvas, and the grabber
+   is nothing but one, so the drag affordance vanished. A system color is left
+   as written, so it takes CanvasText. */
+
+@media (forced-colors: active) {
+  .drawer__grabber-indicator {
+    background-color: CanvasText;
+  }
+}

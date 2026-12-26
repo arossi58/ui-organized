@@ -103,6 +103,27 @@
   }
 }
 
+/* ─── Forced colors ───────────────────────────────────────────────────────────
+   Windows high contrast repaints every background in Canvas, which erased the
+   track and the fill alike. A system color is left as written, so the track
+   takes a CanvasText edge and the fill takes Highlight, whatever its variant.
+   The edge is an inset outline, so the bar keeps its height. The circular
+   shape needs none of this: SVG strokes are not forced. */
+
+@media (forced-colors: active) {
+  .progress__track {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .progress__indicator,
+  .progress--success .progress__indicator,
+  .progress--warning .progress__indicator,
+  .progress--error .progress__indicator {
+    background-color: Highlight;
+  }
+}
+
 /* ─── Circular shape ──────────────────────────────────────────────────────────
    Same value and states as the bar, drawn as a ring.
 
