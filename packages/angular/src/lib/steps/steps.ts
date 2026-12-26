@@ -1,5 +1,21 @@
-import { Component, booleanAttribute, computed, input, model, output } from "@angular/core";
-import { stepsStyles, type ControlSize, type StepsVariants } from "@ui-organized/core";
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+  model,
+  output,
+} from "@angular/core";
+import {
+  followCurrentStep,
+  stepsStyles,
+  type ControlSize,
+  type StepsVariants,
+} from "@ui-organized/core";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { UioButton } from "../button/button.js";
@@ -282,6 +298,16 @@ export class UioSteps extends UioPart {
   protected readonly flag = stateFlag;
 
   private readonly machine = nextMachineId();
+
+  constructor() {
+    super();
+    // A horizontal row too wide for its container scrolls; keep the current
+    // step in view of it, on mount and whenever the step moves.
+    const host = inject<ElementRef<HTMLElement>>(ElementRef);
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => destroyRef.onDestroy(followCurrentStep(host.nativeElement)));
+  }
+
   protected get rootId(): string {
     return `${this.scope}:${this.machine}`;
   }

@@ -7,10 +7,11 @@
   all keep working, because they are table state rather than table markup.
 -->
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onMounted } from "vue";
 import { clsx } from "clsx";
-import { cardFieldOrder } from "@ui-organized/table-core";
+import { cardFieldOrder, hasHeightCap } from "@ui-organized/table-core";
 import { useTableContext } from "../../core/tableContext.js";
+import { warnVirtualWithoutCap } from "../../core/virtualCapWarning.js";
 import { TableEmpty } from "../TableStates/index.js";
 import TableCard from "./TableCard.vue";
 
@@ -23,6 +24,9 @@ const spacers = computed(() =>
   table.virtual.enabled.value ? table.virtual.spacers.value : { top: 0, bottom: 0 },
 );
 const cap = computed(() => table.options.maxHeight);
+onMounted(() =>
+  warnVirtualWithoutCap(table.virtual.virtualizer, table.options.virtual, hasHeightCap(cap.value)),
+);
 const style = computed(() =>
   cap.value === undefined
     ? undefined
@@ -58,13 +62,16 @@ const style = computed(() =>
       aria-hidden="true"
       :style="{ height: `${spacers.top}px` }"
     />
-    <TableCard
-      v-for="entry in renderRows"
-      :key="entry.row.id"
-      :row="entry.row"
-      :index="entry.index"
-      :fields="fields"
-    />
+    <template v-for="entry in renderRows" :key="entry.row.id">
+      <!-- The hole before a focused card kept rendered off screen (#285). -->
+      <li
+        v-if="entry.gapBefore > 0"
+        class="data-table__card-spacer"
+        aria-hidden="true"
+        :style="{ height: `${entry.gapBefore}px` }"
+      />
+      <TableCard :row="entry.row" :index="entry.index" :fields="fields" />
+    </template>
     <li
       v-if="spacers.bottom > 0"
       class="data-table__card-spacer"

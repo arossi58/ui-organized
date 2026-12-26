@@ -46,7 +46,7 @@ import {
   type TableState,
   type Updater,
 } from "@tanstack/angular-table";
-import { injectVirtualizer } from "@tanstack/angular-virtual";
+import { defaultRangeExtractor, injectVirtualizer, type Range } from "@tanstack/angular-virtual";
 import { injectDirection } from "@ui-organized/angular";
 import {
   CARD_HEIGHT,
@@ -83,6 +83,10 @@ import {
   operatorsFor,
   orderFilterableFields,
   overscanFor,
+  focusedRowIndex,
+  gapsBefore,
+  hasHeightCap,
+  rangeWithKept,
   primaryColumnId,
   rangeSelect,
   resolveMode,
@@ -511,7 +515,42 @@ export function createDataTable<T extends RowData>(
   );
 
   // ── Virtualization ────────────────────────────────────────────────────────
-  const virtualizing = computed(() => shouldVirtualize(rows().length, virtualOption()));
+  // Only a capped table virtualizes (#282): the option, or the `maxHeight` the
+  // viewport part reports through `virtual.setViewportCap`.
+  const viewportCap = signal<number | string | undefined>(undefined);
+  const virtualizing = computed(() =>
+    shouldVirtualize(
+      rows().length,
+      virtualOption(),
+      hasHeightCap(options().maxHeight, viewportCap()),
+    ),
+  );
+  // The row holding focus, kept rendered while it is scrolled away (#285).
+  // Tracked only while virtualizing, so a plain table does not rebuild its
+  // virtualizer options on every focus move between rows.
+  const keptRow = signal<number | null>(null);
+  const keepRow = (kept: number | null) => (range: Range) =>
+    rangeWithKept(defaultRangeExtractor(range), kept, range.count);
+  effect((onCleanup) => {
+    const viewport = viewportRef();
+    if (!viewport) return;
+    const onFocusIn = (event: FocusEvent) => {
+      if (untracked(virtualizing)) keptRow.set(focusedRowIndex(event.target, viewport));
+    };
+    // A microtask, so focus moving to another row reads as a move rather than a
+    // leave, and a window losing focus (which leaves `activeElement` alone)
+    // does not count as leaving.
+    const onFocusOut = () =>
+      queueMicrotask(() => {
+        if (!viewport.contains(viewport.ownerDocument.activeElement)) keptRow.set(null);
+      });
+    viewport.addEventListener("focusin", onFocusIn);
+    viewport.addEventListener("focusout", onFocusOut);
+    onCleanup(() => {
+      viewport.removeEventListener("focusin", onFocusIn);
+      viewport.removeEventListener("focusout", onFocusOut);
+    });
+  });
   // Always constructed — tearing a virtualizer down when a filter drops the row
   // count below the threshold would lose the scroll position. An idle one costs
   // one scroll listener.
@@ -527,6 +566,9 @@ export function createDataTable<T extends RowData>(
     // Rows are measured rather than trusted: the estimate is derived from
     // tokens, and a re-themed table would otherwise mis-position its content.
     measureElement: (element: HTMLElement) => element.getBoundingClientRect().height,
+    // Built in the factory, so a focus move re-reads it and TanStack recomputes
+    // its range with the kept row in it.
+    rangeExtractor: keepRow(keptRow()),
   }));
 
   const spacers = computed(() =>
@@ -536,18 +578,21 @@ export function createDataTable<T extends RowData>(
   );
 
   const renderRows = computed<RenderRow<T>[]>(() => {
-    const build = (row: TableRowModel<T>, index: number): RenderRow<T> => ({
+    const build = (row: TableRowModel<T>, index: number, gapBefore = 0): RenderRow<T> => ({
       row,
       index,
       // What `aria-rowindex` reports: where it sits in the whole dataset.
       absoluteIndex: index + rowOffset(),
+      gapBefore,
     });
-    if (!virtualizing()) return rows().map(build);
+    if (!virtualizing()) return rows().map((row, index) => build(row, index));
+    const items = virtualizer.getVirtualItems();
+    const gaps = gapsBefore(items);
     const out: RenderRow<T>[] = [];
-    for (const item of virtualizer.getVirtualItems()) {
+    items.forEach((item, i) => {
       const row = rows()[item.index];
-      if (row) out.push(build(row, item.index));
-    }
+      if (row) out.push(build(row, item.index, gaps[i]));
+    });
     return out;
   });
 
@@ -1215,7 +1260,12 @@ export function createDataTable<T extends RowData>(
         return cursor.row === rowIndex && cursor.col === colIndex;
       },
     },
-    virtual: { enabled: virtualizing, virtualizer, spacers },
+    virtual: {
+      enabled: virtualizing,
+      virtualizer,
+      spacers,
+      setViewportCap: (cap) => viewportCap.set(cap),
+    },
     scroll: { state: scrollState.asReadonly(), by: scrollBy },
     reorder: {
       mode: reorderMode,

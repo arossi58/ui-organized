@@ -108,6 +108,15 @@ describe("highlight navigation", () => {
     expect(moveHighlight(list(false, false), 0, -1)).toBe(1);
   });
 
+  it("stops at the ends without loop, a disabled last option included", () => {
+    // zag's loopFocus: false, the default for select and menu.
+    expect(moveHighlight(list(false, false), 1, 1, false)).toBe(1);
+    expect(moveHighlight(list(false, false), 0, -1, false)).toBe(0);
+    expect(moveHighlight(list(false, false, true), 1, 1, false)).toBe(1);
+    // Nothing highlighted still opens onto an end.
+    expect(moveHighlight(list(true, false, false), -1, 1, false)).toBe(1);
+  });
+
   it("stays put when there is nowhere to go", () => {
     // A menu whose actions are all unavailable is a real state, and -1 leaves
     // the highlight where it was rather than on something unchoosable.

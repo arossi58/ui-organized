@@ -18,7 +18,8 @@ import { defineConfig, devices } from "@playwright/test";
  */
 export default defineConfig({
   testDir: "./browser",
-  testMatch: "**/interaction.browser.spec.ts",
+  // The forms spec rides this gate: see the comment at the top of forms.browser.spec.ts.
+  testMatch: ["**/interaction.browser.spec.ts", "**/forms.browser.spec.ts"],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,

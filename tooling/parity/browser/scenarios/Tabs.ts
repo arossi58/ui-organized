@@ -6,6 +6,17 @@ const TABS = [
   { value: "three", label: "Three", content: "Third", disabled: true },
 ];
 
+/**
+ * Nine tabs, the eighth selected: a row a desktop fits and a phone does not.
+ * At this gate's 1280px the list fits and the scroll buttons stay hidden;
+ * `parity.browser.spec.ts` mounts the same scenario at 320px, where it scrolls.
+ */
+export const MANY_TABS = Array.from({ length: 9 }, (_, i) => ({
+  value: `t${i + 1}`,
+  label: `Tab number ${i + 1}`,
+  content: `Panel ${i + 1}`,
+}));
+
 const trigger = (value: string) => `${part("tabs", "trigger")}[data-value="${value}"]`;
 
 /**
@@ -46,6 +57,9 @@ const scenarios: BrowserScenario[] = [
         ],
       },
     },
+    // Wide enough to fit: the header carries no `data-overflowing` and both
+    // scroll buttons are `hidden`, in all four.
+    { name: "many tabs", props: { tabs: MANY_TABS, defaultValue: "t8" } },
     // Numeric values are coerced at the Zag boundary in every library, and the
     // ids built out of them have to come out the same on all four.
     {

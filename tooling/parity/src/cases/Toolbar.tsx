@@ -15,9 +15,13 @@ import type { ParitySpec } from "./spec.js";
  * and the guidance is to fill it with `Button`, `Input` and `Divider`. Button
  * and Divider have their own specs, so a failure here is the toolbar's.
  */
+/**
+ * `more` appends a button per label after Link: a toolbar wider than a phone,
+ * which the browser gate's narrow-screen check needs and no case here does.
+ */
 const spec: ParitySpec = {
   component: "Toolbar",
-  react: (p) => (
+  react: ({ more = [], ...p }) => (
     <RToolbar {...p}>
       <RToolbarGroup>
         <RButton intent="ghost" size="sm">Bold</RButton>
@@ -25,6 +29,11 @@ const spec: ParitySpec = {
       </RToolbarGroup>
       <RDivider orientation="vertical" />
       <RButton intent="ghost" size="sm">Link</RButton>
+      {(more as string[]).map((label) => (
+        <RButton key={label} intent="ghost" size="sm">
+          {label}
+        </RButton>
+      ))}
     </RToolbar>
   ),
   svelte: SvelteToolbarFixture as unknown as ComponentType<any>,
