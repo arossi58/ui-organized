@@ -4,9 +4,10 @@
 // too. jsdom is here for the last case alone, which has to *mount* the
 // component: it is the one built by hand out of `useImageCropper` and
 // `RootProvider` rather than by `ImageCropper.Root`, and a server render never
-// runs the effects or the reactivity graph that construction depends on.
-import { describe, it, expect, beforeAll } from "vitest";
-import { createApp, createSSRApp } from "vue";
+// runs the effects or the reactivity graph that construction depends on. The
+// `areaChange` cases at the end mount too, as only a mounted machine reports.
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
+import { createApp, createSSRApp, h, nextTick, reactive } from "vue";
 import { renderToString } from "vue/server-renderer";
 import ImageCropper from "./ImageCropper.vue";
 
@@ -121,5 +122,101 @@ describe("ImageCropper", () => {
 
     app.unmount();
     host.remove();
+  });
+});
+
+/**
+ * `areaChange` (#311): that it reaches the page, with zag's numbers, by core's
+ * rules. jsdom lays nothing out and loads no picture, so both are faked: the
+ * viewport measures 420 by 280 and the picture "loads" at 600 by 400, the
+ * parity fixture's. When the events come in a real browser, and that the four
+ * libraries agree, is the parity gate's; the rules themselves are core's
+ * `imageCropperArea.test.ts`.
+ */
+describe("ImageCropper areaChange", () => {
+  const original = HTMLElement.prototype.getBoundingClientRect;
+  beforeAll(() => {
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      if (!this.matches('[data-part="viewport"]')) return original.call(this);
+      const box = { x: 0, y: 0, left: 0, top: 0, right: 420, bottom: 280 };
+      return { ...box, width: 420, height: 280 } as DOMRect;
+    };
+  });
+  afterAll(() => {
+    HTMLElement.prototype.getBoundingClientRect = original;
+  });
+
+  const settle = async () => {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await nextTick();
+  };
+
+  function mount(props: { src: string; zoom?: number; onAreaChange: () => void }) {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const state = reactive({ ...props });
+    const app = createApp({ render: () => h(ImageCropper, state) });
+    app.mount(host);
+    const load = async () => {
+      const image = host.querySelector<HTMLImageElement>('[data-part="image"]')!;
+      Object.defineProperties(image, {
+        complete: { value: true },
+        naturalWidth: { value: 600 },
+        naturalHeight: { value: 400 },
+      });
+      image.dispatchEvent(new Event("load"));
+      await settle();
+    };
+    const press = async (key: string) => {
+      host
+        .querySelector('[data-part="selection"]')!
+        .dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+      await settle();
+    };
+    const done = () => {
+      app.unmount();
+      host.remove();
+    };
+    return { state, load, press, done };
+  }
+
+  const areas = (spy: ReturnType<typeof vi.fn>) => spy.mock.calls.map(([area]) => area);
+
+  it("emits nothing before the picture loads, then its area in the picture's pixels", async () => {
+    const onAreaChange = vi.fn();
+    const cropper = mount({ src: "/photo.png", onAreaChange });
+    await settle();
+    expect(onAreaChange).not.toHaveBeenCalled();
+    await cropper.load();
+    // The default crop, 336 by 224 at (42, 28) in the box, at 600 / 420.
+    expect(areas(onAreaChange)).toEqual([{ x: 60, y: 40, width: 480, height: 320 }]);
+    expect(typeof onAreaChange.mock.calls[0]![1]).toBe("function");
+    cropper.done();
+  });
+
+  it("emits each key press that moves the crop, and none that does not", async () => {
+    const onAreaChange = vi.fn();
+    const cropper = mount({ src: "/photo.png", onAreaChange });
+    await cropper.load();
+    await cropper.press("ArrowRight");
+    await cropper.press("Shift");
+    expect(areas(onAreaChange)).toEqual([
+      { x: 60, y: 40, width: 480, height: 320 },
+      { x: 61, y: 40, width: 480, height: 320 },
+    ]);
+    cropper.done();
+  });
+
+  it("emits a zoom the page set, about the crop's centre", async () => {
+    const onAreaChange = vi.fn();
+    const cropper = mount({ src: "/photo.png", zoom: 1, onAreaChange });
+    await cropper.load();
+    cropper.state.zoom = 2;
+    await settle();
+    expect(areas(onAreaChange)).toEqual([
+      { x: 60, y: 40, width: 480, height: 320 },
+      { x: 180, y: 120, width: 240, height: 160 },
+    ]);
+    cropper.done();
   });
 });

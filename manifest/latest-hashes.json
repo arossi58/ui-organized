@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T16:50:52.707Z",
+  "generatedAt": "2026-12-26T18:04:00.695Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts::ActivityFeed": "sha256:4352ce3473bec7c4",
@@ -140,7 +140,7 @@
     "packages/react/src/components/HoverCard/HoverCard.types.ts::HoverCardTrigger": "sha256:36a696a8661c284e",
     "packages/react/src/components/Icon/Icon.types.ts::Icon": "sha256:bef6759e7e844295",
     "packages/react/src/context/IconContext.tsx::IconProvider": "sha256:b4148665bd6f188b",
-    "packages/react/src/components/ImageCropper/ImageCropper.types.ts::ImageCropper": "sha256:58ea672733f9d66e",
+    "packages/react/src/components/ImageCropper/ImageCropper.types.ts::ImageCropper": "sha256:077c3338b1a161ae",
     "packages/react/src/components/Input/Input.types.ts::Input": "sha256:1a73cceef72037d9",
     "packages/react-blocks/src/components/Integrations/Integrations.types.ts::Integrations": "sha256:4ed1985efe4acb62",
     "packages/react/src/components/Item/Item.types.ts::Item": "sha256:361166fd44b90e6a",
@@ -10483,6 +10483,12 @@
         "required": false,
         "defaultValue": "1",
         "description": "Smallest zoom level."
+      },
+      {
+        "name": "onAreaChange",
+        "type": "(area: ImageCropperArea, getCroppedImage: GetCroppedImage) => void",
+        "required": false,
+        "description": "Called with the part of the picture the crop box holds, in the picture's own pixels, and `getCroppedImage` to draw it."
       },
       {
         "name": "onCropChange",
