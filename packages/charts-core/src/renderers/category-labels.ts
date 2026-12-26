@@ -46,3 +46,33 @@ export const SIDE_BY_SIDE_THINNING: LabelThinning = {
   tickTextHideOverlapping: true,
   tickTextAdaptiveSets: true,
 };
+
+/**
+ * The most ticks a category axis is given to choose its labels from.
+ *
+ * Unovis picks the labels that fit by trying every k-th subset of the ticks it
+ * is given, wrapping and measuring each label of each, and that search grows
+ * with the square of their count: a line chart of 5,000 categories took
+ * seconds to draw, most of it there. No axis has room for this many labels
+ * side by side, so a longer one is given an even subset of no more than this
+ * many, which Unovis thins further to the labels that fit.
+ */
+export const MAX_CATEGORY_TICKS = 200;
+
+/**
+ * The ticks a category axis of `count` categories is given, as positions from
+ * 0: every one, or, when the axis hides labels that collide and there are more
+ * than `max`, every s-th from the first, at the smallest stride that leaves no
+ * more than `max`.
+ *
+ * Stacked labels that all have room (see stackedLabelThinning) are never
+ * thinned, since a row's name is the only thing that says which row it is.
+ */
+export function categoryTicks(
+  count: number,
+  thinning: LabelThinning,
+  max = MAX_CATEGORY_TICKS,
+): number[] {
+  const stride = thinning.tickTextHideOverlapping && count > max ? Math.ceil(count / max) : 1;
+  return Array.from({ length: Math.ceil(count / stride) }, (_, i) => i * stride);
+}
