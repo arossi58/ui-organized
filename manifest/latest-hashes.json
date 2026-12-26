@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T04:57:23.399Z",
+  "generatedAt": "2026-12-26T05:03:02.916Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts::ActivityFeed": "sha256:4352ce3473bec7c4",
@@ -47,8 +47,8 @@
     "packages/react-blocks/src/components/Checkout/Checkout.types.ts::Checkout": "sha256:403967984ea16fb3",
     "packages/react/src/components/Chip/Chip.types.ts::Chip": "sha256:4cd111a1f868c3b9",
     "packages/react/src/components/Chip/Chip.types.ts::ChipSegment": "sha256:9ccd14beb2c04af9",
-    "packages/react/src/components/Clipboard/Clipboard.types.ts::Clipboard": "sha256:1f0e2a3c80b01679",
-    "packages/react/src/components/CodeBlock/CodeBlock.types.ts::CodeBlock": "sha256:41f8e66f42dc6965",
+    "packages/react/src/components/Clipboard/Clipboard.types.ts::Clipboard": "sha256:d8bc39aa136fd11e",
+    "packages/react/src/components/CodeBlock/CodeBlock.types.ts::CodeBlock": "sha256:35f7fe6a7362caaa",
     "packages/react/src/components/Collapsible/Collapsible.types.ts::Collapsible": "sha256:0ef3e7cc9393ef49",
     "packages/react/src/components/Collapsible/Collapsible.types.ts::CollapsibleContent": "sha256:36a696a8661c284e",
     "packages/react/src/components/Collapsible/Collapsible.types.ts::CollapsibleTrigger": "sha256:36a696a8661c284e",
@@ -4117,10 +4117,16 @@
         "description": "Accessible label text rendered above the control."
       },
       {
+        "name": "onCopyError",
+        "type": "(error: unknown) => void",
+        "required": false,
+        "description": "Called with the reason when a copy fails, such as a browser refusing clipboard access."
+      },
+      {
         "name": "onStatusChange",
         "type": "(copied: boolean) => void",
         "required": false,
-        "description": "Called when the copied state changes."
+        "description": "Called with `true` each time a copy succeeds."
       },
       {
         "name": "size",
@@ -4215,6 +4221,12 @@
         "type": "number | string",
         "required": false,
         "description": "Scroll the code past this height: a number of pixels, or any CSS length."
+      },
+      {
+        "name": "onCopyError",
+        "type": "(error: unknown) => void",
+        "required": false,
+        "description": "Called with the reason when a copy fails, such as a browser refusing clipboard access."
       },
       {
         "name": "title",

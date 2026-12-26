@@ -57,6 +57,11 @@
       "import": "./dist/content-name.mjs",
       "require": "./dist/content-name.js"
     },
+    "./clipboard": {
+      "types": "./dist/clipboard.d.ts",
+      "import": "./dist/clipboard.mjs",
+      "require": "./dist/clipboard.js"
+    },
     "./components/*": "./dist/components/*",
     "./typography.css": "./dist/typography.css",
     "./base.css": "./dist/base.css",

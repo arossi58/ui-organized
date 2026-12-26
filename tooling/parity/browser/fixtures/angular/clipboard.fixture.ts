@@ -3,11 +3,9 @@ import { UioClipboard } from "@ui-organized/angular";
 import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
 
 /**
- * Only the idle state is compared here. Clicking the trigger rejects in a
- * headless browser — no clipboard permission — and React leaves that rejection
- * unhandled, so a scenario that copied would fail the gate's page-error
- * assertion on React rather than on any port. The copied state is asserted in
- * `clipboard.spec.ts` instead.
+ * The copy scenarios stub `navigator.clipboard` before they click (see the
+ * `clipboard` step), so the copied and the refused states are compared here as
+ * well as the idle one.
  */
 @Component({
   selector: ANGULAR_ROOT,

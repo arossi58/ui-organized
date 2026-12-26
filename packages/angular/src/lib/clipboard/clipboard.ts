@@ -17,6 +17,7 @@ import {
   type ClipboardVariants,
   type ControlSize,
 } from "@ui-organized/core";
+import { createCopyStatus, type CopyCallbacks } from "@ui-organized/core/clipboard";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { UioButton } from "../button/button.js";
@@ -58,12 +59,12 @@ export type ClipboardVariant = NonNullable<ClipboardVariants["variant"]>;
  *
  * ── The copy itself ─────────────────────────────────────────────────────────
  *
- * The copied state is entered whether or not the write succeeds, exactly as the
- * machine does — a clipboard permission the page does not have is not something
- * the user can act on, and a button that appears to do nothing is worse than one
- * that lies. The rejection is *caught* here where React lets it reject
- * unhandled; that changes no DOM, and an unhandled rejection in a consumer's app
- * is noise they cannot silence.
+ * The copied state is entered only once the write succeeds. A refused write (a
+ * page without clipboard permission, an iframe without `clipboard-write`) keeps
+ * the trigger on `copyLabel` and goes to `copyError`, never to an unhandled
+ * rejection. The write and the state are `@ui-organized/core/clipboard`'s,
+ * shared with the other three libraries, which used to take zag's machine and
+ * say "Copied" whatever happened.
  */
 @Component({
   selector: "div[uioClipboard]",
@@ -102,6 +103,7 @@ export type ClipboardVariant = NonNullable<ClipboardVariants["variant"]>;
           [attr.value]="value()"
           [attr.data-copied]="flag(copied())"
           (focus)="selectAll($event)"
+          (copy)="status.copied(callbacks())"
         />
       }
       <!--
@@ -156,13 +158,16 @@ export class UioClipboard extends UioPart implements OnDestroy {
   readonly copiedLabel = input("Copied");
   /** Milliseconds the copied state stays visible. Ark's default is 3000. */
   readonly timeout = input(3000);
+  /** `true` each time a copy succeeds. */
   readonly statusChange = output<boolean>();
+  /** The reason a copy failed, such as a browser refusing clipboard access. */
+  readonly copyError = output<unknown>();
 
   private readonly machine = nextMachineId();
   private readonly document = inject(DOCUMENT);
-  private revert?: ReturnType<typeof setTimeout>;
 
   protected readonly copied = signal(false);
+  protected readonly status = createCopyStatus((copied) => this.copied.set(copied));
   protected readonly flag = stateFlag;
   protected readonly glyph = glyph;
   protected readonly iconSize = computed(() => CONTROL_ICON_SIZE[this.size() as ControlSize]);
@@ -193,7 +198,7 @@ export class UioClipboard extends UioPart implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    clearTimeout(this.revert);
+    this.status.destroy();
   }
 
   /** Focusing the value box selects it, so a keyboard user can copy manually. */
@@ -202,43 +207,14 @@ export class UioClipboard extends UioPart implements OnDestroy {
   }
 
   copy(): void {
-    void this.write(this.value());
-    this.copied.set(true);
-    this.statusChange.emit(true);
-    // Restarted rather than stacked: a second copy while the first is still
-    // showing must extend the state, not revert it early.
-    clearTimeout(this.revert);
-    this.revert = setTimeout(() => this.copied.set(false), this.timeout());
+    void this.status.copy(this.value(), this.callbacks(), this.document);
   }
 
-  /**
-   * The async clipboard where it exists, and a selected off-screen node where it
-   * does not — the same two paths zag takes, in the same order.
-   */
-  private async write(text: string): Promise<void> {
-    const view = this.document.defaultView;
-    try {
-      if (view?.navigator.clipboard?.writeText) {
-        await view.navigator.clipboard.writeText(text);
-        return;
-      }
-      const node = this.document.createElement("pre");
-      Object.assign(node.style, { width: "1px", height: "1px", position: "fixed", top: "5px" });
-      node.textContent = text;
-      this.document.body.appendChild(node);
-      const selection = view?.getSelection();
-      if (selection) {
-        selection.removeAllRanges();
-        const range = this.document.createRange();
-        range.selectNodeContents(node);
-        selection.addRange(range);
-        this.document.execCommand("copy");
-        selection.removeAllRanges();
-      }
-      node.remove();
-    } catch {
-      // A page without clipboard permission cannot be given one from here, and
-      // the state has already flipped — see the class comment.
-    }
+  protected callbacks(): CopyCallbacks {
+    return {
+      timeout: this.timeout(),
+      onStatusChange: (copied) => this.statusChange.emit(copied),
+      onCopyError: (error) => this.copyError.emit(error),
+    };
   }
 }

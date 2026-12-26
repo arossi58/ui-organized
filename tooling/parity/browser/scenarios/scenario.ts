@@ -78,6 +78,17 @@ export type Step =
    */
   | { do: "drag"; target: string; dy: number }
   /**
+   * Give the page a clipboard whose writes all succeed, or all fail the way a
+   * page without clipboard permission sees them (`NotAllowedError`). Run it
+   * before the step that copies.
+   *
+   * A headless page's own clipboard cannot be relied on either way: whether
+   * `writeText` resolves depends on the browser's permission state and on
+   * whether the page has focus, so the same click could copy on one machine
+   * and be refused on the next.
+   */
+  | { do: "clipboard"; writes: "succeed" | "fail" }
+  /**
    * Hand the component its props again, as deep copies (`structuredClone`),
    * without remounting it, and fail if that replaced a control or moved focus.
    *

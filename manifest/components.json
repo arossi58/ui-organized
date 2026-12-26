@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-26T04:57:23.399Z",
+  "generatedAt": "2026-12-26T05:03:02.916Z",
   "components": [
     {
       "figmaComponentKey": "304b8c85089908426917afbd5488f1ac128ed1dd",
@@ -17686,10 +17686,16 @@
           "description": "Accessible label text rendered above the control."
         },
         {
+          "name": "onCopyError",
+          "type": "(error: unknown) => void",
+          "required": false,
+          "description": "Called with the reason when a copy fails, such as a browser refusing clipboard access."
+        },
+        {
           "name": "onStatusChange",
           "type": "(copied: boolean) => void",
           "required": false,
-          "description": "Called when the copied state changes."
+          "description": "Called with `true` each time a copy succeeds."
         },
         {
           "name": "size",
@@ -17720,8 +17726,8 @@
         }
       ],
       "usageSnippet": "<Clipboard value={/* string */} />",
-      "propSignatureHash": "sha256:1f0e2a3c80b01679",
-      "lastSyncedAt": "2026-08-02T14:46:46.619Z",
+      "propSignatureHash": "sha256:d8bc39aa136fd11e",
+      "lastSyncedAt": "2026-12-26T05:03:02.916Z",
       "status": "draft"
     },
     {
@@ -17801,6 +17807,12 @@
           "description": "Scroll the code past this height: a number of pixels, or any CSS length."
         },
         {
+          "name": "onCopyError",
+          "type": "(error: unknown) => void",
+          "required": false,
+          "description": "Called with the reason when a copy fails, such as a browser refusing clipboard access."
+        },
+        {
           "name": "title",
           "type": "React.ReactNode",
           "required": false,
@@ -17824,8 +17836,8 @@
         }
       ],
       "usageSnippet": "<CodeBlock code={/* string */} />",
-      "propSignatureHash": "sha256:41f8e66f42dc6965",
-      "lastSyncedAt": "2026-11-26T13:45:39.535Z",
+      "propSignatureHash": "sha256:35f7fe6a7362caaa",
+      "lastSyncedAt": "2026-12-26T05:03:02.916Z",
       "status": "active",
       "referencedTypes": {
         "CodeHighlighter": "(code: string, language?: string) => string",

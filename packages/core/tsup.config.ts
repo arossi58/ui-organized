@@ -16,6 +16,7 @@ import { defineConfig } from "tsup";
  * - `chat`: the chat components' stick-to-bottom scrolling and auto-growing
  *   textarea.
  * - `content-name`: the name a close control's content gives it.
+ * - `clipboard`: copying text, and the copy button's copied state.
  *
  * `styles` exists only for its side effects: it imports every component
  * stylesheet in cascade order, so esbuild emits `dist/styles.css` as one
@@ -36,6 +37,7 @@ export default defineConfig((options) => ({
     "inline-scroll": "src/inlineScroll.ts",
     chat: "src/chat.ts",
     "content-name": "src/contentName.ts",
+    clipboard: "src/clipboard.ts",
     styles: "src/styles.ts",
   },
   format: ["esm", "cjs"],
@@ -47,6 +49,7 @@ export default defineConfig((options) => ({
       "inline-scroll": "src/inlineScroll.ts",
       chat: "src/chat.ts",
       "content-name": "src/contentName.ts",
+      clipboard: "src/clipboard.ts",
     },
   },
   splitting: false,

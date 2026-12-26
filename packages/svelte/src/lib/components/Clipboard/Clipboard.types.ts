@@ -23,7 +23,12 @@ export interface ClipboardProps {
    * Defaults to 3000.
    */
   timeout?: number;
-  /** Called when the copied state changes. */
+  /** Called with `true` each time a copy succeeds. */
   onStatusChange?: (copied: boolean) => void;
+  /**
+   * Called with the reason when a copy fails, such as a browser refusing
+   * clipboard access. The trigger stays on `copyLabel`.
+   */
+  onCopyError?: (error: unknown) => void;
   class?: string;
 }
