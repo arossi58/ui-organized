@@ -12,7 +12,9 @@
   import "@ui-organized/core/components/Input/Input.css";
   import "@ui-organized/core/components/Input/InputAffix.css";
   import { glyph } from "../../icons/glyph.js";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
+  import { formReset } from "../../internal/formReset.svelte.js";
+  import { setNativeInputValue } from "../DateField/setNativeInputValue.js";
   import { trackFocusModality } from "@ui-organized/core/focus-modality";
   import { keptValue } from "../../internal/kept.svelte.js";
 
@@ -48,6 +50,17 @@
   // can just be derived — no second copy to keep in step.
   const hasValue = $derived(String((kept.current ?? defaultValue) ?? "").length > 0);
   const showClear = $derived(clearable && hasValue && !disabled);
+
+  // A form reset brings back the starting text, the value at mount if
+  // controlled, typed in as an edit would be, so `bind:value` and `oninput`
+  // both hear of it (see formReset).
+  const start = untrack(() => String((value ?? defaultValue) ?? ""));
+  formReset(
+    () => inputEl,
+    () => {
+      if (inputEl && inputEl.value !== start) setNativeInputValue(inputEl, start);
+    },
+  );
 
   function clear() {
     if (inputEl) {

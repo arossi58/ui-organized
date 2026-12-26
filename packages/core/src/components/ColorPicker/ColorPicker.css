@@ -442,3 +442,21 @@
   /* 1px hairline keeps a white swatch visible against a white popup. */
   border: 1px solid var(--color-border-secondary);
 }
+
+/* ─── Forced colors ───────────────────────────────────────────────────────────
+   Windows high contrast repaints every background in Canvas, and a swatch's
+   background is the color it offers, so every swatch went blank. Swatches opt
+   out of forcing to keep it, as zag already makes the area and the channel
+   sliders do. Opting out also unforces the swatch's own edge, so that is set
+   to CanvasText by hand. */
+
+@media (forced-colors: active) {
+  .color-picker__swatch,
+  .color-picker__value-swatch {
+    forced-color-adjust: none;
+  }
+
+  .color-picker__swatch {
+    border-color: CanvasText;
+  }
+}

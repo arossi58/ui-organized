@@ -2,10 +2,11 @@
 import { computed, useAttrs, useId, onMounted } from "vue";
 import { NumberInput, Field } from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { CONTROL_ICON_SIZE, numberFieldStyles } from "@ui-organized/core";
+import { CONTROL_ICON_SIZE, numberFieldStyles, numberFormValue } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
 import Icon from "../Icon/Icon.vue";
 import FieldError from "../FieldError/FieldError.vue";
+import NumberFieldInput from "./NumberFieldInput.vue";
 import type { NumberFieldProps } from "./NumberField.types.js";
 // The shared field chrome, ahead of this component's own sheet, which may override it.
 import "@ui-organized/core/components/Field/Field.css";
@@ -25,6 +26,7 @@ const props = withDefaults(defineProps<NumberFieldProps>(), {
   disabled: undefined,
   readOnly: undefined,
   required: undefined,
+  formValue: "text",
 });
 const emit = defineEmits<{
   "update:modelValue": [value: number | null];
@@ -71,7 +73,7 @@ const numberInputProps = computed(() =>
     disabled: props.disabled,
     readOnly: props.readOnly,
     required: props.required,
-    name: props.name,
+    name: props.formValue === "data" ? undefined : props.name,
   }),
 );
 
@@ -104,11 +106,20 @@ function onValueChange(details: { value: string; valueAsNumber: number }) {
         <NumberInput.DecrementTrigger class="number-field__stepper" aria-label="Decrease">
           <Icon :name="glyph('minus')" :size="CONTROL_ICON_SIZE[size]" />
         </NumberInput.DecrementTrigger>
-        <NumberInput.Input class="field__control number-field__input" :placeholder="placeholder" />
+        <NumberFieldInput class="field__control number-field__input" :placeholder="placeholder" />
         <NumberInput.IncrementTrigger class="number-field__stepper" aria-label="Increase">
           <Icon :name="glyph('plus')" :size="CONTROL_ICON_SIZE[size]" />
         </NumberInput.IncrementTrigger>
       </NumberInput.Control>
+      <!-- The field keeps `required`; the number goes in its own entry. -->
+      <NumberInput.Context v-if="formValue === 'data' && name" v-slot="api">
+        <input
+          type="hidden"
+          :name="name"
+          :value="numberFormValue(api.valueAsNumber)"
+          :disabled="disabled"
+        />
+      </NumberInput.Context>
     </NumberInput.Root>
     <Field.HelperText v-if="helperText && !isInvalid" class="field__description">
       {{ helperText }}

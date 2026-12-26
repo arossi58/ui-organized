@@ -1,8 +1,10 @@
-import { AngleSlider as ArkAngleSlider } from "@ark-ui/react";
+import { useRef } from "react";
+import { AngleSlider as ArkAngleSlider, useAngleSliderContext } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { FieldError } from "../FieldError/index.js";
 import { angleSliderStyles } from "@ui-organized/core";
 import type { AngleSliderProps } from "./AngleSlider.types.js";
+import { MachineReset, useStartingValue } from "../../utils/useFormReset.js";
 import "@ui-organized/core/components/AngleSlider/AngleSlider.css";
 
 export function AngleSlider({
@@ -24,9 +26,12 @@ export function AngleSlider({
 }: AngleSliderProps) {
   const isInvalid = !!error;
   const errorMessage = typeof error === "string" ? error : undefined;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const start = useStartingValue(value, defaultValue) ?? 0;
 
   return (
     <ArkAngleSlider.Root
+      ref={rootRef}
       className={clsx(angleSliderStyles({ size }), className)}
       value={value}
       defaultValue={defaultValue}
@@ -68,7 +73,15 @@ export function AngleSlider({
       </ArkAngleSlider.Control>
       {helperText && !isInvalid && <span className="field__description">{helperText}</span>}
       {isInvalid && errorMessage && <FieldError>{errorMessage}</FieldError>}
-      <ArkAngleSlider.HiddenInput />
+      {/* zag's hidden input leaves `disabled` off, so a disabled one was still sent (#323). */}
+      <ArkAngleSlider.HiddenInput disabled={disabled} />
+      <MachineReset
+        useApi={useAngleSliderContext}
+        root={rootRef}
+        onReset={(api) => {
+          if (api.value !== start) api.setValue(start);
+        }}
+      />
     </ArkAngleSlider.Root>
   );
 }

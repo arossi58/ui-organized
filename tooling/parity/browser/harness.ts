@@ -68,12 +68,72 @@ export function registerSettle(settle: () => Promise<unknown>): void {
   (window as ParityWindow).__paritySettle = settle;
 }
 
+/**
+ * How a page hands its mounted fixture the props again, as deep copies,
+ * without remounting it: a `copyProps` step (see scenario.ts).
+ *
+ * A refetch, or a parent rebuilding its arrays, gives a component equal data
+ * in new objects. Each library updates what it already rendered in its own
+ * way, so each page registers its own: React renders the tree again, Svelte
+ * and Vue swap a reactive props object, Angular writes the copy into the
+ * object its fixture reads and runs change detection. The copy is made here,
+ * so all four get the same one.
+ */
+export function registerCopyProps(
+  props: Record<string, unknown>,
+  resupply: (next: Record<string, unknown>) => unknown,
+): void {
+  let current = props;
+  (window as ParityWindow).__parityCopyProps = async () => {
+    current = structuredClone(current);
+    await resupply(current);
+  };
+}
+
 export interface ParityWindow extends Window {
   __paritySettle?: () => Promise<unknown>;
+  __parityCopyProps?: () => Promise<void>;
+  /** How many times the form wrapper's submit went through; see `wrapInForm`. */
+  __paritySubmits?: number;
 }
 
 export function mountPoint(): HTMLElement {
   const el = document.getElementById("mount");
   if (!el) throw new Error("parity harness: #mount is missing");
+  if (new URLSearchParams(location.search).has("form")) wrapInForm(el);
   return el;
+}
+
+/**
+ * `?form` puts the mount inside a real `<form>` with a Submit and a Reset button
+ * after it, for the forms spec (`forms.browser.spec.ts`).
+ *
+ * The buttons sit outside `#mount`, so nothing the other specs capture changes,
+ * and they are plain buttons rather than any library's, so all four libraries
+ * are measured against the same form. A submit that gets past the browser's
+ * validation is counted and cancelled: the page has to stay put for the spec to
+ * read what the form would have sent.
+ */
+function wrapInForm(mount: HTMLElement): void {
+  if (mount.parentElement?.id === "parity-form") return;
+  const form = document.createElement("form");
+  form.id = "parity-form";
+  mount.replaceWith(form);
+  form.append(mount);
+  for (const [type, label] of [
+    ["submit", "Submit"],
+    ["reset", "Reset"],
+  ] as const) {
+    const button = document.createElement("button");
+    button.type = type;
+    button.id = `parity-${type}`;
+    button.textContent = label;
+    form.append(button);
+  }
+  const win = window as ParityWindow;
+  win.__paritySubmits = 0;
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    win.__paritySubmits = (win.__paritySubmits ?? 0) + 1;
+  });
 }

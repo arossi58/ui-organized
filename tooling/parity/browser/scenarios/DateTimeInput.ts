@@ -1,3 +1,4 @@
+import type { FormScenario } from "./scenario.js";
 import { openViaTrigger, part, type BrowserScenario } from "./scenario.js";
 
 /**
@@ -73,3 +74,24 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+/**
+ * Reset brings back the starting value and shows it (#320): the form's own
+ * Reset button, after the value was changed, must leave the component showing
+ * and sending what it started with.
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "DateTimeInput",
+    name: "changed, then reset",
+    props: { label: "Starts at", name: "starts", defaultValue: "2024-03-15T09:30", ...YEARS },
+    steps: [
+      { do: "fill", target: 'input[name="starts"]', text: "2024-04-01T10:00" },
+      { do: "reset" },
+    ],
+    expect: {
+      entries: [["starts", "2024-03-15T09:30"]],
+      shows: [{ selector: 'input[name="starts"]', value: "2024-03-15T09:30" }],
+    },
+  },
+];

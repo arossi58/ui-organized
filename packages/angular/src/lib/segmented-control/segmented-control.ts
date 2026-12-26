@@ -22,6 +22,7 @@ import { UioIcon } from "../icons/icon.js";
 import { flushNow } from "../overlay/flush.js";
 import type { IconGlyph } from "../icons/glyph.js";
 import type { IconName } from "../icons/icon.js";
+import { formReset } from "../form-reset.js";
 
 export type SegmentedControlSize = NonNullable<SegmentedControlVariants["size"]>;
 
@@ -330,6 +331,24 @@ export class UioSegmentedControl extends UioPart implements ControlValueAccessor
     this.onChange(next);
     flushNow(this.appRef);
   }
+
+  /**
+   * A form reset brings back the starting choice and reports it, as a click
+   * would. Unset, that is the first item, which is what the control showed.
+   */
+  protected readonly formResetTracker = formReset(
+    () => this.value(),
+    (start) => {
+      if (start !== undefined) return this.select(start);
+      const before = this.selectedValue();
+      this.value.set(undefined);
+      const after = this.selectedValue();
+      if (after === undefined || after === before) return;
+      this.valueChange.emit(after);
+      this.onChange(after);
+      flushNow(this.appRef);
+    },
+  );
 
   /**
    * The checked segment's box, relative to the control.

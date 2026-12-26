@@ -16,6 +16,7 @@ import { focusClickedInSafari } from "../safari-focus.js";
 import { VISUALLY_HIDDEN_INPUT, nextMachineId } from "../part-ids.js";
 import { UioIcon, type IconName } from "../icons/icon.js";
 import { glyph, type IconGlyph } from "../icons/glyph.js";
+import { formReset } from "../form-reset.js";
 
 export interface SelectionCardOption {
   value: string;
@@ -245,6 +246,21 @@ export class UioRadioCardGroup implements ControlValueAccessor {
     this.valueChange.emit(next);
     this.onChange(next);
   }
+
+  /**
+   * A form reset brings back the starting choice and reports it, as a click
+   * would. Back to no choice, a form control hears `null`, and there is no
+   * `valueChange`, as in the other three libraries.
+   */
+  protected readonly formResetTracker = formReset(
+    () => this.value(),
+    (start) => {
+      if (this.value() === start) return;
+      if (start !== undefined) return this.select(start);
+      this.value.set(undefined);
+      (this.onChange as (value: string | null) => void)(null);
+    },
+  );
 
   writeValue(value: string | null): void {
     this.value.set(value ?? undefined);

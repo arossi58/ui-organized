@@ -25,7 +25,13 @@ import {
   untracked,
 } from "@angular/core";
 import { clsx } from "clsx";
-import { dividerStyles } from "@ui-organized/core";
+import {
+  createTypeaheadState,
+  dividerStyles,
+  isTypeaheadKey,
+  isTypingAhead,
+  typeahead,
+} from "@ui-organized/core";
 import { UioPart } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { HostPresence } from "../host-presence.js";
@@ -33,7 +39,7 @@ import { UioIcon } from "../icons/icon.js";
 import { anchoredPositions } from "../overlay/anchor.js";
 import { pushLayer, removeLayer, type DismissibleLayer } from "../overlay/dismiss.js";
 import { flushNow } from "../overlay/flush.js";
-import { restoreFocus } from "../overlay/focus.js";
+import { focusLeftWith, restoreFocus } from "../overlay/focus.js";
 import { inDomOrder, moveHighlight } from "../overlay/roving.js";
 import { applySurfaceStacking, raiseSurface, setSurfaceInteractive } from "../overlay/surface.js";
 import { PointerSurface, type AnchorPoint } from "./pointer-surface.js";
@@ -91,7 +97,8 @@ interface ContextMenuItemHandle {
  * Focus, dismissal and the highlight are `UioMenu`'s story, written up there:
  * DOM focus stays on the `role="menu"` element and the highlighted item is
  * *named* with `aria-activedescendant`, which is what the shared stylesheet's
- * `[data-highlighted]` rules read.
+ * `[data-highlighted]` rules read. So are the keys, being the same machine's:
+ * arrows that stop at the ends, and type-ahead.
  */
 @Component({
   selector: "uio-context-menu",
@@ -162,6 +169,8 @@ export class UioContextMenu implements OnInit, OnDestroy {
   /** Where the next open should place the surface, set by the right-click. */
   private pending: AnchorPoint | null = null;
   private applied = false;
+  /** The type-ahead search in progress, if any; see `UioMenu`. */
+  private readonly search = createTypeaheadState();
 
   private readonly layer: DismissibleLayer = {
     surface: () => this.contentElement(),
@@ -184,17 +193,31 @@ export class UioContextMenu implements OnInit, OnDestroy {
     });
     effect(() => {
       // `bottom-start` is zag's placement for a context menu: the menu hangs
-      // down and to the right of the cursor, and flips when there is no room.
-      const candidates = anchoredPositions("bottom", "start", this.sideOffset(), this.alignOffset());
+      // down and to the right of the cursor. Out of room, floating-ui tries the
+      // other alignment before the other side, so near the right edge the menu
+      // hangs down and to the left (`bottom-end`) rather than moving beside the
+      // cursor (#288).
+      const candidates = this.candidates();
       untracked(() => this.pointer.setCandidates(candidates));
     });
   }
 
+  /**
+   * floating-ui's `flip()` as zag configures it never moves a surface to a
+   * perpendicular side, so the menu hangs below or above the cursor and never
+   * beside it. The sides are dropped rather than left last: with none of the
+   * four fitting, the CDK takes the one most on screen, which could be a side.
+   * It then pushes that one back on screen, which is floating-ui's `shift()`.
+   */
+  private candidates() {
+    return anchoredPositions("bottom", "start", this.sideOffset(), this.alignOffset(), {
+      flipAlignment: true,
+    }).filter(({ placement }) => /^(top|bottom)/.test(placement));
+  }
+
   /** `ngOnInit`, not `ngAfterViewInit` — see `UioMenu` for the ordering. */
   ngOnInit(): void {
-    const ref = this.pointer.create(
-      anchoredPositions("bottom", "start", this.sideOffset(), this.alignOffset()),
-    );
+    const ref = this.pointer.create(this.candidates());
     this.surfaceView = ref.attach(
       new TemplatePortal(this.surface, this.anchor),
     ) as EmbeddedViewRef<unknown>;
@@ -263,6 +286,12 @@ export class UioContextMenu implements OnInit, OnDestroy {
   }
 
   choose(value: string): void {
+    // Focus goes back before the choice is reported, not once the menu has
+    // closed: a handler that opens a dialog takes what has focus as where to
+    // return it (see `returnTarget`), and the item it is on is about to be
+    // hidden (#327). zag reports first and refocuses in a microtask, which
+    // works there only because an Ark dialog starts its trap a frame later.
+    restoreFocus(this.trigger);
     this.select.emit(value);
     this.hide();
   }
@@ -318,7 +347,7 @@ export class UioContextMenu implements OnInit, OnDestroy {
     this.surfaceView?.detectChanges();
     const ref = this.pointer.overlayRef;
     if (ref) setSurfaceInteractive(ref, false);
-    restoreFocus(this.trigger);
+    if (focusLeftWith(this.contentElement(), this.document)) restoreFocus(this.trigger);
   }
 
   private ordered(): ContextMenuItemHandle[] {
@@ -330,25 +359,27 @@ export class UioContextMenu implements OnInit, OnDestroy {
     const navigable = items.map((item) => ({ disabled: item.disabled() }));
     const current = items.findIndex((item) => item.value() === this.highlighted());
 
-    const move = (step: number) => {
-      const next = items[moveHighlight(navigable, current, step)];
+    // `from` is where the walk starts: the highlight for an arrow, and -1
+    // ("nothing yet") for Home and End. No wrap: zag's menu `loopFocus` is off.
+    const move = (from: number, step: number) => {
+      const next = items[moveHighlight(navigable, from, step, false)];
       if (next) this.highlighted.set(next.value());
       event.preventDefault();
     };
 
     switch (event.key) {
       case "ArrowDown":
-        return move(1);
+        return move(current, 1);
       case "ArrowUp":
-        return move(-1);
+        return move(current, -1);
       case "Home":
-        this.highlighted.set(null);
-        return move(1);
+        return move(-1, 1);
       case "End":
-        this.highlighted.set(null);
-        return move(-1);
+        return move(-1, -1);
       case "Enter":
       case " ": {
+        // Space chooses as Enter does unless a search is in progress.
+        if (event.key === " " && isTypingAhead(this.search)) return this.highlightMatch(event);
         const item = items[current];
         if (!item) return;
         event.preventDefault();
@@ -361,9 +392,28 @@ export class UioContextMenu implements OnInit, OnDestroy {
         this.hide();
         return;
       default:
+        if (isTypeaheadKey(event, { alt: false })) this.highlightMatch(event);
         return;
     }
   }
+
+  /** Type-ahead over the enabled items, as `UioMenu` does it. */
+  private highlightMatch(event: KeyboardEvent): void {
+    event.preventDefault();
+    const items = this.ordered().filter((item) => !item.disabled());
+    const match = typeahead(this.search, event.key, {
+      items,
+      current: items.findIndex((item) => item.value() === this.highlighted()),
+      text: itemText,
+      match: "dom",
+    });
+    if (match) this.highlighted.set(match.value());
+  }
+}
+
+/** What type-ahead reads off an item: zag's `data-valuetext`, else its text. */
+function itemText(item: { readonly element: HTMLElement }): string {
+  return item.element.dataset["valuetext"] ?? item.element.textContent ?? "";
 }
 
 /**
@@ -620,6 +670,8 @@ export class UioContextMenuGroupLabel extends UioPart {
     "[id]": "menu.itemId(itemValue())",
     "[attr.data-ownedby]": "menu.partId('content')",
     "[attr.data-value]": "itemValue()",
+    // Ark's option items carry their value as the text type-ahead finds them by.
+    "[attr.data-valuetext]": "itemValue()",
     "[attr.aria-checked]": "checked()",
     "[attr.aria-disabled]": "disabled() ? 'true' : null",
     "(click)": "toggle()",
@@ -739,6 +791,7 @@ export class UioContextMenuRadioGroup extends UioPart {
     "[id]": "menu.itemId(value())",
     "[attr.data-ownedby]": "menu.partId('content')",
     "[attr.data-value]": "value()",
+    "[attr.data-valuetext]": "value()",
     "[attr.aria-checked]": "isChecked()",
     "[attr.aria-disabled]": "disabled() ? 'true' : null",
     "(click)": "choose()",

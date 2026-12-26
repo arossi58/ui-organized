@@ -1,4 +1,4 @@
-import { part, staticScenarios, type BrowserScenario } from "./scenario.js";
+import { part, staticScenarios, type BrowserScenario, type FormScenario } from "./scenario.js";
 
 const SIZES = ["sm", "md", "lg"] as const;
 const INCREMENT = part("number-input", "increment-trigger");
@@ -80,3 +80,84 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+const PRICE = { style: "currency", currency: "USD" };
+
+/** A formatted NumberField sends its display text by default, and the number with `formValue="data"`. */
+export const forms: FormScenario[] = [
+  {
+    component: "NumberField",
+    name: "currency, as text",
+    props: { name: "price", label: "Price", format: PRICE, defaultValue: 1299.5 },
+    steps: [],
+    expect: { entries: [["price", "$1,299.50"]] },
+  },
+  {
+    component: "NumberField",
+    name: "currency, as data",
+    props: {
+      name: "price",
+      label: "Price",
+      format: PRICE,
+      defaultValue: 1299.5,
+      formValue: "data",
+    },
+    steps: [],
+    expect: { entries: [["price", "1299.5"]] },
+  },
+  {
+    component: "NumberField",
+    name: "empty, as data",
+    props: { name: "price", label: "Price", format: PRICE, formValue: "data" },
+    steps: [],
+    expect: { entries: [["price", ""]] },
+  },
+  {
+    component: "NumberField",
+    name: "stepped up, as data",
+    props: { name: "qty", label: "Quantity", defaultValue: 2, formValue: "data" },
+    steps: [{ do: "click", target: "[data-part=increment-trigger]" }],
+    expect: { entries: [["qty", "3"]] },
+  },
+  {
+    component: "NumberField",
+    name: "required and empty, as data, submitted",
+    props: { name: "price", label: "Price", required: true, formValue: "data" },
+    steps: [{ do: "submit" }],
+    expect: { entries: [["price", ""]], valid: false, submitted: 0, reportable: true },
+  },
+  {
+    component: "NumberField",
+    // #306: Vue reformatted the text after every key, so with a currency format
+    // the next digits landed after the decimals and "2000" became "$2.00".
+    name: "currency format, retyped",
+    props: {
+      label: "Budget",
+      name: "budget",
+      defaultValue: 1299.5,
+      format: { style: "currency", currency: "USD" },
+    },
+    steps: [
+      { do: "click", target: part("number-input", "input") },
+      { do: "press", key: "ControlOrMeta+a" },
+      { do: "type", text: "2000" },
+      { do: "press", key: "Tab" },
+    ],
+    expect: {
+      entries: [["budget", "$2,000.00"]],
+      shows: [{ selector: part("number-input", "input"), value: "$2,000.00" }],
+    },
+  },
+  // Reset brings back the starting value and shows it (#320).
+  {
+    component: "NumberField",
+    name: "changed, then reset",
+    props: { name: "qty", label: "Quantity", defaultValue: 3 },
+    steps: [
+      { do: "fill", target: '[data-part="input"]', text: "7" },
+      { do: "press", key: "Tab" },
+      { do: "reset" },
+    ],
+    expect: { entries: [["qty", "3"]], shows: [{ selector: '[data-part="input"]', value: "3" }] },
+  },
+];

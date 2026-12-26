@@ -12,7 +12,9 @@
   import "@ui-organized/core/components/Field/Field.css";
   import "@ui-organized/core/components/Select/Select.css";
   import { glyph } from "../../icons/glyph.js";
+  import { untrack } from "svelte";
   import { keptValue } from "../../internal/kept.svelte.js";
+  import { formReset, sameValue } from "../../internal/formReset.svelte.js";
 
   let {
     multiple,
@@ -40,6 +42,20 @@
   // Kept as well as written, so a change to a spread caller's props can't undo them.
   const kept = keptValue(() => value, (next) => (value = next));
   const keptOpen = keptValue(() => open, (next) => (open = next));
+
+  // A form reset brings back the starting value, the value at mount if
+  // controlled, and reports it as an edit would (see formReset).
+  let resetRoot = $state<HTMLElement | null>(null);
+  const start = untrack(() => value ?? defaultValue);
+  formReset(
+    () => resetRoot,
+    () => {
+      const next = (start ?? (multiple ? [] : "")) as typeof value;
+      if (kept.current === undefined || sameValue(kept.current, next)) return;
+      kept.current = next;
+      (onValueChange as ((v: typeof next) => void) | undefined)?.(next);
+    },
+  );
 
   let box = $state<HTMLElement | null>(null);
 
@@ -81,6 +97,7 @@
     *this* component.
   -->
   <ArkSelect.Root
+    bind:ref={resetRoot}
     class="select-field__control"
     {collection}
     {multiple}

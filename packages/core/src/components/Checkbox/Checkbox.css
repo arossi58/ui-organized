@@ -112,3 +112,28 @@
   color: var(--color-content-primary);
   user-select: none;
 }
+
+/* ─── Forced colors ───────────────────────────────────────────────────────────
+   Windows high contrast repaints every background in Canvas. The box is a
+   border and the tick an icon, so both survive in CanvasText, but the
+   indeterminate dash is a `currentColor` background and vanished: an
+   indeterminate checkbox looked unchecked. A system color is left as written,
+   so the dash takes CanvasText, and disabled takes GrayText throughout. */
+
+@media (forced-colors: active) {
+  .checkbox__indicator--indeterminate {
+    background-color: CanvasText;
+  }
+
+  .checkbox__control[data-disabled] {
+    border-color: GrayText;
+  }
+
+  .checkbox__control[data-disabled] .checkbox__indicator {
+    color: GrayText;
+  }
+
+  .checkbox__control[data-disabled] .checkbox__indicator--indeterminate {
+    background-color: GrayText;
+  }
+}

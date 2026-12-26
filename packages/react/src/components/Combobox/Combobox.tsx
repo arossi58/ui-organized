@@ -9,7 +9,15 @@ import {
   type ComboboxRootProps,
 } from "@ark-ui/react";
 import { clsx } from "clsx";
-import { CONTROL_ICON_SIZE, comboboxFieldStyles, tagStyles } from "@ui-organized/core";
+import {
+  COMBOBOX_LIMIT,
+  COMBOBOX_MORE_MESSAGE,
+  CONTROL_ICON_SIZE,
+  comboboxFieldStyles,
+  comboboxTextOnLeave,
+  limitMatches,
+  tagStyles,
+} from "@ui-organized/core";
 import { Icon } from "../Icon/index.js";
 import { FieldError } from "../FieldError/index.js";
 import type { ComboboxOption, ComboboxProps } from "./Combobox.types.js";
@@ -18,6 +26,7 @@ import { useContainedPositioning, useOverlayPortal } from "../../preview/useOver
 import { glyph } from "../../icons/glyph.js";
 import { useFocusModality } from "../../utils/useFocusModality.js";
 import { useTagOverflow } from "../../utils/useTagOverflow.js";
+import { MachineReset, useStartingValue } from "../../utils/useFormReset.js";
 
 // Module-level so `useFilter`'s memo key is stable (it keys on the props object
 // identity); otherwise `contains` — and the derived collection — would churn
@@ -43,12 +52,19 @@ function ComboboxImpl(props: ComboboxProps) {
   disabled,
   name,
   required,
+  formValue = "text",
   className,
   emptyMessage = "No results found.",
+  limit = COMBOBOX_LIMIT,
+  moreMessage = COMBOBOX_MORE_MESSAGE,
   portalContainer,
   } = props;
   const multiple = props.multiple === true;
   const controlRef = useRef<HTMLDivElement>(null);
+  // What a form reset brings back: the values and, in single mode, the text.
+  const start = useStartingValue<string | string[]>(props.value, props.defaultValue);
+  const startValues = start == null ? [] : Array.isArray(start) ? start : [start];
+  const startText = multiple ? "" : (options.find((o) => o.value === startValues[0])?.label ?? "");
   useFocusModality();
   const isInvalid = !!error;
   const errorMessage = typeof error === "string" ? error : undefined;
@@ -61,24 +77,55 @@ function ComboboxImpl(props: ComboboxProps) {
   // sync.
   const { contains } = useFilter(FILTER_OPTIONS);
   const [query, setQuery] = useState("");
-  const collection = useMemo(() => {
-    const items = query.trim().length
-      ? options.filter((o) => contains(o.label, query))
-      : options;
-    return createListCollection({
-      items,
-      itemToValue: (o) => o.value,
-      itemToString: (o) => o.label,
-      isItemDisabled: (o) => !!o.disabled,
-    });
-  }, [options, query, contains]);
+  const matches = useMemo(
+    () => (query.trim().length ? options.filter((o) => contains(o.label, query)) : options),
+    [options, query, contains],
+  );
+
+  // The chosen values, which a capped list keeps drawing (see limitMatches).
+  // Tracked here as well as in the machine because the collection is built
+  // before it: an uncontrolled value lives in zag alone.
+  const [uncontrolledChosen, setUncontrolledChosen] = useState<string[]>(() =>
+    props.multiple
+      ? (props.defaultValue ?? [])
+      : props.defaultValue != null
+        ? [props.defaultValue]
+        : [],
+  );
+  const controlledChosen = props.multiple
+    ? props.value
+    : props.value != null
+      ? [props.value]
+      : undefined;
+  // Joined, so a controlled value written as a fresh array each render is not a change.
+  const chosenKey = (controlledChosen ?? uncontrolledChosen).join("\u0000");
+
+  // Only the first `limit` matches are drawn, and the machine's collection is
+  // exactly those, so the arrow keys walk the list on screen.
+  const limited = useMemo(
+    () => limitMatches(matches, limit, chosenKey ? chosenKey.split("\u0000") : []),
+    [matches, limit, chosenKey],
+  );
+  const collection = useMemo(
+    () =>
+      createListCollection({
+        items: limited.items,
+        itemToValue: (o) => o.value,
+        itemToString: (o) => o.label,
+        isItemDisabled: (o) => !!o.disabled,
+      }),
+    [limited],
+  );
 
   const valueProps: Partial<ComboboxRootProps<ComboboxOption>> = props.multiple
     ? {
         multiple: true,
         value: props.value,
         defaultValue: props.defaultValue,
-        onValueChange: props.onValueChange && ((details) => props.onValueChange?.(details.value)),
+        onValueChange: (details) => {
+          setUncontrolledChosen(details.value);
+          props.onValueChange?.(details.value);
+        },
         // Picking clears the query and keeps the list open for the next.
         selectionBehavior: "clear",
         closeOnSelect: false,
@@ -90,9 +137,10 @@ function ComboboxImpl(props: ComboboxProps) {
     : {
         value: props.value != null ? [props.value] : undefined,
         defaultValue: props.defaultValue != null ? [props.defaultValue] : undefined,
-        onValueChange: props.onValueChange
-          ? (details) => props.onValueChange?.(details.value[0] ?? "")
-          : undefined,
+        onValueChange: (details) => {
+          setUncontrolledChosen(details.value);
+          props.onValueChange?.(details.value[0] ?? "");
+        },
       };
 
   return (
@@ -115,7 +163,7 @@ function ComboboxImpl(props: ComboboxProps) {
         disabled={disabled}
         // With multiple, the input holds the query, not the value: each value is
         // submitted as a hidden input instead (see HiddenValues).
-        name={multiple ? undefined : name}
+        name={multiple || formValue === "data" ? undefined : name}
         required={multiple ? undefined : required}
         positioning={{ placement: "bottom-start", gutter: 4, strategy: "fixed", ...containedPositioning }}
       >
@@ -129,9 +177,9 @@ function ComboboxImpl(props: ComboboxProps) {
         <ArkCombobox.Control className="combobox-field__control" ref={controlRef}>
           {multiple && <ComboboxTags options={options} />}
           {multiple ? (
-            <MultiInput placeholder={placeholder} />
+            <MultiInput placeholder={placeholder} options={options} required={required} />
           ) : (
-            <ArkCombobox.Input className="field__control combobox-field__input" placeholder={placeholder} />
+            <SingleInput placeholder={placeholder} options={options} />
           )}
           {multiple && (
             <ArkCombobox.ClearTrigger
@@ -162,10 +210,32 @@ function ComboboxImpl(props: ComboboxProps) {
                   </ArkCombobox.ItemIndicator>
                 </ArkCombobox.Item>
               ))}
+              {limited.more && (
+                <div className="combobox-popup__more text-default-body-medium" role="presentation">
+                  {moreMessage}
+                </div>
+              )}
             </ArkCombobox.Content>
           </ArkCombobox.Positioner>
         </Portal>
-        {multiple && name && <HiddenValues name={name} />}
+        {multiple && name && <HiddenValues name={name} disabled={disabled} />}
+        {!multiple && formValue === "data" && name && (
+          <HiddenValue name={name} disabled={disabled} />
+        )}
+        <MachineReset
+          useApi={useComboboxContext}
+          root={controlRef}
+          onReset={(api) => {
+            const same =
+              api.value.length === startValues.length &&
+              api.value.every((v, i) => v === startValues[i]);
+            if (same && api.inputValue === startText) return;
+            // The text is set by hand: zag would read it from the collection,
+            // which the query has narrowed and may not hold the starting option.
+            api.setValue(startValues);
+            api.setInputValue(startText);
+          }}
+        />
       </ArkCombobox.Root>
       {helperText && !isInvalid && (
         <Field.HelperText className="field__description">{helperText}</Field.HelperText>
@@ -183,13 +253,75 @@ const CLEAR_ICON_SIZE = 16;
 /** The remove glyph is smaller than a content icon, as on Tag. */
 const REMOVE_ICON_SIZE = 12;
 
-/** The text box in multiple mode: Backspace in an empty box removes the last value. */
-function MultiInput({ placeholder }: { placeholder?: string }) {
+/**
+ * A blur handler that puts the box's text back to the chosen option's label
+ * (see comboboxTextOnLeave) when focus leaves it with the list closed. With the
+ * list open, zag already does, and the closed state is the one it skips: text
+ * left after Escape was sent as if it were an option (#325).
+ *
+ * Only usable below `Combobox.Root`, where the machine is. `open` and
+ * `inputValue` are this render's, which is the state before the blur: zag's
+ * own blur handler has already run by the time this one does.
+ */
+function useTextOnLeave(options: ComboboxProps["options"], multiple: boolean) {
   const combobox = useComboboxContext();
+  return () => {
+    if (combobox.open) return;
+    const text = comboboxTextOnLeave({
+      text: combobox.inputValue,
+      values: combobox.value,
+      options,
+      multiple,
+      chosenLabel: combobox.valueAsString,
+    });
+    if (text !== null) combobox.setInputValue(text);
+  };
+}
+
+/** The text box with one value. */
+function SingleInput({
+  placeholder,
+  options,
+}: {
+  placeholder?: string;
+  options: ComboboxProps["options"];
+}) {
+  return (
+    <ArkCombobox.Input
+      className="field__control combobox-field__input"
+      placeholder={placeholder}
+      onBlur={useTextOnLeave(options, false)}
+    />
+  );
+}
+
+/**
+ * The text box in multiple mode: Backspace in an empty box removes the last value.
+ *
+ * With nothing chosen, a `required` one marks the box itself required: the
+ * values travel in hidden inputs, which the browser never validates, so a
+ * required multiple Combobox used to submit empty. The box's query is emptied
+ * when focus leaves it, so an empty box is exactly "nothing chosen" by the time
+ * the form is sent.
+ */
+function MultiInput({
+  placeholder,
+  options,
+  required,
+}: {
+  placeholder?: string;
+  options: ComboboxProps["options"];
+  required?: boolean;
+}) {
+  const combobox = useComboboxContext();
+  const onBlur = useTextOnLeave(options, true);
   return (
     <ArkCombobox.Input
       className="field__control combobox-field__input"
       placeholder={combobox.value.length ? undefined : placeholder}
+      required={required && combobox.value.length === 0}
+      aria-required={required || undefined}
+      onBlur={onBlur}
       onKeyDown={(event) => {
         if (event.key !== "Backspace" || combobox.inputValue !== "") return;
         const last = combobox.value[combobox.value.length - 1];
@@ -244,16 +376,25 @@ function ComboboxTags({ options }: { options: ComboboxOption[] }) {
   );
 }
 
-/** One hidden input per chosen value, which is what a form submits in multiple mode. */
-function HiddenValues({ name }: { name: string }) {
+/**
+ * One hidden input per chosen value, which is what a form submits in multiple
+ * mode. Disabled with the field, so a disabled one sends nothing (#323).
+ */
+function HiddenValues({ name, disabled }: { name: string; disabled?: boolean }) {
   const combobox = useComboboxContext();
   return (
     <>
       {combobox.value.map((v) => (
-        <input key={v} type="hidden" name={name} value={v} />
+        <input key={v} type="hidden" name={name} value={v} disabled={disabled} />
       ))}
     </>
   );
+}
+
+/** `formValue="data"`: the chosen option's value, or empty for none. The input keeps `required`. */
+function HiddenValue({ name, disabled }: { name: string; disabled?: boolean }) {
+  const combobox = useComboboxContext();
+  return <input type="hidden" name={name} value={combobox.value[0] ?? ""} disabled={disabled} />;
 }
 
 /**

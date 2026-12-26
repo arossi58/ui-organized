@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-21T17:38:28.759Z",
+  "generatedAt": "2026-12-26T05:44:25.772Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -4829,27 +4829,27 @@
           "name": "current",
           "type": "boolean",
           "required": false,
-          "defaultValue": "!!this.navLink.current",
+          "defaultValue": "!!this.navLink().current",
           "description": "The link's."
         },
         {
           "name": "description",
           "type": "string | undefined",
           "required": false,
-          "defaultValue": "this.navLink.description as ReturnType<UioNavigationMenuLink[\"description\"]>",
+          "defaultValue": "this.navLink().description as ReturnType<UioNavigationMenuLink[\"description\"]>",
           "description": "The link's: a line under the title, in a panel."
         },
         {
           "name": "icon",
           "type": "string | IconGlyph | undefined",
           "required": false,
-          "defaultValue": "this.navLink.icon as ReturnType<UioNavigationMenuLink[\"icon\"]>",
+          "defaultValue": "this.navLink().icon as ReturnType<UioNavigationMenuLink[\"icon\"]>",
           "description": "The link's: an icon before the title, in a panel."
         }
       ],
       "usageSnippet": "<!-- a[uioHeaderNavMenuLink] -->",
-      "propSignatureHash": "sha256:ee18d3ade68a839b",
-      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
+      "propSignatureHash": "sha256:f88b62dfb3302b76",
+      "lastSyncedAt": "2026-12-26T05:00:44.222Z",
       "status": "draft"
     },
     {
@@ -15944,10 +15944,17 @@
       "importStatement": "import { UioTableViewport } from '@ui-organized/angular-table';",
       "selector": "div[uioTableViewport]",
       "reactName": "TableViewport",
-      "props": [],
+      "props": [
+        {
+          "name": "maxHeight",
+          "type": "string | number",
+          "required": false,
+          "description": "Caps this viewport, as the table's own `maxHeight` option does, and wins over it."
+        }
+      ],
       "usageSnippet": "<!-- div[uioTableViewport] -->",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:338b1d3f5fbe9789",
+      "lastSyncedAt": "2026-12-23T17:14:28.632Z",
       "status": "draft"
     },
     {
@@ -16159,7 +16166,8 @@
         {
           "name": "maxHeight",
           "type": "string | number",
-          "required": false
+          "required": false,
+          "description": "Caps the scroll viewport, so the rows scroll inside it, and lets the table virtualize."
         },
         {
           "name": "onEdit",
@@ -16260,12 +16268,12 @@
           "name": "virtual",
           "type": "boolean | VirtualConfig",
           "required": false,
-          "defaultValue": "true"
+          "description": "Row virtualization: on by default above 50 rows, for a table with a `maxHeight`."
         }
       ],
       "usageSnippet": "<!-- div[uioDataTable] -->",
-      "propSignatureHash": "sha256:67ffead4dc20e498",
-      "lastSyncedAt": "2026-11-12T07:22:07.538Z",
+      "propSignatureHash": "sha256:0d234e834d432cc2",
+      "lastSyncedAt": "2026-12-23T17:14:28.632Z",
       "status": "draft",
       "referencedTypes": {
         "VirtualConfig": "{ threshold?: number; overscan?: number }",
@@ -17988,6 +17996,13 @@
           "description": "A string shows a message; `true` marks the field invalid without one."
         },
         {
+          "name": "formValue",
+          "type": "\"text\" | \"data\"",
+          "required": false,
+          "defaultValue": "text",
+          "description": "What the form receives on submit."
+        },
+        {
           "name": "helperText",
           "type": "string",
           "required": false
@@ -17996,6 +18011,20 @@
           "name": "label",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "limit",
+          "type": "number",
+          "required": false,
+          "defaultValue": "100",
+          "description": "The most matches the list draws at once."
+        },
+        {
+          "name": "moreMessage",
+          "type": "string",
+          "required": false,
+          "defaultValue": "Keep typing to see more results.",
+          "description": "The row after a capped list, shown while some matches are not drawn."
         },
         {
           "name": "multiple",
@@ -18054,8 +18083,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioCombobox] -->",
-      "propSignatureHash": "sha256:170798c42b473f18",
-      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
+      "propSignatureHash": "sha256:ea3a248a15dc77b3",
+      "lastSyncedAt": "2026-12-26T05:44:25.772Z",
       "status": "draft",
       "referencedTypes": {
         "ComboboxOption": "{ value: string; label: string; disabled?: boolean }"
@@ -18457,6 +18486,13 @@
           "description": "A string shows an error message; `true` marks the field invalid without one."
         },
         {
+          "name": "formValue",
+          "type": "\"text\" | \"data\"",
+          "required": false,
+          "defaultValue": "text",
+          "description": "What the form receives on submit."
+        },
+        {
           "name": "helperText",
           "type": "string",
           "required": false
@@ -18540,8 +18576,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioDatePicker] -->",
-      "propSignatureHash": "sha256:775cd75e92684a50",
-      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
+      "propSignatureHash": "sha256:d3163a4ca3294130",
+      "lastSyncedAt": "2026-12-26T05:44:25.772Z",
       "status": "draft"
     },
     {
@@ -21583,6 +21619,13 @@
           "description": "`Intl.NumberFormat` options — a currency or percent field formats its value."
         },
         {
+          "name": "formValue",
+          "type": "\"text\" | \"data\"",
+          "required": false,
+          "defaultValue": "text",
+          "description": "What the form receives on submit."
+        },
+        {
           "name": "helperText",
           "type": "string",
           "required": false
@@ -21645,8 +21688,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioNumberField] -->",
-      "propSignatureHash": "sha256:4ad27cae2b05e946",
-      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
+      "propSignatureHash": "sha256:abdeba987467dd1d",
+      "lastSyncedAt": "2026-12-26T05:44:25.772Z",
       "status": "draft"
     },
     {
@@ -21890,6 +21933,13 @@
           "description": "Pages always shown at the start and end."
         },
         {
+          "name": "compactLabel",
+          "type": "(page: number, count: number) => string",
+          "required": false,
+          "defaultValue": "defaultPaginationCompactLabel",
+          "description": "The text shown between the previous and next controls when the row is too narrow for every page number, which it replaces: \"Page 3 of 9\" unless set."
+        },
+        {
           "name": "count",
           "type": "number",
           "required": false,
@@ -21919,8 +21969,8 @@
         }
       ],
       "usageSnippet": "<!-- nav[uioPagination] -->",
-      "propSignatureHash": "sha256:4cdaa255b382d2e4",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:ed60fcb33e8c041a",
+      "lastSyncedAt": "2026-12-22T02:18:37.285Z",
       "status": "draft"
     },
     {
@@ -22185,10 +22235,17 @@
       "importStatement": "import { UioPopoverClose } from '@ui-organized/angular';",
       "selector": "button[uioPopoverClose]",
       "reactName": "PopoverClose",
-      "props": [],
+      "props": [
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "description": "The caller's own name for the control, which replaces the one its text gives."
+        }
+      ],
       "usageSnippet": "<!-- button[uioPopoverClose] -->",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:9613a98db915f593",
+      "lastSyncedAt": "2026-12-22T02:16:16.534Z",
       "status": "draft"
     },
     {
@@ -23895,6 +23952,13 @@
           "description": "A string shows a message; `true` marks the field invalid without one."
         },
         {
+          "name": "formValue",
+          "type": "\"text\" | \"data\"",
+          "required": false,
+          "defaultValue": "text",
+          "description": "What the form receives on submit."
+        },
+        {
           "name": "helperText",
           "type": "string",
           "required": false
@@ -23948,8 +24012,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioTagsInput] -->",
-      "propSignatureHash": "sha256:ba9715f008555af8",
-      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
+      "propSignatureHash": "sha256:271f19f1f6b48216",
+      "lastSyncedAt": "2026-12-26T05:44:25.772Z",
       "status": "draft"
     },
     {
@@ -24294,7 +24358,7 @@
           "name": "delay",
           "type": "number",
           "required": false,
-          "description": "Zag's own defaults, so a tooltip feels the same in all four libraries."
+          "description": "Zag's own defaults (400 and 150), so a tooltip feels the same in all four libraries."
         },
         {
           "name": "disabled",

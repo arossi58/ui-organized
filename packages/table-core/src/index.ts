@@ -141,6 +141,8 @@ export type {
 
 // ─── Behaviours ──────────────────────────────────────────────────────────────
 export { gridKeyDown } from "./keyboard.js";
+export { isRowActivationClick, ROW_CONTROL_SELECTOR } from "./activation.js";
+export type { RowClickEvent } from "./activation.js";
 export type { GridAction, GridCursor, GridState, KeyEvent, TableDirection } from "./keyboard.js";
 export { forwardArrow } from "./keyboard.js";
 
@@ -319,13 +321,25 @@ export type { ColumnLayout, ColumnLayoutInput } from "./layout.js";
 // ─── Virtualization ──────────────────────────────────────────────────────────
 export {
   estimateRowHeight,
+  focusedRowIndex,
+  gapsBefore,
+  hasHeightCap,
   isNearEnd,
   overscanFor,
+  rangeWithKept,
   shouldVirtualize,
   spacerHeights,
+  virtualWithoutCap,
+  virtualWithoutCapMessage,
 } from "./virtual.js";
 export type { ScrollPosition, VirtualConfig } from "./virtual.js";
 
 // ─── Horizontal scroll ───────────────────────────────────────────────────────
-export { NO_HORIZONTAL_SCROLL, horizontalScrollState, horizontalScrollTarget } from "./scroll.js";
+export {
+  NO_HORIZONTAL_SCROLL,
+  horizontalScrollState,
+  horizontalScrollTarget,
+  sameHorizontalScroll,
+  watchHorizontalScroll,
+} from "./scroll.js";
 export type { HorizontalScrollPosition, HorizontalScrollState } from "./scroll.js";

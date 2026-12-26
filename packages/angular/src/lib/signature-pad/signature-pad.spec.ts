@@ -63,6 +63,22 @@ describe("UioSignaturePad", () => {
   });
 
   /**
+   * WCAG 2.5.3, label in name. zag labels the trigger "clear signature", which
+   * replaces the name its text gives it; that held only while the text was the
+   * default "Clear". The other three libraries pin the same cases.
+   */
+  it("names the clear trigger by its label", () => {
+    const trigger = render({ clearLabel: "Start over" }).part("clear-trigger");
+    expect(trigger.textContent?.trim()).toBe("Start over");
+    expect(trigger.hasAttribute("aria-label")).toBe(false);
+  });
+
+  it("keeps zag's name for a clear trigger with no label, the icon alone", () => {
+    const trigger = render({ clearLabel: "" }).part("clear-trigger");
+    expect(trigger.getAttribute("aria-label")).toBe("clear signature");
+  });
+
+  /**
    * The machine writes `aria-disabled` whether or not anything is disabled. Odd,
    * and reproduced rather than tidied: dropping the `"false"` would give Angular
    * a control the other three libraries do not render.

@@ -26,6 +26,7 @@
  */
 import {
   DestroyRef,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -45,7 +46,7 @@ import {
   type TableState,
   type Updater,
 } from "@tanstack/angular-table";
-import { injectVirtualizer } from "@tanstack/angular-virtual";
+import { defaultRangeExtractor, injectVirtualizer, type Range } from "@tanstack/angular-virtual";
 import { injectDirection } from "@ui-organized/angular";
 import {
   CARD_HEIGHT,
@@ -68,7 +69,6 @@ import {
   fromColumnFilters,
   gridKeyDown,
   headerCheckboxState,
-  horizontalScrollState,
   horizontalScrollTarget,
   inferFilterType,
   INITIAL_FILTER_STATE,
@@ -83,10 +83,15 @@ import {
   operatorsFor,
   orderFilterableFields,
   overscanFor,
+  focusedRowIndex,
+  gapsBefore,
+  hasHeightCap,
+  rangeWithKept,
   primaryColumnId,
   rangeSelect,
   resolveMode,
   retargetCondition,
+  sameHorizontalScroll,
   selectAllMatching as selectAllMatchingCore,
   selectPage,
   selectionCount as selectionCountCore,
@@ -97,6 +102,7 @@ import {
   toColumnFilters,
   watchWidth,
   watchCells,
+  watchHorizontalScroll,
   floorColumns,
   type CellMetrics,
   type FilterChangeKind,
@@ -293,13 +299,20 @@ export function createDataTable<T extends RowData>(
   // Two widths, because they answer different questions. The root's width picks
   // the responsive mode; the viewport's content width decides how much room the
   // columns actually have.
+  //
+  // After render, not in a plain `effect`: `watchWidth` reads the width at setup,
+  // which forces a style pass, and a plain effect can run before the toolbar's
+  // bindings are applied. The scroll-button pair is then styled once without its
+  // `hidden`, and fades out over its exit transition instead of never appearing.
+  // An after-render effect still runs before paint, and the widths it sets are
+  // rendered in the same tick.
   const width = signal<number | null>(null);
   const viewportWidth = signal<number | null>(null);
-  effect((onCleanup) => {
+  afterRenderEffect((onCleanup) => {
     const stop = watchWidth(rootRef(), (value) => width.set(value));
     onCleanup(stop);
   });
-  effect((onCleanup) => {
+  afterRenderEffect((onCleanup) => {
     const stop = watchWidth(viewportRef(), (value) => viewportWidth.set(value));
     onCleanup(stop);
   });
@@ -318,14 +331,10 @@ export function createDataTable<T extends RowData>(
   const scrollState = signal<HorizontalScrollState>(NO_HORIZONTAL_SCROLL);
 
   /**
-   * Three signals, because three different things change the answer: the user
-   * scrolls, the viewport is resized, and the content is re-laid out underneath
-   * it. That last one moves neither the scroll offset nor the viewport's own
-   * box, which is why the scrolled content is observed and not just its
-   * container.
-   *
-   * Every update goes through a bail-out compare. The numbers change on every
-   * frame of a scroll; the three booleans they answer change only at the ends.
+   * Re-read on scroll and a frame after a resize by table-core's
+   * `watchHorizontalScroll`. Every update goes through a bail-out compare. The
+   * numbers change on every frame of a scroll; the three booleans they answer
+   * change only at the ends.
    */
   effect((onCleanup) => {
     const element = viewportRef();
@@ -333,41 +342,35 @@ export function createDataTable<T extends RowData>(
       scrollState.set(NO_HORIZONTAL_SCROLL);
       return;
     }
-    const read = () => {
-      const next = horizontalScrollState(element);
-      const previous = untracked(scrollState);
-      if (
-        next.overflowing === previous.overflowing &&
-        next.canScrollLeft === previous.canScrollLeft &&
-        next.canScrollRight === previous.canScrollRight
-      ) {
-        return;
-      }
-      scrollState.set(next);
-    };
-    read();
-    element.addEventListener("scroll", read, { passive: true });
-    // Guarded for jsdom and SSR, exactly as `watchWidth` is.
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(read);
-    observer?.observe(element);
-    const content = element.firstElementChild;
-    if (content) observer?.observe(content);
-    onCleanup(() => {
-      element.removeEventListener("scroll", read);
-      observer?.disconnect();
-    });
+    onCleanup(
+      watchHorizontalScroll(element, (next) => {
+        if (!sameHorizontalScroll(next, untracked(scrollState))) scrollState.set(next);
+      }),
+    );
   });
 
   // ── Columns ───────────────────────────────────────────────────────────────
   // Date columns rewritten once, up front: everything below — filter types,
   // chips, sorting, export — then sees ISO days and the column's own format.
   // Same array back when no column declares `meta.date`.
-  const userColumns = computed(() => withDateColumns(options().columns));
+  //
+  // Every read here is a narrow computed, never `options()` itself (#270).
+  // `options()` is a new object whenever any input changes, `data` included, and
+  // a column list rebuilt on a data change gave every row new cells: the rows
+  // replaced their checkboxes and actions buttons, and focus on one fell to the
+  // page on every refresh. A computed that returns an equal value stops there.
+  const columnsOption = computed(() => options().columns);
+  const userColumns = computed(() => withDateColumns(columnsOption()));
+  const hasRowActions = computed(() => !!options().rowActions?.length);
+  // Built once: they depend on nothing, and the same column object is the same
+  // renderer to every row.
+  const selectionDef = selectionColumn<T>();
+  const actionsDef = actionsColumn<T>();
 
   const allColumns = computed(() => {
     const out: TableColumn<T>[] = [...userColumns()];
-    if (selectionMode() !== "none") out.unshift(selectionColumn<T>());
-    if (options().rowActions?.length) out.push(actionsColumn<T>());
+    if (selectionMode() !== "none") out.unshift(selectionDef);
+    if (hasRowActions()) out.push(actionsDef);
     return floorColumns(out, cellMetrics());
   });
 
@@ -512,7 +515,42 @@ export function createDataTable<T extends RowData>(
   );
 
   // ── Virtualization ────────────────────────────────────────────────────────
-  const virtualizing = computed(() => shouldVirtualize(rows().length, virtualOption()));
+  // Only a capped table virtualizes (#282): the option, or the `maxHeight` the
+  // viewport part reports through `virtual.setViewportCap`.
+  const viewportCap = signal<number | string | undefined>(undefined);
+  const virtualizing = computed(() =>
+    shouldVirtualize(
+      rows().length,
+      virtualOption(),
+      hasHeightCap(options().maxHeight, viewportCap()),
+    ),
+  );
+  // The row holding focus, kept rendered while it is scrolled away (#285).
+  // Tracked only while virtualizing, so a plain table does not rebuild its
+  // virtualizer options on every focus move between rows.
+  const keptRow = signal<number | null>(null);
+  const keepRow = (kept: number | null) => (range: Range) =>
+    rangeWithKept(defaultRangeExtractor(range), kept, range.count);
+  effect((onCleanup) => {
+    const viewport = viewportRef();
+    if (!viewport) return;
+    const onFocusIn = (event: FocusEvent) => {
+      if (untracked(virtualizing)) keptRow.set(focusedRowIndex(event.target, viewport));
+    };
+    // A microtask, so focus moving to another row reads as a move rather than a
+    // leave, and a window losing focus (which leaves `activeElement` alone)
+    // does not count as leaving.
+    const onFocusOut = () =>
+      queueMicrotask(() => {
+        if (!viewport.contains(viewport.ownerDocument.activeElement)) keptRow.set(null);
+      });
+    viewport.addEventListener("focusin", onFocusIn);
+    viewport.addEventListener("focusout", onFocusOut);
+    onCleanup(() => {
+      viewport.removeEventListener("focusin", onFocusIn);
+      viewport.removeEventListener("focusout", onFocusOut);
+    });
+  });
   // Always constructed — tearing a virtualizer down when a filter drops the row
   // count below the threshold would lose the scroll position. An idle one costs
   // one scroll listener.
@@ -528,6 +566,9 @@ export function createDataTable<T extends RowData>(
     // Rows are measured rather than trusted: the estimate is derived from
     // tokens, and a re-themed table would otherwise mis-position its content.
     measureElement: (element: HTMLElement) => element.getBoundingClientRect().height,
+    // Built in the factory, so a focus move re-reads it and TanStack recomputes
+    // its range with the kept row in it.
+    rangeExtractor: keepRow(keptRow()),
   }));
 
   const spacers = computed(() =>
@@ -537,18 +578,21 @@ export function createDataTable<T extends RowData>(
   );
 
   const renderRows = computed<RenderRow<T>[]>(() => {
-    const build = (row: TableRowModel<T>, index: number): RenderRow<T> => ({
+    const build = (row: TableRowModel<T>, index: number, gapBefore = 0): RenderRow<T> => ({
       row,
       index,
       // What `aria-rowindex` reports: where it sits in the whole dataset.
       absoluteIndex: index + rowOffset(),
+      gapBefore,
     });
-    if (!virtualizing()) return rows().map(build);
+    if (!virtualizing()) return rows().map((row, index) => build(row, index));
+    const items = virtualizer.getVirtualItems();
+    const gaps = gapsBefore(items);
     const out: RenderRow<T>[] = [];
-    for (const item of virtualizer.getVirtualItems()) {
+    items.forEach((item, i) => {
       const row = rows()[item.index];
-      if (row) out.push(build(row, item.index));
-    }
+      if (row) out.push(build(row, item.index, gaps[i]));
+    });
     return out;
   });
 
@@ -1216,7 +1260,12 @@ export function createDataTable<T extends RowData>(
         return cursor.row === rowIndex && cursor.col === colIndex;
       },
     },
-    virtual: { enabled: virtualizing, virtualizer, spacers },
+    virtual: {
+      enabled: virtualizing,
+      virtualizer,
+      spacers,
+      setViewportCap: (cap) => viewportCap.set(cap),
+    },
     scroll: { state: scrollState.asReadonly(), by: scrollBy },
     reorder: {
       mode: reorderMode,

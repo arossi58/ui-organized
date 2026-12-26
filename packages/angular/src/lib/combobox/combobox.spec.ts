@@ -9,6 +9,7 @@ import {
 import { TestBed } from "@angular/core/testing";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { COMBOBOX_LIMIT, COMBOBOX_MORE_MESSAGE } from "@ui-organized/core";
 import { UioCombobox, type ComboboxOption } from "./combobox.js";
 
 /**
@@ -333,5 +334,146 @@ describe("UioCombobox", () => {
     open();
     expect(content().getAttribute("data-state")).toBe("closed");
     expect(fixture.nativeElement.querySelector("div[uioCombobox]").getAttribute("data-disabled")).toBe("");
+  });
+
+  /**
+   * Every drawn option is a part the arrow keys walk and Angular renders, so
+   * past `limit` (100) the rest are left to typing, behind a row that says so.
+   * The chosen option is drawn even past the cap, as the other three must for
+   * zag's sake (see `limitMatches` in core).
+   */
+  describe("with more matches than it draws (#283)", () => {
+    /** Option 1 … Option 150: "Option 14" matches eleven of them. */
+    const MANY: ComboboxOption[] = Array.from({ length: 150 }, (_, i) => ({
+      value: `v${i}`,
+      label: `Option ${i + 1}`,
+    }));
+    const more = () => document.querySelector(".cdk-overlay-container .combobox-popup__more");
+
+    it("draws the first hundred, then a row that says to keep typing", () => {
+      const { items, open } = render({ options: MANY }, undefined, PlainHost);
+      open();
+      // The inputs' written-out defaults, held to core's.
+      expect(COMBOBOX_LIMIT).toBe(100);
+      expect(items()).toHaveLength(COMBOBOX_LIMIT);
+      expect(items()[99]?.dataset["value"]).toBe("v99");
+      expect(more()?.textContent?.trim()).toBe(COMBOBOX_MORE_MESSAGE);
+      expect(more()?.getAttribute("role")).toBe("presentation");
+      expect(more()?.previousElementSibling).toBe(items()[99]);
+    });
+
+    it("drops the row once typing narrows the matches below the cap", () => {
+      const { items, type } = render({ options: MANY }, undefined, PlainHost);
+      type("Option 14");
+      expect(items().map((item) => item.dataset["value"])).toEqual([
+        "v13",
+        ...Array.from({ length: 10 }, (_, i) => `v${139 + i}`),
+      ]);
+      expect(more()).toBeNull();
+    });
+
+    it("draws a chosen option past the cap, and shows its label in the box", () => {
+      const { input, items, open } = render({ options: MANY, value: "v139" }, undefined, PlainHost);
+      expect(input.value).toBe("Option 140");
+      open();
+      expect(items()).toHaveLength(101);
+      expect(items()[100]?.dataset["value"]).toBe("v139");
+      expect(more()).not.toBeNull();
+    });
+
+    it("walks only the drawn options with the arrow keys", () => {
+      const { input, items, open, press } = render({ options: MANY }, undefined, PlainHost);
+      open();
+      press("ArrowUp");
+      // From nothing highlighted, one step back is the last option drawn.
+      expect(input.getAttribute("aria-activedescendant")).toBe(items()[99]!.id);
+    });
+
+    it("keeps the tags of chosen options past the cap in multiple mode", () => {
+      const { host, items, open } = render(
+        { options: MANY, multiple: true, values: ["v2", "v130"] },
+        undefined,
+        PlainHost,
+      );
+      const tags = [...host.querySelectorAll(".combobox-field__tags .tag__label")].map((tag) =>
+        tag.textContent?.trim(),
+      );
+      expect(tags).toEqual(["Option 3", "Option 131"]);
+      open();
+      expect(items()).toHaveLength(101);
+    });
+
+    it("draws every match for an Infinity limit, with no row", () => {
+      const { items, open } = render({ options: MANY, limit: Infinity }, undefined, PlainHost);
+      open();
+      expect(items()).toHaveLength(150);
+      expect(more()).toBeNull();
+    });
+
+    it("takes its own limit and message", () => {
+      const { items, open } = render(
+        { options: MANY, limit: 20, moreMessage: "Type to narrow" },
+        undefined,
+        PlainHost,
+      );
+      open();
+      expect(items()).toHaveLength(20);
+      expect(more()?.textContent?.trim()).toBe("Type to narrow");
+    });
+  });
+
+  // #325: the box submits its text, so text that isn't an option must not
+  // survive focus leaving it.
+  it("puts the chosen label back when focus leaves with other text (#325)", () => {
+    const { fixture, input, type, press } = render({ value: "a" }, undefined, PlainHost);
+    type("nowhere");
+    press("Escape");
+    input.dispatchEvent(new FocusEvent("blur"));
+    fixture.detectChanges();
+    expect(input.value).toBe("Apple");
+  });
+
+  it("empties the box when focus leaves with nothing chosen", () => {
+    const { fixture, input, type } = render({}, undefined, PlainHost);
+    type("nowhere");
+    input.dispatchEvent(new FocusEvent("blur"));
+    fixture.detectChanges();
+    expect(input.value).toBe("");
+  });
+
+  it("multiple: empties the query when focus leaves, and keeps the values", () => {
+    const { fixture, input, type } = render(
+      { multiple: true, values: ["a"] },
+      undefined,
+      PlainHost,
+    );
+    type("ban");
+    input.dispatchEvent(new FocusEvent("blur"));
+    fixture.detectChanges();
+    expect(input.value).toBe("");
+    const instance = fixture.componentInstance.combobox as unknown as { values(): string[] };
+    expect(instance.values()).toEqual(["a"]);
+  });
+
+  it("multiple: is required only while nothing is chosen", () => {
+    const empty = render({ multiple: true, name: "fruit", required: true, values: [] }, undefined, PlainHost);
+    expect(empty.input.required).toBe(true);
+    expect(empty.input.getAttribute("aria-required")).toBe("true");
+    expect(empty.input.checkValidity()).toBe(false);
+
+    const chosen = render({ multiple: true, name: "fruit", required: true, values: ["a"] }, undefined, PlainHost);
+    expect(chosen.input.required).toBe(false);
+    expect(chosen.input.getAttribute("aria-required")).toBe("true");
+  });
+
+  it("multiple: sends nothing when disabled (#323)", () => {
+    const { host } = render(
+      { multiple: true, name: "fruit", values: ["a", "b"], disabledInput: true },
+      undefined,
+      PlainHost,
+    );
+    const hidden = [...host.querySelectorAll<HTMLInputElement>('input[type="hidden"][name="fruit"]')];
+    expect(hidden.map((input) => input.value)).toEqual(["a", "b"]);
+    expect(hidden.every((input) => input.disabled)).toBe(true);
   });
 });

@@ -1,5 +1,13 @@
 /* ─── Pagination ──────────────────────────────────────────────────────────── */
 
+/* A parent too narrow for every page number may squeeze the row (a flex row, an
+   `auto` grid column would otherwise hold it at its full width and overflow),
+   so that `fitPagination` in @ui-organized/core can see it does not fit and
+   switch it to the compact form below. */
+.pagination {
+  min-inline-size: 0;
+}
+
 .pagination__list {
   display: flex;
   align-items: center;
@@ -97,4 +105,34 @@
 .pagination__ellipsis-menu {
   max-height: 16rem;
   overflow-y: auto;
+}
+
+/* ─── Compact form ────────────────────────────────────────────────────────────
+   When the page numbers do not fit on one line, `fitPagination` marks the root
+   `data-compact`: the numbers and gaps go (`display: none`, so they leave the
+   accessibility tree too) and "Page 3 of 9" stands between previous and next.
+   The root keeps asking for the full row's width, which it stores, so a parent
+   sized by its content grows back to it and the numbers return once they fit. */
+
+.pagination__status {
+  display: none;
+}
+
+.pagination[data-compact] {
+  inline-size: var(--pagination-full-width);
+  max-inline-size: 100%;
+}
+
+.pagination[data-compact] .pagination__list > li:has(> .pagination__page, > .pagination__ellipsis) {
+  display: none;
+}
+
+/* As tall as the controls either side, so the row does not change height. */
+.pagination[data-compact] .pagination__status {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control-height-md);
+  padding-inline: var(--spacing-space-02);
+  color: var(--color-content-primary);
+  white-space: nowrap;
 }

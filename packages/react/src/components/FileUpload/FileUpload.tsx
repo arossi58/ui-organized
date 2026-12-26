@@ -1,4 +1,5 @@
-import { FileUpload as ArkFileUpload } from "@ark-ui/react";
+import { useRef } from "react";
+import { FileUpload as ArkFileUpload, useFileUploadContext } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { Button } from "../Button/index.js";
 import { Icon } from "../Icon/index.js";
@@ -14,6 +15,7 @@ import {
 import type { FileUploadProps } from "./FileUpload.types.js";
 import "@ui-organized/core/components/FileUpload/FileUpload.css";
 import { glyph } from "../../icons/glyph.js";
+import { MachineReset } from "../../utils/useFormReset.js";
 
 /** Delete affordance inside a file row — always the small edge, because it sits
  *  inside the row rather than beside it. */
@@ -58,8 +60,11 @@ export function FileUpload({
     </ArkFileUpload.Trigger>
   );
 
+  const rootRef = useRef<HTMLDivElement>(null);
+
   return (
     <ArkFileUpload.Root
+      ref={rootRef}
       className={clsx(fileUploadStyles({ size, variant }), className)}
       accept={accept}
       maxFiles={maxFiles}
@@ -191,6 +196,15 @@ export function FileUpload({
       {helperText && !isInvalid && <span className="field__description">{helperText}</span>}
       {isInvalid && errorMessage && <FieldError>{errorMessage}</FieldError>}
       <ArkFileUpload.HiddenInput />
+      {/* A form reset empties the file input, so the list goes with it. */}
+      <MachineReset
+        useApi={useFileUploadContext}
+        root={rootRef}
+        onReset={(api) => {
+          if (api.acceptedFiles.length) api.clearFiles();
+          if (api.rejectedFiles.length) api.clearRejectedFiles();
+        }}
+      />
     </ArkFileUpload.Root>
   );
 }

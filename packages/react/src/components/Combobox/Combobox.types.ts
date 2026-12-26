@@ -1,3 +1,4 @@
+import type { FormValue } from "@ui-organized/core";
 export interface ComboboxOption {
   value: string;
   label: string;
@@ -30,11 +31,32 @@ interface ComboboxBaseProps {
   disabled?: boolean;
   /** Name attribute for form submission. */
   name?: string;
+  /**
+   * What the form receives on submit. `"text"`, the default, sends what the
+   * input shows, the chosen option's label (`Canada`); `"data"` sends the
+   * option's value (`ca`), or an empty value for none. Multiple mode always
+   * sends one value per choice. `"data"` becomes the default in 7.0.
+   * @default "text"
+   */
+  formValue?: FormValue;
   /** Whether a value is required for form submission. */
   required?: boolean;
   className?: string;
   /** Message shown when no option matches the query. */
   emptyMessage?: string;
+  /**
+   * The most matches the list draws at once. Defaults to 100. Past it, the
+   * list ends with `moreMessage` and typing narrows the rest; a chosen option
+   * is drawn even when it falls past the cap. `Infinity` draws every match,
+   * which slows opening once there are thousands. For lists that large,
+   * filter on the server instead.
+   */
+  limit?: number;
+  /**
+   * The row after a capped list, shown while some matches are not drawn.
+   * @default `Keep typing to see more results.`
+   */
+  moreMessage?: string;
   /** DOM element to portal the dropdown into. Defaults to `document.body`. */
   portalContainer?: HTMLElement | null;
 }

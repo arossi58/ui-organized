@@ -29,6 +29,7 @@
   import "@ui-organized/core/components/ColorPicker/ColorPicker.css";
   import { glyph } from "../../icons/glyph.js";
   import { keptValue } from "../../internal/kept.svelte.js";
+  import { formReset } from "../../internal/formReset.svelte.js";
 
   const DEFAULT_COLOR = "#000000";
 
@@ -102,6 +103,22 @@
   );
   const colorDefault = $derived(parseColor(toParsableColor(defaultValue)));
 
+  // A form reset brings back the starting color, the value at mount if
+  // controlled, and reports it as an edit would (see formReset). Compared as
+  // emitted, so the reset the machine has already done is not reported twice.
+  let resetRoot = $state<HTMLElement | null>(null);
+  const start = untrack(() => value ?? defaultValue);
+  formReset(
+    () => resetRoot,
+    () => {
+      if (kept.current == null) return;
+      const next = toEmitted(parseColor(toParsableColor(start)));
+      if (toEmitted(parseColor(toParsableColor(kept.current))) === next) return;
+      kept.current = next;
+      onValueChange?.(next);
+    },
+  );
+
   /* Which notation the picker's fields are showing. Local, because it is a way
      of reading the color rather than a property of it — see `format`. */
   let inputFormat = $state<ColorNotation>(
@@ -123,6 +140,7 @@
 </script>
 
 <ArkColorPicker.Root
+  bind:ref={resetRoot}
   class={clsx(colorPickerStyles({ size, variant }), className)}
   value={colorValue}
   defaultValue={colorDefault}

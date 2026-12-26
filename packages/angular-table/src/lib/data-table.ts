@@ -177,7 +177,14 @@ export class UioDataTable<T extends RowData> implements OnInit {
   readonly sortMenu = input(true);
   readonly exportable = input(false);
 
-  readonly virtual = input<boolean | VirtualConfig>(true);
+  /**
+   * Row virtualization: on by default above 50 rows, for a table with a
+   * `maxHeight`. Only a capped table virtualizes; without a cap every row
+   * renders, and asking for `virtual` warns once in development. Unset by
+   * default rather than `true`, so the default is not mistaken for a request.
+   */
+  readonly virtual = input<boolean | VirtualConfig | undefined>(undefined);
+  /** Caps the scroll viewport, so the rows scroll inside it, and lets the table virtualize. */
   readonly maxHeight = input<number | string | undefined>(undefined);
 
   readonly loading = input(false);

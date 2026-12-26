@@ -4,6 +4,8 @@ import { Field } from "@ark-ui/vue";
 import { clsx } from "clsx";
 import { CONTROL_ICON_SIZE, searchInputFieldStyles } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
+import { onFormReset } from "../../formReset.js";
+import { setNativeInputValue } from "../DateField/setNativeInputValue.js";
 import Icon from "../Icon/Icon.vue";
 import FieldError from "../FieldError/FieldError.vue";
 import type { SearchInputProps } from "./SearchInput.types.js";
@@ -85,6 +87,17 @@ const inputEl = ref<HTMLInputElement | null>(null);
 function captureInput(instance: unknown) {
   inputEl.value = (instance as { $el?: HTMLInputElement } | null)?.$el ?? null;
 }
+
+// A form reset brings back the starting text, the value at mount if
+// controlled, typed in as an edit would be, so `v-model` and `input`
+// listeners both hear of it.
+const start = String(props.modelValue ?? props.defaultValue ?? "");
+onFormReset(
+  () => inputEl.value,
+  () => {
+    if (inputEl.value && inputEl.value.value !== start) setNativeInputValue(inputEl.value, start);
+  },
+);
 
 function onInput(event: Event) {
   const next = (event.target as HTMLInputElement).value;

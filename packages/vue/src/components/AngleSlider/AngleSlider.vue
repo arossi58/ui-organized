@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, useAttrs } from "vue";
-import { AngleSlider as ArkAngleSlider } from "@ark-ui/vue";
+import { AngleSlider as ArkAngleSlider, useAngleSliderContext } from "@ark-ui/vue";
 import { clsx } from "clsx";
 import { angleSliderStyles } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
+import { MachineReset, machineReset } from "../../formReset.js";
 import AngleSliderValue from "./AngleSliderValue.vue";
 import FieldError from "../FieldError/FieldError.vue";
 import type { AngleSliderProps } from "./AngleSlider.types.js";
@@ -57,6 +58,13 @@ function onValueChange(details: { value: number }) {
 function onValueChangeEnd(details: { value: number }) {
   emit("valueChangeEnd", details.value);
 }
+
+// A form reset brings back the starting angle, the value at mount if
+// controlled, and reports it as a turn would.
+const start = props.modelValue ?? props.defaultValue ?? 0;
+const reset = machineReset(useAngleSliderContext, (api) => {
+  if (api.value !== start) api.setValue(start);
+});
 </script>
 
 <template>
@@ -67,6 +75,7 @@ function onValueChangeEnd(details: { value: number }) {
     @value-change="onValueChange"
     @value-change-end="onValueChangeEnd"
   >
+    <MachineReset v-bind="reset" />
     <ArkAngleSlider.Control class="angle-slider__control">
       <!--
         Markers are positioned from an inline custom property Ark computes, so
@@ -100,6 +109,7 @@ function onValueChangeEnd(details: { value: number }) {
     </ArkAngleSlider.Control>
     <span v-if="helperText && !isInvalid" class="field__description">{{ helperText }}</span>
     <FieldError v-if="isInvalid && errorMessage" :message="errorMessage" />
-    <ArkAngleSlider.HiddenInput />
+    <!-- zag's hidden input leaves `disabled` off, so a disabled one was still sent (#323). -->
+    <ArkAngleSlider.HiddenInput :disabled="disabled" />
   </ArkAngleSlider.Root>
 </template>

@@ -4,13 +4,22 @@ import {
   ElementRef,
   booleanAttribute,
   computed,
+  forwardRef,
   inject,
   input,
   model,
   output,
   signal,
+  type Signal,
 } from "@angular/core";
-import { signaturePadStyles, type ControlSize, type SignaturePadVariants } from "@ui-organized/core";
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
+import {
+  VISUALLY_HIDDEN_CSS,
+  passFocus,
+  signaturePadStyles,
+  type ControlSize,
+  type SignaturePadVariants,
+} from "@ui-organized/core";
 import { UioPart, stateFlag } from "../part.js";
 import { UioButton } from "../button/button.js";
 import { UioFieldError } from "../field-error/field-error.js";
@@ -22,6 +31,7 @@ import {
   type SignaturePoint,
 } from "./signature-stroke.js";
 import { glyph } from "../icons/glyph.js";
+import { formReset } from "../form-reset.js";
 
 export type SignaturePadSize = ControlSize;
 export type SignaturePadVariant = NonNullable<SignaturePadVariants["variant"]>;
@@ -121,6 +131,9 @@ export function signatureDataUrl(
   standalone: true,
   exportAs: "uioSignaturePad",
   imports: [UioButton, UioFieldError],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UioSignaturePad), multi: true },
+  ],
   template: `
     @if (label(); as text) {
       <label
@@ -151,6 +164,7 @@ export function signatureDataUrl(
       [attr.style]="controlStyle"
       (pointerdown)="onPointerDown($event)"
       (pointerup)="onPointerUp($event)"
+      (blur)="onTouched()"
     >
       <svg
         class="signature-pad__segment"
@@ -179,6 +193,11 @@ export function signatureDataUrl(
     </div>
 
     @if (showClear()) {
+      <!--
+        Named by its label. zag's "clear signature" replaced it, which failed
+        WCAG 2.5.3 (label in name) once clearLabel was anything but "Clear". An
+        empty label leaves the icon alone, and zag's name with it.
+      -->
       <button
         uioButton
         intent="ghost"
@@ -186,7 +205,7 @@ export function signatureDataUrl(
         [icon]="glyph('refresh')"
         data-scope="signature-pad"
         data-part="clear-trigger"
-        aria-label="clear signature"
+        [attr.aria-label]="clearLabel() ? null : 'clear signature'"
         [size]="size()"
         [disabled]="disabled()"
         [attr.data-readonly]="flag(readOnly())"
@@ -202,13 +221,17 @@ export function signatureDataUrl(
     <!--
       The paths, not a raster. They are lossless, resolution independent and
       deterministic; reach for the PNG through "drawEnd", whose details carry
-      "getDataUrl". Not a hidden input in the CSS sense — "hidden" is the real
-      attribute, which is what the other three render.
+      "getDataUrl". Visually hidden and writable, as in the other three: read
+      only takes it out of validation, so required never blocked an empty pad,
+      and the hidden attribute would block it with no message. Focus moves on
+      to the pad.
     -->
     <input
       type="text"
-      hidden
-      readonly
+      tabindex="-1"
+      aria-hidden="true"
+      [attr.style]="hiddenStyle"
+      (focus)="passFocusOn($event)"
       [id]="partId('input')"
       [attr.name]="name()"
       [attr.required]="required() ? '' : null"
@@ -231,7 +254,7 @@ export function signatureDataUrl(
     "[attr.data-invalid]": "null",
   },
 })
-export class UioSignaturePad extends UioPart {
+export class UioSignaturePad extends UioPart implements ControlValueAccessor {
   protected readonly glyph = glyph;
   readonly scope = "signature-pad";
   readonly part = "root";
@@ -250,9 +273,20 @@ export class UioSignaturePad extends UioPart {
   readonly size = input<SignaturePadSize>("md");
   readonly variant = input<SignaturePadVariant>("default");
   readonly required = input(false, { transform: booleanAttribute });
-  override readonly disabled = input(false, { transform: booleanAttribute });
+  readonly disabledInput = input(false, { alias: "disabled", transform: booleanAttribute });
+  private readonly formDisabled = signal(false);
+  /** The `disabled` input, or a form that disabled the control. */
+  override readonly disabled: Signal<boolean> = computed(
+    () => this.disabledInput() || this.formDisabled(),
+  );
   override readonly readOnly = input(false, { transform: booleanAttribute });
   readonly name = input<string | undefined>(undefined);
+
+  protected readonly hiddenStyle = VISUALLY_HIDDEN_CSS;
+
+  protected passFocusOn(event: FocusEvent): void {
+    passFocus(event.currentTarget as Element, this.scope, '[data-part="control"]');
+  }
 
   /** Fires continuously while a stroke is being drawn. */
   readonly draw = output<string[]>();
@@ -418,7 +452,18 @@ export class UioSignaturePad extends UioPart {
   private commit(paths: string[]): void {
     this.paths.set(paths);
     this.draw.emit(paths);
+    this.onChange(paths);
   }
+
+  /** A form reset clears the drawing. */
+  protected readonly formResetTracker = formReset(
+    () => null,
+    () => {
+      if (this.paths().length === 0) return;
+      this.commit([]);
+      flushNow(this.appRef);
+    },
+  );
 
   private pointFrom(event: PointerEvent, control: HTMLElement): SignaturePoint {
     const box = control.getBoundingClientRect();
@@ -431,5 +476,24 @@ export class UioSignaturePad extends UioPart {
 
   private strokeFrom(points: readonly SignaturePoint[]): string {
     return signatureStroke(points, { size: this.strokeWidth() });
+  }
+
+  // ── Forms ─────────────────────────────────────────────────────────────────
+
+  protected onTouched: () => void = () => {};
+  private onChange: (value: string[]) => void = () => {};
+
+  /** The strokes, as `paths` holds them; `null` (a form's `reset()`) clears the pad. */
+  writeValue(value: string[] | null): void {
+    this.paths.set(value ?? []);
+  }
+  registerOnChange(fn: (value: string[]) => void): void {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+  setDisabledState(isDisabled: boolean): void {
+    this.formDisabled.set(isDisabled);
   }
 }

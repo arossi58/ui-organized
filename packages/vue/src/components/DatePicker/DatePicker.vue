@@ -7,10 +7,11 @@
 -->
 <script setup lang="ts">
 import { computed, useAttrs } from "vue";
-import { DatePicker as ArkDatePicker, parseDate } from "@ark-ui/vue";
+import { DatePicker as ArkDatePicker, parseDate, useDatePickerContext } from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { CONTROL_ICON_SIZE, datePickerStyles } from "@ui-organized/core";
+import { CONTROL_ICON_SIZE, dateFormValues, datePickerStyles } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
+import { MachineReset, machineReset } from "../../formReset.js";
 import Icon from "../Icon/Icon.vue";
 import FieldError from "../FieldError/FieldError.vue";
 import type { DatePickerProps } from "./DatePicker.types.js";
@@ -29,6 +30,7 @@ defineOptions({ inheritAttrs: false });
 // "controlled and closed" and would pin the calendar shut forever.
 const props = withDefaults(defineProps<DatePickerProps>(), {
   size: "md",
+  formValue: "text",
   open: undefined,
   defaultOpen: undefined,
   required: undefined,
@@ -67,9 +69,18 @@ const rootProps = computed(() =>
     required: props.required,
     disabled: props.disabled,
     readOnly: props.readOnly,
-    name: props.name,
+    name: props.formValue === "data" ? undefined : props.name,
   }),
 );
+// A form reset brings back the starting dates, the value at mount if
+// controlled, and reports them as a pick would.
+const start = props.modelValue ?? props.defaultValue ?? [];
+const reset = machineReset(useDatePickerContext, (api) => {
+  const now = api.value.map(String);
+  if (now.length === start.length && now.every((d, i) => d === start[i])) return;
+  if (start.length > 0) api.setValue(start.map((d) => parseDate(d)));
+  else api.clearValue();
+});
 </script>
 
 <template>
@@ -92,6 +103,7 @@ const rootProps = computed(() =>
       }
     "
   >
+    <MachineReset v-bind="reset" />
     <ArkDatePicker.Label v-if="label" class="field__label">
       {{ label }}
       <span v-if="required" class="field__required" aria-hidden="true" />
@@ -108,6 +120,18 @@ const rootProps = computed(() =>
         <Icon :name="glyph('calendar')" :size="iconSize" />
       </ArkDatePicker.Trigger>
     </ArkDatePicker.Control>
+
+    <!-- The inputs keep `required`; the ISO dates go in entries of their own. -->
+    <ArkDatePicker.Context v-if="formValue === 'data' && name" v-slot="api">
+      <input
+        v-for="(date, index) in dateFormValues(api.value.map(String), selectionMode)"
+        :key="index"
+        type="hidden"
+        :name="name"
+        :value="date"
+        :disabled="disabled"
+      />
+    </ArkDatePicker.Context>
 
     <!--
       Vue has no Ark Portal component — Teleport is built into the framework, and

@@ -11,7 +11,7 @@
 export { CONTROL_ICON_SIZE, CONTROL_TEXT_CLASS } from "./controlSize.js";
 export type { ControlSize } from "./controlSize.js";
 
-export { OMIT_ARIA, popupControls } from "./aria.js";
+export { OMIT_ARIA, clipboardTriggerLabel, closeTriggerLabel, popupControls } from "./aria.js";
 
 export { initials } from "./initials.js";
 
@@ -65,8 +65,28 @@ export type {
   ColorTextField,
 } from "./color/notation.js";
 
-export { getPageItems, range, withEllipsisPages } from "./pagination.js";
-export type { Ellipsis, PageItem } from "./pagination.js";
+export {
+  defaultPaginationCompactLabel,
+  fitPagination,
+  getPageItems,
+  PAGINATION_COMPACT_ATTRIBUTE,
+  PAGINATION_FULL_WIDTH_PROPERTY,
+  range,
+  withEllipsisPages,
+} from "./pagination.js";
+export type { Ellipsis, PageItem, PaginationListLike, PaginationRootLike } from "./pagination.js";
+
+// What form controls submit: `formValue="data"`, the rating's empty value, and
+// the visually-hidden style that lets the browser report a required field.
+export {
+  VISUALLY_HIDDEN_CSS,
+  dateFormValues,
+  numberFormValue,
+  passFocus,
+  ratingFormValue,
+  visuallyHiddenStyle,
+} from "./formValue.js";
+export type { FormValue } from "./formValue.js";
 
 export {
   addDays,
@@ -140,7 +160,7 @@ export { clipboardStyles } from "./components/Clipboard/Clipboard.styles.js";
 export type { ClipboardVariants } from "./components/Clipboard/Clipboard.styles.js";
 export { colorPickerStyles } from "./components/ColorPicker/ColorPicker.styles.js";
 export type { ColorPickerVariants } from "./components/ColorPicker/ColorPicker.styles.js";
-export { comboboxFieldStyles } from "./components/Combobox/Combobox.styles.js";
+export { comboboxFieldStyles, comboboxTextOnLeave } from "./components/Combobox/Combobox.styles.js";
 export type { ComboboxVariants } from "./components/Combobox/Combobox.styles.js";
 export { dateInputFieldStyles } from "./components/DateInput/DateInput.styles.js";
 export type { DateInputVariants } from "./components/DateInput/DateInput.styles.js";
@@ -204,7 +224,7 @@ export { numberFieldStyles } from "./components/NumberField/NumberField.styles.j
 export type { NumberFieldVariants } from "./components/NumberField/NumberField.styles.js";
 export { passwordInputFieldStyles } from "./components/PasswordInput/PasswordInput.styles.js";
 export type { PasswordInputVariants } from "./components/PasswordInput/PasswordInput.styles.js";
-export { pinInputStyles } from "./components/PinInput/PinInput.styles.js";
+export { pinInputBackspace, pinInputStyles } from "./components/PinInput/PinInput.styles.js";
 export type { PinInputVariants } from "./components/PinInput/PinInput.styles.js";
 export { progressStyles } from "./components/Progress/Progress.styles.js";
 export type { ProgressVariants } from "./components/Progress/Progress.styles.js";
@@ -286,6 +306,8 @@ export { attachmentStyles, formatFileSize, clampProgress } from "./components/At
 export type { AttachmentVariants, AttachmentStatus } from "./components/Attachment/Attachment.styles.js";
 export { fitTagCount, measureTagRow, TAG_MORE_WIDTH } from "./tagOverflow.js";
 export type { TagRowLike } from "./tagOverflow.js";
+export { followCurrentStep, scrollCurrentStepIntoView, STEPS_FOCUS_ROOM } from "./stepsScroll.js";
+export type { StepsListLike, StepsRootLike } from "./stepsScroll.js";
 export { detectPlatform, formatKey, hotkeyKeys, parseHotkey, matchesHotkey, isTextEntry } from "./keys.js";
 export type { KeyPlatform, KeyLabel, Hotkey, KeyEventLike, NavigatorLike } from "./keys.js";
 export {
@@ -298,7 +320,17 @@ export {
   localeForDirection,
 } from "./direction.js";
 export type { Direction } from "./direction.js";
+export {
+  TYPEAHEAD_TIMEOUT,
+  createTypeaheadState,
+  isTypingAhead,
+  isTypeaheadKey,
+  typeahead,
+} from "./typeahead.js";
+export type { TypeaheadState, TypeaheadKeyEvent, TypeaheadOptions } from "./typeahead.js";
 export { createContains } from "./contains.js";
+export { COMBOBOX_LIMIT, COMBOBOX_MORE_MESSAGE, limitMatches } from "./comboboxLimit.js";
+export type { LimitedMatches } from "./comboboxLimit.js";
 export { kbdStyles, kbdLabels } from "./components/Kbd/Kbd.styles.js";
 export type { KbdVariants, KbdPlatform } from "./components/Kbd/Kbd.styles.js";
 export {

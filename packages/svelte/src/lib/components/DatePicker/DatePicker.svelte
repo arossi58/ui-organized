@@ -8,7 +8,7 @@
 <script lang="ts">
   import { DatePicker as ArkDatePicker, Portal, parseDate } from "@ark-ui/svelte";
   import { clsx } from "clsx";
-  import { CONTROL_ICON_SIZE, datePickerStyles } from "@ui-organized/core";
+  import { CONTROL_ICON_SIZE, dateFormValues, datePickerStyles } from "@ui-organized/core";
   import Icon from "../Icon/Icon.svelte";
   import FieldError from "../FieldError/FieldError.svelte";
   import type { DatePickerProps } from "./DatePicker.types.js";
@@ -16,7 +16,9 @@
   import "@ui-organized/core/components/Field/Field.css";
   import "@ui-organized/core/components/DatePicker/DatePicker.css";
   import { glyph } from "../../icons/glyph.js";
+  import { untrack } from "svelte";
   import { keptValue } from "../../internal/kept.svelte.js";
+  import { formReset, sameValue } from "../../internal/formReset.svelte.js";
 
   /** Weekday header and navigation glyphs stay one step below the cell text. */
   const NAV_ICON_SIZE = 16;
@@ -42,12 +44,27 @@
     disabled,
     readOnly,
     name,
+    formValue = "text",
     portalContainer,
     class: className,
   }: DatePickerProps = $props();
 
   // Kept as well as written, so a change to a spread caller's props can't undo it.
   const kept = keptValue(() => value, (next) => (value = next));
+
+  // A form reset brings back the starting dates, the value at mount if
+  // controlled, and reports them as an edit would (see formReset).
+  let resetRoot = $state<HTMLElement | null>(null);
+  const start = untrack(() => value ?? defaultValue);
+  formReset(
+    () => resetRoot,
+    () => {
+      const next = start ?? [];
+      if (kept.current === undefined || sameValue(kept.current, next)) return;
+      kept.current = next;
+      onValueChange?.(next);
+    },
+  );
 
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
@@ -61,6 +78,7 @@
 </script>
 
 <ArkDatePicker.Root
+  bind:ref={resetRoot}
   class={clsx(datePickerStyles({ size, variant }), className)}
   value={parsedValue}
   defaultValue={parsedDefault}
@@ -81,7 +99,7 @@
   {required}
   {disabled}
   {readOnly}
-  {name}
+  name={formValue === "data" ? undefined : name}
   positioning={{ placement: "bottom-start", gutter: 4 }}
 >
   {#if label}
@@ -100,6 +118,17 @@
       <Icon name={glyph("calendar")} size={iconSize} />
     </ArkDatePicker.Trigger>
   </ArkDatePicker.Control>
+
+  <!-- The inputs keep `required`; the ISO dates go in entries of their own. -->
+  {#if formValue === "data" && name}
+    <ArkDatePicker.Context>
+      {#snippet render(api)}
+        {#each dateFormValues(api().value.map(String), selectionMode) as date, index (index)}
+          <input type="hidden" {name} value={date} {disabled} />
+        {/each}
+      {/snippet}
+    </ArkDatePicker.Context>
+  {/if}
 
   <Portal container={portalContainer ?? undefined}>
     <!--

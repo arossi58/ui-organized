@@ -31,9 +31,14 @@
   --pin-input-cell: var(--control-height-lg);
 }
 
+/* A row too wide for its container (six or eight cells on a phone) narrows its
+   cells together rather than running out of it, down to 24px: the target size
+   WCAG 2.5.8 asks for, and still room for one character. The height holds, so
+   the row keeps lining up with the controls beside it. */
 .pin-input__cell {
   box-sizing: border-box;
   width: var(--pin-input-cell);
+  min-width: min(var(--pin-input-cell), 24px);
   height: var(--pin-input-cell);
   padding: 0;
   text-align: center;

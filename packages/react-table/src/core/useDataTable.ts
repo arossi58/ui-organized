@@ -14,6 +14,7 @@ import {
   useReducer,
   useDeferredValue,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -31,7 +32,7 @@ import {
   type RowData,
   type TableState,
 } from "@tanstack/react-table";
-import { useVirtualizer } from "@tanstack/react-virtual";
+import { defaultRangeExtractor, useVirtualizer, type Range } from "@tanstack/react-virtual";
 import { useDirection } from "@ui-organized/react";
 import {
   CARD_HEIGHT,
@@ -53,7 +54,6 @@ import {
   exportRowsToCsv,
   gridKeyDown,
   headerCheckboxState,
-  horizontalScrollState,
   horizontalScrollTarget,
   isEditing as isEditingCell,
   INITIAL_FILTER_STATE,
@@ -65,9 +65,14 @@ import {
   isSelected as isRowSelected,
   metaOf,
   overscanFor,
+  focusedRowIndex,
+  gapsBefore,
+  hasHeightCap,
+  rangeWithKept,
   primaryColumnId,
   rangeSelect,
   resolveMode,
+  sameHorizontalScroll,
   selectPage,
   selectAllMatching as selectAllMatchingCore,
   selectionCount as selectionCountCore,
@@ -83,6 +88,7 @@ import {
   toColumnFilters,
   watchWidth,
   watchCells,
+  watchHorizontalScroll,
   floorColumns,
   type CellMetrics,
   type FilterChangeKind,
@@ -282,8 +288,10 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
   // scrollbar appears).
   const [width, setWidth] = useState<number | null>(null);
   const [viewportWidth, setViewportWidth] = useState<number | null>(null);
-  useEffect(() => watchWidth(rootEl, setWidth), [rootEl]);
-  useEffect(() => watchWidth(viewportEl, setViewportWidth), [viewportEl]);
+  // Layout effects, so the first reading lands before the browser paints: a
+  // narrow table paints as cards from its first frame, as in the other three.
+  useLayoutEffect(() => watchWidth(rootEl, setWidth), [rootEl]);
+  useLayoutEffect(() => watchWidth(viewportEl, setViewportWidth), [viewportEl]);
   const mode = resolveMode(responsive, width);
   const scroll = useHorizontalScroll(viewportEl);
   // The cells' real padding and header widths, which a theme's spacing scale
@@ -445,7 +453,41 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
   const rowOffset = paginated && !manual ? pagination.pageIndex * pagination.pageSize : 0;
 
   // ── Virtualization ────────────────────────────────────────────────────────
-  const virtualizing = shouldVirtualize(rows.length, virtual);
+  // Only a capped table virtualizes (#282): the option, or the `maxHeight` the
+  // viewport part reports through `virtual.setViewportCap`.
+  const [viewportCap, setViewportCap] = useState<number | string | undefined>(undefined);
+  const capped = hasHeightCap(options.maxHeight, viewportCap);
+  const virtualizing = shouldVirtualize(rows.length, virtual, capped);
+  // The row holding focus, kept rendered while it is scrolled away (#285).
+  // Tracked only while virtualizing, so a plain table does not re-render on
+  // every focus move between rows.
+  const [keptRow, setKeptRow] = useState<number | null>(null);
+  const virtualizingRef = useRef(virtualizing);
+  virtualizingRef.current = virtualizing;
+  useEffect(() => {
+    const viewport = viewportEl;
+    if (!viewport) return;
+    const onFocusIn = (event: FocusEvent) => {
+      if (virtualizingRef.current) setKeptRow(focusedRowIndex(event.target, viewport));
+    };
+    // A microtask, so focus moving to another row reads as a move rather than a
+    // leave, and a window losing focus (which leaves `activeElement` alone)
+    // does not count as leaving.
+    const onFocusOut = () =>
+      queueMicrotask(() => {
+        if (!viewport.contains(viewport.ownerDocument.activeElement)) setKeptRow(null);
+      });
+    viewport.addEventListener("focusin", onFocusIn);
+    viewport.addEventListener("focusout", onFocusOut);
+    return () => {
+      viewport.removeEventListener("focusin", onFocusIn);
+      viewport.removeEventListener("focusout", onFocusOut);
+    };
+  }, [viewportEl]);
+  const rangeExtractor = useCallback(
+    (range: Range) => rangeWithKept(defaultRangeExtractor(range), keptRow, range.count),
+    [keptRow],
+  );
   // Always constructed: hooks cannot be conditional, and an idle virtualizer
   // over a short list costs one scroll listener.
   const virtualizer = useVirtualizer<HTMLElement, HTMLElement>({
@@ -461,6 +503,7 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
     // tokens, and a re-themed table would otherwise mis-position its scroll
     // content by a few pixels per row.
     measureElement: (element) => element.getBoundingClientRect().height,
+    rangeExtractor,
   });
 
   // Read unconditionally: TanStack memoizes this internally, so its identity is
@@ -472,20 +515,22 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
     : NO_SPACERS;
 
   const renderRows = useMemo(() => {
-    const build = (row: TableRowModel<T>, index: number) => ({
+    const build = (row: TableRowModel<T>, index: number, gapBefore = 0) => ({
       row,
       // The cursor coordinate: where the row sits on the current page.
       index,
       // What `aria-rowindex` reports: where it sits in the whole dataset, so a
       // screen reader says "row 4,312 of 100,000" rather than "row 4 of 30".
       absoluteIndex: index + rowOffset,
+      gapBefore,
     });
-    if (!virtualizing) return rows.map(build);
-    const out: { row: TableRowModel<T>; index: number; absoluteIndex: number }[] = [];
-    for (const item of virtualItems) {
+    if (!virtualizing) return rows.map((row, index) => build(row, index));
+    const gaps = gapsBefore(virtualItems);
+    const out: DataTableApi<T>["renderRows"] = [];
+    virtualItems.forEach((item, i) => {
       const row = rows[item.index];
-      if (row) out.push(build(row, item.index));
-    }
+      if (row) out.push(build(row, item.index, gaps[i]));
+    });
     return out;
     // `virtualItems` is a new array every scroll frame by design.
   }, [virtualizing, rows, virtualItems, rowOffset]);
@@ -1220,7 +1265,7 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
       isFocused: (rowIndex, colIndex) =>
         effectiveCursor.row === rowIndex && effectiveCursor.col === colIndex,
     },
-    virtual: { enabled: virtualizing, virtualizer, spacers },
+    virtual: { enabled: virtualizing, virtualizer, spacers, setViewportCap },
     scroll,
     reorder: {
       mode: reorderMode,
@@ -1246,12 +1291,7 @@ export function useDataTable<T extends RowData>(options: UseDataTableOptions<T>)
 
 /**
  * Whether the viewport is hiding columns off its edges, and how to move it.
- *
- * Three signals, because three different things change the answer: the user
- * scrolls, the viewport is resized, and the content is re-laid out underneath it
- * — a column hidden, a column resized, a page of narrower values. That last one
- * moves neither the scroll offset nor the viewport's own box, which is why the
- * scrolled content is observed and not just its container.
+ * What re-reads it, and when, is table-core's `watchHorizontalScroll`.
  *
  * Every update goes through a bail-out compare. The numbers change on every
  * frame of a scroll; the three booleans they answer change only at the ends, so
@@ -1265,34 +1305,9 @@ function useHorizontalScroll(viewport: HTMLElement | null): HorizontalScrollApi 
       setState(NO_HORIZONTAL_SCROLL);
       return;
     }
-
-    const read = () =>
-      setState((previous) => {
-        const next = horizontalScrollState(viewport);
-        return next.overflowing === previous.overflowing &&
-          next.canScrollLeft === previous.canScrollLeft &&
-          next.canScrollRight === previous.canScrollRight
-          ? previous
-          : next;
-      });
-
-    read();
-    viewport.addEventListener("scroll", read, { passive: true });
-    // Guarded for jsdom and SSR, exactly as `watchWidth` is. Without an observer
-    // the state is still correct on mount and on every scroll — it just stops
-    // noticing a resize, which is the same trade the responsive watcher makes.
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(read);
-    observer?.observe(viewport);
-    // In table mode the scrolled content is the `<table>`. In card mode the list
-    // *is* the scroll container, and is also the mode with nothing to scroll
-    // sideways, so observing its first card costs nothing and reports nothing.
-    const content = viewport.firstElementChild;
-    if (content) observer?.observe(content);
-
-    return () => {
-      viewport.removeEventListener("scroll", read);
-      observer?.disconnect();
-    };
+    return watchHorizontalScroll(viewport, (next) =>
+      setState((previous) => (sameHorizontalScroll(next, previous) ? previous : next)),
+    );
   }, [viewport]);
 
   const by = useCallback(

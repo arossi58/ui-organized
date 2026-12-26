@@ -7,11 +7,14 @@ import {
   ViewChild,
   booleanAttribute,
   computed,
+  forwardRef,
   inject,
   input,
   model,
+  signal,
   afterNextRender,
 } from "@angular/core";
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { clsx } from "clsx";
 import {
   CONTROL_ICON_SIZE,
@@ -31,6 +34,7 @@ import { flushNow } from "../overlay/flush.js";
 import { nextMachineId } from "../part-ids.js";
 import { glyph } from "../icons/glyph.js";
 import { trackFocusModality } from "@ui-organized/core/focus-modality";
+import { formReset } from "../form-reset.js";
 
 export type DateRangeInputSize = NonNullable<DateRangeInputVariants["size"]>;
 
@@ -84,12 +88,15 @@ const ADORNMENT =
   standalone: true,
   exportAs: "uioDateRangeInput",
   imports: [NgTemplateOutlet, UioCalendarGrid, UioCalendarPresets, UioDatePopover, UioDatePopoverTrigger, UioIcon],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UioDateRangeInput), multi: true },
+  ],
   host: {
     role: "group",
     "[class]": "hostClass()",
     "[attr.aria-labelledby]": "label() ? labelId : null",
     "[attr.aria-describedby]": "describedBy()",
-    "[attr.data-disabled]": "disabled() ? 'true' : null",
+    "[attr.data-disabled]": "isDisabled() ? 'true' : null",
   },
   template: `
     @if (label(); as text) {
@@ -105,7 +112,7 @@ const ADORNMENT =
             type="button"
             [class]="ADORNMENT"
             [attr.aria-label]="startPickerLabel()"
-            [disabled]="disabled()"
+            [disabled]="isDisabled()"
             (click)="onStartPicker()"
           >
             <span uioIcon [name]="glyph('calendar')" [size]="iconSize()"></span>
@@ -122,7 +129,7 @@ const ADORNMENT =
             [datePopover]="surface"
             [class]="ADORNMENT"
             [attr.aria-label]="startPickerLabel()"
-            [disabled]="disabled()"
+            [disabled]="isDisabled()"
           >
             <span uioIcon [name]="glyph('calendar')" [size]="iconSize()"></span>
           </button>
@@ -192,9 +199,10 @@ const ADORNMENT =
         [attr.required]="required() ? '' : null"
         [attr.aria-label]="startLabel()"
         [attr.aria-invalid]="invalid() ? 'true' : null"
-        [disabled]="disabled()"
+        [disabled]="isDisabled()"
         [value]="current().start"
         (input)="onEndpointInput($event, true)"
+        (blur)="onTouched()"
       />
     </ng-template>
 
@@ -207,7 +215,7 @@ const ADORNMENT =
           type="button"
           [class]="ADORNMENT"
           [attr.aria-label]="endPickerLabel()"
-          [disabled]="disabled()"
+          [disabled]="isDisabled()"
           (click)="onEndPicker()"
         >
           <span uioIcon [name]="glyph('calendar')" [size]="iconSize()"></span>
@@ -223,15 +231,16 @@ const ADORNMENT =
           [attr.required]="required() ? '' : null"
           [attr.aria-label]="endLabel()"
           [attr.aria-invalid]="invalid() ? 'true' : null"
-          [disabled]="disabled()"
+          [disabled]="isDisabled()"
           [value]="current().end"
           (input)="onEndpointInput($event, false)"
+          (blur)="onTouched()"
         />
       </div>
     </ng-template>
   `,
 })
-export class UioDateRangeInput implements AfterViewInit {
+export class UioDateRangeInput implements AfterViewInit, ControlValueAccessor {
   /** Pointer vs keyboard, read by the field CSS for a quiet focus state on click. */
   protected readonly focusModalityTracker = afterNextRender(() => trackFocusModality());
 
@@ -242,7 +251,10 @@ export class UioDateRangeInput implements AfterViewInit {
   readonly error = input<string | boolean | undefined>(undefined);
   readonly size = input<DateRangeInputSize>("md");
   readonly required = input(false, { transform: booleanAttribute });
-  readonly disabled = input(false, { transform: booleanAttribute });
+  readonly disabledInput = input(false, { alias: "disabled", transform: booleanAttribute });
+  private readonly formDisabled = signal(false);
+  /** The `disabled` input, or a form that disabled the control. */
+  protected readonly isDisabled = computed(() => this.disabledInput() || this.formDisabled());
 
   /** Uncontrolled until something binds it — the fork `UioSwitch` describes. */
   readonly value = model<DateRangeValue>(EMPTY_RANGE);
@@ -368,8 +380,38 @@ export class UioDateRangeInput implements AfterViewInit {
 
   private update(next: DateRangeValue): void {
     this.value.set(next);
+    this.onChange(next);
     // Both ends and the calendar's band are refreshed by different views; see
     // `write` in `UioDateFieldBase` for why a discrete interaction flushes.
     flushNow(this.appRef);
+  }
+
+  /** A form reset brings back the starting range; the model reports it, as an edit would. */
+  protected readonly formResetTracker = formReset(
+    () => this.value(),
+    (start) => {
+      const now = this.value();
+      if (now.start === start.start && now.end === start.end) return;
+      this.update(start);
+    },
+  );
+
+  // ── Forms ─────────────────────────────────────────────────────────────────
+
+  protected onTouched: () => void = () => {};
+  private onChange: (value: DateRangeValue) => void = () => {};
+
+  /** `{ start, end }` as ISO dates; `null` (a form's `reset()`) empties both. */
+  writeValue(value: DateRangeValue | null): void {
+    this.value.set(value ?? EMPTY_RANGE);
+  }
+  registerOnChange(fn: (value: DateRangeValue) => void): void {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+  setDisabledState(isDisabled: boolean): void {
+    this.formDisabled.set(isDisabled);
   }
 }

@@ -1,5 +1,5 @@
 import { SIZES } from "../../src/cases/spec.js";
-import { part, staticScenarios, type BrowserScenario } from "./scenario.js";
+import { part, staticScenarios, type BrowserScenario, type FormScenario } from "./scenario.js";
 
 /**
  * Two strokes, so the segment set is a set rather than a single element.
@@ -70,3 +70,52 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+/** A required, empty pad blocks the submit, with the browser's message pointing at the pad. */
+export const forms: FormScenario[] = [
+  {
+    component: "SignaturePad",
+    name: "required and empty, submitted",
+    props: { name: "signature", label: "Signature", required: true },
+    steps: [{ do: "submit" }],
+    expect: {
+      entries: [["signature", ""]],
+      valid: false,
+      submitted: 0,
+      reportable: true,
+      focus: "div[data-part=control]",
+    },
+  },
+  {
+    component: "SignaturePad",
+    name: "required, signed, submitted",
+    props: { name: "signature", label: "Signature", required: true },
+    steps: [{ do: "drag", target: "[data-part=control]", dy: 40 }, { do: "submit" }],
+    expect: { valid: true, submitted: 1 },
+    skip: [
+      {
+        framework: "angular",
+        reason:
+          "Angular writes its own stroke outline, so the submitted path text differs from React's for the same stroke; its required signed pad is covered in signature-pad.spec.ts",
+      },
+    ],
+  },
+  // Reset brings back the starting value and shows it (#320): the form's own
+  // Reset button, after the value was changed, must leave the component showing
+  // and sending what it started with.
+  //
+  {
+    component: "SignaturePad",
+    name: "signed, then reset",
+    props: { label: "Signature", name: "signature" },
+    steps: [
+      { do: "drag", target: '[data-part="control"]', dy: 40 },
+      { do: "wait", target: '[data-part="segment"] path' },
+      { do: "reset" },
+    ],
+    expect: {
+      entries: [["signature", ""]],
+      shows: [{ selector: '[data-part="segment"] path', count: 0 }],
+    },
+  },
+];

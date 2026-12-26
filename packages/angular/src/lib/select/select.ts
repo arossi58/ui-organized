@@ -30,9 +30,13 @@ import { clsx } from "clsx";
 import { NgTemplateOutlet } from "@angular/common";
 import {
   CONTROL_ICON_SIZE,
+  createTypeaheadState,
+  isTypeaheadKey,
+  isTypingAhead,
   measureTagRow,
   selectFieldStyles,
   tagStyles,
+  typeahead,
   type ControlSize,
   type SelectVariants,
 } from "@ui-organized/core";
@@ -49,6 +53,7 @@ import { restoreFocus } from "../overlay/focus.js";
 import { moveHighlight } from "../overlay/roving.js";
 import { applySurfaceStacking, raiseSurface, setSurfaceInteractive } from "../overlay/surface.js";
 import { glyph } from "../icons/glyph.js";
+import { formReset, sameValue } from "../form-reset.js";
 
 export type SelectSize = NonNullable<SelectVariants["size"]>;
 export type SelectVariant = NonNullable<SelectVariants["variant"]>;
@@ -266,11 +271,18 @@ export interface SelectOption {
         @if (!hasValue()) {
           <option value=""></option>
         }
+        <!--
+          Each option says whether it is chosen, in single mode too. The
+          select's own [value] is set before the @for below has created any
+          options, so on its own it selects nothing, and the browser falls back
+          to the first option: a Select that starts on its second option sent
+          its first one (#317).
+        -->
         @for (option of options(); track option.value) {
           <option
             [value]="option.value"
             [disabled]="!!option.disabled"
-            [selected]="multiple() && isChosen(option.value)"
+            [selected]="isChosen(option.value)"
           >
             {{ option.label }}
           </option>
@@ -417,6 +429,12 @@ export class UioSelect
   protected readonly field = inject(UioFieldContext);
   /** Named `highlightedValue` because `UioPart.highlighted` is this element's own state. */
   protected readonly highlightedValue = signal<string | null>(null);
+  /**
+   * The type-ahead search, shared by the closed trigger and the open list as
+   * zag shares one: a letter typed on the trigger and the next typed in the
+   * list within the pause are one search.
+   */
+  private readonly search = createTypeaheadState();
   /**
    * Whether the *trigger* has DOM focus.
    *
@@ -628,7 +646,6 @@ export class UioSelect
     this.close();
   }
 
-  /** Space, Enter and the arrows open a closed select — the APG combobox keys. */
   protected removeValue(value: string): void {
     this.setValues(this.values().filter((v) => v !== value));
   }
@@ -644,44 +661,84 @@ export class UioSelect
     flushNow(this.appRef);
   }
 
+  /**
+   * Space, Enter and the arrows open a closed select — the APG combobox keys —
+   * and a typed letter chooses, without opening, the next option that starts
+   * with it: zag's `selectMatchingItem`.
+   *
+   * With `multiple` a typed letter does nothing while closed, because zag
+   * guards it with `not("multiple")`. Space is part of the search while one is
+   * in progress, so "New J" can be typed out rather than opening at "New".
+   */
   protected onTriggerKeydown(event: KeyboardEvent): void {
     if (this.open()) return;
-    if (
-      event.key !== "ArrowDown" &&
-      event.key !== "ArrowUp" &&
-      event.key !== "Enter" &&
-      event.key !== " "
-    ) {
-      return;
+    switch (event.key) {
+      case "ArrowDown":
+      case "ArrowUp":
+      case "Enter":
+        event.preventDefault();
+        this.show();
+        return;
+      case " ":
+        event.preventDefault();
+        if (isTypingAhead(this.search)) this.chooseMatch(event.key);
+        else this.show();
+        return;
+      default:
+        if (!isTypeaheadKey(event)) return;
+        event.preventDefault();
+        this.chooseMatch(event.key);
     }
-    event.preventDefault();
-    this.show();
   }
 
+  /** The closed half of type-ahead: the match becomes the value. */
+  private chooseMatch(key: string): void {
+    if (this.multiple()) return;
+    const options = this.options();
+    const match = typeahead(this.search, key, {
+      items: options,
+      current: options.findIndex((option) => option.value === this.value()),
+      text: (option) => option.label,
+      disabled: (option) => !!option.disabled,
+    });
+    if (!match || match.value === this.value()) return;
+    this.value.set(match.value);
+    this.valueChange.emit(match.value);
+    this.onChange(match.value);
+  }
+
+  /**
+   * The open list's keys. The arrows stop at the first and last options rather
+   * than wrapping, because zag's `loopFocus` is off for a select (it is on for
+   * a combobox); a typed letter highlights the next option that starts with it,
+   * and Space extends a search in progress instead of choosing.
+   */
   protected onListKeydown(event: KeyboardEvent): void {
     const options = this.options();
     const navigable = options.map((option) => ({ disabled: !!option.disabled }));
     const current = options.findIndex((option) => option.value === this.highlightedValue());
 
-    const move = (step: number) => {
-      const next = options[moveHighlight(navigable, current, step)];
+    // `from` is where the walk starts: the highlight for an arrow, and -1
+    // ("nothing yet") for Home and End, which go to an end wherever it is.
+    const move = (from: number, step: number) => {
+      const next = options[moveHighlight(navigable, from, step, false)];
       if (next) this.highlightedValue.set(next.value);
       event.preventDefault();
     };
 
     switch (event.key) {
       case "ArrowDown":
-        return move(1);
+        return move(current, 1);
       case "ArrowUp":
-        return move(-1);
+        return move(current, -1);
       case "Home":
-        this.highlightedValue.set(null);
-        return move(1);
+        return move(-1, 1);
       case "End":
-        this.highlightedValue.set(null);
-        return move(-1);
+        return move(-1, -1);
       case "Enter":
       case " ": {
+        // Space chooses as Enter does unless a search is in progress.
+        if (event.key === " " && isTypingAhead(this.search)) return this.highlightMatch(event);
         event.preventDefault();
         const option = options[current];
         if (option) this.choose(option);
@@ -691,8 +748,22 @@ export class UioSelect
         this.close();
         return;
       default:
+        if (isTypeaheadKey(event)) this.highlightMatch(event);
         return;
     }
+  }
+
+  /** The open half of type-ahead: the match is highlighted, not chosen. */
+  private highlightMatch(event: KeyboardEvent): void {
+    event.preventDefault();
+    const options = this.options();
+    const match = typeahead(this.search, event.key, {
+      items: options,
+      current: options.findIndex((option) => option.value === this.highlightedValue()),
+      text: (option) => option.label,
+      disabled: (option) => !!option.disabled,
+    });
+    if (match) this.highlightedValue.set(match.value);
   }
 
   private triggerElement(): HTMLElement | null {
@@ -726,7 +797,8 @@ export class UioSelect
     const ref = this.anchored.overlayRef;
     if (!ref) return;
     this.surfaceView?.detectChanges();
-    this.sizeToTrigger();
+    const trigger = this.triggerElement();
+    if (trigger) this.anchored.follow(trigger, () => this.sizeToTrigger());
     this.anchored.reposition();
     raiseSurface(ref);
     setSurfaceInteractive(ref, true);
@@ -745,6 +817,7 @@ export class UioSelect
 
   private applyClose(): void {
     this.applied = false;
+    this.anchored.unfollow();
     removeLayer(this.layer);
     this.highlightedValue.set(null);
     this.surfaceView?.detectChanges();
@@ -770,6 +843,29 @@ export class UioSelect
 
   protected onTouched: () => void = () => {};
   private onChange: (value: string | string[]) => void = () => {};
+
+  /**
+   * A form reset brings back the starting choice, or choices, and reports
+   * them as a pick would. Back to no choice, a form control hears `null`, and
+   * there is no `valueChange`, as in the other three libraries.
+   */
+  protected readonly formResetTracker = formReset(
+    () => ({ one: this.value(), many: this.values() }),
+    (start) => {
+      if (this.multiple()) {
+        if (!sameValue(this.values(), start.many)) this.setValues(start.many);
+        return;
+      }
+      if (this.value() === start.one) return;
+      this.value.set(start.one);
+      if (start.one === undefined) (this.onChange as (value: string | null) => void)(null);
+      else {
+        this.valueChange.emit(start.one);
+        this.onChange(start.one);
+      }
+      flushNow(this.appRef);
+    },
+  );
 
   writeValue(value: string | string[] | null): void {
     if (this.multiple()) this.values.set(Array.isArray(value) ? value : []);

@@ -13,7 +13,14 @@ import {
   afterNextRender,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
-import { logicalKey, tagsInputStyles, type ControlSize } from "@ui-organized/core";
+import {
+  VISUALLY_HIDDEN_CSS,
+  logicalKey,
+  passFocus,
+  tagsInputStyles,
+  type ControlSize,
+  type FormValue,
+} from "@ui-organized/core";
 import { injectDirection } from "../direction.js";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
@@ -21,6 +28,7 @@ import { UioIcon } from "../icons/icon.js";
 import { UioFieldError } from "../field-error/field-error.js";
 import { glyph } from "../icons/glyph.js";
 import { trackFocusModality } from "@ui-organized/core/focus-modality";
+import { formReset } from "../form-reset.js";
 
 export type TagsInputSize = ControlSize;
 
@@ -174,7 +182,7 @@ const DELETE_ICON_SIZE = 12;
         [attr.aria-invalid]="invalid() ? 'true' : null"
         [attr.data-readonly]="flag(readOnly())"
         [attr.data-empty]="flag(empty())"
-        [attr.placeholder]="empty() ? placeholder() : null"
+        [attr.placeholder]="placeholder()"
         [disabled]="isDisabled() || readOnly()"
         [value]="inputValue()"
         (input)="onInput($event)"
@@ -190,18 +198,29 @@ const DELETE_ICON_SIZE = 12;
     <span uioFieldError [message]="errorMessage()"></span>
     <!--
       One field, comma-joined, because that is the shape a form submits and the
-      shape Ark's hidden input carries in the other three libraries.
+      shape Ark's hidden input carries in the other three libraries. It carries
+      required, so it is visually hidden rather than hidden: an empty required
+      one can then be reported, with focus moving on to the field. With
+      formValue "data" it has no name, and each tag is its own entry instead.
     -->
     <input
       type="text"
-      hidden
+      tabindex="-1"
+      aria-hidden="true"
+      [attr.style]="hiddenStyle"
+      (focus)="passFocusOn($event)"
       [id]="partId('hidden-input')"
-      [attr.name]="name()"
+      [attr.name]="formValue() === 'data' ? null : name()"
       [attr.required]="required() ? '' : null"
       [attr.readonly]="readOnly() ? '' : null"
       [disabled]="isDisabled()"
       [value]="valueAsString()"
     />
+    @if (formValue() === "data" && name()) {
+      @for (tag of value(); track $index) {
+        <input type="hidden" [attr.name]="name()" [value]="tag" [disabled]="isDisabled()" />
+      }
+    }
   `,
   host: {
     "[class]": "hostClass()",
@@ -241,7 +260,19 @@ export class UioTagsInput extends UioPart implements ControlValueAccessor {
   readonly addOnPaste = input(false, { transform: booleanAttribute });
   readonly required = input(false, { transform: booleanAttribute });
   readonly name = input<string | undefined>(undefined);
+  /**
+   * What the form receives on submit. "text", the default, sends every tag in
+   * one entry, such as "react, vue"; "data" sends one entry per tag, so a tag
+   * containing a comma stays one tag. "data" becomes the default in 7.0.
+   */
+  readonly formValue = input<FormValue>("text");
   override readonly readOnly = input(false, { transform: booleanAttribute });
+
+  protected readonly hiddenStyle = VISUALLY_HIDDEN_CSS;
+
+  protected passFocusOn(event: FocusEvent): void {
+    passFocus(event.currentTarget as Element, this.scope, '[data-part="input"]');
+  }
 
   /** `disabled` comes from the caller *or* from a reactive form's disabled state. */
   readonly disabledInput = input(false, {
@@ -512,6 +543,12 @@ export class UioTagsInput extends UioPart implements ControlValueAccessor {
 
   protected onTouched: () => void = () => {};
   private onChange: (value: string[]) => void = () => {};
+
+  /** A form reset brings back the starting tags and reports them, as an edit would. */
+  protected readonly formResetTracker = formReset(
+    () => this.value(),
+    (start) => this.commit(start),
+  );
 
   writeValue(value: string[] | null): void {
     this.value.set(value ?? []);

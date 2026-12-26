@@ -325,6 +325,26 @@
   background-color: var(--block-service-status-color);
 }
 
+/* ─── forced colours ───────────────────────────────────────────────────── */
+
+/* Windows high contrast repaints every background in Canvas, and a tick and
+   a swatch are nothing but their background, so the rows of history and the
+   legend went blank. A system colour is left as written, so they take
+   CanvasText, and GrayText for no data. The palette has no word for the other
+   five states, so here they share one colour: a tick's state stays in its
+   name and its tooltip, and the service's own state in its Tag. */
+@media (forced-colors: active) {
+  .block-service-status__tick,
+  .block-service-status__swatch {
+    background-color: CanvasText;
+  }
+
+  .block-service-status__tick--no-data,
+  .block-service-status__swatch--no-data {
+    background-color: GrayText;
+  }
+}
+
 /* ─── incidents and maintenance ────────────────────────────────────────── */
 
 .block-service-status__incidents {

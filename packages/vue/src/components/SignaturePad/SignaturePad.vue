@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, useAttrs } from "vue";
-import { SignaturePad as ArkSignaturePad } from "@ark-ui/vue";
+import { SignaturePad as ArkSignaturePad, useSignaturePadContext } from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { signaturePadStyles } from "@ui-organized/core";
+import { OMIT_ARIA, signaturePadStyles } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
+import { MachineReset, machineReset } from "../../formReset.js";
 import Button from "../Button/Button.vue";
 import FieldError from "../FieldError/FieldError.vue";
 import type { SignaturePadProps } from "./SignaturePad.types.js";
@@ -11,6 +12,9 @@ import type { SignaturePadProps } from "./SignaturePad.types.js";
 import "@ui-organized/core/components/Field/Field.css";
 import "@ui-organized/core/components/SignaturePad/SignaturePad.css";
 import { glyph } from "../../icons/glyph.js";
+import { reportableInput } from "../../reportableInput.js";
+
+const hiddenInput = reportableInput("signature-pad", '[data-part="control"]');
 
 const DEFAULT_STROKE_WIDTH = 2;
 
@@ -87,6 +91,10 @@ function onDrawEnd(details: {
 }) {
   emit("drawEnd", details.paths, details.getDataUrl);
 }
+// A form reset clears the drawing.
+const reset = machineReset(useSignaturePadContext, (api) => {
+  if (!api.empty) api.clear();
+});
 </script>
 
 <template>
@@ -97,6 +105,7 @@ function onDrawEnd(details: {
     @draw="onDraw"
     @draw-end="onDrawEnd"
   >
+    <MachineReset v-bind="reset" />
     <ArkSignaturePad.Label v-if="label" class="field__label">
       {{ label }}
       <span v-if="required" class="field__required" aria-hidden="true" />
@@ -123,8 +132,17 @@ function onDrawEnd(details: {
       `as-child` so it inherits every interactive token instead of restating
       them. zag hides the trigger until there is something to clear, and that
       `hidden` rides across with the rest of the projected props.
+
+      Named by its label. zag's "clear signature" replaced it, which failed WCAG
+      2.5.3 (label in name) once `clearLabel` was anything but "Clear". An empty
+      label leaves the icon alone, and zag's name with it: an object, because
+      Vue drops an attribute bound to `undefined` rather than keeping Ark's.
     -->
-    <ArkSignaturePad.ClearTrigger v-if="showClear" as-child>
+    <ArkSignaturePad.ClearTrigger
+      v-if="showClear"
+      as-child
+      v-bind="clearLabel ? { 'aria-label': OMIT_ARIA } : {}"
+    >
       <Button intent="ghost" :size="size" type="button" :icon="glyph('refresh')">
         {{ clearLabel }}
       </Button>
@@ -140,8 +158,18 @@ function onDrawEnd(details: {
       deterministic. Reach for the PNG via `@draw-end`, whose second argument is
       `getDataUrl`, when a raster is what the server wants.
     -->
+    <!--
+      Ark makes it read-only, which takes it out of validation, so `required`
+      never blocked an empty pad; and `hidden`, which would block it with no
+      message. Visually hidden and writable instead, with focus moving on to
+      the pad.
+    -->
     <ArkSignaturePad.Context v-slot="api">
-      <ArkSignaturePad.HiddenInput :value="api.paths.join(' ')" />
+      <ArkSignaturePad.HiddenInput
+        v-bind="hiddenInput"
+        :value="api.paths.join(' ')"
+        :readonly="false"
+      />
     </ArkSignaturePad.Context>
   </ArkSignaturePad.Root>
 </template>

@@ -3,8 +3,12 @@
    tokens match the Select popup; selected days use the primary interactive fill,
    the in-range band uses the lighter selected fill. */
 
+/* A day is a 40px square wherever there is room for one. On a narrow screen the
+   seven columns shrink together, down to 28px: still above the 24px target
+   size WCAG 2.5.8 asks for, with room for a two-digit date. */
 .calendar {
   --calendar-cell: 40px;
+  --calendar-cell-min: 28px;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-space-02);
@@ -62,7 +66,7 @@
 .calendar__weekdays,
 .calendar__week {
   display: grid;
-  grid-template-columns: repeat(7, var(--calendar-cell));
+  grid-template-columns: repeat(7, minmax(var(--calendar-cell-min), var(--calendar-cell)));
 }
 
 .calendar__weekday {
@@ -75,10 +79,11 @@
 
 /* ─── Day cell ────────────────────────────────────────────────────────────── */
 
+/* The column's width, and as tall as it is wide. */
 .calendar__day {
   position: relative;
-  width: var(--calendar-cell);
-  height: var(--calendar-cell);
+  width: 100%;
+  aspect-ratio: 1;
   padding: 0;
   border: none;
   background: transparent;
@@ -97,8 +102,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  /* 36px in a 40px cell, and the same 2px inset in a narrower one. */
+  width: calc(100% - 4px);
+  aspect-ratio: 1;
   border-radius: var(--border-radius-full);
   color: var(--color-content-primary);
   transition:

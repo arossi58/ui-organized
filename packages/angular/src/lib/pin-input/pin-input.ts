@@ -15,6 +15,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import {
   logicalKey,
+  pinInputBackspace,
   pinInputStyles,
   type ControlSize,
   type PinInputVariants,
@@ -24,6 +25,7 @@ import { UioPart, stateFlag } from "../part.js";
 import { VISUALLY_HIDDEN_INPUT, nextMachineId } from "../part-ids.js";
 import { UioFieldError } from "../field-error/field-error.js";
 import { trackFocusModality } from "@ui-organized/core/focus-modality";
+import { formReset } from "../form-reset.js";
 
 export type PinInputSize = ControlSize;
 export type PinInputVariant = NonNullable<PinInputVariants["variant"]>;
@@ -73,14 +75,18 @@ export function toCells(code: string, length: number): string[] {
  *
  * The value is **not** stored per cell. The cells are derived from one string,
  * so a caller never assembles or splits anything, and the hidden input a form
- * submits carries the same string.
+ * submits carries the same string. The one exception is a cell Backspace has
+ * blanked in the middle of the code, which a string cannot hold: the cells as
+ * last committed are kept, and shown for as long as the value is still theirs.
  *
- * ── Backspace shifts, it does not blank ─────────────────────────────────────
+ * ── Backspace blanks, it does not shift ─────────────────────────────────────
  *
- * Clearing a cell splices it out and pushes an empty one onto the end, so
- * backspacing the middle of `1234` gives `134` and not `1_34`. That is Zag's
- * behaviour in the other three libraries and it is what makes correcting a
- * mistyped code feel like editing one field rather than six.
+ * Backspace on a cell with a character blanks that cell and stays; on an empty
+ * cell it moves back and blanks that one (`pinInputBackspace` in core, the same
+ * in all four libraries). Backspacing the middle of `1234` gives `1_34`, and
+ * correcting the last digit of `418023` and typing 9 gives `418029`. Splicing
+ * the cell out and moving back, zag's own behaviour, put that 9 in place of the
+ * 2 (#307). Delete still splices, as zag's does.
  *
  * ── The Angular-specific win ────────────────────────────────────────────────
  *
@@ -252,7 +258,14 @@ export class UioPinInput extends UioPart implements ControlValueAccessor {
   protected readonly indexes = computed(() =>
     Array.from({ length: this.length() }, (_, index) => index),
   );
-  protected readonly cells = computed(() => toCells(this.value() ?? "", this.length()));
+  /** The cells as last committed here, so a blank in the middle survives; see the class comment. */
+  private readonly committedCells = signal<readonly string[] | null>(null);
+  protected readonly cells = computed(() => {
+    const value = this.value() ?? "";
+    const own = this.committedCells();
+    if (own && own.length === this.length() && own.join("") === value) return [...own];
+    return toCells(value, this.length());
+  });
   protected readonly complete = computed(() => this.cells().every((cell) => cell !== ""));
   private readonly filledLength = computed(
     () => this.cells().filter((cell) => cell.trim() !== "").length,
@@ -381,17 +394,17 @@ export class UioPinInput extends UioPart implements ControlValueAccessor {
       case "Backspace": {
         event.preventDefault();
         if (this.readOnly()) return;
-        // With a value: clear this cell and step back. Without one: step back
-        // *first*, then clear — so backspacing an empty cell eats the one
-        // before it rather than doing nothing.
-        if (this.cells()[index] !== "") {
-          this.clearAt(index);
-          this.moveTo(Math.max(index - 1, 0));
-        } else {
-          const previous = Math.max(index - 1, 0);
-          this.moveTo(previous);
-          this.clearAt(previous);
-        }
+        // Blank this cell and stay, or from an empty one move back and blank
+        // that: see the class comment.
+        const step = pinInputBackspace(this.cells(), index);
+        if (!step) return;
+        if (step.focus !== index) this.moveTo(step.focus);
+        this.setCell(step.clear, "");
+        // Blanked on the element now, not at the next render: a key typed
+        // before then would land beside the old character, and `onInput` would
+        // take the old one as the new.
+        const cleared = this.inputAt(step.clear);
+        if (cleared) cleared.value = "";
         return;
       }
       case "Delete":
@@ -453,10 +466,9 @@ export class UioPinInput extends UioPart implements ControlValueAccessor {
   }
 
   /**
-   * Clearing splices rather than blanks, so the code closes up behind the caret.
-   *
-   * Zag's `clearFocusedValue`. Blanking in place would leave a hole a user has
-   * to navigate back into.
+   * Delete splices rather than blanks, so the code closes up behind the caret:
+   * zag's `clearFocusedValue`, which its Delete still uses. Backspace blanks
+   * instead; see the class comment.
    */
   private clearAt(index: number): void {
     const next = [...this.cells()];
@@ -466,6 +478,7 @@ export class UioPinInput extends UioPart implements ControlValueAccessor {
   }
 
   private commit(cells: string[]): void {
+    this.committedCells.set(cells);
     const next = cells.join("");
     if (next === (this.value() ?? "")) return;
     this.value.set(next);
@@ -483,6 +496,12 @@ export class UioPinInput extends UioPart implements ControlValueAccessor {
 
   protected onTouched: () => void = () => {};
   private onChange: (value: string) => void = () => {};
+
+  /** A form reset brings back the starting code and reports it, as typing would. */
+  protected readonly formResetTracker = formReset(
+    () => this.value() ?? "",
+    (start) => this.commit(toCells(start, this.length())),
+  );
 
   writeValue(value: string | null): void {
     this.value.set(value ?? "");

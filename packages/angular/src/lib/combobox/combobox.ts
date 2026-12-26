@@ -19,6 +19,7 @@ import {
   inject,
   input,
   model,
+  numberAttribute,
   output,
   signal,
   untracked,
@@ -29,12 +30,16 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { clsx } from "clsx";
 import {
+  COMBOBOX_LIMIT,
   CONTROL_ICON_SIZE,
   comboboxFieldStyles,
+  comboboxTextOnLeave,
   createContains,
+  limitMatches,
   measureTagRow,
   tagStyles,
   type ControlSize,
+  type FormValue,
 } from "@ui-organized/core";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
@@ -49,6 +54,7 @@ import { applySurfaceStacking, raiseSurface, setSurfaceInteractive } from "../ov
 import { glyph } from "../icons/glyph.js";
 import { createLiveRegion, isApplePlatform, type LiveRegion } from "../live-region.js";
 import { trackFocusModality } from "@ui-organized/core/focus-modality";
+import { formReset, sameValue } from "../form-reset.js";
 
 /** zag's `RESULTS_ANNOUNCEMENT_DELAY`, in milliseconds. */
 const RESULTS_ANNOUNCEMENT_DELAY = 1000;
@@ -103,7 +109,16 @@ export interface ComboboxOption {
  * tags before the text box. Picking toggles a value, clears the query and keeps
  * the list open; Backspace in an empty box removes the last value. The text box
  * holds the query, so the values are submitted as one hidden input each under
- * `name`, and a multiple combobox is never `required`.
+ * `name`, disabled with the field. The browser never validates a hidden input,
+ * so with nothing chosen a `required` one marks the text box itself required,
+ * and leaving the box empties the query: an empty box is then exactly "nothing
+ * chosen".
+ *
+ * ── Leaving the box ─────────────────────────────────────────────────────────
+ *
+ * The box submits its text, so leaving it puts back the chosen option's label,
+ * or empties it when nothing is chosen (`comboboxTextOnLeave` in core). Text
+ * that isn't an option was otherwise sent as if it were one (#325).
  *
  * ── The Angular-specific win ────────────────────────────────────────────────
  *
@@ -214,8 +229,9 @@ function tagRowExtra(row: HTMLElement): number {
           [id]="field.controlId"
           [value]="inputValue()"
           [attr.placeholder]="multiple() && values().length ? null : placeholder()"
-          [attr.name]="multiple() ? null : name()"
-          [attr.required]="!multiple() && required() ? '' : null"
+          [attr.name]="multiple() || formValue() === 'data' ? null : name()"
+          [attr.required]="required() && !(multiple() && values().length) ? '' : null"
+          [attr.aria-required]="multiple() && required() ? 'true' : null"
           [disabled]="isDisabled()"
           [attr.aria-controls]="partId('content')"
           [attr.aria-expanded]="open() ? 'true' : 'false'"
@@ -275,8 +291,12 @@ function tagRowExtra(row: HTMLElement): number {
       </div>
       @if (multiple() && name()) {
         @for (v of values(); track v) {
-          <input type="hidden" [attr.name]="name()" [attr.value]="v" />
+          <input type="hidden" [attr.name]="name()" [attr.value]="v" [disabled]="isDisabled()" />
         }
+      }
+      <!-- formValue "data": the chosen option's value, or empty for none. The input keeps required. -->
+      @if (!multiple() && formValue() === "data" && name()) {
+        <input type="hidden" [attr.name]="name()" [value]="value() ?? ''" [disabled]="isDisabled()" />
       }
     </div>
     @if (helperVisible()) {
@@ -359,6 +379,11 @@ function tagRowExtra(row: HTMLElement): number {
               </div>
             </div>
           }
+          @if (limited().more) {
+            <div class="combobox-popup__more text-default-body-medium" role="presentation">
+              {{ moreMessage() }}
+            </div>
+          }
         </div>
       </div>
     </ng-template>
@@ -390,8 +415,31 @@ export class UioCombobox
   readonly error = input<string | boolean | undefined>(undefined);
   readonly size = input<ComboboxSize>("md");
   readonly name = input<string | undefined>(undefined);
+  /**
+   * What the form receives on submit. "text", the default, sends what the input
+   * shows, the chosen option's label ("Canada"); "data" sends the option's
+   * value ("ca"), or an empty value for none. Multiple mode always sends one
+   * value per choice. "data" becomes the default in 7.0.
+   */
+  readonly formValue = input<FormValue>("text");
   readonly required = input(false, { transform: booleanAttribute });
   readonly emptyMessage = input("No results found.");
+  /**
+   * The most matches the list draws at once. Past it, the list ends with
+   * `moreMessage` and typing narrows the rest; a chosen option is drawn even
+   * when it falls past the cap. `Infinity` draws every match, which slows
+   * opening once there are thousands. For lists that large, filter on the
+   * server instead.
+   *
+   * Both defaults are written out, rather than read from core's
+   * `COMBOBOX_LIMIT` and `COMBOBOX_MORE_MESSAGE`, so the manifest shows the
+   * values; the specs that render with neither set hold them to core's.
+   */
+  readonly limit = input(100, {
+    transform: (value: number | string | undefined) => numberAttribute(value, COMBOBOX_LIMIT),
+  });
+  /** The row after a capped list, shown while some matches are not drawn. */
+  readonly moreMessage = input("Keep typing to see more results.");
   /** Any number of choices. See "Multiple" in the class comment. */
   readonly multiple = input(false, { transform: booleanAttribute });
   /** With `multiple`: the chosen values. */
@@ -452,12 +500,27 @@ export class UioCombobox
    */
   private readonly contains = createContains();
 
-  /** The options on screen. An empty query shows everything, unfiltered. */
-  protected readonly matches = computed(() => {
+  /** Every option the query matches. An empty query matches everything, unfiltered. */
+  private readonly filtered = computed(() => {
     const query = this.query().trim();
-    if (!query.length) return [...this.options()];
+    if (!query.length) return this.options();
     return this.options().filter((option) => this.contains(option.label, query));
   });
+
+  /**
+   * The first `limit` matches, plus a chosen one past them (see `limitMatches`
+   * in core): what the other three hand zag as its collection.
+   */
+  protected readonly limited = computed(() =>
+    limitMatches(
+      this.filtered(),
+      this.limit(),
+      this.multiple() ? this.values() : this.value() != null ? [this.value()!] : [],
+    ),
+  );
+
+  /** The options on screen, which the arrow keys walk and the count announces. */
+  protected readonly matches = computed(() => this.limited().items);
 
   protected readonly activeDescendant = computed(() => {
     const value = this.highlightedValue();
@@ -753,6 +816,15 @@ export class UioCombobox
   protected onInputBlur(): void {
     this.focused.set(false);
     this.close();
+    const value = this.value();
+    const text = comboboxTextOnLeave({
+      text: this.inputValue(),
+      values: this.multiple() ? this.values() : value != null ? [value] : [],
+      options: this.options(),
+      multiple: this.multiple(),
+    });
+    if (text !== null) this.setText(text);
+    this.onTouched();
   }
 
   protected onInputKeydown(event: KeyboardEvent): void {
@@ -885,7 +957,8 @@ export class UioCombobox
         : (this.value() ?? null),
     );
     this.surfaceView?.detectChanges();
-    this.sizeToControl();
+    const control = this.controlElement();
+    if (control) this.anchored.follow(control, () => this.sizeToControl());
     this.anchored.reposition();
     raiseSurface(ref);
     setSurfaceInteractive(ref, true);
@@ -894,6 +967,7 @@ export class UioCombobox
 
   private applyClose(): void {
     this.applied = false;
+    this.anchored.unfollow();
     this.stopAnnouncing();
     removeLayer(this.layer);
     this.highlightedValue.set(null);
@@ -934,6 +1008,34 @@ export class UioCombobox
   private onChange: (value: string | string[]) => void = () => {};
 
   /** A string, or with `multiple` an array of them. */
+  /**
+   * A form reset brings back the starting choice, or choices, and in single
+   * mode its label in the box, reported as a pick would be. Back to no
+   * choice, a form control hears `null`, and there is no `valueChange`.
+   */
+  protected readonly formResetTracker = formReset(
+    () => ({ one: this.value(), many: this.values() }),
+    (start) => {
+      if (this.multiple()) {
+        if (this.inputValue() !== "") this.setText("");
+        if (!sameValue(this.values(), start.many)) this.setValues(start.many);
+        return;
+      }
+      const text = this.options().find((option) => option.value === start.one)?.label ?? "";
+      if (this.value() === start.one && this.inputValue() === text) return;
+      this.setText(text);
+      if (this.value() !== start.one) {
+        this.value.set(start.one);
+        if (start.one === undefined) (this.onChange as (value: string | null) => void)(null);
+        else {
+          this.valueChange.emit(start.one);
+          this.onChange(start.one);
+        }
+      }
+      flushNow(this.appRef);
+    },
+  );
+
   writeValue(value: string | string[] | null): void {
     if (this.multiple()) this.values.set(Array.isArray(value) ? value : []);
     else this.value.set((value as string | null) ?? undefined);

@@ -142,3 +142,24 @@
 .radio-item__error-text {
   color: var(--color-status-error-message);
 }
+
+/* ─── Forced colors ───────────────────────────────────────────────────────────
+   Windows high contrast repaints every background in Canvas, so the checked
+   fill and its dot both went, and a checked radio looked unchecked. Its ring
+   survives as CanvasText, being a border. A system color is left as written,
+   so the dot takes Highlight, or GrayText when disabled; it shows only when
+   checked, by its scale. Menus and selection cards reuse this control. */
+
+@media (forced-colors: active) {
+  .radio-item__indicator {
+    background-color: Highlight;
+  }
+
+  .radio-item__control[data-disabled] {
+    border-color: GrayText;
+  }
+
+  .radio-item__control[data-disabled] .radio-item__indicator {
+    background-color: GrayText;
+  }
+}

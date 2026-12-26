@@ -1,4 +1,4 @@
-import { Component, provideZonelessChangeDetection } from "@angular/core";
+import { Component, ViewChild, provideZonelessChangeDetection, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { describe, it, expect, beforeEach, afterEach, vi, beforeAll, afterAll } from "vitest";
 import {
@@ -148,5 +148,43 @@ describe("UioAngleSlider", () => {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-part="marker-group"]')).toBeNull();
+  });
+});
+
+/**
+ * #323: zag's hidden input never carried `disabled`, so a disabled dial was
+ * still sent with its form. Inputs are replaced with writable signals rather
+ * than bound, as `pin-input.spec.ts` explains.
+ */
+@Component({
+  standalone: true,
+  imports: [UioAngleSlider],
+  template: `<form><div uioAngleSlider></div></form>`,
+})
+class FormHost {
+  @ViewChild(UioAngleSlider, { static: true }) control!: UioAngleSlider;
+}
+
+describe("UioAngleSlider in a form", () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+  });
+  afterEach(() => TestBed.resetTestingModule());
+
+  const submitted = (disabled: boolean) => {
+    const fixture = TestBed.createComponent(FormHost);
+    const instance = fixture.componentInstance.control as unknown as Record<string, unknown>;
+    instance["name"] = signal("level");
+    instance["disabled"] = signal(disabled);
+    fixture.detectChanges();
+    return [...new FormData(fixture.nativeElement.querySelector("form") as HTMLFormElement)];
+  };
+
+  it("sends its value under its name", () => {
+    expect(submitted(false)).toEqual([["level", "0"]]);
+  });
+
+  it("sends nothing when disabled (#323)", () => {
+    expect(submitted(true)).toEqual([]);
   });
 });

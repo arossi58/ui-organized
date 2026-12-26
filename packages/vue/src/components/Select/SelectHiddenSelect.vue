@@ -22,15 +22,18 @@ const select = useSelectContext();
 // if that ever changes.
 const field = useFieldContext(undefined);
 
-const selectProps = computed(() =>
-  mergeProps(
-    { "aria-describedby": field?.value.ariaDescribedby },
-    // Vue's typed HTML attributes have no index signature, which `mergeProps`
-    // wants; the object is plain attributes either way.
-    select.value.getHiddenSelectProps() as Record<string, unknown>,
-    attrs,
-  ),
-);
+const selectProps = computed(() => {
+  // Vue's typed HTML attributes have no index signature, which `mergeProps`
+  // wants; the object is plain attributes either way.
+  const hidden = { ...(select.value.getHiddenSelectProps() as Record<string, unknown>) };
+  // zag hands the chosen values over as `defaultValue`, which zag-vue renames
+  // `value`. Vue sets a select's `value` after its options, and for a multiple
+  // one the array becomes "a,b", which matches no option and deselects all of
+  // them, so two or more chosen sent nothing (#318). Each option's `selected`
+  // below marks the choice instead, single or multiple.
+  delete hidden.value;
+  return mergeProps({ "aria-describedby": field?.value.ariaDescribedby }, hidden, attrs);
+});
 const options = computed(() => {
   const { collection, value } = select.value;
   return collection.items.map((item) => {

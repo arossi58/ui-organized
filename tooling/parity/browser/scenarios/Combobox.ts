@@ -1,4 +1,4 @@
-import { FRUIT, part, type BrowserScenario } from "./scenario.js";
+import { FRUIT, part, type BrowserScenario, type FormScenario } from "./scenario.js";
 
 /**
  * The field chrome, and then the popup.
@@ -139,4 +139,163 @@ scenarios.push(
   },
 );
 
+/**
+ * More options than the list draws (#283): the first hundred, then a row that
+ * says to keep typing, which is not an option. Opened holding a value past the
+ * cap, that one is drawn after the hundred, since zag works the box's text out
+ * from the drawn collection. The capping is core's `limitMatches`, so the four
+ * libraries agree on which options are drawn; this compares how they draw them.
+ */
+const MANY = Array.from({ length: 150 }, (_, i) => ({ value: `v${i}`, label: `Option ${i + 1}` }));
+const openMany = (name: string, props: Record<string, unknown>): BrowserScenario => ({
+  component: "Combobox",
+  name,
+  props: { options: MANY, label: "Pick", ...props },
+  steps: [
+    { do: "click", target: part("combobox", "trigger") },
+    { do: "wait", target: `${part("combobox", "content")}[data-state="open"]` },
+    { do: "wait", target: ".combobox-popup__more" },
+  ],
+  regions: [part("combobox", "positioner"), "#mount"],
+});
+scenarios.push(
+  openMany("open, more options than it draws", {}),
+  openMany("open, chosen past the cap", { defaultValue: "v139" }),
+);
+
 export default scenarios;
+
+const INPUT = part("combobox", "input");
+/** Type text that is no option into a Combobox, then leave it, by `leave`'s keys. */
+const leftWithText = (leave: string[]) => [
+  { do: "click" as const, target: INPUT },
+  { do: "press" as const, key: "ControlOrMeta+a" },
+  { do: "type" as const, text: "nowhere" },
+  ...leave.map((key) => ({ do: "press" as const, key })),
+];
+
+/**
+ * A single Combobox sends its chosen option's label by default, and the
+ * option's value with `formValue="data"`. Multiple mode already sends values.
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "Combobox",
+    name: "a choice, as text",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", defaultValue: "b" },
+    steps: [],
+    expect: { entries: [["fruit", "Banana"]] },
+  },
+  {
+    component: "Combobox",
+    name: "a choice, as data",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", defaultValue: "b", formValue: "data" },
+    steps: [],
+    expect: { entries: [["fruit", "b"]] },
+  },
+  {
+    component: "Combobox",
+    name: "no choice, as data",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", formValue: "data" },
+    steps: [],
+    expect: { entries: [["fruit", ""]] },
+  },
+  {
+    component: "Combobox",
+    name: "chosen by clicking, as data",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", formValue: "data" },
+    steps: [
+      { do: "click", target: "[data-part=trigger]" },
+      { do: "click", target: "[data-part=item][data-value=a]" },
+    ],
+    expect: { entries: [["fruit", "a"]] },
+  },
+  {
+    component: "Combobox",
+    name: "required and empty, as data, submitted",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", required: true, formValue: "data" },
+    steps: [{ do: "submit" }],
+    expect: { entries: [["fruit", ""]], valid: false, submitted: 0, reportable: true },
+  },
+  // What a Combobox sends. Text that is not an option never is (#325): leaving
+  // the box puts the chosen option's label back, or empties it when nothing is
+  // chosen, however you leave. In multiple mode each value is its own entry, and
+  // `disabled` and `required` hold there too.
+  //
+  {
+    component: "Combobox",
+    name: "free text, then Tab",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", defaultValue: "a" },
+    steps: leftWithText(["Tab"]),
+    expect: { entries: [["fruit", "Apple"]], shows: [{ selector: INPUT, value: "Apple" }] },
+  },
+  {
+    component: "Combobox",
+    name: "free text, then Escape and Tab",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", defaultValue: "a" },
+    steps: leftWithText(["Escape", "Tab"]),
+    expect: { entries: [["fruit", "Apple"]], shows: [{ selector: INPUT, value: "Apple" }] },
+  },
+  {
+    component: "Combobox",
+    name: "free text with nothing chosen, then Escape and Tab",
+    props: { options: FRUIT, label: "Fruit", name: "fruit" },
+    steps: leftWithText(["Escape", "Tab"]),
+    expect: { entries: [["fruit", ""]], shows: [{ selector: INPUT, value: "" }] },
+  },
+  {
+    component: "Combobox",
+    name: "multiple, two chosen",
+    props: { ...MULTI, defaultValue: ["a", "b"] },
+    steps: [],
+    expect: {
+      entries: [
+        ["fruit", "a"],
+        ["fruit", "b"],
+      ],
+    },
+  },
+  {
+    component: "Combobox",
+    name: "multiple, disabled",
+    props: { ...MULTI, defaultValue: ["a", "b"], disabled: true },
+    steps: [],
+    expect: { entries: [] },
+  },
+  {
+    component: "Combobox",
+    name: "multiple, required and empty, submitted",
+    props: { ...MULTI, required: true },
+    steps: [{ do: "submit" }],
+    expect: { entries: [], valid: false, submitted: 0, reportable: true },
+  },
+  {
+    component: "Combobox",
+    name: "multiple, required with one chosen, submitted",
+    props: { ...MULTI, required: true, defaultValue: ["a"] },
+    steps: [{ do: "submit" }],
+    expect: { entries: [["fruit", "a"]], valid: true, submitted: 1 },
+  },
+  {
+    component: "Combobox",
+    name: "multiple, a query left in the box",
+    props: { ...MULTI, defaultValue: ["a"] },
+    steps: leftWithText(["Escape", "Tab"]),
+    expect: { entries: [["fruit", "a"]], shows: [{ selector: INPUT, value: "" }] },
+  },
+  // Reset brings back the starting value and shows it (#320).
+  {
+    component: "Combobox",
+    name: "changed, then reset",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", defaultValue: "b" },
+    steps: [
+      { do: "click", target: '[data-part="trigger"]' },
+      { do: "click", target: '[data-part="item"][data-value="a"]' },
+      { do: "reset" },
+    ],
+    expect: {
+      entries: [["fruit", "Banana"]],
+      shows: [{ selector: '[data-part="input"]', value: "Banana" }],
+    },
+  },
+];

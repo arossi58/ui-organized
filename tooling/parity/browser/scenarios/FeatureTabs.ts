@@ -86,6 +86,18 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: ["#mount"],
   },
+  {
+    /** Equal items in new objects keep the open panel's link, and focus on it (#269). */
+    component: "FeatureTabs",
+    name: "the action link kept through equal items",
+    props: TABS,
+    steps: [
+      { do: "focus", target: ".block-feature-tabs__action a" },
+      { do: "awaitFocus", target: ".block-feature-tabs__action a" },
+      { do: "copyProps" },
+    ],
+    regions: ["#mount"],
+  },
 ];
 
 export default scenarios;

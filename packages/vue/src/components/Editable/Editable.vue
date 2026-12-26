@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, useAttrs, onMounted } from "vue";
-import { Editable as ArkEditable } from "@ark-ui/vue";
+import { Editable as ArkEditable, useEditableContext } from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { OMIT_ARIA, editableStyles } from "@ui-organized/core";
+import { OMIT_ARIA, editableStyles, visuallyHiddenStyle } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
+import { MachineReset, machineReset } from "../../formReset.js";
 import Button from "../Button/Button.vue";
 import FieldError from "../FieldError/FieldError.vue";
 import type { EditableProps } from "./Editable.types.js";
@@ -80,6 +81,12 @@ function previewProps(editable: { getPreviewProps(): object }): Record<string, u
   delete props.innerHTML;
   return props;
 }
+// A form reset brings back the starting text, the value at mount if
+// controlled, and reports it as an edit would.
+const start = props.modelValue ?? props.defaultValue ?? "";
+const reset = machineReset(useEditableContext, (api) => {
+  if (api.value !== start) api.setValue(start);
+});
 </script>
 
 <template>
@@ -90,6 +97,7 @@ function previewProps(editable: { getPreviewProps(): object }): Record<string, u
     @value-change="onValueChange"
     @value-commit="onValueCommit"
   >
+    <MachineReset v-bind="reset" />
     <ArkEditable.Label v-if="label" class="field__label">
       {{ label }}
       <span v-if="required" class="field__required" aria-hidden="true" />
@@ -106,10 +114,29 @@ function previewProps(editable: { getPreviewProps(): object }): Record<string, u
         An object, not `:aria-labelledby="label ? undefined : …"`: Vue passes an
         explicit undefined through and it would drop the label's id too.
       -->
-      <ArkEditable.Input
-        class="editable__input"
-        v-bind="label ? {} : { 'aria-labelledby': OMIT_ARIA }"
-      />
+      <!--
+        The input is the form's value, and Ark hides it while the preview
+        shows, so an empty required one blocked the submit with no message.
+        Visually hidden instead, the browser can focus it, and that focus opens
+        it for typing, with the message on it.
+      -->
+      <ArkEditable.Context v-slot="api">
+        <ArkEditable.Input
+          class="editable__input"
+          v-bind="{
+            ...(label ? {} : { 'aria-labelledby': OMIT_ARIA }),
+            ...(api.editing
+              ? {}
+              : {
+                  hidden: false,
+                  tabindex: -1,
+                  'aria-hidden': 'true',
+                  style: { ...visuallyHiddenStyle, visibility: 'visible' },
+                  onFocus: () => api.edit(),
+                }),
+          }"
+        />
+      </ArkEditable.Context>
     </ArkEditable.Area>
     <!--
       Ark keeps the edit trigger and the submit/cancel pair mounted in opposite
@@ -122,7 +149,12 @@ function previewProps(editable: { getPreviewProps(): object }): Record<string, u
       <ArkEditable.EditTrigger as-child>
         <Button intent="ghost" :size="size" type="button">Edit</Button>
       </ArkEditable.EditTrigger>
-      <ArkEditable.SubmitTrigger as-child>
+      <!--
+        Named "Save" by its text. zag labels it "submit", which replaces the name
+        and fails WCAG 2.5.3 (label in name): a voice-control user saying "Save"
+        reached nothing.
+      -->
+      <ArkEditable.SubmitTrigger as-child :aria-label="OMIT_ARIA">
         <Button intent="secondary" :size="size" type="button">Save</Button>
       </ArkEditable.SubmitTrigger>
       <ArkEditable.CancelTrigger as-child>

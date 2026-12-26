@@ -196,3 +196,16 @@
 .image-cropper--circle .image-cropper__handle--sw::after {
   content: none;
 }
+
+/* ─── Forced colors ───────────────────────────────────────────────────────────
+   Windows high contrast repaints every background in Canvas, which left each
+   handle a hollow 1px ring that a busy photograph swallows. A system color is
+   left as written, so the dot is filled with CanvasText inside a Canvas edge:
+   two tones, one of which contrasts with whatever is under it. */
+
+@media (forced-colors: active) {
+  .image-cropper__handle::after {
+    background-color: CanvasText;
+    border-color: Canvas;
+  }
+}

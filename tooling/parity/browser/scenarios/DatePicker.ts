@@ -1,4 +1,4 @@
-import { part, type BrowserScenario } from "./scenario.js";
+import { part, type BrowserScenario, type FormScenario } from "./scenario.js";
 
 /**
  * The other date component — Ark's own, not the hand-written calendar.
@@ -108,6 +108,155 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: POPUP,
   },
+  /**
+   * Picking a day, which no scenario did until Angular was found refusing every
+   * day (#303): the gate compared the open calendar, which was right, and never
+   * clicked inside it. The contract holds attributes rather than the input's
+   * value, so each one reopens the calendar and compares the grid, where
+   * `data-selected` says which day was picked.
+   */
+  {
+    component: "DatePicker",
+    name: "a day picked, then reopened",
+    props: { label: "Date", defaultValue: ["2024-03-15"] },
+    steps: [
+      { do: "click", target: p("trigger") },
+      { do: "wait", target: `${p("content")}[data-state="open"]` },
+      { do: "click", target: `${p("table-cell-trigger")}[data-value="2024-03-20"]` },
+      { do: "wait", target: `${p("trigger")}[data-state="closed"]` },
+      { do: "click", target: p("trigger") },
+      { do: "wait", target: `${p("table-cell-trigger")}[data-value="2024-03-20"][data-selected]` },
+    ],
+    regions: [...POPUP, "#mount"],
+  },
+  {
+    component: "DatePicker",
+    name: "multiple: two days picked",
+    props: { label: "Dates", selectionMode: "multiple", defaultValue: ["2024-03-15"] },
+    steps: [
+      { do: "click", target: p("trigger") },
+      { do: "wait", target: `${p("content")}[data-state="open"]` },
+      { do: "click", target: `${p("table-cell-trigger")}[data-value="2024-03-20"]` },
+      { do: "wait", target: `${p("table-cell-trigger")}[data-value="2024-03-20"][data-selected]` },
+      { do: "click", target: `${p("table-cell-trigger")}[data-value="2024-03-15"]` },
+      {
+        do: "wait",
+        target: `${p("table-cell-trigger")}[data-value="2024-03-15"]:not([data-selected])`,
+      },
+    ],
+    regions: POPUP,
+  },
+  {
+    component: "DatePicker",
+    name: "range: a new range picked, then reopened",
+    props: {
+      label: "Stay",
+      selectionMode: "range",
+      defaultValue: ["2024-03-05", "2024-03-12"],
+    },
+    steps: [
+      { do: "click", target: p("trigger") },
+      { do: "wait", target: `${p("content")}[data-state="open"]` },
+      { do: "click", target: `${p("table-cell-trigger")}[data-value="2024-03-20"]` },
+      { do: "wait", target: `${p("table-cell-trigger")}[data-value="2024-03-20"][data-selected]` },
+      { do: "click", target: `${p("table-cell-trigger")}[data-value="2024-03-24"]` },
+      { do: "wait", target: `${p("trigger")}[data-state="closed"]` },
+      { do: "click", target: p("trigger") },
+      { do: "wait", target: `${p("table-cell-trigger")}[data-value="2024-03-24"][data-in-range]` },
+    ],
+    regions: [...POPUP, "#mount"],
+    stylesheets: ["DatePicker/DatePicker.css"],
+  },
 ];
 
 export default scenarios;
+
+/** A DatePicker sends its display text by default, and ISO dates with `formValue="data"`. */
+export const forms: FormScenario[] = [
+  {
+    component: "DatePicker",
+    name: "a date, as text",
+    props: { name: "when", label: "Date", locale: "en-US", defaultValue: ["2026-03-14"] },
+    steps: [],
+    expect: { entries: [["when", "03/14/2026"]] },
+  },
+  {
+    component: "DatePicker",
+    name: "a date, as data",
+    props: {
+      name: "when",
+      label: "Date",
+      locale: "en-US",
+      defaultValue: ["2026-03-14"],
+      formValue: "data",
+    },
+    steps: [],
+    expect: { entries: [["when", "2026-03-14"]] },
+  },
+  {
+    component: "DatePicker",
+    name: "no date, as data",
+    props: { name: "when", label: "Date", locale: "en-US", formValue: "data" },
+    steps: [],
+    expect: { entries: [["when", ""]] },
+  },
+  {
+    component: "DatePicker",
+    name: "a range, as data",
+    props: {
+      name: "when",
+      label: "Dates",
+      locale: "en-US",
+      selectionMode: "range",
+      defaultValue: ["2026-03-14", "2026-03-20"],
+      formValue: "data",
+    },
+    steps: [],
+    expect: {
+      entries: [
+        ["when", "2026-03-14"],
+        ["when", "2026-03-20"],
+      ],
+    },
+  },
+  {
+    component: "DatePicker",
+    name: "several dates, as data",
+    props: {
+      name: "when",
+      label: "Dates",
+      locale: "en-US",
+      selectionMode: "multiple",
+      defaultValue: ["2026-03-14", "2026-03-20"],
+      formValue: "data",
+    },
+    steps: [],
+    expect: {
+      entries: [
+        ["when", "2026-03-14"],
+        ["when", "2026-03-20"],
+      ],
+    },
+  },
+  // Reset brings back the starting value and shows it (#320): the form's own
+  // Reset button, after the value was changed, must leave the component showing
+  // and sending what it started with.
+  //
+  {
+    component: "DatePicker",
+    name: "changed, then reset",
+    props: { label: "Date", name: "date", defaultValue: ["2024-03-15"] },
+    // Tab, not Enter, commits the typed date: Enter in Angular's input submits
+    // the form (implicit submission), which zag's input in the other three
+    // prevents. That is a difference of its own, not the reset's.
+    steps: [
+      { do: "fill", target: '[data-part="input"]', text: "04/01/2024" },
+      { do: "press", key: "Tab" },
+      { do: "reset" },
+    ],
+    expect: {
+      entries: [["date", "03/15/2024"]],
+      shows: [{ selector: '[data-part="input"]', value: "03/15/2024" }],
+    },
+  },
+];

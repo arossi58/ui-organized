@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, useAttrs, onMounted } from "vue";
-import { PinInput as ArkPinInput } from "@ark-ui/vue";
+import { PinInput as ArkPinInput, usePinInputContext } from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { OMIT_ARIA, pinInputStyles } from "@ui-organized/core";
+import { pinInputStyles } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
+import { MachineReset, machineReset } from "../../formReset.js";
 import FieldError from "../FieldError/FieldError.vue";
+import PinInputCells from "./PinInputCells.vue";
 import type { PinInputProps } from "./PinInput.types.js";
 // The shared field chrome, ahead of this component's own sheet, which may override it.
 import "@ui-organized/core/components/Field/Field.css";
@@ -49,8 +51,6 @@ function toCells(code: string | undefined, count: number): string[] | undefined 
   return Array.from({ length: count }, (_, i) => code[i] ?? "");
 }
 
-const cellIndexes = computed(() => Array.from({ length: props.length }, (_, i) => i));
-
 const isInvalid = computed(() => !!props.error);
 const errorMessage = computed(() => (typeof props.error === "string" ? props.error : undefined));
 const rootClass = computed(() =>
@@ -85,6 +85,15 @@ function onValueChange(details: { value: string[] }) {
 function onValueComplete(details: { value: string[] }) {
   emit("valueComplete", details.value.join(""));
 }
+// A form reset brings back the starting code, the value at mount if
+// controlled, and reports it as typing would; no code clears the cells.
+const start = props.modelValue ?? props.defaultValue;
+const reset = machineReset(usePinInputContext, (api) => {
+  if (api.valueAsString === (start ?? "")) return;
+  const cells = toCells(start, props.length);
+  if (cells) api.setValue(cells);
+  else api.clearValue();
+});
 </script>
 
 <template>
@@ -97,26 +106,12 @@ function onValueComplete(details: { value: string[] }) {
     @value-change="onValueChange"
     @value-complete="onValueComplete"
   >
+    <MachineReset v-bind="reset" />
     <ArkPinInput.Label v-if="label" class="field__label">
       {{ label }}
       <span v-if="required" class="field__required" aria-hidden="true" />
     </ArkPinInput.Label>
-    <!--
-      zag names the group by the label part whether or not one is rendered. An
-      object, because Vue passes an explicit undefined through and it would drop
-      the label's id too.
-    -->
-    <ArkPinInput.Control
-      class="pin-input__control"
-      v-bind="label ? {} : { 'aria-labelledby': OMIT_ARIA }"
-    >
-      <ArkPinInput.Input
-        v-for="index in cellIndexes"
-        :key="index"
-        :index="index"
-        class="pin-input__cell"
-      />
-    </ArkPinInput.Control>
+    <PinInputCells :length="length" :labelled="!!label" :read-only="readOnly" />
     <span v-if="helperText && !isInvalid" class="field__description">{{ helperText }}</span>
     <FieldError v-if="isInvalid && errorMessage" :message="errorMessage" />
     <ArkPinInput.HiddenInput />

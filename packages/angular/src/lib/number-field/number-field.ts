@@ -16,7 +16,13 @@ import {
   afterNextRender,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
-import { CONTROL_ICON_SIZE, numberFieldStyles, type NumberFieldVariants } from "@ui-organized/core";
+import {
+  CONTROL_ICON_SIZE,
+  numberFieldStyles,
+  numberFormValue,
+  type FormValue,
+  type NumberFieldVariants,
+} from "@ui-organized/core";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { UioIcon } from "../icons/icon.js";
@@ -26,6 +32,7 @@ import { UioFieldError } from "../field-error/field-error.js";
 import { flushNow } from "../overlay/flush.js";
 import { glyph } from "../icons/glyph.js";
 import { trackFocusModality } from "@ui-organized/core/focus-modality";
+import { formReset } from "../form-reset.js";
 
 export type NumberFieldSize = NonNullable<NumberFieldVariants["size"]>;
 
@@ -160,7 +167,7 @@ export function stepValue(value: number, step: number, direction: 1 | -1): numbe
           spellcheck="false"
           aria-roledescription="numberfield"
           [id]="field.controlId"
-          [attr.name]="name()"
+          [attr.name]="formValue() === 'data' ? null : name()"
           [attr.placeholder]="placeholder()"
           [attr.pattern]="format() ? null : PATTERN"
           [attr.required]="required() ? '' : null"
@@ -195,6 +202,10 @@ export function stepValue(value: number, step: number, direction: 1 | -1): numbe
           <span uioIcon [name]="glyph('plus')" [size]="iconSize()"></span>
         </button>
       </div>
+      <!-- The field keeps required; the number goes in its own entry. -->
+      @if (formValue() === "data" && name()) {
+        <input type="hidden" [attr.name]="name()" [value]="dataValue()" [disabled]="isDisabled()" />
+      }
     </div>
     @if (helperVisible()) {
       <span
@@ -241,6 +252,12 @@ export class UioNumberField extends UioPart implements ControlValueAccessor {
   readonly format = input<Intl.NumberFormatOptions | undefined>(undefined);
   readonly placeholder = input<string | undefined>(undefined);
   readonly name = input<string | undefined>(undefined);
+  /**
+   * What the form receives on submit. "text", the default, sends what the field
+   * shows, such as "$1,299.50"; "data" sends the number, "1299.5", or an empty
+   * value for none. "data" becomes the default in 7.0.
+   */
+  readonly formValue = input<FormValue>("text");
   readonly required = input(false, { transform: booleanAttribute });
   /**
    * Not an override of the base's `readOnly`, deliberately.
@@ -364,6 +381,8 @@ export class UioNumberField extends UioPart implements ControlValueAccessor {
   }
 
   protected readonly valueAsNumber = computed(() => this.parse(this.text()));
+  /** `formValue="data"`: the number as a form sends it. */
+  protected readonly dataValue = computed(() => numberFormValue(this.valueAsNumber()));
   protected readonly valueNow = computed(() => {
     const value = this.valueAsNumber();
     return Number.isNaN(value) ? null : value;
@@ -469,6 +488,12 @@ export class UioNumberField extends UioPart implements ControlValueAccessor {
 
   protected onTouched: () => void = () => {};
   private onChange: (value: number | null) => void = () => {};
+
+  /** A form reset brings back the starting number and reports it, as an edit would. */
+  protected readonly formResetTracker = formReset(
+    () => this.value() ?? null,
+    (start) => this.commit(start ?? Number.NaN),
+  );
 
   writeValue(value: number | null): void {
     this.value.set(value ?? null);

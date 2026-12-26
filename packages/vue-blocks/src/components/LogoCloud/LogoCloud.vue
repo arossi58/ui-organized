@@ -10,11 +10,12 @@
   React's LogoCloud renders the same markup.
 -->
 <script setup lang="ts">
-import { computed, h, markRaw, useAttrs, useId, type FunctionalComponent } from "vue";
+import { computed, h, useAttrs, useId } from "vue";
 import { Marquee } from "@ui-organized/vue";
 import { blockLogoCloudStyles, cx, logoCloudColumns } from "@ui-organized/blocks-core";
 import { BlockHost } from "../../internal/BlockHost.js";
 import { hostAttrs, namedByCaller } from "../../internal/host.js";
+import { keyedParts } from "../../internal/keyed.js";
 import BlockLink from "../../internal/BlockLink.vue";
 import { ItemContent } from "../../internal/content.js";
 import Section from "../Section/Section.vue";
@@ -64,19 +65,20 @@ const listClass = computed(() =>
 );
 
 // Marquee takes each item's content as a component and draws it in every copy
-// of the row, so each logo is one that runs the slot whenever it renders.
+// of the row, so each logo is one that runs the slot whenever it renders. Each
+// is kept by the logo's key, so equal logos in new objects never remount.
+const markParts = keyedParts(() => props.logos, key, {
+  content: (logo, index) =>
+    h(
+      "span",
+      markAttrs(logo),
+      slots["item-logo"]
+        ? (slots["item-logo"]({ item: logo, index }) as never)
+        : [h(ItemContent, { content: logo.logo })],
+    ),
+});
 const marqueeItems = computed(() =>
-  props.logos.map((logo, index) => {
-    const Mark: FunctionalComponent = () =>
-      h(
-        "span",
-        markAttrs(logo),
-        slots["item-logo"]
-          ? (slots["item-logo"]({ item: logo, index }) as never)
-          : [h(ItemContent, { content: logo.logo })],
-      );
-    return { id: key(logo), content: markRaw(Mark) };
-  }),
+  markParts.value.map(({ item, parts }) => ({ id: key(item), content: parts.content })),
 );
 </script>
 

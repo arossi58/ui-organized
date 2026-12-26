@@ -1,5 +1,5 @@
 import "@angular/compiler";
-import { provideZonelessChangeDetection } from "@angular/core";
+import { ChangeDetectorRef, provideZonelessChangeDetection } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import "@ui-organized/tokens/variables.css";
 import "./harness.css";
@@ -16,7 +16,14 @@ import "@ui-organized/angular-table/styles";
 import "@ui-organized/angular-charts/styles";
 // The blocks, the same way.
 import "@ui-organized/angular-blocks/styles";
-import { applyDirection, caseFromUrl, mountPoint, registerSettle, signalReady } from "./harness.js";
+import {
+  applyDirection,
+  caseFromUrl,
+  mountPoint,
+  registerCopyProps,
+  registerSettle,
+  signalReady,
+} from "./harness.js";
 import { PARITY_PROPS } from "./fixtures/angular/parity-props.js";
 import { angularFixtureFor } from "./fixtures/angular/index.js";
 
@@ -55,6 +62,16 @@ bootstrapApplication(angularFixtureFor(component), {
     // Zoneless, a scheduled render is a pending task, so this resolves only
     // once the last step's render has happened. See registerSettle.
     registerSettle(() => app.whenStable());
+    // The fixtures read their props from this one object (see parity-props.ts),
+    // so writing the copy into it and checking the fixture hands each block the
+    // new objects through its inputs. Zoneless, a tick checks only the views
+    // marked for it, and nothing else knows the object changed.
+    registerCopyProps(props, async (next) => {
+      for (const key of Object.keys(next)) props[key] = next[key];
+      for (const ref of app.components) ref.injector.get(ChangeDetectorRef).markForCheck();
+      app.tick();
+      await app.whenStable();
+    });
     signalReady();
   })
   .catch((error) => {

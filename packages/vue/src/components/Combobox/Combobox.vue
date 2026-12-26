@@ -1,14 +1,28 @@
 <script setup lang="ts">
 import { computed, ref, useAttrs, onMounted } from "vue";
-import { Combobox as ArkCombobox, Field, createListCollection, useFilter } from "@ark-ui/vue";
+import {
+  Combobox as ArkCombobox,
+  Field,
+  createListCollection,
+  useComboboxContext,
+  useFilter,
+} from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { CONTROL_ICON_SIZE, comboboxFieldStyles } from "@ui-organized/core";
+import {
+  COMBOBOX_LIMIT,
+  COMBOBOX_MORE_MESSAGE,
+  CONTROL_ICON_SIZE,
+  comboboxFieldStyles,
+  limitMatches,
+} from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
+import { MachineReset, machineReset } from "../../formReset.js";
 import Icon from "../Icon/Icon.vue";
 import FieldError from "../FieldError/FieldError.vue";
 import SelectedLabelSync from "./SelectedLabelSync.vue";
 import ComboboxTags from "./ComboboxTags.vue";
 import ComboboxMultiParts from "./ComboboxMultiParts.vue";
+import ComboboxSingleInput from "./ComboboxSingleInput.vue";
 import type { ComboboxProps } from "./Combobox.types.js";
 // The shared field chrome, ahead of this component's own sheet, which may override it.
 import "@ui-organized/core/components/Field/Field.css";
@@ -25,10 +39,13 @@ defineOptions({ inheritAttrs: false });
 // deliberate choice — see ../../props.ts.
 const props = withDefaults(defineProps<ComboboxProps>(), {
   emptyMessage: "No results found.",
+  limit: COMBOBOX_LIMIT,
+  moreMessage: COMBOBOX_MORE_MESSAGE,
   open: undefined,
   defaultOpen: undefined,
   disabled: undefined,
   required: undefined,
+  formValue: "text",
 });
 const emit = defineEmits<{
   "update:modelValue": [value: string];
@@ -51,12 +68,27 @@ const rootClass = computed(() =>
 // rendered list and the machine's collection in step.
 const filter = useFilter({ sensitivity: "base" });
 const query = ref("");
+const matches = computed(() =>
+  query.value.trim().length
+    ? props.options.filter((o) => filter.value.contains(o.label, query.value))
+    : props.options,
+);
 
+// The chosen values, which a capped list keeps drawing (see limitMatches).
+// Tracked here as well as in the machine because the collection is built
+// before it: an uncontrolled value lives in zag alone.
+const uncontrolledChosen = ref<string[]>(initialValues() ?? []);
+const chosen = computed(() => {
+  if (props.multiple) return props.values ?? uncontrolledChosen.value;
+  return props.modelValue != null ? [props.modelValue] : uncontrolledChosen.value;
+});
+
+// Only the first `limit` matches are drawn, and the machine's collection is
+// exactly those, so the arrow keys walk the list on screen.
+const limited = computed(() => limitMatches(matches.value, props.limit, chosen.value));
 const collection = computed(() =>
   createListCollection({
-    items: query.value.trim().length
-      ? props.options.filter((o) => filter.value.contains(o.label, query.value))
-      : props.options,
+    items: limited.value.items,
     itemToValue: (o) => o.value,
     itemToString: (o) => o.label,
     isItemDisabled: (o) => !!o.disabled,
@@ -81,7 +113,7 @@ const rootProps = computed(() =>
     defaultOpen: props.defaultOpen,
     disabled: props.disabled,
     // Multiple submits its own hidden inputs; the text box holds the query.
-    name: props.multiple ? undefined : props.name,
+    name: props.multiple || props.formValue === "data" ? undefined : props.name,
     required: props.multiple ? undefined : props.required,
   }),
 );
@@ -89,6 +121,7 @@ const rootProps = computed(() =>
 // field rather than outside the list.
 const control = ref<{ $el?: HTMLElement } | null>(null);
 function onValueChange(details: { value: string[] }) {
+  uncontrolledChosen.value = details.value;
   if (props.multiple) {
     emit("update:values", details.value);
     emit("valuesChange", details.value);
@@ -113,6 +146,26 @@ function initialValues(): string[] | undefined {
   if (!Array.isArray(value)) return [value];
   return props.multiple ? value : value.slice(0, 1);
 }
+
+// A form reset brings back the starting values, the values at mount if
+// controlled, and in single mode their label in the box; reported as a pick
+// would be. The text is set by hand: zag would read it from the collection,
+// which the query has narrowed and may no longer hold the starting option.
+const startValues: string[] = props.multiple
+  ? (props.values ?? initialValues() ?? [])
+  : props.modelValue != null
+    ? [props.modelValue]
+    : (initialValues() ?? []);
+const reset = machineReset(useComboboxContext, (api) => {
+  const text = props.multiple
+    ? ""
+    : (props.options.find((o) => o.value === startValues[0])?.label ?? "");
+  const same =
+    api.value.length === startValues.length && api.value.every((v, i) => v === startValues[i]);
+  if (same && api.inputValue === text) return;
+  api.setValue(startValues);
+  api.setInputValue(text);
+});
 </script>
 
 <template>
@@ -132,6 +185,7 @@ function initialValues(): string[] | undefined {
       @input-value-change="(details) => (query = details.inputValue)"
       @open-change="(details) => emit('openChange', details.open)"
     >
+      <MachineReset v-bind="reset" />
       <SelectedLabelSync v-if="!multiple" :options="options" />
       <ArkCombobox.Label v-if="label" class="field__label">
         {{ label }}
@@ -139,12 +193,14 @@ function initialValues(): string[] | undefined {
       </ArkCombobox.Label>
       <ArkCombobox.Control ref="control" class="combobox-field__control">
         <ComboboxTags v-if="multiple" :options="options" />
-        <ComboboxMultiParts v-if="multiple" part="input" :placeholder="placeholder" />
-        <ArkCombobox.Input
-          v-else
-          class="field__control combobox-field__input"
+        <ComboboxMultiParts
+          v-if="multiple"
+          part="input"
           :placeholder="placeholder"
+          :options="options"
+          :required="required"
         />
+        <ComboboxSingleInput v-else :options="options" :placeholder="placeholder" />
         <ArkCombobox.ClearTrigger
           v-if="multiple"
           class="combobox-field__clear"
@@ -180,10 +236,21 @@ function initialValues(): string[] | undefined {
                 <Icon :name="glyph('check')" :size="iconSize" />
               </ArkCombobox.ItemIndicator>
             </ArkCombobox.Item>
+            <div
+              v-if="limited.more"
+              class="combobox-popup__more text-default-body-medium"
+              role="presentation"
+            >
+              {{ moreMessage }}
+            </div>
           </ArkCombobox.Content>
         </ArkCombobox.Positioner>
       </Teleport>
-      <ComboboxMultiParts v-if="multiple && name" part="values" :name="name" />
+      <ComboboxMultiParts v-if="multiple && name" part="values" :name="name" :disabled="disabled" />
+      <!-- `formValue="data"`: the chosen option's value, or empty for none. The input keeps `required`. -->
+      <ArkCombobox.Context v-if="!multiple && formValue === 'data' && name" v-slot="api">
+        <input type="hidden" :name="name" :value="api.value[0] ?? ''" :disabled="disabled" />
+      </ArkCombobox.Context>
     </ArkCombobox.Root>
     <Field.HelperText v-if="helperText && !isInvalid" class="field__description">
       {{ helperText }}

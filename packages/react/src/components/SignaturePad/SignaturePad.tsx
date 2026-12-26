@@ -1,11 +1,16 @@
-import { SignaturePad as ArkSignaturePad } from "@ark-ui/react";
+import { useRef } from "react";
+import { SignaturePad as ArkSignaturePad, useSignaturePadContext } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { Button } from "../Button/index.js";
 import { FieldError } from "../FieldError/index.js";
-import { signaturePadStyles } from "@ui-organized/core";
+import { OMIT_ARIA, signaturePadStyles } from "@ui-organized/core";
 import type { SignaturePadProps } from "./SignaturePad.types.js";
 import "@ui-organized/core/components/SignaturePad/SignaturePad.css";
 import { glyph } from "../../icons/glyph.js";
+import { MachineReset } from "../../utils/useFormReset.js";
+import { reportableInput } from "../../utils/reportableInput.js";
+
+const noop = () => {};
 
 const DEFAULT_STROKE_WIDTH = 2;
 
@@ -32,8 +37,11 @@ export function SignaturePad({
   const isInvalid = !!error;
   const errorMessage = typeof error === "string" ? error : undefined;
 
+  const rootRef = useRef<HTMLDivElement>(null);
+
   return (
     <ArkSignaturePad.Root
+      ref={rootRef}
       className={clsx(signaturePadStyles({ size, variant }), className)}
       paths={paths}
       defaultPaths={defaultPaths}
@@ -69,7 +77,10 @@ export function SignaturePad({
       </ArkSignaturePad.Control>
 
       {showClear && (
-        <ArkSignaturePad.ClearTrigger asChild>
+        /* Named by its label. zag's "clear signature" replaced it, which failed
+           WCAG 2.5.3 (label in name) once `clearLabel` was anything but "Clear".
+           An empty label leaves the icon alone, and zag's name with it. */
+        <ArkSignaturePad.ClearTrigger asChild aria-label={clearLabel ? OMIT_ARIA : undefined}>
           <Button intent="ghost" size={size} type="button" icon={glyph("refresh")}>
             {clearLabel}
           </Button>
@@ -86,8 +97,27 @@ export function SignaturePad({
           whose details carry `getDataUrl`, when a raster is what the server
           wants. */}
       <ArkSignaturePad.Context>
-        {(api) => <ArkSignaturePad.HiddenInput value={api.paths.join(" ")} />}
+        {/* Ark makes it read-only, which takes it out of validation, so
+            `required` never blocked an empty pad; and `hidden`, which would
+            block it with no message. Visually hidden and writable instead,
+            with focus moving on to the pad. */}
+        {(api) => (
+          <ArkSignaturePad.HiddenInput
+            value={api.paths.join(" ")}
+            readOnly={false}
+            onChange={noop}
+            {...reportableInput("signature-pad", '[data-part="control"]')}
+          />
+        )}
       </ArkSignaturePad.Context>
+      {/* A form reset clears the drawing, and the hidden input with it. */}
+      <MachineReset
+        useApi={useSignaturePadContext}
+        root={rootRef}
+        onReset={(api) => {
+          if (!api.empty) api.clear();
+        }}
+      />
     </ArkSignaturePad.Root>
   );
 }

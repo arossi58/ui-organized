@@ -2,7 +2,7 @@
 import { computed, useAttrs } from "vue";
 import { RatingGroup as ArkRatingGroup } from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { CONTROL_ICON_SIZE, ratingGroupStyles } from "@ui-organized/core";
+import { CONTROL_ICON_SIZE, ratingFormValue, ratingGroupStyles } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
 import Icon from "../Icon/Icon.vue";
 import FieldError from "../FieldError/FieldError.vue";
@@ -11,6 +11,9 @@ import type { RatingGroupProps } from "./RatingGroup.types.js";
 import "@ui-organized/core/components/Field/Field.css";
 import "@ui-organized/core/components/RatingGroup/RatingGroup.css";
 import { glyph } from "../../icons/glyph.js";
+import { reportableInput } from "../../reportableInput.js";
+
+const hiddenInput = reportableInput("rating-group", '[data-part="item"][tabindex="0"]');
 
 const DEFAULT_COUNT = 5;
 
@@ -99,6 +102,14 @@ function onValueChange(details: { value: number }) {
     </ArkRatingGroup.Control>
     <span v-if="helperText && !isInvalid" class="field__description">{{ helperText }}</span>
     <FieldError v-if="isInvalid && errorMessage" :message="errorMessage" />
-    <ArkRatingGroup.HiddenInput />
+    <!--
+      Empty while unrated, not Ark's -1, so a server never reads it as an
+      answer and `required` blocks the submit; visually hidden rather than
+      `hidden`, so the browser can say why. Focus moves on to the star that
+      takes it.
+    -->
+    <ArkRatingGroup.Context v-slot="api">
+      <ArkRatingGroup.HiddenInput v-bind="hiddenInput" :value="ratingFormValue(api.value)" />
+    </ArkRatingGroup.Context>
   </ArkRatingGroup.Root>
 </template>

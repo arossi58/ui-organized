@@ -9,11 +9,15 @@
 .input-affix {
   /* inset  — the field's own horizontal padding, so the icon lines up with the
                text inset at every size.
-     size   — the adornment box (icon hit area).
-     gap    — space between the adornment and the text. */
+     size   — the adornment box, which the text padding is reserved from.
+     gap    — space between the adornment and the text.
+     target — an action's box: `size`, but never under the 24px a pointer
+               target needs (WCAG 2.5.8). A pointer-accuracy constant, not a
+               spacing step: re-basing the scale must not shrink a target. */
   --affix-inset: var(--Button-Medium-horizontal);
   --affix-size: 20px;
   --affix-gap: var(--spacing-space-02);
+  --affix-target: max(24px, var(--affix-size));
 
   position: relative;
   display: flex;
@@ -107,9 +111,15 @@ span.input-affix__adornment {
   opacity: 0.4;
 }
 
-/* ─── Action button (clear / show-hide) ───────────────────────────────────── */
+/* ─── Action button (clear / show-hide / open-picker) ────────────────────────
+   An action spans the control's full height and is `--affix-target` wide.
+   The extra width over `--affix-size` is split evenly either side, half into
+   the field's own inline padding and half into the gap before the text, so the
+   icon stays centred where it was and the text padding reserved above does not
+   move. */
 
 .input-affix__action {
+  width: var(--affix-target);
   appearance: none;
   -webkit-appearance: none;
   margin: 0;
@@ -122,6 +132,14 @@ span.input-affix__adornment {
   transition:
     color 150ms ease,
     box-shadow 150ms ease;
+}
+
+.input-affix__action.input-affix__adornment--start {
+  inset-inline-start: calc(var(--affix-inset) - (var(--affix-target) - var(--affix-size)) / 2);
+}
+
+.input-affix__action.input-affix__adornment--end {
+  inset-inline-end: calc(var(--affix-inset) - (var(--affix-target) - var(--affix-size)) / 2);
 }
 
 .input-affix__action:hover:not(:disabled) {

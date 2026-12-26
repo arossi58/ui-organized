@@ -9,7 +9,12 @@ import {
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { blockFooterStyles, type BlockFooterVariant } from "@ui-organized/blocks-core";
-import { UioBlockLink, UioBlockLinkButton, blockLinkEntries } from "./block-link";
+import {
+  UioBlockLink,
+  UioBlockLinkButton,
+  blockLinkList,
+  type BlockLinkKeeper,
+} from "./block-link";
 import { BlockSection } from "./block-section";
 import type { BlockHeadingLevel, BlockLink, FooterColumn } from "./types";
 
@@ -244,21 +249,34 @@ export class UioFooter extends BlockSection {
     () => this.legal() != null || (this.legalLinks()?.length ?? 0) > 0 || !!this.social(),
   );
 
-  protected readonly columnEntries = computed(() =>
-    (this.columns() ?? []).map((column, index) => ({
-      key: column.id ?? index,
-      title: column.title,
-      links: this.entries(column.links),
-    })),
+  /** Each column's links, kept by the column's key and each link's, as they are tracked. */
+  protected readonly columnEntries = blockLinkList(this.injector, (entry) =>
+    (this.columns() ?? []).map((column, index) => {
+      const key = column.id ?? index;
+      return { key, title: column.title, links: entries(column.links, entry, key) };
+    }),
   );
-  protected readonly linkEntries = computed(() => this.entries(this.links()));
-  protected readonly legalEntries = computed(() => this.entries(this.legalLinks()));
-
-  private entries(links: readonly BlockLink[] | undefined) {
-    return blockLinkEntries(links, this.injector, { size: "sm" });
-  }
+  protected readonly linkEntries = blockLinkList(this.injector, (entry) =>
+    entries(this.links(), entry),
+  );
+  protected readonly legalEntries = blockLinkList(this.injector, (entry) =>
+    entries(this.legalLinks(), entry),
+  );
 
   protected override blockClass(): string {
     return blockFooterStyles({ variant: this.resolvedVariant() });
   }
+}
+
+/** A list of the footer's links, each kept by its id or its place, inside a column's key when it has one. */
+function entries(
+  links: readonly BlockLink[] | undefined,
+  entry: BlockLinkKeeper,
+  column?: string | number,
+) {
+  return (links ?? []).map((link, index) =>
+    entry(column === undefined ? [link.id ?? index] : [column, link.id ?? index], link, {
+      size: "sm",
+    }),
+  );
 }

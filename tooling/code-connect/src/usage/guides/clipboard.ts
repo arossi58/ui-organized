@@ -48,6 +48,7 @@ export const clipboardUsage: UsageGuide = {
     "The trigger's label changes on copy, which is the confirmation, so keep both labels as real words.",
     "The value box stays focusable and selectable, so keyboard users can copy it without the trigger.",
     "A button-only clipboard has no visible value, so its label or surrounding text must name what gets copied.",
+    "A refused copy keeps the trigger on Copy; use `onCopyError` to tell the reader, and show the value so they can copy it by hand.",
   ],
   content: [
     "Label the value by its purpose: Invite link, not URL.",

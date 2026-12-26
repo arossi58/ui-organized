@@ -47,6 +47,7 @@ export const pinInputUsage: UsageGuide = {
   accessibility: [
     "Each cell is its own input, so the `label` is what ties the row together for a screen reader.",
     "Pasting a whole code fills every cell at once; never block paste, since that is how most codes arrive.",
+    "Backspace blanks the cell it is in and stays there, so a mistyped character is retyped in place; on an empty cell it moves back and blanks the one before.",
     "Say how many characters to expect in words, because the number of cells is only visible.",
   ],
   content: [

@@ -27,6 +27,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [disabled]="!!p['disabled']"
       [readOnly]="!!p['readOnly']"
       [name]="p['name']"
+      [formValue]="p['formValue'] ?? 'text'"
       [value]="p['value'] ?? p['defaultValue'] ?? []"
     ></div>
   `,

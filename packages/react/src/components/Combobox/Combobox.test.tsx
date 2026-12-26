@@ -193,6 +193,67 @@ describe("Combobox multiple", () => {
     await settle();
     expect(submitted(host)).toEqual(["a"]);
   });
+
+  // #323: hidden inputs are never validated and were never disabled.
+  it("sends nothing when disabled", () => {
+    const host = mount(<Combobox {...MULTI} defaultValue={["a", "b"]} disabled />);
+    expect(submitted(host)).toEqual([]);
+  });
+
+  it("is required only while nothing is chosen", () => {
+    const empty = mount(<Combobox {...MULTI} required />);
+    expect(input(empty).required).toBe(true);
+    expect(input(empty).getAttribute("aria-required")).toBe("true");
+    const chosen = mount(<Combobox {...MULTI} defaultValue={["a"]} required />);
+    expect(input(chosen).required).toBe(false);
+    expect(input(chosen).getAttribute("aria-required")).toBe("true");
+  });
+
+  it("empties the query when focus leaves, and keeps the values", async () => {
+    const host = mount(<Combobox {...MULTI} defaultValue={["a"]} />);
+    await type(input(host), "ban");
+    press("Escape");
+    // zag re-renders in a microtask; two real key presses are further apart.
+    await settle();
+    act(() => input(host).blur());
+    await settle();
+    expect(input(host).value).toBe("");
+    expect(submitted(host)).toEqual(["a"]);
+  });
+});
+
+/**
+ * #325: the box submits its text, so text that isn't an option must not
+ * survive focus leaving it. zag puts it back when the list is open and focus
+ * goes elsewhere, but not once Escape has closed the list.
+ */
+describe("Combobox leaving the box", () => {
+  const press = (key: string) =>
+    act(() => {
+      input(document.body).dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    });
+
+  it("puts the chosen label back after Escape", async () => {
+    const host = mount(<Combobox label="Fruit" options={FRUIT} defaultValue="a" />);
+    await type(input(host), "nowhere");
+    press("Escape");
+    // zag re-renders in a microtask; two real key presses are further apart.
+    await settle();
+    act(() => input(host).blur());
+    await settle();
+    expect(input(host).value).toBe("Apple");
+  });
+
+  it("empties the box when nothing is chosen", async () => {
+    const host = mount(<Combobox label="Fruit" options={FRUIT} />);
+    await type(input(host), "nowhere");
+    press("Escape");
+    // zag re-renders in a microtask; two real key presses are further apart.
+    await settle();
+    act(() => input(host).blur());
+    await settle();
+    expect(input(host).value).toBe("");
+  });
 });
 
 describe("Combobox multiple overflow", () => {
@@ -222,5 +283,74 @@ describe("Combobox multiple overflow", () => {
       Object.defineProperty(Element.prototype, "clientWidth", width);
       Element.prototype.getBoundingClientRect = rect;
     }
+  });
+});
+
+describe("Combobox with more matches than it draws (#283)", () => {
+  /** Option 1 … Option 150: "Option 14" matches eleven of them. */
+  const MANY: ComboboxOption[] = Array.from({ length: 150 }, (_, i) => ({
+    value: `v${i}`,
+    label: `Option ${i + 1}`,
+  }));
+  const items = () => [...document.querySelectorAll<HTMLElement>('[data-part="item"]')];
+  const more = () => document.querySelector(".combobox-popup__more");
+
+  it("draws the first hundred, then a row that says to keep typing", async () => {
+    mount(<Combobox label="Pick" options={MANY} defaultOpen />);
+    await settle();
+    expect(items()).toHaveLength(100);
+    expect(items()[99]?.dataset.value).toBe("v99");
+    expect(more()?.textContent).toBe("Keep typing to see more results.");
+    expect(more()?.getAttribute("role")).toBe("presentation");
+    // The row comes after the options, inside the listbox.
+    expect(more()?.previousElementSibling).toBe(items()[99]);
+  });
+
+  it("drops the row once typing narrows the matches below the cap", async () => {
+    const host = mount(<Combobox label="Pick" options={MANY} />);
+    await type(input(host), "Option 14");
+    expect(items().map((item) => item.dataset.value)).toEqual([
+      "v13",
+      ...Array.from({ length: 10 }, (_, i) => `v${139 + i}`),
+    ]);
+    expect(more()).toBeNull();
+  });
+
+  it("draws a chosen option past the cap, and shows its label in the box", async () => {
+    const host = mount(<Combobox label="Pick" options={MANY} defaultValue="v139" defaultOpen />);
+    await settle();
+    expect(input(host).value).toBe("Option 140");
+    expect(items()).toHaveLength(101);
+    expect(items()[100]?.dataset.value).toBe("v139");
+    expect(more()).not.toBeNull();
+  });
+
+  it("does the same for a controlled value", async () => {
+    const host = mount(<Combobox label="Pick" options={MANY} value="v120" />);
+    await settle();
+    expect(input(host).value).toBe("Option 121");
+    expect(items().at(-1)?.dataset.value).toBe("v120");
+  });
+
+  it("keeps the tags of chosen options past the cap in multiple mode", async () => {
+    const host = mount(<Combobox label="Pick" options={MANY} multiple defaultValue={["v2", "v130"]} />);
+    await settle();
+    const tags = [...host.querySelectorAll(".combobox-field__tags .tag__label")].map((tag) => tag.textContent);
+    expect(tags).toEqual(["Option 3", "Option 131"]);
+    expect(items()).toHaveLength(101);
+  });
+
+  it("draws every match for limit={Infinity}, with no row", async () => {
+    mount(<Combobox label="Pick" options={MANY} limit={Infinity} defaultOpen />);
+    await settle();
+    expect(items()).toHaveLength(150);
+    expect(more()).toBeNull();
+  });
+
+  it("takes its own limit and message", async () => {
+    mount(<Combobox label="Pick" options={MANY} limit={20} moreMessage="Type to narrow" defaultOpen />);
+    await settle();
+    expect(items()).toHaveLength(20);
+    expect(more()?.textContent).toBe("Type to narrow");
   });
 });

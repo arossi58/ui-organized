@@ -2,9 +2,13 @@
 
 /* A pure layout container: the controls inside are the library's own Button,
    Input, and Divider components, so the toolbar only owns the surface (fill,
-   border, radius) and the gap/padding between its children. */
+   border, radius) and the gap/padding between its children.
+
+   A row wider than its container wraps onto more lines, group by group, a
+   group splitting only when it is wider than a line on its own. */
 .toolbar {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-space-01);
   padding: var(--spacing-space-01);
@@ -13,8 +17,10 @@
   border-radius: var(--border-radius-05);
 }
 
+/* A column never wraps into a second one. */
 .toolbar[data-orientation="vertical"] {
   flex-direction: column;
+  flex-wrap: nowrap;
   align-items: stretch;
 }
 
@@ -22,11 +28,13 @@
 
 .toolbar__group {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-space-01);
 }
 
 .toolbar[data-orientation="vertical"] .toolbar__group {
   flex-direction: column;
+  flex-wrap: nowrap;
   align-items: stretch;
 }

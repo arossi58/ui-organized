@@ -191,17 +191,22 @@
 /* ─── Remove ──────────────────────────────────────────────────────────────────
    A sibling of the label, never inside it, as on Chip. It takes the label's
    colour and shows a faint fill of it on hover, so it reads on every variant
-   and appearance without a colour table of its own. */
+   and appearance without a colour table of its own.
+
+   24px square, the minimum pointer target (WCAG 2.5.8): a pointer-accuracy
+   constant, not a spacing step. It reaches into the gap before it and the
+   padding after, so its icon keeps its distance from the label; and into the
+   block padding, so only a tag shorter than 24px grows (sm, and md by 2px). */
 .tag__remove {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
   box-sizing: border-box;
-  width: 16px;
-  height: 16px;
+  width: 24px;
+  height: 24px;
   margin: 0;
-  margin-inline-end: calc(var(--spacing-space-005) * -1);
+  margin-inline: calc(var(--spacing-space-01) * -1);
   padding: 0;
   border: 0;
   border-radius: var(--border-radius-01);
@@ -209,6 +214,15 @@
   color: inherit;
   opacity: 0.75;
   cursor: pointer;
+}
+
+/* Out into each size's block padding, as far as `.tag--{md,lg}` set it. */
+.tag--md .tag__remove {
+  margin-block: calc(var(--spacing-space-005) * -1);
+}
+
+.tag--lg .tag__remove {
+  margin-block: calc(var(--spacing-space-01) * -1);
 }
 
 .tag__remove:hover {

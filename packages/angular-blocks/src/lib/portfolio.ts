@@ -25,7 +25,7 @@ import {
 import { BlockEntry } from "./block-entry";
 import { blockFilter, filterAnnouncement, holdFilterValue } from "./block-filter";
 import { BlockHeading } from "./block-heading";
-import { UioBlockLink, blockLinkEntries } from "./block-link";
+import { UioBlockLink, blockLinkList } from "./block-link";
 import { TitledBlockSection } from "./block-section";
 import type { BlockHeadingLevel, PortfolioFilter, PortfolioItem } from "./types";
 
@@ -63,6 +63,10 @@ export class UioPortfolioNoResults {}
  */
 @Component({
   selector: "[uioPortfolio]",
+  host: {
+    // `align` is an input; left as an attribute it right-aligns a div's text (#293).
+    "[attr.align]": "null",
+  },
   standalone: true,
   imports: [BlockEntry, BlockHeading, NgTemplateOutlet, UioSectionHeaderActions, UioTabs],
   template: `
@@ -210,18 +214,18 @@ export class UioPortfolio extends TitledBlockSection {
       .map((tab) => ({ ...tab, content: tab.value === selected ? list : undefined }));
   });
 
-  /** Every project with its key, and its link when it has an `href`. */
-  private readonly entries = computed(() =>
+  /** Every project with its key, and its link, kept by that key, when it has an `href`. */
+  private readonly entries = blockLinkList(this.injector, (entry) =>
     this.items().map((item, index) => ({
       key: portfolioKey(item, index),
       item,
       link:
         item.href != null
-          ? blockLinkEntries(
-              [{ id: item.id, label: item.title, href: item.href, onClick: item.onClick }],
-              this.injector,
+          ? entry(
+              portfolioKey(item, index),
+              { id: item.id, label: item.title, href: item.href, onClick: item.onClick },
               { className: "block-entry__link" },
-            )[0]
+            )
           : undefined,
     })),
   );

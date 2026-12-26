@@ -45,7 +45,7 @@ import {
 import {
   UioBlockLink,
   UioBlockLinkButton,
-  blockLinkEntries,
+  blockLinkList,
   type BlockLinkEntry,
 } from "./block-link";
 import { blockLabelledBy } from "./block-section";
@@ -568,7 +568,8 @@ export class UioKanbanBoard {
     blockKanbanBoardStyles({ readOnly: this.readOnly() }),
   );
 
-  protected readonly columnEntries = computed<ColumnEntry[]>(() => {
+  /** Each column and its cards; a card's link is kept by the card's id, as it is tracked. */
+  protected readonly columnEntries = blockLinkList<ColumnEntry[]>(this.injector, (entry) => {
     const columns = this.columns();
     const readOnly = this.readOnly();
     const activatable = this.activatable();
@@ -597,11 +598,11 @@ export class UioKanbanBoard {
           card,
           link:
             card.href != null
-              ? blockLinkEntries(
-                  [{ label: card.title, href: card.href, onClick: activate }],
-                  this.injector,
+              ? entry(
+                  card.id,
+                  { label: card.title, href: card.href, onClick: activate },
                   { className: "block-kanban-board__card-link" },
-                )[0]
+                )
               : undefined,
           moveLabel: blockLabel(moveLabel, { title: card.title }),
           within: items.filter((item) => item.target.kind !== "column"),

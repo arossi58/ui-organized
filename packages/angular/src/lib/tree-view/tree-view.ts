@@ -13,8 +13,12 @@ import {
 } from "@angular/core";
 import {
   CONTROL_ICON_SIZE,
+  createTypeaheadState,
+  isTypeaheadKey,
+  isTypingAhead,
   logicalKey,
   treeViewStyles,
+  typeahead,
   type ControlSize,
   type TreeViewVariants,
 } from "@ui-organized/core";
@@ -99,6 +103,12 @@ interface FlatNode {
  * been clicked: the first node that is not disabled. That is zag's
  * `focusedValue` default, and dropping it would leave a tree whose first Tab
  * lands nowhere.
+ *
+ * Typing a letter focuses the next visible node whose label starts with it.
+ * That is zag's DOM search (`typeahead` with `match: "dom"` in core) over its
+ * visible nodes, and those include disabled ones: in every library a typed
+ * letter can land on a disabled node, which then refuses Enter and Space, and
+ * the arrows go on from it to the enabled nodes either side.
  *
  * ── A collapsed branch still renders its children ───────────────────────────
  *
@@ -328,6 +338,8 @@ export class UioTreeView extends UioPart {
 
   /** `null` until something has been focused, when it means "the first node". */
   private readonly focusedValue = signal<string | null>(null);
+  /** The type-ahead search in progress, if any; see the class note. */
+  private readonly search = createTypeaheadState();
 
   protected readonly flag = stateFlag;
   protected readonly INDICATOR_SIZE = INDICATOR_SIZE;
@@ -480,31 +492,14 @@ export class UioTreeView extends UioPart {
     const moveTo = (next: FlatNode | undefined) => {
       if (!next) return;
       event.preventDefault();
-      this.focusedValue.set(next.node.id);
-      flushNow(this.appRef);
-      // The element, not just the state: the roving tabindex is half of it, and
-      // a row that reports `data-focus` without holding focus leaves the next
-      // Tab starting from the top of the page.
-      //
-      // Found by walking the rows rather than by id selector, because a node id
-      // is the caller's string and may hold anything a CSS selector would have
-      // to be escaped for.
-      const rows = this.host.nativeElement.querySelectorAll<HTMLElement>(
-        '[data-part="branch-control"], [data-part="item"]',
-      );
-      for (const row of Array.from(rows)) {
-        if (row.dataset["value"] === next.node.id) {
-          row.focus();
-          return;
-        }
-      }
+      this.focusRow(next.node.id);
     };
 
     switch (logicalKey(event.key, this.direction())) {
       case "ArrowDown":
-        return moveTo(rows[index + 1]);
+        return moveTo(this.enabledBeside(value, 1));
       case "ArrowUp":
-        return moveTo(rows[index - 1]);
+        return moveTo(this.enabledBeside(value, -1));
       case "Home":
         return moveTo(rows[0]);
       case "End":
@@ -532,14 +527,72 @@ export class UioTreeView extends UioPart {
       }
       case "Enter":
       case " ": {
+        // A disabled node takes neither key, not even as part of a search.
         if (!current) return;
+        if (event.key === " " && isTypingAhead(this.search)) return this.focusMatch(event);
         event.preventDefault();
         this.select(current.node.id);
         if (current.isBranch) this.toggleExpanded(current.node.id);
         return;
       }
-      default:
+      case "*":
+        // Zag's key for expanding a node's siblings, which this port does not
+        // have yet; either way it is never a type-ahead character.
         return;
+      default:
+        if (isTypeaheadKey(event)) this.focusMatch(event);
+        return;
+    }
+  }
+
+  /**
+   * The nearest enabled visible row after (`step` 1) or before (-1) `value`.
+   *
+   * Counted from `value` itself, which may be a disabled node that type-ahead
+   * has focused; zag's `getNextNode` and `getPreviousNode` walk from there too.
+   */
+  private enabledBeside(value: string | null, step: 1 | -1): FlatNode | undefined {
+    const visible = this.flat().filter((entry) => entry.visible);
+    const from = visible.findIndex((entry) => entry.node.id === value);
+    for (let index = from + step; index >= 0 && index < visible.length; index += step) {
+      if (!visible[index]!.node.disabled) return visible[index];
+    }
+    return undefined;
+  }
+
+  /** Type-ahead: focus the next visible node whose label starts with what was typed. */
+  private focusMatch(event: KeyboardEvent): void {
+    event.preventDefault();
+    const visible = this.flat().filter((entry) => entry.visible);
+    const match = typeahead(this.search, event.key, {
+      items: visible,
+      current: visible.findIndex((entry) => entry.node.id === this.focused()),
+      text: (entry) => entry.node.label,
+      match: "dom",
+    });
+    if (match) this.focusRow(match.node.id);
+  }
+
+  /**
+   * Moves the roving tabindex *and* DOM focus to a row. The element, not just
+   * the state: a row that reports `data-focus` without holding focus leaves the
+   * next Tab starting from the top of the page.
+   *
+   * Found by walking the rows rather than by id selector, because a node id is
+   * the caller's string and may hold anything a CSS selector would have to be
+   * escaped for.
+   */
+  private focusRow(value: string): void {
+    this.focusedValue.set(value);
+    flushNow(this.appRef);
+    const rows = this.host.nativeElement.querySelectorAll<HTMLElement>(
+      '[data-part="branch-control"], [data-part="item"]',
+    );
+    for (const row of Array.from(rows)) {
+      if (row.dataset["value"] === value) {
+        row.focus();
+        return;
+      }
     }
   }
 }

@@ -3,18 +3,26 @@
     Combobox as ArkCombobox, Field, Portal, createListCollection, useFilter,
   } from "@ark-ui/svelte";
   import { clsx } from "clsx";
-  import { CONTROL_ICON_SIZE, comboboxFieldStyles } from "@ui-organized/core";
+  import {
+    COMBOBOX_LIMIT,
+    COMBOBOX_MORE_MESSAGE,
+    CONTROL_ICON_SIZE,
+    comboboxFieldStyles,
+    limitMatches,
+  } from "@ui-organized/core";
   import Icon from "../Icon/Icon.svelte";
   import FieldError from "../FieldError/FieldError.svelte";
   import SelectedLabelSync from "./SelectedLabelSync.svelte";
   import ComboboxTags from "./ComboboxTags.svelte";
   import ComboboxMultiParts from "./ComboboxMultiParts.svelte";
+  import ComboboxReset from "./ComboboxReset.svelte";
+  import ComboboxSingleInput from "./ComboboxSingleInput.svelte";
   import type { ComboboxProps } from "./Combobox.types.js";
   // The shared field chrome, ahead of this component's own sheet, which may override it.
   import "@ui-organized/core/components/Field/Field.css";
   import "@ui-organized/core/components/Combobox/Combobox.css";
   import { glyph } from "../../icons/glyph.js";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { trackFocusModality } from "@ui-organized/core/focus-modality";
   import { keptValue } from "../../internal/kept.svelte.js";
 
@@ -39,8 +47,11 @@
     disabled,
     name,
     required,
+    formValue = "text",
     class: className,
     emptyMessage = "No results found.",
+    limit = COMBOBOX_LIMIT,
+    moreMessage = COMBOBOX_MORE_MESSAGE,
     portalContainer,
   }: ComboboxProps<M> = $props();
 
@@ -49,6 +60,13 @@
   const keptOpen = keptValue(() => open, (next) => (open = next));
 
   let control = $state<HTMLElement | null>(null);
+
+  // What a form reset brings back: the values and, in single mode, the text.
+  const start = untrack(() => value ?? defaultValue) as string | string[] | undefined;
+  const startValues = start == null ? [] : Array.isArray(start) ? start : [start];
+  const startText = $derived(
+    multiple ? "" : (options.find((o) => o.value === startValues[0])?.label ?? ""),
+  );
 
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
@@ -63,12 +81,24 @@
   // reads rather than an argument identity — so the options are inline here.
   const filter = useFilter({ sensitivity: "base" });
   let query = $state("");
+  const matches = $derived(
+    query.trim().length ? options.filter((o) => filter().contains(o.label, query)) : options,
+  );
 
+  // The chosen values, which a capped list keeps drawing (see limitMatches):
+  // the kept value once there is one, and the initial value until then.
+  const chosen = $derived.by((): string[] => {
+    const current = kept.current ?? defaultValue;
+    if (current == null) return [];
+    return Array.isArray(current) ? current : [current as string];
+  });
+
+  // Only the first `limit` matches are drawn, and the machine's collection is
+  // exactly those, so the arrow keys walk the list on screen.
+  const limited = $derived(limitMatches(matches, limit, chosen));
   const collection = $derived(
     createListCollection({
-      items: query.trim().length
-        ? options.filter((o) => filter().contains(o.label, query))
-        : options,
+      items: limited.items,
       itemToValue: (o) => o.value,
       itemToString: (o) => o.label,
       isItemDisabled: (o) => !!o.disabled,
@@ -119,11 +149,12 @@
     }}
     invalid={isInvalid}
     {disabled}
-    name={multiple ? undefined : name}
+    name={multiple || formValue === "data" ? undefined : name}
     required={multiple ? undefined : required}
     positioning={{ placement: "bottom-start", gutter: 4, strategy: "fixed" }}
   >
     {#if !multiple}<SelectedLabelSync {options} />{/if}
+    <ComboboxReset root={() => control} values={startValues} text={startText} />
     {#if label}
       <ArkCombobox.Label class="field__label">
         {label}
@@ -154,17 +185,9 @@
         that safe either way, since the machine supplies no competing value.
       -->
       {#if multiple}
-        <ComboboxMultiParts part="input" {placeholder} />
+        <ComboboxMultiParts part="input" {placeholder} {options} {required} />
       {:else}
-        <Field.Context>
-          {#snippet render(field)}
-            <ArkCombobox.Input
-              class="field__control combobox-field__input"
-              {placeholder}
-              aria-describedby={field()?.ariaDescribedby}
-            />
-          {/snippet}
-        </Field.Context>
+        <ComboboxSingleInput {options} {placeholder} />
       {/if}
       {#if multiple}
         <ArkCombobox.ClearTrigger class="combobox-field__clear" aria-label={clearLabel}>
@@ -195,10 +218,23 @@
               </ArkCombobox.ItemIndicator>
             </ArkCombobox.Item>
           {/each}
+          {#if limited.more}
+            <div class="combobox-popup__more text-default-body-medium" role="presentation">
+              {moreMessage}
+            </div>
+          {/if}
         </ArkCombobox.Content>
       </ArkCombobox.Positioner>
     </Portal>
-    {#if multiple && name}<ComboboxMultiParts part="values" {name} />{/if}
+    {#if multiple && name}<ComboboxMultiParts part="values" {name} {disabled} />{/if}
+    <!-- `formValue="data"`: the chosen option's value, or empty for none. The input keeps `required`. -->
+    {#if !multiple && formValue === "data" && name}
+      <ArkCombobox.Context>
+        {#snippet render(api)}
+          <input type="hidden" {name} value={api().value[0] ?? ""} {disabled} />
+        {/snippet}
+      </ArkCombobox.Context>
+    {/if}
   </ArkCombobox.Root>
   {#if helperText && !isInvalid}
     <Field.HelperText class="field__description">{helperText}</Field.HelperText>

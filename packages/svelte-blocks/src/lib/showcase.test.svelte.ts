@@ -15,6 +15,7 @@ import {
   type Snippet,
 } from "svelte";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { Timer } from "@ui-organized/svelte";
 import {
   awardsColumns,
   TIMELINE_REVEALED_ATTRIBUTE,
@@ -1313,6 +1314,129 @@ describe("Banner", () => {
     props.countdown = { to: FAR };
     flushSync();
     expect(timerArea(root)).not.toBeNull();
+  });
+
+  it("draws the library Timer's markup", () => {
+    const root = render(Banner, {
+      message: "Closes in",
+      countdown: { to: FAR, parts: ["hours", "minutes"] },
+    });
+    const drawn = root.querySelector(".block-banner__countdown > .timer")!;
+    const library = document.createElement("div");
+    document.body.appendChild(library);
+    const timer = mount(Timer, {
+      target: library,
+      props: { parts: ["hours", "minutes"], size: "sm" },
+    });
+    flushSync();
+    // The same elements, attributes and text, but for what the time changes
+    // and zag's ids, which named its machine's elements.
+    const shape = (el: Element): string => {
+      const attributes = [...el.attributes]
+        .filter(({ name }) => !["id", "aria-label", "style"].includes(name))
+        .map(({ name, value }) => `${name}=${value}`)
+        .sort();
+      const item = el.getAttribute("data-part") === "item";
+      const children = [...el.childNodes]
+        .map((node) =>
+          node.nodeType === Node.ELEMENT_NODE
+            ? shape(node as Element)
+            : node.nodeType === Node.TEXT_NODE && !item
+              ? (node.textContent ?? "").trim()
+              : "",
+        )
+        .filter(Boolean);
+      return `<${el.tagName} ${attributes.join(" ")}>${children.join("")}</${el.tagName}>`;
+    };
+    expect(shape(drawn)).toBe(shape(library.firstElementChild!));
+    expect(all(drawn, part("timer", "item")).map((el) => el.getAttribute("style"))).toEqual(
+      all(drawn, part("timer", "item")).map((el) => `--value: ${Number(el.textContent)};`),
+    );
+    unmount(timer);
+    library.remove();
+  });
+});
+
+describe("Banner's countdown clock", () => {
+  const T0 = Date.UTC(2030, 0, 1);
+  afterEach(() => vi.useRealTimers());
+
+  /** A banner whose countdown can be given a new end, with each completion's time. */
+  function clocked(to: number) {
+    const completed: number[] = [];
+    const props = $state({
+      message: "Ends in",
+      countdown: { to: to as string | number },
+      onCountdownComplete: () => completed.push(Date.now()),
+    });
+    const root = render(Banner, props);
+    return {
+      props,
+      completed,
+      seconds: () => root.querySelector('[data-type="seconds"]')?.textContent ?? null,
+      advance: (ms: number) => {
+        vi.advanceTimersByTime(ms);
+        flushSync();
+      },
+    };
+  }
+
+  it("completes at its end, not a second after, and draws nothing then", () => {
+    vi.useFakeTimers({ now: T0 });
+    const banner = clocked(T0 + 3000);
+    expect(banner.seconds()).toBe("03");
+    banner.advance(2999);
+    expect(banner.seconds()).toBe("01");
+    expect(banner.completed).toEqual([]);
+    banner.advance(1);
+    expect(banner.completed).toEqual([T0 + 3000]);
+    expect(target!.querySelector(".block-banner__countdown")).toBeNull();
+    banner.advance(5000);
+    expect(banner.completed).toHaveLength(1);
+  });
+
+  it("runs at one second a second when given a later end after it ended, twice", () => {
+    vi.useFakeTimers({ now: T0 });
+    const banner = clocked(T0 + 2000);
+    banner.advance(2000);
+    expect(banner.completed).toHaveLength(1);
+    for (const extension of [5, 7]) {
+      const from = Date.now();
+      banner.props.countdown = { to: from + extension * 1000 };
+      flushSync();
+      const shown = [banner.seconds()];
+      for (let i = 1; i < extension; i++) {
+        banner.advance(1000);
+        shown.push(banner.seconds());
+      }
+      expect(shown).toEqual(
+        Array.from({ length: extension }, (_, i) => String(extension - i).padStart(2, "0")),
+      );
+      expect(vi.getTimerCount()).toBe(1);
+      banner.advance(1000);
+      expect(banner.completed.at(-1)).toBe(from + extension * 1000);
+    }
+    expect(banner.completed).toHaveLength(3);
+  });
+
+  it("reads the date again when the page is shown, as after a sleep", () => {
+    vi.useFakeTimers({ now: T0 });
+    clocked(T0 + 10 * 60_000);
+    const minutes = () => target!.querySelector('[data-type="minutes"]')!.textContent;
+    expect(minutes()).toBe("10");
+    vi.setSystemTime(T0 + 3 * 60_000);
+    document.dispatchEvent(new Event("visibilitychange"));
+    flushSync();
+    expect(minutes()).toBe("07");
+  });
+
+  it("stops its clock when unmounted", () => {
+    vi.useFakeTimers({ now: T0 });
+    clocked(T0 + 60_000);
+    expect(vi.getTimerCount()).toBe(1);
+    unmount(app!);
+    app = undefined;
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
 

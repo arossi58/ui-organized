@@ -7,13 +7,14 @@ import {
   Renderer2,
   TemplateRef,
   booleanAttribute,
-  computed,
   inject,
   input,
   type Signal,
+  type StaticProvider,
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { UioButton, UioIcon, UioSpinner, type ButtonIntent } from "@ui-organized/angular";
+import { keyedInjectors, type BlockItemKey } from "./block-injectors";
 import type { BlockLink, BlockLinkContext } from "./types";
 
 type ButtonSize = ReturnType<UioButton["size"]>;
@@ -193,80 +194,96 @@ export interface BlockLinkEntry {
   injector: Injector;
 }
 
+/** How a block draws a link with its Button: everything but the link. */
+export type BlockLinkButtonOptions = Omit<Partial<BlockLinkState>, "link">;
+
+/** The entry for one link a block renders, kept by `key`: see `blockLinkList`. */
+export type BlockLinkKeeper = (
+  key: BlockItemKey,
+  link: BlockLink,
+  button?: BlockLinkButtonOptions,
+) => BlockLinkEntry;
+
 /**
- * Each link with its own injector, for the `ngTemplateOutlet` that renders it.
- * Built in a `computed`, so the outlet keeps its view while the links do.
+ * A block's links, built in a `computed` that `build` makes, each with an
+ * injector kept by its key from one build to the next (see `keyedInjectors`).
+ * The `ngTemplateOutlet` that renders a link keeps its view while its key
+ * does, so the element stays, focus and all, while its label and `href`
+ * change, as they do in the other three libraries. Key each link as the
+ * block's `@for` tracks it.
+ *
+ * What the Button reads once (the intent, the size, the classes, the icon and
+ * the accessible name) makes a new element when it changes. The content and
+ * the loading state are read as the Button renders, from the newest build.
+ *
+ * ```ts
+ * protected readonly entries = blockLinkList(this.injector, (link) =>
+ *   this.items().map((item) => ({ item, action: link(item.id, item.action) })),
+ * );
+ * ```
  */
-export function blockLinkEntries(
-  links: readonly BlockLink[] | undefined,
+export function blockLinkList<R>(
   parent: Injector,
-  button: Omit<Partial<BlockLinkState>, "link"> = {},
-): BlockLinkEntry[] {
-  return (links ?? []).map((link) => ({
-    link,
-    injector: Injector.create({
-      providers: [{ provide: BLOCK_LINK, useValue: linkState(() => link, button) }],
-      parent,
-    }),
-  }));
+  build: (link: BlockLinkKeeper) => R,
+): Signal<R> {
+  return keyedInjectors(parent, (keep) =>
+    build((key, link, button = {}) => ({
+      link,
+      injector: keep(key, { link, button }, provideLink, [
+        button.intent,
+        button.size,
+        button.className,
+        button.icon,
+        button.ariaLabel,
+      ]),
+    })),
+  );
 }
 
 /**
  * One link a block keeps drawing while it changes, such as AuthForm's footer,
- * whose own click swaps "Sign up" for "Sign in". Its injector is made once,
- * and what it provides reads the current link, so the outlet keeps its view
- * and the element stays, focus and all, while its label and `href` change, as
- * they do in the other three libraries. `blockLinkEntries` makes a new
- * injector for every new link, and `ngTemplateOutlet` draws a new element for
- * a new injector: a link focused when it changed lost focus to the page.
- *
- * Call it once, in a field initialiser. It gives the entry to render, or
+ * whose own click swaps "Sign up" for "Sign in": `blockLinkList` with one
+ * link. Call it once, in a field initialiser. It gives the entry to render, or
  * `undefined` while there is no link.
  */
 export function blockLinkSlot(
   link: () => BlockLink | undefined,
   parent: Injector,
-  button: Omit<Partial<BlockLinkState>, "link"> = {},
+  button: BlockLinkButtonOptions = {},
 ): Signal<BlockLinkEntry | undefined> {
-  const current = computed(link);
-  let last: BlockLink | undefined;
-  let injector: Injector | undefined;
-  return computed(() => {
-    const now = current();
-    if (!now) return undefined;
-    last = now;
-    injector ??= Injector.create({
-      providers: [{ provide: BLOCK_LINK, useValue: linkState(() => current() ?? last!, button) }],
-      parent,
-    });
-    return { link: now, injector };
+  return blockLinkList(parent, (entry) => {
+    const now = link();
+    return now ? entry("link", now, button) : undefined;
   });
 }
 
-/** What a link's `uioBlockLinkButton` reads: the link as it is now, and how the block draws it. */
-function linkState(
-  link: () => BlockLink,
-  button: Omit<Partial<BlockLinkState>, "link">,
-): BlockLinkState {
-  const {
-    intent = "link-neutral",
-    size = "md",
-    className,
-    content,
-    icon,
-    ariaLabel,
-    loading,
-  } = button;
+interface LinkValue {
+  link: BlockLink;
+  button: BlockLinkButtonOptions;
+}
+
+const provideLink = (current: () => LinkValue, first: LinkValue): StaticProvider[] => [
+  { provide: BLOCK_LINK, useValue: linkState(current, first.button) },
+];
+
+/**
+ * What a link's `uioBlockLinkButton` reads: the link as it is now, and how the
+ * block draws it. The Button reads its intent, size, classes, icon and name
+ * once, so those are the first build's; its content and loading state are
+ * read as it renders.
+ */
+function linkState(current: () => LinkValue, first: BlockLinkButtonOptions): BlockLinkState {
+  const { intent = "link-neutral", size = "md", className, icon, ariaLabel } = first;
   return {
     get link() {
-      return link();
+      return current().link;
     },
     intent,
     size,
     className,
-    content,
     icon,
     ariaLabel,
-    loading,
+    content: () => current().button.content?.(),
+    loading: () => current().button.loading?.() ?? false,
   };
 }

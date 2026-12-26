@@ -72,10 +72,13 @@ describe("Editable's preview still behaves as Ark's did", () => {
     expect(preview.id).toMatch(/preview/);
 
     const input = host.querySelector<HTMLInputElement>('[data-part="input"]')!;
-    expect(input.hidden).toBe(true);
+    // Visually hidden while the preview shows, not `hidden`, so that a required
+    // one can be reported (see formValue.test.ts).
+    expect(input.getAttribute("aria-hidden")).toBe("true");
+    expect(preview.hidden).toBe(false);
     preview.click();
     await nextTick();
-    expect(input.hidden).toBe(false);
+    expect(input.hasAttribute("aria-hidden")).toBe(false);
     expect(preview.hidden).toBe(true);
   });
 
@@ -91,5 +94,20 @@ describe("Editable's preview still behaves as Ark's did", () => {
     const preview = host.querySelector<HTMLElement>('[data-part="preview"]')!;
     expect(preview.querySelector("i")).toBeNull();
     expect(preview.textContent).toBe("<i>Second</i>");
+  });
+});
+
+/**
+ * WCAG 2.5.3, label in name: Save is named by its text. zag labels it "submit",
+ * which replaced the name, so a voice-control user saying "Save" reached
+ * nothing. Edit and Cancel keep zag's labels, which contain their text. React,
+ * Svelte and Angular pin the same case in their own Editable tests.
+ */
+describe("Editable controls", () => {
+  it("names the Save button by its text", async () => {
+    const { host } = await mount({ showControls: true, defaultValue: "Vinny" });
+    const save = host.querySelector<HTMLButtonElement>('[data-part="submit-trigger"]')!;
+    expect(save.textContent?.trim()).toBe("Save");
+    expect(save.hasAttribute("aria-label")).toBe(false);
   });
 });

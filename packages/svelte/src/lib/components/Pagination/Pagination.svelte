@@ -10,7 +10,12 @@
 -->
 <script lang="ts">
   import { clsx } from "clsx";
-  import { getPageItems, withEllipsisPages } from "@ui-organized/core";
+  import {
+    defaultPaginationCompactLabel,
+    fitPagination,
+    getPageItems,
+    withEllipsisPages,
+  } from "@ui-organized/core";
   import Button from "../Button/Button.svelte";
   import Menu from "../Menu/Menu.svelte";
   import MenuContent from "../Menu/MenuContent.svelte";
@@ -27,9 +32,12 @@
     siblingCount = 1,
     boundaryCount = 1,
     showPrevNext = true,
+    compactLabel = defaultPaginationCompactLabel,
     class: className,
     ...rest
   }: PaginationProps = $props();
+
+  let nav = $state<HTMLElement | null>(null);
 
   /**
    * The window, flattened into one uniform shape before it reaches the markup.
@@ -67,9 +75,27 @@
     page = next;
     onPageChange?.(next);
   };
+
+  const compactText = $derived(compactLabel(page, count));
+
+  // Every page number, or the compact form when they do not fit: decided again
+  // whenever the row's content changes, and whenever its room does.
+  $effect(() => {
+    void entries;
+    void compactText;
+    void showPrevNext;
+    if (nav) fitPagination(nav);
+  });
+  $effect(() => {
+    const el = nav;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => fitPagination(el));
+    observer.observe(el);
+    return () => observer.disconnect();
+  });
 </script>
 
-<nav aria-label="Pagination" class={clsx("pagination", className)} {...rest}>
+<nav aria-label="Pagination" class={clsx("pagination", className)} {...rest} bind:this={nav}>
   <ul class="pagination__list">
     {#if showPrevNext}
       <li>
@@ -120,6 +146,8 @@
         {/if}
       </li>
     {/each}
+    <!-- Shown only in the compact form, in place of the numbers. -->
+    <li class="pagination__status text-default-body-medium">{compactText}</li>
     {#if showPrevNext}
       <li>
         <Button

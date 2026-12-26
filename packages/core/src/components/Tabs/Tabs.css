@@ -9,6 +9,23 @@
   flex-direction: row;
 }
 
+/* ─── Header ──────────────────────────────────────────────────────────────────
+   The list and a scroll button at each end of it. Laid out as a row, so the
+   buttons take their room beside the list rather than over its tabs. A list
+   that fits gets the header's whole width and no buttons, and is drawn exactly
+   as it was before the header held it.
+
+   Vertical lists never scroll sideways, so there the header steps out of the
+   layout and the list is the root's own flex item again. */
+
+.tabs__header {
+  display: flex;
+}
+
+.tabs--vertical .tabs__header {
+  display: contents;
+}
+
 /* ─── Tab list ────────────────────────────────────────────────────────────── */
 
 .tabs__list {
@@ -20,11 +37,125 @@
   position: relative;
 }
 
+/* As wide as the header, as it was as wide as the root; and free to narrow
+   below its tabs, which is what lets it scroll. Without specificity, so a
+   stylesheet that sizes the list itself (a block's `inline-size:
+   max-content`) still does. */
+:where(.tabs--horizontal) .tabs__list {
+  flex: 0 1 auto;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
 .tabs--vertical .tabs__list {
   flex-direction: column;
   border-bottom: none;
   border-inline-end: 1px solid var(--color-border-primary);
   min-width: 160px;
+}
+
+/* ─── Overflow ────────────────────────────────────────────────────────────────
+   `data-overflowing` is on the header while its tabs need more room than it
+   has. The list scrolls, with no scrollbar (the buttons, a swipe, a trackpad
+   and the arrow keys all move it), and the buttons show.
+
+   A scrolling list clips whatever its tabs draw outside it, so two things move
+   inside. The underline's rule comes off the list's border, where the
+   selected tab's bar used to hang over it, and is drawn by the header instead,
+   on the same row and under the buttons too; the tabs stop hanging over it,
+   and the list keeps its height. And the focus ring is drawn inside the tab,
+   as the blocks that scroll their tabs draw it. The bordered track's padding
+   already leaves its ring room. */
+
+.tabs__header[data-overflowing] > .tabs__list {
+  min-inline-size: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.tabs__header[data-overflowing] > .tabs__list::-webkit-scrollbar {
+  display: none;
+}
+
+.tabs--underline .tabs__header[data-overflowing] {
+  box-shadow: inset 0 -1px 0 var(--color-border-primary);
+}
+
+.tabs--underline .tabs__header[data-overflowing] > .tabs__list {
+  border-bottom: none;
+}
+
+.tabs--underline .tabs__header[data-overflowing] .tabs__tab {
+  margin-block-end: 0;
+}
+
+.tabs:not(.tabs--bordered) .tabs__header[data-overflowing] .tabs__tab:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ─── Scroll buttons ──────────────────────────────────────────────────────────
+   One at each end, for a pointer: a keyboard moves along the tabs with the
+   arrow keys and the list follows the focus, so the buttons are out of the tab
+   order and out of the accessibility tree (the tabs are all in it, scrolled
+   into view or not).
+
+   Hidden while the tabs fit. While they overflow, a button with nothing left
+   to scroll toward is disabled and fades out, but keeps its room: were it to
+   go, the list would widen under the reader's hand at every end it reached. */
+
+.tabs__scroll-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  align-self: center;
+  inline-size: var(--spacing-space-06);
+  block-size: var(--spacing-space-06);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-interactive);
+  background: transparent;
+  color: var(--color-content-secondary);
+  cursor: pointer;
+  transition:
+    opacity 150ms ease,
+    visibility 150ms ease,
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.tabs__scroll-button[hidden] {
+  display: none;
+}
+
+.tabs__scroll-button:hover:not(:disabled) {
+  color: var(--color-content-primary);
+  background-color: var(--color-interactive-ui-hover);
+}
+
+.tabs__scroll-button:active:not(:disabled) {
+  background-color: var(--color-interactive-ui-active);
+}
+
+.tabs__scroll-button:disabled {
+  opacity: 0;
+  visibility: hidden;
+  cursor: default;
+}
+
+/* Arriving, the pair fades in rather than popping. */
+@starting-style {
+  .tabs__scroll-button {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabs__scroll-button {
+    transition: none;
+  }
 }
 
 /* ─── Tab ─────────────────────────────────────────────────────────────────── */
@@ -152,6 +283,7 @@
 .tabs--bordered .tabs__list,
 .tabs--bordered.tabs--vertical .tabs__list {
   align-self: flex-start;
+  inline-size: auto;
   padding: var(--spacing-space-01);
   background-color: var(--color-surface-overlay-primary);
   border: 1px solid var(--color-border-primary);

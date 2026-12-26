@@ -24,3 +24,22 @@ export const pinInputStyles = cva("field pin-input", {
 });
 
 export type PinInputVariants = VariantProps<typeof pinInputStyles>;
+
+/**
+ * What Backspace does in a PinInput, the same in all four libraries: the cell
+ * to clear and the cell to focus, or `null` when there is nothing to do.
+ *
+ * On a cell with a digit it blanks that cell and stays, so correcting the last
+ * digit of 418023 and typing 9 gives 418029. On an empty cell it moves back
+ * and blanks the one before. Nothing shifts: zag splices the cell out and
+ * moves back, which put the next digit in the wrong place (#307).
+ */
+export function pinInputBackspace(
+  cells: readonly string[],
+  index: number,
+): { clear: number; focus: number } | null {
+  if (!Number.isInteger(index) || index < 0 || index >= cells.length) return null;
+  if ((cells[index] ?? "") !== "") return { clear: index, focus: index };
+  if (index === 0) return null;
+  return { clear: index - 1, focus: index - 1 };
+}

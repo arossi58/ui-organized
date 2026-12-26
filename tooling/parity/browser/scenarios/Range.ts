@@ -1,4 +1,4 @@
-import { part, staticScenarios, type BrowserScenario } from "./scenario.js";
+import { part, staticScenarios, type BrowserScenario, type FormScenario } from "./scenario.js";
 
 /**
  * A slider with one thumb, its caption, its readout and its bounds.
@@ -28,7 +28,12 @@ const SIZES = ["sm", "md", "lg"] as const;
 const thumb = part("slider", "thumb");
 
 /** The whole gesture: tab to the only tabbable element, then press. */
-const typed = (name: string, props: Record<string, unknown>, key: string, valueNow: number): BrowserScenario => ({
+const typed = (
+  name: string,
+  props: Record<string, unknown>,
+  key: string,
+  valueNow: number,
+): BrowserScenario => ({
   component: "Range",
   name,
   props,
@@ -72,7 +77,10 @@ const scenarios: BrowserScenario[] = [
     { name: "snap value between points", props: { snapValues: [0, 10, 100], defaultValue: 40 } },
     { name: "range labels", props: { rangeLabels: true } },
     { name: "range labels with bounds", props: { rangeLabels: true, min: 5, max: 25 } },
-    { name: "custom range labels", props: { rangeLabels: true, startLabel: "Low", endLabel: "High" } },
+    {
+      name: "custom range labels",
+      props: { rangeLabels: true, startLabel: "Low", endLabel: "High" },
+    },
     { name: "named", props: { name: "volume", label: "Volume" } },
   ]),
   /**
@@ -100,7 +108,12 @@ const scenarios: BrowserScenario[] = [
   typed("stepped", { min: 0, max: 100, step: 25, defaultValue: 50 }, "ArrowRight", 75),
   // One press moves to the *adjacent allowed value*, not a fraction of the gap
   // between two of them — the whole reason snapping is driven by index.
-  typed("arrowed across snap values", { snapValues: [1, 2, 4, 8], defaultValue: 4 }, "ArrowRight", 3),
+  typed(
+    "arrowed across snap values",
+    { snapValues: [1, 2, 4, 8], defaultValue: 4 },
+    "ArrowRight",
+    3,
+  ),
   // A disabled slider has no tab stop, so the Tab lands nowhere and the press
   // is swallowed. What is compared is that nothing moved.
   {
@@ -115,7 +128,43 @@ const scenarios: BrowserScenario[] = [
     regions: ["#mount"],
   },
   // Under rtl the track fills from the right, so ArrowLeft raises the value.
-  { ...typed("rtl: ArrowLeft raises the value", { defaultValue: 40 }, "ArrowLeft", 41), dir: "rtl" },
+  {
+    ...typed("rtl: ArrowLeft raises the value", { defaultValue: 40 }, "ArrowLeft", 41),
+    dir: "rtl",
+  },
 ];
 
 export default scenarios;
+
+/** A Range sends its value under its name, and nothing at all while disabled (#323). */
+export const forms: FormScenario[] = [
+  {
+    component: "Range",
+    name: "named",
+    props: { label: "Volume", name: "volume", defaultValue: 40 },
+    steps: [],
+    expect: { entries: [["volume", "40"]] },
+  },
+  {
+    component: "Range",
+    name: "disabled",
+    props: { label: "Volume", name: "volume", defaultValue: 40, disabled: true },
+    steps: [],
+    expect: { entries: [] },
+  },
+  // Reset brings back the starting value and shows it (#320).
+  {
+    component: "Range",
+    name: "changed, then reset",
+    props: { label: "Volume", name: "volume", defaultValue: 40 },
+    steps: [
+      { do: "focus", target: '[data-part="thumb"]' },
+      { do: "press", key: "ArrowRight" },
+      { do: "reset" },
+    ],
+    expect: {
+      entries: [["volume", "40"]],
+      shows: [{ selector: '[data-part="thumb"][aria-valuenow="40"]', count: 1 }],
+    },
+  },
+];

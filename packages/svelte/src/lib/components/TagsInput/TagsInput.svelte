@@ -9,9 +9,11 @@
   import "@ui-organized/core/components/Field/Field.css";
   import "@ui-organized/core/components/TagsInput/TagsInput.css";
   import { glyph } from "../../icons/glyph.js";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { trackFocusModality } from "@ui-organized/core/focus-modality";
   import { keptValue } from "../../internal/kept.svelte.js";
+  import { formReset, sameValue } from "../../internal/formReset.svelte.js";
+  import { reportableInput } from "../../internal/reportableInput.js";
 
   // Text fields read pointer vs keyboard for a quiet focus state on click.
   onMount(() => trackFocusModality());
@@ -37,17 +39,35 @@
     disabled,
     readOnly,
     name,
+    formValue = "text",
     class: className,
   }: TagsInputProps = $props();
 
+  const hiddenInput = reportableInput("tags-input", '[data-part="input"]');
+
   // Kept as well as written, so a change to a spread caller's props can't undo it.
   const kept = keptValue(() => value, (next) => (value = next));
+
+  // A form reset brings back the starting value, the value at mount if
+  // controlled, and reports it as an edit would (see formReset).
+  let resetRoot = $state<HTMLElement | null>(null);
+  const start = untrack(() => value ?? defaultValue);
+  formReset(
+    () => resetRoot,
+    () => {
+      const next = start ?? [];
+      if (kept.current === undefined || sameValue(kept.current, next)) return;
+      kept.current = next;
+      onValueChange?.(next);
+    },
+  );
 
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
 </script>
 
 <ArkTagsInput.Root
+  bind:ref={resetRoot}
   class={clsx(tagsInputStyles({ size }), className)}
   value={kept.current}
   {defaultValue}
@@ -63,7 +83,7 @@
   {required}
   {disabled}
   {readOnly}
-  {name}
+  name={formValue === "data" ? undefined : name}
 >
   {#if label}
     <ArkTagsInput.Label class="field__label">
@@ -101,5 +121,19 @@
   {#if isInvalid && errorMessage}
     <FieldError message={errorMessage} />
   {/if}
-  <ArkTagsInput.HiddenInput />
+  <!--
+    Ark's input carries `required`. Visually hidden rather than `hidden`, so an
+    empty required one can be reported, with focus moving on to the field. With
+    `formValue="data"` it has no name, and each tag is its own entry instead.
+  -->
+  <ArkTagsInput.HiddenInput {...hiddenInput} />
+  {#if formValue === "data" && name}
+    <ArkTagsInput.Context>
+      {#snippet render(api)}
+        {#each api().value as tag, index (`${tag}-${index}`)}
+          <input type="hidden" {name} value={tag} {disabled} />
+        {/each}
+      {/snippet}
+    </ArkTagsInput.Context>
+  {/if}
 </ArkTagsInput.Root>

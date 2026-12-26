@@ -2,6 +2,7 @@ import { Component, ViewChild, provideZonelessChangeDetection, signal } from "@a
 import { TestBed } from "@angular/core/testing";
 import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { TYPEAHEAD_TIMEOUT } from "@ui-organized/core";
 import { UioListbox, type ListboxOption } from "./listbox.js";
 
 /**
@@ -112,6 +113,46 @@ describe("UioListbox", () => {
     // listbox, so this is where the list ends. `UioCombobox` wraps here.
     press("ArrowDown");
     expect(content.getAttribute("aria-activedescendant")).toBe(items()[1]!.id);
+  });
+
+  it("highlights the option a typed letter finds, painted, without selecting it", () => {
+    const { fixture, content, items, focus, press } = render();
+    focus();
+    press("b");
+    expect(content.getAttribute("aria-activedescendant")).toBe(items()[1]!.id);
+    expect(items()[1]!.hasAttribute("data-highlighted")).toBe(true);
+    expect(fixture.componentInstance.control.value).toEqual([]);
+  });
+
+  it("passes over a disabled option, and still paints the highlight it leaves", () => {
+    const { content, items, focus, press } = render();
+    focus();
+    expect(items()[0]!.hasAttribute("data-highlighted")).toBe(false);
+    // Cherry is the only C and is disabled, so nothing moves — but a key was
+    // pressed, so the modality is keyboard and the highlight shows.
+    press("c");
+    expect(content.getAttribute("aria-activedescendant")).toBe(items()[0]!.id);
+    expect(items()[0]!.hasAttribute("data-highlighted")).toBe(true);
+  });
+
+  it("wraps round the end when typing, though the arrows do not", () => {
+    const { content, items, focus, press } = render();
+    focus();
+    press("ArrowDown");
+    press("a");
+    expect(content.getAttribute("aria-activedescendant")).toBe(items()[0]!.id);
+  });
+
+  it("takes Space as part of a search in progress, and as choosing once it lapses", async () => {
+    const { fixture, content, items, focus, press } = render();
+    focus();
+    press("b");
+    press(" ");
+    expect(content.getAttribute("aria-activedescendant")).toBe(items()[1]!.id);
+    expect(fixture.componentInstance.control.value).toEqual([]);
+    await new Promise((resolve) => setTimeout(resolve, TYPEAHEAD_TIMEOUT + 50));
+    press(" ");
+    expect(fixture.componentInstance.control.value).toEqual(["b"]);
   });
 
   it("does not deselect the chosen option when it is clicked again", () => {

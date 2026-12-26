@@ -1,13 +1,24 @@
-import { useMemo } from "react";
-import { DatePicker as ArkDatePicker, Portal, parseDate } from "@ark-ui/react";
+import { useMemo, useRef } from "react";
+import {
+  DatePicker as ArkDatePicker,
+  Portal,
+  parseDate,
+  useDatePickerContext,
+} from "@ark-ui/react";
 import { clsx } from "clsx";
 import { Icon } from "../Icon/index.js";
 import { FieldError } from "../FieldError/index.js";
-import { CONTROL_ICON_SIZE, datePickerStyles, type ControlSize } from "@ui-organized/core";
+import {
+  CONTROL_ICON_SIZE,
+  dateFormValues,
+  datePickerStyles,
+  type ControlSize,
+} from "@ui-organized/core";
 import type { DatePickerProps } from "./DatePicker.types.js";
 import "@ui-organized/core/components/DatePicker/DatePicker.css";
 import { useContainedPositioning, useOverlayPortal } from "../../preview/useOverlayPortal.js";
 import { glyph } from "../../icons/glyph.js";
+import { MachineReset, useStartingValue } from "../../utils/useFormReset.js";
 
 /** Weekday header and navigation glyphs stay one step below the cell text. */
 const NAV_ICON_SIZE = 16;
@@ -39,6 +50,7 @@ export function DatePicker({
   disabled,
   readOnly,
   name,
+  formValue = "text",
   container,
   className,
 }: DatePickerProps) {
@@ -52,9 +64,12 @@ export function DatePicker({
   const parsedDefault = useMemo(() => toDateValues(defaultValue), [defaultValue]);
   const parsedMin = useMemo(() => (min ? parseDate(min) : undefined), [min]);
   const parsedMax = useMemo(() => (max ? parseDate(max) : undefined), [max]);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const start = useStartingValue(value, defaultValue) ?? [];
 
   return (
     <ArkDatePicker.Root
+      ref={rootRef}
       className={clsx(datePickerStyles({ size, variant }), className)}
       value={parsedValue}
       defaultValue={parsedDefault}
@@ -71,7 +86,7 @@ export function DatePicker({
       required={required}
       disabled={disabled}
       readOnly={readOnly}
-      name={name}
+      name={formValue === "data" ? undefined : name}
       positioning={{ placement: "bottom-start", gutter: 4, ...containedPositioning }}
     >
       {label && (
@@ -90,6 +105,17 @@ export function DatePicker({
           <Icon name={glyph("calendar")} size={iconSize} />
         </ArkDatePicker.Trigger>
       </ArkDatePicker.Control>
+
+      {/* The inputs keep `required`; the ISO dates go in entries of their own. */}
+      {formValue === "data" && name && (
+        <ArkDatePicker.Context>
+          {(api) =>
+            dateFormValues(api.value.map(String), selectionMode).map((date, index) => (
+              <input key={index} type="hidden" name={name} value={date} disabled={disabled} />
+            ))
+          }
+        </ArkDatePicker.Context>
+      )}
 
       <Portal {...portal}>
         {/* The positioner className must stay a plain string literal — the
@@ -155,6 +181,16 @@ export function DatePicker({
 
       {helperText && !isInvalid && <span className="field__description">{helperText}</span>}
       {isInvalid && errorMessage && <FieldError>{errorMessage}</FieldError>}
+      <MachineReset
+        useApi={useDatePickerContext}
+        root={rootRef}
+        onReset={(api) => {
+          const now = api.value.map(String);
+          if (now.length === start.length && now.every((d, i) => d === start[i])) return;
+          if (start.length) api.setValue(start.map((d) => parseDate(d)));
+          else api.clearValue();
+        }}
+      />
     </ArkDatePicker.Root>
   );
 }

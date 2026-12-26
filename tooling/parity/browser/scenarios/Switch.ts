@@ -1,3 +1,4 @@
+import type { FormScenario } from "./scenario.js";
 import { part, CLICKED, staticScenarios, type BrowserScenario } from "./scenario.js";
 
 const scenarios: BrowserScenario[] = staticScenarios("Switch", [
@@ -53,3 +54,21 @@ scenarios.push(
 );
 
 export default scenarios;
+
+/**
+ * Reset brings back the starting value and shows it (#320): the form's own
+ * Reset button, after the value was changed, must leave the component showing
+ * and sending what it started with.
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "Switch",
+    name: "changed, then reset",
+    props: { label: "Wifi", name: "wifi", defaultChecked: true },
+    steps: [{ do: "click", target: '[data-part="root"]' }, { do: "reset" }],
+    expect: {
+      entries: [["wifi", "on"]],
+      shows: [{ selector: '[data-part="root"][data-state="checked"]', count: 1 }],
+    },
+  },
+];

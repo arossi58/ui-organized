@@ -23,6 +23,7 @@ import {
   type YMD,
 } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
+import { onFormReset } from "../../formReset.js";
 import Button from "../Button/Button.vue";
 import Icon from "../Icon/Icon.vue";
 import FieldError from "../FieldError/FieldError.vue";
@@ -91,6 +92,17 @@ function onInput(event: Event) {
   uncontrolled.value = next;
   emit("update:modelValue", next);
 }
+
+// A form reset brings back the starting value, the value at mount if
+// controlled, typed in as an edit would be, so `v-model` and `input`
+// listeners both hear of it.
+const start = String(props.modelValue ?? props.defaultValue ?? "");
+onFormReset(
+  () => inputEl.value,
+  () => {
+    if (inputEl.value && inputEl.value.value !== start) setNativeInputValue(inputEl.value, start);
+  },
+);
 
 const datePart = computed(() => internalValue.value.split("T")[0] ?? "");
 const timePart = computed(() => internalValue.value.split("T")[1] ?? "");

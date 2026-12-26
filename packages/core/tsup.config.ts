@@ -7,10 +7,18 @@ import { defineConfig } from "tsup";
  * imported by every framework package and must stay free of DOM and framework
  * references.
  *
- * `focus-modality` and `chat` are the DOM-touching helpers: pointer vs keyboard,
- * for the text fields' focus state, and the chat components' stick-to-bottom
- * scrolling and auto-growing textarea. They stay out of `index` so `index` never touches the DOM; the
- * libraries import them by subpath.
+ * The DOM-touching helpers stay out of `index`, so `index` never touches the
+ * DOM, and the libraries import each by subpath:
+ *
+ * - `focus-modality`: pointer vs keyboard, for the text fields' focus state.
+ * - `inline-scroll`: the sideways scrolling, with a button at each end, of a
+ *   row too wide for its frame (Tabs).
+ * - `chat`: the chat components' stick-to-bottom scrolling and auto-growing
+ *   textarea.
+ * - `content-name`: the name a close control's content gives it.
+ * - `clipboard`: copying text, and the copy button's copied state.
+ * - `form-reset`: the form components' return to their starting value when
+ *   their form is reset.
  *
  * `styles` exists only for its side effects: it imports every component
  * stylesheet in cascade order, so esbuild emits `dist/styles.css` as one
@@ -28,11 +36,26 @@ export default defineConfig((options) => ({
     index: "src/index.ts",
     contract: "src/contract.ts",
     "focus-modality": "src/focusModality.ts",
+    "inline-scroll": "src/inlineScroll.ts",
     chat: "src/chat.ts",
+    "content-name": "src/contentName.ts",
+    clipboard: "src/clipboard.ts",
+    "form-reset": "src/formReset.ts",
     styles: "src/styles.ts",
   },
   format: ["esm", "cjs"],
-  dts: { entry: { index: "src/index.ts", contract: "src/contract.ts", "focus-modality": "src/focusModality.ts", chat: "src/chat.ts" } },
+  dts: {
+    entry: {
+      index: "src/index.ts",
+      contract: "src/contract.ts",
+      "focus-modality": "src/focusModality.ts",
+      "inline-scroll": "src/inlineScroll.ts",
+      chat: "src/chat.ts",
+      "content-name": "src/contentName.ts",
+      clipboard: "src/clipboard.ts",
+      "form-reset": "src/formReset.ts",
+    },
+  },
   splitting: false,
   sourcemap: false,
   // Clean only for one-off builds. A watcher that wipes dist on start races

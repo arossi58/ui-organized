@@ -12,12 +12,13 @@ import {
   afterNextRender,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
-import { editableStyles, type ControlSize } from "@ui-organized/core";
+import { VISUALLY_HIDDEN_CSS, editableStyles, type ControlSize } from "@ui-organized/core";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { UioButton } from "../button/button.js";
 import { UioFieldError } from "../field-error/field-error.js";
 import { trackFocusModality } from "@ui-organized/core/focus-modality";
+import { formReset } from "../form-reset.js";
 
 export type EditableSize = ControlSize;
 /** What turns the preview into an input. */
@@ -126,7 +127,9 @@ export type EditableSubmitMode = "blur" | "enter" | "both" | "none";
         [id]="partId('input')"
         [attr.aria-labelledby]="label() ? partId('label') : null"
         [attr.name]="name()"
-        [attr.hidden]="inputHidden()"
+        [style]="editing() ? null : hiddenStyle"
+        [attr.tabindex]="editing() ? null : -1"
+        [attr.aria-hidden]="editing() ? null : 'true'"
         [attr.placeholder]="placeholder()"
         [attr.maxlength]="maxLength()"
         [attr.required]="required() ? '' : null"
@@ -138,9 +141,9 @@ export type EditableSubmitMode = "blur" | "enter" | "both" | "none";
         [attr.data-autoresize]="flag(autoResize())"
         [attr.size]="autoResize() ? 1 : null"
         [style.grid-area]="autoResize() ? '1 / 1' : null"
-        [style.visibility]="autoResize() && !editing() ? 'hidden' : null"
         [disabled]="isDisabled()"
         [value]="value()"
+        (focus)="onInputFocus()"
         (input)="onInput($event)"
         (keydown)="onKeydown($event)"
         (blur)="onInputBlur($event)"
@@ -152,6 +155,7 @@ export type EditableSubmitMode = "blur" | "enter" | "both" | "none";
         data-scope="editable"
         data-part="control"
         [id]="partId('control')"
+        (pointerdown)="onControlPointerdown()"
       >
         <button
           uioButton
@@ -167,12 +171,16 @@ export type EditableSubmitMode = "blur" | "enter" | "both" | "none";
         >
           Edit
         </button>
+        <!--
+          Named "Save" by its text, with no aria-label: zag's "submit" replaced
+          the name and failed WCAG 2.5.3 (label in name), so a voice-control
+          user saying "Save" reached nothing. The other three drop it too.
+        -->
         <button
           uioButton
           intent="secondary"
           data-scope="editable"
           data-part="submit-trigger"
-          aria-label="submit"
           [size]="size()"
           [id]="partId('submit')"
           [attr.hidden]="editing() ? null : ''"
@@ -265,16 +273,20 @@ export class UioEditable extends UioPart implements ControlValueAccessor {
   protected readonly editing = signal(false);
   protected readonly empty = computed(() => this.value().trim() === "");
   /**
-   * `hidden` is what swaps the two halves — except with `autoResize`, where they
-   * are stacked in one grid cell and `visibility` does it instead, so the
-   * preview keeps reserving the width the input has to grow into.
+   * `hidden` is what hides the preview while editing — except with
+   * `autoResize`, where the two are stacked in one grid cell and `visibility`
+   * does it instead, so the preview keeps reserving the width the input has to
+   * grow into.
+   *
+   * The input is the form's value, so while the preview shows it is visually
+   * hidden rather than `hidden`, as in the other three libraries: an empty
+   * required one can then be focused by the browser and reported, and that
+   * focus opens it for typing (`onInputFocus`).
    */
   protected readonly previewHidden = computed(() =>
     !this.autoResize() && this.editing() ? "" : null,
   );
-  protected readonly inputHidden = computed(() =>
-    !this.autoResize() && !this.editing() ? "" : null,
-  );
+  protected readonly hiddenStyle = VISUALLY_HIDDEN_CSS;
   /** The placeholder is the preview's own text when there is no value — not a
    *  `::placeholder`, because a span has none. */
   protected readonly previewText = computed(() =>
@@ -341,6 +353,11 @@ export class UioEditable extends UioPart implements ControlValueAccessor {
     this.el<HTMLElement>("preview")?.focus({ preventScroll: true });
   }
 
+  /** The browser focusing the visually hidden input, to report it, starts an edit. */
+  protected onInputFocus(): void {
+    if (!this.editing()) this.edit();
+  }
+
   /** Public so a caller can start an edit from their own affordance. */
   edit(): void {
     if (!this.interactive || this.editing()) return;
@@ -378,15 +395,31 @@ export class UioEditable extends UioPart implements ControlValueAccessor {
   /**
    * Clicking Save or Cancel blurs the input first, so a blur that lands on one
    * of them must do nothing and let the button's own click decide.
+   *
+   * Where focus went says so in Chrome and Firefox. Safari does not focus a
+   * clicked button, so its blur has no `relatedTarget` and Cancel saved the
+   * edit, or in `enter` and `none` modes Save threw it away (#309). The
+   * press is what zag goes by: its watch for interaction outside the input
+   * leaves out a pointerdown on Save or Cancel.
    */
   protected onInputBlur(event: FocusEvent): void {
     if (!this.editing()) return;
     const next = event.relatedTarget as HTMLElement | null;
-    if (next?.closest('[data-part="control"]')) return;
-    this.onTouched();
+    if (this.pressingControl || next?.closest('[data-part="control"]')) return;
     const mode = this.submitMode();
     if (mode === "blur" || mode === "both") this.submit();
     else this.cancel();
+  }
+
+  /**
+   * Set by a press on the controls for the blur it causes, which comes in the
+   * same task as the press; cleared after it, so a later blur counts.
+   */
+  private pressingControl = false;
+
+  protected onControlPointerdown(): void {
+    this.pressingControl = true;
+    setTimeout(() => (this.pressingControl = false));
   }
 
   /** Public so a caller can keep an edit from their own affordance. */
@@ -394,6 +427,9 @@ export class UioEditable extends UioPart implements ControlValueAccessor {
     if (!this.editing()) return;
     this.previousValue = this.value();
     this.editing.set(false);
+    // However the edit ends (Enter, Save, a blur), the reader has left the
+    // field. Enter used to end it without a blur, so it was never touched.
+    this.onTouched();
     this.valueCommit.emit(this.value());
     this.restoreFocus();
   }
@@ -402,6 +438,7 @@ export class UioEditable extends UioPart implements ControlValueAccessor {
   cancel(): void {
     if (!this.editing()) return;
     this.editing.set(false);
+    this.onTouched();
     // Zag reverts only to a non-empty previous value: cancelling an edit that
     // started from nothing leaves what was typed rather than blanking it.
     if (this.previousValue) this.write(this.previousValue);
@@ -432,6 +469,12 @@ export class UioEditable extends UioPart implements ControlValueAccessor {
 
   protected onTouched: () => void = () => {};
   private onChange: (value: string) => void = () => {};
+
+  /** A form reset brings back the starting text and reports it, as an edit would. */
+  protected readonly formResetTracker = formReset(
+    () => this.value(),
+    (start) => this.write(start),
+  );
 
   writeValue(value: string | null): void {
     this.value.set(value ?? "");

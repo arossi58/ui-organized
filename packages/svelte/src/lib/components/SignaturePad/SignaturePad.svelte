@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { SignaturePad as ArkSignaturePad } from "@ark-ui/svelte";
+  import { SignaturePad as ArkSignaturePad, useSignaturePadContext } from "@ark-ui/svelte";
   import { clsx } from "clsx";
-  import { signaturePadStyles } from "@ui-organized/core";
+  import { OMIT_ARIA, signaturePadStyles } from "@ui-organized/core";
   import Button from "../Button/Button.svelte";
   import FieldError from "../FieldError/FieldError.svelte";
   import type { SignaturePadProps } from "./SignaturePad.types.js";
@@ -10,6 +10,10 @@
   import "@ui-organized/core/components/SignaturePad/SignaturePad.css";
   import { glyph } from "../../icons/glyph.js";
   import { keptValue } from "../../internal/kept.svelte.js";
+  import MachineReset from "../../internal/MachineReset.svelte";
+  import { reportableInput } from "../../internal/reportableInput.js";
+
+  const hiddenInput = reportableInput("signature-pad", '[data-part="control"]');
 
   const DEFAULT_STROKE_WIDTH = 2;
 
@@ -37,11 +41,14 @@
   // Kept as well as written, so a change to a spread caller's props can't undo it.
   const kept = keptValue(() => paths, (next) => (paths = next));
 
+  let resetRoot = $state<HTMLElement | null>(null);
+
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
 </script>
 
 <ArkSignaturePad.Root
+  bind:ref={resetRoot}
   class={clsx(signaturePadStyles({ size, variant }), className)}
   paths={kept.current}
   {defaultPaths}
@@ -83,7 +90,12 @@
     it inherits every interactive token instead of restating them.
   -->
   {#if showClear}
-    <ArkSignaturePad.ClearTrigger>
+    <!--
+      Named by its label. zag's "clear signature" replaced it, which failed WCAG
+      2.5.3 (label in name) once `clearLabel` was anything but "Clear". An empty
+      label leaves the icon alone, and zag's name with it.
+    -->
+    <ArkSignaturePad.ClearTrigger aria-label={clearLabel ? OMIT_ARIA : undefined}>
       {#snippet asChild(props)}
         <Button
           intent="ghost"
@@ -114,7 +126,25 @@
   -->
   <ArkSignaturePad.Context>
     {#snippet render(api)}
-      <ArkSignaturePad.HiddenInput value={api().paths.join(" ")} />
+      <!--
+        Ark makes it read-only, which takes it out of validation, so `required`
+        never blocked an empty pad; and `hidden`, which would block it with no
+        message. Visually hidden and writable instead, with focus moving on to
+        the pad.
+      -->
+      <ArkSignaturePad.HiddenInput
+        {...hiddenInput}
+        value={api().paths.join(" ")}
+        readonly={false}
+      />
     {/snippet}
   </ArkSignaturePad.Context>
+  <!-- A form reset clears the drawing. -->
+  <MachineReset
+    context={useSignaturePadContext}
+    root={() => resetRoot}
+    onReset={(api) => {
+      if (!api.empty) api.clear();
+    }}
+  />
 </ArkSignaturePad.Root>

@@ -22,6 +22,24 @@ const scenarios: BrowserScenario[] = [
     // implementations are comparable rather than merely plausible.
     regions: [part("popover", "positioner")],
   },
+  // The close control is named by its content (WCAG 2.5.3): its own text with
+  // no `aria-label` over it, or `aria-label="Close"` when it has none. These pin
+  // both branches across the four libraries; the fixture's usual "Close" is the
+  // one text Ark's old lower-case label happened to contain.
+  {
+    component: "Popover",
+    name: "open with a close that says Done",
+    props: { closeText: "Done" },
+    steps: openViaTrigger("popover"),
+    regions: [part("popover", "positioner")],
+  },
+  {
+    component: "Popover",
+    name: "open with an empty close",
+    props: { closeText: "" },
+    steps: openViaTrigger("popover"),
+    regions: [part("popover", "positioner")],
+  },
   {
     component: "Popover",
     name: "dismissed with Escape",

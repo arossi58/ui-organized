@@ -91,6 +91,21 @@ describe("SignaturePad", () => {
   });
 
   /**
+   * WCAG 2.5.3, label in name. zag labels the trigger "clear signature", which
+   * replaces the name its text gives it; that held only while the text was the
+   * default "Clear". The other three libraries pin the same cases.
+   */
+  it("names the clear trigger by its label, or keeps zag's name when it has none", async () => {
+    const trigger = (html: string) => /<button[^>]*data-part="clear-trigger"[^>]*>/.exec(html)![0];
+    const labelled = await render({ defaultPaths: PATHS, clearLabel: "Start over" });
+    expect(labelled).toContain("Start over");
+    expect(trigger(labelled)).not.toContain("aria-label");
+
+    const iconOnly = await render({ defaultPaths: PATHS, clearLabel: "" });
+    expect(trigger(iconOnly)).toContain('aria-label="clear signature"');
+  });
+
+  /**
    * Vue casts an absent Boolean prop to `false`, so a forwarded boolean that has
    * no `undefined` default arrives at the machine as a deliberate choice. Here
    * that would mean an uncontrolled pad silently reporting itself enabled,
