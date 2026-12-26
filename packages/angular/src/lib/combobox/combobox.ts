@@ -885,7 +885,8 @@ export class UioCombobox
         : (this.value() ?? null),
     );
     this.surfaceView?.detectChanges();
-    this.sizeToControl();
+    const control = this.controlElement();
+    if (control) this.anchored.follow(control, () => this.sizeToControl());
     this.anchored.reposition();
     raiseSurface(ref);
     setSurfaceInteractive(ref, true);
@@ -894,6 +895,7 @@ export class UioCombobox
 
   private applyClose(): void {
     this.applied = false;
+    this.anchored.unfollow();
     this.stopAnnouncing();
     removeLayer(this.layer);
     this.highlightedValue.set(null);

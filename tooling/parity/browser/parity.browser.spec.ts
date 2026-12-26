@@ -5,7 +5,11 @@ import { dirname, join } from "node:path";
 import { contractOf, hiddenFromAssistiveTech, type ElementContract } from "../src/contract.js";
 import { SCENARIOS, inFilter, type BrowserScenario } from "./scenarios/index.js";
 import candlestickScenarios from "./scenarios/CandlestickChart.js";
+import colorPickerScenarios from "./scenarios/ColorPicker.js";
+import comboboxScenarios from "./scenarios/Combobox.js";
+import contextMenuScenarios from "./scenarios/ContextMenu.js";
 import popoverScenarios from "./scenarios/Popover.js";
+import selectScenarios from "./scenarios/Select.js";
 import pinInputScenarios from "./scenarios/PinInput.js";
 import selectInDialogScenarios from "./scenarios/SelectInDialog.js";
 import { FRUIT, part, type Step } from "./scenarios/scenario.js";
@@ -845,6 +849,160 @@ for (const { scenario, also } of NARROW) {
  * Imported directly rather than taken from `SCENARIOS`, like the stacking tests
  * above, so it runs on every run whatever the narrowing.
  */
+/**
+ * An anchored surface keeps zag's 8px `overflowPadding` from the window's edge
+ * (#288). Angular's CDK surfaces had no viewport margin, so a popover pushed
+ * back on screen sat against the edge. A geometry check, because positions are
+ * not part of the contract. 390px wide, as the issue measured it.
+ *
+ * The popover is aligned to its trigger's end, so it would run off the left
+ * edge and has to be pushed in. The context menu is opened at the right end of
+ * its target, where it no longer fits beside the cursor: every library has to
+ * keep 8px clear, and Angular has to land where zag does (`bottom-end`, the
+ * other alignment, before trying another side).
+ */
+const EDGE = 8;
+
+test("a popover pushed back on screen keeps 8px from the edge in every library", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  const base = popoverScenarios.find((s) => s.name === "open")!;
+  const popover = { ...base, name: "open at the end", props: { contentProps: { align: "end" } } };
+  for (const framework of ["react", ...comparedIn(popover)] as Framework[]) {
+    await run(page, framework, popover);
+    // Polled: the positioner is placed a frame or two after the content opens.
+    await page
+      .waitForFunction(
+        (edge) => {
+          const content = document.querySelector('[data-scope="popover"][data-part="content"]');
+          if (!content) return false;
+          const box = content.getBoundingClientRect();
+          return box.width > 0 && Math.abs(box.left - edge) <= 0.5;
+        },
+        EDGE,
+        { timeout: 5_000 },
+      )
+      .catch(async () => {
+        const left = await page
+          .locator('[data-scope="popover"][data-part="content"]')
+          .evaluate((el) => el.getBoundingClientRect().left);
+        throw new Error(`${framework}: the popover's left edge is at ${left}px, not ${EDGE}px`);
+      });
+  }
+});
+
+test("a context menu opened by the right edge keeps 8px from it in every library", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  const closed = contextMenuScenarios.find((s) => s.name === "closed")!;
+  const placements = new Map<Framework, string | null>();
+  for (const framework of ["react", ...comparedIn(closed)] as Framework[]) {
+    await run(page, framework, closed);
+    const target = (await page
+      .locator('[data-scope="menu"][data-part="context-trigger"]')
+      .first()
+      .boundingBox())!;
+    await page.mouse.click(target.x + target.width - 4, target.y + 4, { button: "right" });
+    const content = page.locator('[data-scope="menu"][data-part="content"][data-state="open"]');
+    await expect(content).toBeVisible();
+    await page.waitForFunction(
+      () => !!document.querySelector('[data-scope="menu"][data-part="content"][data-placement]'),
+      undefined,
+      { timeout: 5_000 },
+    );
+    const { right, placement } = await content.evaluate((el) => ({
+      right: el.getBoundingClientRect().right,
+      placement: el.getAttribute("data-placement"),
+    }));
+    expect.soft(right, `${framework}: the menu's right edge`).toBeLessThanOrEqual(390 - EDGE + 0.5);
+    placements.set(framework, placement);
+  }
+  for (const [framework, placement] of placements) {
+    expect.soft(placement, `${framework}: data-placement`).toBe(placements.get("react"));
+  }
+});
+
+/**
+ * What a ColorPicker's slider thumbs are filled with (#289): the hue thumb with
+ * the pure hue, so it matches its track, and the alpha thumb with the colour at
+ * its transparency. Inline styles are not part of the contract, so the computed
+ * fills are compared with React's. A colour with alpha, so the two differ.
+ */
+test("a ColorPicker's slider thumbs are filled as Ark fills them in every library", async ({ page }) => {
+  const picker = colorPickerScenarios.find((s) => s.name === "hex with alpha")!;
+  const fills = new Map<Framework, Record<string, string>>();
+  for (const framework of ["react", ...comparedIn(picker)] as Framework[]) {
+    await run(page, framework, picker);
+    fills.set(
+      framework,
+      await page.evaluate(() =>
+        Object.fromEntries(
+          ["hue", "alpha"].map((channel) => {
+            const thumb = document.querySelector(
+              `[data-scope="color-picker"][data-part="channel-slider-thumb"][data-channel="${channel}"]`,
+            );
+            return [channel, thumb ? getComputedStyle(thumb).backgroundColor : "missing"];
+          }),
+        ),
+      ),
+    );
+  }
+  for (const [framework, fill] of fills) {
+    expect.soft(fill, `${framework}: thumb fills`).toEqual(fills.get("react"));
+  }
+});
+
+/**
+ * An open list follows its field's width when the window narrows (#234).
+ * zag's popper watches the reference and re-measures `--reference-width`; the
+ * CDK re-placed Angular's list but kept its first width, so a list sized to a
+ * full-width field ran off a narrowed window. Widths are not in the contract.
+ */
+for (const [component, scenarios, reference] of [
+  ["Select", selectScenarios, '[data-scope="select"][data-part="trigger"]'],
+  ["Combobox", comboboxScenarios, '[data-scope="combobox"][data-part="control"]'],
+] as const) {
+  test(`an open ${component} list follows its field when the window narrows in every library`, async ({
+    page,
+  }) => {
+    const open = scenarios.find((s) => s.name === "open")!;
+    const content = `[data-scope="${component.toLowerCase()}"][data-part="content"]`;
+    const widths = () =>
+      page.evaluate(
+        ([reference, content]) => ({
+          field: document.querySelector(reference)!.getBoundingClientRect().width,
+          list: document.querySelector(content)!.getBoundingClientRect().width,
+        }),
+        [reference, content] as const,
+      );
+    // The list is a little wider than its field in every library; what must
+    // hold is that the difference survives the resize, and is React's.
+    const overhang = new Map<Framework, number>();
+    for (const framework of ["react", ...comparedIn(open)] as Framework[]) {
+      // The field fills the harness's page, so the window resizes it.
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await run(page, framework, open);
+      await expect.poll(async () => (await widths()).list).toBeGreaterThan(1000);
+      const wide = await widths();
+      overhang.set(framework, Math.round(wide.list - wide.field));
+      await page.setViewportSize({ width: 600, height: 800 });
+      await expect
+        .poll(async () => (await widths()).field, { message: `${framework}: the field narrowed` })
+        .toBeLessThan(wide.field - 100);
+      await expect
+        .poll(
+          async () => {
+            const { field, list } = await widths();
+            return Math.round(list - field);
+          },
+          { message: `${framework}: the list's width less the field's, narrowed`, timeout: 5_000 },
+        )
+        .toBe(overhang.get(framework));
+    }
+    for (const [framework, by] of overhang) {
+      expect.soft(by, `${framework}: the list's width less the field's`).toBe(overhang.get("react"));
+    }
+  });
+}
+
 const rtl = (scenarios: BrowserScenario[], name: string): BrowserScenario => {
   const scenario = scenarios.find((s) => s.name === name);
   if (!scenario) throw new Error(`no scenario named "${name}"`);

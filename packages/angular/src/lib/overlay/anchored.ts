@@ -3,7 +3,7 @@ import type { FlexibleConnectedPositionStrategy, Overlay, OverlayRef } from "@an
 import { inject, signal, type WritableSignal } from "@angular/core";
 import type { Subscription } from "rxjs";
 import type { AnchoredPosition, OverlayPlacement } from "./anchor.js";
-import { forDirection, sideOf } from "./anchor.js";
+import { forDirection, sideOf, withEvenMargin } from "./anchor.js";
 import { createSurface } from "./surface.js";
 
 /**
@@ -44,6 +44,7 @@ export class AnchoredSurface {
    */
   private latest: OverlayPlacement | null = null;
   private positioned = false;
+  private follower?: ResizeObserver;
 
   /**
    * Constructed in a field initializer, so the direction is the component's:
@@ -67,20 +68,22 @@ export class AnchoredSurface {
 
   create(anchor: HTMLElement, candidates: AnchoredPosition[]): OverlayRef {
     this.candidates = forDirection(candidates, this.directionality.value);
-    this.strategy = this.overlay
-      .position()
-      .flexibleConnectedTo(anchor)
-      .withPositions(this.candidates.map((candidate) => candidate.position))
-      /**
-       * Push, but do not shrink. `withPush` nudges a surface back inside the
-       * viewport, which is floating-ui's `shift()` and what Ark does.
-       * `withFlexibleDimensions` instead makes the surface *narrower* to fit,
-       * which no other library in this system does and which would silently
-       * reflow a menu's items.
-       */
-      .withFlexibleDimensions(false)
-      .withPush(true)
-      .withGrowAfterOpen(true);
+    this.strategy = withEvenMargin(
+      this.overlay
+        .position()
+        .flexibleConnectedTo(anchor)
+        .withPositions(this.candidates.map((candidate) => candidate.position))
+        /**
+         * Push, but do not shrink. `withPush` nudges a surface back inside the
+         * viewport, which is floating-ui's `shift()` and what Ark does.
+         * `withFlexibleDimensions` instead makes the surface *narrower* to fit,
+         * which no other library in this system does and which would silently
+         * reflow a menu's items.
+         */
+        .withFlexibleDimensions(false)
+        .withPush(true)
+        .withGrowAfterOpen(true),
+    );
 
     this.changes = this.strategy.positionChanges.subscribe((change) => {
       const match = this.candidates.find(
@@ -138,8 +141,36 @@ export class AnchoredSurface {
     this.placement.set(this.latest);
   }
 
+  /**
+   * While open, keep the surface sized and placed to `element` as it resizes
+   * (#234). `measure` publishes whatever the surface reads from it, such as
+   * `--reference-width`, and runs once now.
+   *
+   * floating-ui's `autoUpdate` watches the reference with a ResizeObserver and
+   * recomputes, which re-measures it. The CDK re-places a surface when the
+   * window resizes but never re-measures, so a list sized to a full-width field
+   * kept its first width when the window narrowed and ran off the screen.
+   */
+  follow(element: HTMLElement, measure: () => void): void {
+    this.unfollow();
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    this.follower = new ResizeObserver(() => {
+      measure();
+      if (this.ref?.hasAttached()) this.ref.updatePosition();
+    });
+    this.follower.observe(element);
+  }
+
+  /** Called on close: a closed surface has nothing to keep up with. */
+  unfollow(): void {
+    this.follower?.disconnect();
+    this.follower = undefined;
+  }
+
   /** Also lets `create` run again, for a surface mounted only while open. */
   dispose(): void {
+    this.unfollow();
     this.changes?.unsubscribe();
     this.ref?.dispose();
     this.ref = undefined;

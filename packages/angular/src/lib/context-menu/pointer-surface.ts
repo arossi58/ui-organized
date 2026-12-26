@@ -3,7 +3,7 @@ import type { FlexibleConnectedPositionStrategy, Overlay, OverlayRef } from "@an
 import { inject, signal, type WritableSignal } from "@angular/core";
 import type { Subscription } from "rxjs";
 import type { AnchoredPosition, OverlayPlacement } from "../overlay/anchor.js";
-import { forDirection, sideOf } from "../overlay/anchor.js";
+import { forDirection, sideOf, withEvenMargin } from "../overlay/anchor.js";
 import { createSurface } from "../overlay/surface.js";
 
 /** Where a right-click landed, in viewport coordinates. */
@@ -98,17 +98,19 @@ export class PointerSurface {
 
   create(candidates: AnchoredPosition[]): OverlayRef {
     this.candidates = forDirection(candidates, this.directionality.value);
-    this.strategy = this.overlay
-      .position()
-      // A zero-size origin: the cursor is a point, and giving it width would
+    this.strategy = withEvenMargin(
+      this.overlay
+        .position()
+        // A zero-size origin: the cursor is a point, and giving it width would
       // offset the menu by half a phantom box. Replaced on every right-click.
       .flexibleConnectedTo({ x: 0, y: 0, width: 0, height: 0 })
       .withPositions(this.candidates.map((candidate) => candidate.position))
       // Push, but do not shrink — see `AnchoredSurface` for why narrowing a
       // menu to fit is the wrong kind of accommodation.
-      .withFlexibleDimensions(false)
-      .withPush(true)
-      .withGrowAfterOpen(true);
+        .withFlexibleDimensions(false)
+        .withPush(true)
+        .withGrowAfterOpen(true),
+    );
 
     this.changes = this.strategy.positionChanges.subscribe((change) => {
       const match = this.candidates.find((candidate) => candidate.position === change.connectionPair);
