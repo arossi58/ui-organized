@@ -47,22 +47,42 @@
 .carousel__indicators {
   display: flex;
   align-items: center;
-  gap: var(--spacing-space-01);
 }
 
 /* ─── Indicator ───────────────────────────────────────────────────────────────
    A dot per page. The current one widens into a pill rather than only changing
-   color, so the position is readable without relying on hue alone. */
+   color, so the position is readable without relying on hue alone.
+
+   The button is the pointer target and the dot is drawn on its `::before`, so
+   the two are sized apart: the dot keeps its size at every step, while the
+   button is never under 24px square, the minimum pointer target (WCAG 2.5.8),
+   a pointer-accuracy constant rather than a spacing step. Its inline padding
+   is the space between two dots, so the row needs no gap of its own and the
+   pill sits as far from its neighbours as two dots sit from each other. */
 
 .carousel__indicator {
-  width: var(--spacing-space-02);
-  height: var(--spacing-space-02);
-  padding: 0;
+  --carousel-dot: var(--spacing-space-02);
+  --carousel-dot-current: var(--spacing-space-05);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  padding: 0 var(--spacing-space-02);
   border: none;
-  border-radius: var(--border-radius-full);
-  background-color: var(--color-interactive-inactive-02);
+  background: none;
   cursor: pointer;
   outline: none;
+}
+
+.carousel__indicator::before {
+  content: "";
+  flex: none;
+  width: var(--carousel-dot);
+  height: var(--carousel-dot);
+  border-radius: var(--border-radius-full);
+  background-color: var(--color-interactive-inactive-02);
   transition:
     background-color 150ms ease,
     width 150ms ease,
@@ -70,41 +90,33 @@
 }
 
 .carousel--sm .carousel__indicator {
-  width: var(--spacing-space-015);
-  height: var(--spacing-space-015);
+  --carousel-dot: var(--spacing-space-015);
+  --carousel-dot-current: var(--spacing-space-04);
 }
 
 .carousel--lg .carousel__indicator {
-  width: var(--spacing-space-03);
-  height: var(--spacing-space-03);
+  --carousel-dot: var(--spacing-space-03);
+  --carousel-dot-current: var(--spacing-space-06);
 }
 
-.carousel__indicator:hover {
+.carousel__indicator:hover::before {
   background-color: var(--color-interactive-inactive-01);
 }
 
-.carousel__indicator[data-current] {
+.carousel__indicator[data-current]::before {
   background-color: var(--color-interactive-primary-default);
-  width: var(--spacing-space-05);
-}
-
-.carousel--sm .carousel__indicator[data-current] {
-  width: var(--spacing-space-04);
-}
-
-.carousel--lg .carousel__indicator[data-current] {
-  width: var(--spacing-space-06);
+  width: var(--carousel-dot-current);
 }
 
 /* Focus ring geometry (a 2px outline) is constant across the package; only the
-   color is themed. */
-.carousel__indicator:focus-visible {
+   color is themed. It rings the dot, as it did before the button grew. */
+.carousel__indicator:focus-visible::before {
   outline: 2px solid var(--color-interactive-focus);
   outline-offset: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .carousel__indicator {
+  .carousel__indicator::before {
     transition: none;
   }
 }
