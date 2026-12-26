@@ -22185,10 +22185,17 @@
       "importStatement": "import { UioPopoverClose } from '@ui-organized/angular';",
       "selector": "button[uioPopoverClose]",
       "reactName": "PopoverClose",
-      "props": [],
+      "props": [
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "description": "The caller's own name for the control, which replaces the one its text gives."
+        }
+      ],
       "usageSnippet": "<!-- button[uioPopoverClose] -->",
-      "propSignatureHash": "sha256:4f53cda18c2baa0c",
-      "lastSyncedAt": "2026-11-09T18:57:44.293Z",
+      "propSignatureHash": "sha256:9613a98db915f593",
+      "lastSyncedAt": "2026-12-22T02:16:16.534Z",
       "status": "draft"
     },
     {

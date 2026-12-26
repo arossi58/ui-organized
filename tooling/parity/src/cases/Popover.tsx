@@ -13,13 +13,15 @@ import type { ParitySpec } from "./spec.js";
 
 const spec: ParitySpec = {
   component: "Popover",
-  react: ({ contentProps = {}, ...p }) => (
+  // `closeText` is the close control's text, and "" an empty one: the browser
+  // scenarios use both to compare how each library names it.
+  react: ({ contentProps = {}, closeText = "Close", ...p }) => (
     <RPopover {...p}>
       <RPopoverTrigger>Open</RPopoverTrigger>
       <RPopoverContent {...contentProps}>
         <RPopoverTitle>Title</RPopoverTitle>
         <RPopoverDescription>Description</RPopoverDescription>
-        <RPopoverClose>Close</RPopoverClose>
+        <RPopoverClose>{closeText}</RPopoverClose>
       </RPopoverContent>
     </RPopover>
   ),
