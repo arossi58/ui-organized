@@ -1,10 +1,10 @@
 <script lang="ts">
   import { DataTable, type TableColumn } from "@ui-organized/svelte-table";
   import {
-    MEMBERS,
     MEMBER_DETAIL,
     columnsFor,
     memberRowId,
+    membersFor,
     type ColumnSet,
     type Member,
   } from "./tableFixture.js";
@@ -19,17 +19,19 @@
     rowActions,
     detail,
     noData,
+    rowCount,
     ...props
   }: {
     columnSet?: ColumnSet;
     rowActions?: boolean;
     detail?: boolean;
     noData?: boolean;
+    rowCount?: number;
     [key: string]: unknown;
   } = $props();
 
   const columns = $derived(columnsFor(columnSet) as unknown as TableColumn<Member>[]);
-  const data = $derived(noData ? [] : MEMBERS);
+  const data = $derived(membersFor({ noData, rowCount }));
   // The functions the case cannot carry, built here — the one place a fixture
   // writes framework-specific code, and exactly what a consumer writes.
   const actions = $derived(

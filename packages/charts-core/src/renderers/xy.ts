@@ -78,7 +78,7 @@ import type { ChartZoomSpec } from "../zoom/spec.js";
 import { HeldTooltip } from "./held-tooltip.js";
 import { referenceParts, zeroLinePart } from "./reference-parts.js";
 import { boundDatum, markActive, muteAllBut, SERIES_KEY_ATTR } from "./mark-state.js";
-import { SIDE_BY_SIDE_THINNING, stackedLabelThinning } from "./category-labels.js";
+import { SIDE_BY_SIDE_THINNING, categoryTicks, stackedLabelThinning } from "./category-labels.js";
 
 export interface XYChartSpec extends ChartSpecBase, ChartZoomSpec {
   kind: "line" | "area" | "bar";
@@ -404,7 +404,9 @@ function buildXY(element: HTMLElement, spec: XYChartSpec): XYBuild {
     ...(horizontal
       ? { tickTextWidth: Math.round((CHART_MARKS.categoryLabelWidth / 10) * theme.textSize) }
       : {}),
-    ...(type === "category" ? { tickValues: data.map((_, i) => i) } : { numTicks: 6 }),
+    ...(type === "category"
+      ? { tickValues: categoryTicks(data.length, indexThinning) }
+      : { numTicks: 6 }),
     gridLine: false,
     tickLine: false,
     domainLine: true,

@@ -262,3 +262,140 @@ describe("UioTabs labels", () => {
     expect(second!.childElementCount).toBe(0);
   });
 });
+
+/**
+ * The scroll buttons, which only exist for a list wider than its header.
+ *
+ * jsdom lays nothing out, so every width is 0 and a list always "fits": that is
+ * the first case. The overflowing one gives the header and the list the widths
+ * a 320px phone gives them, through the three properties core's scroller reads.
+ * Where the list scrolls to is geometry, held in the browser by the parity
+ * gate's "Tabs at 320px".
+ */
+describe("UioTabs scroll buttons", () => {
+  const MANY: TabItem[] = Array.from({ length: 9 }, (_, i) => ({
+    value: `t${i + 1}`,
+    label: `Tab ${i + 1}`,
+    content: `Panel ${i + 1}`,
+  }));
+  let restoreLayout: (() => void) | null = null;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+  });
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    restoreLayout?.();
+    restoreLayout = null;
+  });
+
+  /** A 256px header around a list whose tabs need `content` px. */
+  const fakeOverflow = ({ header = 256, content = 600 } = {}) => {
+    const widths: Record<string, (el: HTMLElement) => number> = {
+      clientWidth: (el) =>
+        el.classList.contains("tabs__header")
+          ? header
+          : el.classList.contains("tabs__list")
+            ? header - 48
+            : 0,
+      offsetWidth: (el) => (el.classList.contains("tabs__list") ? header - 48 : 0),
+      scrollWidth: (el) => (el.classList.contains("tabs__list") ? content : 0),
+    };
+    const saved = Object.keys(widths).map(
+      (name) => [name, Object.getOwnPropertyDescriptor(HTMLElement.prototype, name)] as const,
+    );
+    for (const [name, read] of Object.entries(widths)) {
+      Object.defineProperty(HTMLElement.prototype, name, {
+        configurable: true,
+        get(this: HTMLElement) {
+          return read(this);
+        },
+      });
+    }
+    restoreLayout = () => {
+      for (const [name, descriptor] of saved) {
+        if (descriptor) Object.defineProperty(HTMLElement.prototype, name, descriptor);
+        else delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name];
+      }
+    };
+  };
+
+  /** Rendered, and the render hooks that create the scroller run. */
+  const render = async (orientation: "horizontal" | "vertical" = "horizontal") => {
+    const fixture = TestBed.createComponent(Host);
+    const instance = fixture.componentInstance.tabs as unknown as Record<string, unknown>;
+    instance["tabs"] = signal(MANY);
+    instance["orientation"] = signal(orientation);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    return {
+      fixture,
+      header: host.querySelector<HTMLElement>(".tabs__header")!,
+      button: (direction: "start" | "end") =>
+        host.querySelector<HTMLButtonElement>(
+          `.tabs__scroll-button[data-direction="${direction}"]`,
+        )!,
+    };
+  };
+
+  it("frame the list in the header, hidden while the tabs fit", async () => {
+    const { fixture, header, button } = await render();
+    const parts = [...header.children].map(
+      (el) => el.getAttribute("data-direction") ?? el.getAttribute("role"),
+    );
+    expect(parts).toEqual(["start", "tablist", "end"]);
+    expect(header.hasAttribute("data-overflowing")).toBe(false);
+    expect(button("start").hidden).toBe(true);
+    expect(button("end").hidden).toBe(true);
+    fixture.destroy();
+  });
+
+  it("are for a pointer only: out of the tab order and the accessibility tree", async () => {
+    const { fixture, button } = await render();
+    for (const direction of ["start", "end"] as const) {
+      expect(button(direction).getAttribute("type")).toBe("button");
+      expect(button(direction).getAttribute("aria-hidden")).toBe("true");
+      expect(button(direction).tabIndex).toBe(-1);
+    }
+    fixture.destroy();
+  });
+
+  it("show while the tabs need more room than the header has, each while there is more that way", async () => {
+    fakeOverflow();
+    const { fixture, header, button } = await render();
+    expect(header.hasAttribute("data-overflowing")).toBe(true);
+    expect(button("start").hidden).toBe(false);
+    expect(button("end").hidden).toBe(false);
+    // Scrolled to the start: nothing more that way.
+    expect(button("start").disabled).toBe(true);
+    expect(button("end").disabled).toBe(false);
+    fixture.destroy();
+  });
+
+  it("stay hidden for tabs that fit the header exactly", async () => {
+    fakeOverflow({ content: 256 });
+    const { fixture, header, button } = await render();
+    expect(header.hasAttribute("data-overflowing")).toBe(false);
+    expect(button("end").hidden).toBe(true);
+    fixture.destroy();
+  });
+
+  it("stay hidden for a vertical list, which never scrolls sideways", async () => {
+    fakeOverflow();
+    const { fixture, header, button } = await render("vertical");
+    expect(header.hasAttribute("data-overflowing")).toBe(false);
+    expect(button("start").hidden).toBe(true);
+    expect(button("end").hidden).toBe(true);
+    fixture.destroy();
+  });
+
+  it("leave focus where it was when pressed", async () => {
+    fakeOverflow();
+    const { fixture, button } = await render();
+    const press = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    button("end").dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(true);
+    fixture.destroy();
+  });
+});

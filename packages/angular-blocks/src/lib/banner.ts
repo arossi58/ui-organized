@@ -107,14 +107,13 @@ import type { BannerCountdown, BannerTone, BlockHeadingLevel, BlockLink } from "
               </p>
             }
           </div>
-          @if (countdown() != null && clock.remaining() !== 0) {
+          @if (countdown() != null && !clock.ended()) {
             <div
               uioBlockCountdown
               class="block-banner__countdown"
               [placeholderClass]="'block-banner__placeholder'"
               [clock]="clock"
               [size]="timerSize()"
-              (complete)="countdownComplete.emit()"
             ></div>
           }
           @if (actionEntry(); as link) {

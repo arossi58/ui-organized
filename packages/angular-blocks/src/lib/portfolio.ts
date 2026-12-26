@@ -63,6 +63,10 @@ export class UioPortfolioNoResults {}
  */
 @Component({
   selector: "[uioPortfolio]",
+  host: {
+    // `align` is an input; left as an attribute it right-aligns a div's text (#293).
+    "[attr.align]": "null",
+  },
   standalone: true,
   imports: [BlockEntry, BlockHeading, NgTemplateOutlet, UioSectionHeaderActions, UioTabs],
   template: `

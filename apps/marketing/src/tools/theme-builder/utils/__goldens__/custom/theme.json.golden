@@ -2891,7 +2891,7 @@
         },
         "destructive-default-ghost": {
           "$type": "color",
-          "$value": "{primitive.color.crimson.1100}"
+          "$value": "{primitive.color.crimson.900}"
         },
         "destructive-hover": {
           "$type": "color",
@@ -3071,7 +3071,7 @@
         },
         "error-message": {
           "$type": "color",
-          "$value": "{primitive.color.crimson.1400}"
+          "$value": "{primitive.color.crimson.900}"
         },
         "error-bg": {
           "$type": "color",

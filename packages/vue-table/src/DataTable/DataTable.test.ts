@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createApp, h, nextTick, type App } from "vue";
 import { registerIconSet } from "@ui-organized/vue";
 import DataTable from "./DataTable.vue";
@@ -129,6 +129,54 @@ describe("the selection's bulk actions", () => {
  * Alt+Arrow on a focused header. Mirrors React's "column reordering"; dragging
  * is native drag and drop, which jsdom does not implement.
  */
+describe("a click on a row", () => {
+  // Mirrors React's: a row with `onRowClick` opens on a click, and the row's own
+  // controls keep their clicks (#281).
+  async function clickable() {
+    const opened: string[] = [];
+    const container = document.createElement("div");
+    document.body.append(container);
+    app = createApp({
+      render: () =>
+        h(DataTable as never, {
+          label: "Team",
+          columns: COLUMNS,
+          data: DATA,
+          getRowId: (row: Row) => row.id,
+          selection: "multiple",
+          rowActions: [{ id: "edit", label: "Edit", onRun: () => {} }],
+          onRowClick: (row: Row) => opened.push(row.id),
+        }),
+    });
+    app.mount(container);
+    await nextTick();
+    const row = (id: string) =>
+      [...container.querySelectorAll<HTMLElement>(".data-table__body .data-table__row")].find(
+        (tr) => tr.textContent?.includes(DATA.find((r) => r.id === id)!.name),
+      )!;
+    return { opened, row };
+  }
+  const click = async (element: Element | null) => {
+    expect(element).not.toBeNull();
+    (element as HTMLElement).click();
+    await nextTick();
+  };
+
+  it("opens the row from its text", async () => {
+    const { opened, row } = await clickable();
+    await click(row("b").querySelector('[data-cell$=":2"]'));
+    expect(opened).toEqual(["b"]);
+  });
+
+  it("leaves its checkbox and actions button to themselves", async () => {
+    const { opened, row } = await clickable();
+    await click(row("b").querySelector('input[type="checkbox"]'));
+    await click(row("b").querySelector("label.checkbox"));
+    await click(row("b").querySelector('button[aria-label="Row actions"]'));
+    expect(opened).toEqual([]);
+  });
+});
+
 describe("column reordering", () => {
   async function reorderable(setting: "always" | "toggle", extra: Record<string, unknown> = {}) {
     const container = document.createElement("div");
@@ -680,5 +728,60 @@ describe("card mode", () => {
     expect(last?.querySelector('input[type="checkbox"]') ?? last).not.toBeNull();
     expect(last?.querySelector('[aria-label^="Actions for"]')).toBeNull();
     expect(controls?.querySelector('[aria-label^="Actions for"]')).not.toBeNull();
+  });
+});
+
+describe("virtualization needs a cap (#282)", () => {
+  const MANY: Row[] = Array.from({ length: 200 }, (_, i) => ({
+    id: `r${i}`,
+    name: `Person ${i}`,
+    role: i % 2 ? "Admin" : "Engineer",
+    seats: i,
+  }));
+  const bodyRows = (dom: HTMLElement) =>
+    dom.querySelectorAll("tbody tr:not(.data-table__spacer)").length;
+
+  async function mount(props: Record<string, unknown>) {
+    const container = document.createElement("div");
+    document.body.append(container);
+    app = createApp({
+      render: () =>
+        h(DataTable as never, {
+          label: "Team",
+          columns: COLUMNS,
+          data: MANY,
+          getRowId: (row: Row) => row.id,
+          ...props,
+        }),
+    });
+    app.mount(container);
+    await nextTick();
+    await nextTick();
+    return container;
+  }
+
+  it("renders every row of an uncapped table, with no spacers", async () => {
+    const dom = await mount({});
+    expect(bodyRows(dom)).toBe(200);
+    expect(dom.querySelector(".data-table__spacer")).toBeNull();
+  });
+
+  it("virtualizes once the table has a maxHeight", async () => {
+    const dom = await mount({ maxHeight: 320 });
+    expect(bodyRows(dom)).toBeLessThan(200);
+  });
+
+  it("warns when `virtual` is asked for with no cap, and not by default", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const capWarnings = () => warn.mock.calls.filter(([m]) => String(m).includes("`virtual`"));
+    try {
+      await mount({});
+      expect(capWarnings()).toHaveLength(0);
+      app?.unmount();
+      await mount({ virtual: true });
+      expect(capWarnings()).toHaveLength(1);
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

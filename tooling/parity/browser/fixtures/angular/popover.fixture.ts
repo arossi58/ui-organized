@@ -36,7 +36,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
     >
       <h2 uioPopoverTitle>Title</h2>
       <div uioPopoverDescription>Description</div>
-      <button uioPopoverClose>Close</button>
+      <button uioPopoverClose>{{ props["closeText"] ?? "Close" }}</button>
     </uio-popover>
   `,
 })

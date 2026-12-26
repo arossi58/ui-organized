@@ -19,6 +19,7 @@ import {
   inject,
   input,
   model,
+  signal,
   untracked,
   type Signal,
 } from "@angular/core";
@@ -34,6 +35,12 @@ import { applySurfaceStacking, raiseSurface, setSurfaceInteractive } from "../ov
 /** Zag's own delays, so a card feels the same in all four libraries. */
 const OPEN_DELAY = 600;
 const CLOSE_DELAY = 300;
+
+/**
+ * Where the card is in zag's hover-card machine (1.49.2). The card shows in
+ * `open` and `closing`; `opening` and `closing` are the two delays.
+ */
+type HoverCardPhase = "closed" | "opening" | "open" | "closing";
 
 /**
  * A rich preview that appears when a control is hovered or focused.
@@ -62,6 +69,14 @@ const CLOSE_DELAY = 300;
  *    `aria-expanded`, `aria-controls` or `aria-haspopup` at all. Reproduced
  *    exactly: a hover-triggered surface that announced itself as an expandable
  *    control would promise a keyboard user something hover cannot deliver.
+ *
+ * ── The behaviour is zag's ──────────────────────────────────────────────────
+ *
+ * Hover and keyboard focus both wait `openDelay`, so tabbing along a line of
+ * links does not flash a card at each one. Leaving waits `closeDelay`, and the
+ * pointer arriving on the card or back on the trigger keeps it. Blur closes it,
+ * unless a pointer is what opened or is holding it: moving focus away from a
+ * link the pointer is still resting on leaves its card where it is.
  *
  * The structural notes — why the host element disappears, why the surface is
  * attached before it is opened, how a resolved placement is recovered from the
@@ -111,7 +126,10 @@ export class UioHoverCard implements OnInit, OnDestroy {
   readonly openDelay = input(OPEN_DELAY);
   /** Grace period after the pointer leaves, so a card can be travelled to. */
   readonly closeDelay = input(CLOSE_DELAY);
-  /** Nothing opens, and the trigger keeps its identity — see `UioTooltip`. */
+  /**
+   * Nothing opens, and the trigger keeps its identity — see `UioTooltip`. A card
+   * that is showing when it becomes disabled closes.
+   */
   readonly disabled = input(false, { transform: booleanAttribute });
 
   readonly machine = nextMachineId();
@@ -128,6 +146,12 @@ export class UioHoverCard implements OnInit, OnDestroy {
   private readonly appRef = inject(ApplicationRef);
 
   private surfaceView?: EmbeddedViewRef<unknown>;
+  private readonly phase = signal<HoverCardPhase>("closed");
+  /**
+   * zag's `isPointer`: a pointer has been on the trigger or the card since it
+   * last closed. While it is set, blur leaves the card alone.
+   */
+  private isPointer = false;
   private timer?: ReturnType<typeof setTimeout>;
   private trigger: HTMLElement | null = null;
   private applied = false;
@@ -135,13 +159,19 @@ export class UioHoverCard implements OnInit, OnDestroy {
   private readonly layer: DismissibleLayer = {
     surface: () => this.contentElement(),
     trigger: () => this.trigger,
-    dismiss: () => this.closeNow(),
+    dismiss: () => this.close(),
   };
 
   constructor() {
     effect(() => {
-      this.open();
-      untracked(() => this.sync());
+      const open = this.open();
+      untracked(() => {
+        this.followOpen(open);
+        this.sync();
+      });
+    });
+    effect(() => {
+      if (this.disabled()) untracked(() => this.close());
     });
     effect(() => {
       const candidates = anchoredPositions(
@@ -184,46 +214,80 @@ export class UioHoverCard implements OnInit, OnDestroy {
     if (element) this.anchored.setAnchor(element);
   }
 
-  /** Hover: delayed both ways. Focus: immediate, because focus is deliberate. */
-  openSoon(): void {
-    this.after(this.openDelay(), true);
+  // ── Events, as zag's connect sends them ────────────────────────────────────
+
+  /** The pointer reached the trigger or the card. Touch never gets here. */
+  pointerEnter(): void {
+    if (this.disabled()) return;
+    const phase = this.phase();
+    if (phase === "opening") return;
+    this.isPointer = true;
+    if (phase === "closed") this.go("opening");
+    else if (phase === "closing") this.go("open");
   }
-  closeSoon(): void {
-    this.after(this.closeDelay(), false);
+
+  /** The pointer left the trigger or the card. */
+  pointerLeave(): void {
+    if (this.disabled()) return;
+    const phase = this.phase();
+    if (phase === "opening") this.go("closed");
+    else if (phase === "open") this.go("closing");
   }
-  openNow(): void {
-    this.after(0, true);
+
+  /** Waits like hover does: focus passing along a row of links is not intent. */
+  triggerFocus(): void {
+    if (this.disabled()) return;
+    const phase = this.phase();
+    if (phase === "closed") this.go("opening");
+    else if (phase === "closing") this.go("open");
   }
-  closeNow(): void {
-    this.after(0, false);
+
+  triggerBlur(): void {
+    if (this.disabled() || this.isPointer) return;
+    const phase = this.phase();
+    if (phase === "opening" || phase === "open") this.go("closed");
   }
 
   /**
    * A pointer moving between the trigger and the card must not close it.
    *
    * `pointerleave` on the trigger fires before `pointerenter` on the content,
-   * so the travel is a close *scheduled* and then cancelled — which is what the
-   * single shared timer gives for free. Without the content's own handlers the
-   * card would disappear the moment the pointer left the trigger, and every
-   * link inside it would be unreachable.
+   * so the travel is a close *scheduled* and then cancelled: leaving moves the
+   * card into its close delay, and arriving brings it back. Without the
+   * content's own handlers the card would disappear the moment the pointer left
+   * the trigger, and every link inside it would be unreachable.
    */
   protected onContentEnter(event: PointerEvent): void {
     if (event.pointerType === "touch") return;
-    this.after(0, true);
+    this.pointerEnter();
   }
   protected onContentLeave(event: PointerEvent): void {
     if (event.pointerType === "touch") return;
-    this.closeSoon();
+    this.pointerLeave();
   }
 
-  private after(delay: number, next: boolean): void {
-    if (this.disabled()) return;
+  // ── The machine ────────────────────────────────────────────────────────────
+
+  /** zag's `CLOSE`: an outside press, Escape, or becoming disabled. */
+  private close(): void {
+    const phase = this.phase();
+    if (phase === "opening" || phase === "open") this.go("closed");
+  }
+
+  private go(next: HoverCardPhase): void {
+    if (this.phase() === next) return;
     clearTimeout(this.timer);
-    if (delay === 0) {
-      this.setOpen(next);
-      return;
-    }
-    this.timer = setTimeout(() => this.setOpen(next), delay);
+    this.phase.set(next);
+    if (next === "closed") this.isPointer = false;
+    else if (next === "opening") this.timer = setTimeout(() => this.go("open"), this.openDelay());
+    else if (next === "closing") this.timer = setTimeout(() => this.go("closed"), this.closeDelay());
+    this.setOpen(next === "open" || next === "closing");
+  }
+
+  /** A write to `open` from outside. Its own writes arrive already agreeing. */
+  private followOpen(open: boolean): void {
+    const phase = this.phase();
+    if (open !== (phase === "open" || phase === "closing")) this.go(open ? "open" : "closed");
   }
 
   private setOpen(next: boolean): void {
@@ -282,8 +346,8 @@ export class UioHoverCard implements OnInit, OnDestroy {
     "[attr.data-side]": "hoverCard?.anchored?.side() ?? null",
     "(pointerenter)": "onEnter($event)",
     "(pointerleave)": "onLeave($event)",
-    "(focus)": "hoverCard?.openNow()",
-    "(blur)": "hoverCard?.closeNow()",
+    "(focus)": "hoverCard?.triggerFocus()",
+    "(blur)": "hoverCard?.triggerBlur()",
   },
 })
 export class UioHoverCardTrigger extends UioPart implements OnInit {
@@ -314,10 +378,10 @@ export class UioHoverCardTrigger extends UioPart implements OnInit {
   protected onEnter(event: PointerEvent): void {
     if (event.pointerType === "touch") return;
     this.hoverCard?.rememberTrigger(this.host.nativeElement);
-    this.hoverCard?.openSoon();
+    this.hoverCard?.pointerEnter();
   }
   protected onLeave(event: PointerEvent): void {
     if (event.pointerType === "touch") return;
-    this.hoverCard?.closeSoon();
+    this.hoverCard?.pointerLeave();
   }
 }

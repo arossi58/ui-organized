@@ -93,10 +93,47 @@ export function registerCopyProps(
 export interface ParityWindow extends Window {
   __paritySettle?: () => Promise<unknown>;
   __parityCopyProps?: () => Promise<void>;
+  /** How many times the form wrapper's submit went through; see `wrapInForm`. */
+  __paritySubmits?: number;
 }
 
 export function mountPoint(): HTMLElement {
   const el = document.getElementById("mount");
   if (!el) throw new Error("parity harness: #mount is missing");
+  if (new URLSearchParams(location.search).has("form")) wrapInForm(el);
   return el;
+}
+
+/**
+ * `?form` puts the mount inside a real `<form>` with a Submit and a Reset button
+ * after it, for the forms spec (`forms.browser.spec.ts`).
+ *
+ * The buttons sit outside `#mount`, so nothing the other specs capture changes,
+ * and they are plain buttons rather than any library's, so all four libraries
+ * are measured against the same form. A submit that gets past the browser's
+ * validation is counted and cancelled: the page has to stay put for the spec to
+ * read what the form would have sent.
+ */
+function wrapInForm(mount: HTMLElement): void {
+  if (mount.parentElement?.id === "parity-form") return;
+  const form = document.createElement("form");
+  form.id = "parity-form";
+  mount.replaceWith(form);
+  form.append(mount);
+  for (const [type, label] of [
+    ["submit", "Submit"],
+    ["reset", "Reset"],
+  ] as const) {
+    const button = document.createElement("button");
+    button.type = type;
+    button.id = `parity-${type}`;
+    button.textContent = label;
+    form.append(button);
+  }
+  const win = window as ParityWindow;
+  win.__paritySubmits = 0;
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    win.__paritySubmits = (win.__paritySubmits ?? 0) + 1;
+  });
 }

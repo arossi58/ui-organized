@@ -20,6 +20,9 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       </div>
       <div uioDivider orientation="vertical"></div>
       <button uioButton intent="ghost" size="sm">Link</button>
+      @for (label of p["more"] ?? []; track label) {
+        <button uioButton intent="ghost" size="sm">{{ label }}</button>
+      }
     </div>
   `,
 })

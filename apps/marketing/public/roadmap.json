@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-22T20:47:02.873Z",
+  "syncedAt": "2026-12-26T04:51:16.751Z",
   "projectUrl": "https://github.com/users/arossi58/projects/2",
   "doneOverflowUrl": "https://github.com/users/arossi58/projects/2/views/1?filterQuery=status%3ADone",
   "columns": [
@@ -17,24 +17,6 @@
           "title": "Windows high-contrast mode erases bar, dot and swatch indicators",
           "type": "development",
           "url": "https://github.com/arossi58/ui-organized/issues/227",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCLM",
-          "title": "Touch targets smaller than 24px (WCAG 2.5.8)",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/228",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCLc",
-          "title": "Clipboard and Popover buttons' accessible names don't contain their visible text (WCAG 2.5.3)",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/229",
           "labels": [
             "bug"
           ]
@@ -65,6 +47,41 @@
           "labels": [
             "bug"
           ]
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTqMIw",
+          "title": "Angular and Vue blocks re-create links and controls when passed equal data in new objects, losing focus",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/269",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTq40U",
+          "title": "Vue and Svelte countdowns run at 2x speed after being extended past their end",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/272",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTq41E",
+          "title": "Banner and DetailHeader: onCountdownComplete fires about a second late",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/273",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTrXxQ",
+          "title": "Combobox is slow to open with thousands of options, mostly in Svelte and Vue",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/283",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhTrXyE",
+          "title": "LineChart slows down faster than its data grows",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/284",
+          "labels": []
         },
         {
           "id": "PVTI_lAHOAd2RT84BaZqpzhTsGtc",

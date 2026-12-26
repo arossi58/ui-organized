@@ -12,6 +12,7 @@
 import { computed } from "vue";
 import {
   getRowProps,
+  isRowActivationClick,
   type RowData,
   type TableEditContext,
   type TableRowModel,
@@ -49,6 +50,11 @@ const rowProps = computed(() =>
 
 const cells = computed(() => props.row.getVisibleCells());
 
+/** A click on the row's own controls is that control's, never the row's (#281). */
+const onClick = (event: MouseEvent) => {
+  if (isRowActivationClick(event)) table.activate(props.row);
+};
+
 /**
  * The virtualizer measures the real row rather than trusting the estimate, so a
  * re-themed row height corrects itself on the first frame. Vue calls a function
@@ -66,7 +72,7 @@ const measure = (el: Element | null) => {
     :ref="(el) => measure(el as Element | null)"
     v-bind="vueProps(rowProps)"
     :data-index="index"
-    @click="table.activate(row)"
+    @click="onClick"
   >
     <TableCell
       v-for="(cell, colIndex) in cells"

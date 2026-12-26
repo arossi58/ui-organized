@@ -84,21 +84,45 @@
 
 /* ─── Panel ───────────────────────────────────────────────────────────────── */
 
+/* `columns` is a maximum. The panel is as wide as that many 18rem columns, or
+   the window less a margin each side when that is narrower (border-box, so the
+   margin is measured to the panel's edge). Each column is at least a
+   1/columns share of that width, so no more than `columns` fit, and at least
+   12rem, so a panel too narrow for that many holds fewer: one, on a phone,
+   which shrinks with the window. Where every column fits, the tracks are the
+   same equal shares as before; the 0.1px keeps rounding from ever costing one. */
 .navigation-menu__content {
   --navigation-menu-columns: 1;
+  --navigation-menu-column: 18rem;
+  --navigation-menu-gap: var(--spacing-space-01);
 
   position: absolute;
   top: calc(100% + var(--spacing-space-02));
   inset-inline-start: 0;
   z-index: var(--z-index-popover, 1200);
   display: grid;
-  grid-template-columns: repeat(var(--navigation-menu-columns), minmax(12rem, 18rem));
-  gap: var(--spacing-space-01);
-  width: max-content;
-  max-width: calc(100vw - 2 * var(--spacing-space-04));
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(
+      max(
+        min(12rem, 100%),
+        (100% - (var(--navigation-menu-columns) - 1) * var(--navigation-menu-gap)) /
+          var(--navigation-menu-columns) - 0.1px
+      ),
+      1fr
+    )
+  );
+  gap: var(--navigation-menu-gap);
+  /* The columns, their gaps, the padding and the 1px border. */
+  width: min(
+    100vw - 2 * var(--spacing-space-04),
+    var(--navigation-menu-columns) * (var(--navigation-menu-column) + var(--navigation-menu-gap)) -
+      var(--navigation-menu-gap) + 2 * (var(--spacing-space-02) + 1px)
+  );
   padding: var(--spacing-space-02);
   background-color: var(--color-surface-primary);
   border: 1px solid var(--color-border-primary);
+  box-sizing: border-box;
   border-radius: var(--radius-interactive);
   /* Figma shadow-strong, as on the Menu and Popover surfaces. */
   box-shadow: 0 6px 10px 0 rgba(0, 0, 0, 0.25);

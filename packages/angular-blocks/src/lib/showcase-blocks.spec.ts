@@ -984,7 +984,7 @@ describe("UioBanner", () => {
     const { el, all, log } = await render(
       `<div uioBanner message="Ends in" [countdown]="v.countdown()"
          (countdownComplete)="log.push('done')"></div>`,
-      { countdown: { to: Date.now() + 3 * 86_400_000, parts: ["days", "hours"] } },
+      { countdown: { to: Date.now() + 2.5 * 86_400_000, parts: ["days", "hours"] } },
     );
     const countdown = el(".block-banner__countdown");
     expect(countdown).not.toBeNull();

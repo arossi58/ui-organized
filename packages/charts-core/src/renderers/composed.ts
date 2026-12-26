@@ -55,6 +55,7 @@ import type {
   ChartValueFormat,
 } from "../types.js";
 import type { ChartZoomSpec } from "../zoom/spec.js";
+import { SIDE_BY_SIDE_THINNING, categoryTicks } from "./category-labels.js";
 import { muteAllBut } from "./mark-state.js";
 import { referenceParts, zeroLinePart, type PlotPart } from "./reference-parts.js";
 import {
@@ -222,7 +223,9 @@ function buildComposed(element: HTMLElement, spec: ComposedChartSpec) {
         : type === "date"
           ? (v: number) => indexText(new Date(v))
           : (v: number) => indexText(v),
-    ...(type === "category" ? { tickValues: data.map((_, i) => i) } : { numTicks: 6 }),
+    ...(type === "category"
+      ? { tickValues: categoryTicks(data.length, SIDE_BY_SIDE_THINNING) }
+      : { numTicks: 6 }),
     gridLine: false,
     tickLine: false,
     domainLine: true,

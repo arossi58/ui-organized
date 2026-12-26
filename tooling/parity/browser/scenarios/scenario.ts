@@ -88,7 +88,18 @@ export type Step =
    * (#269). Focus the target first; the capture after it is of the updated
    * component, so the DOM it is compared on is the copy's.
    */
-  | { do: "copyProps" };
+  | { do: "copyProps" }
+  /**
+   * Set `target`'s `scrollTop` to `top`, then wait two frames.
+   *
+   * For a virtualized list, whose window of rendered rows moves with the scroll
+   * offset and with nothing else. Set rather than wheeled: a wheel scrolls by a
+   * distance the platform picks, and it is the offset that decides which rows
+   * render. Follow it with a `wait` on a row the new window must hold, since how
+   * soon a library renders the new window after the scroll event is its own
+   * business.
+   */
+  | { do: "scroll"; target: string; top: number };
 
 export interface BrowserScenario {
   /** A key in BROWSER_SPECS. */
@@ -242,6 +253,82 @@ export const BLOCK_COMPONENTS: readonly string[] = [
   "KanbanBoard",
   "EventCalendar",
 ];
+
+/**
+ * A step a form scenario can take on top of the ordinary ones.
+ *
+ * `type` sends keys to whatever has focus, the way a person types; `fill`
+ * replaces an input's text in one go, for the cases where typing letter by
+ * letter is not the point. `submit` and `reset` press the form wrapper's own
+ * buttons (see `wrapInForm` in `harness.ts`), so the browser runs its real
+ * validation and its real reset, events included. `upload` hands a file input
+ * files as the picker would.
+ */
+export type FormStep =
+  | Step
+  | { do: "type"; text: string }
+  | { do: "fill"; target: string; text: string }
+  | { do: "submit" }
+  | { do: "reset" }
+  | { do: "upload"; target: string; files: { name: string; type?: string; content?: string }[] };
+
+/**
+ * One thing to do to a component inside a real form, and what the form then holds.
+ *
+ * Exported from a component's scenario file as `forms`, beside its default
+ * `BrowserScenario[]`, and collected by `scenarios/index.ts` into
+ * `FORM_SCENARIOS`, so the same `QUALITY_COMPONENTS` filter narrows it.
+ *
+ * Every library's result is compared with React's, as the other specs do. That
+ * alone cannot catch a mistake all four make the same way, and several form bugs
+ * are exactly that (a value sent as its display text, say), so `expect` states
+ * what the form must hold, and each library is checked against it on its own.
+ */
+export interface FormScenario {
+  /** A key in BROWSER_SPECS, as in `BrowserScenario`. */
+  component: string;
+  name: string;
+  props?: Record<string, unknown>;
+  steps: FormStep[];
+  expect?: FormExpectation;
+  /** As in `BrowserScenario`: a library that cannot run this, and why. */
+  skip?: { framework: string; reason: string }[];
+}
+
+export interface FormExpectation {
+  /**
+   * What `new FormData(form)` holds after the steps, every entry in order. A
+   * file is written `file:<name>`.
+   */
+  entries?: [string, string][];
+  /** `form.checkValidity()` after the steps. */
+  valid?: boolean;
+  /**
+   * How many submits got past validation over all the steps. A `required`
+   * control that is empty should keep this at 0.
+   */
+  submitted?: number;
+  /**
+   * Every control that fails validation should be one the browser can point at
+   * with its message: rendered and not `type="hidden"`. A hidden input that is
+   * invalid blocks the submit with nothing on screen saying why.
+   */
+  reportable?: boolean;
+  /**
+   * Where focus is after the steps, as the spec describes an element:
+   * `tag[type=…][name=…][data-part=…]`, `body`, or `#parity-submit`. A submit the
+   * browser blocks moves focus to the first invalid control, so this says
+   * whether the person is taken to the field that needs them.
+   */
+  focus?: string;
+  /**
+   * What the person sees, checked against what is sent: the first match of
+   * `selector` in the mount, by its `value` (inputs) or its text (anything), or
+   * by `count`, how many elements in the mount match, for what has neither (the
+   * stars a rating fills, the files a list shows, a signature's strokes).
+   */
+  shows?: { selector: string; value?: string; text?: string; count?: number }[];
+}
 
 /**
  * The components the Angular library implements so far.

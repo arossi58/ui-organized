@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Steps as ArkSteps } from "@ark-ui/svelte";
   import { clsx } from "clsx";
-  import { stepsStyles, OMIT_ARIA } from "@ui-organized/core";
+  import { followCurrentStep, stepsStyles, OMIT_ARIA } from "@ui-organized/core";
   import Button from "../Button/Button.svelte";
   import Icon from "../Icon/Icon.svelte";
   import type { StepsProps } from "./Steps.types.js";
@@ -26,6 +26,11 @@
     completedContent,
     class: className,
   }: StepsProps = $props();
+
+  // A horizontal row too wide for its container scrolls; keep the current step
+  // in view of it, on mount and whenever the step moves.
+  let root = $state<HTMLElement | null>(null);
+  $effect(() => (root ? followCurrentStep(root) : undefined));
 </script>
 
 <!--
@@ -33,6 +38,7 @@
   the progress bar and the trigger list against each other.
 -->
 <ArkSteps.Root
+  bind:ref={root}
   class={clsx(stepsStyles({ orientation, size, variant }), className)}
   count={steps.length}
   bind:step

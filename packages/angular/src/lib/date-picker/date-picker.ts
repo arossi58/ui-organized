@@ -71,6 +71,12 @@ interface DayCell {
   ymd: YMD;
   value: string;
   day: number;
+  /**
+   * Whether the day can be picked, as a boolean. `selectable` below is the
+   * attribute value, and `stateFlag(true)` is `""`, which is falsy: a check on
+   * it refused every day (#303).
+   */
+  pickable: boolean;
   ariaLabel: string;
   ariaDisabled: "true" | null;
   ariaSelected: "true" | "false";
@@ -543,6 +549,7 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy {
           ymd: day,
           value: toISODate(day),
           day: day.day,
+          pickable: selectable,
           ariaLabel,
           ariaDisabled: selectable ? null : "true",
           ariaSelected: isSelected || inRange ? "true" : "false",
@@ -668,7 +675,7 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy {
   }
 
   protected choose(cell: DayCell): void {
-    if (!cell.selectable || this.readOnly()) return;
+    if (!cell.pickable || this.readOnly()) return;
     this.focused.set(cell.ymd);
 
     const mode = this.selectionMode();
@@ -795,6 +802,12 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy {
     this.applied = true;
     const ref = this.anchored.overlayRef;
     if (!ref) return;
+    // zag's `focusFirstSelectedDate`: every open starts on the first selected
+    // day, which also pages the grid back to its month, rather than on whatever
+    // day was focused last. After a range is picked that is its start, not the
+    // end that was clicked last.
+    const first = this.selectedDays()[0];
+    if (first) this.focused.set(first);
     this.surfaceView?.detectChanges();
     this.unpark();
     // Measured only now: while it was parked the popup was off-screen and the

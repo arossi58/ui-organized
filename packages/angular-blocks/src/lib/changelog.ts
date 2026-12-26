@@ -118,6 +118,10 @@ interface ReleaseEntry {
  */
 @Component({
   selector: "[uioChangelog]",
+  host: {
+    // `align` is an input; left as an attribute it right-aligns a div's text (#293).
+    "[attr.align]": "null",
+  },
   standalone: true,
   imports: [BlockHeading, NgTemplateOutlet, UioBlockLinkButton, UioSectionHeaderActions, UioTag],
   template: `

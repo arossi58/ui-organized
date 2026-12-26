@@ -90,7 +90,12 @@
           </Button>
         {/snippet}
       </ArkEditable.EditTrigger>
-      <ArkEditable.SubmitTrigger>
+      <!--
+        Named "Save" by its text. zag labels it "submit", which replaces the name
+        and fails WCAG 2.5.3 (label in name): a voice-control user saying "Save"
+        reached nothing.
+      -->
+      <ArkEditable.SubmitTrigger aria-label={OMIT_ARIA}>
         {#snippet asChild(props)}
           <Button intent="secondary" {size} type="button" {...props()}>
             Save
