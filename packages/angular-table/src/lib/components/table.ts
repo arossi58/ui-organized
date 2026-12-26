@@ -1,4 +1,13 @@
-import { Component, Directive, ElementRef, computed, effect, inject } from "@angular/core";
+import {
+  Component,
+  Directive,
+  ElementRef,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+} from "@angular/core";
 import { FlexRender } from "@tanstack/angular-table";
 import {
   getCaptionProps,
@@ -8,8 +17,10 @@ import {
   getSpacerProps,
   getTableProps,
   getViewportProps,
+  hasHeightCap,
 } from "@ui-organized/table-core";
 import type { RowData } from "@ui-organized/table-core";
+import { warnVirtualWithoutCap } from "../core/virtual-cap-warning.js";
 import { UioTableProps } from "../core/element-props.js";
 import type { DataTableApi } from "../core/types.js";
 import { UioTablePropsHost } from "../core/table-props-host.js";
@@ -112,9 +123,15 @@ export class UioTable extends UioTablePropsHost {
 })
 export class UioTableViewport extends UioTablePropsHost {
   protected readonly table = injectDataTable();
+  /**
+   * Caps this viewport, as the table's own `maxHeight` option does, and wins
+   * over it. Either one lets the table virtualize.
+   */
+  readonly maxHeight = input<number | string | undefined>(undefined);
+  private readonly cap = computed(() => this.maxHeight() ?? this.table.options.maxHeight);
   protected readonly tableProps = computed(() => {
     const props = getViewportProps(this.table.chrome());
-    const cap = this.table.options.maxHeight;
+    const cap = this.cap();
     if (cap === undefined) return props;
     // The max height rides in on the same bag rather than a second binding, so
     // the diffing in `applyElementProps` owns every attribute on this element.
@@ -133,6 +150,19 @@ export class UioTableViewport extends UioTablePropsHost {
       this.table.viewportRef.set(this.element.nativeElement);
       onCleanup(() => this.table.viewportRef.set(null));
     });
+    // This part's own `maxHeight` is a cap too, but the table decides whether
+    // to virtualize before any part renders, so the part reports it (#282).
+    effect((onCleanup) => {
+      this.table.virtual.setViewportCap(this.maxHeight());
+      onCleanup(() => this.table.virtual.setViewportCap(undefined));
+    });
+    afterNextRender(() =>
+      warnVirtualWithoutCap(
+        this.table.virtual.virtualizer,
+        this.table.options.virtual,
+        hasHeightCap(this.cap()),
+      ),
+    );
   }
 
   protected colProps(columnId: string) {
@@ -195,6 +225,16 @@ export class UioTableHeader {
           </tr>
         }
         @for (entry of table.renderRows(); track entry.row.id) {
+          <!--
+            The hole between a focused row kept rendered off screen and the rows
+            on screen (#285). Inside the tracked block, so nothing is recreated
+            when it opens.
+          -->
+          @if (entry.gapBefore > 0) {
+            <tr [uioTableProps]="spacerRow(entry.gapBefore)">
+              <td [uioTableProps]="spacerCell(entry.gapBefore)"></td>
+            </tr>
+          }
           <tr
             uioTableRow
             [row]="entry.row"

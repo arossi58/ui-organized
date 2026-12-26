@@ -87,6 +87,32 @@ describe("createDataTable", () => {
     expect(api.chrome().size).toBe("lg");
   });
 
+  it("builds its own columns once, so a data change keeps every row's controls (#270)", () => {
+    // FlexRender mounts a cell's component from what the column's `cell`
+    // returns. A selection or actions column rebuilt on a data change handed
+    // every row a new renderer, and the rows replaced their checkboxes and
+    // actions buttons, dropping a keyboard user's focus on every refresh.
+    const { api, set } = mount({
+      selection: "multiple",
+      rowActions: [{ id: "edit", label: "Edit", onRun: () => {} }],
+    });
+    const renderers = () => {
+      const defs = api.table.getAllLeafColumns().map((column) => column.columnDef);
+      const def = (id: string) => defs.find((d) => (d as { id?: string }).id === id)!;
+      return [def(SELECTION_COLUMN_ID).cell, def(SELECTION_COLUMN_ID).header, def(ACTIONS_COLUMN_ID).cell];
+    };
+    const before = renderers();
+    expect(before.every((fn) => typeof fn === "function")).toBe(true);
+
+    set({ data: MEMBERS.map((row) => ({ ...row })) });
+    expect(renderers()).toEqual(before);
+    renderers().forEach((fn, i) => expect(fn).toBe(before[i]));
+
+    // A new `rowActions` array with the same actions is not a new column either.
+    set({ rowActions: [{ id: "edit", label: "Edit", onRun: () => {} }] });
+    renderers().forEach((fn, i) => expect(fn).toBe(before[i]));
+  });
+
   it("is a plain table until something can be operated", () => {
     // `interactive` is what decides `role="grid"` and the roving cursor, and it
     // is derived rather than declared — a table with nothing to operate stays a

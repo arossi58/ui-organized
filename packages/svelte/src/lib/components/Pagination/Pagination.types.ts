@@ -20,5 +20,10 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, "clas
   boundaryCount?: number;
   /** Render the previous/next arrow controls. Defaults to true. */
   showPrevNext?: boolean;
+  /**
+   * The text shown between the previous and next controls when the row is too
+   * narrow for every page number, which it replaces: "Page 3 of 9" unless set.
+   */
+  compactLabel?: (page: number, count: number) => string;
   class?: string;
 }

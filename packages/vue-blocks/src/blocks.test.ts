@@ -18,9 +18,11 @@ import {
   internalGlyph as glyph,
   registerIconSet,
   SectionHeader,
+  Timer,
   type IconComponent,
 } from "@ui-organized/vue";
 import {
+  COUNTDOWN_PARTS,
   blockAwardsStyles,
   blockBannerStyles,
   blockBlogPostsStyles,
@@ -4374,6 +4376,125 @@ describe("Banner", () => {
       expect(error).not.toHaveBeenCalled();
       expect(find(host, ".block-banner__placeholder")).toBeNull();
       expect(find(host, ".block-banner__countdown > .timer")).not.toBeNull();
+    });
+
+    it("draws the library Timer's markup, at zero before mount", async () => {
+      for (const [variant, size, parts] of [
+        ["bar", "sm", undefined],
+        ["card", "md", ["hours", "minutes"]],
+      ] as const) {
+        const countdown = { to: FAR, parts: parts && [...parts] };
+        host = document.createElement("div");
+        host.innerHTML = await renderToString(
+          createSSRApp({ render: () => h(Banner, { message: MESSAGE, variant, countdown }) }),
+        );
+        const scratch = document.createElement("div");
+        scratch.innerHTML = await renderToString(
+          createSSRApp({
+            render: () => h(Timer, { parts: [...(parts ?? COUNTDOWN_PARTS)], size }),
+          }),
+        );
+        // The same but for zag's ids, which named its machine's elements, and
+        // the whitespace and comments each template leaves.
+        const shape = (el: Element) =>
+          el.innerHTML
+            .replace(/<!--[^]*?-->/g, "")
+            .replace(/ id="[^"]*"/g, "")
+            .replace(/>\s+/g, ">")
+            .replace(/\s+</g, "<");
+        expect(shape(find(host, ".block-banner__placeholder")!), variant).toBe(shape(scratch));
+      }
+    });
+  });
+
+  describe("countdown's clock", () => {
+    const T0 = Date.UTC(2030, 0, 1);
+    afterEach(() => vi.useRealTimers());
+
+    /** A banner whose countdown can be given a new end, with each completion's time. */
+    async function clocked(end: number) {
+      const to = ref(end);
+      const completed: number[] = [];
+      host = document.createElement("div");
+      document.body.appendChild(host);
+      app = createApp({
+        render: () =>
+          h(Banner, {
+            message: MESSAGE,
+            countdown: { to: to.value },
+            onCountdownComplete: () => completed.push(Date.now()),
+          }),
+      });
+      app.mount(host);
+      await nextTick();
+      const root = host;
+      return {
+        to,
+        completed,
+        seconds: () => root.querySelector('[data-type="seconds"]')?.textContent ?? null,
+        advance: async (ms: number) => {
+          vi.advanceTimersByTime(ms);
+          await nextTick();
+        },
+      };
+    }
+
+    it("completes at its end, not a second after, and draws nothing then", async () => {
+      vi.useFakeTimers({ now: T0 });
+      const banner = await clocked(T0 + 3000);
+      expect(banner.seconds()).toBe("03");
+      await banner.advance(2999);
+      expect(banner.seconds()).toBe("01");
+      expect(banner.completed).toEqual([]);
+      await banner.advance(1);
+      expect(banner.completed).toEqual([T0 + 3000]);
+      expect(find(host!, ".block-banner__countdown")).toBeNull();
+      await banner.advance(5000);
+      expect(banner.completed).toHaveLength(1);
+    });
+
+    it("runs at one second a second when given a later end after it ended, twice", async () => {
+      vi.useFakeTimers({ now: T0 });
+      const banner = await clocked(T0 + 2000);
+      await banner.advance(2000);
+      expect(banner.completed).toHaveLength(1);
+      for (const extension of [5, 7]) {
+        const from = Date.now();
+        banner.to.value = from + extension * 1000;
+        await nextTick();
+        const shown = [banner.seconds()];
+        for (let i = 1; i < extension; i++) {
+          await banner.advance(1000);
+          shown.push(banner.seconds());
+        }
+        expect(shown).toEqual(
+          Array.from({ length: extension }, (_, i) => String(extension - i).padStart(2, "0")),
+        );
+        expect(vi.getTimerCount()).toBe(1);
+        await banner.advance(1000);
+        expect(banner.completed.at(-1)).toBe(from + extension * 1000);
+      }
+      expect(banner.completed).toHaveLength(3);
+    });
+
+    it("reads the date again when the page is shown, as after a sleep", async () => {
+      vi.useFakeTimers({ now: T0 });
+      await clocked(T0 + 10 * 60_000);
+      const minutes = () => find(host!, '[data-type="minutes"]')!.textContent;
+      expect(minutes()).toBe("10");
+      vi.setSystemTime(T0 + 3 * 60_000);
+      document.dispatchEvent(new Event("visibilitychange"));
+      await nextTick();
+      expect(minutes()).toBe("07");
+    });
+
+    it("stops its clock when unmounted", async () => {
+      vi.useFakeTimers({ now: T0 });
+      await clocked(T0 + 60_000);
+      expect(vi.getTimerCount()).toBe(1);
+      app!.unmount();
+      app = undefined;
+      expect(vi.getTimerCount()).toBe(0);
     });
   });
 });

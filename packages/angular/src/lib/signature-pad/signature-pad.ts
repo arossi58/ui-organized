@@ -187,6 +187,11 @@ export function signatureDataUrl(
     </div>
 
     @if (showClear()) {
+      <!--
+        Named by its label. zag's "clear signature" replaced it, which failed
+        WCAG 2.5.3 (label in name) once clearLabel was anything but "Clear". An
+        empty label leaves the icon alone, and zag's name with it.
+      -->
       <button
         uioButton
         intent="ghost"
@@ -194,7 +199,7 @@ export function signatureDataUrl(
         [icon]="glyph('refresh')"
         data-scope="signature-pad"
         data-part="clear-trigger"
-        aria-label="clear signature"
+        [attr.aria-label]="clearLabel() ? null : 'clear signature'"
         [size]="size()"
         [disabled]="disabled()"
         [attr.data-readonly]="flag(readOnly())"

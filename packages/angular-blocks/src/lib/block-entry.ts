@@ -122,7 +122,7 @@ export class BlockEntry {
   readonly text = input<string | undefined>(undefined);
   /**
    * The entry's link, built by the block with the class `block-entry__link`
-   * (`blockLinkEntries`), when the entry has somewhere to go.
+   * (`blockLinkList`), when the entry has somewhere to go.
    */
   readonly link = input<BlockLinkEntry | undefined>(undefined);
   /** The block's `ng-template[uioBlockLink]`, when it has one. */

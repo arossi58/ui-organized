@@ -8,7 +8,13 @@ import {
   useFilter,
 } from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { CONTROL_ICON_SIZE, comboboxFieldStyles } from "@ui-organized/core";
+import {
+  COMBOBOX_LIMIT,
+  COMBOBOX_MORE_MESSAGE,
+  CONTROL_ICON_SIZE,
+  comboboxFieldStyles,
+  limitMatches,
+} from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
 import { MachineReset, machineReset } from "../../formReset.js";
 import Icon from "../Icon/Icon.vue";
@@ -33,6 +39,8 @@ defineOptions({ inheritAttrs: false });
 // deliberate choice — see ../../props.ts.
 const props = withDefaults(defineProps<ComboboxProps>(), {
   emptyMessage: "No results found.",
+  limit: COMBOBOX_LIMIT,
+  moreMessage: COMBOBOX_MORE_MESSAGE,
   open: undefined,
   defaultOpen: undefined,
   disabled: undefined,
@@ -59,12 +67,27 @@ const rootClass = computed(() =>
 // rendered list and the machine's collection in step.
 const filter = useFilter({ sensitivity: "base" });
 const query = ref("");
+const matches = computed(() =>
+  query.value.trim().length
+    ? props.options.filter((o) => filter.value.contains(o.label, query.value))
+    : props.options,
+);
 
+// The chosen values, which a capped list keeps drawing (see limitMatches).
+// Tracked here as well as in the machine because the collection is built
+// before it: an uncontrolled value lives in zag alone.
+const uncontrolledChosen = ref<string[]>(initialValues() ?? []);
+const chosen = computed(() => {
+  if (props.multiple) return props.values ?? uncontrolledChosen.value;
+  return props.modelValue != null ? [props.modelValue] : uncontrolledChosen.value;
+});
+
+// Only the first `limit` matches are drawn, and the machine's collection is
+// exactly those, so the arrow keys walk the list on screen.
+const limited = computed(() => limitMatches(matches.value, props.limit, chosen.value));
 const collection = computed(() =>
   createListCollection({
-    items: query.value.trim().length
-      ? props.options.filter((o) => filter.value.contains(o.label, query.value))
-      : props.options,
+    items: limited.value.items,
     itemToValue: (o) => o.value,
     itemToString: (o) => o.label,
     isItemDisabled: (o) => !!o.disabled,
@@ -97,6 +120,7 @@ const rootProps = computed(() =>
 // field rather than outside the list.
 const control = ref<{ $el?: HTMLElement } | null>(null);
 function onValueChange(details: { value: string[] }) {
+  uncontrolledChosen.value = details.value;
   if (props.multiple) {
     emit("update:values", details.value);
     emit("valuesChange", details.value);
@@ -211,6 +235,13 @@ const reset = machineReset(useComboboxContext, (api) => {
                 <Icon :name="glyph('check')" :size="iconSize" />
               </ArkCombobox.ItemIndicator>
             </ArkCombobox.Item>
+            <div
+              v-if="limited.more"
+              class="combobox-popup__more text-default-body-medium"
+              role="presentation"
+            >
+              {{ moreMessage }}
+            </div>
           </ArkCombobox.Content>
         </ArkCombobox.Positioner>
       </Teleport>

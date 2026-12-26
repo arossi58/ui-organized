@@ -878,8 +878,19 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy, Contro
     const left = this.alongX(channelPercent(this.areaValue(), channel)) * 100;
     return (
       "forced-color-adjust: none; position: absolute; " +
-      `background: ${colorToString(this.areaValue(), "rgb")}; left: ${left}%; top: 50%;`
+      `background: ${this.thumbFill(channel)}; left: ${left}%; top: 50%;`
     );
+  }
+
+  /**
+   * zag's `getChannelDisplayColor`: the hue thumb shows the pure hue, so it
+   * matches the track under it, and the alpha thumb shows the colour with its
+   * transparency. Both showed the opaque colour (#289).
+   */
+  private thumbFill(channel: "hue" | "alpha"): string {
+    return channel === "hue"
+      ? `hsl(${this.channel("hue")}, 100%, 50%)`
+      : colorToString(this.areaValue(), "css");
   }
 
   protected swatchStyle(color: ColorValue): string {

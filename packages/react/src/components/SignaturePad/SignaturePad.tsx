@@ -3,7 +3,7 @@ import { SignaturePad as ArkSignaturePad, useSignaturePadContext } from "@ark-ui
 import { clsx } from "clsx";
 import { Button } from "../Button/index.js";
 import { FieldError } from "../FieldError/index.js";
-import { signaturePadStyles } from "@ui-organized/core";
+import { OMIT_ARIA, signaturePadStyles } from "@ui-organized/core";
 import type { SignaturePadProps } from "./SignaturePad.types.js";
 import "@ui-organized/core/components/SignaturePad/SignaturePad.css";
 import { glyph } from "../../icons/glyph.js";
@@ -74,7 +74,10 @@ export function SignaturePad({
       </ArkSignaturePad.Control>
 
       {showClear && (
-        <ArkSignaturePad.ClearTrigger asChild>
+        /* Named by its label. zag's "clear signature" replaced it, which failed
+           WCAG 2.5.3 (label in name) once `clearLabel` was anything but "Clear".
+           An empty label leaves the icon alone, and zag's name with it. */
+        <ArkSignaturePad.ClearTrigger asChild aria-label={clearLabel ? OMIT_ARIA : undefined}>
           <Button intent="ghost" size={size} type="button" icon={glyph("refresh")}>
             {clearLabel}
           </Button>

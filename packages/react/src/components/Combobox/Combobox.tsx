@@ -10,9 +10,12 @@ import {
 } from "@ark-ui/react";
 import { clsx } from "clsx";
 import {
+  COMBOBOX_LIMIT,
+  COMBOBOX_MORE_MESSAGE,
   CONTROL_ICON_SIZE,
   comboboxFieldStyles,
   comboboxTextOnLeave,
+  limitMatches,
   tagStyles,
 } from "@ui-organized/core";
 import { Icon } from "../Icon/index.js";
@@ -51,6 +54,8 @@ function ComboboxImpl(props: ComboboxProps) {
   required,
   className,
   emptyMessage = "No results found.",
+  limit = COMBOBOX_LIMIT,
+  moreMessage = COMBOBOX_MORE_MESSAGE,
   portalContainer,
   } = props;
   const multiple = props.multiple === true;
@@ -71,24 +76,55 @@ function ComboboxImpl(props: ComboboxProps) {
   // sync.
   const { contains } = useFilter(FILTER_OPTIONS);
   const [query, setQuery] = useState("");
-  const collection = useMemo(() => {
-    const items = query.trim().length
-      ? options.filter((o) => contains(o.label, query))
-      : options;
-    return createListCollection({
-      items,
-      itemToValue: (o) => o.value,
-      itemToString: (o) => o.label,
-      isItemDisabled: (o) => !!o.disabled,
-    });
-  }, [options, query, contains]);
+  const matches = useMemo(
+    () => (query.trim().length ? options.filter((o) => contains(o.label, query)) : options),
+    [options, query, contains],
+  );
+
+  // The chosen values, which a capped list keeps drawing (see limitMatches).
+  // Tracked here as well as in the machine because the collection is built
+  // before it: an uncontrolled value lives in zag alone.
+  const [uncontrolledChosen, setUncontrolledChosen] = useState<string[]>(() =>
+    props.multiple
+      ? (props.defaultValue ?? [])
+      : props.defaultValue != null
+        ? [props.defaultValue]
+        : [],
+  );
+  const controlledChosen = props.multiple
+    ? props.value
+    : props.value != null
+      ? [props.value]
+      : undefined;
+  // Joined, so a controlled value written as a fresh array each render is not a change.
+  const chosenKey = (controlledChosen ?? uncontrolledChosen).join("\u0000");
+
+  // Only the first `limit` matches are drawn, and the machine's collection is
+  // exactly those, so the arrow keys walk the list on screen.
+  const limited = useMemo(
+    () => limitMatches(matches, limit, chosenKey ? chosenKey.split("\u0000") : []),
+    [matches, limit, chosenKey],
+  );
+  const collection = useMemo(
+    () =>
+      createListCollection({
+        items: limited.items,
+        itemToValue: (o) => o.value,
+        itemToString: (o) => o.label,
+        isItemDisabled: (o) => !!o.disabled,
+      }),
+    [limited],
+  );
 
   const valueProps: Partial<ComboboxRootProps<ComboboxOption>> = props.multiple
     ? {
         multiple: true,
         value: props.value,
         defaultValue: props.defaultValue,
-        onValueChange: props.onValueChange && ((details) => props.onValueChange?.(details.value)),
+        onValueChange: (details) => {
+          setUncontrolledChosen(details.value);
+          props.onValueChange?.(details.value);
+        },
         // Picking clears the query and keeps the list open for the next.
         selectionBehavior: "clear",
         closeOnSelect: false,
@@ -100,9 +136,10 @@ function ComboboxImpl(props: ComboboxProps) {
     : {
         value: props.value != null ? [props.value] : undefined,
         defaultValue: props.defaultValue != null ? [props.defaultValue] : undefined,
-        onValueChange: props.onValueChange
-          ? (details) => props.onValueChange?.(details.value[0] ?? "")
-          : undefined,
+        onValueChange: (details) => {
+          setUncontrolledChosen(details.value);
+          props.onValueChange?.(details.value[0] ?? "");
+        },
       };
 
   return (
@@ -172,6 +209,11 @@ function ComboboxImpl(props: ComboboxProps) {
                   </ArkCombobox.ItemIndicator>
                 </ArkCombobox.Item>
               ))}
+              {limited.more && (
+                <div className="combobox-popup__more text-default-body-medium" role="presentation">
+                  {moreMessage}
+                </div>
+              )}
             </ArkCombobox.Content>
           </ArkCombobox.Positioner>
         </Portal>

@@ -109,6 +109,65 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: POPUP,
   },
+  /**
+   * Picking a day, which no scenario did until Angular was found refusing every
+   * day (#303): the gate compared the open calendar, which was right, and never
+   * clicked inside it. The contract holds attributes rather than the input's
+   * value, so each one reopens the calendar and compares the grid, where
+   * `data-selected` says which day was picked.
+   */
+  {
+    component: "DatePicker",
+    name: "a day picked, then reopened",
+    props: { label: "Date", defaultValue: ["2024-03-15"] },
+    steps: [
+      { do: "click", target: p("trigger") },
+      { do: "wait", target: `${p("content")}[data-state="open"]` },
+      { do: "click", target: `${p("table-cell-trigger")}[data-value="2024-03-20"]` },
+      { do: "wait", target: `${p("trigger")}[data-state="closed"]` },
+      { do: "click", target: p("trigger") },
+      { do: "wait", target: `${p("table-cell-trigger")}[data-value="2024-03-20"][data-selected]` },
+    ],
+    regions: [...POPUP, "#mount"],
+  },
+  {
+    component: "DatePicker",
+    name: "multiple: two days picked",
+    props: { label: "Dates", selectionMode: "multiple", defaultValue: ["2024-03-15"] },
+    steps: [
+      { do: "click", target: p("trigger") },
+      { do: "wait", target: `${p("content")}[data-state="open"]` },
+      { do: "click", target: `${p("table-cell-trigger")}[data-value="2024-03-20"]` },
+      { do: "wait", target: `${p("table-cell-trigger")}[data-value="2024-03-20"][data-selected]` },
+      { do: "click", target: `${p("table-cell-trigger")}[data-value="2024-03-15"]` },
+      {
+        do: "wait",
+        target: `${p("table-cell-trigger")}[data-value="2024-03-15"]:not([data-selected])`,
+      },
+    ],
+    regions: POPUP,
+  },
+  {
+    component: "DatePicker",
+    name: "range: a new range picked, then reopened",
+    props: {
+      label: "Stay",
+      selectionMode: "range",
+      defaultValue: ["2024-03-05", "2024-03-12"],
+    },
+    steps: [
+      { do: "click", target: p("trigger") },
+      { do: "wait", target: `${p("content")}[data-state="open"]` },
+      { do: "click", target: `${p("table-cell-trigger")}[data-value="2024-03-20"]` },
+      { do: "wait", target: `${p("table-cell-trigger")}[data-value="2024-03-20"][data-selected]` },
+      { do: "click", target: `${p("table-cell-trigger")}[data-value="2024-03-24"]` },
+      { do: "wait", target: `${p("trigger")}[data-state="closed"]` },
+      { do: "click", target: p("trigger") },
+      { do: "wait", target: `${p("table-cell-trigger")}[data-value="2024-03-24"][data-in-range]` },
+    ],
+    regions: [...POPUP, "#mount"],
+    stylesheets: ["DatePicker/DatePicker.css"],
+  },
 ];
 
 export default scenarios;

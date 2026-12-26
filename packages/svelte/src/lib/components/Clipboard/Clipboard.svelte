@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { Clipboard as ArkClipboard } from "@ark-ui/svelte";
+  import { onDestroy } from "svelte";
   import { clsx } from "clsx";
-  import { CONTROL_ICON_SIZE, clipboardStyles } from "@ui-organized/core";
+  import { CONTROL_ICON_SIZE, clipboardStyles, clipboardTriggerLabel } from "@ui-organized/core";
+  import { createCopyStatus } from "@ui-organized/core/clipboard";
   import Button from "../Button/Button.svelte";
   import Icon from "../Icon/Icon.svelte";
   import type { ClipboardProps } from "./Clipboard.types.js";
@@ -20,61 +21,89 @@
     copiedLabel = "Copied",
     timeout,
     onStatusChange,
+    onCopyError,
     class: className,
   }: ClipboardProps = $props();
 
+  /*
+   * The copy is this component's own, not Ark's Clipboard machine: that machine
+   * enters its copied state on every press without waiting for the write, so a
+   * refused copy read "Copied" and its rejection went unhandled. See
+   * `@ui-organized/core/clipboard`. The markup is still Ark's, part for part.
+   */
+  const uid = $props.id();
+  const id = `clip:${uid}`;
+  let copied = $state(false);
+  const status = createCopyStatus((next) => (copied = next));
+  onDestroy(() => status.destroy());
+
+  const callbacks = () => ({ timeout, onStatusChange, onCopyError });
+  // Started from the press itself: the clipboard needs its user activation.
+  const copy = (event: MouseEvent) =>
+    void status.copy(value, callbacks(), (event.currentTarget as Element).ownerDocument);
+
   const iconSize = $derived(CONTROL_ICON_SIZE[size]);
+  // zag's `data-*` spelling: present and empty when true, absent when false.
+  const flag = $derived(copied ? "" : undefined);
 </script>
 
-<ArkClipboard.Root
+<div
+  data-scope="clipboard"
+  data-part="root"
+  {id}
   class={clsx(clipboardStyles({ size, variant }), className)}
-  {value}
-  {timeout}
-  onStatusChange={onStatusChange && ((details) => onStatusChange(details.copied))}
+  data-copied={flag}
 >
   {#if label}
-    <ArkClipboard.Label class="field__label">{label}</ArkClipboard.Label>
+    <label
+      data-scope="clipboard"
+      data-part="label"
+      for="{id}:input"
+      id="{id}:label"
+      class="field__label"
+      data-copied={flag}
+    >
+      {label}
+    </label>
   {/if}
-  <ArkClipboard.Control class="clipboard__control">
+  <div data-scope="clipboard" data-part="control" class="clipboard__control" data-copied={flag}>
     {#if variant === "input"}
-      <ArkClipboard.Input class="clipboard__input" />
+      <!-- Focusing the value box selects it, so a keyboard user can copy it. -->
+      <input
+        data-scope="clipboard"
+        data-part="input"
+        readonly
+        data-readonly="true"
+        id="{id}:input"
+        class="clipboard__input"
+        {value}
+        data-copied={flag}
+        onfocus={(event) => event.currentTarget.select()}
+        oncopy={() => status.copied(callbacks())}
+      />
     {/if}
-    <!--
-      The trigger *is* the library Button: Ark hands its props to whatever the
-      asChild snippet renders, so the copy control inherits every interactive
-      token instead of restating them.
-    -->
-    <ArkClipboard.Trigger>
-      {#snippet asChild(props)}
-        <!--
-          Spread whole, `class` included: the Button types it as a `ClassValue`,
-          the shape Ark projects it in, and merges it after its own classes the
-          way Ark's React `asChild` does, so a class the Trigger might one day
-          carry is kept rather than dropped.
-        -->
-        <Button intent="secondary" {size} {...props()}>
-          {#snippet children()}
-            <!--
-              The trigger swaps both its icon and its label on copy. Indicator
-              renders its `copied` snippet in the copied state and its own
-              children otherwise, so the swap costs no local state. The icon goes
-              through an Indicator rather than the Button's `icon` prop because
-              only the Indicator knows the state.
-            -->
-            <ArkClipboard.Indicator class="clipboard__indicator">
-              {#snippet copied()}<Icon name={glyph("check")} size={iconSize} />{/snippet}
-              <Icon name={glyph("copy")} size={iconSize} />
-            </ArkClipboard.Indicator>
-            <ArkClipboard.Indicator>
-              {#snippet copied()}{copiedLabel}{/snippet}
-              {copyLabel}
-            </ArkClipboard.Indicator>
-          {/snippet}
-        </Button>
-      {/snippet}
-    </ArkClipboard.Trigger>
-  </ArkClipboard.Control>
+    <!-- The trigger *is* the library Button, so it inherits every interactive token. -->
+    <Button
+      intent="secondary"
+      {size}
+      type="button"
+      data-scope="clipboard"
+      data-part="trigger"
+      aria-label={clipboardTriggerLabel(copied, copyLabel, copiedLabel)}
+      data-copied={flag}
+      onclick={copy}
+    >
+      <!--
+        Both the glyph and the word swap, each in its own indicator, as Ark
+        renders them; `.clipboard__indicator` selects the glyph alone.
+      -->
+      <div data-scope="clipboard" data-part="indicator" class="clipboard__indicator">
+        <Icon name={glyph(copied ? "check" : "copy")} size={iconSize} />
+      </div>
+      <div data-scope="clipboard" data-part="indicator">{copied ? copiedLabel : copyLabel}</div>
+    </Button>
+  </div>
   {#if helperText}
     <span class="field__description">{helperText}</span>
   {/if}
-</ArkClipboard.Root>
+</div>

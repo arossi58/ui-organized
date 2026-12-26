@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, useAttrs } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, useAttrs } from "vue";
 import { Steps as ArkSteps } from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { stepsStyles, OMIT_ARIA } from "@ui-organized/core";
+import { followCurrentStep, stepsStyles, OMIT_ARIA } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
 import Button from "../Button/Button.vue";
 import Icon from "../Icon/Icon.vue";
@@ -59,6 +59,16 @@ function onStepChange(details: { step: number }) {
   emit("stepChange", details.step);
 }
 const isString = (v: unknown) => typeof v === "string";
+
+// A horizontal row too wide for its container scrolls; keep the current step in
+// view of it, on mount and whenever the step moves.
+const root = ref<{ $el?: unknown } | null>(null);
+let stopFollowing: (() => void) | undefined;
+onMounted(() => {
+  const el = root.value?.$el;
+  if (el instanceof HTMLElement) stopFollowing = followCurrentStep(el);
+});
+onBeforeUnmount(() => stopFollowing?.());
 </script>
 
 <!--
@@ -67,6 +77,7 @@ const isString = (v: unknown) => typeof v === "string";
 -->
 <template>
   <ArkSteps.Root
+    ref="root"
     :class="rootClass"
     :count="steps.length"
     v-bind="rootProps"

@@ -14,15 +14,7 @@
   while the sheet is open. React's HeaderNav renders the same markup.
 -->
 <script setup lang="ts">
-import {
-  computed,
-  h,
-  markRaw,
-  ref,
-  useAttrs,
-  watchPostEffect,
-  type FunctionalComponent,
-} from "vue";
+import { computed, h, ref, useAttrs, watchPostEffect } from "vue";
 import {
   Accordion,
   Icon,
@@ -38,6 +30,7 @@ import {
 } from "@ui-organized/vue";
 import { blockHeaderNavStyles, cx } from "@ui-organized/blocks-core";
 import { hostAttrs } from "../../internal/host.js";
+import { keyedParts } from "../../internal/keyed.js";
 import { blockLinkKey } from "../../internal/link.js";
 import Section from "../Section/Section.vue";
 import SheetLinks from "./SheetLinks.vue";
@@ -127,12 +120,24 @@ type SheetRun =
   | { groups: HeaderNavGroup[]; links?: undefined };
 
 /**
+ * Each group's links in the sheet, as a component, which is how Accordion takes
+ * rich content: kept by the group's key, so equal items in new objects redraw
+ * the links and never remount them.
+ */
+const groupLinks = keyedParts(
+  () => props.items.filter(isGroup),
+  (group) => groupKey(group),
+  {
+    links: (group) => h(SheetLinks, { links: group.links, linkAs: props.linkAs }),
+  },
+);
+
+/**
  * The items in order, as runs: consecutive links as one list, and consecutive
- * groups as one accordion, so the sheet reads in the bar's order. A group's
- * section holds its links as a component, which is how Accordion takes rich
- * content.
+ * groups as one accordion, so the sheet reads in the bar's order.
  */
 const runs = computed(() => {
+  const links = new Map(groupLinks.value.map(({ item, parts }) => [item, parts.links]));
   const out: SheetRun[] = [];
   for (const item of props.items) {
     const last = out[out.length - 1];
@@ -145,11 +150,11 @@ const runs = computed(() => {
   return out.map((run) =>
     run.groups
       ? {
-          accordion: run.groups.map((group) => {
-            const Links: FunctionalComponent = () =>
-              h(SheetLinks, { links: group.links, linkAs: props.linkAs });
-            return { value: groupKey(group), title: group.label, content: markRaw(Links) };
-          }),
+          accordion: run.groups.map((group) => ({
+            value: groupKey(group),
+            title: group.label,
+            content: links.get(group)!,
+          })),
         }
       : { links: run.links },
   );

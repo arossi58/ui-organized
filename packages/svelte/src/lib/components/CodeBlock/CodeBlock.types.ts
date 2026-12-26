@@ -35,5 +35,10 @@ export interface CodeBlockProps extends Omit<
   copyLabel?: string;
   /** The copy button's label just after copying. Defaults to 'Copied'. */
   copiedLabel?: string;
+  /**
+   * Called with the reason when a copy fails, such as a browser refusing
+   * clipboard access. The button stays on `copyLabel`.
+   */
+  onCopyError?: (error: unknown) => void;
   class?: string;
 }

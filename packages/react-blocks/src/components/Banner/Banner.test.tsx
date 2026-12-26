@@ -2,8 +2,9 @@
 import * as React from "react";
 import { act, createRef } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
-import { renderToString } from "react-dom/server";
+import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Timer } from "@ui-organized/react";
 import { Banner } from "../../index.js";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -302,6 +303,115 @@ describe("Banner countdown", () => {
       expect(host.querySelector(".block-banner__countdown > .timer"), variant).not.toBeNull();
       await act(async () => root!.unmount());
       host.remove();
+    }
+  });
+});
+
+describe("Banner countdown's clock", () => {
+  const T0 = Date.UTC(2030, 0, 1);
+
+  /** A banner whose countdown can be given a new end, with each completion's time. */
+  async function mount(to: number) {
+    const completed: number[] = [];
+    const ui = (end: number) => (
+      <Banner
+        message="Ends in"
+        countdown={{ to: end }}
+        onCountdownComplete={() => completed.push(Date.now())}
+      />
+    );
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    unmount = () => root.unmount();
+    await act(async () => root.render(ui(to)));
+    return {
+      completed,
+      seconds: () => host.querySelector('[data-type="seconds"]')?.textContent ?? null,
+      setTo: (end: number) => act(async () => root.render(ui(end))),
+      advance: (ms: number) => act(async () => void vi.advanceTimersByTime(ms)),
+    };
+  }
+
+  it("completes at its end, not a second after, and draws nothing then", async () => {
+    vi.useFakeTimers({ now: T0 });
+    const banner = await mount(T0 + 3000);
+    expect(banner.seconds()).toBe("03");
+    await banner.advance(2999);
+    expect(banner.seconds()).toBe("01");
+    expect(banner.completed).toEqual([]);
+    await banner.advance(1);
+    expect(banner.completed).toEqual([T0 + 3000]);
+    expect(host.querySelector(".block-banner__countdown")).toBeNull();
+    await banner.advance(5000);
+    expect(banner.completed).toHaveLength(1);
+  });
+
+  it("runs at one second a second when given a later end after it ended, twice", async () => {
+    vi.useFakeTimers({ now: T0 });
+    const banner = await mount(T0 + 2000);
+    await banner.advance(2000);
+    expect(banner.completed).toHaveLength(1);
+    for (const extension of [5, 7]) {
+      const from = Date.now();
+      await banner.setTo(from + extension * 1000);
+      const shown = [banner.seconds()];
+      for (let i = 1; i < extension; i++) {
+        await banner.advance(1000);
+        shown.push(banner.seconds());
+      }
+      expect(shown).toEqual(
+        Array.from({ length: extension }, (_, i) => String(extension - i).padStart(2, "0")),
+      );
+      expect(vi.getTimerCount()).toBe(1);
+      await banner.advance(1000);
+      expect(banner.completed.at(-1)).toBe(from + extension * 1000);
+    }
+    expect(banner.completed).toHaveLength(3);
+  });
+
+  it("reads the date again when the page is shown, as after a sleep", async () => {
+    vi.useFakeTimers({ now: T0 });
+    await mount(T0 + 10 * 60_000);
+    const minutes = () => host.querySelector('[data-type="minutes"]')!.textContent;
+    expect(minutes()).toBe("10");
+    vi.setSystemTime(T0 + 3 * 60_000);
+    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+    expect(minutes()).toBe("07");
+  });
+
+  it("stops its clock when unmounted", async () => {
+    vi.useFakeTimers({ now: T0 });
+    await mount(T0 + 60_000);
+    expect(vi.getTimerCount()).toBe(1);
+    await act(async () => unmount!());
+    unmount = undefined;
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("draws the library Timer's markup, at zero before mount", () => {
+    const cases = [
+      { variant: "bar", size: "sm", parts: undefined },
+      { variant: "card", size: "md", parts: ["hours", "minutes"] },
+    ] as const;
+    for (const { variant, size, parts } of cases) {
+      host = document.createElement("div");
+      host.innerHTML = renderToString(
+        <Banner
+          variant={variant}
+          message="Ends in"
+          countdown={{ to: Date.now() + 86_400_000, parts: parts && [...parts] }}
+        />,
+      );
+      const placeholder = host.querySelector(".block-banner__placeholder")!;
+      const timer = renderToStaticMarkup(
+        <Timer
+          parts={[...(parts ?? (["days", "hours", "minutes", "seconds"] as const))]}
+          size={size}
+        />,
+      );
+      // The same but for zag's ids, which named its machine's elements.
+      expect(placeholder.innerHTML, variant).toBe(timer.replace(/ id="[^"]*"/g, ""));
     }
   });
 });

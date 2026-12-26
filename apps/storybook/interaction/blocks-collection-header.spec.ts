@@ -135,15 +135,21 @@ storyTest(
   "tabs that don't fit scroll inside the filter, never the page",
   async (page) => {
     await resize(page, 320);
-    const overflow = await page.locator('[data-testid="collection-header"]').evaluate((root) => {
-      const el = root.querySelector(".block-collection-header__filter")!;
-      return {
-        scrolls: el.scrollWidth > el.clientWidth,
-        overflowX: getComputedStyle(el).overflowX,
-        pageOverflow: document.documentElement.scrollWidth > window.innerWidth,
-      };
-    });
-    expect(overflow).toEqual({ scrolls: true, overflowX: "auto", pageOverflow: false });
+    // The tab list itself scrolls, between its scroll buttons, once Tabs has
+    // measured the new width: a frame after the resize, hence the poll.
+    await expect
+      .poll(() =>
+        page.locator('[data-testid="collection-header"]').evaluate((root) => {
+          const filter = root.querySelector(".block-collection-header__filter")!;
+          const list = filter.querySelector(".tabs__list")!;
+          return {
+            scrolls: list.scrollWidth > list.clientWidth,
+            buttons: !!filter.querySelector(".tabs__header[data-overflowing]"),
+            pageOverflow: document.documentElement.scrollWidth > window.innerWidth,
+          };
+        }),
+      )
+      .toEqual({ scrolls: true, buttons: true, pageOverflow: false });
     // The last tab is brought into view when it is chosen from the keyboard.
     await filter(page).getByRole("tab").nth(0).focus();
     await page.keyboard.press("End");

@@ -200,10 +200,14 @@ describe("themeDocumentToCss (Light/Dark documents)", () => {
     doc.$extensions["com.ui-organized.theme-builder"].themeName = "Evil */ name";
     const css = themeDocumentToCss(doc);
     expect(css.startsWith("/* Evil * / name, built from theme.json.\n")).toBe(true);
-    expect(css).toContain("Default mode: system (follows prefers-color-scheme). */\n\n\n:root {\n");
+    // Each block that sets colours leads with its mode's color-scheme (#235).
     expect(css).toContain(
-      "@media (prefers-color-scheme: dark) {\n  :root:not([data-theme]) {\n    --color-surface-base: #111111;\n",
+      "Default mode: system (follows prefers-color-scheme). */\n\n\n:root {\n  color-scheme: light;\n",
     );
+    expect(css).toContain(
+      "@media (prefers-color-scheme: dark) {\n  :root:not([data-theme]) {\n    color-scheme: dark;\n    --color-surface-base: #111111;\n",
+    );
+    expect(css).toContain('[data-theme="dark"] {\n  color-scheme: dark;\n');
     expect(css.endsWith("}\n")).toBe(true);
     expect(
       themeDocumentToCss(doc, { header: "/* h */\n" }).startsWith("/* h */\n\n\n:root {"),

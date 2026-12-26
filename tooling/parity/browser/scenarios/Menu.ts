@@ -1,4 +1,19 @@
-import { openViaTrigger, part, staticScenarios, type BrowserScenario } from "./scenario.js";
+import {
+  openViaTrigger,
+  part,
+  staticScenarios,
+  type BrowserScenario,
+  type Step,
+} from "./scenario.js";
+
+const item = (value: string) => `${part("menu", "item")}[data-value="${value}"]`;
+/** Opened with a click, so nothing is highlighted yet, and focus in the menu. */
+const opened: Step[] = [
+  ...openViaTrigger("menu"),
+  { do: "awaitFocus", target: part("menu", "content") },
+];
+const press = (key: string, times = 1): Step[] =>
+  Array.from({ length: times }, () => ({ do: "press", key }) as const);
 
 const scenarios: BrowserScenario[] = [
   // The trigger before anything has happened to it: no `aria-controls` (the
@@ -60,6 +75,52 @@ const scenarios: BrowserScenario[] = [
       { do: "wait", target: `${part("menu", "trigger")}[data-state="closed"]` },
     ],
     regions: ["#mount"],
+  },
+  /**
+   * The arrows stop at the ends rather than wrapping — zag's `loopFocus` is
+   * off for a menu — so three presses down a two-item menu end on the last
+   * item, and three up on the first. A port that wrapped ends on the other.
+   */
+  {
+    component: "Menu",
+    name: "keyboard: ArrowDown stops at the last item",
+    steps: [
+      ...opened,
+      ...press("ArrowDown", 3),
+      { do: "wait", target: `${item("b")}[data-highlighted]` },
+    ],
+    regions: [part("menu", "positioner")],
+  },
+  {
+    component: "Menu",
+    name: "keyboard: ArrowUp stops at the first item",
+    steps: [
+      ...opened,
+      ...press("ArrowUp", 3),
+      { do: "wait", target: `${item("a")}[data-highlighted]` },
+    ],
+    regions: [part("menu", "positioner")],
+  },
+  {
+    component: "Menu",
+    name: "type-ahead: a letter highlights the item it starts",
+    steps: [...opened, ...press("d"), { do: "wait", target: `${item("b")}[data-highlighted]` }],
+    regions: [part("menu", "positioner")],
+  },
+  {
+    component: "Menu",
+    // Mid-search, Space is a search character: "d " matches nothing, so the
+    // highlight stays and the menu stays open, where a Space that chose would
+    // have closed it.
+    name: "type-ahead: Space continues a search in progress",
+    steps: [
+      ...opened,
+      ...press("d"),
+      { do: "wait", target: `${item("b")}[data-highlighted]` },
+      ...press(" "),
+      { do: "wait", target: `${part("menu", "content")}[data-state="open"]` },
+    ],
+    regions: [part("menu", "positioner"), "#mount"],
   },
 ];
 

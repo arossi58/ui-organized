@@ -130,7 +130,12 @@ const reset = machineReset(useEditableContext, (api) => {
       <ArkEditable.EditTrigger as-child>
         <Button intent="ghost" :size="size" type="button">Edit</Button>
       </ArkEditable.EditTrigger>
-      <ArkEditable.SubmitTrigger as-child>
+      <!--
+        Named "Save" by its text. zag labels it "submit", which replaces the name
+        and fails WCAG 2.5.3 (label in name): a voice-control user saying "Save"
+        reached nothing.
+      -->
+      <ArkEditable.SubmitTrigger as-child :aria-label="OMIT_ARIA">
         <Button intent="secondary" :size="size" type="button">Save</Button>
       </ArkEditable.SubmitTrigger>
       <ArkEditable.CancelTrigger as-child>
