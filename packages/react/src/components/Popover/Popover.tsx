@@ -11,7 +11,8 @@ import type {
 } from "./Popover.types.js";
 import "@ui-organized/core/components/Popover/Popover.css";
 import { projectRender } from "../../utils/projectRender.js";
-import { popupControls } from "@ui-organized/core";
+import { closeTriggerLabel, popupControls } from "@ui-organized/core";
+import { watchContentName } from "@ui-organized/core/content-name";
 import {
   useContainedPopoverProps,
   useContainedPositioning,
@@ -127,14 +128,38 @@ export function PopoverDescription({ className, ...props }: PopoverDescriptionPr
   );
 }
 
-/** Closes the popover when activated. Pass `render` to project a custom element. */
+/**
+ * The name a mounted element's content gives it, kept current as it changes.
+ *
+ * Read from the DOM rather than from `children`, because the text can sit in a
+ * projected element or a child component that `children` does not show.
+ */
+function useContentName(ref: React.RefObject<HTMLElement | null>): string | null {
+  const [name, setName] = React.useState<string | null>(null);
+  React.useLayoutEffect(() => (ref.current ? watchContentName(ref.current, setName) : undefined), [ref]);
+  return name;
+}
+
+/**
+ * Closes the popover when activated. Pass `render` to project a custom element.
+ *
+ * Named by its content: Ark's `aria-label="close"` is dropped when the content
+ * names the control (any text, or a labelled icon), and kept as "Close" when it
+ * names nothing (an icon alone). See `closeTriggerLabel`.
+ */
 export function PopoverClose({ render, children, ...props }: PopoverCloseProps) {
+  const ref = React.useRef<HTMLButtonElement>(null);
+  const label = closeTriggerLabel(useContentName(ref));
   if (render) {
     return (
-      <ArkPopover.CloseTrigger asChild {...props}>
+      <ArkPopover.CloseTrigger asChild ref={ref} {...label} {...props}>
         {projectRender(render, children, "PopoverClose")}
       </ArkPopover.CloseTrigger>
     );
   }
-  return <ArkPopover.CloseTrigger {...props}>{children}</ArkPopover.CloseTrigger>;
+  return (
+    <ArkPopover.CloseTrigger ref={ref} {...label} {...props}>
+      {children}
+    </ArkPopover.CloseTrigger>
+  );
 }

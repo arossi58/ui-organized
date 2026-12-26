@@ -99,9 +99,14 @@ function themeDeclarations(dir: string): string[] {
   return declarations;
 }
 
-/** Build a `[data-theme="<name>"] { … }` block from its declarations. */
-function buildThemeBlock(themeName: string, declarations: string[]): string {
-  return `\n[data-theme="${themeName}"] {\n${declarations.join("\n")}\n}\n`;
+/**
+ * Build a `[data-theme="<name>"] { … }` block from its declarations, led by
+ * the mode's `color-scheme` so scrollbars, form controls, autofill and native
+ * date pickers follow the mode instead of staying light in dark mode.
+ */
+function buildThemeBlock(themeName: "dark" | "light", declarations: string[]): string {
+  const body = [`  color-scheme: ${themeName};`, ...declarations];
+  return `\n[data-theme="${themeName}"] {\n${body.join("\n")}\n}\n`;
 }
 
 export async function buildTokens(): Promise<void> {
@@ -159,6 +164,11 @@ export async function buildTokens(): Promise<void> {
     `\n${inverseToneBlock("dark", dark)}\n` +
     `\n${inverseToneBlock("light", light, { unthemedRoot: true })}\n`;
 
+  // The bare :root is dark, so its color-scheme is too. Ahead of the mode
+  // blocks: `[data-theme="light"]` on <html> ties with `:root` on specificity
+  // and has to win on order.
+  const rootScheme = `\n:root {\n  color-scheme: dark;\n}\n`;
+
   // Bare --brand alias (the brand primary). Mode-independent, so it lives on :root.
   const brandBlock = `\n:root {\n  --brand: var(--brand-1400);\n}\n`;
 
@@ -168,5 +178,9 @@ export async function buildTokens(): Promise<void> {
   // Dictionary emits it into the `:root` block above and `definitions/globals.ts`
   // can read the same file. `buildThemeBlock` only reads SEMANTIC_COLOR_FILES, so
   // it stays out of the per-mode blocks where it doesn't belong.
-  appendFileSync(outFile, darkBlock + lightBlock + inverseBlocks + brandBlock, "utf-8");
+  appendFileSync(
+    outFile,
+    rootScheme + darkBlock + lightBlock + inverseBlocks + brandBlock,
+    "utf-8",
+  );
 }

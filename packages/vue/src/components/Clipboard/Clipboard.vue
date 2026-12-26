@@ -2,7 +2,7 @@
 import { computed, useAttrs } from "vue";
 import { Clipboard as ArkClipboard } from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { CONTROL_ICON_SIZE, clipboardStyles } from "@ui-organized/core";
+import { CONTROL_ICON_SIZE, clipboardStyles, clipboardTriggerLabel } from "@ui-organized/core";
 import Button from "../Button/Button.vue";
 import Icon from "../Icon/Icon.vue";
 import type { ClipboardProps } from "./Clipboard.types.js";
@@ -39,6 +39,13 @@ const rootClass = computed(() =>
  */
 const arkValue = computed(() => props.value);
 
+// The trigger's accessible name is its visible label, not Ark's fixed
+// "Copy to clipboard". See `clipboardTriggerLabel`.
+const translations = computed(() => ({
+  triggerLabel: (copied: boolean) =>
+    clipboardTriggerLabel(copied, props.copyLabel, props.copiedLabel),
+}));
+
 // Written here rather than inline: a Vue template expression cannot carry an
 // object type annotation, and the handler's details argument needs one.
 function onStatusChange(details: { copied: boolean }) {
@@ -51,6 +58,7 @@ function onStatusChange(details: { copied: boolean }) {
     :class="rootClass"
     :model-value="arkValue"
     :timeout="timeout"
+    :translations="translations"
     @status-change="onStatusChange"
   >
     <ArkClipboard.Label v-if="label" class="field__label">{{ label }}</ArkClipboard.Label>

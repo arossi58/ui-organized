@@ -1280,6 +1280,86 @@ function press(element: Element | null, key: string, init: KeyboardEventInit = {
   element?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, ...init }));
 }
 
+describe("virtualization needs a cap (#282)", () => {
+  const MANY: Row[] = Array.from({ length: 200 }, (_, i) => ({
+    id: `r${i}`,
+    name: `Person ${i}`,
+    role: i % 2 ? "Admin" : "Engineer",
+    seats: i,
+  }));
+  const bodyRows = (dom: HTMLElement) =>
+    dom.querySelectorAll("tbody tr:not(.data-table__spacer)").length;
+
+  it("renders every row of an uncapped table, with no spacers", () => {
+    const dom = render(
+      <DataTable<Row> label="Team" columns={COLUMNS} data={MANY} getRowId={(row) => row.id} />,
+    );
+    expect(bodyRows(dom)).toBe(200);
+    expect(dom.querySelector(".data-table__spacer")).toBeNull();
+  });
+
+  it("virtualizes once the table has a maxHeight", () => {
+    const dom = render(
+      <DataTable<Row>
+        label="Team"
+        columns={COLUMNS}
+        data={MANY}
+        getRowId={(row) => row.id}
+        maxHeight={320}
+      />,
+    );
+    expect(bodyRows(dom)).toBeLessThan(200);
+  });
+
+  it("counts the viewport part's own maxHeight as a cap", () => {
+    function Composed() {
+      const api = useDataTable<Row>({
+        label: "Team",
+        columns: COLUMNS,
+        data: MANY,
+        getRowId: (row) => row.id,
+      });
+      return (
+        <TableProvider value={api}>
+          <Table>
+            <TableViewport maxHeight={320}>
+              <TableHeader />
+              <TableBody />
+            </TableViewport>
+          </Table>
+        </TableProvider>
+      );
+    }
+    const dom = render(<Composed />);
+    expect(bodyRows(dom)).toBeLessThan(200);
+  });
+
+  it("warns once when `virtual` is asked for with no cap, and not by default", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      render(
+        <DataTable<Row> label="Team" columns={COLUMNS} data={MANY} getRowId={(row) => row.id} />,
+      );
+      expect(warn.mock.calls.filter(([m]) => String(m).includes("`virtual`"))).toHaveLength(0);
+      act(() => root.unmount());
+      container.remove();
+
+      render(
+        <DataTable<Row>
+          label="Team"
+          columns={COLUMNS}
+          data={MANY}
+          getRowId={(row) => row.id}
+          virtual
+        />,
+      );
+      expect(warn.mock.calls.filter(([m]) => String(m).includes("`virtual`"))).toHaveLength(1);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+});
+
 function focusedCell(dom: HTMLElement): string | null {
   return dom.querySelector('[data-cell][tabindex="0"]')?.getAttribute("data-cell") ?? null;
 }

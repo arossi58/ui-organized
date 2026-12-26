@@ -85,6 +85,18 @@ export function makeMembers(count: number): Member[] {
 export const MEMBERS: Member[] = makeMembers(8);
 
 /**
+ * The rows a case asks for: none, the usual eight, or `rowCount` of them.
+ *
+ * `rowCount` is for virtualization, which only starts past 50 rows (#282), so
+ * eight can never reach it. Every fixture reads its data through here, so the
+ * four always agree on the rows.
+ */
+export function membersFor(switches: { noData?: unknown; rowCount?: unknown }): Member[] {
+  if (switches.noData) return [];
+  return typeof switches.rowCount === "number" ? makeMembers(switches.rowCount) : MEMBERS;
+}
+
+/**
  * The column set, as plain data.
  *
  * Deliberately not typed as `TableColumn<Member>`: that type lives in

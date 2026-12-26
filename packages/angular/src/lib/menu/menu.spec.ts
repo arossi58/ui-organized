@@ -1,4 +1,11 @@
-import { Component, ViewChild, provideZonelessChangeDetection, signal } from "@angular/core";
+import {
+  Component,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+  provideZonelessChangeDetection,
+  signal,
+} from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { UioMenu, UioMenuItem, UioMenuSeparator, UioMenuTrigger } from "./menu.js";
@@ -8,7 +15,8 @@ import { UioMenu, UioMenuItem, UioMenuSeparator, UioMenuTrigger } from "./menu.j
  *
  * The parity gate compares one keypress — the first ArrowDown — because that is
  * the cheapest way to make `[data-highlighted]` exist at all. Everything after
- * it is here: wrapping, Home/End, choosing, and the two ways out.
+ * it is here: stopping at the ends, Home/End, type-ahead, choosing, and the two
+ * ways out.
  *
  * ── What these specs cannot bind ────────────────────────────────────────────
  *
@@ -32,6 +40,24 @@ import { UioMenu, UioMenuItem, UioMenuSeparator, UioMenuTrigger } from "./menu.j
 })
 class Host {
   @ViewChild("menu", { static: true }) menu!: UioMenu;
+}
+
+/** Enough items for type-ahead to have choices: two Cs, and a P to disable. */
+@Component({
+  standalone: true,
+  imports: [UioMenu, UioMenuTrigger, UioMenuItem],
+  template: `
+    <button uioMenuTrigger [menu]="menu">Open</button>
+    <uio-menu #menu="uioMenu">
+      <div uioMenuItem>Cut</div>
+      <div uioMenuItem>Copy</div>
+      <div uioMenuItem>Paste</div>
+      <div uioMenuItem>Delete</div>
+    </uio-menu>
+  `,
+})
+class TypeHost {
+  @ViewChildren(UioMenuItem) items!: QueryList<UioMenuItem>;
 }
 
 describe("UioMenu", () => {
@@ -81,11 +107,13 @@ describe("UioMenu", () => {
     expect(items()[1]!.hasAttribute("data-highlighted")).toBe(true);
     expect(items()[0]!.hasAttribute("data-highlighted")).toBe(false);
 
-    // Wraps rather than stopping, which is what a two-item menu makes obvious.
+    // Stops rather than wrapping: zag's loopFocus is off for a menu.
     press("ArrowDown");
+    expect(items()[1]!.hasAttribute("data-highlighted")).toBe(true);
+    press("ArrowUp");
     expect(items()[0]!.hasAttribute("data-highlighted")).toBe(true);
     press("ArrowUp");
-    expect(items()[1]!.hasAttribute("data-highlighted")).toBe(true);
+    expect(items()[0]!.hasAttribute("data-highlighted")).toBe(true);
     fixture.destroy();
   });
 
@@ -234,6 +262,86 @@ describe("UioMenu", () => {
     fixture.detectChanges();
     expect(content()?.getAttribute("data-state")).toBe("open");
     expect(document.querySelectorAll('[data-scope="menu"][data-part="positioner"]').length).toBe(1);
+    fixture.destroy();
+  });
+});
+
+describe("UioMenu type-ahead", () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+  });
+  afterEach(() => TestBed.resetTestingModule());
+
+  const open = (disabled: number[] = []) => {
+    const fixture = TestBed.createComponent(TypeHost);
+    fixture.detectChanges();
+    // `disabled` is initializer-based, which JIT does not bind, so the spec
+    // replaces the signal the item reads — see the note at the top.
+    for (const index of disabled) {
+      (fixture.componentInstance.items.get(index) as unknown as Record<string, unknown>)[
+        "disabled"
+      ] = signal(true);
+    }
+    fixture.nativeElement.querySelector("button").click();
+    fixture.detectChanges();
+    const content = () =>
+      document.querySelector<HTMLElement>('.cdk-overlay-container [data-part="content"]')!;
+    const press = (key: string, init: KeyboardEventInit = {}) => {
+      content().dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, ...init }));
+      fixture.detectChanges();
+    };
+    const highlighted = () =>
+      [...document.querySelectorAll<HTMLElement>('.cdk-overlay-container [data-part="item"]')]
+        .filter((item) => item.hasAttribute("data-highlighted"))
+        .map((item) => item.textContent?.trim());
+    return { fixture, content, press, highlighted };
+  };
+
+  it("highlights the next item starting with a typed letter, and cycles on a repeat", () => {
+    const { fixture, press, highlighted } = open();
+    press("c");
+    expect(highlighted()).toEqual(["Cut"]);
+    // "cc" is a search for "c" again, so it moves on to the next C.
+    press("c");
+    expect(highlighted()).toEqual(["Copy"]);
+    fixture.destroy();
+  });
+
+  it("spells out more of a name, staying on the item while it still matches", () => {
+    const { fixture, press, highlighted } = open();
+    for (const key of "co") press(key);
+    // zag's menu search tries the highlighted item first, so "co" goes from
+    // Cut to Copy, and "cop" stays there.
+    expect(highlighted()).toEqual(["Copy"]);
+    press("p");
+    expect(highlighted()).toEqual(["Copy"]);
+    fixture.destroy();
+  });
+
+  it("never lands on a disabled item", () => {
+    const { fixture, press, highlighted } = open([2]);
+    press("p");
+    expect(highlighted()).toEqual([]);
+    fixture.destroy();
+  });
+
+  it("does not take Alt, Ctrl or Meta with a letter as typing", () => {
+    const { fixture, press, highlighted } = open();
+    press("d", { altKey: true });
+    press("d", { ctrlKey: true });
+    press("d", { metaKey: true });
+    expect(highlighted()).toEqual([]);
+    press("d");
+    expect(highlighted()).toEqual(["Delete"]);
+    fixture.destroy();
+  });
+
+  it("takes Space as part of a search in progress rather than choosing", () => {
+    const { fixture, content, press, highlighted } = open();
+    press("c");
+    press(" ");
+    expect(content().getAttribute("data-state")).toBe("open");
+    expect(highlighted()).toEqual(["Cut"]);
     fixture.destroy();
   });
 });

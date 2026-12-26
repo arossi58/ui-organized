@@ -107,17 +107,21 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { fg: "--color-chart-brand-1", bgs: SURFACE_BEDS, standard: NON_TEXT, high: AA, walk: "fg" },
   { fg: "--color-chart-other", bgs: SURFACE_BEDS, standard: NON_TEXT, high: AA, walk: "fg" },
 
-  // ── High contrast only ──
-  // Text-like colours the standard map leaves to the design (error messages,
-  // the destructive ghost label, status text on its tinted fill).
-  { fg: "--color-status-error-message", bgs: SURFACE_BEDS, standard: null, high: AAA, walk: "fg" },
+  // Error text and the destructive ghost label (Menu's destructive item, the
+  // ghost destructive Button and Chip) are text on the surfaces like any other.
+  // Left to the design, both fell under 4.5:1 in dark mode.
+  { fg: "--color-status-error-message", bgs: SURFACE_BEDS, standard: AA, high: AAA, walk: "fg" },
   {
     fg: "--color-interactive-destructive-default-ghost",
     bgs: SURFACE_BEDS,
-    standard: null,
+    standard: AA,
     high: AAA,
     walk: "fg",
   },
+
+  // ── High contrast only ──
+  // Text-like colours the standard map leaves to the design: status text on
+  // its tinted fill.
   ...status.map(
     (s): ContrastPair => ({
       fg: `--color-status-${s}-content`,

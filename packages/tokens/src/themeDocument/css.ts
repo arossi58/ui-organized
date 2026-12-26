@@ -131,12 +131,35 @@ function setVars(
 
 const declarations = (vars: VarMap): Array<[string, string]> => Object.entries(vars);
 
+/**
+ * `color-scheme` for a block that sets colours: the scheme of the colour mode
+ * `selection` resolves to, so scrollbars, form controls, autofill and the
+ * browser's own date pickers match the page rather than staying light in dark
+ * mode. Nothing for a block without colours, or a mode with no scheme.
+ */
+function schemeFor(
+  model: ThemeModel,
+  categories: readonly TokenCategory[],
+  selection: Selection,
+): Array<[string, string]> {
+  if (!categories.includes("color")) return [];
+  const color = findGroup(model.groups, COLOR_GROUP_ID);
+  if (!color) return [];
+  const scheme = findMode(
+    color,
+    resolveSelection(model.groups, selection)[COLOR_GROUP_ID]!,
+  )?.scheme;
+  return scheme ? [["color-scheme", scheme]] : [];
+}
+
 /** The v1 layout, for a set that depends on a single group. */
 function singleGroupRules(model: ThemeModel, set: DependencySet): CssRule[] {
   const group = findGroup(model.groups, set.groupIds[0]!)!;
   const attr = attributeFor(group.id);
-  const vars = (modeId: string) =>
-    setVars(model, set.categories, set.groupIds, { [group.id]: modeId });
+  const vars = (modeId: string): Array<[string, string]> => [
+    ...schemeFor(model, set.categories, { [group.id]: modeId }),
+    ...declarations(setVars(model, set.categories, set.groupIds, { [group.id]: modeId })),
+  ];
 
   const rules: CssRule[] = [];
   // `:not([data-g])` is what keeps an explicit attribute authoritative. Without
@@ -147,13 +170,13 @@ function singleGroupRules(model: ThemeModel, set: DependencySet): CssRule[] {
     rules.push({
       media: mode.media,
       selectors: [`:root:not([${attr}])`],
-      declarations: declarations(vars(mode.id)),
+      declarations: vars(mode.id),
     });
   }
   for (const mode of group.modes) {
     rules.push({
       selectors: [`[${attr}="${mode.id}"]`],
-      declarations: declarations(vars(mode.id)),
+      declarations: vars(mode.id),
     });
   }
   if (group.id === COLOR_GROUP_ID) rules.push(...inverseRules(model, set, group));
@@ -332,8 +355,10 @@ function restCombinations(model: ThemeModel, groups: readonly ModeGroup[]) {
 /** The layout for a set that varies by several groups. */
 function multiGroupRules(model: ThemeModel, set: DependencySet): CssRule[] {
   const groups = set.groupIds.map((id) => findGroup(model.groups, id)!);
-  const vars = (selection: Selection) =>
-    declarations(setVars(model, set.categories, set.groupIds, selection));
+  const vars = (selection: Selection): Array<[string, string]> => [
+    ...schemeFor(model, set.categories, selection),
+    ...declarations(setVars(model, set.categories, set.groupIds, selection)),
+  ];
 
   const rules: CssRule[] = everyCombination(model.groups, set.groupIds).map((selection) => ({
     selectors: formSelectors(groups, selection, true),
@@ -430,7 +455,10 @@ export function themeCssRules(model: ThemeModel): CssRule[] {
   const rules: CssRule[] = [
     {
       selectors: [":root"],
-      declarations: declarations(varsForSelection(model, defaultSelection(model.groups))),
+      declarations: [
+        ...schemeFor(model, TOKEN_CATEGORIES, defaultSelection(model.groups)),
+        ...declarations(varsForSelection(model, defaultSelection(model.groups))),
+      ],
     },
   ];
   for (const set of dependencySets(model)) {

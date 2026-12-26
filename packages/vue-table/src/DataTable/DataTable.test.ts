@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createApp, h, nextTick, type App } from "vue";
 import { registerIconSet } from "@ui-organized/vue";
 import DataTable from "./DataTable.vue";
@@ -728,5 +728,60 @@ describe("card mode", () => {
     expect(last?.querySelector('input[type="checkbox"]') ?? last).not.toBeNull();
     expect(last?.querySelector('[aria-label^="Actions for"]')).toBeNull();
     expect(controls?.querySelector('[aria-label^="Actions for"]')).not.toBeNull();
+  });
+});
+
+describe("virtualization needs a cap (#282)", () => {
+  const MANY: Row[] = Array.from({ length: 200 }, (_, i) => ({
+    id: `r${i}`,
+    name: `Person ${i}`,
+    role: i % 2 ? "Admin" : "Engineer",
+    seats: i,
+  }));
+  const bodyRows = (dom: HTMLElement) =>
+    dom.querySelectorAll("tbody tr:not(.data-table__spacer)").length;
+
+  async function mount(props: Record<string, unknown>) {
+    const container = document.createElement("div");
+    document.body.append(container);
+    app = createApp({
+      render: () =>
+        h(DataTable as never, {
+          label: "Team",
+          columns: COLUMNS,
+          data: MANY,
+          getRowId: (row: Row) => row.id,
+          ...props,
+        }),
+    });
+    app.mount(container);
+    await nextTick();
+    await nextTick();
+    return container;
+  }
+
+  it("renders every row of an uncapped table, with no spacers", async () => {
+    const dom = await mount({});
+    expect(bodyRows(dom)).toBe(200);
+    expect(dom.querySelector(".data-table__spacer")).toBeNull();
+  });
+
+  it("virtualizes once the table has a maxHeight", async () => {
+    const dom = await mount({ maxHeight: 320 });
+    expect(bodyRows(dom)).toBeLessThan(200);
+  });
+
+  it("warns when `virtual` is asked for with no cap, and not by default", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const capWarnings = () => warn.mock.calls.filter(([m]) => String(m).includes("`virtual`"));
+    try {
+      await mount({});
+      expect(capWarnings()).toHaveLength(0);
+      app?.unmount();
+      await mount({ virtual: true });
+      expect(capWarnings()).toHaveLength(1);
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

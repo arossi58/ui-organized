@@ -1,11 +1,22 @@
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { clsx } from "clsx";
-import { getPageItems, withEllipsisPages, type PageItem } from "@ui-organized/core";
+import {
+  defaultPaginationCompactLabel,
+  fitPagination,
+  getPageItems,
+  withEllipsisPages,
+  type PageItem,
+} from "@ui-organized/core";
 import { Button } from "../Button/index.js";
 import { Menu, MenuTrigger, MenuContent, MenuItem } from "../Menu/index.js";
 import type { PaginationProps } from "./Pagination.types.js";
 import "@ui-organized/core/components/Pagination/Pagination.css";
 import { glyph } from "../../icons/glyph.js";
 import { forwardRefNamed } from "../../utils/forwardRefNamed.js";
+import { useComposedRefs } from "../../utils/composeRefs.js";
+
+/** Layout effects warn during server rendering, where there is nothing to measure. */
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Page links with previous and next. `ref` reaches the `<nav>`. */
 export const Pagination = /* @__PURE__ */ forwardRefNamed<HTMLElement, PaginationProps>(
@@ -18,15 +29,37 @@ export const Pagination = /* @__PURE__ */ forwardRefNamed<HTMLElement, Paginatio
       siblingCount = 1,
       boundaryCount = 1,
       showPrevNext = true,
+      compactLabel = defaultPaginationCompactLabel,
       className,
       ...props
     },
     ref,
   ) {
     const items = withEllipsisPages(getPageItems(page, count, siblingCount, boundaryCount));
+    const navRef = useRef<HTMLElement>(null);
+    const composedRef = useComposedRefs(navRef, ref);
+
+    // Every page number, or the compact form when they do not fit: decided
+    // again after each render, since the page and the count change the row,
+    // and whenever the row's room changes.
+    useIsomorphicLayoutEffect(() => {
+      if (navRef.current) fitPagination(navRef.current);
+    });
+    useIsomorphicLayoutEffect(() => {
+      const nav = navRef.current;
+      if (!nav || typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(() => fitPagination(nav));
+      observer.observe(nav);
+      return () => observer.disconnect();
+    }, []);
 
     return (
-      <nav ref={ref} aria-label="Pagination" className={clsx("pagination", className)} {...props}>
+      <nav
+        ref={composedRef}
+        aria-label="Pagination"
+        className={clsx("pagination", className)}
+        {...props}
+      >
         <ul className="pagination__list">
           {showPrevNext && (
             <li>
@@ -79,6 +112,10 @@ export const Pagination = /* @__PURE__ */ forwardRefNamed<HTMLElement, Paginatio
               )}
             </li>
           ))}
+          {/* Shown only in the compact form, in place of the numbers. */}
+          <li className="pagination__status text-default-body-medium">
+            {compactLabel(page, count)}
+          </li>
           {showPrevNext && (
             <li>
               <Button

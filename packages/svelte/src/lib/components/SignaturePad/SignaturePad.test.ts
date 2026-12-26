@@ -76,6 +76,25 @@ describe("SignaturePad", () => {
     expect(drawn.container.querySelector("button")!.hasAttribute("hidden")).toBe(false);
   });
 
+  /**
+   * WCAG 2.5.3, label in name. zag labels the trigger "clear signature", which
+   * replaces the name its text gives it; that held only while the text was the
+   * default "Clear". The other three libraries pin the same cases.
+   */
+  it("names the clear trigger by its label, or keeps zag's name when it has none", () => {
+    const labelled = render(SignaturePad, {
+      props: { defaultPaths: PATHS, clearLabel: "Start over" },
+    });
+    const trigger = labelled.container.querySelector("button")!;
+    expect(trigger.textContent?.trim()).toBe("Start over");
+    expect(trigger.hasAttribute("aria-label")).toBe(false);
+
+    const iconOnly = render(SignaturePad, { props: { defaultPaths: PATHS, clearLabel: "" } });
+    expect(iconOnly.container.querySelector("button")!.getAttribute("aria-label")).toBe(
+      "clear signature",
+    );
+  });
+
   it("submits the strokes as the hidden input's value", () => {
     const { container } = render(SignaturePad, { props: { defaultPaths: PATHS, name: "sig" } });
     const input = container.querySelector("input")!;

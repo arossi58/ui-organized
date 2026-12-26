@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T17:14:22.678Z",
+  "generatedAt": "2026-12-26T04:55:11.485Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts::ActivityFeed": "sha256:4352ce3473bec7c4",
@@ -183,7 +183,7 @@
     "packages/react-blocks/src/components/OnboardingChecklist/OnboardingChecklist.types.ts::OnboardingChecklist": "sha256:132965af6a7c7ed1",
     "packages/react/src/components/PageHeader/PageHeader.types.ts::PageHeader": "sha256:a0a571d42ff635a8",
     "packages/react-blocks/src/components/PageLoader/PageLoader.types.ts::PageLoader": "sha256:c3c90f8e12a0fcef",
-    "packages/react/src/components/Pagination/Pagination.types.ts::Pagination": "sha256:3db469cd143dd0c1",
+    "packages/react/src/components/Pagination/Pagination.types.ts::Pagination": "sha256:2c8cd44e446e908b",
     "packages/react/src/components/PasswordInput/PasswordInput.types.ts::PasswordInput": "sha256:c14424eb19ef5d89",
     "packages/react/src/components/PinInput/PinInput.types.ts::PinInput": "sha256:7bb9543b95a35aa0",
     "packages/react/src/components/Popover/Popover.types.ts::Popover": "sha256:a93ae00228c7bad7",
@@ -6086,7 +6086,7 @@
         "name": "maxHeight",
         "type": "number | string",
         "required": false,
-        "description": "Caps the scroll viewport."
+        "description": "Caps the scroll viewport, so the rows scroll inside it, and lets the table virtualize."
       },
       {
         "name": "onEdit",
@@ -6181,7 +6181,7 @@
         "name": "virtual",
         "type": "boolean | VirtualConfig",
         "required": false,
-        "description": "Row virtualization."
+        "description": "Row virtualization: on by default above 50 rows, for a table with a `maxHeight`."
       }
     ],
     "packages/react/src/components/DateInput/DateInput.types.ts::DateInput": [
@@ -13534,6 +13534,12 @@
         "required": false,
         "defaultValue": "1",
         "description": "Pages always shown at the start and end."
+      },
+      {
+        "name": "compactLabel",
+        "type": "(page: number, count: number) => string",
+        "required": false,
+        "description": "The text shown between the previous and next controls when the row is too narrow for every page number, which it replaces: \"Page 3 of 9\" unless set."
       },
       {
         "name": "count",

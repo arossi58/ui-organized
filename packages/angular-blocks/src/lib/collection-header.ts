@@ -64,6 +64,10 @@ export class UioCollectionHeaderFeatured {}
  */
 @Component({
   selector: "[uioCollectionHeader]",
+  host: {
+    // `align` is an input; left as an attribute it right-aligns a div's text (#293).
+    "[attr.align]": "null",
+  },
   standalone: true,
   imports: [BlockHeading, UioSearchInput, UioSectionHeaderActions, UioTabs],
   template: `

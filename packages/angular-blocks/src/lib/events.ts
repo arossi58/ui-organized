@@ -68,6 +68,10 @@ interface EventEntry {
  */
 @Component({
   selector: "[uioEvents]",
+  host: {
+    // `align` is an input; left as an attribute it right-aligns a div's text (#293).
+    "[attr.align]": "null",
+  },
   standalone: true,
   imports: [
     BlockHeading,

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Clipboard as ArkClipboard } from "@ark-ui/svelte";
   import { clsx } from "clsx";
-  import { CONTROL_ICON_SIZE, clipboardStyles } from "@ui-organized/core";
+  import { CONTROL_ICON_SIZE, clipboardStyles, clipboardTriggerLabel } from "@ui-organized/core";
   import Button from "../Button/Button.svelte";
   import Icon from "../Icon/Icon.svelte";
   import type { ClipboardProps } from "./Clipboard.types.js";
@@ -24,12 +24,18 @@
   }: ClipboardProps = $props();
 
   const iconSize = $derived(CONTROL_ICON_SIZE[size]);
+  // The trigger's accessible name is its visible label, not Ark's fixed
+  // "Copy to clipboard". See `clipboardTriggerLabel`.
+  const translations = $derived({
+    triggerLabel: (copied: boolean) => clipboardTriggerLabel(copied, copyLabel, copiedLabel),
+  });
 </script>
 
 <ArkClipboard.Root
   class={clsx(clipboardStyles({ size, variant }), className)}
   {value}
   {timeout}
+  {translations}
   onStatusChange={onStatusChange && ((details) => onStatusChange(details.copied))}
 >
   {#if label}

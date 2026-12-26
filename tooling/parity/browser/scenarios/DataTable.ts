@@ -123,7 +123,55 @@ const scenarios: BrowserScenario[] = [
   // Each of these needs a viewport with a width, which is the whole reason they
   // are here rather than in the SSR case.
   table("default", {}),
-  table("virtualized", { virtual: true, maxHeight: 320 }),
+  // Eight rows never reach the virtualizer, which starts past 50. The scenario
+  // keeps its name; `rowCount` is what makes it mean it, and the wait on the
+  // bottom spacer is what says a window was rendered rather than every row.
+  table("virtualized", { rowCount: 200, virtual: true, maxHeight: 320 }, [
+    { do: "wait", target: `${ROW} ~ .data-table__spacer` },
+  ]),
+  // Past the threshold with no cap: every row renders, plainly, in all four
+  // (#282). Svelte threw here before #279, so this is also its regression test.
+  {
+    ...table("long but uncapped", { rowCount: 60 }),
+    hidden: [".data-table__spacer"],
+  },
+  {
+    component: "DataTable",
+    // The window moves with the scroll offset, and the spacers with it.
+    name: "virtualized and scrolled",
+    props: { rowCount: 200, maxHeight: 320 },
+    steps: [
+      { do: "scroll", target: ".data-table__viewport", top: 3000 },
+      { do: "wait", target: `${ROW}[data-index="70"]` },
+      // Rows above the window gone, a spacer standing in for them.
+      { do: "wait", target: ".data-table__body .data-table__spacer + .data-table__row" },
+    ],
+    regions: REGIONS,
+  },
+  {
+    component: "DataTable",
+    /**
+     * The row holding focus stays rendered while it is scrolled away (#285).
+     *
+     * Unmounting it would drop focus on the page, and the next key would go
+     * nowhere. The kept row sits above a spacer that stands in for the rows
+     * between it and the window, so nothing else moves.
+     */
+    name: "focus survives scrolling its row away",
+    props: { rowCount: 200, maxHeight: 320, selection: "multiple" },
+    steps: [
+      { do: "focus", target: CURSOR },
+      { do: "press", key: "ArrowRight" },
+      { do: "wait", target: `.data-table [data-cell="0:1"][tabindex="0"]` },
+      { do: "scroll", target: ".data-table__viewport", top: 3000 },
+      { do: "wait", target: `${ROW}[data-index="70"]` },
+      // Row 0 kept, and the hole between it and the window filled.
+      { do: "wait", target: `${ROW}[data-index="0"] + .data-table__spacer` },
+      { do: "awaitFocus", target: `.data-table [data-cell="0:1"]` },
+    ],
+    regions: REGIONS,
+    exclude: SELECTION_NOISE,
+  },
   // Columns wider than any viewport, so the scroll controls appear because there
   // is genuinely somewhere to scroll to. Their being `hidden` in the `default`
   // case above is the other half of the assertion: a control that renders

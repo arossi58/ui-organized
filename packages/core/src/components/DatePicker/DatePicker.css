@@ -86,13 +86,19 @@
   background-color: var(--color-interactive-ui-hover);
 }
 
-/* ─── Trigger ─────────────────────────────────────────────────────────────── */
+/* ─── Trigger ─────────────────────────────────────────────────────────────────
+   Never under 24px square, the minimum pointer target (WCAG 2.5.8), whatever
+   the icon: at sm its 14px icon and padding came to 22. A pointer-accuracy
+   constant, not a spacing step: re-basing the scale must not shrink a target. */
 
 .date-picker__trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  box-sizing: border-box;
+  min-inline-size: 24px;
+  min-block-size: 24px;
   padding: var(--spacing-space-01);
   background: none;
   border: none;

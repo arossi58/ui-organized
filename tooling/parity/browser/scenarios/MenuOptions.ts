@@ -48,6 +48,22 @@ const scenarios: BrowserScenario[] = [
     // Same reasoning as the checkbox case above.
     regions: ["#mount"],
   },
+  {
+    component: "MenuOptions",
+    /**
+     * Type-ahead over option items, which Ark finds by `data-valuetext` (their
+     * value) before their text. "d" passes the checkbox items and lands on the
+     * radio item whose value is `desc`.
+     */
+    name: "type-ahead: a letter highlights an option item",
+    steps: [
+      ...openViaTrigger("menu"),
+      { do: "awaitFocus", target: part("menu", "content") },
+      { do: "press", key: "d" },
+      { do: "wait", target: `${part("menu", "item")}[data-value="desc"][data-highlighted]` },
+    ],
+    regions: [part("menu", "positioner")],
+  },
 ];
 
 export default scenarios;

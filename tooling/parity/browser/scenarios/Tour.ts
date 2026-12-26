@@ -60,6 +60,14 @@ const scenarios: BrowserScenario[] = [
   // row is Back and Done, a primary dismiss action, so the tour can be
   // finished from its own buttons; it used to end on a disabled Next.
   tour("first step", { steps, stepId: "one" }),
+  /**
+   * Where focus starts. zag's focus trap takes the first tabbable control, the
+   * close button; Angular focused the card itself, outline and all (#291).
+   */
+  {
+    ...tour("first step: focus starts on the close button", { steps, stepId: "one" }),
+    steps: [{ do: "awaitFocus", target: part("tour", "close-trigger") }],
+  },
   tour("middle step", { steps, stepId: "two" }),
   tour("last step", { steps, stepId: "three" }),
   tour("done label", { steps, stepId: "three", doneLabel: "Finish" }),

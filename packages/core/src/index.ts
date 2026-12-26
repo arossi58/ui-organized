@@ -11,7 +11,7 @@
 export { CONTROL_ICON_SIZE, CONTROL_TEXT_CLASS } from "./controlSize.js";
 export type { ControlSize } from "./controlSize.js";
 
-export { OMIT_ARIA, popupControls } from "./aria.js";
+export { OMIT_ARIA, clipboardTriggerLabel, closeTriggerLabel, popupControls } from "./aria.js";
 
 export { initials } from "./initials.js";
 
@@ -65,8 +65,16 @@ export type {
   ColorTextField,
 } from "./color/notation.js";
 
-export { getPageItems, range, withEllipsisPages } from "./pagination.js";
-export type { Ellipsis, PageItem } from "./pagination.js";
+export {
+  defaultPaginationCompactLabel,
+  fitPagination,
+  getPageItems,
+  PAGINATION_COMPACT_ATTRIBUTE,
+  PAGINATION_FULL_WIDTH_PROPERTY,
+  range,
+  withEllipsisPages,
+} from "./pagination.js";
+export type { Ellipsis, PageItem, PaginationListLike, PaginationRootLike } from "./pagination.js";
 
 export {
   addDays,
@@ -286,6 +294,8 @@ export { attachmentStyles, formatFileSize, clampProgress } from "./components/At
 export type { AttachmentVariants, AttachmentStatus } from "./components/Attachment/Attachment.styles.js";
 export { fitTagCount, measureTagRow, TAG_MORE_WIDTH } from "./tagOverflow.js";
 export type { TagRowLike } from "./tagOverflow.js";
+export { followCurrentStep, scrollCurrentStepIntoView, STEPS_FOCUS_ROOM } from "./stepsScroll.js";
+export type { StepsListLike, StepsRootLike } from "./stepsScroll.js";
 export { detectPlatform, formatKey, hotkeyKeys, parseHotkey, matchesHotkey, isTextEntry } from "./keys.js";
 export type { KeyPlatform, KeyLabel, Hotkey, KeyEventLike, NavigatorLike } from "./keys.js";
 export {
@@ -298,6 +308,14 @@ export {
   localeForDirection,
 } from "./direction.js";
 export type { Direction } from "./direction.js";
+export {
+  TYPEAHEAD_TIMEOUT,
+  createTypeaheadState,
+  isTypingAhead,
+  isTypeaheadKey,
+  typeahead,
+} from "./typeahead.js";
+export type { TypeaheadState, TypeaheadKeyEvent, TypeaheadOptions } from "./typeahead.js";
 export { createContains } from "./contains.js";
 export { kbdStyles, kbdLabels } from "./components/Kbd/Kbd.styles.js";
 export type { KbdVariants, KbdPlatform } from "./components/Kbd/Kbd.styles.js";

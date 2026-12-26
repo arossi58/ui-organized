@@ -91,7 +91,11 @@ export class UioBubbleReactions {}
       <ng-content />
     </div>
   `,
-  host: { "[class]": "hostClass()" },
+  host: {
+    // `align` is an input; left as an attribute it right-aligns a div's text (#293).
+    "[attr.align]": "null",
+    "[class]": "hostClass()",
+  },
   providers: [{ provide: UioMessageAlignSource, useExisting: forwardRef(() => UioMessageGroup) }],
 })
 export class UioMessageGroup implements UioMessageAlignSource {
@@ -124,7 +128,11 @@ export class UioMessageGroup implements UioMessageAlignSource {
       <ng-content select="[uioMessageFooter]" />
     </div>
   `,
-  host: { "[class]": "hostClass()" },
+  host: {
+    // `align` is an input; left as an attribute it right-aligns a div's text (#293).
+    "[attr.align]": "null",
+    "[class]": "hostClass()",
+  },
   providers: [{ provide: UioMessageAlignSource, useExisting: forwardRef(() => UioMessage) }],
 })
 export class UioMessage implements UioMessageAlignSource {
@@ -151,7 +159,11 @@ export class UioMessage implements UioMessageAlignSource {
     <div [class]="contentClass"><ng-content /></div>
     <ng-content select="[uioBubbleReactions]" />
   `,
-  host: { "[class]": "hostClass()" },
+  host: {
+    // `align` is an input; left as an attribute it right-aligns a div's text (#293).
+    "[attr.align]": "null",
+    "[class]": "hostClass()",
+  },
 })
 export class UioBubble {
   /**

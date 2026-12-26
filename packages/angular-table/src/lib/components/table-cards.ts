@@ -1,9 +1,24 @@
-import { Component, ElementRef, computed, effect, inject, input, viewChild } from "@angular/core";
+import {
+  Component,
+  ElementRef,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+  viewChild,
+} from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { FlexRender } from "@tanstack/angular-table";
 import { UioCheckbox } from "@ui-organized/angular";
-import { cardFieldOrder, type RowData, type TableRowModel } from "@ui-organized/table-core";
+import {
+  cardFieldOrder,
+  hasHeightCap,
+  type RowData,
+  type TableRowModel,
+} from "@ui-organized/table-core";
 import { injectDataTable } from "../core/table-context.js";
+import { warnVirtualWithoutCap } from "../core/virtual-cap-warning.js";
 import { UioTableRowActions } from "./table-row-actions.js";
 import { UioTableEmpty } from "./table-states.js";
 
@@ -176,6 +191,14 @@ export class UioTableCard<T extends RowData> {
           ></li>
         }
         @for (entry of table.renderRows(); track entry.row.id) {
+          <!-- The hole before a focused card kept rendered off screen (#285). -->
+          @if (entry.gapBefore > 0) {
+            <li
+              class="data-table__card-spacer"
+              aria-hidden="true"
+              [style.height.px]="entry.gapBefore"
+            ></li>
+          }
           <li uioTableCard [row]="entry.row" [index]="entry.index" [fieldOrder]="fieldOrder()"></li>
         }
         @if (spacers().bottom > 0) {
@@ -211,5 +234,12 @@ export class UioTableCards {
       this.table.viewportRef.set(element);
       onCleanup(() => this.table.viewportRef.set(null));
     });
+    afterNextRender(() =>
+      warnVirtualWithoutCap(
+        this.table.virtual.virtualizer,
+        this.table.options.virtual,
+        hasHeightCap(this.table.options.maxHeight),
+      ),
+    );
   }
 }

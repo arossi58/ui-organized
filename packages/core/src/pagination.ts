@@ -72,4 +72,73 @@ export function withEllipsisPages(items: (number | "ellipsis")[]): PageItem[] {
   });
 }
 
-/** Numbered page navigation with previous/next controls. */
+/**
+ * The text a pagination row shows between its previous and next controls when
+ * it is too narrow for every page number: "Page 3 of 9". Each library's
+ * `compactLabel` prop replaces it, to translate it.
+ */
+export const defaultPaginationCompactLabel = (page: number, count: number): string =>
+  `Page ${page} of ${count}`;
+
+/** The attribute that switches a pagination row to its compact form. */
+export const PAGINATION_COMPACT_ATTRIBUTE = "data-compact";
+
+/**
+ * The custom property that holds the full row's width while it is compact, so
+ * the compact row still asks a content-sized parent (a flex row, an `auto`
+ * grid column) for the room the full row needs, and switches back once the
+ * parent has it.
+ */
+export const PAGINATION_FULL_WIDTH_PROPERTY = "--pagination-full-width";
+
+/** The little of a DOM element `fitPagination` reads; core is built without the DOM lib. */
+export interface PaginationRootLike {
+  getAttribute(name: string): string | null;
+  setAttribute(name: string, value: string): void;
+  removeAttribute(name: string): void;
+  style: { setProperty(name: string, value: string): void; removeProperty(name: string): string };
+  querySelector(selector: string): PaginationListLike | null;
+}
+
+export interface PaginationListLike {
+  clientWidth: number;
+  querySelectorAll(
+    selector: string,
+  ): ArrayLike<{ getBoundingClientRect(): { left: number; right: number; width: number } }>;
+}
+
+/**
+ * Show every page number if they fit on the row's one line, and the compact
+ * form (previous, "Page 3 of 9", next) if they do not.
+ *
+ * Every page number is put back and measured first, so a call after the page,
+ * the count or the room changed decides afresh; it is all one synchronous
+ * layout, so nothing is painted in between. The full row's width is the span of
+ * its items, gaps included, which reads the same under `dir="rtl"`. With no
+ * layout to read (server rendering, jsdom) it does nothing, so the first render
+ * is the full row everywhere.
+ */
+export function fitPagination(root: PaginationRootLike): void {
+  const list = root.querySelector(".pagination__list");
+  if (!list) return;
+  if (root.getAttribute(PAGINATION_COMPACT_ATTRIBUTE) !== null) {
+    root.removeAttribute(PAGINATION_COMPACT_ATTRIBUTE);
+  }
+  const available = list.clientWidth;
+  if (!available) return;
+  let start = Infinity;
+  let end = -Infinity;
+  for (const item of Array.from(list.querySelectorAll(":scope > li"))) {
+    const box = item.getBoundingClientRect();
+    if (!box.width) continue;
+    start = Math.min(start, box.left);
+    end = Math.max(end, box.right);
+  }
+  const full = end - start;
+  if (full > available + 0.5) {
+    root.style.setProperty(PAGINATION_FULL_WIDTH_PROPERTY, `${Math.ceil(full)}px`);
+    root.setAttribute(PAGINATION_COMPACT_ATTRIBUTE, "");
+  } else {
+    root.style.removeProperty(PAGINATION_FULL_WIDTH_PROPERTY);
+  }
+}

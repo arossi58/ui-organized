@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import type * as React from "react";
 import { clsx } from "clsx";
 import { flexRender, type RowData } from "@tanstack/react-table";
@@ -17,6 +17,7 @@ import {
   getSpacerProps,
   getTableProps,
   getViewportProps,
+  hasHeightCap,
   metaOf,
   resizeKeyDown,
   tableDirection,
@@ -25,6 +26,7 @@ import {
   type TableInstance,
 } from "@ui-organized/table-core";
 import { useTableContext } from "../../core/TableContext.js";
+import { useVirtualCapWarning } from "../../core/virtualCapWarning.js";
 import { TableSelectionFooter } from "../TableSelectionFooter/index.js";
 import { reactProps } from "../../core/props.js";
 import { TableEmpty, TableError, TableLoading } from "../TableStates/index.js";
@@ -85,6 +87,14 @@ export function TableViewport({ children, className, maxHeight }: TableViewportP
   const viewport = getViewportProps(chrome);
   const tableProps = getTableProps(chrome);
   const cap = maxHeight ?? api.options.maxHeight;
+  // This part's own `maxHeight` is a cap too, but the table decides whether to
+  // virtualize before any part renders, so the part reports it (#282).
+  const { setViewportCap } = api.virtual;
+  useLayoutEffect(() => {
+    setViewportCap(maxHeight);
+    return () => setViewportCap(undefined);
+  }, [maxHeight, setViewportCap]);
+  useVirtualCapWarning(api.virtual.virtualizer, api.options.virtual, hasHeightCap(cap));
 
   return (
     <div
@@ -459,7 +469,13 @@ export function TableBody({ children }: TableBodyProps) {
   return (
     <tbody className="data-table__body">
       {spacers.top > 0 && <Spacer height={spacers.top} colCount={chrome.colCount} />}
-      {renderRows.map(({ row, index, absoluteIndex }) => (
+      {renderRows.flatMap(({ row, index, absoluteIndex, gapBefore }) => [
+        // The hole between a focused row kept rendered off screen and the rows
+        // on screen (#285). A sibling, not a wrapper, so every row keeps its key
+        // at the same level and nothing remounts when the hole opens.
+        ...(gapBefore > 0
+          ? [<Spacer key={`gap:${row.id}`} height={gapBefore} colCount={chrome.colCount} />]
+          : []),
         <TableRow
           key={row.id}
           row={row}
@@ -484,8 +500,8 @@ export function TableBody({ children }: TableBodyProps) {
           onActivate={api.activate}
           onStartEdit={edit.start}
           measureElement={virtual.enabled ? virtual.virtualizer.measureElement : undefined}
-        />
-      ))}
+        />,
+      ])}
       {spacers.bottom > 0 && <Spacer height={spacers.bottom} colCount={chrome.colCount} />}
     </tbody>
   );

@@ -321,10 +321,16 @@ export type { ColumnLayout, ColumnLayoutInput } from "./layout.js";
 // ─── Virtualization ──────────────────────────────────────────────────────────
 export {
   estimateRowHeight,
+  focusedRowIndex,
+  gapsBefore,
+  hasHeightCap,
   isNearEnd,
   overscanFor,
+  rangeWithKept,
   shouldVirtualize,
   spacerHeights,
+  virtualWithoutCap,
+  virtualWithoutCapMessage,
 } from "./virtual.js";
 export type { ScrollPosition, VirtualConfig } from "./virtual.js";
 
