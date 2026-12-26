@@ -3,6 +3,9 @@
 .accordion {
   display: flex;
   flex-direction: column;
+  /* The bordered variant's 1px border sits inside the 100%, with or without a
+     page reset (#230). */
+  box-sizing: border-box;
   width: 100%;
 }
 
@@ -47,6 +50,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-space-03);
+  box-sizing: border-box;
   width: 100%;
   background: none;
   border: none;

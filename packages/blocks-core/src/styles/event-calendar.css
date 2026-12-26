@@ -366,6 +366,7 @@
 /* ─── month ────────────────────────────────────────────────────────────── */
 
 .block-event-calendar__month {
+  box-sizing: border-box;
   inline-size: 100%;
   table-layout: fixed;
   border-collapse: separate;
@@ -427,6 +428,7 @@
 
 .block-event-calendar__more {
   display: block;
+  box-sizing: border-box;
   max-inline-size: 100%;
   margin: var(--spacing-space-005) 0 0;
   padding: 0 var(--spacing-space-01);

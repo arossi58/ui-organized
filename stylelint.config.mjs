@@ -18,6 +18,8 @@
 export default {
   ignoreFiles: ["**/node_modules/**", "**/dist/**", "**/storybook-static/**"],
 
+  plugins: ["./scripts/quality/stylelint-box-sizing.mjs"],
+
   rules: {
     // ── Colours must come from tokens ────────────────────────────────────────
     // A literal hex in a component stylesheet is a value no theme can reach.
@@ -81,6 +83,12 @@ export default {
     // (base.css restoring `[hidden]`), and it is annotated; anything else should
     // have to justify itself in review rather than be silently normal.
     "declaration-no-important": [true, { severity: "warning" }],
+
+    // ── Say which box a size measures ────────────────────────────────────────
+    // A part with a width (or height) and a border or padding on that axis
+    // declares `box-sizing`, or it is 2px too wide in any page without a
+    // global reset (#230). See scripts/quality/stylelint-box-sizing.mjs.
+    "ui-organized/box-sizing-explicit": true,
   },
 
   overrides: [

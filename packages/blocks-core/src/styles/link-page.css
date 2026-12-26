@@ -119,6 +119,7 @@
    hold over Button's own height in either import order. */
 .block-link-page .block-link-page__link {
   gap: var(--spacing-space-03);
+  box-sizing: border-box;
   inline-size: 100%;
   block-size: auto;
   min-block-size: calc(var(--control-height-lg) + var(--spacing-space-02));

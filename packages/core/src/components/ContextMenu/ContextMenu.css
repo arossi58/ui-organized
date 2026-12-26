@@ -5,6 +5,7 @@
      writes an inline `z-index: var(--z-index)` onto the positioner and fills
      that variable by reading *this* rule. See tokens/definitions/globals.ts. */
   z-index: var(--z-index-popover, 1200);
+  box-sizing: border-box;
   min-width: 180px;
   padding: var(--spacing-space-01);
   background-color: var(--color-surface-primary);

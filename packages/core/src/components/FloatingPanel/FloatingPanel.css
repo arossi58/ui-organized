@@ -12,6 +12,10 @@
   /* Stacking belongs on the content, matching every other overlay in the
      package even though zag would not overwrite a rule on the positioner here. */
   z-index: var(--z-index-popover, 1200);
+  /* zag sizes the panel with `width: var(--width)` and `height: var(--height)`,
+     the size it drags and resizes by; the border sits inside that, with or
+     without a page reset (#230). */
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -64,6 +68,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-space-02);
+  box-sizing: border-box;
   width: 100%;
   padding: var(--spacing-space-02) var(--spacing-space-03);
   background: none;

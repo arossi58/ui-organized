@@ -55,6 +55,8 @@
 /* ─── Radio control (the circle) ──────────────────────────────────────────── */
 
 .radio-item__control {
+  /* 18px is the whole circle, its 2px border included, as Checkbox's box is. */
+  box-sizing: border-box;
   width: 18px;
   height: 18px;
   flex-shrink: 0;

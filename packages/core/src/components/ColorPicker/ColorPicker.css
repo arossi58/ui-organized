@@ -435,6 +435,7 @@
 
 .color-picker__swatch {
   display: block;
+  box-sizing: border-box;
   width: var(--spacing-space-05);
   height: var(--spacing-space-05);
   border-radius: var(--radius-checkbox);
