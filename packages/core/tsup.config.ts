@@ -11,6 +11,8 @@ import { defineConfig } from "tsup";
  * DOM, and the libraries import each by subpath:
  *
  * - `focus-modality`: pointer vs keyboard, for the text fields' focus state.
+ * - `inline-scroll`: the sideways scrolling, with a button at each end, of a
+ *   row too wide for its frame (Tabs).
  * - `chat`: the chat components' stick-to-bottom scrolling and auto-growing
  *   textarea.
  * - `content-name`: the name a close control's content gives it.
@@ -31,6 +33,7 @@ export default defineConfig((options) => ({
     index: "src/index.ts",
     contract: "src/contract.ts",
     "focus-modality": "src/focusModality.ts",
+    "inline-scroll": "src/inlineScroll.ts",
     chat: "src/chat.ts",
     "content-name": "src/contentName.ts",
     styles: "src/styles.ts",
@@ -41,6 +44,7 @@ export default defineConfig((options) => ({
       index: "src/index.ts",
       contract: "src/contract.ts",
       "focus-modality": "src/focusModality.ts",
+      "inline-scroll": "src/inlineScroll.ts",
       chat: "src/chat.ts",
       "content-name": "src/contentName.ts",
     },
