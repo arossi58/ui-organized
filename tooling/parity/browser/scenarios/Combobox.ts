@@ -1,4 +1,4 @@
-import { FRUIT, part, type BrowserScenario } from "./scenario.js";
+import { FRUIT, part, type BrowserScenario, type FormScenario } from "./scenario.js";
 
 /**
  * The field chrome, and then the popup.
@@ -164,3 +164,82 @@ scenarios.push(
 );
 
 export default scenarios;
+
+const INPUT = part("combobox", "input");
+/** Type text that is no option into a Combobox, then leave it, by `leave`'s keys. */
+const leftWithText = (leave: string[]) => [
+  { do: "click" as const, target: INPUT },
+  { do: "press" as const, key: "ControlOrMeta+a" },
+  { do: "type" as const, text: "nowhere" },
+  ...leave.map((key) => ({ do: "press" as const, key })),
+];
+
+/**
+ * What a Combobox sends. Text that is not an option never is (#325): leaving
+ * the box puts the chosen option's label back, or empties it when nothing is
+ * chosen, however you leave. In multiple mode each value is its own entry, and
+ * `disabled` and `required` hold there too.
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "Combobox",
+    name: "free text, then Tab",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", defaultValue: "a" },
+    steps: leftWithText(["Tab"]),
+    expect: { entries: [["fruit", "Apple"]], shows: [{ selector: INPUT, value: "Apple" }] },
+  },
+  {
+    component: "Combobox",
+    name: "free text, then Escape and Tab",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", defaultValue: "a" },
+    steps: leftWithText(["Escape", "Tab"]),
+    expect: { entries: [["fruit", "Apple"]], shows: [{ selector: INPUT, value: "Apple" }] },
+  },
+  {
+    component: "Combobox",
+    name: "free text with nothing chosen, then Escape and Tab",
+    props: { options: FRUIT, label: "Fruit", name: "fruit" },
+    steps: leftWithText(["Escape", "Tab"]),
+    expect: { entries: [["fruit", ""]], shows: [{ selector: INPUT, value: "" }] },
+  },
+  {
+    component: "Combobox",
+    name: "multiple, two chosen",
+    props: { ...MULTI, defaultValue: ["a", "b"] },
+    steps: [],
+    expect: {
+      entries: [
+        ["fruit", "a"],
+        ["fruit", "b"],
+      ],
+    },
+  },
+  {
+    component: "Combobox",
+    name: "multiple, disabled",
+    props: { ...MULTI, defaultValue: ["a", "b"], disabled: true },
+    steps: [],
+    expect: { entries: [] },
+  },
+  {
+    component: "Combobox",
+    name: "multiple, required and empty, submitted",
+    props: { ...MULTI, required: true },
+    steps: [{ do: "submit" }],
+    expect: { entries: [], valid: false, submitted: 0, reportable: true },
+  },
+  {
+    component: "Combobox",
+    name: "multiple, required with one chosen, submitted",
+    props: { ...MULTI, required: true, defaultValue: ["a"] },
+    steps: [{ do: "submit" }],
+    expect: { entries: [["fruit", "a"]], valid: true, submitted: 1 },
+  },
+  {
+    component: "Combobox",
+    name: "multiple, a query left in the box",
+    props: { ...MULTI, defaultValue: ["a"] },
+    steps: leftWithText(["Escape", "Tab"]),
+    expect: { entries: [["fruit", "a"]], shows: [{ selector: INPUT, value: "" }] },
+  },
+];

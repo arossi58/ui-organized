@@ -1,4 +1,4 @@
-import { part, staticScenarios, type BrowserScenario } from "./scenario.js";
+import { part, staticScenarios, type BrowserScenario, type FormScenario } from "./scenario.js";
 
 /**
  * A circular dial, its markers and the readout beside its caption.
@@ -135,3 +135,21 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+/** An AngleSlider sends its value under its name, and nothing at all while disabled (#323). */
+export const forms: FormScenario[] = [
+  {
+    component: "AngleSlider",
+    name: "named",
+    props: { label: "Angle", name: "angle", defaultValue: 90 },
+    steps: [],
+    expect: { entries: [["angle", "90"]] },
+  },
+  {
+    component: "AngleSlider",
+    name: "disabled",
+    props: { label: "Angle", name: "angle", defaultValue: 90, disabled: true },
+    steps: [],
+    expect: { entries: [] },
+  },
+];

@@ -228,6 +228,7 @@ function roundToStepPrecision(value: number, step: number): number {
                 [id]="sliderPartId('input:0')"
                 [attr.name]="name()"
                 [value]="sliderValue()"
+                [disabled]="disabled()"
               />
             </div>
           </div>

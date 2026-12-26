@@ -29,12 +29,21 @@
   // separate prop, so the facade's boolean is translated at the boundary — and
   // back again in the callback, where only a true `true` counts as checked.
   const arkChecked = $derived(indeterminate ? "indeterminate" : kept.current);
+
+  // Bound, not passed: Ark's root writes a click back into its own `checked`,
+  // and a plain prop it has written stays written until the value passed in
+  // changes. While `indeterminate` holds, `arkChecked` never does, so one click
+  // left the box checked under a page that still said indeterminate (#308).
+  // Bound, the write lands here and is dropped; the callback below keeps the
+  // state, and the root reads `arkChecked` again, as React's does.
+  const readChecked = () => arkChecked;
+  const dropWrite = () => {};
 </script>
 
 <!-- Ark's Checkbox.Root *is* the <label>. -->
 <ArkCheckbox.Root
   class={clsx("checkbox", disabled && "checkbox--disabled", className)}
-  checked={arkChecked}
+  bind:checked={readChecked, dropWrite}
   {defaultChecked}
   onCheckedChange={(details) => {
     kept.current = details.checked === true;

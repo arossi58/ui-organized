@@ -112,5 +112,6 @@
   {#if isInvalid && errorMessage}
     <FieldError message={errorMessage} />
   {/if}
-  <ArkAngleSlider.HiddenInput />
+  <!-- zag's hidden input leaves `disabled` off, so a disabled one was still sent (#323). -->
+  <ArkAngleSlider.HiddenInput {disabled} />
 </ArkAngleSlider.Root>

@@ -188,10 +188,20 @@ export class UioCheckbox extends UioPart implements ControlValueAccessor {
   private onChange: (value: boolean) => void = () => {};
 
   protected toggle(event: Event): void {
-    const next = (event.target as HTMLInputElement).checked;
+    const input = event.target as HTMLInputElement;
+    const next = input.checked;
     this.checked.set(next);
     this.checkedChange.emit(next);
     this.onChange(next);
+    // The page owns `indeterminate`, so the box stays indeterminate until it
+    // says otherwise, as in the other three. The browser has already cleared
+    // the input's `indeterminate` and checked it, and neither binding's value
+    // has changed, so Angular would never write them back: the dash stayed on
+    // screen over an input that was checked and sent (#308).
+    if (this.indeterminate()) {
+      input.checked = false;
+      input.indeterminate = true;
+    }
   }
 
   writeValue(value: boolean): void {

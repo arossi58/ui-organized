@@ -14,6 +14,7 @@ import {
   COMBOBOX_MORE_MESSAGE,
   CONTROL_ICON_SIZE,
   comboboxFieldStyles,
+  comboboxTextOnLeave,
   limitMatches,
   tagStyles,
 } from "@ui-organized/core";
@@ -170,9 +171,9 @@ function ComboboxImpl(props: ComboboxProps) {
         <ArkCombobox.Control className="combobox-field__control" ref={controlRef}>
           {multiple && <ComboboxTags options={options} />}
           {multiple ? (
-            <MultiInput placeholder={placeholder} />
+            <MultiInput placeholder={placeholder} options={options} required={required} />
           ) : (
-            <ArkCombobox.Input className="field__control combobox-field__input" placeholder={placeholder} />
+            <SingleInput placeholder={placeholder} options={options} />
           )}
           {multiple && (
             <ArkCombobox.ClearTrigger
@@ -211,7 +212,7 @@ function ComboboxImpl(props: ComboboxProps) {
             </ArkCombobox.Content>
           </ArkCombobox.Positioner>
         </Portal>
-        {multiple && name && <HiddenValues name={name} />}
+        {multiple && name && <HiddenValues name={name} disabled={disabled} />}
       </ArkCombobox.Root>
       {helperText && !isInvalid && (
         <Field.HelperText className="field__description">{helperText}</Field.HelperText>
@@ -229,13 +230,75 @@ const CLEAR_ICON_SIZE = 16;
 /** The remove glyph is smaller than a content icon, as on Tag. */
 const REMOVE_ICON_SIZE = 12;
 
-/** The text box in multiple mode: Backspace in an empty box removes the last value. */
-function MultiInput({ placeholder }: { placeholder?: string }) {
+/**
+ * A blur handler that puts the box's text back to the chosen option's label
+ * (see comboboxTextOnLeave) when focus leaves it with the list closed. With the
+ * list open, zag already does, and the closed state is the one it skips: text
+ * left after Escape was sent as if it were an option (#325).
+ *
+ * Only usable below `Combobox.Root`, where the machine is. `open` and
+ * `inputValue` are this render's, which is the state before the blur: zag's
+ * own blur handler has already run by the time this one does.
+ */
+function useTextOnLeave(options: ComboboxProps["options"], multiple: boolean) {
   const combobox = useComboboxContext();
+  return () => {
+    if (combobox.open) return;
+    const text = comboboxTextOnLeave({
+      text: combobox.inputValue,
+      values: combobox.value,
+      options,
+      multiple,
+      chosenLabel: combobox.valueAsString,
+    });
+    if (text !== null) combobox.setInputValue(text);
+  };
+}
+
+/** The text box with one value. */
+function SingleInput({
+  placeholder,
+  options,
+}: {
+  placeholder?: string;
+  options: ComboboxProps["options"];
+}) {
+  return (
+    <ArkCombobox.Input
+      className="field__control combobox-field__input"
+      placeholder={placeholder}
+      onBlur={useTextOnLeave(options, false)}
+    />
+  );
+}
+
+/**
+ * The text box in multiple mode: Backspace in an empty box removes the last value.
+ *
+ * With nothing chosen, a `required` one marks the box itself required: the
+ * values travel in hidden inputs, which the browser never validates, so a
+ * required multiple Combobox used to submit empty. The box's query is emptied
+ * when focus leaves it, so an empty box is exactly "nothing chosen" by the time
+ * the form is sent.
+ */
+function MultiInput({
+  placeholder,
+  options,
+  required,
+}: {
+  placeholder?: string;
+  options: ComboboxProps["options"];
+  required?: boolean;
+}) {
+  const combobox = useComboboxContext();
+  const onBlur = useTextOnLeave(options, true);
   return (
     <ArkCombobox.Input
       className="field__control combobox-field__input"
       placeholder={combobox.value.length ? undefined : placeholder}
+      required={required && combobox.value.length === 0}
+      aria-required={required || undefined}
+      onBlur={onBlur}
       onKeyDown={(event) => {
         if (event.key !== "Backspace" || combobox.inputValue !== "") return;
         const last = combobox.value[combobox.value.length - 1];
@@ -290,13 +353,16 @@ function ComboboxTags({ options }: { options: ComboboxOption[] }) {
   );
 }
 
-/** One hidden input per chosen value, which is what a form submits in multiple mode. */
-function HiddenValues({ name }: { name: string }) {
+/**
+ * One hidden input per chosen value, which is what a form submits in multiple
+ * mode. Disabled with the field, so a disabled one sends nothing (#323).
+ */
+function HiddenValues({ name, disabled }: { name: string; disabled?: boolean }) {
   const combobox = useComboboxContext();
   return (
     <>
       {combobox.value.map((v) => (
-        <input key={v} type="hidden" name={name} value={v} />
+        <input key={v} type="hidden" name={name} value={v} disabled={disabled} />
       ))}
     </>
   );

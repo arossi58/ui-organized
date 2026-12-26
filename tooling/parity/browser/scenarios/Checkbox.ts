@@ -39,6 +39,22 @@ scenarios.push({
   regions: ["#mount"],
 });
 
+/**
+ * An indeterminate checkbox, clicked. The page owns `indeterminate`, so the box
+ * stays indeterminate (#308): Svelte's became checked, because Ark's root wrote
+ * the click back into its own `checked`.
+ */
+scenarios.push({
+  component: "Checkbox",
+  name: "indeterminate, clicked",
+  props: { indeterminate: true, label: "Accept" },
+  steps: [
+    { do: "click", target: "label.checkbox" },
+    { do: "wait", target: `${part("checkbox", "root")}[data-hover]` },
+  ],
+  regions: ["#mount"],
+});
+
 export default scenarios;
 
 /** What a checkbox puts in its form: its name with "on" while checked, nothing while not. */
@@ -54,6 +70,15 @@ export const forms: FormScenario[] = [
     component: "Checkbox",
     name: "unchecked by clicking",
     props: { name: "accept", label: "Accept", defaultChecked: true },
+    steps: [{ do: "click", target: "label.checkbox" }],
+    expect: { entries: [] },
+  },
+  {
+    component: "Checkbox",
+    // #308: the page owns `indeterminate`, so a click reports a change but the
+    // box stays indeterminate, and its input stays unchecked and unsent.
+    name: "indeterminate, clicked",
+    props: { name: "accept", label: "Accept", indeterminate: true },
     steps: [{ do: "click", target: "label.checkbox" }],
     expect: { entries: [] },
   },

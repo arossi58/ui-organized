@@ -196,7 +196,8 @@ function onValueChangeEnd(details: { value: number[] }) {
           <Slider.Track class="range__track">
             <Slider.Range class="range__indicator" />
             <Slider.Thumb :index="0" class="range__thumb" v-bind="thumbAria">
-              <Slider.HiddenInput />
+              <!-- zag's hidden input leaves `disabled` off, so a disabled one was still sent (#323). -->
+              <Slider.HiddenInput :disabled="disabled" />
             </Slider.Thumb>
           </Slider.Track>
         </Slider.Control>

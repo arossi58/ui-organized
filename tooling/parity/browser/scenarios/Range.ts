@@ -1,4 +1,4 @@
-import { part, staticScenarios, type BrowserScenario } from "./scenario.js";
+import { part, staticScenarios, type BrowserScenario, type FormScenario } from "./scenario.js";
 
 /**
  * A slider with one thumb, its caption, its readout and its bounds.
@@ -119,3 +119,21 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+/** A Range sends its value under its name, and nothing at all while disabled (#323). */
+export const forms: FormScenario[] = [
+  {
+    component: "Range",
+    name: "named",
+    props: { label: "Volume", name: "volume", defaultValue: 40 },
+    steps: [],
+    expect: { entries: [["volume", "40"]] },
+  },
+  {
+    component: "Range",
+    name: "disabled",
+    props: { label: "Volume", name: "volume", defaultValue: 40, disabled: true },
+    steps: [],
+    expect: { entries: [] },
+  },
+];

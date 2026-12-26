@@ -68,7 +68,8 @@ export function AngleSlider({
       </ArkAngleSlider.Control>
       {helperText && !isInvalid && <span className="field__description">{helperText}</span>}
       {isInvalid && errorMessage && <FieldError>{errorMessage}</FieldError>}
-      <ArkAngleSlider.HiddenInput />
+      {/* zag's hidden input leaves `disabled` off, so a disabled one was still sent (#323). */}
+      <ArkAngleSlider.HiddenInput disabled={disabled} />
     </ArkAngleSlider.Root>
   );
 }
