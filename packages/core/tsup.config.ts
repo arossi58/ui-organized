@@ -17,6 +17,8 @@ import { defineConfig } from "tsup";
  *   textarea.
  * - `content-name`: the name a close control's content gives it.
  * - `clipboard`: copying text, and the copy button's copied state.
+ * - `form-reset`: the form components' return to their starting value when
+ *   their form is reset.
  *
  * `styles` exists only for its side effects: it imports every component
  * stylesheet in cascade order, so esbuild emits `dist/styles.css` as one
@@ -38,6 +40,7 @@ export default defineConfig((options) => ({
     chat: "src/chat.ts",
     "content-name": "src/contentName.ts",
     clipboard: "src/clipboard.ts",
+    "form-reset": "src/formReset.ts",
     styles: "src/styles.ts",
   },
   format: ["esm", "cjs"],
@@ -50,6 +53,7 @@ export default defineConfig((options) => ({
       chat: "src/chat.ts",
       "content-name": "src/contentName.ts",
       clipboard: "src/clipboard.ts",
+      "form-reset": "src/formReset.ts",
     },
   },
   splitting: false,

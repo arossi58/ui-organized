@@ -10,9 +10,10 @@
   import "@ui-organized/core/components/Field/Field.css";
   import "@ui-organized/core/components/NumberField/NumberField.css";
   import { glyph } from "../../icons/glyph.js";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { trackFocusModality } from "@ui-organized/core/focus-modality";
   import { keptValue } from "../../internal/kept.svelte.js";
+  import { formReset, sameValue } from "../../internal/formReset.svelte.js";
 
   // Text fields read pointer vs keyboard for a quiet focus state on click.
   onMount(() => trackFocusModality());
@@ -40,6 +41,20 @@
 
   // Kept as well as written, so a change to a spread caller's props can't undo it.
   const kept = keptValue(() => value, (next) => (value = next));
+
+  // A form reset brings back the starting value, the value at mount if
+  // controlled, and reports it as an edit would (see formReset).
+  let resetRoot = $state<HTMLElement | null>(null);
+  const start = untrack(() => value ?? defaultValue);
+  formReset(
+    () => resetRoot,
+    () => {
+      const next = start ?? null;
+      if (kept.current === undefined || sameValue(kept.current, next)) return;
+      kept.current = next;
+      onValueChange?.(next);
+    },
+  );
 
   // The label sits on the Field, the input inside Ark's NumberInput — two
   // machines that would otherwise mint unrelated ids, leaving the label pointing
@@ -69,6 +84,7 @@
     React package spells `null` and so does this one.
   -->
   <NumberInput.Root
+    bind:ref={resetRoot}
     ids={{ input: fieldId }}
     value={kept.current === undefined ? undefined : kept.current === null ? "" : String(kept.current)}
     defaultValue={defaultValue != null ? String(defaultValue) : undefined}

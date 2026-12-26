@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, useAttrs } from "vue";
-import { FileUpload as ArkFileUpload } from "@ark-ui/vue";
+import { FileUpload as ArkFileUpload, useFileUploadContext } from "@ark-ui/vue";
 import { clsx } from "clsx";
 import {
   CONTROL_ICON_SIZE,
@@ -10,6 +10,7 @@ import {
   OMIT_ARIA,
 } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
+import { MachineReset, machineReset } from "../../formReset.js";
 import Icon from "../Icon/Icon.vue";
 import FieldError from "../FieldError/FieldError.vue";
 import FileUploadTrigger from "./FileUploadTrigger.vue";
@@ -92,6 +93,11 @@ function onFileChange(details: { acceptedFiles: File[]; rejectedFiles: unknown[]
 function onFileReject(details: { files: unknown[] }) {
   emit("fileReject", details.files);
 }
+// A form reset drops the files, as it empties a native file input.
+const reset = machineReset(useFileUploadContext, (api) => {
+  if (api.acceptedFiles.length > 0) api.clearFiles();
+  if (api.rejectedFiles.length > 0) api.clearRejectedFiles();
+});
 </script>
 
 <template>
@@ -205,5 +211,6 @@ function onFileReject(details: { files: unknown[] }) {
     <span v-if="helperText && !isInvalid" class="field__description">{{ helperText }}</span>
     <FieldError v-if="isInvalid && errorMessage" :message="errorMessage" />
     <ArkFileUpload.HiddenInput />
+    <MachineReset v-bind="reset" />
   </ArkFileUpload.Root>
 </template>

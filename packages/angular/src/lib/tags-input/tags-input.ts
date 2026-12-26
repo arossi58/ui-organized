@@ -21,6 +21,7 @@ import { UioIcon } from "../icons/icon.js";
 import { UioFieldError } from "../field-error/field-error.js";
 import { glyph } from "../icons/glyph.js";
 import { trackFocusModality } from "@ui-organized/core/focus-modality";
+import { formReset } from "../form-reset.js";
 
 export type TagsInputSize = ControlSize;
 
@@ -512,6 +513,12 @@ export class UioTagsInput extends UioPart implements ControlValueAccessor {
 
   protected onTouched: () => void = () => {};
   private onChange: (value: string[]) => void = () => {};
+
+  /** A form reset brings back the starting tags and reports them, as an edit would. */
+  protected readonly formResetTracker = formReset(
+    () => this.value(),
+    (start) => this.commit(start),
+  );
 
   writeValue(value: string[] | null): void {
     this.value.set(value ?? []);

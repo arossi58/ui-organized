@@ -24,6 +24,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [disabled]="!!p['disabled']"
       [clearable]="p['clearable'] ?? true"
       [placeholder]="p['placeholder']"
+      [name]="p['name']"
       [value]="p['value'] ?? p['defaultValue'] ?? ''"
     ></div>
   `,

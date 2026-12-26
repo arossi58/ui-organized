@@ -24,6 +24,7 @@ import { nextMachineId } from "../part-ids.js";
 import { UioIcon } from "../icons/icon.js";
 import { UioFieldError } from "../field-error/field-error.js";
 import { glyph } from "../icons/glyph.js";
+import { formReset } from "../form-reset.js";
 
 export type RatingGroupSize = ControlSize;
 export type RatingGroupVariant = NonNullable<RatingGroupVariants["variant"]>;
@@ -399,6 +400,12 @@ export class UioRatingGroup extends UioPart implements ControlValueAccessor {
 
   protected onTouched: () => void = () => {};
   private onChange: (value: number) => void = () => {};
+
+  /** A form reset brings back the starting rating and reports it, as an edit would. */
+  protected readonly formResetTracker = formReset(
+    () => this.value(),
+    (start) => this.commit(start),
+  );
 
   writeValue(value: number | null): void {
     this.value.set(value ?? EMPTY);

@@ -19,6 +19,7 @@ import { UioPart, stateFlag } from "../part.js";
 import { UioFieldError } from "../field-error/field-error.js";
 import { nextMachineId } from "../part-ids.js";
 import { flushNow } from "../overlay/flush.js";
+import { formReset } from "../form-reset.js";
 
 export type AngleSliderSize = NonNullable<AngleSliderVariants["size"]>;
 
@@ -409,4 +410,13 @@ export class UioAngleSlider extends UioPart implements ControlValueAccessor {
   setDisabledState(isDisabled: boolean): void {
     this.formDisabled.set(isDisabled);
   }
+
+  /** A form reset brings back the starting angle; the model reports it, as a turn would. */
+  protected readonly formResetTracker = formReset(
+    () => this.value(),
+    (start) => {
+      this.set(start);
+      flushNow(this.appRef);
+    },
+  );
 }

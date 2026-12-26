@@ -14,6 +14,7 @@ import { UioInteractionState } from "../interaction-state.js";
 import { UioPart, stateFlag } from "../part.js";
 import { focusClickedInSafari } from "../safari-focus.js";
 import { VISUALLY_HIDDEN_INPUT, nextMachineId } from "../part-ids.js";
+import { formReset } from "../form-reset.js";
 
 /**
  * A two-state toggle.
@@ -190,6 +191,17 @@ export class UioSwitch extends UioPart implements ControlValueAccessor {
     this.checkedChange.emit(next);
     this.onChange(next);
   }
+
+  /** A form reset brings back the starting state and reports it, as a click would. */
+  protected readonly formResetTracker = formReset(
+    () => this.checked(),
+    (start) => {
+      if (this.checked() === start) return;
+      this.checked.set(start);
+      this.checkedChange.emit(start);
+      this.onChange(start);
+    },
+  );
 
   writeValue(value: boolean): void {
     this.checked.set(!!value);

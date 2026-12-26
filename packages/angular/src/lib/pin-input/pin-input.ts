@@ -25,6 +25,7 @@ import { UioPart, stateFlag } from "../part.js";
 import { VISUALLY_HIDDEN_INPUT, nextMachineId } from "../part-ids.js";
 import { UioFieldError } from "../field-error/field-error.js";
 import { trackFocusModality } from "@ui-organized/core/focus-modality";
+import { formReset } from "../form-reset.js";
 
 export type PinInputSize = ControlSize;
 export type PinInputVariant = NonNullable<PinInputVariants["variant"]>;
@@ -495,6 +496,12 @@ export class UioPinInput extends UioPart implements ControlValueAccessor {
 
   protected onTouched: () => void = () => {};
   private onChange: (value: string) => void = () => {};
+
+  /** A form reset brings back the starting code and reports it, as typing would. */
+  protected readonly formResetTracker = formReset(
+    () => this.value() ?? "",
+    (start) => this.commit(toCells(start, this.length())),
+  );
 
   writeValue(value: string | null): void {
     this.value.set(value ?? "");

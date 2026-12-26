@@ -12,6 +12,7 @@ import "@ui-organized/core/components/Input/InputAffix.css";
 import { glyph } from "../../icons/glyph.js";
 import { useFocusModality } from "../../utils/useFocusModality.js";
 import { useComposedRefs } from "../../utils/composeRefs.js";
+import { useNativeInputReset, useStartingValue } from "../../utils/useFormReset.js";
 import { forwardRefNamed } from "../../utils/forwardRefNamed.js";
 
 /**
@@ -53,6 +54,11 @@ export const SearchInput = /* @__PURE__ */ forwardRefNamed<HTMLInputElement, Sea
     useEffect(() => {
       if (isControlled) setHasValue(String(value ?? "").length > 0);
     }, [isControlled, value]);
+
+    // A form reset brings back the starting value, controlled or not, and
+    // reports it through onChange, which also puts the clear button right.
+    const start = useStartingValue(value, defaultValue);
+    useNativeInputReset(inputRef, start === undefined ? undefined : String(start));
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
       if (!isControlled) setHasValue(event.target.value.length > 0);

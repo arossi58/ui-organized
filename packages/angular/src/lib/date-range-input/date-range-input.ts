@@ -34,6 +34,7 @@ import { flushNow } from "../overlay/flush.js";
 import { nextMachineId } from "../part-ids.js";
 import { glyph } from "../icons/glyph.js";
 import { trackFocusModality } from "@ui-organized/core/focus-modality";
+import { formReset } from "../form-reset.js";
 
 export type DateRangeInputSize = NonNullable<DateRangeInputVariants["size"]>;
 
@@ -384,6 +385,16 @@ export class UioDateRangeInput implements AfterViewInit, ControlValueAccessor {
     // `write` in `UioDateFieldBase` for why a discrete interaction flushes.
     flushNow(this.appRef);
   }
+
+  /** A form reset brings back the starting range; the model reports it, as an edit would. */
+  protected readonly formResetTracker = formReset(
+    () => this.value(),
+    (start) => {
+      const now = this.value();
+      if (now.start === start.start && now.end === start.end) return;
+      this.update(start);
+    },
+  );
 
   // ── Forms ─────────────────────────────────────────────────────────────────
 

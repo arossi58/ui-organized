@@ -1,5 +1,10 @@
-import { useMemo } from "react";
-import { DatePicker as ArkDatePicker, Portal, parseDate } from "@ark-ui/react";
+import { useMemo, useRef } from "react";
+import {
+  DatePicker as ArkDatePicker,
+  Portal,
+  parseDate,
+  useDatePickerContext,
+} from "@ark-ui/react";
 import { clsx } from "clsx";
 import { Icon } from "../Icon/index.js";
 import { FieldError } from "../FieldError/index.js";
@@ -8,6 +13,7 @@ import type { DatePickerProps } from "./DatePicker.types.js";
 import "@ui-organized/core/components/DatePicker/DatePicker.css";
 import { useContainedPositioning, useOverlayPortal } from "../../preview/useOverlayPortal.js";
 import { glyph } from "../../icons/glyph.js";
+import { MachineReset, useStartingValue } from "../../utils/useFormReset.js";
 
 /** Weekday header and navigation glyphs stay one step below the cell text. */
 const NAV_ICON_SIZE = 16;
@@ -52,9 +58,12 @@ export function DatePicker({
   const parsedDefault = useMemo(() => toDateValues(defaultValue), [defaultValue]);
   const parsedMin = useMemo(() => (min ? parseDate(min) : undefined), [min]);
   const parsedMax = useMemo(() => (max ? parseDate(max) : undefined), [max]);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const start = useStartingValue(value, defaultValue) ?? [];
 
   return (
     <ArkDatePicker.Root
+      ref={rootRef}
       className={clsx(datePickerStyles({ size, variant }), className)}
       value={parsedValue}
       defaultValue={parsedDefault}
@@ -155,6 +164,16 @@ export function DatePicker({
 
       {helperText && !isInvalid && <span className="field__description">{helperText}</span>}
       {isInvalid && errorMessage && <FieldError>{errorMessage}</FieldError>}
+      <MachineReset
+        useApi={useDatePickerContext}
+        root={rootRef}
+        onReset={(api) => {
+          const now = api.value.map(String);
+          if (now.length === start.length && now.every((d, i) => d === start[i])) return;
+          if (start.length) api.setValue(start.map((d) => parseDate(d)));
+          else api.clearValue();
+        }}
+      />
     </ArkDatePicker.Root>
   );
 }

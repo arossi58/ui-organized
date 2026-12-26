@@ -26,6 +26,7 @@ import { useContainedPositioning, useOverlayPortal } from "../../preview/useOver
 import { glyph } from "../../icons/glyph.js";
 import { useFocusModality } from "../../utils/useFocusModality.js";
 import { useTagOverflow } from "../../utils/useTagOverflow.js";
+import { MachineReset, useStartingValue } from "../../utils/useFormReset.js";
 
 // Module-level so `useFilter`'s memo key is stable (it keys on the props object
 // identity); otherwise `contains` — and the derived collection — would churn
@@ -59,6 +60,10 @@ function ComboboxImpl(props: ComboboxProps) {
   } = props;
   const multiple = props.multiple === true;
   const controlRef = useRef<HTMLDivElement>(null);
+  // What a form reset brings back: the values and, in single mode, the text.
+  const start = useStartingValue<string | string[]>(props.value, props.defaultValue);
+  const startValues = start == null ? [] : Array.isArray(start) ? start : [start];
+  const startText = multiple ? "" : (options.find((o) => o.value === startValues[0])?.label ?? "");
   useFocusModality();
   const isInvalid = !!error;
   const errorMessage = typeof error === "string" ? error : undefined;
@@ -213,6 +218,20 @@ function ComboboxImpl(props: ComboboxProps) {
           </ArkCombobox.Positioner>
         </Portal>
         {multiple && name && <HiddenValues name={name} disabled={disabled} />}
+        <MachineReset
+          useApi={useComboboxContext}
+          root={controlRef}
+          onReset={(api) => {
+            const same =
+              api.value.length === startValues.length &&
+              api.value.every((v, i) => v === startValues[i]);
+            if (same && api.inputValue === startText) return;
+            // The text is set by hand: zag would read it from the collection,
+            // which the query has narrowed and may not hold the starting option.
+            api.setValue(startValues);
+            api.setInputValue(startText);
+          }}
+        />
       </ArkCombobox.Root>
       {helperText && !isInvalid && (
         <Field.HelperText className="field__description">{helperText}</Field.HelperText>

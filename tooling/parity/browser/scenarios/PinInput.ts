@@ -157,4 +157,17 @@ export const forms: FormScenario[] = [
     ],
     expect: { entries: [["code", "418079"]] },
   },
+  // Reset brings back the starting value and shows it (#320).
+  {
+    component: "PinInput",
+    name: "changed, then reset",
+    props: { label: "Code", name: "code", defaultValue: "1234" },
+    steps: [
+      { do: "click", target: cell(0) },
+      { do: "awaitFocus", target: CONTROL },
+      { do: "type", text: "9" },
+      { do: "reset" },
+    ],
+    expect: { entries: [["code", "1234"]], shows: [{ selector: cell(0), value: "1" }] },
+  },
 ];

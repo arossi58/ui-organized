@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SignaturePad as ArkSignaturePad } from "@ark-ui/svelte";
+  import { SignaturePad as ArkSignaturePad, useSignaturePadContext } from "@ark-ui/svelte";
   import { clsx } from "clsx";
   import { OMIT_ARIA, signaturePadStyles } from "@ui-organized/core";
   import Button from "../Button/Button.svelte";
@@ -10,6 +10,7 @@
   import "@ui-organized/core/components/SignaturePad/SignaturePad.css";
   import { glyph } from "../../icons/glyph.js";
   import { keptValue } from "../../internal/kept.svelte.js";
+  import MachineReset from "../../internal/MachineReset.svelte";
 
   const DEFAULT_STROKE_WIDTH = 2;
 
@@ -37,11 +38,14 @@
   // Kept as well as written, so a change to a spread caller's props can't undo it.
   const kept = keptValue(() => paths, (next) => (paths = next));
 
+  let resetRoot = $state<HTMLElement | null>(null);
+
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
 </script>
 
 <ArkSignaturePad.Root
+  bind:ref={resetRoot}
   class={clsx(signaturePadStyles({ size, variant }), className)}
   paths={kept.current}
   {defaultPaths}
@@ -122,4 +126,12 @@
       <ArkSignaturePad.HiddenInput value={api().paths.join(" ")} />
     {/snippet}
   </ArkSignaturePad.Context>
+  <!-- A form reset clears the drawing. -->
+  <MachineReset
+    context={useSignaturePadContext}
+    root={() => resetRoot}
+    onReset={(api) => {
+      if (!api.empty) api.clear();
+    }}
+  />
 </ArkSignaturePad.Root>

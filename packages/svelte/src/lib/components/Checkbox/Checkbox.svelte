@@ -7,6 +7,8 @@
   import "@ui-organized/core/components/Checkbox/Checkbox.css";
   import { glyph } from "../../icons/glyph.js";
   import { keptValue } from "../../internal/kept.svelte.js";
+  import { untrack } from "svelte";
+  import { formReset, sameValue } from "../../internal/formReset.svelte.js";
 
   let {
     checked = $bindable(),
@@ -25,6 +27,20 @@
   // Kept as well as written, so a change to a spread caller's props can't undo it.
   const kept = keptValue(() => checked, (next) => (checked = next));
 
+  // A form reset brings back the starting value, the value at mount if
+  // controlled, and reports it as an edit would (see formReset).
+  let resetRoot = $state<HTMLElement | null>(null);
+  const start = untrack(() => checked ?? defaultChecked);
+  formReset(
+    () => resetRoot,
+    () => {
+      const next = start ?? false;
+      if (kept.current === undefined || sameValue(kept.current, next)) return;
+      kept.current = next;
+      onCheckedChange?.(next);
+    },
+  );
+
   // Ark folds indeterminate into the checked value rather than taking it as a
   // separate prop, so the facade's boolean is translated at the boundary — and
   // back again in the callback, where only a true `true` counts as checked.
@@ -42,6 +58,7 @@
 
 <!-- Ark's Checkbox.Root *is* the <label>. -->
 <ArkCheckbox.Root
+  bind:ref={resetRoot}
   class={clsx("checkbox", disabled && "checkbox--disabled", className)}
   bind:checked={readChecked, dropWrite}
   {defaultChecked}

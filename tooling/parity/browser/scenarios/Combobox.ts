@@ -242,4 +242,19 @@ export const forms: FormScenario[] = [
     steps: leftWithText(["Escape", "Tab"]),
     expect: { entries: [["fruit", "a"]], shows: [{ selector: INPUT, value: "" }] },
   },
+  // Reset brings back the starting value and shows it (#320).
+  {
+    component: "Combobox",
+    name: "changed, then reset",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", defaultValue: "b" },
+    steps: [
+      { do: "click", target: '[data-part="trigger"]' },
+      { do: "click", target: '[data-part="item"][data-value="a"]' },
+      { do: "reset" },
+    ],
+    expect: {
+      entries: [["fruit", "Banana"]],
+      shows: [{ selector: '[data-part="input"]', value: "Banana" }],
+    },
+  },
 ];

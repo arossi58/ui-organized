@@ -291,4 +291,34 @@ export const forms: FormScenario[] = [
     steps: [{ do: "submit" }],
     expect: { entries: [["fruit", "b"]], submitted: 1 },
   },
+  // Reset brings back the starting value and shows it (#320).
+  {
+    component: "Select",
+    name: "changed, then reset",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", defaultValue: "b" },
+    steps: [
+      { do: "click", target: '[data-part="trigger"]' },
+      { do: "click", target: '[data-part="item"][data-value="a"]' },
+      { do: "reset" },
+    ],
+    expect: {
+      entries: [["fruit", "b"]],
+      shows: [{ selector: '[data-part="value-text"]', text: "Banana" }],
+    },
+  },
+  {
+    component: "Select",
+    name: "multiple, changed, then reset",
+    props: { options: FRUIT, label: "Fruit", name: "fruit", multiple: true, defaultValue: ["b"] },
+    steps: [
+      { do: "click", target: '[data-part="trigger"]' },
+      { do: "click", target: '[data-part="item"][data-value="a"]' },
+      { do: "press", key: "Escape" },
+      { do: "reset" },
+    ],
+    expect: {
+      entries: [["fruit", "b"]],
+      shows: [{ selector: '[data-part="value-text"]', text: "Banana" }],
+    },
+  },
 ];

@@ -1,3 +1,4 @@
+import type { FormScenario } from "./scenario.js";
 import { staticScenarios, type BrowserScenario } from "./scenario.js";
 
 const SIZES = ["sm", "md", "lg"] as const;
@@ -54,3 +55,18 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+/**
+ * Reset brings back the starting value and shows it (#320): the form's own
+ * Reset button, after the value was changed, must leave the component showing
+ * and sending what it started with.
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "SearchInput",
+    name: "typed in, then reset",
+    props: { label: "Search", name: "q" },
+    steps: [{ do: "fill", target: 'input[name="q"]', text: "hello" }, { do: "reset" }],
+    expect: { entries: [["q", ""]], shows: [{ selector: 'input[name="q"]', value: "" }] },
+  },
+];

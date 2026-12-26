@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, useAttrs, onMounted } from "vue";
-import { Combobox as ArkCombobox, Field, createListCollection, useFilter } from "@ark-ui/vue";
+import {
+  Combobox as ArkCombobox,
+  Field,
+  createListCollection,
+  useComboboxContext,
+  useFilter,
+} from "@ark-ui/vue";
 import { clsx } from "clsx";
 import {
   COMBOBOX_LIMIT,
@@ -10,6 +16,7 @@ import {
   limitMatches,
 } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
+import { MachineReset, machineReset } from "../../formReset.js";
 import Icon from "../Icon/Icon.vue";
 import FieldError from "../FieldError/FieldError.vue";
 import SelectedLabelSync from "./SelectedLabelSync.vue";
@@ -138,6 +145,26 @@ function initialValues(): string[] | undefined {
   if (!Array.isArray(value)) return [value];
   return props.multiple ? value : value.slice(0, 1);
 }
+
+// A form reset brings back the starting values, the values at mount if
+// controlled, and in single mode their label in the box; reported as a pick
+// would be. The text is set by hand: zag would read it from the collection,
+// which the query has narrowed and may no longer hold the starting option.
+const startValues: string[] = props.multiple
+  ? (props.values ?? initialValues() ?? [])
+  : props.modelValue != null
+    ? [props.modelValue]
+    : (initialValues() ?? []);
+const reset = machineReset(useComboboxContext, (api) => {
+  const text = props.multiple
+    ? ""
+    : (props.options.find((o) => o.value === startValues[0])?.label ?? "");
+  const same =
+    api.value.length === startValues.length && api.value.every((v, i) => v === startValues[i]);
+  if (same && api.inputValue === text) return;
+  api.setValue(startValues);
+  api.setInputValue(text);
+});
 </script>
 
 <template>
@@ -157,6 +184,7 @@ function initialValues(): string[] | undefined {
       @input-value-change="(details) => (query = details.inputValue)"
       @open-change="(details) => emit('openChange', details.open)"
     >
+      <MachineReset v-bind="reset" />
       <SelectedLabelSync v-if="!multiple" :options="options" />
       <ArkCombobox.Label v-if="label" class="field__label">
         {{ label }}

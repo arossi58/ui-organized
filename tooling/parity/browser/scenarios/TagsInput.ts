@@ -1,3 +1,4 @@
+import type { FormScenario } from "./scenario.js";
 import { part, staticScenarios, type BrowserScenario } from "./scenario.js";
 
 /**
@@ -135,3 +136,26 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+/**
+ * Reset brings back the starting value and shows it (#320): the form's own
+ * Reset button, after the value was changed, must leave the component showing
+ * and sending what it started with.
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "TagsInput",
+    name: "changed, then reset",
+    props: { label: "Tags", name: "tags", defaultValue: ["react"] },
+    steps: [
+      { do: "click", target: '[data-part="input"]' },
+      { do: "type", text: "vue" },
+      { do: "press", key: "Enter" },
+      { do: "reset" },
+    ],
+    expect: {
+      entries: [["tags", "react"]],
+      shows: [{ selector: '[data-part="item-preview"]', count: 1 }],
+    },
+  },
+];

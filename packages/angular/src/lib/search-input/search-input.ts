@@ -23,6 +23,7 @@ import { UioFieldError } from "../field-error/field-error.js";
 import { flushNow } from "../overlay/flush.js";
 import { glyph } from "../icons/glyph.js";
 import { trackFocusModality } from "@ui-organized/core/focus-modality";
+import { formReset } from "../form-reset.js";
 
 export type SearchInputSize = NonNullable<InputVariants["size"]>;
 
@@ -239,6 +240,12 @@ export class UioSearchInput extends UioPart implements ControlValueAccessor {
     this.valueChange.emit(next);
     this.onChange(next);
   }
+
+  /** A form reset brings back the starting text and reports it, as an edit would. */
+  protected readonly formResetTracker = formReset(
+    () => this.value(),
+    (start) => this.commit(start),
+  );
 
   writeValue(value: string | null): void {
     this.value.set(value ?? "");

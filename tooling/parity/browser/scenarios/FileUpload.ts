@@ -84,4 +84,19 @@ export const forms: FormScenario[] = [
     ],
     expect: { entries: [["files", "file:b.txt"]], submitted: 1 },
   },
+  // Reset brings back the starting value and shows it (#320).
+  {
+    component: "FileUpload",
+    name: "files chosen, then reset",
+    props: { label: "Attachments", name: "files" },
+    steps: [
+      { do: "upload", target: 'input[type="file"]', files: [{ name: "notes.txt" }] },
+      { do: "wait", target: '[data-part="item"]' },
+      { do: "reset" },
+    ],
+    expect: {
+      entries: [["files", "file:"]],
+      shows: [{ selector: '[data-part="item"]', count: 0 }],
+    },
+  },
 ];

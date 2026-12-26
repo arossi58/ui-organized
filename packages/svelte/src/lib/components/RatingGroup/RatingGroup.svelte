@@ -10,6 +10,8 @@
   import "@ui-organized/core/components/RatingGroup/RatingGroup.css";
   import { glyph } from "../../icons/glyph.js";
   import { keptValue } from "../../internal/kept.svelte.js";
+  import { untrack } from "svelte";
+  import { formReset, sameValue } from "../../internal/formReset.svelte.js";
 
   const DEFAULT_COUNT = 5;
 
@@ -34,12 +36,27 @@
   // Kept as well as written, so a change to a spread caller's props can't undo it.
   const kept = keptValue(() => value, (next) => (value = next));
 
+  // A form reset brings back the starting value, the value at mount if
+  // controlled, and reports it as an edit would (see formReset).
+  let resetRoot = $state<HTMLElement | null>(null);
+  const start = untrack(() => value ?? defaultValue);
+  formReset(
+    () => resetRoot,
+    () => {
+      const next = start ?? -1;
+      if (kept.current === undefined || sameValue(kept.current, next)) return;
+      kept.current = next;
+      onValueChange?.(next);
+    },
+  );
+
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
   const iconSize = $derived(CONTROL_ICON_SIZE[size as ControlSize]);
 </script>
 
 <ArkRatingGroup.Root
+  bind:ref={resetRoot}
   class={clsx(ratingGroupStyles({ size, variant }), className)}
   {count}
   value={kept.current}

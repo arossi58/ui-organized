@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { FileUpload as ArkFileUpload } from "@ark-ui/svelte";
+  import { FileUpload as ArkFileUpload, useFileUploadContext } from "@ark-ui/svelte";
   import { clsx } from "clsx";
   import {
     CONTROL_ICON_SIZE,
@@ -18,6 +18,7 @@
   import "@ui-organized/core/components/FileUpload/FileUpload.css";
   import { glyph } from "../../icons/glyph.js";
   import { keptValue } from "../../internal/kept.svelte.js";
+  import MachineReset from "../../internal/MachineReset.svelte";
 
   /** Delete affordance inside a file row — always the small edge, because it sits
    *  inside the row rather than beside it. */
@@ -54,6 +55,8 @@
   // Kept as well as written, so a change to a spread caller's props can't undo it.
   const kept = keptValue(() => acceptedFiles, (next) => (acceptedFiles = next));
 
+  let resetRoot = $state<HTMLElement | null>(null);
+
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
   const iconSize = $derived(CONTROL_ICON_SIZE[size as ControlSize]);
@@ -74,6 +77,7 @@
 {/snippet}
 
 <ArkFileUpload.Root
+  bind:ref={resetRoot}
   class={clsx(fileUploadStyles({ size, variant }), className)}
   {accept}
   {maxFiles}
@@ -222,4 +226,13 @@
     <FieldError message={errorMessage} />
   {/if}
   <ArkFileUpload.HiddenInput />
+  <!-- A form reset drops the files, as it empties a native file input. -->
+  <MachineReset
+    context={useFileUploadContext}
+    root={() => resetRoot}
+    onReset={(api) => {
+      if (api.acceptedFiles.length > 0) api.clearFiles();
+      if (api.rejectedFiles.length > 0) api.clearRejectedFiles();
+    }}
+  />
 </ArkFileUpload.Root>

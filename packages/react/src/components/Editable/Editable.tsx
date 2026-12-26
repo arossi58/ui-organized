@@ -1,4 +1,5 @@
-import { Editable as ArkEditable } from "@ark-ui/react";
+import { useRef } from "react";
+import { Editable as ArkEditable, useEditableContext } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { Button } from "../Button/index.js";
 import { FieldError } from "../FieldError/index.js";
@@ -6,6 +7,7 @@ import { OMIT_ARIA, editableStyles } from "@ui-organized/core";
 import type { EditableProps } from "./Editable.types.js";
 import "@ui-organized/core/components/Editable/Editable.css";
 import { useFocusModality } from "../../utils/useFocusModality.js";
+import { MachineReset, useStartingValue } from "../../utils/useFormReset.js";
 
 export function Editable({
   label,
@@ -31,9 +33,12 @@ export function Editable({
   useFocusModality();
   const isInvalid = !!error;
   const errorMessage = typeof error === "string" ? error : undefined;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const start = useStartingValue(value, defaultValue) ?? "";
 
   return (
     <ArkEditable.Root
+      ref={rootRef}
       className={clsx(editableStyles({ size }), className)}
       value={value}
       defaultValue={defaultValue}
@@ -91,6 +96,13 @@ export function Editable({
       )}
       {helperText && !isInvalid && <span className="field__description">{helperText}</span>}
       {isInvalid && errorMessage && <FieldError>{errorMessage}</FieldError>}
+      <MachineReset
+        useApi={useEditableContext}
+        root={rootRef}
+        onReset={(api) => {
+          if (api.value !== start) api.setValue(start);
+        }}
+      />
     </ArkEditable.Root>
   );
 }

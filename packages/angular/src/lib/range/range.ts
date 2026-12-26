@@ -22,6 +22,7 @@ import { UioFieldContext } from "../field/field-context.js";
 import { UioFieldError } from "../field-error/field-error.js";
 import { nextMachineId } from "../part-ids.js";
 import { flushNow } from "../overlay/flush.js";
+import { formReset } from "../form-reset.js";
 
 export type RangeSize = NonNullable<RangeVariants["size"]>;
 
@@ -565,6 +566,18 @@ export class UioRange extends UioPart implements AfterViewInit, ControlValueAcce
     if (ends) this.valueCommitted.emit(published);
     flushNow(this.appRef);
   }
+
+  /** A form reset brings back the starting value; the model reports it, as a drag would. */
+  protected readonly formResetTracker = formReset(
+    () => this.value(),
+    (start) => {
+      if (this.value() === start) return;
+      this.value.set(start);
+      // A standalone form control follows, as it does a drag (see onChange).
+      this.onChange(start ?? (null as unknown as number));
+      flushNow(this.appRef);
+    },
+  );
 
   // ── Forms ─────────────────────────────────────────────────────────────────
 

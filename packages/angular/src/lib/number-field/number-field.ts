@@ -26,6 +26,7 @@ import { UioFieldError } from "../field-error/field-error.js";
 import { flushNow } from "../overlay/flush.js";
 import { glyph } from "../icons/glyph.js";
 import { trackFocusModality } from "@ui-organized/core/focus-modality";
+import { formReset } from "../form-reset.js";
 
 export type NumberFieldSize = NonNullable<NumberFieldVariants["size"]>;
 
@@ -469,6 +470,12 @@ export class UioNumberField extends UioPart implements ControlValueAccessor {
 
   protected onTouched: () => void = () => {};
   private onChange: (value: number | null) => void = () => {};
+
+  /** A form reset brings back the starting number and reports it, as an edit would. */
+  protected readonly formResetTracker = formReset(
+    () => this.value() ?? null,
+    (start) => this.commit(start ?? Number.NaN),
+  );
 
   writeValue(value: number | null): void {
     this.value.set(value ?? null);

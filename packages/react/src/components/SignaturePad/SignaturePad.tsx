@@ -1,4 +1,5 @@
-import { SignaturePad as ArkSignaturePad } from "@ark-ui/react";
+import { useRef } from "react";
+import { SignaturePad as ArkSignaturePad, useSignaturePadContext } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { Button } from "../Button/index.js";
 import { FieldError } from "../FieldError/index.js";
@@ -6,6 +7,7 @@ import { OMIT_ARIA, signaturePadStyles } from "@ui-organized/core";
 import type { SignaturePadProps } from "./SignaturePad.types.js";
 import "@ui-organized/core/components/SignaturePad/SignaturePad.css";
 import { glyph } from "../../icons/glyph.js";
+import { MachineReset } from "../../utils/useFormReset.js";
 
 const DEFAULT_STROKE_WIDTH = 2;
 
@@ -32,8 +34,11 @@ export function SignaturePad({
   const isInvalid = !!error;
   const errorMessage = typeof error === "string" ? error : undefined;
 
+  const rootRef = useRef<HTMLDivElement>(null);
+
   return (
     <ArkSignaturePad.Root
+      ref={rootRef}
       className={clsx(signaturePadStyles({ size, variant }), className)}
       paths={paths}
       defaultPaths={defaultPaths}
@@ -91,6 +96,14 @@ export function SignaturePad({
       <ArkSignaturePad.Context>
         {(api) => <ArkSignaturePad.HiddenInput value={api.paths.join(" ")} />}
       </ArkSignaturePad.Context>
+      {/* A form reset clears the drawing, and the hidden input with it. */}
+      <MachineReset
+        useApi={useSignaturePadContext}
+        root={rootRef}
+        onReset={(api) => {
+          if (!api.empty) api.clear();
+        }}
+      />
     </ArkSignaturePad.Root>
   );
 }

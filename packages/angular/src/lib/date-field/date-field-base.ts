@@ -33,6 +33,7 @@ import { coarsePointer } from "./coarse-pointer.js";
 import { openDatePicker } from "./open-date-picker.js";
 import { UioDatePopover } from "./date-popover.js";
 import { trackFocusModality } from "@ui-organized/core/focus-modality";
+import { formReset } from "../form-reset.js";
 
 export type DateFieldSize = NonNullable<InputVariants["size"]>;
 
@@ -209,6 +210,14 @@ export abstract class UioDateFieldBase
 
   protected onTouched: () => void = () => {};
   private onChange: (value: string) => void = () => {};
+
+  /** A form reset brings back the starting value and reports it, as an edit would. */
+  protected readonly formResetTracker = formReset(
+    () => this.value(),
+    (start) => {
+      if (this.value() !== start) this.write(start);
+    },
+  );
 
   writeValue(value: string | null): void {
     this.value.set(value ?? "");

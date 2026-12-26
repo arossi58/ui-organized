@@ -16,7 +16,9 @@
   import "@ui-organized/core/components/Field/Field.css";
   import "@ui-organized/core/components/DatePicker/DatePicker.css";
   import { glyph } from "../../icons/glyph.js";
+  import { untrack } from "svelte";
   import { keptValue } from "../../internal/kept.svelte.js";
+  import { formReset, sameValue } from "../../internal/formReset.svelte.js";
 
   /** Weekday header and navigation glyphs stay one step below the cell text. */
   const NAV_ICON_SIZE = 16;
@@ -49,6 +51,20 @@
   // Kept as well as written, so a change to a spread caller's props can't undo it.
   const kept = keptValue(() => value, (next) => (value = next));
 
+  // A form reset brings back the starting dates, the value at mount if
+  // controlled, and reports them as an edit would (see formReset).
+  let resetRoot = $state<HTMLElement | null>(null);
+  const start = untrack(() => value ?? defaultValue);
+  formReset(
+    () => resetRoot,
+    () => {
+      const next = start ?? [];
+      if (kept.current === undefined || sameValue(kept.current, next)) return;
+      kept.current = next;
+      onValueChange?.(next);
+    },
+  );
+
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
   const iconSize = $derived(CONTROL_ICON_SIZE[size]);
@@ -61,6 +77,7 @@
 </script>
 
 <ArkDatePicker.Root
+  bind:ref={resetRoot}
   class={clsx(datePickerStyles({ size, variant }), className)}
   value={parsedValue}
   defaultValue={parsedDefault}

@@ -152,4 +152,19 @@ export const forms: FormScenario[] = [
     steps: [],
     expect: { entries: [] },
   },
+  // Reset brings back the starting value and shows it (#320).
+  {
+    component: "AngleSlider",
+    name: "changed, then reset",
+    props: { label: "Angle", name: "angle", defaultValue: 45 },
+    steps: [
+      { do: "focus", target: '[data-part="thumb"]' },
+      { do: "press", key: "ArrowRight" },
+      { do: "reset" },
+    ],
+    expect: {
+      entries: [["angle", "45"]],
+      shows: [{ selector: '[data-part="thumb"][aria-valuenow="45"]', count: 1 }],
+    },
+  },
 ];

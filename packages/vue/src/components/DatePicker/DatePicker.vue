@@ -7,10 +7,11 @@
 -->
 <script setup lang="ts">
 import { computed, useAttrs } from "vue";
-import { DatePicker as ArkDatePicker, parseDate } from "@ark-ui/vue";
+import { DatePicker as ArkDatePicker, parseDate, useDatePickerContext } from "@ark-ui/vue";
 import { clsx } from "clsx";
 import { CONTROL_ICON_SIZE, datePickerStyles } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
+import { MachineReset, machineReset } from "../../formReset.js";
 import Icon from "../Icon/Icon.vue";
 import FieldError from "../FieldError/FieldError.vue";
 import type { DatePickerProps } from "./DatePicker.types.js";
@@ -70,6 +71,15 @@ const rootProps = computed(() =>
     name: props.name,
   }),
 );
+// A form reset brings back the starting dates, the value at mount if
+// controlled, and reports them as a pick would.
+const start = props.modelValue ?? props.defaultValue ?? [];
+const reset = machineReset(useDatePickerContext, (api) => {
+  const now = api.value.map(String);
+  if (now.length === start.length && now.every((d, i) => d === start[i])) return;
+  if (start.length > 0) api.setValue(start.map((d) => parseDate(d)));
+  else api.clearValue();
+});
 </script>
 
 <template>
@@ -92,6 +102,7 @@ const rootProps = computed(() =>
       }
     "
   >
+    <MachineReset v-bind="reset" />
     <ArkDatePicker.Label v-if="label" class="field__label">
       {{ label }}
       <span v-if="required" class="field__required" aria-hidden="true" />

@@ -1,3 +1,4 @@
+import type { FormScenario } from "./scenario.js";
 import { part, staticScenarios, type BrowserScenario } from "./scenario.js";
 
 /**
@@ -92,3 +93,24 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+/**
+ * Reset brings back the starting value and shows it (#320): the form's own
+ * Reset button, after the value was changed, must leave the component showing
+ * and sending what it started with.
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "Editable",
+    name: "changed, then reset",
+    props: { label: "Name", name: "person", defaultValue: "Ada" },
+    steps: [
+      { do: "focus", target: p("preview") },
+      { do: "awaitFocus", target: p("input") },
+      { do: "fill", target: p("input"), text: "Grace" },
+      { do: "press", key: "Enter" },
+      { do: "reset" },
+    ],
+    expect: { entries: [["person", "Ada"]], shows: [{ selector: p("preview"), text: "Ada" }] },
+  },
+];

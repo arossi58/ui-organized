@@ -53,6 +53,7 @@ import { applySurfaceStacking, raiseSurface, setSurfaceInteractive } from "../ov
 import { glyph } from "../icons/glyph.js";
 import { createLiveRegion, isApplePlatform, type LiveRegion } from "../live-region.js";
 import { trackFocusModality } from "@ui-organized/core/focus-modality";
+import { formReset, sameValue } from "../form-reset.js";
 
 /** zag's `RESULTS_ANNOUNCEMENT_DELAY`, in milliseconds. */
 const RESULTS_ANNOUNCEMENT_DELAY = 1000;
@@ -995,6 +996,34 @@ export class UioCombobox
   private onChange: (value: string | string[]) => void = () => {};
 
   /** A string, or with `multiple` an array of them. */
+  /**
+   * A form reset brings back the starting choice, or choices, and in single
+   * mode its label in the box, reported as a pick would be. Back to no
+   * choice, a form control hears `null`, and there is no `valueChange`.
+   */
+  protected readonly formResetTracker = formReset(
+    () => ({ one: this.value(), many: this.values() }),
+    (start) => {
+      if (this.multiple()) {
+        if (this.inputValue() !== "") this.setText("");
+        if (!sameValue(this.values(), start.many)) this.setValues(start.many);
+        return;
+      }
+      const text = this.options().find((option) => option.value === start.one)?.label ?? "";
+      if (this.value() === start.one && this.inputValue() === text) return;
+      this.setText(text);
+      if (this.value() !== start.one) {
+        this.value.set(start.one);
+        if (start.one === undefined) (this.onChange as (value: string | null) => void)(null);
+        else {
+          this.valueChange.emit(start.one);
+          this.onChange(start.one);
+        }
+      }
+      flushNow(this.appRef);
+    },
+  );
+
   writeValue(value: string | string[] | null): void {
     if (this.multiple()) this.values.set(Array.isArray(value) ? value : []);
     else this.value.set((value as string | null) ?? undefined);

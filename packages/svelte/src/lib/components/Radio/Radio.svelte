@@ -7,6 +7,8 @@
   import "@ui-organized/core/components/Radio/Radio.css";
   import { glyph } from "../../icons/glyph.js";
   import { keptValue } from "../../internal/kept.svelte.js";
+  import { untrack } from "svelte";
+  import { formReset, sameValue } from "../../internal/formReset.svelte.js";
 
   let {
     options,
@@ -24,6 +26,20 @@
   // Kept as well as written, so a change to a spread caller's props can't undo it.
   const kept = keptValue(() => value, (next) => (value = next));
 
+  // A form reset brings back the starting value, the value at mount if
+  // controlled, and reports it as an edit would (see formReset).
+  let resetRoot = $state<HTMLElement | null>(null);
+  const start = untrack(() => value ?? defaultValue);
+  formReset(
+    () => resetRoot,
+    () => {
+      const next = start ?? "";
+      if (kept.current === undefined || sameValue(kept.current, next)) return;
+      kept.current = next;
+      onValueChange?.(next);
+    },
+  );
+
   // The group label sits outside Ark's Root — it's a sibling of the items, not a
   // child — so the Label part is never rendered and the radiogroup's
   // `aria-labelledby` would dangle. Handing Ark the id of the heading we do
@@ -37,6 +53,7 @@
     <div class="radio-group__label" id={labelId}>{label}</div>
   {/if}
   <ArkRadioGroup.Root
+    bind:ref={resetRoot}
     ids={label ? { label: labelId } : undefined}
     aria-labelledby={label ? undefined : OMIT_ARIA}
     aria-label={label ? undefined : ariaLabel}

@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from "react";
+import { useRef, type KeyboardEvent } from "react";
 import { PinInput as ArkPinInput, usePinInputContext } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { FieldError } from "../FieldError/index.js";
@@ -6,6 +6,7 @@ import { OMIT_ARIA, pinInputBackspace, pinInputStyles } from "@ui-organized/core
 import type { PinInputProps } from "./PinInput.types.js";
 import "@ui-organized/core/components/PinInput/PinInput.css";
 import { useFocusModality } from "../../utils/useFocusModality.js";
+import { MachineReset, useStartingValue } from "../../utils/useFormReset.js";
 
 const DEFAULT_LENGTH = 4;
 
@@ -43,9 +44,12 @@ export function PinInput({
   useFocusModality();
   const isInvalid = !!error;
   const errorMessage = typeof error === "string" ? error : undefined;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const start = useStartingValue(value, defaultValue) ?? "";
 
   return (
     <ArkPinInput.Root
+      ref={rootRef}
       className={clsx(pinInputStyles({ size, variant }), className)}
       count={length}
       value={toCells(value, length)}
@@ -73,6 +77,15 @@ export function PinInput({
       {helperText && !isInvalid && <span className="field__description">{helperText}</span>}
       {isInvalid && errorMessage && <FieldError>{errorMessage}</FieldError>}
       <ArkPinInput.HiddenInput />
+      <MachineReset
+        useApi={usePinInputContext}
+        root={rootRef}
+        onReset={(api) => {
+          if (api.valueAsString === start) return;
+          if (start) api.setValue(toCells(start, length)!);
+          else api.clearValue();
+        }}
+      />
     </ArkPinInput.Root>
   );
 }

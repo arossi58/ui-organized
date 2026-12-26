@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, useAttrs } from "vue";
-import { SignaturePad as ArkSignaturePad } from "@ark-ui/vue";
+import { SignaturePad as ArkSignaturePad, useSignaturePadContext } from "@ark-ui/vue";
 import { clsx } from "clsx";
 import { OMIT_ARIA, signaturePadStyles } from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
+import { MachineReset, machineReset } from "../../formReset.js";
 import Button from "../Button/Button.vue";
 import FieldError from "../FieldError/FieldError.vue";
 import type { SignaturePadProps } from "./SignaturePad.types.js";
@@ -87,6 +88,10 @@ function onDrawEnd(details: {
 }) {
   emit("drawEnd", details.paths, details.getDataUrl);
 }
+// A form reset clears the drawing.
+const reset = machineReset(useSignaturePadContext, (api) => {
+  if (!api.empty) api.clear();
+});
 </script>
 
 <template>
@@ -97,6 +102,7 @@ function onDrawEnd(details: {
     @draw="onDraw"
     @draw-end="onDrawEnd"
   >
+    <MachineReset v-bind="reset" />
     <ArkSignaturePad.Label v-if="label" class="field__label">
       {{ label }}
       <span v-if="required" class="field__required" aria-hidden="true" />
