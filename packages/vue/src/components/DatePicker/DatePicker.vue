@@ -6,7 +6,7 @@
   about `@internationalized/date`.
 -->
 <script setup lang="ts">
-import { computed, useAttrs } from "vue";
+import { computed, useAttrs, useId } from "vue";
 import { DatePicker as ArkDatePicker, parseDate, useDatePickerContext } from "@ark-ui/vue";
 import { clsx } from "clsx";
 import { CONTROL_ICON_SIZE, dateFormValues, datePickerStyles } from "@ui-organized/core";
@@ -14,9 +14,12 @@ import { definedOnly } from "../../props.js";
 import { MachineReset, machineReset } from "../../formReset.js";
 import Icon from "../Icon/Icon.vue";
 import FieldError from "../FieldError/FieldError.vue";
+import DatePickerField from "./DatePickerField.vue";
 import type { DatePickerProps } from "./DatePicker.types.js";
 // The shared field chrome, ahead of this component's own sheet, which may override it.
 import "@ui-organized/core/components/Field/Field.css";
+// Multiple mode's dates are tags, ahead of the sheet that sizes them in the field.
+import "@ui-organized/core/components/Tag/Tag.css";
 import "@ui-organized/core/components/DatePicker/DatePicker.css";
 import { glyph } from "../../icons/glyph.js";
 
@@ -48,6 +51,18 @@ const attrs = useAttrs();
 const isInvalid = computed(() => !!props.error);
 const errorMessage = computed(() => (typeof props.error === "string" ? props.error : undefined));
 const iconSize = computed(() => CONTROL_ICON_SIZE[props.size]);
+const multiple = computed(() => props.selectionMode === "multiple");
+// Passed to the machine so the parts' ids, zag's own pattern, can be named
+// here: multiple mode's field is labelled by the label and its dates.
+const machineId = useId();
+const triggerId = `datepicker:${machineId}:trigger`;
+
+/**
+ * The months on show, first to last: what each day table draws. `getOffset`
+ * of none is the visible range itself, so the first month needs no case.
+ */
+const visibleMonths = (api: ReturnType<typeof useDatePickerContext>["value"]) =>
+  Array.from({ length: api.numOfMonths }, (_, months) => api.getOffset({ months }));
 
 const rootClass = computed(() =>
   clsx(datePickerStyles({ size: props.size, variant: props.variant }), attrs.class as string),
@@ -62,6 +77,7 @@ const rootProps = computed(() =>
     selectionMode: props.selectionMode,
     min: props.min ? parseDate(props.min) : undefined,
     max: props.max ? parseDate(props.max) : undefined,
+    id: machineId,
     numOfMonths: props.numOfMonths,
     locale: props.locale,
     open: props.open,
@@ -104,12 +120,28 @@ const reset = machineReset(useDatePickerContext, (api) => {
     "
   >
     <MachineReset v-bind="reset" />
-    <ArkDatePicker.Label v-if="label" class="field__label">
+    <!--
+      In multiple mode there is no input to point at: the field is the trigger.
+      Bound as an object, because a fallthrough `for` of undefined would replace
+      the machine's in the other modes rather than leave it.
+    -->
+    <ArkDatePicker.Label v-if="label" class="field__label" v-bind="multiple ? { for: triggerId } : {}">
       {{ label }}
       <span v-if="required" class="field__required" aria-hidden="true" />
     </ArkDatePicker.Label>
 
-    <ArkDatePicker.Control class="date-picker__control">
+    <ArkDatePicker.Control v-if="multiple" class="date-picker__control date-picker__box">
+      <DatePickerField
+        :machine-id="machineId"
+        :has-label="!!label"
+        :icon-size="iconSize"
+        :interactive="!disabled && !readOnly"
+        :name="formValue === 'data' ? undefined : name"
+        :required="required"
+        :disabled="disabled"
+      />
+    </ArkDatePicker.Control>
+    <ArkDatePicker.Control v-else class="date-picker__control">
       <ArkDatePicker.Input class="date-picker__input" :index="0" />
       <ArkDatePicker.Input
         v-if="selectionMode === 'range'"
@@ -159,37 +191,51 @@ const reset = machineReset(useDatePickerContext, (api) => {
                 </ArkDatePicker.NextTrigger>
               </ArkDatePicker.ViewControl>
 
-              <ArkDatePicker.Table class="date-picker__table">
-                <ArkDatePicker.TableHead>
-                  <ArkDatePicker.TableRow>
-                    <ArkDatePicker.TableHeader
-                      v-for="day in api.weekDays"
-                      :key="day.long"
-                      class="date-picker__weekday"
-                      :aria-label="day.long"
+              <!--
+                One table per month on show (numOfMonths). Each is the machine's
+                own getOffset from the first, with that month's range for its
+                cells, and named after its month: zag names every table after
+                the whole range.
+              -->
+              <div class="date-picker__months">
+                <ArkDatePicker.Table
+                  v-for="(month, monthIndex) in visibleMonths(api)"
+                  :key="monthIndex"
+                  class="date-picker__table"
+                  :aria-label="month.visibleRangeText.start"
+                >
+                  <ArkDatePicker.TableHead>
+                    <ArkDatePicker.TableRow>
+                      <ArkDatePicker.TableHeader
+                        v-for="day in api.weekDays"
+                        :key="day.long"
+                        class="date-picker__weekday"
+                        :aria-label="day.long"
+                      >
+                        {{ day.narrow }}
+                      </ArkDatePicker.TableHeader>
+                    </ArkDatePicker.TableRow>
+                  </ArkDatePicker.TableHead>
+                  <ArkDatePicker.TableBody>
+                    <ArkDatePicker.TableRow
+                      v-for="(week, weekIndex) in month.weeks"
+                      :key="weekIndex"
                     >
-                      {{ day.narrow }}
-                    </ArkDatePicker.TableHeader>
-                  </ArkDatePicker.TableRow>
-                </ArkDatePicker.TableHead>
-                <ArkDatePicker.TableBody>
-                  <ArkDatePicker.TableRow
-                    v-for="(week, weekIndex) in api.weeks"
-                    :key="weekIndex"
-                  >
-                    <ArkDatePicker.TableCell
-                      v-for="(day, dayIndex) in week"
-                      :key="dayIndex"
-                      :value="day"
-                      class="date-picker__cell"
-                    >
-                      <ArkDatePicker.TableCellTrigger class="date-picker__day">
-                        {{ day.day }}
-                      </ArkDatePicker.TableCellTrigger>
-                    </ArkDatePicker.TableCell>
-                  </ArkDatePicker.TableRow>
-                </ArkDatePicker.TableBody>
-              </ArkDatePicker.Table>
+                      <ArkDatePicker.TableCell
+                        v-for="(day, dayIndex) in week"
+                        :key="dayIndex"
+                        :value="day"
+                        :visible-range="month.visibleRange"
+                        class="date-picker__cell"
+                      >
+                        <ArkDatePicker.TableCellTrigger class="date-picker__day">
+                          {{ day.day }}
+                        </ArkDatePicker.TableCellTrigger>
+                      </ArkDatePicker.TableCell>
+                    </ArkDatePicker.TableRow>
+                  </ArkDatePicker.TableBody>
+                </ArkDatePicker.Table>
+              </div>
             </ArkDatePicker.Context>
           </ArkDatePicker.View>
         </ArkDatePicker.Content>
