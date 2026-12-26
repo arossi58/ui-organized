@@ -26,17 +26,17 @@ export interface ImageCropperProps {
   zoom?: number;
   /** Initial zoom for the uncontrolled case. Defaults to 1. */
   defaultZoom?: number;
-  /** Called when the zoom changes. */
+  /** Called when the zoom changes, with the zoom rounded to six decimal places. */
   onZoomChange?: (zoom: number) => void;
   /** Smallest zoom level. Defaults to 1. */
   minZoom?: number;
-  /** Largest zoom level. Defaults to 3. */
+  /** Largest zoom level. Defaults to 5. */
   maxZoom?: number;
   /** Draws rule-of-thirds guides inside the crop box. Defaults to true. */
   showGrid?: boolean;
   /** Prevents the crop box being moved or resized. Defaults to false. */
   fixedCropArea?: boolean;
-  /** Size variant, driving the viewport's height. Defaults to 'md'. */
+  /** Size variant, setting the viewport's greatest height. Defaults to 'md'. */
   size?: "sm" | "md" | "lg";
   className?: string;
 }
