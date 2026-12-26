@@ -73,3 +73,14 @@
 .scroll-area__corner {
   background-color: transparent;
 }
+
+/* ─── Forced colors ───────────────────────────────────────────────────────────
+   Windows high contrast repaints every background in Canvas, and the thumb is
+   nothing but one, so the scroll position vanished. A system color is left as
+   written, so the thumb takes CanvasText. */
+
+@media (forced-colors: active) {
+  .scroll-area__thumb {
+    background-color: CanvasText;
+  }
+}

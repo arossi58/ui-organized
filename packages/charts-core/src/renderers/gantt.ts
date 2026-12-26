@@ -43,7 +43,7 @@ import { PlacedTooltip } from "./held-tooltip.js";
 import { markActive, muteAllBut } from "./mark-state.js";
 import { referenceParts, type PlotPart } from "./reference-parts.js";
 import { build_, duration, FIRST_FRAME, holder, part, type ChartSpecBase } from "./shared.js";
-import { stackedLabelThinning } from "./category-labels.js";
+import { categoryTicks, stackedLabelThinning } from "./category-labels.js";
 
 /** How a time is written in the readout and the table: options, or a function of the `Date`. */
 export type GanttDateFormat = Intl.DateTimeFormatOptions | ((value: Date) => string);
@@ -345,7 +345,7 @@ function buildGantt(element: HTMLElement, spec: GanttChartSpec): GanttBuild {
       tickTextAdaptiveSets: true,
     },
     yAxis: {
-      tickValues: tasks.map((_, i) => i),
+      tickValues: categoryTicks(tasks.length, taskThinning),
       tickFormat: (i: number) => tasks[Math.round(i)]?.name ?? "",
       // As on horizontal bars: a long task name wraps at a width in ems of the
       // axis labels, instead of Unovis measuring it short and cutting it off.

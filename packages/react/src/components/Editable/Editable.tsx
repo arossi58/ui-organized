@@ -96,7 +96,10 @@ export function Editable({
               Edit
             </Button>
           </ArkEditable.EditTrigger>
-          <ArkEditable.SubmitTrigger asChild>
+          {/* Named "Save" by its text. zag labels it "submit", which replaces
+              the name and fails WCAG 2.5.3 (label in name): a voice-control
+              user saying "Save" reached nothing. */}
+          <ArkEditable.SubmitTrigger asChild aria-label={OMIT_ARIA}>
             <Button intent="secondary" size={size} type="button">
               Save
             </Button>

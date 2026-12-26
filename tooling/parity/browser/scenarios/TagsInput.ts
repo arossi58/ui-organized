@@ -26,6 +26,8 @@ const scenarios: BrowserScenario[] = [
     { name: "helper hidden by error", props: { label: "T", helperText: "H", error: "Bad" } },
     ...SIZES.map((size) => ({ name: `size/${size}`, props: { size, label: "Tags" } })),
     { name: "placeholder", props: { placeholder: "Add a tag" } },
+    // Kept beside the tags, where it says more can be added; Angular dropped it (#290).
+    { name: "placeholder with tags", props: { placeholder: "Add a tag", defaultValue: TAGS } },
     // The chips are read back from the machine, not mapped from the prop, so
     // a tag list that never reached the machine renders as an empty well.
     { name: "default value", props: { defaultValue: TAGS } },

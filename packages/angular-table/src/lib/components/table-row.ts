@@ -4,6 +4,7 @@ import {
   alignOf,
   getCellProps,
   getRowProps,
+  isRowActivationClick,
   metaOf,
   stickyPositionOf,
   type RowData,
@@ -141,7 +142,7 @@ export class UioTableCell<T extends RowData> extends UioTablePropsHost {
   imports: [UioTableCell],
   host: {
     "[attr.data-index]": "index()",
-    "(click)": "table.activate(row())",
+    "(click)": "onClick($event)",
   },
   template: `
     @for (cell of cells(); track cell.id; let colIndex = $index) {
@@ -203,5 +204,10 @@ export class UioTableRow<T extends RowData> extends UioTablePropsHost {
         this.table.virtual.virtualizer().measureElement(this.host.nativeElement);
       }
     });
+  }
+
+  /** A click on the row's own controls is that control's, never the row's (#281). */
+  protected onClick(event: MouseEvent): void {
+    if (isRowActivationClick(event)) this.table.activate(this.row());
   }
 }

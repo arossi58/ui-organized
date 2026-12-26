@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import type * as React from "react";
 import { clsx } from "clsx";
 import { flexRender, type RowData } from "@tanstack/react-table";
@@ -17,13 +17,16 @@ import {
   getSpacerProps,
   getTableProps,
   getViewportProps,
+  hasHeightCap,
   metaOf,
   resizeKeyDown,
   tableDirection,
+  isRowActivationClick,
   stickyPositionOf,
   type TableInstance,
 } from "@ui-organized/table-core";
 import { useTableContext } from "../../core/TableContext.js";
+import { useVirtualCapWarning } from "../../core/virtualCapWarning.js";
 import { TableSelectionFooter } from "../TableSelectionFooter/index.js";
 import { reactProps } from "../../core/props.js";
 import { TableEmpty, TableError, TableLoading } from "../TableStates/index.js";
@@ -84,6 +87,14 @@ export function TableViewport({ children, className, maxHeight }: TableViewportP
   const viewport = getViewportProps(chrome);
   const tableProps = getTableProps(chrome);
   const cap = maxHeight ?? api.options.maxHeight;
+  // This part's own `maxHeight` is a cap too, but the table decides whether to
+  // virtualize before any part renders, so the part reports it (#282).
+  const { setViewportCap } = api.virtual;
+  useLayoutEffect(() => {
+    setViewportCap(maxHeight);
+    return () => setViewportCap(undefined);
+  }, [maxHeight, setViewportCap]);
+  useVirtualCapWarning(api.virtual.virtualizer, api.options.virtual, hasHeightCap(cap));
 
   return (
     <div
@@ -458,7 +469,13 @@ export function TableBody({ children }: TableBodyProps) {
   return (
     <tbody className="data-table__body">
       {spacers.top > 0 && <Spacer height={spacers.top} colCount={chrome.colCount} />}
-      {renderRows.map(({ row, index, absoluteIndex }) => (
+      {renderRows.flatMap(({ row, index, absoluteIndex, gapBefore }) => [
+        // The hole between a focused row kept rendered off screen and the rows
+        // on screen (#285). A sibling, not a wrapper, so every row keeps its key
+        // at the same level and nothing remounts when the hole opens.
+        ...(gapBefore > 0
+          ? [<Spacer key={`gap:${row.id}`} height={gapBefore} colCount={chrome.colCount} />]
+          : []),
         <TableRow
           key={row.id}
           row={row}
@@ -476,14 +493,15 @@ export function TableBody({ children }: TableBodyProps) {
           interactive={interactive}
           clickable={clickable}
           columnLayout={columnLayout}
+          columnDefs={table.options.columns}
           primaryColumnId={api.primaryColumnId}
           table={table}
           onFocusCell={focus.setCursor}
           onActivate={api.activate}
           onStartEdit={edit.start}
           measureElement={virtual.enabled ? virtual.virtualizer.measureElement : undefined}
-        />
-      ))}
+        />,
+      ])}
       {spacers.bottom > 0 && <Spacer height={spacers.bottom} colCount={chrome.colCount} />}
     </tbody>
   );
@@ -583,27 +601,6 @@ function CellEditor({ children }: { children: ReactNode }) {
   );
 }
 
-/** Anything a click can mean something to on its own. */
-const CONTROL_SELECTOR =
-  "a, button, input, select, textarea, label, summary, [contenteditable], [role=button], [role=checkbox], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=option], [role=switch], [role=tab]";
-
-/**
- * Whether a click on a row was aimed at the row itself, rather than at a
- * control inside it. A selection checkbox, the row's action menu and an inline
- * editor all live in the row, and opening the detail sheet over the top of
- * them turns every one into a trap. React also bubbles events out of portals
- * by component tree, so a click on the action menu's items — rendered in a
- * popup far outside the row — arrives here too; that is the
- * `contains` check.
- */
-export function isRowActivationClick(event: React.MouseEvent<HTMLElement>): boolean {
-  const target = event.target as Element | null;
-  const row = event.currentTarget;
-  if (!target || !row.contains(target)) return false;
-  const control = target.closest(CONTROL_SELECTOR);
-  return !control || !row.contains(control);
-}
-
 function TableRowBase<T extends RowData>({
   row,
   index,
@@ -672,8 +669,9 @@ function TableRowBase<T extends RowData>({
  * the row changing. Everything the row needs arrives as a prop for exactly this
  * reason: a row that read the table from context would re-render on every state
  * change in the table, which is the case memoizing exists to avoid. That
- * includes the column layout: reordering, hiding or pinning a column changes
- * every row's cells and no row's identity.
+ * includes the column layout and the column definitions: reordering, hiding or
+ * pinning a column, or rebuilding one, changes every row's cells and no row's
+ * identity.
  */
 export const TableRow = memo(
   TableRowBase,
@@ -687,6 +685,7 @@ export const TableRow = memo(
     prev.editContext === next.editContext &&
     prev.interactive === next.interactive &&
     prev.columnLayout === next.columnLayout &&
+    prev.columnDefs === next.columnDefs &&
     prev.onActivate === next.onActivate,
 ) as typeof TableRowBase;
 

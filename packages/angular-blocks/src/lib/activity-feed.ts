@@ -40,7 +40,7 @@ import { BlockPersonAvatar, BlockUnreadCount } from "./block-collab";
 import {
   UioBlockLink,
   UioBlockLinkButton,
-  blockLinkEntries,
+  blockLinkList,
   type BlockLinkEntry,
 } from "./block-link";
 import { blockLabelledBy } from "./block-section";
@@ -384,7 +384,8 @@ export class UioActivityFeed {
     activityUnreadCountLabel(this.unreadCountLabel(), this.unreadCount()),
   );
 
-  protected readonly groupEntries = computed<GroupEntry[]>(() => {
+  /** Each group and its items; an item's link or button is kept by the item's id, as it is tracked. */
+  protected readonly groupEntries = blockLinkList<GroupEntry[]>(this.injector, (entry) => {
     const variant = this.variant();
     const activatable = this.activatable();
     return this.lists().map((group, index) => ({
@@ -406,11 +407,11 @@ export class UioActivityFeed {
           link:
             target === "none"
               ? undefined
-              : blockLinkEntries(
-                  [{ label: item.text, href: item.href, onClick: activate }],
-                  this.injector,
+              : entry(
+                  item.id,
+                  { label: item.text, href: item.href, onClick: activate },
                   { className: "block-activity-feed__link" },
-                )[0],
+                ),
         };
       }),
     }));

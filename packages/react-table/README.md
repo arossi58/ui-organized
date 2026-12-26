@@ -254,7 +254,7 @@ column whose renderer _derives_ what it shows, the raw value is not what the use
 | Sorting and global search            | Column headers carry `aria-sort`; a header sort menu too; search runs deferred        |
 | Filtering                            | Composable `Chip`s under the header — see below                                       |
 | Pagination                           | Wraps `Pagination`, converts row count to page count                                  |
-| Virtualization                       | On above 50 rows; spacer rows, so table semantics survive                             |
+| Virtualization                       | Above 50 rows with a `maxHeight`; spacer rows, so table semantics survive             |
 | Selection                            | Shift-range; a footer counts it and offers "Select 39,980 hidden rows"                |
 | Bulk actions                         | Replace the toolbar's controls while rows are selected; destructive confirms first    |
 | Column resize / reorder / visibility | Resize handle is a focusable `role="separator"`, not a drag-only target               |

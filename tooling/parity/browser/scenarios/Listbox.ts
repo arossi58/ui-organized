@@ -71,6 +71,37 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: ["#mount"],
   },
+  /**
+   * Type-ahead. Focusing the list highlights its first option, and a typed
+   * letter moves the highlight to the next option starting with it, without
+   * selecting it. Focus is put there directly rather than by a click, which
+   * would select the option it landed on.
+   */
+  {
+    component: "Listbox",
+    name: "type-ahead: a letter highlights the next match",
+    props: { options: FRUIT, label: "Fruit" },
+    steps: [
+      { do: "focus", target: part("listbox", "content") },
+      { do: "press", key: "b" },
+      { do: "wait", target: `${part("listbox", "item")}[data-value="b"][data-highlighted]` },
+    ],
+    regions: ["#mount"],
+  },
+  {
+    component: "Listbox",
+    // The arrows stop at the last option they can reach: Cherry is disabled.
+    name: "keyboard: ArrowDown stops at the last enabled option",
+    props: { options: FRUIT, label: "Fruit" },
+    steps: [
+      { do: "focus", target: part("listbox", "content") },
+      { do: "press", key: "ArrowDown" },
+      { do: "press", key: "ArrowDown" },
+      { do: "press", key: "ArrowDown" },
+      { do: "wait", target: `${part("listbox", "item")}[data-value="b"][data-highlighted]` },
+    ],
+    regions: ["#mount"],
+  },
 ];
 
 export default scenarios;

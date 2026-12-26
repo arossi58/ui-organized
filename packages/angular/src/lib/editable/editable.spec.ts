@@ -188,6 +188,48 @@ describe("UioEditable", () => {
     expect(component.value()).toBe("Vinny");
   });
 
+  /**
+   * Safari focuses no button on a click, so the blur says nothing about where
+   * focus went (#309). The press on the control comes first, as in a browser.
+   */
+  it.each([
+    ["blur", "cancel-trigger", "Vinny"],
+    ["both", "cancel-trigger", "Vinny"],
+    ["enter", "submit-trigger", "Tony"],
+    ["none", "submit-trigger", "Tony"],
+  ])("in %s mode, a click on %s that focuses nothing leaves %s", (submitMode, part, kept) => {
+    const { component, preview, trigger, typeInto, blur, click } = render({
+      value: "Vinny",
+      activationMode: "click",
+      showControls: true,
+      submitMode,
+    });
+    click(preview());
+    typeInto("Tony");
+    const button = trigger(part)!;
+    button.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    blur(null);
+    click(button);
+    expect(component.value()).toBe(kept);
+  });
+
+  it("still counts a blur that no press on the controls caused", async () => {
+    const { component, preview, trigger, typeInto, blur, click, editing } = render({
+      value: "Vinny",
+      activationMode: "click",
+      showControls: true,
+      submitMode: "blur",
+    });
+    click(preview());
+    // A press that came to nothing, such as one dragged off the button.
+    trigger("cancel-trigger")!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve));
+    typeInto("Tony");
+    blur(null);
+    expect(editing()).toBe(false);
+    expect(component.value()).toBe("Tony");
+  });
+
   it("swaps the three control buttons by hidden alone", () => {
     const { preview, trigger, click } = render({
       value: "Vinny",
@@ -201,6 +243,19 @@ describe("UioEditable", () => {
     expect(trigger("edit-trigger")!.hasAttribute("hidden")).toBe(true);
     expect(trigger("submit-trigger")!.hasAttribute("hidden")).toBe(false);
     expect(trigger("cancel-trigger")!.hasAttribute("hidden")).toBe(false);
+  });
+
+  /**
+   * WCAG 2.5.3, label in name: Save is named by its text. zag labels it
+   * "submit", which replaced the name, so a voice-control user saying "Save"
+   * reached nothing. Edit and Cancel keep zag's labels, which contain their
+   * text. React, Svelte and Vue pin the same case in their own Editable tests.
+   */
+  it("names the Save button by its text", () => {
+    const { trigger } = render({ showControls: true });
+    const save = trigger("submit-trigger")!;
+    expect(save.textContent?.trim()).toBe("Save");
+    expect(save.hasAttribute("aria-label")).toBe(false);
   });
 
   it("stops typing at maxLength", () => {

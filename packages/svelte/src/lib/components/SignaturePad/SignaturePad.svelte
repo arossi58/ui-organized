@@ -1,7 +1,7 @@
 <script lang="ts">
   import { SignaturePad as ArkSignaturePad, useSignaturePadContext } from "@ark-ui/svelte";
   import { clsx } from "clsx";
-  import { signaturePadStyles } from "@ui-organized/core";
+  import { OMIT_ARIA, signaturePadStyles } from "@ui-organized/core";
   import Button from "../Button/Button.svelte";
   import FieldError from "../FieldError/FieldError.svelte";
   import type { SignaturePadProps } from "./SignaturePad.types.js";
@@ -90,7 +90,12 @@
     it inherits every interactive token instead of restating them.
   -->
   {#if showClear}
-    <ArkSignaturePad.ClearTrigger>
+    <!--
+      Named by its label. zag's "clear signature" replaced it, which failed WCAG
+      2.5.3 (label in name) once `clearLabel` was anything but "Clear". An empty
+      label leaves the icon alone, and zag's name with it.
+    -->
+    <ArkSignaturePad.ClearTrigger aria-label={clearLabel ? OMIT_ARIA : undefined}>
       {#snippet asChild(props)}
         <Button
           intent="ghost"

@@ -18,11 +18,16 @@
   gap: var(--spacing-space-02);
 }
 
-/* ─── Link (interactive crumbs) ───────────────────────────────────────────── */
+/* ─── Link (interactive crumbs) ───────────────────────────────────────────────
+   At least 24px tall, the minimum pointer target (WCAG 2.5.8): one line of
+   body text is 21px, which passed only while nothing else clickable sat within
+   a couple of pixels above or below. A pointer-accuracy constant, not a
+   spacing step. */
 
 .breadcrumb__link {
   display: inline-flex;
   align-items: center;
+  min-block-size: 24px;
   gap: var(--spacing-space-01);
   color: var(--color-content-tertiary);
   text-decoration: none;

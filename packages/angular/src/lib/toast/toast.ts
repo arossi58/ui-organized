@@ -3,6 +3,7 @@ import { ComponentPortal } from "@angular/cdk/portal";
 import {
   ApplicationRef,
   Component,
+  DOCUMENT,
   EnvironmentInjector,
   Injectable,
   OnDestroy,
@@ -39,6 +40,10 @@ export interface ToastOptions {
    * to `info` for the styling while keeping its own word on the attribute. That
    * split is Zag's and it is deliberate — an application may key its own CSS off
    * `[data-type="deploy-finished"]` without the library having to know about it.
+   *
+   * `"loading"` is the one word with a behaviour of its own, as in Zag: a loading
+   * toast never dismisses itself, whatever its `duration`, until an update gives
+   * it another type.
    */
   type?: string;
   /** Auto-dismiss after this many ms. `Infinity` keeps it until it is closed. */
@@ -66,13 +71,11 @@ const REMOVE_DELAY = 200;
 const ICON_SIZE = 20;
 
 /**
- * The hotkey Zag names in the region's accessible label.
+ * The region's accessible label, which names its hotkey the way Zag does.
  *
- * Reproduced as a string rather than implemented: the label is part of the
- * rendered contract and the parity gate compares it, while the shortcut itself
- * is a document-level listener that would be the fourth library on a page
- * fighting for alt+T. Named here so that whoever adds the listener finds the
- * label already waiting for it.
+ * The hotkey is real: Alt+T anywhere on the page moves focus to the region, as
+ * it does in the other three libraries (Zag's default `hotkey` is
+ * `["altKey", "KeyT"]`). See `UioToaster.listen`.
  */
 const REGION_LABEL = `Notifications, ${PLACEMENT} (alt+T)`;
 
@@ -100,12 +103,38 @@ export interface ToastRecord {
   state: "open" | "closed";
   /** Lands a frame after the element exists — see `UioToaster.add`. */
   mounted: boolean;
+  /** Its countdown is held, because the toaster is paused. */
   paused: boolean;
 }
 
+/**
+ * A toast that never counts down: Zag's `shouldPersist`, a loading toast or one
+ * with an infinite duration. It reports `data-paused` the whole time, as Zag's
+ * `visible:persist` state does.
+ */
+function isPersistent(toast: Pick<ToastRecord, "type" | "duration">): boolean {
+  return toast.type === "loading" || !Number.isFinite(toast.duration);
+}
+
+/**
+ * Whether focus got there by keyboard. jsdom's selector engine has thrown on
+ * pseudo-classes it did not know before, so an unknown one reads as "no".
+ */
+function isFocusVisible(element: Element): boolean {
+  try {
+    return element.matches(":focus-visible");
+  } catch {
+    return false;
+  }
+}
+
+/** One toast's countdown. */
 interface Timer {
-  handle: ReturnType<typeof setTimeout>;
+  /** Set while it is counting down, unset while it is held. */
+  handle?: ReturnType<typeof setTimeout>;
+  /** When the current run began, so a pause can bank what it used. */
   startedAt: number;
+  /** What was left on the clock at `startedAt`. */
   remaining: number;
 }
 
@@ -147,12 +176,35 @@ interface Timer {
  * and an Escape meant for the dialog underneath it must not be swallowed. Zag
  * puts the Escape handler on the toast's own root, where it fires only when the
  * toast itself has focus, and so does this.
+ *
+ * ── Timing and focus are Zag's ──────────────────────────────────────────────
+ *
+ * The rules below are ported from Zag 1.49.2's toast store and group machine,
+ * which is what the other three libraries run:
+ *
+ * - **One pause for the whole group.** The pointer or focus anywhere in the
+ *   region holds every countdown, and a toast added meanwhile starts held.
+ * - **A hidden page holds them too** (Zag's `pauseOnPageIdle`, on by default),
+ *   and they carry on from where they were when the page comes back.
+ * - **Leaving resumes only when nothing still holds them:** focus leaving with
+ *   the pointer still over the region keeps them paused, and so does the
+ *   pointer leaving while focus is still inside.
+ * - **Alt+T** moves focus to the region, and focus goes back where it came from
+ *   once it leaves the region again.
+ * - **Closing the focused toast from the keyboard** moves focus to the next open
+ *   toast, then the previous one, then back where it came from.
+ *
+ * One piece is not ported: Zag ignores the pointer leaving while the stack is
+ * still animating after a removal, and checks afterwards whether it really
+ * left. This region has no measured-height choreography to wait for (see
+ * `UioToastRegion.GROUP_STYLE`), so it takes `mouseleave` as it comes.
  */
 @Injectable({ providedIn: "root" })
 export class UioToaster implements OnDestroy {
   private readonly overlay = inject(Overlay);
   private readonly injector = inject(EnvironmentInjector);
   private readonly appRef = inject(ApplicationRef);
+  private readonly document = inject(DOCUMENT);
 
   /** Newest first, as Zag's store unshifts. The region renders them in order. */
   private readonly records = signal<readonly ToastRecord[]>([]);
@@ -164,12 +216,26 @@ export class UioToaster implements OnDestroy {
   private readonly frames = new Map<string, number>();
 
   /**
+   * The store-level flag, Zag's `paused`: set by `pause()`, cleared by
+   * `resume()`, and inherited by every toast added while it is set.
+   */
+  private paused = false;
+  /** What Zag's group machine keeps in refs: why the group is paused. */
+  private pointerWithin = false;
+  private focusWithin = false;
+  /** Where focus came from when it entered the region, to go back to. */
+  private lastFocused: HTMLElement | null = null;
+  private readonly cleanups: (() => void)[] = [];
+
+  /**
    * Show a toast. Returns its id, for `close` and `update`.
    *
    * The manager surface is React's — `add`/`close`/`update` — rather than Ark's
    * `create`/`dismiss`/`update`, because the React library already chose those
    * names when it wrapped Base UI and four libraries with three spellings would
    * be worse than one shared spelling that happens to be nobody's default.
+   *
+   * An `id` that is already showing updates that toast instead; see `update`.
    */
   add(options: ToastOptions): string {
     const id = options.id ?? `toast:${nextMachineId()}`;
@@ -178,8 +244,10 @@ export class UioToaster implements OnDestroy {
       return id;
     }
 
+    // First, because it may find the page hidden and pause before this toast
+    // exists, which is what makes the toast start held.
     this.ensureRegion();
-    const record = this.toRecord(id, options);
+    const record = { ...this.toRecord(id, options), paused: this.paused };
     this.records.update((toasts) => [record, ...toasts]);
     this.startTimer(record);
 
@@ -205,13 +273,27 @@ export class UioToaster implements OnDestroy {
     return id;
   }
 
-  /** Begin dismissing a toast. It leaves the DOM after its exit transition. */
+  /**
+   * Begin dismissing a toast. It leaves the DOM after its exit transition.
+   *
+   * If focus was inside it, focus moves on as Zag's `moveFocusOnDismiss` moves
+   * it: to the next open toast, then the previous one, when focus got there by
+   * keyboard; otherwise back where it was before it entered the region, or
+   * nowhere. Never left behind on a toast that is about to leave the DOM.
+   */
   close(id: string): void {
-    if (!this.records().some((toast) => toast.id === id)) return;
+    const current = this.records().find((toast) => toast.id === id);
+    if (!current || current.state === "closed") return;
+    const root = this.rootElement(id);
+    const active = this.document.activeElement;
+    const hadFocus = !!root && !!active && root.contains(active);
+    const focusVisible = hadFocus && isFocusVisible(active!);
+
     this.clearTimer(id);
     this.patch(id, { state: "closed" });
     setTimeout(() => this.remove(id), REMOVE_DELAY);
     this.sync();
+    if (hadFocus) this.moveFocusOnDismiss(root!, active as HTMLElement, focusVisible);
   }
 
   /** Dismiss every toast at once. */
@@ -220,62 +302,78 @@ export class UioToaster implements OnDestroy {
   }
 
   /**
-   * Replace a live toast's content in place.
+   * Change a toast in place, by Zag's rules, which the other three libraries
+   * follow too:
    *
-   * The auto-dismiss timer restarts, which is Zag's behaviour (`UPDATE` runs
-   * `resetCloseTimer`) and the only sensible one: an update is new information,
-   * and leaving the old countdown running would hide it after the time the
-   * *previous* message had already spent on screen.
+   * - Fields the update does not mention keep their values.
+   * - The countdown restarts, at the full duration, only when `type` or
+   *   `duration` changes. A new title or description keeps the time the toast
+   *   already had: change the duration too if the new text needs longer.
+   * - An id that is no longer showing — closed and gone, or never added — raises
+   *   a new toast from these options alone.
+   * - A toast still playing its exit transition is left to finish.
    */
   update(id: string, options: ToastOptions): void {
     const current = this.records().find((toast) => toast.id === id);
-    if (!current) return;
+    if (current?.state === "closed") return;
+    if (!current) {
+      this.add({ ...options, id });
+      return;
+    }
     const next = this.toRecord(id, { ...this.toOptions(current), ...options });
     // Neither is content: a toast being updated has already appeared, and
     // re-arming `mounted` would replay its entrance animation.
     next.mounted = current.mounted;
     next.paused = current.paused;
     this.records.update((toasts) => toasts.map((toast) => (toast.id === id ? next : toast)));
-    this.clearTimer(id);
-    if (!next.paused) this.startTimer(next);
+    // Zag's toast watches exactly these two and sends UPDATE, which resets the
+    // remaining time to the whole duration. Paused, it stays held at that.
+    if (next.type !== current.type || next.duration !== current.duration) {
+      this.clearTimer(id);
+      this.startTimer(next);
+    }
     this.sync();
   }
 
   /**
-   * Hold every countdown while the pointer or focus is inside the region.
+   * Hold every countdown, Zag's `store.pause()`: the region calls it while the
+   * pointer or focus is inside it, and while the page is hidden.
    *
-   * A toast that disappears mid-sentence is the complaint this prevents, and it
-   * is the one piece of a toaster that cannot be expressed as markup: the
-   * remaining time has to be banked when the timer is cleared, or resuming would
-   * restart every toast at its full duration.
+   * The remaining time is banked as each timer is cleared, or resuming would
+   * restart every toast at its full duration. A toast added while paused
+   * starts paused.
    */
   pause(): void {
+    this.paused = true;
     const now = Date.now();
     for (const toast of this.records()) {
       // Already paused is not a no-op by accident: the region pauses on pointer
       // *and* on focus, and both fire when a user tabs into a toast they are
       // already hovering. Without this the second call would bank the same
       // elapsed time twice and swallow the rest of the countdown.
-      if (toast.paused) continue;
+      if (toast.paused || toast.state === "closed") continue;
       const timer = this.timers.get(toast.id);
-      if (!timer) continue;
-      clearTimeout(timer.handle);
-      this.timers.set(toast.id, {
-        ...timer,
-        remaining: Math.max(0, timer.remaining - (now - timer.startedAt)),
-      });
+      if (timer?.handle !== undefined) {
+        clearTimeout(timer.handle);
+        timer.handle = undefined;
+        timer.remaining = Math.max(0, timer.remaining - (now - timer.startedAt));
+      }
       this.patch(toast.id, { paused: true });
     }
     this.sync();
   }
 
+  /**
+   * Let every countdown carry on from where it was held, Zag's
+   * `store.resume()`. Unconditional: the region's own resumes check first that
+   * neither the pointer nor focus is still inside, and that the page is showing.
+   */
   resume(): void {
+    this.paused = false;
     for (const toast of this.records()) {
-      if (!toast.paused) continue;
+      if (!toast.paused || toast.state === "closed") continue;
       const timer = this.timers.get(toast.id);
-      if (!timer) continue;
-      this.timers.delete(toast.id);
-      this.startTimer({ ...toast, duration: timer.remaining });
+      if (timer && timer.handle === undefined) this.run(toast.id, timer);
       this.patch(toast.id, { paused: false });
     }
     this.sync();
@@ -286,6 +384,7 @@ export class UioToaster implements OnDestroy {
     this.timers.clear();
     for (const frame of this.frames.values()) cancelAnimationFrame(frame);
     this.frames.clear();
+    for (const cleanup of this.cleanups.splice(0)) cleanup();
     this.region?.destroy();
     this.overlayRef?.dispose();
   }
@@ -324,16 +423,33 @@ export class UioToaster implements OnDestroy {
 
   private remove(id: string): void {
     this.records.update((toasts) => toasts.filter((toast) => toast.id !== id));
+    if (this.records().length === 0) this.resetInteraction();
     this.sync();
   }
 
+  /**
+   * Zag's `resetInteractionIfEmpty`: an empty region holds nothing, so the next
+   * toast must not inherit a pause from a pointer that hovered the last one, or
+   * from focus that left with it.
+   */
+  private resetInteraction(): void {
+    this.pointerWithin = false;
+    this.focusWithin = false;
+    this.lastFocused = null;
+    if (!this.pageHidden()) this.resume();
+  }
+
+  /** Arms a toast's countdown at its full duration: held, if the toast is. */
   private startTimer(record: ToastRecord): void {
-    if (!Number.isFinite(record.duration)) return;
-    this.timers.set(record.id, {
-      handle: setTimeout(() => this.close(record.id), record.duration),
-      startedAt: Date.now(),
-      remaining: record.duration,
-    });
+    if (isPersistent(record)) return;
+    const timer: Timer = { startedAt: Date.now(), remaining: record.duration };
+    this.timers.set(record.id, timer);
+    if (!record.paused) this.run(record.id, timer);
+  }
+
+  private run(id: string, timer: Timer): void {
+    timer.startedAt = Date.now();
+    timer.handle = setTimeout(() => this.close(id), timer.remaining);
   }
 
   private clearTimer(id: string): void {
@@ -341,6 +457,147 @@ export class UioToaster implements OnDestroy {
     if (!timer) return;
     clearTimeout(timer.handle);
     this.timers.delete(id);
+  }
+
+  private pageHidden(): boolean {
+    return this.document.visibilityState === "hidden";
+  }
+
+  /** Zag's `resumeToasts`: resume, unless something still holds the group. */
+  private resumeIfIdle(): void {
+    if (this.pageHidden() || this.pointerWithin || this.focusWithin) return;
+    this.resume();
+  }
+
+  private groupElement(): HTMLElement | null {
+    return (
+      this.overlayRef?.overlayElement.querySelector<HTMLElement>('[data-part="group"]') ?? null
+    );
+  }
+
+  private rootElement(id: string): HTMLElement | null {
+    return this.document.getElementById(`toast:${id}`);
+  }
+
+  private moveFocusOnDismiss(root: HTMLElement, active: HTMLElement, focusVisible: boolean): void {
+    if (focusVisible) {
+      const toasts = [
+        ...(this.groupElement()?.querySelectorAll<HTMLElement>(
+          '[data-scope="toast"][data-part="root"]',
+        ) ?? []),
+      ];
+      const index = toasts.indexOf(root);
+      const open = (from: number, step: number) => {
+        for (let i = from; i >= 0 && i < toasts.length; i += step) {
+          if (toasts[i]!.getAttribute("data-state") === "open") return toasts[i];
+        }
+        return undefined;
+      };
+      const next = open(index + 1, 1) ?? open(index - 1, -1);
+      if (next) {
+        next.focus({ preventScroll: true });
+        return;
+      }
+      if (this.lastFocused) {
+        this.lastFocused.focus({ preventScroll: true });
+        return;
+      }
+    }
+    active.blur();
+  }
+
+  /**
+   * The group's pointer and focus, wired by hand rather than in the template.
+   *
+   * Zag re-sends "pointer enter" on every `mousemove`, so that a toast appearing
+   * under a pointer that has not moved is still held the moment it does move. A
+   * template listener would schedule change detection on each of those, for a
+   * handler that is almost always a no-op; a native one costs nothing until
+   * there is something to do, and `pause()` renders when there is.
+   *
+   * `mouse*`, not `pointer*`, as Zag's group props are: a touch ends with a
+   * `pointerleave` that would resume the toasts the moment the finger lifts.
+   */
+  private wireGroup(group: HTMLElement): void {
+    const enter = () => {
+      if (this.pointerWithin && this.paused) return;
+      this.pointerWithin = true;
+      this.pause();
+    };
+    const leave = () => {
+      this.pointerWithin = false;
+      // Zag's `clearPointerWithin`: focus that left the region while the pointer
+      // kept it paused goes back where it came from once the pointer leaves too.
+      if (this.lastFocused && !this.focusWithin) {
+        this.lastFocused.focus({ preventScroll: true });
+        this.lastFocused = null;
+      }
+      this.resumeIfIdle();
+    };
+    const focusIn = (event: FocusEvent) => {
+      if (!this.focusWithin) {
+        this.focusWithin = true;
+        this.lastFocused = (event.relatedTarget as HTMLElement | null) ?? null;
+      }
+      this.pause();
+    };
+    const focusOut = (event: FocusEvent) => {
+      if (!this.focusWithin || group.contains(event.relatedTarget as Node | null)) return;
+      // A microtask, as Zag's REGION.BLUR is: focus moving to another toast that
+      // is being rendered this tick must not read as leaving.
+      queueMicrotask(() => {
+        this.focusWithin = false;
+        // The pointer is still on the region: stay paused until it leaves.
+        if (this.pointerWithin) return;
+        this.resumeIfIdle();
+        if (this.lastFocused) {
+          this.lastFocused.focus({ preventScroll: true });
+          this.lastFocused = null;
+        }
+      });
+    };
+    group.addEventListener("mouseenter", enter);
+    group.addEventListener("mousemove", enter);
+    group.addEventListener("mouseleave", leave);
+    group.addEventListener("focusin", focusIn);
+    group.addEventListener("focusout", focusOut);
+    this.cleanups.push(() => {
+      group.removeEventListener("mouseenter", enter);
+      group.removeEventListener("mousemove", enter);
+      group.removeEventListener("mouseleave", leave);
+      group.removeEventListener("focusin", focusIn);
+      group.removeEventListener("focusout", focusOut);
+    });
+  }
+
+  /**
+   * The two document listeners Zag's group machine keeps: Alt+T, and the page's
+   * visibility.
+   *
+   * Installed with the region, so an application that never toasts listens for
+   * nothing. React's region exists from first paint and Alt+T there focuses an
+   * empty one; here there is nothing to focus until the first toast.
+   */
+  private listen(): void {
+    const doc = this.document;
+    const hotkey = (event: KeyboardEvent) => {
+      // Zag's test, `hotkey.every((key) => event[key] || event.code === key)`,
+      // for its default `["altKey", "KeyT"]`. `code`, not `key`: Alt+T types "†"
+      // on a Mac keyboard.
+      if (!event.altKey || event.code !== "KeyT") return;
+      queueMicrotask(() => this.groupElement()?.focus());
+    };
+    const visibility = () => {
+      if (this.pageHidden()) this.pause();
+      else this.resumeIfIdle();
+    };
+    doc.addEventListener("keydown", hotkey, { capture: true });
+    doc.addEventListener("visibilitychange", visibility);
+    this.cleanups.push(() => {
+      doc.removeEventListener("keydown", hotkey, { capture: true });
+      doc.removeEventListener("visibilitychange", visibility);
+    });
+    if (this.pageHidden()) this.pause();
   }
 
   /**
@@ -379,9 +636,7 @@ export class UioToaster implements OnDestroy {
     // have the stylesheet applied before it is asked.
     this.region.changeDetectorRef.detectChanges();
 
-    const group = this.overlayRef.overlayElement.querySelector<HTMLElement>(
-      '[data-part="group"]',
-    );
+    const group = this.groupElement();
     /**
      * Zag writes `z-index: 2147483647` inline on the region. This takes the level
      * `.toast__viewport` itself declares instead — the same mechanism every other
@@ -391,9 +646,13 @@ export class UioToaster implements OnDestroy {
      * does is paint over a consumer's own top-level chrome by claiming the
      * largest number there is.
      */
-    if (group) applyOverlayStacking(this.overlayRef.overlayElement, group);
+    if (group) {
+      applyOverlayStacking(this.overlayRef.overlayElement, group);
+      this.wireGroup(group);
+    }
     // A region with no toasts in it must not swallow clicks on the page beneath.
     setSurfaceInteractive(this.overlayRef, false);
+    this.listen();
   }
 }
 
@@ -434,10 +693,6 @@ export class UioToaster implements OnDestroy {
       [attr.data-side]="SIDE"
       [attr.data-align]="ALIGN"
       [attr.style]="GROUP_STYLE"
-      (pointerenter)="toaster.pause()"
-      (pointerleave)="toaster.resume()"
-      (focusin)="toaster.pause()"
-      (focusout)="toaster.resume()"
     >
       @for (toast of toaster.toasts(); track toast.id; let index = $index) {
         <div
@@ -455,7 +710,7 @@ export class UioToaster implements OnDestroy {
           [attr.data-side]="SIDE"
           [attr.data-align]="ALIGN"
           [attr.data-mounted]="flag(toast.mounted)"
-          [attr.data-paused]="flag(toast.paused)"
+          [attr.data-paused]="flag(toast.paused || persistent(toast))"
           [attr.data-first]="flag(index === 0)"
           [attr.data-sibling]="flag(index !== 0)"
           [attr.aria-labelledby]="toast.title ? titleId(toast) : null"
@@ -566,6 +821,8 @@ export class UioToastRegion {
    * would mark every unmounted toast as mounted.
    */
   protected readonly flag = stateFlag;
+  /** Zag reports a toast that never counts down as paused for its whole life. */
+  protected readonly persistent = isPersistent;
 
   protected rootClass(toast: ToastRecord): string {
     return toastStyles({ status: toast.status });

@@ -22,7 +22,7 @@ import {
   type BlockAlign,
 } from "@ui-organized/blocks-core";
 import { BlockHeading } from "./block-heading";
-import { UioBlockLink, UioBlockLinkButton, blockLinkEntries } from "./block-link";
+import { UioBlockLink, UioBlockLinkButton, blockLinkList } from "./block-link";
 import { TitledBlockSection } from "./block-section";
 import type { BlockHeadingLevel, ComparisonGroup, ComparisonPlan } from "./types";
 
@@ -55,6 +55,10 @@ export class UioComparisonTableFooter {}
  */
 @Component({
   selector: "[uioComparisonTable]",
+  host: {
+    // `align` is an input; left as an attribute it right-aligns a div's text (#293).
+    "[attr.align]": "null",
+  },
   standalone: true,
   imports: [
     BlockHeading,
@@ -271,17 +275,17 @@ export class UioComparisonTable extends TitledBlockSection {
     () => 1 + Number(this.hasDescriptions()) + Number(this.hasActions()),
   );
 
-  /** Each plan's column: its cells' classes, tinted when highlighted, and its button. */
-  protected readonly columns = computed(() =>
+  /** Each plan's column: its cells' classes, tinted when highlighted, and its button, kept by the plan's id. */
+  protected readonly columns = blockLinkList(this.injector, (entry) =>
     this.plans().map((plan) => {
       const tint = (part: string) => plan.highlighted && `block-comparison__${part}--highlighted`;
       const action = plan.action;
       let link;
       if (action) {
         const { intent, ...rest } = action;
-        link = blockLinkEntries([rest], this.injector, {
+        link = entry(plan.id, rest, {
           intent: intent ?? (plan.highlighted ? "primary" : "secondary"),
-        })[0];
+        });
       }
       return {
         plan,

@@ -39,7 +39,7 @@ import {
 } from "@ui-organized/blocks-core";
 import { BlockField, fieldErrors } from "./block-field";
 import { BlockHeading } from "./block-heading";
-import { UioBlockLink, UioBlockLinkButton, blockLinkEntries } from "./block-link";
+import { UioBlockLink, UioBlockLinkButton, blockLinkList } from "./block-link";
 import { BlockOrderSummary } from "./block-order-summary";
 import { BlockProductPrice } from "./block-product";
 import { TitledBlockSection } from "./block-section";
@@ -443,16 +443,18 @@ export class UioCheckout extends TitledBlockSection {
   });
 
   /** Each line with its quantity in words, and its link when it has an `href`. */
-  protected readonly entries = computed(() => {
+  protected readonly entries = blockLinkList(this.injector, (entry) => {
     const template = this.lineQuantityLabel();
     return (this.lines() ?? []).map((line) => ({
       line,
       quantity: filterCountLabel(template, line.quantity),
       link:
         line.href != null
-          ? blockLinkEntries([{ label: line.title, href: line.href }], this.injector, {
-              className: "block-checkout__link",
-            })[0]
+          ? entry(
+              line.id,
+              { label: line.title, href: line.href },
+              { className: "block-checkout__link" },
+            )
           : undefined,
     }));
   });

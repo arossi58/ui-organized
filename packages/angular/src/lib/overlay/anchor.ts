@@ -1,4 +1,4 @@
-import type { ConnectedPosition } from "@angular/cdk/overlay";
+import type { ConnectedPosition, FlexibleConnectedPositionStrategy } from "@angular/cdk/overlay";
 
 /**
  * Where an anchored surface sits relative to its trigger, in the two spellings
@@ -20,6 +20,46 @@ import type { ConnectedPosition } from "@angular/cdk/overlay";
  * the object in the list. Nothing is inferred from geometry, which is the only
  * way this stays correct when the CDK flips a surface for lack of room.
  */
+
+/**
+ * How close an anchored surface may come to the window's edge: zag's
+ * `overflowPadding`, which every Ark popup uses unchanged (#288). Set it with
+ * `withEvenMargin`, never `withViewportMargin` alone.
+ */
+export const VIEWPORT_MARGIN = 8;
+
+/**
+ * Keep `VIEWPORT_MARGIN` on all four sides, both when the strategy pushes a
+ * surface back on screen and when it tests whether a position fits.
+ *
+ * The push already does, as floating-ui's `shift()` does. The fit test does
+ * not: `_getOverlayFit` measures from the window's left and top edges and
+ * against the width and height less both margins, so it counts the margin twice
+ * at the right and bottom and not at all at the left and top. floating-ui's
+ * `flip()` pads every side alike. The difference decides placements: a Select
+ * list a little wider than a full-width field overflows by the same amount at
+ * either alignment, so floating-ui keeps the first, `bottom-start`, while the
+ * CDK took `bottom-end` for overflowing less; and a surface near the right
+ * edge flipped 8px before an Ark one would.
+ *
+ * Moving the point it tests by the start margin centres that box. The method is
+ * private, so it is wrapped only if it is there; the parity gate's placement
+ * checks are what would notice a CDK that renamed it.
+ */
+export function withEvenMargin(
+  strategy: FlexibleConnectedPositionStrategy,
+): FlexibleConnectedPositionStrategy {
+  type Point = { x: number; y: number };
+  const internals = strategy as unknown as {
+    _getOverlayFit?: (point: Point, ...rest: unknown[]) => unknown;
+  };
+  const fit = internals._getOverlayFit;
+  if (typeof fit === "function") {
+    internals._getOverlayFit = (point, ...rest) =>
+      fit.call(strategy, { x: point.x - VIEWPORT_MARGIN, y: point.y - VIEWPORT_MARGIN }, ...rest);
+  }
+  return strategy.withViewportMargin(VIEWPORT_MARGIN);
+}
 
 export type OverlaySide = "top" | "right" | "bottom" | "left";
 export type OverlayAlign = "start" | "center" | "end";

@@ -20,7 +20,7 @@ import {
   type BlockLogoCloudColumns,
   type BlockLogoCloudVariant,
 } from "@ui-organized/blocks-core";
-import { UioBlockLink, UioBlockLinkButton, blockLinkEntries } from "./block-link";
+import { UioBlockLink, UioBlockLinkButton, blockLinkList } from "./block-link";
 import { BlockItemView, itemViews } from "./block-item-view";
 import { TitledBlockSection } from "./block-section";
 import { asTemplate, asText } from "./block-content";
@@ -86,6 +86,10 @@ const MARQUEE_SPEED = 50;
  */
 @Component({
   selector: "[uioLogoCloud]",
+  host: {
+    // `align` is an input; left as an attribute it right-aligns a div's text (#293).
+    "[attr.align]": "null",
+  },
   standalone: true,
   imports: [BlockItemView, NgTemplateOutlet, UioBlockLinkButton, UioMarquee],
   template: `
@@ -238,21 +242,22 @@ export class UioLogoCloud extends TitledBlockSection {
 
   /**
    * Each logo with its key, its picture's context, and in a grid its link,
-   * which holds the picture in place of a label.
+   * which holds the picture in place of a label, kept by the logo's key.
    */
-  protected readonly entries = computed(() =>
+  protected readonly entries = blockLinkList(this.injector, (entry) =>
     this.logos().map((logo, index) => {
       const mark: MarkContext = { $implicit: logo, index };
       const linked = logo.href != null && this.variant() !== "marquee";
+      const key = logo.id ?? logo.name;
       return {
-        key: logo.id ?? logo.name,
+        key,
         mark,
         link: linked
-          ? blockLinkEntries(
-              [{ id: logo.id, label: logo.name, href: logo.href, onClick: logo.onClick }],
-              this.injector,
+          ? entry(
+              key,
+              { id: logo.id, label: logo.name, href: logo.href, onClick: logo.onClick },
               { content: () => ({ template: this.markTemplate(), context: mark }) },
-            )[0]
+            )
           : undefined,
       };
     }),

@@ -1,5 +1,21 @@
-import { Component, computed, input, model, output } from "@angular/core";
-import { getPageItems, withEllipsisPages } from "@ui-organized/core";
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  afterRenderEffect,
+  computed,
+  inject,
+  input,
+  model,
+  output,
+} from "@angular/core";
+import {
+  defaultPaginationCompactLabel,
+  fitPagination,
+  getPageItems,
+  withEllipsisPages,
+} from "@ui-organized/core";
 import { UioButton } from "../button/button.js";
 import { UioMenu, UioMenuItem, UioMenuTrigger } from "../menu/menu.js";
 import { glyph } from "../icons/glyph.js";
@@ -95,6 +111,8 @@ type PageEntry =
           }
         </li>
       }
+      <!-- Shown only in the compact form, in place of the numbers. -->
+      <li class="pagination__status text-default-body-medium">{{ compactText() }}</li>
       @if (showPrevNext()) {
         <li>
           <button
@@ -126,7 +144,37 @@ export class UioPagination {
   readonly boundaryCount = input(1);
   /** Render the previous/next arrow controls. */
   readonly showPrevNext = input(true);
+  /**
+   * The text shown between the previous and next controls when the row is too
+   * narrow for every page number, which it replaces: "Page 3 of 9" unless set.
+   */
+  readonly compactLabel = input<(page: number, count: number) => string>(
+    defaultPaginationCompactLabel,
+  );
   readonly pageChange = output<number>();
+
+  protected readonly compactText = computed(() => this.compactLabel()(this.page(), this.count()));
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    // Every page number, or the compact form when they do not fit: decided
+    // again whenever the row's content changes, and whenever its room does.
+    afterRenderEffect(() => {
+      this.entries();
+      this.compactText();
+      this.showPrevNext();
+      fitPagination(this.host.nativeElement);
+    });
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      if (typeof ResizeObserver === "undefined") return;
+      const nav = this.host.nativeElement;
+      const observer = new ResizeObserver(() => fitPagination(nav));
+      observer.observe(nav);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
 
   protected readonly entries = computed<PageEntry[]>(() =>
     withEllipsisPages(

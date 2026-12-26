@@ -42,7 +42,7 @@ import {
 } from "@ui-organized/blocks-core";
 import { BlockHeading } from "./block-heading";
 import { BlockItemView, itemViews } from "./block-item-view";
-import { UioBlockLink, UioBlockLinkButton, blockLinkEntries } from "./block-link";
+import { UioBlockLink, UioBlockLinkButton, blockLinkList } from "./block-link";
 import { BlockProductPrice, BlockProductRating } from "./block-product";
 import { TitledBlockSection } from "./block-section";
 import type {
@@ -468,13 +468,13 @@ export class UioProductHeader extends TitledBlockSection {
   // ── The rating ────────────────────────────────────────────────────────────
 
   /** The rating's link, when it leads somewhere: the block's link Button around the rating's parts. */
-  protected readonly ratingLink = computed(() => {
+  protected readonly ratingLink = blockLinkList(this.injector, (entry) => {
     const href = this.ratingHref();
     const rating = this.rating();
     if (href == null || rating == null) return undefined;
-    return blockLinkEntries(
-      [{ label: productRatingLabel(this.ratingLabel(), rating), href }],
-      this.injector,
+    return entry(
+      "rating",
+      { label: productRatingLabel(this.ratingLabel(), rating), href },
       {
         className: blockProductRatingStyles({ size: "md" }),
         content: () => {
@@ -482,7 +482,7 @@ export class UioProductHeader extends TitledBlockSection {
           return view ? { template: view.parts(), context: {} } : undefined;
         },
       },
-    )[0];
+    );
   });
 
   // ── The selection ─────────────────────────────────────────────────────────

@@ -60,6 +60,19 @@ export interface ComboboxProps<M extends boolean = false> {
   class?: string;
   /** Message shown when no option matches the query. */
   emptyMessage?: string;
+  /**
+   * The most matches the list draws at once. Defaults to 100. Past it, the
+   * list ends with `moreMessage` and typing narrows the rest; a chosen option
+   * is drawn even when it falls past the cap. `Infinity` draws every match,
+   * which slows opening once there are thousands. For lists that large,
+   * filter on the server instead.
+   */
+  limit?: number;
+  /**
+   * The row after a capped list, shown while some matches are not drawn.
+   * @default `Keep typing to see more results.`
+   */
+  moreMessage?: string;
   /** DOM element to portal the dropdown into. Defaults to `document.body`. */
   portalContainer?: HTMLElement | null;
 }

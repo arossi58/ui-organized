@@ -4,15 +4,17 @@
   have to be emitted between them.
 -->
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onBeforeUnmount, onMounted, watch } from "vue";
 import { clsx } from "clsx";
 import {
   getCaptionProps,
   getColProps,
   getTableProps,
   getViewportProps,
+  hasHeightCap,
 } from "@ui-organized/table-core";
 import { useTableContext } from "../../core/tableContext.js";
+import { warnVirtualWithoutCap } from "../../core/virtualCapWarning.js";
 import { TableSelectionFooter } from "../TableSelectionFooter/index.js";
 import { vueProps } from "../../core/props.js";
 
@@ -28,6 +30,18 @@ const lengthOf = (value: number | string) => (typeof value === "number" ? `${val
 const cap = computed(() => props.maxHeight ?? table.options.maxHeight);
 const style = computed(() =>
   cap.value === undefined ? undefined : { "--data-table-max-height": lengthOf(cap.value) },
+);
+
+// This part's own `maxHeight` is a cap too, but the table decides whether to
+// virtualize before any part renders, so the part reports it (#282).
+watch(
+  () => props.maxHeight,
+  (value) => table.virtual.setViewportCap(value),
+  { immediate: true },
+);
+onBeforeUnmount(() => table.virtual.setViewportCap(undefined));
+onMounted(() =>
+  warnVirtualWithoutCap(table.virtual.virtualizer, table.options.virtual, hasHeightCap(cap.value)),
 );
 </script>
 

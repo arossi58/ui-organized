@@ -228,9 +228,21 @@ export interface UseDataTableOptions<T extends RowData> {
   /** Offer CSV download and clipboard copy in the toolbar. */
   exportable?: boolean;
 
-  /** Row virtualization. `true` uses the defaults; an object tunes them. */
+  /**
+   * Row virtualization: on by default above 50 rows, for a table with a
+   * `maxHeight`. `true` uses the defaults; an object tunes them; `false` turns it
+   * off.
+   *
+   * Only a capped table virtualizes, the cap being `maxHeight` here or on
+   * `TableViewport`. A height set only through CSS does not count. Without a cap
+   * every row renders, which is cheaper than virtualizing a window that holds
+   * them all, and asking for `virtual` warns once in development.
+   */
   virtual?: boolean | VirtualConfig;
-  /** Caps the scroll viewport. A table with no cap cannot scroll or virtualize. */
+  /**
+   * Caps the scroll viewport, so the rows scroll inside it, and lets the table
+   * virtualize. A table with no cap neither scrolls nor virtualizes.
+   */
   maxHeight?: number | string;
 
   loading?: boolean;
@@ -337,6 +349,11 @@ export interface VirtualApi {
   enabled: boolean;
   virtualizer: Virtualizer<HTMLElement, HTMLElement>;
   spacers: { top: number; bottom: number };
+  /**
+   * How a viewport part reports its own `maxHeight`, which counts as a cap as
+   * the option does. `TableViewport` calls it; a hand-built viewport may too.
+   */
+  setViewportCap: (cap: number | string | undefined) => void;
 }
 
 /**
@@ -390,9 +407,11 @@ export interface DataTableApi<T extends RowData> {
   /**
    * The rendered slice, once virtualization has been applied. `index` is the
    * row's position on the page (the cursor coordinate); `absoluteIndex` is its
-   * position in the whole dataset (what `aria-rowindex` reports).
+   * position in the whole dataset (what `aria-rowindex` reports). `gapBefore`
+   * is the height of empty space to draw before the row: 0 but where the row
+   * holding focus is kept rendered away from the rows on screen.
    */
-  renderRows: { row: TableRowModel<T>; index: number; absoluteIndex: number }[];
+  renderRows: { row: TableRowModel<T>; index: number; absoluteIndex: number; gapBefore: number }[];
   chrome: TableChrome;
   options: UseDataTableOptions<T>;
 

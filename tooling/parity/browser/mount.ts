@@ -75,6 +75,43 @@ export function inDialect(
  * fails to reach reports as an anonymous timeout and finding out which of the
  * four it was means running them by hand.
  */
+/**
+ * A `copyProps` step: hand the page's fixture its props again as deep copies
+ * (see registerCopyProps in harness.ts), let it render, and say what that
+ * replaced. Every control on the page before (links, buttons, form fields,
+ * anything with a tabindex) should still be in the document, and focus should
+ * still be where it was. `null` when both hold.
+ *
+ * Exported for the interaction gate's sweep of the blocks.
+ */
+export async function copyProps(page: Page): Promise<string | null> {
+  return page.evaluate(async () => {
+    const parity = window as ParityWindow;
+    if (!parity.__parityCopyProps) return "the page has no way to hand its fixture new props";
+    const describe = (el: Element | null) => {
+      if (!el) return "(nothing)";
+      const cls = typeof (el as HTMLElement).className === "string" ? (el as HTMLElement).className : "";
+      return `<${el.tagName.toLowerCase()}${cls ? ` class="${cls}"` : ""}>`;
+    };
+    const CONTROLS = "a[href], button, input, select, textarea, [tabindex]";
+    const before = [...document.querySelectorAll(CONTROLS)];
+    const focused = document.activeElement;
+    await parity.__parityCopyProps();
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await parity.__paritySettle?.();
+    const problems: string[] = [];
+    const replaced = before.filter((el) => !el.isConnected);
+    if (replaced.length > 0) {
+      const named = [...new Set(replaced.map(describe))].slice(0, 5).join(", ");
+      problems.push(`${replaced.length} of ${before.length} controls were replaced (${named})`);
+    }
+    if (document.activeElement !== focused) {
+      problems.push(`focus moved from ${describe(focused)} to ${describe(document.activeElement)}`);
+    }
+    return problems.length ? problems.join("; ") : null;
+  });
+}
+
 /** A `drag` step's moves, and its hold before letting go. See the step's comment in scenario.ts. */
 const DRAG_STEPS = 12;
 const DRAG_HOLD_MS = 120;
@@ -121,8 +158,10 @@ export async function mountScenario(
   }
 
   for (const step of scenario.steps) {
+    let broke: string | null = null;
     try {
-      if (step.do === "click") await page.locator(step.target).first().click({ timeout: 5_000 });
+      if (step.do === "copyProps") broke = await copyProps(page);
+      else if (step.do === "click") await page.locator(step.target).first().click({ timeout: 5_000 });
       else if (step.do === "focus")
         await page.locator(step.target).first().focus({ timeout: 5_000 });
       else if (step.do === "hover")
@@ -156,7 +195,19 @@ export async function mountScenario(
         );
       else if (step.do === "awaitHidden")
         await page.locator(step.target).first().waitFor({ state: "hidden", timeout: 5_000 });
-      else if (step.do === "drag") {
+      else if (step.do === "scroll") {
+        await page
+          .locator(step.target)
+          .first()
+          .evaluate((element, top) => {
+            element.scrollTop = top;
+          }, step.top);
+        // The scroll event is dispatched on the next frame, and the library
+        // renders from it on the one after.
+        await page.evaluate(
+          () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+        );
+      } else if (step.do === "drag") {
         const box = await stableBox(page, step.target);
         const x = box.x + box.width / 2;
         const y = box.y + box.height / 2;
@@ -169,13 +220,27 @@ export async function mountScenario(
         // See the step's own comment: no fling, so the distance alone decides.
         await page.waitForTimeout(DRAG_HOLD_MS);
         await page.mouse.up();
-      }
+      } else if (step.do === "clipboard")
+        await page.evaluate((succeed) => {
+          const writeText = () =>
+            succeed
+              ? Promise.resolve()
+              : Promise.reject(new DOMException("Write permission denied.", "NotAllowedError"));
+          Object.defineProperty(navigator, "clipboard", {
+            configurable: true,
+            value: { writeText },
+          });
+        }, step.writes === "succeed");
       // Short, so a state that never arrives reports as itself rather than as
       // the whole test running out of time 25 seconds later.
       else await page.locator(step.target).first().waitFor({ state: "attached", timeout: 5_000 });
     } catch (cause) {
       throw new Error(`${framework}: step ${JSON.stringify(step)} did not complete`, { cause });
     }
+    // Outside the catch, so the message says what was lost rather than that a
+    // step "did not complete".
+    if (broke)
+      throw new Error(`${framework}: ${scenario.component} handed equal props in new objects: ${broke}`);
   }
 
   // The last step's render, before anything reads the page. See registerSettle
