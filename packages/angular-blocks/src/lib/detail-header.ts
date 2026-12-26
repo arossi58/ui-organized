@@ -279,7 +279,7 @@ interface MetaEntry {
               }
             </dl>
           }
-          @if (countdown() != null && clock.remaining() !== 0) {
+          @if (countdown() != null && !clock.ended()) {
             <div
               uioBlockCountdown
               class="block-detail-header__countdown"
@@ -287,7 +287,6 @@ interface MetaEntry {
               [clock]="clock"
               [size]="'lg'"
               [variant]="'boxed'"
-              (complete)="countdownComplete.emit()"
             ></div>
           }
           @if (actions()) {
