@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-26T05:35:31.910Z",
+  "syncedAt": "2026-12-26T15:01:50.616Z",
   "projectUrl": "https://github.com/users/arossi58/projects/2",
   "doneOverflowUrl": "https://github.com/users/arossi58/projects/2/views/1?filterQuery=status%3ADone",
   "columns": [
@@ -11,17 +11,7 @@
     {
       "id": "in-progress",
       "title": "In progress",
-      "items": [
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTJCM4",
-          "title": "Components rely on the app's box-sizing reset and overflow their container without one",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/230",
-          "labels": [
-            "bug"
-          ]
-        }
-      ]
+      "items": []
     },
     {
       "id": "done",
