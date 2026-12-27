@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-26T15:01:50.616Z",
+  "syncedAt": "2026-12-27T01:18:00.565Z",
   "projectUrl": "https://github.com/users/arossi58/projects/2",
   "doneOverflowUrl": "https://github.com/users/arossi58/projects/2/views/1?filterQuery=status%3ADone",
   "columns": [
@@ -11,7 +11,43 @@
     {
       "id": "in-progress",
       "title": "In progress",
-      "items": []
+      "items": [
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhT7P_E",
+          "title": "ImageCropper shows only the top-left corner of a large picture",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/310",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhT7QCo",
+          "title": "DatePicker numOfMonths draws only one month, and the second can be unreachable",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/312",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhT7QDY",
+          "title": "DatePicker in multiple mode shows only the first date in its field",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/313",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhT7QEI",
+          "title": "ImageCropper: maxZoom defaults to 5, not the documented 3, and zooming out ends just above 1",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/315",
+          "labels": []
+        },
+        {
+          "id": "PVTI_lAHOAd2RT84BaZqpzhT7QGs",
+          "title": "react, vue, svelte: ImageCropper's crop stays small after the window narrows and widens",
+          "type": "development",
+          "url": "https://github.com/arossi58/ui-organized/issues/316",
+          "labels": []
+        }
+      ]
     },
     {
       "id": "done",
