@@ -248,9 +248,10 @@
   min-inline-size: 0;
 }
 
-/* The back arrow points back, whichever way the page reads. */
-.block-chat-panel .block-chat-panel__back:dir(rtl) .icon {
-  transform: scaleX(-1);
+/* The back arrow points back, whichever way the page reads: `--direction-sign`
+   is -1 under dir="rtl". */
+.block-chat-panel .block-chat-panel__back .icon {
+  transform: scaleX(var(--direction-sign, 1));
 }
 
 /* The actions wrap under the title when the thread can't give the title

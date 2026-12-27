@@ -300,30 +300,23 @@
    exactly; stacked at falling opacity they compose a fade outward. (A
    pseudo-element gradient would be smoother, but cells clip their overflow.) */
 /* TanStack's `left` pin is the start edge and `right` the end, so these follow
-   the direction: the shadow falls toward the scrolling columns either way. */
-.data-table__cell--sticky-left-edge,
-.data-table__cell--sticky-right-edge:dir(rtl) {
-  box-shadow:
-    1px 0 0 rgba(0, 0, 0, 0.08),
-    2px 0 0 rgba(0, 0, 0, 0.06),
-    4px 0 0 rgba(0, 0, 0, 0.04),
-    6px 0 0 rgba(0, 0, 0, 0.03);
-}
-
-.data-table__cell--sticky-right-edge,
-.data-table__cell--sticky-left-edge:dir(rtl) {
-  box-shadow:
-    -1px 0 0 rgba(0, 0, 0, 0.08),
-    -2px 0 0 rgba(0, 0, 0, 0.06),
-    -4px 0 0 rgba(0, 0, 0, 0.04),
-    -6px 0 0 rgba(0, 0, 0, 0.03);
-}
-
+   the direction: the shadow falls toward the scrolling columns either way.
+   `--direction-sign` (base.css) is -1 under dir="rtl". */
 .data-table__cell--sticky-left-edge {
+  box-shadow:
+    calc(1px * var(--direction-sign, 1)) 0 0 rgba(0, 0, 0, 0.08),
+    calc(2px * var(--direction-sign, 1)) 0 0 rgba(0, 0, 0, 0.06),
+    calc(4px * var(--direction-sign, 1)) 0 0 rgba(0, 0, 0, 0.04),
+    calc(6px * var(--direction-sign, 1)) 0 0 rgba(0, 0, 0, 0.03);
   border-inline-end: 1px solid var(--color-border-primary);
 }
 
 .data-table__cell--sticky-right-edge {
+  box-shadow:
+    calc(-1px * var(--direction-sign, 1)) 0 0 rgba(0, 0, 0, 0.08),
+    calc(-2px * var(--direction-sign, 1)) 0 0 rgba(0, 0, 0, 0.06),
+    calc(-4px * var(--direction-sign, 1)) 0 0 rgba(0, 0, 0, 0.04),
+    calc(-6px * var(--direction-sign, 1)) 0 0 rgba(0, 0, 0, 0.03);
   border-inline-start: 1px solid var(--color-border-primary);
 }
 

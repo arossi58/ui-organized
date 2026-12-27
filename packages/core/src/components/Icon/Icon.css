@@ -18,7 +18,9 @@
 
 /* A glyph that points along the line (a "next" chevron, undo) faces the other
    way in a right-to-left page. The libraries add this class to the components'
-   own such glyphs; add it to your own icon for the same. */
-.icon--mirror:dir(rtl) {
-  transform: scaleX(-1);
+   own such glyphs; add it to your own icon for the same. `--direction-sign` is
+   -1 under dir="rtl" (base.css), so the flip is scaleX(-1) there and nothing
+   in a left-to-right page. */
+.icon--mirror {
+  transform: scaleX(var(--direction-sign, 1));
 }

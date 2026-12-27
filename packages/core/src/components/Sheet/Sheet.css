@@ -130,28 +130,19 @@
    that hides it synchronously still opens with the slide, and just closes
    without one. */
 
-.sheet__popup--end[data-state="open"] { animation: sheet-in-right var(--sheet-in); }
-.sheet__popup--start[data-state="open"] { animation: sheet-in-left var(--sheet-in); }
+.sheet__popup--end[data-state="open"] { animation: sheet-in-end var(--sheet-in); }
+.sheet__popup--start[data-state="open"] { animation: sheet-in-start var(--sheet-in); }
 .sheet__popup--right[data-state="open"] { animation: sheet-in-right var(--sheet-in); }
 .sheet__popup--left[data-state="open"] { animation: sheet-in-left var(--sheet-in); }
 .sheet__popup--top[data-state="open"] { animation: sheet-in-top var(--sheet-in); }
 .sheet__popup--bottom[data-state="open"] { animation: sheet-in-bottom var(--sheet-in); }
 
-.sheet__popup--end[data-state="closed"] { animation: sheet-out-right var(--sheet-out); }
-.sheet__popup--start[data-state="closed"] { animation: sheet-out-left var(--sheet-out); }
+.sheet__popup--end[data-state="closed"] { animation: sheet-out-end var(--sheet-out); }
+.sheet__popup--start[data-state="closed"] { animation: sheet-out-start var(--sheet-out); }
 .sheet__popup--right[data-state="closed"] { animation: sheet-out-right var(--sheet-out); }
 .sheet__popup--left[data-state="closed"] { animation: sheet-out-left var(--sheet-out); }
 .sheet__popup--top[data-state="closed"] { animation: sheet-out-top var(--sheet-out); }
 .sheet__popup--bottom[data-state="closed"] { animation: sheet-out-bottom var(--sheet-out); }
-
-/* Under dir="rtl" the logical edges swap physical sides, so their slides do.
-   Inside no-preference, so the reduced-motion fade below still wins. */
-@media (prefers-reduced-motion: no-preference) {
-  .sheet__popup--end:dir(rtl)[data-state="open"] { animation-name: sheet-in-left; }
-  .sheet__popup--start:dir(rtl)[data-state="open"] { animation-name: sheet-in-right; }
-  .sheet__popup--end:dir(rtl)[data-state="closed"] { animation-name: sheet-out-left; }
-  .sheet__popup--start:dir(rtl)[data-state="closed"] { animation-name: sheet-out-right; }
-}
 
 @keyframes sheet-in-right { from { transform: translateX(100%); } }
 @keyframes sheet-in-left { from { transform: translateX(-100%); } }
@@ -161,6 +152,13 @@
 @keyframes sheet-out-left { to { transform: translateX(-100%); } }
 @keyframes sheet-out-top { to { transform: translateY(-100%); } }
 @keyframes sheet-out-bottom { to { transform: translateY(100%); } }
+
+/* The logical edges swap physical sides under dir="rtl", so their slides do:
+   `--direction-sign` is -1 there, and the end edge is the left. */
+@keyframes sheet-in-end { from { transform: translateX(calc(100% * var(--direction-sign, 1))); } }
+@keyframes sheet-in-start { from { transform: translateX(calc(-100% * var(--direction-sign, 1))); } }
+@keyframes sheet-out-end { to { transform: translateX(calc(100% * var(--direction-sign, 1))); } }
+@keyframes sheet-out-start { to { transform: translateX(calc(-100% * var(--direction-sign, 1))); } }
 
 /* Reduced motion: nothing travels. The panel cross-fades instead, which still
    says "this appeared" without a 400px slide across the screen. */

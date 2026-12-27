@@ -113,18 +113,22 @@
   /* Wide enough to read as a fade rather than a hard mask. */
   width: var(--spacing-space-08);
   height: 100%;
-  background-image: linear-gradient(to right, var(--marquee-edge-color), transparent);
+  /* 90deg is "to right". */
+  background-image: linear-gradient(
+    calc(90deg * var(--direction-sign, 1)),
+    var(--marquee-edge-color),
+    transparent
+  );
 }
 
 /* Each edge fades inward from its own side: the start edge is on the right
-   under dir="rtl", so the two gradients swap. */
-.marquee__edge[data-side="end"],
-:where(.marquee:not(.marquee--vertical)) .marquee__edge[data-side="start"]:dir(rtl) {
-  background-image: linear-gradient(to left, var(--marquee-edge-color), transparent);
-}
-
-:where(.marquee:not(.marquee--vertical)) .marquee__edge[data-side="end"]:dir(rtl) {
-  background-image: linear-gradient(to right, var(--marquee-edge-color), transparent);
+   under dir="rtl", where `--direction-sign` turns both gradients round. */
+.marquee__edge[data-side="end"] {
+  background-image: linear-gradient(
+    calc(-90deg * var(--direction-sign, 1)),
+    var(--marquee-edge-color),
+    transparent
+  );
 }
 
 .marquee--vertical .marquee__edge {

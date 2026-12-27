@@ -50,7 +50,7 @@
 .skeleton--animated::after {
   /* 1, or -1 under dir="rtl", where the band sweeps from the start edge on the
      right. */
-  --skeleton-sweep: 1;
+  --skeleton-sweep: var(--direction-sign, 1);
   content: "";
   position: absolute;
   inset: 0;
@@ -62,10 +62,6 @@
     transparent 100%
   );
   animation: skeleton-shimmer 2s ease-in-out infinite;
-}
-
-.skeleton--animated:dir(rtl)::after {
-  --skeleton-sweep: -1;
 }
 
 @keyframes skeleton-shimmer {

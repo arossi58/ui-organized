@@ -41,20 +41,19 @@
   /* The shadow falls on the start edge only, the one that meets the grid. A
      blur spreads every way, so the clip trims it at the top, bottom and end,
      and leaves room at the start for the offset plus the blur. `--x` is the
-     direction: 1, or -1 under dir="rtl", where the start edge is the right. */
-  --data-table-settings-x: 1;
+     direction: 1, or -1 under dir="rtl", where the start edge is the right.
+     The clip's open side is the left (x = 1) or the right (x = -1). */
+  --data-table-settings-x: var(--direction-sign, 1);
   box-shadow: calc(-2px * var(--data-table-settings-x)) 0 4px 0 rgb(0 0 0 / 0.15);
-  clip-path: inset(0 0 0 calc(-1 * var(--spacing-space-02)));
+  clip-path: inset(
+    0 calc((var(--data-table-settings-x) - 1) / 2 * var(--spacing-space-02)) 0
+      calc((var(--data-table-settings-x) + 1) / -2 * var(--spacing-space-02))
+  );
   color: var(--color-content-primary);
   transition:
     opacity 200ms cubic-bezier(0.16, 1, 0.3, 1),
     transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
     display 200ms allow-discrete;
-}
-
-.data-table__settings:dir(rtl) {
-  --data-table-settings-x: -1;
-  clip-path: inset(0 calc(-1 * var(--spacing-space-02)) 0 0);
 }
 
 /* `display` above would otherwise beat `[hidden]` and leave a closed drawer

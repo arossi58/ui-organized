@@ -98,6 +98,16 @@ const LOGICAL = `/* Follows the direction */
   text-align: left;
 }`;
 
+const SIGN = `/* A glyph of your own that points along the line */
+.toolbar__next {
+  transform: scaleX(var(--direction-sign, 1));
+}
+
+/* A shadow that falls toward the end edge */
+.toolbar {
+  box-shadow: calc(2px * var(--direction-sign, 1)) 0 4px rgb(0 0 0 / 0.15);
+}`;
+
 const STYLELINT = `// stylelint.config.mjs
 export default {
   rules: {
@@ -113,8 +123,16 @@ export default {
     "declaration-property-value-disallowed-list": {
       "text-align": ["left", "right"],
     },
+    "selector-pseudo-class-disallowed-list": ["dir"],
   },
 };`;
+
+const VITE_TARGET = `// vite.config.ts, for @ui-organized 6.4 and earlier
+export default defineConfig({
+  build: {
+    cssTarget: ["chrome120", "safari16.4", "firefox121"],
+  },
+});`;
 
 export function FoundationsDirectionPage() {
   const { framework } = useDocsFramework();
@@ -139,6 +157,12 @@ export function FoundationsDirectionPage() {
             what the browser uses for text:
           </p>
           <CodeBlock code={HTML} language="html" title="index.html" />
+          <p>
+            The stylesheets follow the nearest <code>dir</code> attribute, so one part of a page can
+            set its own: a <code>&lt;div dir=&quot;ltr&quot;&gt;</code> inside an Arabic page reads
+            left to right. Under <code>dir=&quot;auto&quot;</code>, glyphs, slides and shadows take
+            the parent&apos;s direction, not one guessed from the text.
+          </p>
           <FrameworkSwitcher label="Framework" />
           {isAngular ? (
             <p>
@@ -214,10 +238,35 @@ export function FoundationsDirectionPage() {
           </p>
           <CodeBlock code={LOGICAL} language="css" />
           <p>
-            The library&apos;s own stylesheets are linted for this, and a physical side fails the
-            build. The same two Stylelint rules work in an app:
+            For what a logical property can&apos;t turn round, such as a transform, a
+            gradient&apos;s angle or a shadow&apos;s offset, multiply by{" "}
+            <code>--direction-sign</code>. It is 1, or -1 under <code>dir=&quot;rtl&quot;</code>,
+            set from the nearest <code>dir</code> attribute by the library&apos;s base stylesheet:
+          </p>
+          <CodeBlock code={SIGN} language="css" />
+          <p>
+            Avoid <code>:dir(rtl)</code>. Vite 8 minifies CSS with Lightning CSS, which rewrites it
+            for older browsers into a list of languages, so the rule follows the page&apos;s{" "}
+            <code>lang</code> instead of its direction.
+          </p>
+          <p>
+            The library&apos;s own stylesheets are linted for all of this, and a physical side or a{" "}
+            <code>:dir()</code> fails the build. The same Stylelint rules work in an app:
           </p>
           <CodeBlock code={STYLELINT} language="js" />
+        </DocsSection>
+
+        <DocsSection title="Vite 8 and version 6.4">
+          <p>
+            Up to version 6.4 the library&apos;s stylesheets used <code>:dir(rtl)</code> themselves,
+            so in a Vite 8 build their mirrored glyphs, slides and shadows followed the page&apos;s
+            language: a page with <code>dir=&quot;rtl&quot;</code> but no right-to-left{" "}
+            <code>lang</code> stayed unmirrored, and one with{" "}
+            <code>dir=&quot;ltr&quot; lang=&quot;ar&quot;</code> mirrored. Later versions read{" "}
+            <code>dir</code> instead. On 6.4 or earlier, raise Vite&apos;s CSS target so{" "}
+            <code>:dir()</code> stays as written:
+          </p>
+          <CodeBlock code={VITE_TARGET} language="ts" />
         </DocsSection>
 
         <DocsSection title="In Figma">
