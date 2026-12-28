@@ -18553,7 +18553,8 @@
           "name": "selectionMode",
           "type": "\"single\" | \"multiple\" | \"range\"",
           "required": false,
-          "defaultValue": "single"
+          "defaultValue": "single",
+          "description": "How many dates may be picked."
         },
         {
           "name": "size",

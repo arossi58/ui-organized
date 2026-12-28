@@ -20,7 +20,11 @@ export interface DatePickerProps {
   defaultValue?: string[];
   /** Called with the new ISO dates whenever the selection changes. */
   onValueChange?: (value: string[]) => void;
-  /** How many dates may be picked. Defaults to 'single'. */
+  /**
+   * How many dates may be picked. Defaults to 'single'. In 'multiple' the field
+   * shows the dates as tags, with a "+N" for those that do not fit, and opens
+   * the calendar rather than taking typing.
+   */
   selectionMode?: "single" | "multiple" | "range";
   /** Earliest selectable date, as an ISO date. */
   min?: string;
@@ -50,7 +54,8 @@ export interface DatePickerProps {
   name?: string;
   /**
    * What the form receives on submit. `"text"`, the default, sends what the
-   * field shows, such as `03/14/2026`; `"data"` sends ISO dates, `2026-03-14`:
+   * field shows, such as `03/14/2026`, and in multiple mode every date in one
+   * entry, `03/14/2026, 03/20/2026`; `"data"` sends ISO dates, `2026-03-14`:
    * one entry for a single date (empty for none), start then end for a range,
    * one per date in multiple mode.
    * @default "text"

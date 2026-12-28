@@ -1,5 +1,6 @@
 import { Overlay } from "@angular/cdk/overlay";
 import { TemplatePortal } from "@angular/cdk/portal";
+import { NgTemplateOutlet } from "@angular/common";
 import {
   ApplicationRef,
   Component,
@@ -11,6 +12,7 @@ import {
   TemplateRef,
   ViewChild,
   ViewContainerRef,
+  afterRenderEffect,
   booleanAttribute,
   computed,
   effect,
@@ -23,17 +25,23 @@ import {
   type Signal,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
+import { clsx } from "clsx";
 import {
   CONTROL_ICON_SIZE,
+  addDays,
+  clampYMD,
   compareYMD,
   datePickerStyles,
   isSameMonth,
   isSameYMD,
   isWithin,
   logicalKey,
+  measureTagRow,
   monthLabel,
   parseISODate,
+  passFocus,
   startOfMonth,
+  tagStyles,
   toISODate,
   todayYMD,
   ymdToDate,
@@ -52,9 +60,17 @@ import { pushLayer, removeLayer, type DismissibleLayer } from "../overlay/dismis
 import { flushNow } from "../overlay/flush.js";
 import { restoreFocus } from "../overlay/focus.js";
 import { applySurfaceStacking, raiseSurface, setSurfaceInteractive } from "../overlay/surface.js";
-import { nextMachineId } from "../part-ids.js";
+import { VISUALLY_HIDDEN_INPUT, nextMachineId } from "../part-ids.js";
 import { UioPart, stateFlag } from "../part.js";
-import { datePickerWeeks, shiftMonths } from "./date-picker-grid.js";
+import {
+  adjustPage,
+  datePickerWeeks,
+  followFocus,
+  shiftMonths,
+  turnPage,
+  visibleEnd,
+  type VisiblePage,
+} from "./date-picker-grid.js";
 import { glyph } from "../icons/glyph.js";
 import { formReset, sameValue } from "../form-reset.js";
 
@@ -103,6 +119,12 @@ interface DayCell {
 interface Weekday {
   long: string;
   narrow: string;
+}
+
+/** One month's table: its name and its weeks of days. */
+interface MonthTable {
+  label: string;
+  weeks: DayCell[][];
 }
 
 /** 2024-01-07 is a Sunday — a stable anchor for deriving localised names. */
@@ -159,7 +181,7 @@ function longDate(day: YMD, locale: string | undefined): string {
   selector: "div[uioDatePicker]",
   standalone: true,
   exportAs: "uioDatePicker",
-  imports: [UioFieldError, UioIcon],
+  imports: [NgTemplateOutlet, UioFieldError, UioIcon],
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UioDatePicker), multi: true },
   ],
@@ -171,54 +193,112 @@ function longDate(day: YMD, locale: string | undefined): string {
         data-part="label"
         data-index="0"
         [id]="partId('label:0')"
-        [attr.for]="inputId(0)"
+        [attr.for]="multiple() ? partId('trigger') : inputId(0)"
         [attr.data-state]="state()"
         [attr.data-disabled]="flag(isDisabled())"
         [attr.data-readonly]="flag(readOnly())"
+        [attr.data-invalid]="flag(isInvalid())"
         >{{ text }}@if (required()) {<span class="field__required" aria-hidden="true"></span>}</label
       >
     }
 
+    <!--
+      In multiple mode the dates are tags and nothing is typed: the trigger is
+      the field, stretched under the tags (see DatePicker.css), and the label
+      points at it. The other modes keep the inputs and the calendar button.
+    -->
     <div
-      class="date-picker__control"
+      [class]="multiple() ? 'date-picker__control date-picker__box' : 'date-picker__control'"
       data-scope="date-picker"
       data-part="control"
       [id]="partId('control')"
       [attr.data-disabled]="flag(isDisabled())"
       [attr.data-placeholder-shown]="flag(isEmpty())"
+      [attr.data-invalid]="flag(isInvalid())"
     >
-      @for (index of inputIndexes(); track index) {
+      @if (multiple()) {
+        <ng-container [ngTemplateOutlet]="trigger" />
+        <div #tagRow class="date-picker__tags" aria-hidden="true">
+          @for (date of shownDates(); track $index; let i = $index) {
+            <span [class]="TAG" data-tag="" [attr.data-overflowed]="i >= shownTags() ? '' : null"
+              ><span class="tag__label">{{ date }}</span>
+              @if (interactive()) {
+                <button
+                  type="button"
+                  class="tag__remove"
+                  tabindex="-1"
+                  [attr.aria-label]="'Remove ' + date"
+                  (pointerdown)="$event.preventDefault()"
+                  (click)="removeAt(i)"
+                >
+                  <span uioIcon [name]="glyph('close')" [size]="12"></span>
+                </button>
+              }
+            </span>
+          }
+          @if (moreTags() > 0) {
+            <span [class]="TAG_MORE"
+              ><span class="tag__label">+{{ moreTags() }}</span></span
+            >
+          }
+        </div>
+        <span class="date-picker__indicator" aria-hidden="true">
+          <span uioIcon [name]="glyph('calendar')" [size]="iconSize()"></span>
+        </span>
+        <!--
+          What the form sends, the dates joined as a TagsInput joins its tags,
+          and what carries required: visually hidden rather than hidden, so the
+          browser can say why an empty one blocks a submit, and passing focus on
+          to the field.
+        -->
         <input
-          class="date-picker__input"
-          data-scope="date-picker"
-          data-part="input"
-          autocomplete="off"
-          autocorrect="off"
-          spellcheck="false"
-          placeholder="mm/dd/yyyy"
-          [id]="inputId(index)"
+          tabindex="-1"
+          aria-hidden="true"
+          [attr.style]="HIDDEN"
+          (focus)="passFocusOn($event)"
           [attr.name]="formValue() === 'data' ? null : name()"
-          [attr.data-index]="index"
-          [attr.data-state]="state()"
-          [attr.data-placeholder-shown]="flag(isEmpty())"
-          [attr.readonly]="readOnly() ? '' : null"
           [attr.required]="required() ? '' : null"
-          [attr.aria-invalid]="isInvalid() ? 'true' : null"
-          [attr.data-invalid]="flag(isInvalid())"
           [disabled]="isDisabled()"
-          [value]="displayValue(index)"
-          (change)="onInputChange($event, index)"
-          (blur)="onTouched()"
+          [value]="shownText()"
         />
+      } @else {
+        @for (index of inputIndexes(); track index) {
+          <input
+            class="date-picker__input"
+            data-scope="date-picker"
+            data-part="input"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="mm/dd/yyyy"
+            [id]="inputId(index)"
+            [attr.name]="formValue() === 'data' ? null : name()"
+            [attr.data-index]="index"
+            [attr.data-state]="state()"
+            [attr.data-placeholder-shown]="flag(isEmpty())"
+            [attr.readonly]="readOnly() ? '' : null"
+            [attr.required]="required() ? '' : null"
+            [attr.aria-invalid]="isInvalid() ? 'true' : null"
+            [attr.data-invalid]="flag(isInvalid())"
+            [disabled]="isDisabled()"
+            [value]="displayValue(index)"
+            (change)="onInputChange($event, index)"
+            (blur)="onTouched()"
+          />
+        }
+        <ng-container [ngTemplateOutlet]="trigger" />
       }
+    </div>
+    <ng-template #trigger>
       <button
-        class="date-picker__trigger"
+        [class]="multiple() ? 'date-picker__field' : 'date-picker__trigger'"
         data-scope="date-picker"
         data-part="trigger"
         type="button"
         aria-haspopup="grid"
         [id]="partId('trigger')"
         [attr.aria-label]="open() ? 'Close calendar' : 'Open calendar'"
+        [attr.aria-labelledby]="multiple() ? fieldNamedBy() : null"
         [attr.aria-controls]="partId('content')"
         [attr.aria-expanded]="open() ? 'true' : 'false'"
         [attr.data-state]="state()"
@@ -227,10 +307,15 @@ function longDate(day: YMD, locale: string | undefined): string {
         [attr.data-side]="anchored.side()"
         [disabled]="isDisabled()"
         (click)="toggle()"
+        (blur)="multiple() && onTouched()"
       >
-        <span uioIcon [name]="glyph('calendar')" [size]="iconSize()"></span>
+        @if (multiple()) {
+          <span class="date-picker__value" [id]="partId('value')">{{ shownText() }}</span>
+        } @else {
+          <span uioIcon [name]="glyph('calendar')" [size]="iconSize()"></span>
+        }
       </button>
-    </div>
+    </ng-template>
     <!-- The inputs keep required; the ISO dates go in entries of their own. -->
     @if (formValue() === "data" && name()) {
       @for (date of dataValues(); track $index) {
@@ -316,86 +401,94 @@ function longDate(day: YMD, locale: string | undefined): string {
               </button>
             </div>
 
-            <table
-              class="date-picker__table"
-              data-scope="date-picker"
-              data-part="table"
-              role="grid"
-              data-columns="7"
-              data-view="day"
-              tabindex="-1"
-              [id]="partId('table:day')"
-              [attr.aria-label]="tableLabel()"
-              [attr.aria-multiselectable]="multiSelectable()"
-              (keydown)="onGridKeydown($event)"
-            >
-              <thead
-                data-scope="date-picker"
-                data-part="table-head"
-                aria-hidden="true"
-                data-view="day"
-              >
-                <tr data-scope="date-picker" data-part="table-row" data-view="day">
-                  @for (weekday of weekdays(); track weekday.long) {
-                    <th
-                      class="date-picker__weekday"
-                      data-scope="date-picker"
-                      data-part="table-header"
-                      data-view="day"
-                      [attr.aria-label]="weekday.long"
-                    >
-                      {{ weekday.narrow }}
-                    </th>
-                  }
-                </tr>
-              </thead>
-              <tbody data-scope="date-picker" data-part="table-body" data-view="day">
-                @for (week of cells(); track week[0]!.value) {
-                  <tr data-scope="date-picker" data-part="table-row" data-view="day">
-                    @for (cell of week; track cell.value) {
-                      <td
-                        class="date-picker__cell"
-                        data-scope="date-picker"
-                        data-part="table-cell"
-                        role="gridcell"
-                        [attr.aria-disabled]="cell.ariaDisabled"
-                        [attr.aria-selected]="cell.ariaSelected"
-                        [attr.aria-invalid]="cell.ariaInvalid"
-                        [attr.data-value]="cell.value"
-                      >
-                        <div
-                          class="date-picker__day"
+            <!--
+              One table per month on show (numOfMonths), each named after its
+              own month, where zag names every table after the whole range.
+            -->
+            <div class="date-picker__months">
+              @for (month of months(); track $index) {
+                <table
+                  class="date-picker__table"
+                  data-scope="date-picker"
+                  data-part="table"
+                  role="grid"
+                  data-columns="7"
+                  data-view="day"
+                  tabindex="-1"
+                  [id]="partId('table:day ' + $index)"
+                  [attr.aria-label]="month.label"
+                  [attr.aria-multiselectable]="multiSelectable()"
+                  (keydown)="onGridKeydown($event)"
+                >
+                  <thead
+                    data-scope="date-picker"
+                    data-part="table-head"
+                    aria-hidden="true"
+                    data-view="day"
+                  >
+                    <tr data-scope="date-picker" data-part="table-row" data-view="day">
+                      @for (weekday of weekdays(); track weekday.long) {
+                        <th
+                          class="date-picker__weekday"
                           data-scope="date-picker"
-                          data-part="table-cell-trigger"
-                          role="button"
+                          data-part="table-header"
                           data-view="day"
-                          [id]="partId('cell-trigger:' + cell.value)"
-                          [attr.tabindex]="cell.tabIndex"
-                          [attr.aria-label]="cell.ariaLabel"
-                          [attr.aria-disabled]="cell.ariaDisabled"
-                          [attr.aria-invalid]="cell.ariaInvalid"
-                          [attr.data-disabled]="cell.disabled"
-                          [attr.data-selectable]="cell.selectable"
-                          [attr.data-selected]="cell.selected"
-                          [attr.data-value]="cell.value"
-                          [attr.data-unavailable]="cell.unavailable"
-                          [attr.data-outside-range]="cell.outsideRange"
-                          [attr.data-weekend]="cell.weekend"
-                          [attr.data-today]="cell.today"
-                          [attr.data-focus]="cell.focus"
-                          [attr.data-range-start]="cell.rangeStart"
-                          [attr.data-range-end]="cell.rangeEnd"
-                          [attr.data-in-range]="cell.inRange"
-                          (click)="choose(cell)"
+                          [attr.aria-label]="weekday.long"
                         >
-                          {{ cell.day }}
-                        </div>
-                      </td>
+                          {{ weekday.narrow }}
+                        </th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody data-scope="date-picker" data-part="table-body" data-view="day">
+                    @for (week of month.weeks; track week[0]!.value) {
+                      <tr data-scope="date-picker" data-part="table-row" data-view="day">
+                        @for (cell of week; track cell.value) {
+                          <td
+                            class="date-picker__cell"
+                            data-scope="date-picker"
+                            data-part="table-cell"
+                            role="gridcell"
+                            [attr.aria-disabled]="cell.ariaDisabled"
+                            [attr.aria-selected]="cell.ariaSelected"
+                            [attr.aria-invalid]="cell.ariaInvalid"
+                            [attr.data-value]="cell.value"
+                          >
+                            <div
+                              class="date-picker__day"
+                              data-scope="date-picker"
+                              data-part="table-cell-trigger"
+                              role="button"
+                              data-view="day"
+                              [id]="partId('cell-trigger:' + cell.value)"
+                              [attr.tabindex]="cell.tabIndex"
+                              [attr.aria-label]="cell.ariaLabel"
+                              [attr.aria-disabled]="cell.ariaDisabled"
+                              [attr.aria-invalid]="cell.ariaInvalid"
+                              [attr.data-disabled]="cell.disabled"
+                              [attr.data-selectable]="cell.selectable"
+                              [attr.data-selected]="cell.selected"
+                              [attr.data-value]="cell.value"
+                              [attr.data-unavailable]="cell.unavailable"
+                              [attr.data-outside-range]="cell.outsideRange"
+                              [attr.data-weekend]="cell.weekend"
+                              [attr.data-today]="cell.today"
+                              [attr.data-focus]="cell.focus"
+                              [attr.data-range-start]="cell.rangeStart"
+                              [attr.data-range-end]="cell.rangeEnd"
+                              [attr.data-in-range]="cell.inRange"
+                              (click)="choose(cell)"
+                            >
+                              {{ cell.day }}
+                            </div>
+                          </td>
+                        }
+                      </tr>
                     }
-                  </tr>
-                }
-              </tbody>
-            </table>
+                  </tbody>
+                </table>
+              }
+            </div>
           </div>
         </div>
       </div>
@@ -418,13 +511,15 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
   readonly error = input<string | boolean | undefined>(undefined);
   /** ISO dates. An array even in single mode, because `range` selects two. */
   readonly value = model<string[]>([]);
+  /**
+   * How many dates may be picked. Defaults to 'single'. In 'multiple' the field
+   * shows the dates as tags, with a "+N" for those that do not fit, and opens
+   * the calendar rather than taking typing.
+   */
   readonly selectionMode = input<DatePickerSelectionMode>("single");
   readonly min = input<string | undefined>(undefined);
   readonly max = input<string | undefined>(undefined);
-  /**
-   * Months shown side by side. Accepted for API parity and currently rendered as
-   * one: the facade maps a single month's weeks in all four libraries.
-   */
+  /** Months shown side by side. Defaults to 1. */
   readonly numOfMonths = input(1);
   /** BCP-47 locale driving month names, weekday order and formatting. */
   readonly locale = input<string | undefined>(undefined);
@@ -440,7 +535,8 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
   readonly name = input<string | undefined>(undefined);
   /**
    * What the form receives on submit. "text", the default, sends what the field
-   * shows, such as "03/14/2026"; "data" sends ISO dates, "2026-03-14": one entry
+   * shows, such as "03/14/2026", and in multiple mode every date in one entry,
+   * "03/14/2026, 03/20/2026"; "data" sends ISO dates, "2026-03-14": one entry
    * for a single date (empty for none), start then end for a range, one per
    * date in multiple mode.
    */
@@ -458,9 +554,10 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
   /**
    * The open state, and deliberately *not* `data-invalid`.
    *
-   * Ark reflects `invalid` onto the input alone — the root, the label and the
-   * control carry none — so the base's `invalid` is left at its default here and
-   * the two attributes that do belong on the root are bound above.
+   * zag reflects `invalid` onto the label, the control and the inputs, but not
+   * the root, so the base's `invalid` is left at its default here, the parts
+   * bind it themselves, and the attributes that do belong on the root are
+   * bound above.
    */
   override readonly state = computed(() => (this.open() ? "open" : "closed"));
 
@@ -492,61 +589,86 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
   private readonly minDay = computed(() => parseISODate(this.min()));
   private readonly maxDay = computed(() => parseISODate(this.max()));
 
-  /**
-   * The day the grid's roving focus is on, which is also what decides the month
-   * on screen. Seeded in `ngOnInit`, where the inputs are first bound.
-   */
-  private readonly focused = signal<YMD>(this.today);
-  private readonly view = computed(() => startOfMonth(this.focused()));
+  /** How many months are on show; zag reads anything falsy as one. */
+  private readonly monthCount = computed(() => Math.max(1, Math.floor(this.numOfMonths() || 1)));
 
-  protected readonly rangeText = computed(() =>
-    monthLabel(this.view().year, this.view().month, this.locale()),
+  /**
+   * The months on show and the day the grid's roving focus is on, which zag
+   * keeps apart: with more than one month, focus moves across months without
+   * the page moving. Seeded in `ngOnInit`, where the inputs are first bound,
+   * and changed only through `setFocused`, `setPage` and `turnPage`, which
+   * apply zag's rules for when the page follows.
+   */
+  private readonly visible = signal<VisiblePage>({
+    start: startOfMonth(this.today),
+    focused: this.today,
+  });
+  private readonly focused = computed(() => this.visible().focused);
+  private readonly start = computed(() => this.visible().start);
+  private readonly end = computed(() => visibleEnd(this.start(), this.monthCount()));
+
+  /** The first of each month on show. */
+  private readonly visibleMonths = computed(() =>
+    Array.from({ length: this.monthCount() }, (_, index) => {
+      const date = new Date(this.start().year, this.start().month + index, 1);
+      return { year: date.getFullYear(), month: date.getMonth(), day: 1 };
+    }),
   );
+
+  /** Ark's `RangeText`: the first month on show and the last, when they differ. */
+  protected readonly rangeText = computed(() => {
+    const locale = this.locale();
+    const first = monthLabel(this.start().year, this.start().month, locale);
+    const last = monthLabel(this.end().year, this.end().month, locale);
+    return first === last ? first : `${first} - ${last}`;
+  });
   protected readonly weekdays = computed(() => weekdayHeaders(this.locale(), 0));
   protected readonly inputIndexes = computed(() =>
     this.selectionMode() === "range" ? [0, 1] : [0],
   );
   /** Ark marks the grid multi-selectable for any mode that takes more than one day. */
-  /**
-   * The grid's name, as zag's `visibleRangeText` gives it: the month on show,
-   * or in range mode the first and last months on show, which here are the
-   * same month.
-   */
-  protected readonly tableLabel = computed(() =>
-    this.selectionMode() === "range" ? `${this.rangeText()} - ${this.rangeText()}` : this.rangeText(),
-  );
   protected readonly multiSelectable = computed(() =>
     this.selectionMode() === "single" ? null : "true",
   );
 
   /**
-   * Paging stops at the month holding the bound, not at the bound itself.
+   * Paging stops at the range holding the bound, not at the bound itself.
    *
-   * Zag asks whether the *adjacent visible range* is still valid, which for a
-   * single month is the same question: the month before this one is out of
-   * bounds exactly when this month already contains `min`.
+   * Zag asks whether the day just past the visible range is still valid: the
+   * page before this one is out of bounds exactly when the first month on show
+   * already contains `min`, and the page after when the last contains `max`.
    */
-  protected readonly prevDisabled = computed(() => {
-    const min = this.minDay();
-    return min ? compareYMD(this.view(), startOfMonth(min)) <= 0 : false;
-  });
-  protected readonly nextDisabled = computed(() => {
-    const max = this.maxDay();
-    return max ? compareYMD(this.view(), startOfMonth(max)) >= 0 : false;
+  protected readonly prevDisabled = computed(
+    () => !isWithin(addDays(this.start(), -1), this.minDay(), this.maxDay()),
+  );
+  protected readonly nextDisabled = computed(
+    () => !isWithin(addDays(this.end(), 1), this.minDay(), this.maxDay()),
+  );
+
+  /** One table per month on show, each with its own month's days. */
+  protected readonly months = computed((): MonthTable[] => {
+    const locale = this.locale();
+    return this.visibleMonths().map((month) => ({
+      label: monthLabel(month.year, month.month, locale),
+      weeks: this.monthCells(month),
+    }));
   });
 
-  protected readonly cells = computed((): DayCell[][] => {
+  private monthCells(view: YMD): DayCell[][] {
     const mode = this.selectionMode();
-    const view = this.view();
     const selected = this.selectedDays();
     const min = this.minDay();
     const max = this.maxDay();
     const focused = this.focused();
     const locale = this.locale();
+    const disabled = this.isDisabled();
     const [start, end] = mode === "range" ? selected : [];
 
     return datePickerWeeks(view).map((week) =>
       week.map((day): DayCell => {
+        // A day of the month before or after, shown to fill a week: never
+        // pickable, and never the focused cell, which is the one in its own
+        // month's table when another table shows it too.
         const outsideRange = !isSameMonth(day, view);
         const unavailable = !isWithin(day, min, max);
         const selectable = !outsideRange && !unavailable;
@@ -559,6 +681,7 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
           !!end &&
           compareYMD(day, start) >= 0 &&
           compareYMD(day, end) <= 0;
+        const isFocused = isSameYMD(day, focused) && !outsideRange;
         const weekday = ymdToDate(day).getDay();
 
         const text = longDate(day, locale);
@@ -590,15 +713,43 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
           outsideRange: stateFlag(outsideRange),
           weekend: stateFlag(weekday === 0 || weekday === 6),
           today: stateFlag(isSameYMD(day, this.today)),
-          focus: stateFlag(isSameYMD(day, focused)),
+          focus: stateFlag(isFocused),
           rangeStart: stateFlag(rangeStart),
           rangeEnd: stateFlag(rangeEnd),
           inRange: stateFlag(inRange),
-          tabIndex: isSameYMD(day, focused) ? 0 : -1,
+          tabIndex: isFocused && !disabled ? 0 : -1,
         };
       }),
     );
-  });
+  }
+
+  // ── Multiple mode's field ──────────────────────────────────────────────────
+
+  protected readonly multiple = computed(() => this.selectionMode() === "multiple");
+  /** Whether a tag can be removed: never while disabled or read-only. */
+  protected readonly interactive = computed(() => !this.isDisabled() && !this.readOnly());
+  /** Each date as the field shows it, as zag's `valueAsString` has it. */
+  protected readonly shownDates = computed(() =>
+    this.selectedDays().map((day) => this.formatDate(day)),
+  );
+  protected readonly shownText = computed(() => this.shownDates().join(", "));
+  /**
+   * The field is named by the label and then its dates. With no label, the
+   * trigger's own name ("Open calendar") leads instead.
+   */
+  protected readonly fieldNamedBy = computed(
+    () => `${this.label() ? this.partId("label:0") : this.partId("trigger")} ${this.partId("value")}`,
+  );
+
+  /** How many tags fit on the line; null until there is layout to measure. */
+  private readonly fits = signal<number | null>(null);
+  protected readonly shownTags = computed(() => this.fits() ?? this.shownDates().length);
+  protected readonly moreTags = computed(() => this.shownDates().length - this.shownTags());
+  protected readonly TAG = tagStyles({ variant: "neutral", size: "sm", appearance: "subtle" });
+  protected readonly TAG_MORE = clsx(this.TAG, "date-picker__tag-more");
+  protected readonly HIDDEN = VISUALLY_HIDDEN_INPUT;
+  @ViewChild("tagRow") private tagRow?: ElementRef<HTMLElement>;
+  private tagObserver?: ResizeObserver;
 
   @ViewChild("surface", { static: true }) private surface!: TemplateRef<unknown>;
   @ViewChild("anchor", { read: ViewContainerRef, static: true }) private anchor!: ViewContainerRef;
@@ -623,6 +774,20 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
       this.open();
       untracked(() => this.sync());
     });
+    // Re-measure the tag row after the dates change and whenever it resizes.
+    afterRenderEffect(() => {
+      this.shownDates();
+      const row = this.tagRow?.nativeElement;
+      this.tagObserver?.disconnect();
+      if (!row) return;
+      const measure = () =>
+        this.fits.set(measureTagRow(row, Number.parseFloat(getComputedStyle(row).columnGap) || 0));
+      measure();
+      if (typeof ResizeObserver === "undefined") return;
+      this.tagObserver = new ResizeObserver(measure);
+      this.tagObserver.observe(row);
+      for (const tag of row.querySelectorAll(":scope > [data-tag]")) this.tagObserver.observe(tag);
+    });
   }
 
   /** Ark spells the DatePicker's id prefix without the hyphen its scope has. */
@@ -641,8 +806,11 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
    * see `UioSelect` for why an inner surface has to be created first.
    */
   ngOnInit(): void {
-    const first = this.selectedDays()[0];
-    if (first) this.focused.set(first);
+    // zag's first focus: the earliest picked day, or today, held inside `min`
+    // and `max`, on a page that starts with its month.
+    const first = [...this.selectedDays()].sort(compareYMD)[0] ?? this.today;
+    const focused = clampYMD(first, this.minDay(), this.maxDay());
+    this.visible.set({ start: startOfMonth(focused), focused });
 
     const ref = this.anchored.create(
       this.host.nativeElement,
@@ -659,6 +827,7 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
   ngOnDestroy(): void {
     removeLayer(this.layer);
     this.anchored.dispose();
+    this.tagObserver?.disconnect();
   }
 
   show(): void {
@@ -674,12 +843,28 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
   /** The formatted text one input shows. Ark renders `mm/dd/yyyy` zero-padded. */
   protected displayValue(index: number): string {
     const day = this.selectedDays()[index];
-    if (!day) return "";
+    return day ? this.formatDate(day) : "";
+  }
+
+  private formatDate(day: YMD): string {
     return ymdToDate(day).toLocaleDateString(this.locale(), {
       month: "2-digit",
       day: "2-digit",
       year: "numeric",
     });
+  }
+
+  /** A tag's remove button: the date goes, and focus is on the first left, as zag's `setValue` does. */
+  protected removeAt(index: number): void {
+    if (!this.interactive()) return;
+    const next = this.selectedDays().filter((_, at) => at !== index);
+    this.commit(next.map(toISODate));
+    if (next[0]) this.setFocused(next[0]);
+  }
+
+  /** The form input passes focus on to the field, where the dates are picked. */
+  protected passFocusOn(event: FocusEvent): void {
+    passFocus(event.currentTarget as Element, this.scope, '[data-part="trigger"]');
   }
 
   protected onInputChange(event: Event, index: number): void {
@@ -698,14 +883,26 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
     this.commit(next.filter(Boolean));
   }
 
-  protected page(delta: number): void {
-    this.focused.set(shiftMonths(this.focused(), delta));
+  /** The previous and next buttons: zag pages by the whole visible range. */
+  protected page(delta: 1 | -1): void {
+    this.setPage(turnPage(this.visible(), delta, this.monthCount(), this.minDay(), this.maxDay()));
     flushNow(this.appRef);
+  }
+
+  /** zag's `setFocusedValue`: focus a day, moving the page only if it falls off. */
+  private setFocused(day: YMD): void {
+    if (isSameYMD(day, this.focused())) return;
+    this.setPage(adjustPage(day, this.start(), this.monthCount(), this.minDay(), this.maxDay()));
+  }
+
+  /** And whatever moved focus, a focused day left off the page brings the page to it. */
+  private setPage(next: VisiblePage): void {
+    this.visible.set(followFocus(next, this.monthCount()));
   }
 
   protected choose(cell: DayCell): void {
     if (!cell.pickable || this.readOnly()) return;
-    this.focused.set(cell.ymd);
+    this.setFocused(cell.ymd);
 
     const mode = this.selectionMode();
     if (mode === "multiple") {
@@ -733,44 +930,49 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
     this.close();
   }
 
+  /**
+   * zag's day-view keys. The arrows move a day or a week, across from one
+   * month's table into the next; Home and End go to the first and last day on
+   * show; PageUp and PageDown move a month, with Shift a year. Focus moving off
+   * the page brings the page with it, by zag's rules (see `adjustPage`).
+   */
   protected onGridKeydown(event: KeyboardEvent): void {
     const focused = this.focused();
-    const shift = (days: number) => {
-      const next = new Date(focused.year, focused.month, focused.day + days);
-      return { year: next.getFullYear(), month: next.getMonth(), day: next.getDate() };
-    };
     let next: YMD | null = null;
+    // PageUp and PageDown move focus through `setAdjustedValue`, not
+    // `setFocusedValue`: the page is decided even when the day is the same.
+    let section: number | null = null;
     switch (logicalKey(event.key, this.direction())) {
       case "ArrowLeft":
-        next = shift(-1);
+        next = addDays(focused, -1);
         break;
       case "ArrowRight":
-        next = shift(1);
+        next = addDays(focused, 1);
         break;
       case "ArrowUp":
-        next = shift(-7);
+        next = addDays(focused, -7);
         break;
       case "ArrowDown":
-        next = shift(7);
+        next = addDays(focused, 7);
         break;
       case "Home":
-        next = shift(-ymdToDate(focused).getDay());
+        next = this.start();
         break;
       case "End":
-        next = shift(6 - ymdToDate(focused).getDay());
+        next = this.end();
         break;
       case "PageUp":
-        next = shiftMonths(focused, -1);
+        section = event.shiftKey ? -12 : -1;
         break;
       case "PageDown":
-        next = shiftMonths(focused, 1);
+        section = event.shiftKey ? 12 : 1;
         break;
       case "Enter":
       case " ": {
         event.preventDefault();
-        const cell = this.cells()
-          .flat()
-          .find((candidate) => isSameYMD(candidate.ymd, focused));
+        const cell = this.months()
+          .flatMap((month) => month.weeks.flat())
+          .find((candidate) => candidate.focus !== null);
         if (cell) this.choose(cell);
         return;
       }
@@ -778,7 +980,13 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
         return;
     }
     event.preventDefault();
-    this.focused.set(next);
+    if (section !== null) {
+      const count = this.monthCount();
+      const day = shiftMonths(focused, section);
+      this.setPage(adjustPage(day, this.start(), count, this.minDay(), this.maxDay()));
+    } else if (next) {
+      this.setFocused(next);
+    }
     flushNow(this.appRef);
     this.focusedCell()?.focus({ preventScroll: true });
   }
@@ -816,7 +1024,7 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
   private focusedCell(): HTMLElement | null {
     return (
       this.anchored.overlayRef?.overlayElement.querySelector<HTMLElement>(
-        '[data-part="table-cell-trigger"][data-focus]',
+        '[data-part="table-cell-trigger"][data-focus]:not([data-outside-range])',
       ) ?? null
     );
   }
@@ -847,7 +1055,7 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
     // day was focused last. After a range is picked that is its start, not the
     // end that was clicked last.
     const first = this.selectedDays()[0];
-    if (first) this.focused.set(first);
+    if (first) this.setFocused(first);
     this.surfaceView?.detectChanges();
     this.unpark();
     // Measured only now: while it was parked the popup was off-screen and the
