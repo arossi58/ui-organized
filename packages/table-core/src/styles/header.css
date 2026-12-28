@@ -165,14 +165,16 @@
 
 /* Where the column will land: a line down the near or far edge of the header
    under the pointer. Inset, so the sticky header's own border is untouched. */
-.data-table__head-cell[data-drop="before"],
-.data-table__head-cell[data-drop="after"]:dir(rtl) {
-  box-shadow: inset 2px 0 0 var(--color-interactive-primary-default);
+/* `--direction-sign` (base.css) is -1 under dir="rtl", where "before" is the
+   right edge. */
+.data-table__head-cell[data-drop="before"] {
+  box-shadow: inset calc(2px * var(--direction-sign, 1)) 0 0
+    var(--color-interactive-primary-default);
 }
 
-.data-table__head-cell[data-drop="after"],
-.data-table__head-cell[data-drop="before"]:dir(rtl) {
-  box-shadow: inset -2px 0 0 var(--color-interactive-primary-default);
+.data-table__head-cell[data-drop="after"] {
+  box-shadow: inset calc(-2px * var(--direction-sign, 1)) 0 0
+    var(--color-interactive-primary-default);
 }
 
 /* Over the header's end, clear of the resize handle, on the header's own

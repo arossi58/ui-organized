@@ -18,8 +18,8 @@ import type { Direction } from "@ui-organized/core";
  * Sets the direction for everything under this injector, whatever the page's
  * `dir` says: `provideDirection("rtl")` in `bootstrapApplication`'s providers,
  * or in a component's `providers` for one subtree. Pass a signal to switch it
- * at runtime. Set `<html dir>` to match, so the stylesheets' `:dir()` rules
- * agree with the keys.
+ * at runtime. Set `<html dir>` to match, so the stylesheets, which follow the
+ * nearest `dir` attribute, agree with the keys.
  */
 export function provideDirection(dir: Direction | Signal<Direction>): Provider {
   return {

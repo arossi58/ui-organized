@@ -77,6 +77,18 @@ export default {
           `"${property}: ${value}" does not follow dir="rtl": use start or end`,
       },
     ],
+    // What a logical property can't flip (a mirrored glyph, a slide, a
+    // gradient's angle, a shadow's offset) multiplies by `--direction-sign`,
+    // which base.css sets from the nearest `dir` attribute. Not `:dir(rtl)`:
+    // Lightning CSS, which Vite 8 minifies with, rewrites it in the app's build
+    // into a list of `:lang()`s, and the rule then follows the page's language.
+    "selector-pseudo-class-disallowed-list": [
+      ["dir"],
+      {
+        message: () =>
+          `":dir()" is rewritten into ":lang()" by Lightning CSS (Vite 8): multiply by var(--direction-sign, 1) instead`,
+      },
+    ],
 
     // ── `!important` ─────────────────────────────────────────────────────────
     // Warned, not banned. There is one legitimate use in the package

@@ -1,6 +1,7 @@
 /* ─── Base invariants ─────────────────────────────────────────────────────────
    Rules that restore browser behaviour the component stylesheets would
-   otherwise break. Nothing decorative belongs here. ── */
+   otherwise break, and the writing direction they read. Nothing decorative
+   belongs here. ── */
 
 /* Ark keeps a closed or inactive part MOUNTED and hides it with the `hidden`
    attribute, trusting the UA stylesheet's `[hidden] { display: none }`. But an
@@ -34,4 +35,28 @@
    apps/storybook/interaction/contract.spec.ts. */
 [hidden]:not([hidden="until-found"]) {
   display: none !important;
+}
+
+/* ─── Writing direction ───────────────────────────────────────────────────────
+   `--direction-sign` is 1 in a left-to-right element and -1 in a right-to-left
+   one, inherited from the nearest `dir` attribute, which is how `:dir()`
+   resolves it too. The stylesheets multiply by it wherever a logical property
+   cannot follow the direction alone: a mirrored glyph, a slide, a gradient's
+   angle, a shadow's offset. Every read falls back to 1, so a page with no
+   `dir` anywhere reads left to right.
+
+   Not `:dir(rtl)`, because an app's build can rewrite that selector: Lightning
+   CSS, which Vite 8 minifies with, turns it into a list of `:lang()`s for any
+   browser target before Chrome 120, and the styles then followed the page's
+   language instead of its direction. Attribute selectors survive every build.
+   Stylelint bans `:dir()` in the published stylesheets for the same reason.
+
+   One difference from `:dir()`: an element with `dir="auto"` keeps its
+   parent's sign instead of reading one from its text. */
+[dir="rtl"] {
+  --direction-sign: -1;
+}
+
+[dir="ltr"] {
+  --direction-sign: 1;
 }

@@ -2109,6 +2109,170 @@ test("rtl: a chart's labels stay inside its plot in every library", async ({ pag
 });
 
 /**
+ * The stylesheets read the direction from the nearest `dir` attribute, through
+ * `--direction-sign` (core's base.css), and never from `:dir()`: Lightning CSS,
+ * which Vite 8 minifies with, rewrites `:dir(rtl)` in an app's build into a list
+ * of `:lang()`s, so mirrored icons followed the page's language (#287). This
+ * page is served unminified, so it can't see that rewrite (stylelint bans
+ * `:dir()` instead); what it holds is the replacement's behaviour. A page
+ * that says `dir="ltr" lang="ar"` reads left to right, and a `dir` island reads
+ * its own way inside a page that reads the other.
+ *
+ * The rules are the four libraries' shared stylesheets, so one page built from
+ * them reads every rule at once; the libraries' own half, which glyphs carry
+ * `icon--mirror` and which edge is `start`, is what the rtl tests above mount.
+ * Filtered by nothing, like them.
+ */
+const DIRECTIONS = [
+  { name: "ltr", html: {}, island: null, rtl: false },
+  { name: "rtl", html: { dir: "rtl" }, island: null, rtl: true },
+  { name: 'dir="ltr" lang="ar"', html: { dir: "ltr", lang: "ar" }, island: null, rtl: false },
+  { name: "an ltr island in an rtl page", html: { dir: "rtl" }, island: "ltr", rtl: false },
+  { name: "an rtl island in an ltr page", html: { dir: "ltr" }, island: "rtl", rtl: true },
+] as const;
+
+type Direction = (typeof DIRECTIONS)[number];
+
+/** Sets the page's `dir` and `lang`, and the island's `dir`, on `<html>` and an island element. */
+const setDirection = (page: Page, direction: Direction, island: string) =>
+  page.evaluate(
+    ({ html, islandDir, island }) => {
+      const root = document.documentElement;
+      root.removeAttribute("dir");
+      root.removeAttribute("lang");
+      for (const [name, value] of Object.entries(html)) root.setAttribute(name, value);
+      const element = document.querySelector(island)!;
+      if (islandDir) element.setAttribute("dir", islandDir);
+      else element.removeAttribute("dir");
+    },
+    { html: direction.html as Record<string, string>, islandDir: direction.island, island },
+  );
+
+/**
+ * Every rule that flips with the direction, read in one page built from the
+ * published stylesheets: each must differ between ltr and rtl, and follow `dir`
+ * in the three mixed cases. Animations are paused on their first frame, or
+ * halfway for a closing Sheet, whose slide has no first-frame transform.
+ */
+const DIRECTION_PROBES = `
+<div id="island">
+  <span id="icon" class="icon icon--mirror"><svg width="16" height="16"></svg></span>
+  <div id="calendar-lo" class="calendar__day" data-range-lo></div>
+  <div id="calendar-hi" class="calendar__day" data-range-hi></div>
+  <span class="marker marker--pending"><span id="marker" class="marker__label">Working</span></span>
+  <div class="trace-step trace-step--running"><span id="trace" class="trace-step__title">Step</span></div>
+  <div class="marquee">
+    <div id="marquee-start" class="marquee__edge" data-side="start"></div>
+    <div id="marquee-end" class="marquee__edge" data-side="end"></div>
+  </div>
+  <div class="progress" style="width: 200px">
+    <div class="progress__track"><div id="progress" class="progress__indicator" data-state="indeterminate"></div></div>
+  </div>
+  <div id="sheet-start" class="sheet__popup sheet__popup--start" data-state="open"></div>
+  <div id="sheet-end" class="sheet__popup sheet__popup--end" data-state="open"></div>
+  <div id="sheet-start-closing" class="sheet__popup sheet__popup--start halfway" data-state="closed"></div>
+  <div id="sheet-end-closing" class="sheet__popup sheet__popup--end halfway" data-state="closed"></div>
+  <div id="skeleton" class="skeleton skeleton--animated" style="width: 100px; height: 10px"></div>
+  <div id="tree" class="tree-view__branch-indicator" data-state="open"></div>
+  <table><tr>
+    <th id="drop-before" class="data-table__head-cell" data-drop="before">a</th>
+    <th id="drop-after" class="data-table__head-cell" data-drop="after">b</th>
+    <td id="sticky-left" class="data-table__cell data-table__cell--sticky data-table__cell--sticky-left-edge">c</td>
+    <td id="sticky-right" class="data-table__cell data-table__cell--sticky data-table__cell--sticky-right-edge">d</td>
+  </tr></table>
+  <div id="settings" class="data-table__settings">s</div>
+  <div id="selection" class="data-table__selection-bar">selected</div>
+  <div class="block-changelog">
+    <a class="block-changelog__change-link"><span id="changelog" class="icon"><svg width="16" height="16"></svg></span></a>
+  </div>
+  <div class="block-chat-panel">
+    <button class="block-chat-panel__back" style="display: inline-flex"><span id="chat-back" class="icon"><svg width="16" height="16"></svg></span></button>
+  </div>
+</div>`;
+
+const PROBED: Record<string, string[]> = {
+  icon: ["transform"],
+  "calendar-lo": ["backgroundImage"],
+  "calendar-hi": ["backgroundImage"],
+  marker: ["backgroundPosition"],
+  trace: ["backgroundPosition"],
+  "marquee-start": ["backgroundImage"],
+  "marquee-end": ["backgroundImage"],
+  progress: ["transform"],
+  "sheet-start": ["transform"],
+  "sheet-end": ["transform"],
+  "sheet-start-closing": ["transform"],
+  "sheet-end-closing": ["transform"],
+  "skeleton::after": ["transform"],
+  tree: ["rotate"],
+  "drop-before": ["boxShadow"],
+  "drop-after": ["boxShadow"],
+  "sticky-left": ["boxShadow", "borderLeftWidth", "borderRightWidth"],
+  "sticky-right": ["boxShadow", "borderLeftWidth", "borderRightWidth"],
+  settings: ["boxShadow", "clipPath"],
+  selection: ["transform"],
+  changelog: ["transform"],
+  "chat-back": ["transform"],
+};
+
+test("rtl: every stylesheet rule that flips follows the nearest dir attribute", async ({
+  page,
+}) => {
+  const css = [
+    "@ui-organized/tokens/variables.css",
+    "@ui-organized/core/styles.css",
+    "@ui-organized/table-core/styles.css",
+    "@ui-organized/blocks-core/styles.css",
+  ]
+    .map((sheet) => readFileSync(require.resolve(sheet), "utf8"))
+    .join("\n");
+  const pause = `*, *::before, *::after { animation-play-state: paused !important;
+    animation-delay: 0s !important; transition: none !important; }`;
+  await page.setContent(
+    `<!doctype html><html><head><style>${css}</style><style>${pause}</style></head>` +
+      `<body>${DIRECTION_PROBES}</body></html>`,
+  );
+  await page.evaluate(() => {
+    for (const element of document.querySelectorAll<HTMLElement>(".halfway")) {
+      const seconds = parseFloat(getComputedStyle(element).animationDuration);
+      element.style.setProperty("animation-delay", `${-seconds / 2}s`, "important");
+    }
+  });
+
+  const read = new Map<string, Record<string, string>>();
+  for (const direction of DIRECTIONS) {
+    await setDirection(page, direction, "#island");
+    read.set(
+      direction.name,
+      await page.evaluate((probed) => {
+        const values: Record<string, string> = {};
+        for (const [probe, properties] of Object.entries(probed)) {
+          const [id = "", pseudo] = probe.split("::");
+          const style = getComputedStyle(
+            document.getElementById(id)!,
+            pseudo ? `::${pseudo}` : null,
+          ) as unknown as Record<string, string>;
+          for (const property of properties) values[`${probe} ${property}`] = style[property] ?? "";
+        }
+        return values;
+      }, PROBED),
+    );
+  }
+
+  const ltr = read.get("ltr")!;
+  const rtl = read.get("rtl")!;
+  for (const key of Object.keys(ltr)) {
+    expect.soft(rtl[key], `${key} turns round under dir="rtl"`).not.toBe(ltr[key]);
+    for (const direction of DIRECTIONS) {
+      expect
+        .soft(read.get(direction.name)![key], `${key} under ${direction.name}`)
+        .toBe(direction.rtl ? rtl[key] : ltr[key]);
+    }
+  }
+  expect(rtl["icon transform"]).toBe("matrix(-1, 0, 0, 1, 0, 0)");
+});
+
+/**
  * A part's border stays inside the size it is given on a page with no
  * `box-sizing` reset, which is what these pages are (harness.css sets none,
  * and neither does Storybook; the docs site does). `box-sizing` is a computed

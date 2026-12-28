@@ -170,16 +170,14 @@ button.trace-step__header:hover {
   animation: trace-shimmer 2s linear infinite;
 }
 
-.trace-step--running:dir(rtl) .trace-step__title {
-  animation-direction: reverse;
-}
-
+/* The highlight travels along the line: from 100% to 0, or the other way under
+   dir="rtl", where `--direction-sign` is -1. */
 @keyframes trace-shimmer {
   from {
-    background-position: 100% 0;
+    background-position: calc(50% + 50% * var(--direction-sign, 1)) 0;
   }
   to {
-    background-position: 0 0;
+    background-position: calc(50% - 50% * var(--direction-sign, 1)) 0;
   }
 }
 

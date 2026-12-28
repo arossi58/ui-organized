@@ -935,8 +935,7 @@
       "attributes": {
         "data-paused": [],
         "data-side": [
-          "end",
-          "start"
+          "end"
         ]
       },
       "classes": [

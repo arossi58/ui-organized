@@ -116,6 +116,19 @@ export const RUNTIME_PROVIDED = new Set([
   "--image-cropper-ratio",
 ]);
 
+/**
+ * Custom properties core's base.css declares from the page's markup, which the
+ * other packages' stylesheets (table-core, blocks-core) read without declaring
+ * them. base.css reaches every library, so no theme supplies them, and no
+ * library writes them inline either, which keeps them out of `RUNTIME_PROVIDED`
+ * and so out of the state contract.
+ */
+export const BASE_PROVIDED = new Set([
+  // 1, or -1 under dir="rtl", from the nearest `dir` attribute. Read with a
+  // fallback of 1 wherever a logical property can't follow the direction.
+  "--direction-sign",
+]);
+
 // ─── Reading ─────────────────────────────────────────────────────────────────
 
 /** Every `.css` file under a directory, recursively, in stable order. */
@@ -245,7 +258,9 @@ export function deriveContract(
   const used = usages(css);
   const declared = declarations(css);
   const consumed = [...used.keys()]
-    .filter((name) => !declared.has(name) && !RUNTIME_PROVIDED.has(name))
+    .filter(
+      (name) => !declared.has(name) && !RUNTIME_PROVIDED.has(name) && !BASE_PROVIDED.has(name),
+    )
     .sort();
   const isHook = (name: string) => !!hookPattern?.test(name) && used.get(name)!.bare === 0;
   const hooks = consumed.filter(isHook);

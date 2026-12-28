@@ -9,7 +9,7 @@
  * - **Which glyphs mirror.** A chevron that means "next" points the way the line
  *   reads, so it flips; a play triangle, a download arrow or a clock does not.
  *   Each library's `Icon` adds `icon--mirror` to these, and `Icon.css` flips
- *   that class under `:dir(rtl)`.
+ *   that class under `dir="rtl"`.
  * - **Which way an arrow key moves.** ArrowRight is "next" in a left-to-right
  *   page and "previous" in a right-to-left one, for anything laid out along the
  *   line: tabs, a slider, a carousel, a toggle group.
@@ -77,7 +77,7 @@ export function isMirroredGlyph(glyph: SystemGlyph | undefined): boolean {
   return glyph !== undefined && MIRRORED_GLYPHS.has(glyph);
 }
 
-/** The class `Icon` adds to a mirrored glyph; `Icon.css` flips it under `:dir(rtl)`. */
+/** The class `Icon` adds to a mirrored glyph; `Icon.css` flips it under `dir="rtl"`. */
 export const ICON_MIRROR_CLASS = "icon--mirror";
 
 /**

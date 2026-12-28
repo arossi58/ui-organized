@@ -230,13 +230,10 @@
   vertical-align: top;
 }
 
-/* The up arrow, turned to point out of the page: up and to the end. */
+/* The up arrow, turned to point out of the page: up and to the end, which is
+   the left under dir="rtl", where `--direction-sign` is -1. */
 .block-changelog .block-changelog__change-link .icon {
-  transform: rotate(45deg);
-}
-
-.block-changelog .block-changelog__change-link:dir(rtl) .icon {
-  transform: rotate(-45deg);
+  transform: rotate(calc(45deg * var(--direction-sign, 1)));
 }
 
 /* ─── rail ─────────────────────────────────────────────────────────────── */
