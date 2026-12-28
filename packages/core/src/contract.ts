@@ -110,6 +110,10 @@ export const RUNTIME_PROVIDED = new Set([
   // while the row shows its compact form (`fitPagination`), so the root still
   // asks a parent sized by its content for the room the numbers need.
   "--pagination-full-width",
+  // Ours: every library's ImageCropper writes its picture's width over its
+  // height on the viewport as the picture loads (`trackImageCropperFit`), and
+  // the viewport takes that shape.
+  "--image-cropper-ratio",
 ]);
 
 // ─── Reading ─────────────────────────────────────────────────────────────────

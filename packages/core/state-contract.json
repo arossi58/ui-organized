@@ -798,9 +798,12 @@
         "data-axis": [
           "horizontal",
           "vertical"
-        ]
+        ],
+        "data-ready": []
       },
       "classes": [
+        "field__label",
+        "image-cropper",
         "image-cropper--circle",
         "image-cropper--lg",
         "image-cropper--md",
@@ -820,7 +823,9 @@
         "image-cropper__selection",
         "image-cropper__viewport"
       ],
-      "runtime": []
+      "runtime": [
+        "--image-cropper-ratio"
+      ]
     },
     "Input": {
       "attributes": {

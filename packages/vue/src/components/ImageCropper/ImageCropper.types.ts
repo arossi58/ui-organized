@@ -20,18 +20,21 @@ export interface ImageCropperProps {
   aspectRatio?: number;
   /** Shape of the crop box. `circle` still reports a square rect. Defaults to 'rectangle'. */
   cropShape?: "rectangle" | "circle";
-  /** Controlled zoom level. Use `v-model:zoom` for two-way binding. */
+  /**
+   * Controlled zoom level. Use `v-model:zoom` for two-way binding. `zoomChange`
+   * reports it rounded to six decimal places.
+   */
   zoom?: number;
   /** Initial zoom for the uncontrolled case. Defaults to 1. */
   defaultZoom?: number;
   /** Smallest zoom level. Defaults to 1. */
   minZoom?: number;
-  /** Largest zoom level. Defaults to 3. */
+  /** Largest zoom level. Defaults to 5. */
   maxZoom?: number;
   /** Draws rule-of-thirds guides inside the crop box. Defaults to true. */
   showGrid?: boolean;
   /** Prevents the crop box being moved or resized. Defaults to false. */
   fixedCropArea?: boolean;
-  /** Size variant, driving the viewport's height. Defaults to 'md'. */
+  /** Size variant, setting the viewport's greatest height. Defaults to 'md'. */
   size?: "sm" | "md" | "lg";
 }

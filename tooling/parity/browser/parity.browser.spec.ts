@@ -15,12 +15,13 @@ import floatingPanelScenarios from "./scenarios/FloatingPanel.js";
 import selectScenarios from "./scenarios/Select.js";
 import pinInputScenarios from "./scenarios/PinInput.js";
 import selectInDialogScenarios from "./scenarios/SelectInDialog.js";
-import { FRUIT, part, type Step } from "./scenarios/scenario.js";
+import { FRUIT, RECORD, part, type Step } from "./scenarios/scenario.js";
 import sheetScenarios from "./scenarios/Sheet.js";
 import signaturePadScenarios from "./scenarios/SignaturePad.js";
 import toastScenarios from "./scenarios/Toast.js";
 import treemapScenarios from "./scenarios/TreemapChart.js";
 import { FRAMEWORKS, comparedIn, mountScenario, renderedIn, type Framework } from "./mount.js";
+import type { ParityWindow } from "./harness.js";
 
 /**
  * The browser half of the parity gate.
@@ -1003,6 +1004,339 @@ for (const [component, scenarios, reference] of [
     }
     for (const [framework, by] of overhang) {
       expect.soft(by, `${framework}: the list's width less the field's`).toBe(overhang.get("react"));
+    }
+  });
+}
+
+/**
+ * ImageCropper geometry, which no attribute records: inline styles are not in
+ * the contract, and the zoom reaches the page only through `onZoomChange`.
+ *
+ * - #310: the picture is shown whole. The viewport takes its shape, as tall as
+ *   the size allows or as wide as the field, whichever runs out first, and is
+ *   centred in the width it leaves; the image fills it exactly.
+ * - #316: a crop survives the window narrowing and widening again. zag scales
+ *   a crop by each axis separately when its viewport changes shape; a viewport
+ *   that keeps the picture's shape only ever scales, so the crop comes back.
+ * - #315: forty steps out from the most zoomed in land on exactly 1, as forty
+ *   reported changes, in every library.
+ *
+ * Gated on the filter by hand, as they name ImageCropper themselves.
+ */
+const picture = (width: number, height: number) =>
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+      `<rect width="${width}" height="${height}" fill="#7aa6c2"/></svg>`,
+  );
+
+interface CropperGeometry {
+  natural: { width: number; height: number };
+  root: { left: number; right: number; width: number };
+  viewport: { left: number; right: number; top: number; width: number; height: number };
+  image: { left: number; top: number; width: number; height: number };
+  crop: { left: number; top: number; right: number; bottom: number; width: number; height: number };
+}
+
+const cropperGeometry = (page: Page) =>
+  page.evaluate((): CropperGeometry => {
+    const q = (name: string) => {
+      const el = document.querySelector(`#mount [data-scope="image-cropper"][data-part="${name}"]`);
+      if (!el) throw new Error(`no image-cropper ${name}`);
+      return el;
+    };
+    const image = q("image") as HTMLImageElement;
+    const viewport = q("viewport").getBoundingClientRect();
+    const box = (r: DOMRect) => ({ left: r.left, top: r.top, width: r.width, height: r.height });
+    const crop = q("selection").getBoundingClientRect();
+    const root = (q("viewport").closest(".image-cropper") ?? q("viewport")).getBoundingClientRect();
+    return {
+      natural: { width: image.naturalWidth, height: image.naturalHeight },
+      root: { left: root.left, right: root.right, width: root.width },
+      viewport: { ...box(viewport), right: viewport.right },
+      image: box(image.getBoundingClientRect()),
+      // Relative to the viewport, so it reads the same wherever the box sits.
+      crop: {
+        left: crop.left - viewport.left,
+        top: crop.top - viewport.top,
+        right: viewport.right - crop.right,
+        bottom: viewport.bottom - crop.bottom,
+        width: crop.width,
+        height: crop.height,
+      },
+    };
+  });
+
+const cropper = (name: string, props: Record<string, unknown>, dir?: "rtl"): BrowserScenario => ({
+  component: "ImageCropper",
+  name,
+  props,
+  steps: [{ do: "wait", target: `${part("image-cropper", "selection")}[data-measured]` }],
+  regions: ["#mount"],
+  ...(dir ? { dir } : {}),
+});
+
+if (inFilter("ImageCropper")) {
+  for (const [name, width, height, dir] of [
+    ["a 3:2 picture", 600, 400],
+    ["a wide picture", 1800, 600],
+    ["a tall picture", 300, 600],
+    ["a picture smaller than the box", 100, 100],
+    ["a wide picture, right to left", 1800, 600, "rtl"],
+  ] as const) {
+    test(`ImageCropper shows ${name} whole, centred, in its shape, in every library`, async ({
+      page,
+    }) => {
+      const scenario = cropper(name, { src: picture(width, height) }, dir);
+      for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
+        await mountScenario(page, framework, scenario);
+        const { natural, root, viewport, image } = await cropperGeometry(page);
+        const at = `${framework}, ${width}x${height}`;
+        expect.soft(natural, `${at}: the picture loaded`).toEqual({ width, height });
+        // The picture's shape, so it is shown whole at zoom 1.
+        expect
+          .soft(viewport.width / viewport.height, `${at}: the box's ratio`)
+          .toBeCloseTo(width / height, 2);
+        for (const side of ["left", "top", "width", "height"] as const) {
+          expect
+            .soft(
+              Math.abs(image[side] - viewport[side]),
+              `${at}: the image fills the box (${side})`,
+            )
+            .toBeLessThan(0.5);
+        }
+        // As tall as `md` allows (280px), unless the field's width runs out first.
+        expect.soft(viewport.height, `${at}: no taller than the size`).toBeLessThanOrEqual(280.5);
+        expect
+          .soft(viewport.width, `${at}: no wider than the field`)
+          .toBeLessThanOrEqual(root.width + 0.5);
+        const full = (a: number, b: number) => Math.abs(a - b) < 0.5;
+        expect
+          .soft(
+            full(viewport.height, 280) || full(viewport.width, root.width),
+            `${at}: as big as it can be`,
+          )
+          .toBe(true);
+        // Centred in the width it leaves, whichever way the text runs.
+        expect
+          .soft(
+            Math.abs(viewport.left - root.left - (root.right - viewport.right)),
+            `${at}: centred`,
+          )
+          .toBeLessThan(1);
+      }
+    });
+  }
+
+  for (const [name, props] of [
+    ["a square crop", { aspectRatio: 1 }],
+    ["a crop placed by the page", { initialCrop: { x: 20, y: 20, width: 120, height: 90 } }],
+  ] as const) {
+    test(`ImageCropper: ${name} comes back to its size when the window narrows and widens, in every library`, async ({
+      page,
+    }) => {
+      test.setTimeout(60_000);
+      // Wide enough that the box is 840px at 1280 and has to shrink at 560.
+      const scenario = cropper(name, { src: picture(1800, 600), ...props });
+      for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await mountScenario(page, framework, scenario);
+        const before = (await cropperGeometry(page)).crop;
+        await page.setViewportSize({ width: 560, height: 800 });
+        await expect
+          .poll(async () => (await cropperGeometry(page)).viewport.width)
+          .toBeLessThan(560);
+        await page.evaluate(
+          () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+        );
+        const narrow = (await cropperGeometry(page)).crop;
+        // Its shape kept, not squeezed on one axis.
+        expect
+          .soft(narrow.width / narrow.height, `${framework}: the crop's shape, narrowed`)
+          .toBeCloseTo(before.width / before.height, 2);
+        // Angular does not follow the viewport yet (#314): its crop keeps its size.
+        if (framework !== "angular") {
+          for (const side of ["left", "top", "right", "bottom"] as const) {
+            expect
+              .soft(narrow[side], `${framework}: inside the box, narrowed (${side})`)
+              .toBeGreaterThan(-0.5);
+          }
+        }
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await expect
+          .poll(async () => (await cropperGeometry(page)).viewport.width)
+          .toBeGreaterThan(800);
+        await expect
+          .poll(
+            async () => {
+              const { crop } = await cropperGeometry(page);
+              return Math.max(
+                Math.abs(crop.width - before.width),
+                Math.abs(crop.height - before.height),
+              );
+            },
+            { message: `${framework}: the crop's size, widened again` },
+          )
+          .toBeLessThanOrEqual(1);
+      }
+      await page.setViewportSize({ width: 1280, height: 800 });
+    });
+  }
+
+  test("ImageCropper: forty steps out from 5 land on exactly 1, in every library", async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    const scenario = cropper("zoom steps", { src: "/media/photo.svg", onZoomChange: RECORD });
+    const reported = new Map<Framework, unknown[]>();
+    for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
+      await mountScenario(page, framework, scenario);
+      await page.locator(part("image-cropper", "selection")).focus();
+      // More presses than it takes, both ways: the extra ones must report nothing.
+      for (let i = 0; i < 45; i++) await page.keyboard.press("Equal");
+      for (let i = 0; i < 45; i++) await page.keyboard.press("Minus");
+      const calls = await page.evaluate(
+        () => (window as ParityWindow).__parityCalls?.["onZoomChange"] ?? [],
+      );
+      reported.set(framework, calls);
+      expect.soft(calls.length, `${framework}: changes reported`).toBe(80);
+      expect.soft(calls[39], `${framework}: the fortieth step in`).toBe(5);
+      expect.soft(calls.at(-1), `${framework}: the fortieth step out`).toBe(1);
+    }
+    for (const [framework, calls] of reported) {
+      expect.soft(calls, `${framework}: the zooms reported`).toEqual(reported.get("react"));
+    }
+  });
+
+  /**
+   * A new picture, given to a mounted cropper. Its box takes the new shape, and
+   * an `initialCrop` has to come out as the new picture's first load lays it
+   * out: zag lays one out without recording the viewport it measured, so a kept
+   * machine rescaled it from the old box, one axis at a time (120 by 90 became
+   * 40 by 90). The three zag libraries make a new machine per picture; Angular
+   * lays the crop out again on every load.
+   *
+   * The zoom is controlled, so it has to hold across the swap and still follow
+   * the page afterwards; and the crop box had focus, which must not be left on
+   * a node that is gone.
+   */
+  /** The new picture has loaded, and the machine has it. */
+  const pictureShown = (page: Page, src: string) =>
+    page.waitForFunction((src) => {
+      const image = document.querySelector(
+        '#mount [data-scope="image-cropper"][data-part="image"]',
+      );
+      const selection = document.querySelector(
+        '#mount [data-scope="image-cropper"][data-part="selection"]',
+      );
+      return (
+        image?.getAttribute("src") === src &&
+        image.hasAttribute("data-ready") &&
+        !!selection?.hasAttribute("data-measured")
+      );
+    }, src);
+
+  for (const [name, width] of [
+    ["a narrower picture", 300],
+    ["a picture narrower than the crop", 150],
+  ] as const) {
+    test(`ImageCropper lays an initial crop out afresh for ${name}, in every library`, async ({
+      page,
+    }) => {
+      test.setTimeout(60_000);
+      const initialCrop = { x: 20, y: 20, width: 120, height: 90 };
+      const next = picture(width, 600);
+      const fresh = cropper("first load", { src: next, initialCrop, zoom: 2 });
+      const swapped = cropper("swapped", { src: picture(1800, 600), initialCrop, zoom: 2 });
+      const zoomOf = () =>
+        page.evaluate(() => {
+          const root = document.querySelector(
+            '#mount [data-scope="image-cropper"][data-part="root"]',
+          );
+          return Number(/--image-zoom:\s*([-0-9.e]+)/.exec(root?.getAttribute("style") ?? "")?.[1]);
+        });
+      const crops = new Map<Framework, CropperGeometry["crop"]>();
+      for (const framework of ["react", ...comparedIn(fresh)] as Framework[]) {
+        await mountScenario(page, framework, fresh);
+        const expected = (await cropperGeometry(page)).crop;
+        crops.set(framework, expected);
+
+        await mountScenario(page, framework, swapped);
+        await page.locator(part("image-cropper", "selection")).focus();
+        await page.evaluate((src) => (window as ParityWindow).__paritySetProps?.({ src }), next);
+        await pictureShown(page, next);
+        await expect
+          .poll(async () => (await cropperGeometry(page)).viewport.width, {
+            message: `${framework}: the box took the new shape`,
+          })
+          .toBeCloseTo(width * (280 / 600), 0);
+        // The machine hears of the new box from a ResizeObserver, a frame or two
+        // later, and that is where a kept machine rescaled the crop.
+        await page.evaluate(
+          () =>
+            new Promise((done) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 100))),
+            ),
+        );
+        const crop = (await cropperGeometry(page)).crop;
+        for (const side of ["left", "top", "width", "height"] as const) {
+          expect
+            .soft(
+              Math.abs(crop[side] - expected[side]),
+              `${framework}: the crop, as a first load lays it out (${side})`,
+            )
+            .toBeLessThan(0.5);
+        }
+        expect.soft(await zoomOf(), `${framework}: the controlled zoom, after the swap`).toBe(2);
+        await page.evaluate(() => (window as ParityWindow).__paritySetProps?.({ zoom: 3 }));
+        await expect
+          .poll(zoomOf, {
+            message: `${framework}: the controlled zoom follows the page after the swap`,
+          })
+          .toBe(3);
+        expect
+          .soft(
+            await page.evaluate(() => document.activeElement?.isConnected ?? true),
+            `${framework}: focus is on a node still in the page`,
+          )
+          .toBe(true);
+      }
+      // 120 by 90 fits the narrower picture's 140px box as asked.
+      if (width === 300) {
+        const { left, top, width: w, height: h } = crops.get("react")!;
+        expect.soft([left, top, w, h], "react: the first load's crop").toEqual([20, 20, 120, 90]);
+      }
+      for (const [framework, crop] of crops) {
+        expect.soft(crop, `${framework}: the first load's crop`).toEqual(crops.get("react"));
+      }
+    });
+  }
+
+  test("ImageCropper keeps its zoom for a new picture, and reports nothing for it, in every library", async ({
+    page,
+  }) => {
+    const scenario = cropper("zoomed, then swapped", {
+      src: "/media/photo.svg",
+      onZoomChange: RECORD,
+    });
+    for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
+      await mountScenario(page, framework, scenario);
+      await page.locator(part("image-cropper", "selection")).focus();
+      for (let i = 0; i < 5; i++) await page.keyboard.press("Equal");
+      const next = picture(300, 600);
+      await page.evaluate((src) => (window as ParityWindow).__paritySetProps?.({ src }), next);
+      await pictureShown(page, next);
+      const zoom = await page.evaluate(() => {
+        const root = document.querySelector(
+          '#mount [data-scope="image-cropper"][data-part="root"]',
+        );
+        return Number(/--image-zoom:\s*([-0-9.e]+)/.exec(root?.getAttribute("style") ?? "")?.[1]);
+      });
+      expect.soft(zoom, `${framework}: the zoom after the swap`).toBeCloseTo(1.5, 6);
+      const calls = await page.evaluate(
+        () => (window as ParityWindow).__parityCalls?.["onZoomChange"] ?? [],
+      );
+      expect.soft(calls, `${framework}: the zooms reported`).toEqual([1.1, 1.2, 1.3, 1.4, 1.5]);
     }
   });
 }
