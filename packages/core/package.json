@@ -72,6 +72,11 @@
       "import": "./dist/image-cropper.mjs",
       "require": "./dist/image-cropper.js"
     },
+    "./marquee-fill": {
+      "types": "./dist/marquee-fill.d.ts",
+      "import": "./dist/marquee-fill.mjs",
+      "require": "./dist/marquee-fill.js"
+    },
     "./components/*": "./dist/components/*",
     "./typography.css": "./dist/typography.css",
     "./base.css": "./dist/base.css",

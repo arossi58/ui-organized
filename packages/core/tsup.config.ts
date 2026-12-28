@@ -21,6 +21,8 @@ import { defineConfig } from "tsup";
  *   their form is reset.
  * - `image-cropper`: the ImageCropper's viewport taking its picture's shape,
  *   the zoom it reports, and when it reports its area.
+ * - `marquee-fill`: how many copies of a horizontal Marquee's content fill its
+ *   track, recounted as the track or the content changes width.
  *
  * `styles` exists only for its side effects: it imports every component
  * stylesheet in cascade order, so esbuild emits `dist/styles.css` as one
@@ -44,6 +46,7 @@ export default defineConfig((options) => ({
     clipboard: "src/clipboard.ts",
     "form-reset": "src/formReset.ts",
     "image-cropper": "src/imageCropper.ts",
+    "marquee-fill": "src/marqueeFill.ts",
     styles: "src/styles.ts",
   },
   format: ["esm", "cjs"],
@@ -58,6 +61,7 @@ export default defineConfig((options) => ({
       clipboard: "src/clipboard.ts",
       "form-reset": "src/formReset.ts",
       "image-cropper": "src/imageCropper.ts",
+      "marquee-fill": "src/marqueeFill.ts",
     },
   },
   splitting: false,
