@@ -94,6 +94,9 @@ describe("Tooltip as-child", () => {
 
   it("opens on hover, and describes its trigger while open", async () => {
     const host = mount(true);
+    // The popup is teleported once the tooltip has mounted, not with it, so a
+    // server render and its hydration agree (see ClientTeleport.vue).
+    await nextTick();
     expect(popup().getAttribute("data-state")).toBe("closed");
     hover(trigger(host));
     await settle();

@@ -92,6 +92,10 @@ export type AlertDialogIntent = Extract<
  */
 @Component({
   selector: "uio-alert-dialog",
+  host: {
+    // Rendered in the browser, not hydrated: see "Server rendering" in overlay/surface.ts.
+    ngSkipHydration: "true",
+  },
   standalone: true,
   exportAs: "uioAlertDialog",
   imports: [UioIcon],

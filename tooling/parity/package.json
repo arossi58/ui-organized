@@ -53,6 +53,7 @@
     "@angular/compiler": "^21.2.20",
     "@angular/core": "^21.2.20",
     "@angular/platform-browser": "^21.2.20",
+    "@angular/platform-server": "21.2.22",
     "@axe-core/playwright": "^4.10.0",
     "@playwright/test": "^1.61.0",
     "@sveltejs/vite-plugin-svelte": "^4.0.4",

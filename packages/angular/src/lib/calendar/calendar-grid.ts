@@ -32,7 +32,7 @@ import {
 } from "@ui-organized/core";
 import { UioButton } from "../button/button.js";
 import { UioIcon } from "../icons/icon.js";
-import { nextMachineId, VISUALLY_HIDDEN_INPUT } from "../part-ids.js";
+import { injectMachineIds, VISUALLY_HIDDEN_INPUT } from "../part-ids.js";
 import { pushLayer, removeLayer, type DismissibleLayer } from "../overlay/dismiss.js";
 import { flushNow } from "../overlay/flush.js";
 import { restoreFocus } from "../overlay/focus.js";
@@ -469,6 +469,8 @@ export class UioCalendarGrid implements OnInit, OnDestroy {
 
   /** Allocated lazily and kept, so a pane's ids survive paging and re-render. */
   private readonly yearIdCache: YearIds[] = [];
+  /** Taken in a computed, so from the application's count, captured here. */
+  private readonly machineIds = injectMachineIds();
 
   protected readonly months = computed(() =>
     Array.from({ length: this.numMonths() }, (_, i) => addMonths(this.viewMonth(), i)),
@@ -718,8 +720,8 @@ export class UioCalendarGrid implements OnInit, OnDestroy {
    */
   private yearIds(index: number): YearIds {
     while (this.yearIdCache.length <= index) {
-      const field = nextMachineId();
-      const select = nextMachineId();
+      const field = this.machineIds();
+      const select = this.machineIds();
       this.yearIdCache.push({
         field: `field:${field}`,
         select: `select:${select}`,

@@ -72,6 +72,10 @@ import { DrawerSwipe } from "./drawer-swipe.js";
  */
 @Component({
   selector: "uio-drawer",
+  host: {
+    // Rendered in the browser, not hydrated: see "Server rendering" in overlay/surface.ts.
+    ngSkipHydration: "true",
+  },
   standalone: true,
   exportAs: "uioDrawer",
   imports: [UioIcon],

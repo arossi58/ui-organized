@@ -1101,7 +1101,7 @@ describe("Wizard", () => {
     expect(stepTitle(root).tagName).toBe("H2");
   });
 
-  it("marks the steps ahead unreachable once mounted when linear, and none when free", () => {
+  it("marks the steps ahead unreachable when linear, and none when free", () => {
     const props = $state({ steps: STEPS, linear: true, defaultStep: "profile", ...LABELS });
     const root = render(Wizard<Step>, props);
     const disabled = () => triggers(root).map((t) => t.getAttribute("aria-disabled"));
@@ -2515,9 +2515,9 @@ describe("hydration", () => {
       snippets: { action: html("action"), footer: html("footer") },
     },
   ];
-  // The ones whose markup is the same once mounted. A Wizard marks its steps
-  // ahead, and a `dialog` CookieConsent opens: see the tests below.
-  const STABLE = CASES.filter((entry) => !/Wizard|dialog|closed|ContactDialog/.test(entry.name));
+  // The ones whose markup is the same once mounted. A `dialog` CookieConsent
+  // opens: see the tests below.
+  const STABLE = CASES.filter((entry) => !/dialog|closed|ContactDialog/.test(entry.name));
 
   let bodies: string[] = [];
   beforeAll(() => {
@@ -2612,16 +2612,17 @@ describe("hydration", () => {
     }
     expect(body("CookieConsent")).not.toContain('data-scope="dialog"');
     expect(body("CookieConsent")).toContain('role="region"');
-    // The Wizard's live region is empty, and no step is marked unreachable.
+    // The Wizard's live region is empty. The step ahead is marked unreachable
+    // already: that is markup, not something the page has to wait for.
     expect(body("Wizard")).toMatch(/<p class="block-wizard__status" role="status"><\/p>/);
-    expect(body("Wizard")).not.toContain("aria-disabled");
+    expect(body("Wizard").match(/aria-disabled="true"/g)).toHaveLength(1);
     // The stars are inert in server markup too.
     expect(body("Reviews")).toMatch(/<span class="block-reviews__stars" aria-hidden="true" inert/);
   });
 
-  it("hydrates a Wizard without a warning, then marks the steps ahead", async () => {
+  it("hydrates a Wizard without a warning, its steps ahead marked by the server", async () => {
     const { root, before } = await hydrated("Wizard");
-    expect(normalized(target!.innerHTML, ["aria-disabled"])).toBe(normalized(before));
+    expect(normalized(target!.innerHTML)).toBe(normalized(before));
     expect(triggers(root).map((t) => t.getAttribute("aria-disabled"))).toEqual([
       null,
       null,

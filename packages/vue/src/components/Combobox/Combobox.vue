@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ClientTeleport from "../../ClientTeleport.vue";
 import { computed, ref, useAttrs, onMounted } from "vue";
 import {
   Combobox as ArkCombobox,
@@ -213,7 +214,7 @@ const reset = machineReset(useComboboxContext, (api) => {
         </ArkCombobox.Trigger>
       </ArkCombobox.Control>
       <!-- Vue has no Ark Portal component — Teleport is built into the framework. -->
-      <Teleport :to="portalContainer ?? 'body'">
+      <ClientTeleport :to="portalContainer ?? 'body'">
         <ArkCombobox.Positioner class="combobox-positioner">
           <ArkCombobox.Content class="combobox-popup">
             <ArkCombobox.Empty class="combobox-popup__empty text-default-body-medium">
@@ -245,7 +246,7 @@ const reset = machineReset(useComboboxContext, (api) => {
             </div>
           </ArkCombobox.Content>
         </ArkCombobox.Positioner>
-      </Teleport>
+      </ClientTeleport>
       <ComboboxMultiParts v-if="multiple && name" part="values" :name="name" :disabled="disabled" />
       <!-- `formValue="data"`: the chosen option's value, or empty for none. The input keeps `required`. -->
       <ArkCombobox.Context v-if="!multiple && formValue === 'data' && name" v-slot="api">

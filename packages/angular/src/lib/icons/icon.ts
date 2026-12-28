@@ -34,12 +34,27 @@ export type IconName = string;
  * bypass is involved and none is needed: nothing here is bound, the markup is
  * parsed into a document fragment and the resulting node is appended. This is
  * the same technique `@ng-icons/core` uses for the same reason.
+ *
+ * The first element is found by walking `childNodes`, never through
+ * `firstElementChild`: the DOM Angular renders with on the server (domino) has
+ * no `firstElementChild` on a fragment, and reading it there left every icon
+ * out of the server's markup (#248).
  */
 export function parseIconMarkup(document: Document, markup: string): SVGElement | null {
   const template = document.createElement("template");
   template.innerHTML = markup.trim();
-  const element = template.content.firstElementChild;
+  const element = Array.from(template.content.childNodes).find(
+    (node): node is Element => node.nodeType === 1,
+  );
   return element && element.tagName.toLowerCase() === "svg" ? (element as SVGElement) : null;
+}
+
+/** An icon's own `<svg>` children: on a first draw, the ones a server render left. */
+function serverDrawn(host: HTMLElement): Element[] {
+  return Array.from(host.childNodes).filter(
+    (node): node is Element =>
+      node.nodeType === 1 && (node as Element).tagName.toLowerCase() === "svg",
+  );
 }
 
 /**
@@ -219,7 +234,11 @@ export class UioIcon {
   private draw(markup: string, props: Record<string, unknown>): void {
     const host = this.host.nativeElement;
     if (this.drawn?.markup !== markup) {
-      this.drawn?.element.remove();
+      if (this.drawn) this.drawn.element.remove();
+      // The first draw after a server render: the server drew this icon too,
+      // outside any template, so hydration left its SVG where it was. Replace
+      // it rather than draw a second one beside it.
+      else for (const stale of serverDrawn(host)) stale.remove();
       const element = parseIconMarkup(host.ownerDocument, markup);
       if (!element) return;
       host.appendChild(element);

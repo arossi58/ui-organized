@@ -1540,6 +1540,9 @@
     },
     "Steps": {
       "attributes": {
+        "aria-disabled": [
+          "true"
+        ],
         "data-complete": [],
         "data-current": []
       },

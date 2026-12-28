@@ -102,6 +102,10 @@ interface ContextMenuItemHandle {
  */
 @Component({
   selector: "uio-context-menu",
+  host: {
+    // Rendered in the browser, not hydrated: see "Server rendering" in overlay/surface.ts.
+    ngSkipHydration: "true",
+  },
   standalone: true,
   exportAs: "uioContextMenu",
   providers: [HostPresence],

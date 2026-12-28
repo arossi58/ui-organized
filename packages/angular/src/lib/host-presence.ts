@@ -1,4 +1,8 @@
-import { DestroyRef, ElementRef, inject } from "@angular/core";
+import { isPlatformServer } from "@angular/common";
+import { DestroyRef, ElementRef, PLATFORM_ID, inject } from "@angular/core";
+
+/** Marks a host hidden by the server, as opposed to one the caller hid. */
+const SERVER_ABSENT = "data-absent";
 
 /**
  * Take a component's own host element out of the DOM, and put it back.
@@ -21,9 +25,16 @@ import { DestroyRef, ElementRef, inject } from "@angular/core";
  * Leaving an empty element behind is not an option: `.icon` and `.field-error`
  * both carry layout, and an empty one holds space in a row that has none in the
  * other three libraries.
+ *
+ * On the server the host stays, `hidden`, and is taken out in the browser.
+ * Hydration claims the server's elements where the template says they are, so
+ * a host taken out on the server left a comment where hydration looked for the
+ * element, and stopped it with NG0500 (#246). `data-absent` says the server hid
+ * it, so the browser never strips a `hidden` the caller wrote.
  */
 export class HostPresence {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly server = isPlatformServer(inject(PLATFORM_ID));
   /** Where the host was, while it is out of the DOM. */
   private placeholder: Comment | null = null;
 
@@ -37,6 +48,14 @@ export class HostPresence {
 
   hide(): void {
     const element = this.host.nativeElement;
+    if (this.server) {
+      if (!element.hasAttribute("hidden")) {
+        element.setAttribute("hidden", "");
+        element.setAttribute(SERVER_ABSENT, "");
+      }
+      return;
+    }
+    this.unmarkServerAbsent();
     const parent = element.parentNode;
     if (!parent || this.placeholder) return;
     this.placeholder = element.ownerDocument.createComment("");
@@ -45,6 +64,7 @@ export class HostPresence {
   }
 
   show(): void {
+    this.unmarkServerAbsent();
     const placeholder = this.placeholder;
     if (!placeholder) return;
     this.placeholder = null;
@@ -57,5 +77,13 @@ export class HostPresence {
   set(present: boolean): void {
     if (present) this.show();
     else this.hide();
+  }
+
+  /** Undo what `hide` did on the server: in the browser after hydration, or on the server itself. */
+  private unmarkServerAbsent(): void {
+    const element = this.host.nativeElement;
+    if (!element.hasAttribute(SERVER_ABSENT)) return;
+    element.removeAttribute(SERVER_ABSENT);
+    element.removeAttribute("hidden");
   }
 }

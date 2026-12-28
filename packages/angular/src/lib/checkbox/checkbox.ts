@@ -36,7 +36,10 @@ import { formReset } from "../form-reset.js";
  * So `indeterminate` wins over `checked` throughout — the state word, the
  * indicator's dash, and the hidden input, which comes out unchecked with its
  * `indeterminate` *property* set. A property and not an attribute because
- * there is no such attribute, which is also why the parity gate cannot see it.
+ * there is no such attribute, which is also why the parity gate cannot see it,
+ * and why a server render draws the dash but reads "not checked" to a screen
+ * reader until the page's script runs. `aria-checked="mixed"` would not help:
+ * browsers ignore it on a native checkbox.
  *
  * The indicator carries `hidden` while the box is unchecked, as Ark's does when
  * its Indicator is given `indeterminate` (the other three libraries pass it).

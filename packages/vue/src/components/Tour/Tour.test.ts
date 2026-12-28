@@ -1,3 +1,7 @@
+// @vitest-environment jsdom
+//
+// Set per file rather than in the package's vite config, for the reason
+// Calendar.test.ts gives.
 /**
  * The caller's `class`, which the parity gate structurally cannot check.
  *
@@ -12,15 +16,13 @@
  * only pass is worse than none, which is why the case was deliberately not
  * written and this file exists instead.
  *
- * A server render is enough, but not the obvious one: Vue does not inline
- * teleported content into `renderToString`'s result. It collects it in the
- * context's `teleports` bucket keyed by target, so the card is only reachable by
- * reading that — which is also why a first pass at this test found no card at
- * all and looked like the component rendered nothing.
+ * Mounted in the document, and read once a tick has passed: the card is
+ * teleported to the body after the tour mounts, never on the server, so a
+ * server render and its hydration agree (see ClientTeleport.vue). A server
+ * render therefore has no card to read at all.
  */
-import { describe, it, expect } from "vitest";
-import { createSSRApp } from "vue";
-import { renderToString } from "vue/server-renderer";
+import { describe, it, expect, afterEach } from "vitest";
+import { createApp, h, nextTick, type App } from "vue";
 import Tour from "./Tour.vue";
 
 const STEPS = [{ id: "one", title: "First", description: "Something to see" }];
@@ -33,13 +35,20 @@ const cardClasses = (html: string): string[] => {
   return cls?.[1]?.split(/\s+/).filter(Boolean) ?? [];
 };
 
+const apps: App[] = [];
+afterEach(() => {
+  for (const app of apps.splice(0)) app.unmount();
+  document.body.innerHTML = "";
+});
+
 const render = async (props: Record<string, unknown>): Promise<string> => {
-  const context: { teleports?: Record<string, string> } = {};
-  const html = await renderToString(
-    createSSRApp(Tour, { steps: STEPS, stepId: "one", ...props }),
-    context,
-  );
-  return html + Object.values(context.teleports ?? {}).join("");
+  const host = document.createElement("div");
+  document.body.append(host);
+  const app = createApp({ render: () => h(Tour, { steps: STEPS, stepId: "one", ...props }) });
+  apps.push(app);
+  app.mount(host);
+  await nextTick();
+  return document.body.innerHTML;
 };
 
 describe("Tour", () => {

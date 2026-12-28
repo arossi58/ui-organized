@@ -1,5 +1,6 @@
 <!-- Teleported, positioned surface holding the popover body. -->
 <script setup lang="ts">
+import ClientTeleport from "../../ClientTeleport.vue";
 import { computed, watchEffect } from "vue";
 import { Popover as ArkPopover } from "@ark-ui/vue";
 import { clsx } from "clsx";
@@ -29,7 +30,7 @@ const popupClass = computed(() => clsx("popover__popup", "text-default-body-medi
 </script>
 
 <template>
-  <Teleport :to="container ?? 'body'">
+  <ClientTeleport :to="container ?? 'body'">
     <!--
       The positioner class must stay a plain string literal: the overlay-stacking
       test scans for it, and stacking is declared on the popup rather than here
@@ -39,5 +40,5 @@ const popupClass = computed(() => clsx("popover__popup", "text-default-body-medi
     <ArkPopover.Positioner class="popover__positioner">
       <ArkPopover.Content :class="popupClass" v-bind="$attrs"><slot /></ArkPopover.Content>
     </ArkPopover.Positioner>
-  </Teleport>
+  </ClientTeleport>
 </template>

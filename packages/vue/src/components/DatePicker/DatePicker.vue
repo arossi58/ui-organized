@@ -6,6 +6,7 @@
   about `@internationalized/date`.
 -->
 <script setup lang="ts">
+import ClientTeleport from "../../ClientTeleport.vue";
 import { computed, useAttrs, useId } from "vue";
 import { DatePicker as ArkDatePicker, parseDate, useDatePickerContext } from "@ark-ui/vue";
 import { clsx } from "clsx";
@@ -169,7 +170,7 @@ const reset = machineReset(useDatePickerContext, (api) => {
       Vue has no Ark Portal component — Teleport is built into the framework, and
       Ark Vue relies on it rather than shipping its own.
     -->
-    <Teleport :to="portalContainer ?? 'body'">
+    <ClientTeleport :to="portalContainer ?? 'body'">
       <!--
         The positioner class must stay a plain string literal — the
         overlay-stacking test scans for it, and a clsx() call here silently
@@ -240,7 +241,7 @@ const reset = machineReset(useDatePickerContext, (api) => {
           </ArkDatePicker.View>
         </ArkDatePicker.Content>
       </ArkDatePicker.Positioner>
-    </Teleport>
+    </ClientTeleport>
 
     <span v-if="helperText && !isInvalid" class="field__description">{{ helperText }}</span>
     <FieldError v-if="isInvalid && errorMessage" :message="errorMessage" />

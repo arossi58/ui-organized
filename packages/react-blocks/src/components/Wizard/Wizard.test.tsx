@@ -409,6 +409,9 @@ describe("Wizard", () => {
       host = document.createElement("div");
       host.innerHTML = renderToString(ui);
       document.body.appendChild(host);
+      // The step ahead is marked in the server's markup, before any script.
+      const unreachable = () => triggers(host).map((tab) => tab.getAttribute("aria-disabled"));
+      expect(unreachable()).toEqual([null, null, "true"]);
       const errors = vi.spyOn(console, "error").mockImplementation(() => {});
       let root: ReturnType<typeof hydrateRoot> | undefined;
       await act(async () => {
@@ -416,12 +419,7 @@ describe("Wizard", () => {
       });
       expect(errors, layout).not.toHaveBeenCalled();
       errors.mockRestore();
-      // The server render has no step marked unreachable; the first effect does it.
-      expect(triggers(host).map((tab) => tab.getAttribute("aria-disabled"))).toEqual([
-        null,
-        null,
-        "true",
-      ]);
+      expect(unreachable()).toEqual([null, null, "true"]);
       await act(async () => root!.unmount());
       host.remove();
     }

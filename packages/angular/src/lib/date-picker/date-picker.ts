@@ -495,6 +495,8 @@ function longDate(day: YMD, locale: string | undefined): string {
     </ng-template>
   `,
   host: {
+    // Rendered in the browser, not hydrated: see "Server rendering" in overlay/surface.ts.
+    ngSkipHydration: "true",
     "[class]": "hostClass()",
     "[id]": "rootId",
     "[attr.data-empty]": "flag(isEmpty())",

@@ -28,6 +28,12 @@ const spec: ParitySpec = {
       { name: "all complete", props: { steps, defaultStep: 3 } },
       { name: "controlled step", props: { steps, step: 2 } },
       { name: "linear", props: { steps, linear: true } },
+      // A step that can't be reached yet: `aria-disabled` on its trigger, in
+      // the server's markup (#252).
+      {
+        name: "a step that can't be reached",
+        props: { steps: [steps[0], steps[1], { ...steps[2], disabled: true }] },
+      },
       { name: "no descriptions", props: { steps: [{ title: "One" }, { title: "Two" }] } },
       { name: "single step", props: { steps: [{ title: "Only", content: "just this" }] } },
       // The panels, the completed panel and the two actions all disappear

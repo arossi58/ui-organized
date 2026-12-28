@@ -7,6 +7,13 @@ export interface StepItem {
   description?: string;
   /** Panel shown while this step is current. */
   content?: React.ReactNode;
+  /**
+   * The step can't be reached yet: its trigger reads `aria-disabled="true"` and
+   * pressing it goes nowhere. It stays in the tab order and keeps announcing
+   * its state, which a `disabled` button would stop doing. Being markup, it is
+   * already there in a server render.
+   */
+  disabled?: boolean;
 }
 
 export interface StepsProps {

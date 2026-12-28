@@ -214,6 +214,10 @@ export function tourProgressText(steps: readonly TourStep[], stepId: string | nu
  */
 @Component({
   selector: "uio-tour",
+  host: {
+    // Rendered in the browser, not hydrated: see "Server rendering" in overlay/surface.ts.
+    ngSkipHydration: "true",
+  },
   standalone: true,
   exportAs: "uioTour",
   providers: [HostPresence],

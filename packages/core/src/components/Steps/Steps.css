@@ -73,7 +73,10 @@
   outline-offset: 0;
 }
 
-.steps__trigger:disabled {
+/* A step that can't be reached yet stays a focusable button, so it carries
+   aria-disabled rather than :disabled. */
+.steps__trigger:disabled,
+.steps__trigger[aria-disabled="true"] {
   cursor: not-allowed;
 }
 

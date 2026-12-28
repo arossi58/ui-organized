@@ -1,5 +1,7 @@
-import { describe, it, expect } from "vitest";
-import { applySvgProps, parseIconMarkup } from "./icon.js";
+import { Component, ViewChild, provideZonelessChangeDetection, signal } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
+import { afterEach, describe, it, expect } from "vitest";
+import { UioIcon, applySvgProps, parseIconMarkup } from "./icon.js";
 
 /**
  * The two pure pieces of `UioIcon`, tested where the parity gate cannot reach.
@@ -23,6 +25,53 @@ describe("parseIconMarkup", () => {
     // into the middle of a flex row.
     expect(parseIconMarkup(document, `<div>not an icon</div>`)).toBeNull();
     expect(parseIconMarkup(document, "")).toBeNull();
+  });
+
+  it("finds the svg in a fragment with no firstElementChild, as on the server", () => {
+    // Domino, the DOM Angular renders with on the server, gives a template's
+    // fragment childNodes but no firstElementChild: reading that drew no icon
+    // into any server render (#248).
+    const real = document.createElement("template");
+    const serverish = {
+      createElement: () => ({
+        set innerHTML(markup: string) {
+          real.innerHTML = markup;
+        },
+        content: { childNodes: real.content.childNodes, firstElementChild: undefined },
+      }),
+    } as unknown as Document;
+    const svg = parseIconMarkup(serverish, ` <svg viewBox="0 0 24 24"><path d="M0 0"/></svg>`);
+    expect(svg?.tagName.toLowerCase()).toBe("svg");
+    expect(svg?.getAttribute("viewBox")).toBe("0 0 24 24");
+  });
+});
+
+describe("UioIcon after a server render", () => {
+  @Component({
+    standalone: true,
+    imports: [UioIcon],
+    template: `<span uioIcon></span>`,
+  })
+  class Host {
+    @ViewChild(UioIcon, { static: true }) icon!: UioIcon;
+  }
+
+  afterEach(() => TestBed.resetTestingModule());
+
+  it("replaces the svg the server drew rather than drawing a second", async () => {
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+    const fixture = TestBed.createComponent(Host);
+    // Set as this package's other specs set a signal input.
+    (fixture.componentInstance.icon as unknown as Record<string, unknown>)["svg"] = signal(
+      `<svg viewBox="0 0 24 24" data-drawn="client"><path d="M0 0"/></svg>`,
+    );
+    const span = (fixture.nativeElement as HTMLElement).querySelector("span")!;
+    // What hydration leaves: the server's svg in the span, outside any template.
+    span.innerHTML = `<svg viewBox="0 0 24 24" data-drawn="server"><path d="M0 0"/></svg>`;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const drawn = [...span.querySelectorAll("svg")];
+    expect(drawn.map((svg) => svg.dataset["drawn"])).toEqual(["client"]);
   });
 });
 

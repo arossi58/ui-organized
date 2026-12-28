@@ -8,6 +8,7 @@
   decides it outright either way.
 -->
 <script setup lang="ts">
+import ClientTeleport from "../../ClientTeleport.vue";
 import { Comment, Fragment, computed, type VNode } from "vue";
 import { Tooltip as ArkTooltip } from "@ark-ui/vue";
 import { definedOnly } from "../../props.js";
@@ -79,13 +80,13 @@ const rootProps = computed(() =>
       <slot />
     </ArkTooltip.Trigger>
     <ArkTooltip.Trigger v-else class="tooltip__trigger"><slot /></ArkTooltip.Trigger>
-    <Teleport :to="container ?? 'body'">
+    <ClientTeleport :to="container ?? 'body'">
       <ArkTooltip.Positioner class="tooltip__positioner">
         <ArkTooltip.Content class="tooltip__popup text-default-body-small">
           <template v-if="contentIsString">{{ content }}</template>
           <component :is="content" v-else />
         </ArkTooltip.Content>
       </ArkTooltip.Positioner>
-    </Teleport>
+    </ClientTeleport>
   </ArkTooltip.Root>
 </template>

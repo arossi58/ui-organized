@@ -3,6 +3,7 @@
   self-positions at the edge, so the positioner is just the Ark wrapper.
 -->
 <script setup lang="ts">
+import ClientTeleport from "../../ClientTeleport.vue";
 import { computed, useAttrs } from "vue";
 import { Dialog as ArkDialog } from "@ark-ui/vue";
 import { clsx } from "clsx";
@@ -23,7 +24,7 @@ const contentClass = computed(() =>
 </script>
 
 <template>
-  <Teleport :to="container ?? 'body'">
+  <ClientTeleport :to="container ?? 'body'">
     <ArkDialog.Backdrop class="dialog__backdrop" />
     <ArkDialog.Positioner class="dialog__positioner sheet__positioner">
       <ArkDialog.Content :class="contentClass" v-bind="{ ...$attrs, class: undefined }">
@@ -33,5 +34,5 @@ const contentClass = computed(() =>
         <slot />
       </ArkDialog.Content>
     </ArkDialog.Positioner>
-  </Teleport>
+  </ClientTeleport>
 </template>

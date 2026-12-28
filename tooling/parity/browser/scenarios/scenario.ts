@@ -30,7 +30,12 @@ import type { ParityAllowance, ParityTextAllowance } from "../../src/cases/spec.
  * each library would be three implementations of the thing under test.
  */
 export type Step =
-  | { do: "click"; target: string }
+  /**
+   * `force` clicks what Playwright would refuse to: an `aria-disabled` element,
+   * which a user can still press. What the step then compares is what the
+   * press did, which for a step that can't be reached is nothing.
+   */
+  | { do: "click"; target: string; force?: true }
   | { do: "hover"; target: string }
   | { do: "press"; key: string }
   | { do: "wait"; target: string }

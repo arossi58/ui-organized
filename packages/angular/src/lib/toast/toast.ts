@@ -14,7 +14,7 @@ import {
 } from "@angular/core";
 import { toastStyles } from "@ui-organized/core";
 import { stateFlag } from "../part.js";
-import { nextMachineId } from "../part-ids.js";
+import { injectMachineIds } from "../part-ids.js";
 import { UioIcon } from "../icons/icon.js";
 import { applyOverlayStacking } from "../overlay/stacking.js";
 import { createSurface, setSurfaceInteractive } from "../overlay/surface.js";
@@ -205,6 +205,7 @@ export class UioToaster implements OnDestroy {
   private readonly injector = inject(EnvironmentInjector);
   private readonly appRef = inject(ApplicationRef);
   private readonly document = inject(DOCUMENT);
+  private readonly machineIds = injectMachineIds();
 
   /** Newest first, as Zag's store unshifts. The region renders them in order. */
   private readonly records = signal<readonly ToastRecord[]>([]);
@@ -238,7 +239,7 @@ export class UioToaster implements OnDestroy {
    * An `id` that is already showing updates that toast instead; see `update`.
    */
   add(options: ToastOptions): string {
-    const id = options.id ?? `toast:${nextMachineId()}`;
+    const id = options.id ?? `toast:${this.machineIds()}`;
     if (this.records().some((toast) => toast.id === id)) {
       this.update(id, options);
       return id;

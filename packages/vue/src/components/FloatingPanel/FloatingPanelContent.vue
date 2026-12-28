@@ -8,6 +8,7 @@
   popup" rule and the same tier assertion cover it.
 -->
 <script setup lang="ts">
+import ClientTeleport from "../../ClientTeleport.vue";
 import { computed } from "vue";
 import { FloatingPanel as ArkFloatingPanel } from "@ark-ui/vue";
 import { floatingPanelStyles } from "@ui-organized/core";
@@ -26,7 +27,7 @@ const AXES = ["n", "e", "s", "w", "ne", "se", "sw", "nw"] as const;
 </script>
 
 <template>
-  <Teleport :to="container ?? 'body'">
+  <ClientTeleport :to="container ?? 'body'">
     <!--
       The positioner class must stay a plain string literal — the
       overlay-stacking test scans for it.
@@ -42,5 +43,5 @@ const AXES = ["n", "e", "s", "w", "ne", "se", "sw", "nw"] as const;
         />
       </ArkFloatingPanel.Content>
     </ArkFloatingPanel.Positioner>
-  </Teleport>
+  </ClientTeleport>
 </template>

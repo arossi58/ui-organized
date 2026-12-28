@@ -15,6 +15,8 @@ const STEPS = [
   { title: "Three", content: "third" },
 ];
 const trigger = (index: number) => `${part("steps", "trigger")}[id$=":${index}"]`;
+/** The last step can't be reached yet, the way a linear Wizard hands Steps its steps ahead. */
+const UNREACHABLE = [STEPS[0], STEPS[1], { ...STEPS[2], disabled: true }];
 
 /** Every Steps case compares the whole mount. */
 const steps = (
@@ -80,6 +82,16 @@ const scenarios: BrowserScenario[] = [
      */
     steps: [
       { do: "click", target: trigger(2) },
+      { do: "wait", target: `${trigger(0)}[data-current]` },
+    ],
+  }),
+  // `aria-disabled` on the trigger, in the markup rather than set once
+  // mounted, so it is there in a server render too (#252).
+  steps("a step that can't be reached", { steps: UNREACHABLE }),
+  steps("a step that can't be reached ignores a click", { steps: UNREACHABLE }, {
+    // As with the linear guard: what is compared is that nothing moved.
+    steps: [
+      { do: "click", target: trigger(2), force: true },
       { do: "wait", target: `${trigger(0)}[data-current]` },
     ],
   }),

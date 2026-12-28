@@ -115,6 +115,10 @@ interface MenuItemHandle {
  */
 @Component({
   selector: "uio-menu",
+  host: {
+    // Rendered in the browser, not hydrated: see "Server rendering" in overlay/surface.ts.
+    ngSkipHydration: "true",
+  },
   standalone: true,
   exportAs: "uioMenu",
   providers: [HostPresence],

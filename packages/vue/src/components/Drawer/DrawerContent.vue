@@ -1,5 +1,6 @@
 <!-- Teleported backdrop and the panel along the bottom edge, with its grabber and close button. -->
 <script setup lang="ts">
+import ClientTeleport from "../../ClientTeleport.vue";
 import { computed, useAttrs } from "vue";
 import { Drawer as ArkDrawer } from "@ark-ui/vue";
 import { clsx } from "clsx";
@@ -21,7 +22,7 @@ const contentClass = computed(() => clsx(DRAWER_CLASS.popup, attrs.class as stri
 </script>
 
 <template>
-  <Teleport :to="container ?? 'body'">
+  <ClientTeleport :to="container ?? 'body'">
     <ArkDrawer.Backdrop :class="DRAWER_CLASS.backdrop" />
     <ArkDrawer.Positioner :class="DRAWER_CLASS.positioner">
       <ArkDrawer.Content :class="contentClass" :draggable="props.draggable" v-bind="{ ...$attrs, class: undefined }">
@@ -34,5 +35,5 @@ const contentClass = computed(() => clsx(DRAWER_CLASS.popup, attrs.class as stri
         <slot />
       </ArkDrawer.Content>
     </ArkDrawer.Positioner>
-  </Teleport>
+  </ClientTeleport>
 </template>

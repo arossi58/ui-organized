@@ -125,7 +125,7 @@ export class UioWizardStepContent {
         }
         @if (current(); as now) {
           <div class="block-wizard__body">
-            <div #indicator class="block-wizard__steps">
+            <div class="block-wizard__steps">
               <!-- Never Steps' own "linear", which makes every trigger inert, back included. -->
               <div
                 uioSteps
@@ -314,9 +314,6 @@ export class UioWizard extends TitledBlockSection {
   protected readonly asTemplate = asTemplate;
   protected readonly asText = asText;
 
-  private readonly indicator = viewChild<unknown, ElementRef<HTMLElement>>("indicator", {
-    read: ElementRef,
-  });
   private readonly heading = viewChild<unknown, ElementRef<HTMLElement>>("heading", {
     read: ElementRef,
   });
@@ -334,11 +331,18 @@ export class UioWizard extends TitledBlockSection {
   protected readonly stepLevel = computed(() =>
     this.title() != null ? Math.min(this.headingLevel() + 1, 6) : this.headingLevel(),
   );
+  /**
+   * In a linear wizard the steps ahead go nowhere, and say so in the markup, so
+   * a server render already has them disabled.
+   */
   protected readonly indicatorSteps = computed<StepItem[]>(() => {
     const optional = this.optionalLabel();
-    return this.steps().map((entry) => ({
+    const linear = this.linear();
+    const index = this.index();
+    return this.steps().map((entry, at) => ({
       title: entry.title,
       description: entry.optional ? optional : undefined,
+      disabled: linear && at > index,
     }));
   });
 
@@ -372,20 +376,6 @@ export class UioWizard extends TitledBlockSection {
         if (last === null || title === undefined) return;
         this.announcement.set(`${wizardStepLabel(label, position, total)}: ${title}`);
         heading?.focus();
-      });
-    });
-
-    // Steps has no way to say a step can't be reached, so the indicator's
-    // steps that go nowhere are marked here: in a linear wizard, every step
-    // ahead. After mount only, so the server's markup has none.
-    afterRenderEffect(() => {
-      const linear = this.linear();
-      const index = this.index();
-      this.steps();
-      const triggers = this.indicator()?.nativeElement.querySelectorAll(".steps__trigger") ?? [];
-      triggers.forEach((trigger, at) => {
-        if (linear && at > index) trigger.setAttribute("aria-disabled", "true");
-        else trigger.removeAttribute("aria-disabled");
       });
     });
   }
