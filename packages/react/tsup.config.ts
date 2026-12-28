@@ -1,4 +1,35 @@
+import { readdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { defineConfig } from "tsup";
+
+const USE_CLIENT = '"use client";';
+
+/**
+ * Moves `"use client"` back to the top of any emitted file where it isn't.
+ *
+ * The banner below puts it first in every ESM file, but the CJS build splits
+ * through tsup's own CJS pass, which writes `"use strict"`,
+ * `exports.__esModule` and its interop helpers above the banner. A directive
+ * after a statement is just a string, so Next.js would read those files as
+ * server modules. tsup runs user plugins before that pass, so a plugin can't
+ * fix it; `onSuccess` runs after every format is written.
+ *
+ * Sourcemaps are off. If they're ever turned on, this shifts the first line of
+ * each CJS file, so move the fix into the map too or drop CJS splitting.
+ */
+async function hoistUseClient(dir: string): Promise<void> {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const file = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      await hoistUseClient(file);
+      continue;
+    }
+    if (!/\.(c|m)?js$/.test(entry.name)) continue;
+    const code = await readFile(file, "utf8");
+    if (code.startsWith(USE_CLIENT)) continue;
+    await writeFile(file, `${USE_CLIENT}\n${code.replace(USE_CLIENT, "")}`);
+  }
+}
 
 /**
  * Five entries, and the split is the point.
@@ -47,6 +78,24 @@ export default defineConfig((options) => ({
   // precisely because the CJS build can't split — but it keeps the ESM output
   // from carrying two copies of the component library.
   splitting: true,
+  // Every emitted file starts with `"use client"`, entries and shared chunks,
+  // ESM and CJS alike. Nearly every component reaches React context (Ark's
+  // machines, IconProvider, DirectionProvider), so without the directive a
+  // React Server Component that imports even `<Button>` fails: `next dev`
+  // answers 500 with "createContext only works in Client Components" and
+  // `next build` stops on "createContext is not a function" (#244).
+  //
+  // It has to be added to the output. esbuild drops module-level directives
+  // from the sources it bundles, so a `"use client"` in src/ never reaches
+  // dist. The banner is text prepended to every output file, chunks included;
+  // `hoistUseClient` above repairs the CJS files where tsup's CJS pass buries
+  // it. `src/useClient.test.ts` checks every file in dist.
+  //
+  // The cost: from a Server Component every export of the package, helpers and
+  // constants included, is a client reference. See "Server Components" in the
+  // README for what that rules out.
+  banner: { js: USE_CLIENT },
+  onSuccess: () => hoistUseClient("dist"),
   sourcemap: false,
   // Clean only for one-off builds. A watcher that wipes dist on start races
   // every package reading it: under `pnpm dev` all watchers start together, and

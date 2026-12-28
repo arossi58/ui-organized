@@ -19,6 +19,10 @@ export default defineConfig((options) => ({
   external: ["react", "react-dom", "@ui-organized/react"],
   noExternal: [/^@ui-organized\/table-core\/styles/],
   splitting: false,
+  // `"use client"` first in both outputs, so a React Server Component can
+  // import the components (#244). esbuild drops directives from the sources it
+  // bundles, so it has to be a banner; see @ui-organized/react's tsup config.
+  banner: { js: '"use client";' },
   sourcemap: false,
   // Clean only for one-off builds. A watcher that wipes dist on start races
   // every package reading it: under `pnpm dev` all watchers start together, and

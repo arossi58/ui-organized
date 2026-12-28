@@ -130,6 +130,20 @@ import { Grid, Section } from "@ui-organized/react-blocks";
 The docs site has a page per block. BLOCKS.md in the repository explains how
 they are built.
 
+## Server Components (Next.js)
+
+Every JavaScript file in this package starts with `"use client"`, so a React
+Server Component, such as a page in the Next.js App Router, can render the
+blocks directly. Props have to be serializable there (data, strings and JSX,
+not functions such as `onClick`), and only the blocks themselves work: in a
+Server Component `kanbanMove` and `worstServiceState` throw when called, and
+`BLOCK_BREAKPOINTS` and `BLOCK_WIDTHS` are client references, not their values.
+Use those in a file that starts with `"use client"`, or import the constants
+from `@ui-organized/blocks-core`, which has no directive (with pnpm, add it to
+your dependencies first). See
+[Server Components in `@ui-organized/react`](../react#server-components-nextjs)
+for the rest.
+
 ## Token contract
 
 `token-contract.json` ships with this package, at

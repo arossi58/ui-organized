@@ -172,6 +172,69 @@ export function Example() {
 }
 ```
 
+## Server Components (Next.js)
+
+Every JavaScript file in this package starts with `"use client"`, so a React
+Server Component, such as a page in the Next.js App Router, can import and
+render the components directly. You don't need a wrapper file.
+
+What follows from that:
+
+- **Props have to be serializable**: strings, numbers, plain objects and
+  arrays, dates, and JSX. A function can't be passed from a Server Component,
+  so event handlers, and a component handed to `<Icon name>`, belong in a
+  Client Component of your own.
+- **Every other export is a client reference there, not the real value.**
+  Calling `registerIcons`, `registerIconSet`, `toNativeName` or a hook throws
+  "Attempted to call registerIcons() from the server". Use them in a file
+  that starts with `"use client"`.
+- **Register icons in a Client Component that renders around your app.** A
+  bare `import "@ui-organized/react/icons/lucide"` in a Server Component
+  (`app/layout.tsx`) never runs where the components render, so `<Icon>`
+  renders nothing.
+- **Render that component from the root layout.** The server keeps one icon
+  registry for every request, so icons registered under one route's layout
+  reach other routes' server HTML too, and those pages then fail to hydrate.
+
+```tsx
+// app/providers.tsx
+"use client";
+
+import type { ReactNode } from "react";
+import { IconProvider } from "@ui-organized/react";
+import { registerIcons } from "@ui-organized/react/icons/lucide";
+import { ChevronDown, Search } from "lucide-react";
+
+registerIcons({ ChevronDown, Search });
+
+export function Providers({ children }: { children: ReactNode }) {
+  return <IconProvider library="lucide">{children}</IconProvider>;
+}
+```
+
+```tsx
+// app/layout.tsx, a Server Component
+import "@ui-organized/tokens/variables.css";
+import "@ui-organized/react/styles";
+import "./theme.css";
+import { Providers } from "./providers";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" data-theme="light">
+      <body>
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+  );
+}
+```
+
+Versions 6.4 and earlier don't have the directive. With those, re-export the
+components you use from a file of your own that starts with `"use client"`
+(`export { Button, Card } from "@ui-organized/react";`) and import them from
+there.
+
 ## Theming
 
 Components reference semantic *roles* — `--color-surface-primary`,
