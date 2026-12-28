@@ -1,4 +1,5 @@
 import { test, expect, type ConsoleMessage, type Page } from "@playwright/test";
+import { IMAGE_CROPPER_WHEEL_REST_MS } from "@ui-organized/core/image-cropper";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -1965,6 +1966,52 @@ if (inFilter("ImageCropper")) {
 
   const area = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
 
+  /**
+   * Two notches of the wheel in, at the pointer, sent from inside the page so
+   * that they are one wheel zoom, reported once. Sent as two `page.mouse.wheel`
+   * calls, each was a round trip to the browser, and on a slow runner they
+   * landed further apart than the wheel's rest (`IMAGE_CROPPER_WHEEL_REST_MS`):
+   * two zooms, so two areas, and every later one a place out. One wheel of -200
+   * is not the same either: a notch steps the zoom by its delta's sign alone.
+   * The second notch waits for the first to show in the root's `--image-zoom`,
+   * since React's machine zooms from the zoom it last rendered, and goes while
+   * the first is still resting.
+   */
+  const wheelInTwice = (page: Page, pointer: { x: number; y: number }) =>
+    page.evaluate(
+      async ({ x, y, rest }) => {
+        const root = document.querySelector<HTMLElement>(
+          '#mount [data-scope="image-cropper"][data-part="root"]',
+        )!;
+        const zoom = () => root.style.getPropertyValue("--image-zoom");
+        // At the element under the pointer, as the browser's own wheel is.
+        const notch = () =>
+          document.elementFromPoint(x, y)!.dispatchEvent(
+            new WheelEvent("wheel", {
+              bubbles: true,
+              cancelable: true,
+              composed: true,
+              view: window,
+              clientX: x,
+              clientY: y,
+              deltaY: -100,
+              deltaMode: WheelEvent.DOM_DELTA_PIXEL,
+            }),
+          );
+        const before = zoom();
+        const sent = performance.now();
+        notch();
+        while (zoom() === before && performance.now() - sent < rest) {
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
+        if (performance.now() - sent >= rest) {
+          throw new Error(`the first notch took ${rest} ms or more to show, so the wheel rested`);
+        }
+        notch();
+      },
+      { ...pointer, rest: IMAGE_CROPPER_WHEEL_REST_MS },
+    );
+
   test("ImageCropper reports the picture's area at the end of each change, in every library", async ({
     page,
   }) => {
@@ -2014,9 +2061,9 @@ if (inFilter("ImageCropper")) {
 
       // Two notches of the wheel, reported once it rests.
       const viewport = (await page.locator(part("image-cropper", "viewport")).boundingBox())!;
-      await page.mouse.move(viewport.x + 30, viewport.y + 30);
-      await page.mouse.wheel(0, -100);
-      await page.mouse.wheel(0, -100);
+      const pointer = { x: viewport.x + 30, y: viewport.y + 30 };
+      await page.mouse.move(pointer.x, pointer.y);
+      await wheelInTwice(page, pointer);
       await reported(6, "a wheel zoom");
 
       // A pan, from a corner the crop leaves uncovered.
@@ -2171,9 +2218,9 @@ if (inFilter("ImageCropper")) {
       await mountScenario(page, framework, scenario);
       // Zoomed and panned, so the drawing has the whole transform to undo.
       const viewport = (await page.locator(part("image-cropper", "viewport")).boundingBox())!;
-      await page.mouse.move(viewport.x + 30, viewport.y + 30);
-      await page.mouse.wheel(0, -100);
-      await page.mouse.wheel(0, -100);
+      const pointer = { x: viewport.x + 30, y: viewport.y + 30 };
+      await page.mouse.move(pointer.x, pointer.y);
+      await wheelInTwice(page, pointer);
       await expect.poll(async () => (await reportedAreas(page)).length).toBe(2);
       await page.mouse.move(viewport.x + 5, viewport.y + 5);
       await page.mouse.down();
