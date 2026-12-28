@@ -233,12 +233,22 @@ for (const dir of DIRS) {
       const content = await inlineGaps(marker.locator(".marker__content"), marker, dir);
       expect(content.start).toBeLessThan(content.end);
 
-      const animation = await marker.locator(".marker__label").evaluate((el) => {
-        const style = getComputedStyle(el);
-        return { name: style.animationName, direction: style.animationDirection };
+      // The shimmer is a wide gradient sliding under the text. Paused at two
+      // moments, its position falls as the highlight moves right and rises as it
+      // moves left. This measures the motion, not how the stylesheet gets it.
+      const travel = await marker.locator(".marker__label").evaluate((el) => {
+        const [animation] = el.getAnimations();
+        if (!animation) return null;
+        animation.pause();
+        const at = (time: number) => {
+          animation.currentTime = time;
+          return parseFloat(getComputedStyle(el).backgroundPositionX);
+        };
+        return at(500) - at(0);
       });
-      if (animation.name !== "none") {
-        expect(animation.direction).toBe(dir === "rtl" ? "reverse" : "normal");
+      if (travel !== null) {
+        if (dir === "rtl") expect(travel).toBeGreaterThan(0);
+        else expect(travel).toBeLessThan(0);
       }
     },
     { dir },
