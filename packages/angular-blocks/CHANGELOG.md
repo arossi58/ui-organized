@@ -1,53 +1,5 @@
 # @ui-organized/angular-blocks
 
-## 6.5.0
-
-### Minor Changes
-
-- 2ae4280: LogoCloud and Wizard take each item's content as data, as React's do. Without an item slot, each logo's own `logo` and each step's own `content` is drawn, so Svelte's LogoCloud no longer throws when it has no `itemLogo`. Svelte draws a string as text or renders a snippet; Vue draws a string, a component or a VNode; Angular a string or a `TemplateRef`. An `itemLogo` / `#item-logo` / `uioLogoCloudItemLogo` (and the Wizard's step content) still draws them when given.
-- 6d87231: Every package that renders against a token contract now ships it, as `@ui-organized/react` already did: `@ui-organized/<library>/token-contract.json` for the components, and `@ui-organized/<library>-charts`, `-blocks` and `-table` for the charts, blocks and data table. Each is the list of CSS custom properties a theme must define, generated from the stylesheets, so an app's own theme audit can check against the version it installed.
-
-  The charts' contract also lists, under `optional`, the 16 scale steps a theme may define (`--color-chart-seq-1…7`, `--color-chart-div-1…9`), each with the chart colour a chart mixes in its place.
-
-  A chart that mounts under a theme with no chart colours, such as one exported before the charts existed, now warns once: without `--color-chart-*` every series draws black, or not at all.
-
-  `@ui-organized/core/contract` exports `LIBRARIES` and `mirrorPaths`, which its generators use to write each copy.
-
-### Patch Changes
-
-- 0c66add: An Angular PinInput marked `required` marks every box `required`, as the other three libraries do, not only its hidden input. AuthForm's footer link, and the link beside a field, keep their element when they change, so a footer link whose click swaps "Sign up" for "Sign in" keeps focus instead of dropping it to the page.
-- 8b20880: Angular apps with server rendering and `provideClientHydration()` now hydrate cleanly (#246). Before, hydration stopped with NG0500 or NG0502 (in production, a TypeError) on 39 of the 186 component pages the report tested, and the component it stopped in stayed broken: a Select opened with no options, a PinInput scrambled what was typed. Two causes:
-  - A part with nothing to show (an Icon whose name isn't registered, an empty FieldError, a closed Dialog) took its own element out of the page on the server too, so hydration found a comment where the template promised an element. On the server it now stays in the page, `hidden` and marked `data-absent`, and comes out in the browser as before.
-  - Overlays (Dialog, AlertDialog, Sheet, Drawer, Popover, Menu, ContextMenu, HoverCard, Select, Combobox, ColorPicker, DatePicker and the date inputs' popover, FloatingPanel, Tour) attach their surface to the CDK's container at the end of `<body>` when they start, on the server too, which moves part of their view where hydration doesn't look. They now carry `ngSkipHydration` on their host: after a server render the browser renders them afresh, from the same markup, and hydrates the rest of the page.
-
-- feb3e8c: Angular fixes that bring it back in line with React, Vue and Svelte:
-  - **DatePicker** (#303): clicking a day, or pressing Enter or Space on it, now picks it. In multiple mode it adds or removes the day, and in range mode it starts or ends the range. A day outside `min`/`max`, or any day in a read-only picker, is still refused. Reopening the picker moves focus to the chosen day.
-  - **Popups keep 8px from the window's edge** (#288), as Ark's do. This covers Tooltip, HoverCard, Popover, Menu, ContextMenu, Select, Combobox, DatePicker, ColorPicker, DateField and Tour. The test of whether a position fits now uses the same margin on all four sides, so a Select list a little wider than a full-width field opens at `bottom-start`, as in the other libraries. A ContextMenu opened near the right edge stays below or above the pointer and never moves beside it.
-  - **Select and Combobox lists follow the field's width while open** (#234). A list opened in a wide window and kept open while the window narrowed used to keep its first width and run off the screen.
-  - **Tour** (#291) starts with focus on its first control, the close button, as Ark's does. It no longer starts on the card itself.
-  - **Focus returns after a dialog closes** (#327). A Dialog, AlertDialog, Sheet or Drawer opened by the page through `[open]`, without a trigger part, returns focus on close to whatever had it when the dialog opened. A Menu or ContextMenu item that opens a dialog first hands focus back to the menu's trigger, so the dialog keeps focus while the menu closes and returns it to the trigger afterwards.
-  - **ColorPicker** (#289): the hue slider's thumb shows the pure hue, matching its track, and the alpha slider's thumb shows the colour with its transparency. Both used to show the opaque colour.
-  - **Editable in Safari** (#309): Cancel discards the edit again, and in `enter` and `none` modes Save keeps it. Safari does not focus a clicked button, so the field's blur saved the edit before Cancel ran, or discarded it before Save ran.
-  - **TagsInput** (#290) keeps showing its placeholder beside the tags.
-  - **`align` no longer stays on the host as an attribute** (#293). On a div, an `align` attribute is HTML's old alignment, which aligned every line of the block's text. Fixed on Message, MessageGroup, Bubble, SectionHeader, Marker, Tooltip and every block with an `align` input.
-  - **Careers** (#292): a job's location and type no longer carry a stray space before the separator dot.
-
-- bec5049: Banner's and DetailHeader's countdowns keep time in all four libraries. They run on a clock of their own in blocks-core, `startCountdown`, instead of the library Timer, and look the same: the Timer's markup and classes, without zag's ids. The clock reads the date on every tick, so a countdown is right again the moment a computer wakes from sleep, where it used to stay behind by the time asleep (#274). It shows whole seconds rounded up and reaches zero at `to` itself: `onCountdownComplete` fires then, not a second later, without a zero showing for the last second (#273), and the countdown is gone, as one already over when the page loads always was, rather than left at zero. Given a later end after it has ended, a Vue or Svelte countdown counts one second a second, where it ran two or three times as fast (#272). The standalone Timer is unchanged.
-- dd8331c: Blocks no longer drop focus on the page when the control that has it is disabled or taken away (#238). Four buttons disable themselves while focused, and focus now moves to the control next to them: CommentThread's Post, once a sent comment clears the composer, hands it to the composer's field; ProductHeader's gallery arrows hand it to each other at the first and last picture; SettingsSection's Reset, once the caller sets `status` back to `idle`, hands it to the section's first control; AuthForm's "Send a new code", once the caller disables it, hands it to the code's first box. AuthForm also puts focus back in the field the form was sent from once a request that failed is done, since every field is disabled while `submitting`. Three things go away while focus is inside them, and focus moves to the nearest thing left: a dismissed Banner hands it to the next control after it (or the one before), and ResourcePage hands it to its table, at what a Tab into the table reaches, when its selection bar empties under focus and when the page deletes the row whose button opened the delete dialog. The buttons stay natively disabled, and focus only moves when it would otherwise be lost. blocks-core has the helpers behind this (`blockFocusFallback`, `blockRestoreFocus`, `blockFocusBeside`, `returnBlockFocus`, and each block's own rule, such as `resourceFocusFallback`).
-- 5250ad3: Blocks keep their links, buttons and form controls when a page hands them equal data in new objects, as React's and Svelte's do. A refetch, or a parent that builds its arrays anew on every render, replaced each one in Angular and Vue, so a focused link or checkbox lost focus to the page. Angular's blocks made a new injector for every link each time their list changed, and Vue's made new components for the panels, slides and items they hand an Accordion, Tabs, Carousel or Marquee. Both now keep them by each item's key, as the Angular and Vue blocks already key the elements, and update them in place; an item that leaves the list takes its own with it.
-- 5c86ca3: Every blocks package now exports the same blocks-core helpers. `kanbanMove`, which applies a KanbanBoard move, was missing from Svelte and Angular, though their KanbanBoard docs use it (#223). `worstServiceState` was missing from Angular (#224). `BLOCK_BREAKPOINTS` and `BLOCK_WIDTHS` were exported by React alone and are now in all four. Importing them from `@ui-organized/blocks-core` still works.
-- 8b20880: A Steps item takes `disabled`: a step that can't be reached yet. Its trigger reads `aria-disabled="true"`, shows a not-allowed cursor and goes nowhere when pressed, but stays in the tab order and keeps announcing its state, which a `disabled` button would stop doing. Being markup, it is in a server render too.
-
-  A linear Wizard uses it for the steps ahead, so a server-rendered Wizard now marks them before any script runs (#252). It used to add `aria-disabled` to the indicator's triggers once mounted, so the server's HTML had none.
-
-- Updated dependencies [bec5049]
-- Updated dependencies [dd8331c]
-- Updated dependencies [7f58204]
-- Updated dependencies [1c4dcba]
-- Updated dependencies [567c170]
-- Updated dependencies [1c2bf3b]
-  - @ui-organized/blocks-core@6.5.0
-
 ## 6.4.0
 
 ### Minor Changes

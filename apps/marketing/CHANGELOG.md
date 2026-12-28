@@ -1,50 +1,5 @@
 # @ui-organized/marketing
 
-## 0.0.15
-
-### Patch Changes
-
-- Updated dependencies [bec5049]
-- Updated dependencies [dd8331c]
-- Updated dependencies [a773771]
-- Updated dependencies [8a19766]
-- Updated dependencies [d63d1c3]
-- Updated dependencies [147528c]
-- Updated dependencies [5146e0f]
-- Updated dependencies [5a38078]
-- Updated dependencies [1c4dcba]
-- Updated dependencies [99bc341]
-- Updated dependencies [a2e945d]
-- Updated dependencies [4d09f5b]
-- Updated dependencies [a2e945d]
-- Updated dependencies [b645660]
-- Updated dependencies [22fc7e1]
-- Updated dependencies [ce39f03]
-- Updated dependencies [ce39f03]
-- Updated dependencies [79f5c12]
-- Updated dependencies [1f6103c]
-- Updated dependencies [7526398]
-- Updated dependencies [5146e0f]
-- Updated dependencies [5c86ca3]
-- Updated dependencies [2e4f1a9]
-- Updated dependencies [3c04037]
-- Updated dependencies [1c2bf3b]
-- Updated dependencies [5146e0f]
-- Updated dependencies [8b20880]
-- Updated dependencies [5e02729]
-- Updated dependencies [4ca7f5f]
-- Updated dependencies [1adc78f]
-- Updated dependencies [ea94742]
-- Updated dependencies [6d87231]
-  - @ui-organized/react-blocks@6.5.0
-  - @ui-organized/charts-core@6.5.0
-  - @ui-organized/react@6.5.0
-  - @ui-organized/tokens@3.7.1
-  - @ui-organized/utils@4.2.1
-  - @ui-organized/react-charts@6.5.0
-  - @ui-organized/react-table@6.5.0
-  - @ui-organized/storybook-inspector@0.0.11
-
 ## 0.0.14
 
 ### Patch Changes

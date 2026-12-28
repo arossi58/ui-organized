@@ -1,40 +1,5 @@
 # @ui-organized/svelte-blocks
 
-## 6.5.0
-
-### Minor Changes
-
-- 2ae4280: LogoCloud and Wizard take each item's content as data, as React's do. Without an item slot, each logo's own `logo` and each step's own `content` is drawn, so Svelte's LogoCloud no longer throws when it has no `itemLogo`. Svelte draws a string as text or renders a snippet; Vue draws a string, a component or a VNode; Angular a string or a `TemplateRef`. An `itemLogo` / `#item-logo` / `uioLogoCloudItemLogo` (and the Wizard's step content) still draws them when given.
-- 6d87231: Every package that renders against a token contract now ships it, as `@ui-organized/react` already did: `@ui-organized/<library>/token-contract.json` for the components, and `@ui-organized/<library>-charts`, `-blocks` and `-table` for the charts, blocks and data table. Each is the list of CSS custom properties a theme must define, generated from the stylesheets, so an app's own theme audit can check against the version it installed.
-
-  The charts' contract also lists, under `optional`, the 16 scale steps a theme may define (`--color-chart-seq-1…7`, `--color-chart-div-1…9`), each with the chart colour a chart mixes in its place.
-
-  A chart that mounts under a theme with no chart colours, such as one exported before the charts existed, now warns once: without `--color-chart-*` every series draws black, or not at all.
-
-  `@ui-organized/core/contract` exports `LIBRARIES` and `mirrorPaths`, which its generators use to write each copy.
-
-### Patch Changes
-
-- bec5049: Banner's and DetailHeader's countdowns keep time in all four libraries. They run on a clock of their own in blocks-core, `startCountdown`, instead of the library Timer, and look the same: the Timer's markup and classes, without zag's ids. The clock reads the date on every tick, so a countdown is right again the moment a computer wakes from sleep, where it used to stay behind by the time asleep (#274). It shows whole seconds rounded up and reaches zero at `to` itself: `onCountdownComplete` fires then, not a second later, without a zero showing for the last second (#273), and the countdown is gone, as one already over when the page loads always was, rather than left at zero. Given a later end after it has ended, a Vue or Svelte countdown counts one second a second, where it ran two or three times as fast (#272). The standalone Timer is unchanged.
-- dd8331c: Blocks no longer drop focus on the page when the control that has it is disabled or taken away (#238). Four buttons disable themselves while focused, and focus now moves to the control next to them: CommentThread's Post, once a sent comment clears the composer, hands it to the composer's field; ProductHeader's gallery arrows hand it to each other at the first and last picture; SettingsSection's Reset, once the caller sets `status` back to `idle`, hands it to the section's first control; AuthForm's "Send a new code", once the caller disables it, hands it to the code's first box. AuthForm also puts focus back in the field the form was sent from once a request that failed is done, since every field is disabled while `submitting`. Three things go away while focus is inside them, and focus moves to the nearest thing left: a dismissed Banner hands it to the next control after it (or the one before), and ResourcePage hands it to its table, at what a Tab into the table reaches, when its selection bar empties under focus and when the page deletes the row whose button opened the delete dialog. The buttons stay natively disabled, and focus only moves when it would otherwise be lost. blocks-core has the helpers behind this (`blockFocusFallback`, `blockRestoreFocus`, `blockFocusBeside`, `returnBlockFocus`, and each block's own rule, such as `resourceFocusFallback`).
-- 5c86ca3: Every blocks package now exports the same blocks-core helpers. `kanbanMove`, which applies a KanbanBoard move, was missing from Svelte and Angular, though their KanbanBoard docs use it (#223). `worstServiceState` was missing from Angular (#224). `BLOCK_BREAKPOINTS` and `BLOCK_WIDTHS` were exported by React alone and are now in all four. Importing them from `@ui-organized/blocks-core` still works.
-- 8b20880: A Steps item takes `disabled`: a step that can't be reached yet. Its trigger reads `aria-disabled="true"`, shows a not-allowed cursor and goes nowhere when pressed, but stays in the tab order and keeps announcing its state, which a `disabled` button would stop doing. Being markup, it is in a server render too.
-
-  A linear Wizard uses it for the steps ahead, so a server-rendered Wizard now marks them before any script runs (#252). It used to add `aria-disabled` to the indicator's triggers once mounted, so the server's HTML had none.
-
-- 7bb6477: Svelte Gallery: closing the lightbox puts focus back on the image it closed on, even after the `images` list has changed. A grid or masonry whose images have ids used to focus whichever image now sat at that one's old place.
-
-  Svelte Tour: opening on mount and following a new `stepId` no longer log Svelte's `flush_sync_ignored` warning in dev, and keep working in Svelte 6, which ignores a `flushSync` made while effects run.
-
-- 4a9d21f: Svelte blocks and components keep their own state when a page passes their props as a spread (`<AuthForm {...props} />`). Any change to the spread used to throw away what the reader had done: AuthForm's fields emptied while the page was signing up, TodoList's filter went back to All when a task was added, and a FAQ question, Pricing period, Tabs, Select, Switch or Accordion went back to the first choice made. A typed Input, TextArea, SearchInput or PromptInput emptied, and an open Dialog, Popover or Collapsible closed. They now keep it, as React, Vue and Angular do, and a page that binds or passes the value still controls it. One change follows from this: a page that sets a value back to `undefined` now hands it back to the component, which keeps showing its last value, as React's do. To clear one, pass an empty value such as `""` or `[]`.
-- Updated dependencies [bec5049]
-- Updated dependencies [dd8331c]
-- Updated dependencies [7f58204]
-- Updated dependencies [1c4dcba]
-- Updated dependencies [567c170]
-- Updated dependencies [1c2bf3b]
-  - @ui-organized/blocks-core@6.5.0
-
 ## 6.4.0
 
 ### Minor Changes
