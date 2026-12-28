@@ -33,6 +33,13 @@ export interface StepItem {
   description?: string;
   /** Panel shown while this step is current. */
   content?: string;
+  /**
+   * The step can't be reached yet: its trigger reads `aria-disabled="true"` and
+   * pressing it goes nowhere. It stays in the tab order and keeps announcing
+   * its state, which a `disabled` button would stop doing. Being markup, it is
+   * already there in a server render.
+   */
+  disabled?: boolean;
 }
 
 /** The completed tick sits inside the indicator circle at every size — it marks
@@ -127,6 +134,7 @@ const COMPLETE_ICON_SIZE = 16;
             [attr.aria-selected]="$index === step()"
             [attr.aria-current]="$index === step() ? 'step' : null"
             [attr.aria-controls]="showContent() ? partId('content:' + $index) : null"
+            [attr.aria-disabled]="item.disabled ? 'true' : null"
             [attr.data-state]="$index === step() ? 'open' : 'closed'"
             [attr.data-orientation]="orientation()"
             [attr.data-complete]="flag($index < step())"
@@ -318,9 +326,10 @@ export class UioSteps extends UioPart {
   /**
    * A linear flow ignores the click rather than refusing it loudly, which is
    * what makes the list read as a progress indicator instead of a broken menu.
+   * So does a step that can't be reached yet.
    */
   protected goTo(index: number): void {
-    if (this.linear()) return;
+    if (this.linear() || this.steps()[index]?.disabled) return;
     this.commit(index);
   }
 

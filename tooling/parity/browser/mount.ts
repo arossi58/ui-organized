@@ -161,7 +161,8 @@ export async function mountScenario(
     let broke: string | null = null;
     try {
       if (step.do === "copyProps") broke = await copyProps(page);
-      else if (step.do === "click") await page.locator(step.target).first().click({ timeout: 5_000 });
+      else if (step.do === "click")
+        await page.locator(step.target).first().click({ timeout: 5_000, force: step.force });
       else if (step.do === "focus")
         await page.locator(step.target).first().focus({ timeout: 5_000 });
       else if (step.do === "hover")

@@ -153,6 +153,10 @@ export class UioFloatingPanelClose extends UioPart {
  */
 @Component({
   selector: "uio-floating-panel",
+  host: {
+    // Rendered in the browser, not hydrated: see "Server rendering" in overlay/surface.ts.
+    ngSkipHydration: "true",
+  },
   standalone: true,
   exportAs: "uioFloatingPanel",
   providers: [HostPresence],

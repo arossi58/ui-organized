@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ClientTeleport from "../../ClientTeleport.vue";
 import { computed, ref, useAttrs } from "vue";
 import { Field, Select as ArkSelect, createListCollection } from "@ark-ui/vue";
 import { clsx } from "clsx";
@@ -160,7 +161,7 @@ function initialValues(): string[] | undefined {
         Vue has no Ark Portal component — Teleport is built into the framework,
         and Ark Vue relies on it rather than shipping its own.
       -->
-      <Teleport :to="portalContainer ?? 'body'">
+      <ClientTeleport :to="portalContainer ?? 'body'">
         <ArkSelect.Positioner class="select-positioner">
           <ArkSelect.Content
             :class="clsx('select-popup', isGhost && 'select-popup--ghost')"
@@ -186,7 +187,7 @@ function initialValues(): string[] | undefined {
             </ArkSelect.Item>
           </ArkSelect.Content>
         </ArkSelect.Positioner>
-      </Teleport>
+      </ClientTeleport>
       <SelectHiddenSelect v-bind="contentAria" />
     </ArkSelect.Root>
     <Field.HelperText v-if="helperText && !isInvalid" class="field__description">

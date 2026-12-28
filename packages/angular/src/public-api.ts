@@ -28,7 +28,7 @@ export {
   type SelectionCardIndicator,
 } from "./lib/radio-card-group/radio-card-group.js";
 export { UioCheckboxCardGroup } from "./lib/checkbox-card-group/checkbox-card-group.js";
-export { VISUALLY_HIDDEN_INPUT, nextMachineId } from "./lib/part-ids.js";
+export { VISUALLY_HIDDEN_INPUT, injectMachineIds, nextMachineId } from "./lib/part-ids.js";
 export {
   UioCard,
   UioCardHeader,

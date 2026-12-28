@@ -145,20 +145,6 @@
     announcement = said;
     heading?.focus();
   });
-
-  // Steps has no way to say a step can't be reached, so the indicator's steps
-  // that go nowhere are marked here: the current one never is (it is the
-  // selected tab), and in a linear wizard nor is any step ahead.
-  let indicator: HTMLDivElement | undefined = $state();
-  $effect(() => {
-    const at = index;
-    const ahead = linear;
-    void total;
-    indicator?.querySelectorAll(".steps__trigger").forEach((trigger, position) => {
-      if (ahead && position > at) trigger.setAttribute("aria-disabled", "true");
-      else trigger.removeAttribute("aria-disabled");
-    });
-  });
 </script>
 
 <Section
@@ -172,16 +158,21 @@
     {/if}
     {#if current != null}
       <div class="block-wizard__body">
-        <div bind:this={indicator} class="block-wizard__steps">
+        <!--
+          In a linear wizard the steps ahead go nowhere, and say so in the
+          markup, so a server render already has them disabled.
+        -->
+        <div class="block-wizard__steps">
           <!--
             Controlled: the position is always the wizard's own, so a press the
             wizard refuses moves nothing. The setter is empty because Steps
             writes the pressed position back through its binding.
           -->
           <Steps
-            steps={steps.map((entry) => ({
+            steps={steps.map((entry, at) => ({
               title: entry.title,
               description: entry.optional ? optionalLabel : undefined,
+              disabled: linear && at > index,
             }))}
             bind:step={() => index, () => {}}
             onStepChange={jump}

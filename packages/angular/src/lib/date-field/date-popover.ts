@@ -57,6 +57,10 @@ const DATE_POPOVER_GUTTER = 6;
  */
 @Component({
   selector: "uio-date-popover",
+  host: {
+    // Rendered in the browser, not hydrated: see "Server rendering" in overlay/surface.ts.
+    ngSkipHydration: "true",
+  },
   standalone: true,
   exportAs: "uioDatePopover",
   providers: [UioPopoverContext, HostPresence],

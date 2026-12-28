@@ -1677,8 +1677,6 @@ describe.each([
       backLabel: "Back",
       nextLabel: "Next",
       completeLabel: "Done",
-      // Not linear: a linear wizard marks the steps ahead once mounted, as it should.
-      linear: false,
       stepLabel: "{current}/{total}",
       optionalLabel: "Skippable",
     },
@@ -3050,7 +3048,7 @@ describe("HeaderNav", () => {
     expect(isOpen()).toBe(false);
   });
 
-  it("defaultOpen, navLabel, menuLabel and sheetTitle", () => {
+  it("defaultOpen, navLabel, menuLabel and sheetTitle", async () => {
     render(HeaderNav, {
       items: ITEMS,
       defaultOpen: true,
@@ -3058,6 +3056,8 @@ describe("HeaderNav", () => {
       menuLabel: "Open the menu",
       sheetTitle: "Site menu",
     });
+    // The sheet is teleported once the block has mounted, not with it.
+    await settle();
     expect(isOpen()).toBe(true);
     expect(toggle().getAttribute("aria-label")).toBe("Open the menu");
     expect(find(sheet()!, ".dialog__title")!.textContent).toBe("Site menu");
@@ -3155,10 +3155,9 @@ describe("HeaderNav", () => {
     expect(status!.classList.contains("router-link")).toBe(false);
   });
 
-  it("hydrates its server render; only the library's teleported Sheet may mismatch", async () => {
-    // @ui-organized/vue's Sheet doesn't hydrate cleanly on its own: Ark Vue's
-    // dialog renders its closed backdrop and positioner on the client but not
-    // in the teleport on the server. Everything the block itself draws must.
+  it("hydrates its server render cleanly, its Sheet included", async () => {
+    // The library's Sheet teleports nothing on the server and its content once
+    // mounted, so there is nothing of it in the server's markup to mismatch.
     const view = () =>
       createSSRApp({
         render: () =>
@@ -3166,25 +3165,17 @@ describe("HeaderNav", () => {
       });
     const context: { teleports?: Record<string, string> } = {};
     const html = await renderToString(view(), context);
+    expect(context.teleports ?? {}).toEqual({});
     host = document.createElement("div");
     host.innerHTML = html;
     document.body.appendChild(host);
-    const teleported = document.createElement("template");
-    teleported.innerHTML = context.teleports?.body ?? "";
-    document.body.append(teleported.content);
     const before = host.innerHTML;
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     app = view();
     app.mount(host);
-    const blocks = warn.mock.calls.filter(
-      (call) => !call.some((arg) => typeof arg === "string" && arg.includes('data-scope="dialog"')),
-    );
-    expect(blocks).toEqual([]);
-    // Vue's summary of the Sheet's mismatches, and nothing else.
-    expect(
-      error.mock.calls.filter((call) => call[0] !== "Hydration completed but contains mismatches."),
-    ).toEqual([]);
+    expect(warn).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
     expect(host.innerHTML).toBe(before);
   });
 });
@@ -6117,7 +6108,7 @@ describe("Wizard", () => {
     expect(bodies).toEqual(["Account fields", '<input name="name">', "<p>Check it</p>"]);
   });
 
-  it("defaults: stacked, linear, on the first step, with the steps ahead marked once mounted", async () => {
+  it("defaults: stacked, linear, on the first step, with the steps ahead marked", async () => {
     const el = render(
       Wizard,
       { title: "Sign up", steps: STEPS, ...LABELS },
@@ -6141,10 +6132,11 @@ describe("Wizard", () => {
       "block-wizard__status",
     ]);
     // The library Steps, controlled, with no panels and never its own `linear`.
+    // The steps ahead of the first are marked unreachable through Steps itself.
     expect(indicator().steps).toEqual([
-      { title: "Account", description: undefined },
-      { title: "Profile", description: "Optional" },
-      { title: "Review", description: undefined },
+      { title: "Account", description: undefined, disabled: false },
+      { title: "Profile", description: "Optional", disabled: true },
+      { title: "Review", description: undefined, disabled: true },
     ]);
     expect(indicator().step).toBe(0);
     expect(indicator().showContent).toBe(false);
@@ -6513,7 +6505,7 @@ describe("Wizard", () => {
     expect(find(bare, ".block-wizard__content")!.innerHTML).toBe("");
   });
 
-  it("the server renders no marks and an empty live region, and hydrates without a mismatch", async () => {
+  it("the server marks the steps ahead and an empty live region, and hydrates without a mismatch", async () => {
     const view = () =>
       createSSRApp({
         render: () =>
@@ -6524,7 +6516,7 @@ describe("Wizard", () => {
           ),
       });
     const { html, warn, error, host: root } = await hydrate(view);
-    expect(html).not.toContain("aria-disabled");
+    expect(html.match(/aria-disabled="true"/g)).toHaveLength(2);
     expect(html).toContain('<p class="block-wizard__status" role="status"></p>');
     expect(warn).not.toHaveBeenCalled();
     expect(error).not.toHaveBeenCalled();
@@ -8895,30 +8887,6 @@ function handedAll(match: (props: Record<string, any>) => boolean): Record<strin
   walk(app!._instance!.subTree);
   return out;
 }
-/**
- * Mounts `view` over its own server render, and fails on anything Vue says
- * about the block's own markup. One of @ui-organized/vue's components doesn't
- * hydrate cleanly by itself, and its reports are let through: Select teleports
- * its closed popup, which this harness (like HeaderNav's Sheet above) has no
- * server render of in `document.body`.
- */
-async function hydratesButForTheLibrary(view: () => App) {
-  const result = await hydrate(view);
-  const text = (arg: unknown) =>
-    arg instanceof Element ? arg.outerHTML : typeof arg === "string" ? arg : "";
-  // Every report about the popup names the part it was hydrating.
-  const libraries = (call: unknown[]) =>
-    /Hydration \w+ mismatch/.test(String(call[0])) &&
-    call.map(text).join(" ").includes("<SelectPositioner");
-  expect(result.warn.mock.calls.filter((call) => !libraries(call))).toEqual([]);
-  expect(
-    result.error.mock.calls.filter(
-      (call) => call[0] !== "Hydration completed but contains mismatches.",
-    ),
-  ).toEqual([]);
-  return result;
-}
-
 /** The library NumberFields a block drew. */
 const numberFields = () => handedAll((props) => "min" in props && "onValueChange" in props);
 const texts = (el: Element, selector: string) =>
@@ -9307,7 +9275,7 @@ describe("ProductGrid", () => {
   });
 
   it("hydrates a toolbar, a sort and every slot; only the library's Select may mismatch", async () => {
-    await hydratesButForTheLibrary(() =>
+    await hydratesCleanly(() =>
       createSSRApp({
         render: () =>
           h(
@@ -9757,7 +9725,7 @@ describe("ProductHeader", () => {
   });
 
   it("hydrates a gallery, every kind of option and every slot; only the library's Select and NumberField may mismatch", async () => {
-    await hydratesButForTheLibrary(() =>
+    await hydratesCleanly(() =>
       createSSRApp({
         render: () =>
           h(
@@ -10432,7 +10400,7 @@ describe("Cart", () => {
     });
 
     it("hydrates its server render; only the library's NumberField may mismatch", async () => {
-      await hydratesButForTheLibrary(() =>
+      await hydratesCleanly(() =>
         createSSRApp({
           render: () =>
             h(
@@ -10956,7 +10924,7 @@ describe("Checkout", () => {
   });
 
   it("hydrates radio cards, an Alert and every slot; only the library's Select may mismatch", async () => {
-    await hydratesButForTheLibrary(() =>
+    await hydratesCleanly(() =>
       createSSRApp({
         render: () =>
           h(
@@ -12844,28 +12812,6 @@ describe("ResourcePage", () => {
   });
 });
 
-/**
- * Mounts `view` over its own server render, and fails on anything Vue says
- * about the block's own markup. The library Tooltip teleports its closed
- * positioner to the body, which a server sends apart from the page and this
- * harness has no render of, so the reports about that one part (each names
- * `TooltipPositioner` in its trail) are let through, as HeaderNav's Sheet's
- * are above.
- */
-async function hydratesButForTheTooltips(view: () => App) {
-  const result = await hydrate(view);
-  const tooltip = (call: unknown[]) =>
-    call.some((arg) => typeof arg === "string" && arg.includes("at <TooltipPositioner"));
-  expect(result.warn.mock.calls.filter((call) => !tooltip(call))).toEqual([]);
-  expect(
-    result.error.mock.calls.filter(
-      (call) => call[0] !== "Hydration completed but contains mismatches.",
-    ),
-  ).toEqual([]);
-  // The block's own markup is untouched by the mount.
-  expect(result.host.querySelector(".block-service-status")).not.toBeNull();
-}
-
 describe("ServiceStatus", () => {
   const LABELS = {
     operational: "Operational",
@@ -13215,8 +13161,8 @@ describe("ServiceStatus", () => {
     expect(el.className).toContain("block-section--padding-sm");
   });
 
-  it("hydrates its server markup; only the library's teleported Tooltips may mismatch", async () => {
-    await hydratesButForTheTooltips(() =>
+  it("hydrates its server markup cleanly, Tooltips and all", async () => {
+    const { host } = await hydratesCleanly(() =>
       createSSRApp({
         render: () =>
           h(
@@ -13234,5 +13180,7 @@ describe("ServiceStatus", () => {
           ),
       }),
     );
+    // The block's own markup is untouched by the mount.
+    expect(host.querySelector(".block-service-status")).not.toBeNull();
   });
 });

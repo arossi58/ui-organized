@@ -13,11 +13,13 @@ import { defineConfig, devices } from "@playwright/test";
  */
 export default defineConfig({
   testDir: "./browser",
-  // The parity spec alone. The a11y gate lives beside it in the same directory
-  // and shares the same harness, but it is a different gate with a different
-  // config — folding it in here would add ~250 axe runs to every parity run and
-  // report two different kinds of failure under one name.
-  testMatch: "**/parity.browser.spec.ts",
+  // The parity spec, and the hydration spec beside it: each library's server
+  // render, hydrated. Hydration rides in this gate's shards because it is the
+  // same harness and the same server, and its tests name themselves
+  // ("hydration vue: …"), so a failure never reads as a DOM difference. The a11y
+  // gate lives beside them too, but it is a different gate with a different
+  // config: folding it in here would add ~250 axe runs to every parity run.
+  testMatch: ["**/parity.browser.spec.ts", "**/hydration.browser.spec.ts"],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,

@@ -33,6 +33,21 @@ import { applyOverlayStacking } from "./stacking.js";
  * dialog would sit under the dialog that has been showing since page load.
  * {@link raiseSurface} re-shows the host at the moment a surface opens, which is
  * the only lever the top layer offers.
+ *
+ * ── Server rendering ────────────────────────────────────────────────────────
+ *
+ * Every component that owns a surface carries `ngSkipHydration` on its host:
+ * after a server render, the browser renders it afresh instead of hydrating it.
+ * Its surface is attached when it initialises, on the server too, which moves
+ * the surface's view out of the component and into the CDK's container at the
+ * end of `<body>`. Hydration looks for that view where the template put it,
+ * finds something else, and stops the whole application with NG0502, or with a
+ * TypeError in a production build (#246). The CDK takes the server's container
+ * away once the browser's exists (`platform="server"`), and a closed overlay
+ * shows nothing to lose. Where the trigger is the caller's (a Dialog's, a
+ * Menu's), it sits outside the skipped host and is hydrated with the page.
+ * Select, Combobox, DatePicker and ColorPicker draw their own trigger, so the
+ * whole control is rendered afresh, from the same markup the server sent.
  */
 export function createSurface(overlay: Overlay, config: OverlayConfig): OverlayRef {
   const ref = overlay.create({ ...config, hasBackdrop: false });

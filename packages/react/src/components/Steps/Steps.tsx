@@ -75,6 +75,12 @@ export function Steps({
               // which is an ARIA error and costs the trigger its accessible
               // name — the broken IDREF wins over the text inside it.
               {...(showContent ? {} : { "aria-controls": OMIT_ARIA })}
+              // Capture, so the press is refused before Ark's own click
+              // handler, which comes first among the bubbling ones and skips
+              // an event already prevented.
+              {...(item.disabled
+                ? { "aria-disabled": true, onClickCapture: (event) => event.preventDefault() }
+                : {})}
             >
               <ArkSteps.Indicator className="steps__indicator">
                 {/* The tick replaces the number only once the step is complete;

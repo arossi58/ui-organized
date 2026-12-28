@@ -75,9 +75,17 @@
               `showContent` is on. Left in place the reference dangles, which is
               an ARIA error and costs the trigger its accessible name.
             -->
+            <!--
+              A step that can't be reached refuses the press while it is
+              captured, before Ark's own click handler, which skips an event
+              already prevented.
+            -->
             <ArkSteps.Trigger
               class="steps__trigger"
               {...showContent ? {} : { "aria-controls": OMIT_ARIA }}
+              {...item.disabled
+                ? { "aria-disabled": true, onclickcapture: (event: MouseEvent) => event.preventDefault() }
+                : {}}
             >
               <ArkSteps.Indicator class="steps__indicator">
                 <!--

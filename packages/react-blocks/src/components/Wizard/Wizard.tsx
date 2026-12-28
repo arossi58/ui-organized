@@ -150,18 +150,6 @@ export const Wizard = forwardRef<HTMLElement, WizardProps>(function Wizard(
     heading.current?.focus();
   }, [currentId, currentTitle, index, total, stepLabel]);
 
-  // Steps has no way to say a step can't be reached, so the indicator's steps
-  // that go nowhere are marked here: the current one never is (it is the
-  // selected tab), and in a linear wizard nor is any step ahead.
-  const indicator = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const triggers = indicator.current?.querySelectorAll(".steps__trigger") ?? [];
-    triggers.forEach((trigger, at) => {
-      if (linear && at > index) trigger.setAttribute("aria-disabled", "true");
-      else trigger.removeAttribute("aria-disabled");
-    });
-  }, [linear, index, total]);
-
   return (
     <Section
       ref={ref}
@@ -182,11 +170,14 @@ export const Wizard = forwardRef<HTMLElement, WizardProps>(function Wizard(
         )}
         {current != null && (
           <div className="block-wizard__body">
-            <div ref={indicator} className="block-wizard__steps">
+            <div className="block-wizard__steps">
               <Steps
-                steps={steps.map((entry) => ({
+                // In a linear wizard the steps ahead go nowhere, and say so in
+                // the markup, so a server render already has them disabled.
+                steps={steps.map((entry, at) => ({
                   title: entry.title,
                   description: entry.optional ? optionalLabel : undefined,
+                  disabled: linear && at > index,
                 }))}
                 step={index}
                 onStepChange={jump}

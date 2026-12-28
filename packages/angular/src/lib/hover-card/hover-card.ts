@@ -84,6 +84,10 @@ type HoverCardPhase = "closed" | "opening" | "open" | "closing";
  */
 @Component({
   selector: "uio-hover-card",
+  host: {
+    // Rendered in the browser, not hydrated: see "Server rendering" in overlay/surface.ts.
+    ngSkipHydration: "true",
+  },
   standalone: true,
   exportAs: "uioHoverCard",
   providers: [HostPresence],

@@ -4,6 +4,7 @@
   place until it opens.
 -->
 <script setup lang="ts">
+import ClientTeleport from "../../ClientTeleport.vue";
 import { computed, onMounted, ref, useAttrs, watch } from "vue";
 import { Tour as ArkTour, useTour } from "@ark-ui/vue";
 import { clsx } from "clsx";
@@ -160,7 +161,7 @@ const defaulted = computed(
       Vue has no Ark Portal component — Teleport is built into the framework,
       and Ark Vue relies on it rather than shipping its own.
     -->
-    <Teleport to="body">
+    <ClientTeleport to="body">
       <!--
         Not Ark's Tour.Backdrop: Ark Vue leaves it out of the DOM while there is
         no step or the step asks for no backdrop, where Ark React and Ark Svelte
@@ -237,6 +238,6 @@ const defaulted = computed(
           </div>
         </ArkTour.Content>
       </ArkTour.Positioner>
-    </Teleport>
+    </ClientTeleport>
   </ArkTour.Root>
 </template>

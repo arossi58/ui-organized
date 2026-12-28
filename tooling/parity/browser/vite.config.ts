@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import vue from "@vitejs/plugin-vue";
 
@@ -12,11 +12,59 @@ import vue from "@vitejs/plugin-vue";
  * and rendering them together would interleave three sets of overlays in one
  * document.
  */
+/**
+ * The hydration harness's pages, `/ssr/<framework>?component=…`.
+ *
+ * Each request renders the scenario on the server with its own framework
+ * (`hydrate/server.ts`, loaded through `ssrLoadModule` so it compiles the same
+ * fixtures the browser pages use), and the page it returns hydrates that markup
+ * with `hydrate/<framework>.ts`. `hydration.browser.spec.ts` drives it.
+ */
+function hydration(): Plugin {
+  return {
+    name: "parity-hydration",
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        const url = new URL(req.url ?? "/", "http://127.0.0.1");
+        const match = /^\/ssr\/(react|svelte|vue|angular)$/.exec(url.pathname);
+        if (!match) return next();
+        try {
+          const { renderPage } = await server.ssrLoadModule("/hydrate/server.ts");
+          const { caseFromParams } = await server.ssrLoadModule("/hydrate/shared.ts");
+          const html = await renderPage(caseFromParams(match[1], url.searchParams));
+          res.setHeader("content-type", "text/html; charset=utf-8");
+          res.end(await server.transformIndexHtml(req.url ?? "/", html));
+        } catch (error) {
+          if (error instanceof Error) server.ssrFixStacktrace(error);
+          res.statusCode = 500;
+          res.setHeader("content-type", "text/plain; charset=utf-8");
+          res.end(error instanceof Error ? (error.stack ?? error.message) : String(error));
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig({
   // Vite's root defaults to the working directory, not the config file's, and
   // the harness is always launched from the package root.
   root: import.meta.dirname,
-  plugins: [svelte({ hot: false }), vue()],
+  plugins: [svelte({ hot: false }), vue(), hydration()],
+  /**
+   * For the hydration harness's server renders. A dependency Vite leaves
+   * external is loaded by Node itself, which cannot load `.css`: the Vue
+   * library imports each component's stylesheet from its JavaScript, so it is
+   * compiled by Vite instead, with Ark's Vue package, whose files it imports.
+   * The Svelte packages need nothing here: vite-plugin-svelte compiles every
+   * package that ships `.svelte` files.
+   */
+  ssr: {
+    noExternal: [/^@ui-organized\/vue/, "@ark-ui/vue"],
+    // `resolve.conditions` below names `browser`, which would resolve `svelte`
+    // to its client runtime on the server too: a component compiled for the
+    // server then reads its context from the other copy and throws.
+    resolve: { conditions: ["svelte", "style"] },
+  },
   // Set explicitly rather than inherited from the package's tsconfig, which
   // covers `src` and not this directory.
   esbuild: {

@@ -107,6 +107,29 @@ describe("UioSteps", () => {
     expect(changes).toEqual([2]);
   });
 
+  it("marks a step that can't be reached, and ignores a click on it", () => {
+    const changes: number[] = [];
+    const { component, triggers, click } = render({
+      steps: [STEPS[0], STEPS[1], { ...STEPS[2], disabled: true }],
+    });
+    component.stepChange.subscribe((step) => changes.push(step));
+    expect(triggers().map((trigger) => trigger.getAttribute("aria-disabled"))).toEqual([
+      null,
+      null,
+      "true",
+    ]);
+
+    click(triggers()[2]!);
+    expect(component.step()).toBe(0);
+    expect(changes).toEqual([]);
+    // Still a button in the tab order, which keeps announcing its state.
+    expect(triggers()[2]!.disabled).toBe(false);
+    expect(triggers()[2]!.getAttribute("tabindex")).toBe("0");
+    // The steps it can reach still go where they are clicked.
+    click(triggers()[1]!);
+    expect(component.step()).toBe(1);
+  });
+
   it("ignores a click on any step but the current one when linear", () => {
     const changes: number[] = [];
     const { component, triggers, click } = render({ linear: true });

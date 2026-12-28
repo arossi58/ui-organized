@@ -70,6 +70,10 @@ import { UioPopoverContext } from "./popover-context.js";
  */
 @Component({
   selector: "uio-popover",
+  host: {
+    // Rendered in the browser, not hydrated: see "Server rendering" in overlay/surface.ts.
+    ngSkipHydration: "true",
+  },
   standalone: true,
   exportAs: "uioPopover",
   providers: [UioPopoverContext, HostPresence],

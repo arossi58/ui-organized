@@ -1,5 +1,6 @@
 <!-- Teleported, positioned surface holding the preview content. -->
 <script setup lang="ts">
+import ClientTeleport from "../../ClientTeleport.vue";
 import { watchEffect } from "vue";
 import { HoverCard as ArkHoverCard } from "@ark-ui/vue";
 import { useAnchoredPositioning, toPlacement } from "../Popover/positioning.js";
@@ -26,11 +27,11 @@ watchEffect(() => {
 </script>
 
 <template>
-  <Teleport :to="container ?? 'body'">
+  <ClientTeleport :to="container ?? 'body'">
     <ArkHoverCard.Positioner class="hover-card__positioner">
       <ArkHoverCard.Content class="hover-card__popup text-default-body-medium" v-bind="$attrs">
         <slot />
       </ArkHoverCard.Content>
     </ArkHoverCard.Positioner>
-  </Teleport>
+  </ClientTeleport>
 </template>

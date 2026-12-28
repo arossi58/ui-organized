@@ -6,6 +6,7 @@
   color-specific.
 -->
 <script setup lang="ts">
+import ClientTeleport from "../../ClientTeleport.vue";
 import { computed, ref, shallowRef, useAttrs } from "vue";
 import { ColorPicker as ArkColorPicker, parseColor } from "@ark-ui/vue";
 import { clsx } from "clsx";
@@ -188,7 +189,7 @@ function onOpenChange(details: { open: boolean }) {
       Vue has no Ark Portal component — Teleport is built into the framework,
       and Ark Vue relies on it rather than shipping its own.
     -->
-    <Teleport :to="container ?? 'body'">
+    <ClientTeleport :to="container ?? 'body'">
       <!--
         The positioner class must stay a plain string literal — the
         overlay-stacking test scans for it, and a clsx() call here silently
@@ -260,7 +261,7 @@ function onOpenChange(details: { open: boolean }) {
           </ArkColorPicker.SwatchGroup>
         </ArkColorPicker.Content>
       </ArkColorPicker.Positioner>
-    </Teleport>
+    </ClientTeleport>
 
     <span v-if="helperText && !isInvalid" class="field__description">{{ helperText }}</span>
     <FieldError v-if="isInvalid && errorMessage" :message="errorMessage" />

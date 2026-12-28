@@ -7,6 +7,7 @@
   Ark Vue relies on it rather than shipping its own.
 -->
 <script setup lang="ts">
+import ClientTeleport from "../../ClientTeleport.vue";
 import { Popover as ArkPopover } from "@ark-ui/vue";
 import type { DatePopoverProps } from "./DatePopover.types.js";
 import "@ui-organized/core/components/DateField/DatePopover.css";
@@ -15,7 +16,7 @@ defineProps<DatePopoverProps>();
 </script>
 
 <template>
-  <Teleport :to="container ?? 'body'">
+  <ClientTeleport :to="container ?? 'body'">
     <!--
       The positioner class must stay a plain string literal: the overlay-stacking
       test scans for it, and stacking is declared on the popup rather than here
@@ -27,5 +28,5 @@ defineProps<DatePopoverProps>();
         <slot />
       </ArkPopover.Content>
     </ArkPopover.Positioner>
-  </Teleport>
+  </ClientTeleport>
 </template>

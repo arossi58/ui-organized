@@ -5,7 +5,14 @@ export interface CheckboxProps {
   defaultChecked?: boolean;
   /** Label text rendered beside the checkbox. */
   label?: string;
-  /** Whether the checkbox is in an indeterminate state. */
+  /**
+   * Whether the checkbox is in an indeterminate state.
+   *
+   * Drawn from the first render, server included, but announced only once the
+   * page's script has run: browsers read it from the input's `indeterminate`
+   * property, which no attribute can set, and they ignore `aria-checked` on a
+   * native checkbox. Until then a screen reader hears "not checked".
+   */
   indeterminate?: boolean;
   /** Whether the checkbox should ignore user interaction. */
   disabled?: boolean;

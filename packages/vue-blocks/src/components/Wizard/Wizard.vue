@@ -11,7 +11,7 @@
   Wizard renders the same markup.
 -->
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useAttrs, useId, watch } from "vue";
+import { computed, onBeforeUnmount, ref, useAttrs, useId, watch } from "vue";
 import { Button, Steps } from "@ui-organized/vue";
 import {
   blockWizardStyles,
@@ -144,24 +144,13 @@ watch(
   { flush: "post" },
 );
 
-// Steps has no way to say a step can't be reached, so the indicator's steps
-// that go nowhere are marked here, once mounted: the current one never is (it
-// is the selected tab), and in a linear wizard nor is any step ahead.
-const indicator = ref<HTMLDivElement | null>(null);
-function markUnreachable() {
-  const triggers = indicator.value?.querySelectorAll(".steps__trigger") ?? [];
-  triggers.forEach((trigger, at) => {
-    if (props.linear && at > index.value) trigger.setAttribute("aria-disabled", "true");
-    else trigger.removeAttribute("aria-disabled");
-  });
-}
-onMounted(markUnreachable);
-watch([() => props.linear, index, () => props.steps.length], markUnreachable, { flush: "post" });
-
+// In a linear wizard the steps ahead go nowhere, and say so in the markup, so a
+// server render already has them disabled.
 const indicatorSteps = computed(() =>
-  props.steps.map((entry) => ({
+  props.steps.map((entry, at) => ({
     title: entry.title,
     description: entry.optional ? props.optionalLabel : undefined,
+    disabled: props.linear && at > index.value,
   })),
 );
 
@@ -188,7 +177,7 @@ const host = computed(() =>
         <template v-if="slots.actions" #actions><slot name="actions" /></template>
       </BlockHeader>
       <div v-if="current != null" class="block-wizard__body">
-        <div ref="indicator" class="block-wizard__steps">
+        <div class="block-wizard__steps">
           <Steps :steps="indicatorSteps" :step="index" :show-content="false" @step-change="jump" />
         </div>
         <form ref="form" class="block-wizard__form" novalidate @submit.prevent="forward">

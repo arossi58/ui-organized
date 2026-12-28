@@ -24403,7 +24403,7 @@
       "lastSyncedAt": "2026-08-02T17:47:27.946Z",
       "status": "active",
       "referencedTypes": {
-        "StepItem": "{ title: string; description?: string; content?: React.ReactNode }"
+        "StepItem": "{ title: string; description?: string; content?: React.ReactNode; disabled?: boolean }"
       }
     },
     {

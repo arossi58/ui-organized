@@ -76,6 +76,10 @@ export type SheetSize = NonNullable<SheetVariants["size"]>;
  */
 @Component({
   selector: "uio-sheet",
+  host: {
+    // Rendered in the browser, not hydrated: see "Server rendering" in overlay/surface.ts.
+    ngSkipHydration: "true",
+  },
   standalone: true,
   exportAs: "uioSheet",
   imports: [UioIcon],

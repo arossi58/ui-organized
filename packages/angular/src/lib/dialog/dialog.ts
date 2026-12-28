@@ -78,6 +78,10 @@ export type DialogSize = NonNullable<DialogVariants["size"]>;
  */
 @Component({
   selector: "uio-dialog",
+  host: {
+    // Rendered in the browser, not hydrated: see "Server rendering" in overlay/surface.ts.
+    ngSkipHydration: "true",
+  },
   standalone: true,
   exportAs: "uioDialog",
   imports: [UioIcon],

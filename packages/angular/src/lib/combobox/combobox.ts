@@ -389,6 +389,8 @@ function tagRowExtra(row: HTMLElement): number {
     </ng-template>
   `,
   host: {
+    // Rendered in the browser, not hydrated: see "Server rendering" in overlay/surface.ts.
+    ngSkipHydration: "true",
     role: "group",
     "[class]": "hostClass()",
     "[id]": "field.rootId",

@@ -24,7 +24,7 @@ import {
 } from "@ui-organized/core";
 import { injectDirection } from "../direction.js";
 import { UioPart, stateFlag } from "../part.js";
-import { nextMachineId } from "../part-ids.js";
+import { injectMachineIds, nextMachineId } from "../part-ids.js";
 import { UioIcon } from "../icons/icon.js";
 import { flushNow } from "../overlay/flush.js";
 import { glyph } from "../icons/glyph.js";
@@ -331,6 +331,8 @@ export class UioTreeView extends UioPart {
    * that changed when the list re-rendered would break every reference to it.
    */
   private readonly branchIds = new Map<string, string>();
+  /** Taken while rendering, so from the application's count, captured here. */
+  private readonly machineIds = injectMachineIds();
 
   private readonly appRef = inject(ApplicationRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -391,7 +393,7 @@ export class UioTreeView extends UioPart {
   protected branchId(value: string): string {
     let id = this.branchIds.get(value);
     if (!id) {
-      id = `collapsible:${nextMachineId()}`;
+      id = `collapsible:${this.machineIds()}`;
       this.branchIds.set(value, id);
     }
     return id;

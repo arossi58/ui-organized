@@ -21915,7 +21915,7 @@
       "lastSyncedAt": "2026-11-09T18:50:58.301Z",
       "status": "draft",
       "referencedTypes": {
-        "StepItem": "{ title: string; description?: string; content?: string | Component }"
+        "StepItem": "{ title: string; description?: string; content?: string | Component; disabled?: boolean }"
       }
     },
     {
