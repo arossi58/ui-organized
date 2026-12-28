@@ -1,5 +1,5 @@
 /**
- * The crop box's arithmetic, ported from `@zag-js/image-cropper` 1.41.2.
+ * The crop box's arithmetic, ported from `@zag-js/image-cropper` 1.49.2.
  *
  * ── Why it is a port rather than an invention ───────────────────────────────
  *
@@ -24,14 +24,25 @@
  * Chromium — the viewport it measured and the rectangle it settled on — and
  * asserts this file reproduces them.
  *
+ * ── The picture's offset ────────────────────────────────────────────────────
+ *
+ * The picture moves under the crop too: panned by a drag, the arrow keys under a
+ * fixed crop, or a pinch's midpoint, and moved by every zoom, which keeps the
+ * point it zooms about still. `clampOffset`, `computeZoom` and
+ * `computeViewportResize` are zag's rules for that, and the parity gate holds
+ * them to React's numbers as it holds the crop.
+ *
+ * And the way back: `computeCropArea` maps the crop to the picture's own
+ * pixels, as zag's `getCropData()` does, and `applyCropExportTransform` sets a
+ * canvas up to draw that part of the picture, as its `getCroppedImage()` does.
+ *
  * ── What is deliberately left out ───────────────────────────────────────────
  *
- * Rotation, flipping, pinch-zoom and the offset panning maths. The library's
- * public `ImageCropper` exposes none of them (no `rotation`, `flip` or
- * `onRotationChange` prop in any of the four packages), so the machine's values
- * are fixed at `0` and `false` and every path through `clampOffset` and
- * `computeAABB` is unreachable. Porting dead code would be four hundred lines
- * nothing could ever check.
+ * Rotation and flipping. The library's public `ImageCropper` exposes neither
+ * (no `rotation`, `flip` or `onRotationChange` prop in any of the four
+ * packages), so the machine's values are fixed at `0` and `false`. The offset
+ * rules still take a rotation, as zag's do, so they read the same; Angular
+ * always passes `0`.
  */
 
 export interface Size {
@@ -52,9 +63,17 @@ export const DEFAULT_VIEWPORT_FILL = 0.8;
 /** Two aspect ratios closer than this are the same one. zag's tolerance. */
 const ASPECT_RATIO_TOLERANCE = 1e-3;
 
-const { min, max, abs, round } = Math;
+const { min, max, abs, round, hypot, PI, cos, sin } = Math;
 
 const clamp = (value: number, low: number, high: number) => min(max(value, low), high);
+
+export const ZERO_POINT: Point = { x: 0, y: 0 };
+
+export const addPoints = (a: Point, b: Point): Point => ({ x: a.x + b.x, y: a.y + b.y });
+
+export const subtractPoints = (a: Point, b: Point): Point => ({ x: a.x - b.x, y: a.y - b.y });
+
+export const isSameSize = (a: Size, b: Size) => a.width === b.width && a.height === b.height;
 
 export const isVisibleRect = (rect: Size) => rect.width > 0 && rect.height > 0;
 
@@ -84,6 +103,32 @@ export const getMaxBounds = (crop: Size, viewport: Size): Point => ({
 export const centerRect = (size: Size, viewport: Size): Point => ({
   x: max(0, (viewport.width - size.width) / 2),
   y: max(0, (viewport.height - size.height) / 2),
+});
+
+export const getViewportCenter = (size: Size): Point => ({
+  x: size.width / 2,
+  y: size.height / 2,
+});
+
+export const scaleRect = (rect: Rect, scale: Point): Rect => ({
+  x: rect.x * scale.x,
+  y: rect.y * scale.y,
+  width: rect.width * scale.x,
+  height: rect.height * scale.y,
+});
+
+const scaleSize = (size: Size, scale: number): Size => ({
+  width: size.width * scale,
+  height: size.height * scale,
+});
+
+/** How far apart two fingers are. */
+export const getTouchDistance = (p1: Point, p2: Point) => hypot(p1.x - p2.x, p1.y - p2.y);
+
+/** Halfway between two fingers, less `offset`: the viewport's corner, in zag's use. */
+export const getMidpoint = (p1: Point, p2: Point, offset: Point = ZERO_POINT): Point => ({
+  x: (p1.x + p2.x) / 2 - offset.x,
+  y: (p1.y + p2.y) / 2 - offset.y,
 });
 
 export const centerCropOnPoint = (crop: Size, center: Point, viewport: Size): Point =>
@@ -622,38 +667,17 @@ export function getKeyboardMoveDelta(key: string, step: number): Point {
   }
 }
 
-const expandLeft = (crop: Rect, step: number, maxWidth: number) => {
-  const newX = max(0, crop.x - step);
-  const newWidth = crop.width + (crop.x - newX);
-  if (newWidth <= maxWidth) return { x: newX, width: newWidth };
-  return { x: crop.x + crop.width - maxWidth, width: maxWidth };
-};
-
-const expandTop = (crop: Rect, step: number, maxHeight: number) => {
-  const newY = max(0, crop.y - step);
-  const newHeight = crop.height + (crop.y - newY);
-  if (newHeight <= maxHeight) return { y: newY, height: newHeight };
-  return { y: crop.y + crop.height - maxHeight, height: maxHeight };
-};
-
-const shrinkFromLeft = (crop: Rect, step: number, minWidth: number) => {
-  const newX = min(crop.x + step, crop.x + crop.width - minWidth);
-  return { x: newX, width: crop.width - (newX - crop.x) };
-};
-
-const shrinkFromTop = (crop: Rect, step: number, minHeight: number) => {
-  const newY = min(crop.y + step, crop.y + crop.height - minHeight);
-  return { y: newY, height: crop.height - (newY - crop.y) };
-};
-
 /**
- * Alt+arrow resizes rather than moves, from a nominated handle.
+ * Alt+arrow resizes rather than moves, from a nominated handle: zag's
+ * `nudgeResizeCrop`.
  *
- * Note what this does *not* do: it ignores the aspect ratio. That is zag's —
- * `computeKeyboardCrop` calls `resolveSizeLimits` without one — and it is
- * reproduced rather than corrected, because a keyboard resize that respected the
- * ratio in Angular alone would drift from the other three libraries by a few
- * pixels per keypress and read differently in `aria-valuetext`.
+ * It is a resize like a pointer's, by the step along the arrow's axis, so the
+ * aspect ratio holds: an edge moved under a locked ratio grows or shrinks the
+ * box about its middle on the other axis. The transcription this replaces, of
+ * zag 1.41, had a keyboard path of its own that ignored the ratio, and Alt+Left
+ * three times left a square crop 3px narrower than it was tall (#314).
+ *
+ * The machine nominates `s` for up and down and `e` for left and right.
  */
 export function computeKeyboardCrop(
   key: string,
@@ -663,106 +687,383 @@ export function computeKeyboardCrop(
   viewportRect: Size,
   minSize: Size,
   maxSize: Size,
+  aspectRatio?: number,
 ): Rect {
-  const nextCrop: Rect = { ...crop };
-  const { minWidth, minHeight, maxWidth, maxHeight } = resolveSizeLimits({
+  return computeResizeCrop({
+    cropStart: crop,
+    handlePosition,
+    delta: getKeyboardMoveDelta(key, step),
+    viewportRect,
     minSize,
     maxSize,
-    viewportSize: viewportRect,
+    aspectRatio,
   });
-  const isCorner = isCornerHandle(handlePosition);
+}
 
-  if (key === "ArrowLeft") {
-    if (isLeftHandle(handlePosition)) {
-      const expanded = expandLeft(crop, step, maxWidth);
-      nextCrop.x = expanded.x;
-      nextCrop.width = expanded.width;
-      if (isCorner && isTopHandle(handlePosition)) {
-        const expandedY = expandTop(crop, step, maxHeight);
-        nextCrop.y = expandedY.y;
-        nextCrop.height = expandedY.height;
-      } else if (isCorner && isBottomHandle(handlePosition)) {
-        nextCrop.height = min(viewportRect.height - nextCrop.y, min(maxHeight, nextCrop.height + step));
-      }
-    } else if (isRightHandle(handlePosition)) {
-      nextCrop.width = max(minWidth, nextCrop.width - step);
-      if (isCorner && isTopHandle(handlePosition)) {
-        const shrunk = shrinkFromTop(crop, step, minHeight);
-        nextCrop.y = shrunk.y;
-        nextCrop.height = shrunk.height;
-      } else if (isCorner && isBottomHandle(handlePosition)) {
-        nextCrop.height = max(minHeight, nextCrop.height - step);
-      }
+/** zag's: `|cos|` and `|sin|` of the rotation, all the bounding box needs. */
+export const getRotationTransform = (rotation: number) => {
+  const theta = ((rotation % 360) * PI) / 180;
+  return { cos: abs(cos(theta)), sin: abs(sin(theta)) };
+};
+
+/** The axis-aligned box of the viewport-sized picture at this zoom and rotation. */
+export const computeAABB = (size: Size, zoom: number, cosine: number, sine: number): Size => {
+  const w = size.width * zoom;
+  const h = size.height * zoom;
+  return { width: w * cosine + h * sine, height: w * sine + h * cosine };
+};
+
+/**
+ * Where the picture may be moved to: its offset from centred, in viewport
+ * pixels.
+ *
+ * At zoom 1 the picture exactly fills the viewport, so there is nowhere to go;
+ * zoomed in, it can travel until an edge reaches the viewport's. Under a fixed
+ * crop the bound is the crop rather than the viewport: the picture can travel
+ * until an edge reaches the crop's, which is what lets a fixed crop pick a part
+ * of the picture at zoom 1.
+ */
+export function clampOffset(params: {
+  zoom: number;
+  rotation: number;
+  viewportSize: Size;
+  offset: Point;
+  fixedCropArea: boolean;
+  crop?: Rect;
+}): Point {
+  const { zoom, rotation, viewportSize, offset, fixedCropArea, crop } = params;
+  const { cos: cosine, sin: sine } = getRotationTransform(rotation);
+  const aabb = computeAABB(viewportSize, zoom, cosine, sine);
+  if (fixedCropArea && crop) {
+    const center = getViewportCenter(viewportSize);
+    const low = {
+      x: crop.x + crop.width - center.x - aabb.width / 2,
+      y: crop.y + crop.height - center.y - aabb.height / 2,
+    };
+    const high = {
+      x: crop.x - center.x + aabb.width / 2,
+      y: crop.y - center.y + aabb.height / 2,
+    };
+    return clampPoint(offset, low, high);
+  }
+  const extraWidth = max(0, aabb.width - viewportSize.width);
+  const extraHeight = max(0, aabb.height - viewportSize.height);
+  return clampPoint(
+    offset,
+    { x: -extraWidth / 2, y: -extraHeight / 2 },
+    { x: extraWidth / 2, y: extraHeight / 2 },
+  );
+}
+
+/** What asked for a zoom, as zag's `ZOOM` and `SET_ZOOM` events carry it. */
+export interface ZoomRequest {
+  /** A pinch's `scale` counts only when this is `"touch"`. */
+  trigger?: "wheel" | "touch" | "keyboard";
+  /** A wheel's `deltaY`, or a key's -1 (in) or 1 (out): only its sign is read. */
+  delta?: number;
+  /** The zoom to go to outright, as `setZoom` and a bound `zoom` ask. */
+  zoom?: number;
+  /** A pinch's distance over its last distance. */
+  scale?: number;
+  /** Where to zoom about, in viewport pixels. Defaults to the crop's centre. */
+  point?: Point;
+  /** How far a pinch's midpoint moved since its last move. */
+  panDelta?: Point;
+}
+
+/**
+ * A zoom, and the offset that goes with it: zag's `updateZoom`.
+ *
+ * The point zoomed about stays where it is on screen, so the offset scales with
+ * the zoom about that point. Zooming in is never clamped (it cannot uncover
+ * anything); zooming out is, so the picture still covers the viewport, or under
+ * a fixed crop the crop. A pinch's pan is added and clamped either way. A wheel
+ * or a key steps by `zoomStep`, in whichever direction the sign of `delta` says;
+ * a pinch multiplies by its scale (held within 0.5 to 2) raised to
+ * `zoomSensitivity`.
+ *
+ * `null` when nothing changes. The zoom is unrounded, as zag's is; the component
+ * rounds what it keeps.
+ */
+export function computeZoom(options: {
+  request: ZoomRequest;
+  zoom: number;
+  offset: Point;
+  crop: Rect;
+  rotation: number;
+  viewportRect: Size;
+  fixedCropArea: boolean;
+  minZoom: number;
+  maxZoom: number;
+  zoomStep: number;
+  zoomSensitivity: number;
+}): { zoom: number; offset: Point } | null {
+  const { request, zoom: currentZoom, offset: currentOffset, crop, rotation } = options;
+  const { viewportRect, fixedCropArea, minZoom, maxZoom } = options;
+  const { delta, zoom: targetZoom, scale, panDelta } = request;
+  const point = request.point ?? getCenterPoint(crop);
+  const step = abs(options.zoomStep);
+  const sensitivity = max(0, options.zoomSensitivity);
+
+  const nextZoom = (() => {
+    if (typeof targetZoom === "number") return clamp(targetZoom, minZoom, maxZoom);
+    if (request.trigger === "touch" && typeof scale === "number") {
+      const clampedScale = clamp(scale, 0.5, 2);
+      const factor = sensitivity > 0 ? clampedScale ** sensitivity : clampedScale;
+      return clamp(currentZoom * factor, minZoom, maxZoom);
     }
-  } else if (key === "ArrowRight") {
-    if (isLeftHandle(handlePosition)) {
-      const shrunk = shrinkFromLeft(crop, step, minWidth);
-      nextCrop.x = shrunk.x;
-      nextCrop.width = shrunk.width;
-      if (isCorner && isTopHandle(handlePosition)) {
-        const shrunkY = shrinkFromTop(crop, step, minHeight);
-        nextCrop.y = shrunkY.y;
-        nextCrop.height = shrunkY.height;
-      } else if (isCorner && isBottomHandle(handlePosition)) {
-        nextCrop.height = max(minHeight, nextCrop.height - step);
+    if (typeof delta === "number") {
+      return clamp(currentZoom + step * (Math.sign(delta) < 0 ? 1 : -1), minZoom, maxZoom);
+    }
+    return null;
+  })();
+  if (nextZoom === null) return null;
+
+  const clamped = (zoom: number, offset: Point) =>
+    clampOffset({ zoom, rotation, viewportSize: viewportRect, offset, fixedCropArea, crop });
+
+  if (nextZoom === currentZoom) {
+    if (!panDelta) return null;
+    return { zoom: currentZoom, offset: clamped(currentZoom, addPoints(currentOffset, panDelta)) };
+  }
+
+  const { width: viewportWidth, height: viewportHeight } = viewportRect;
+  const { x: centerX, y: centerY } = getViewportCenter(viewportRect);
+  const zoomRatio = nextZoom / currentZoom;
+  let nextOffset: Point = {
+    x: (1 - zoomRatio) * (point.x - centerX) + zoomRatio * currentOffset.x,
+    y: (1 - zoomRatio) * (point.y - centerY) + zoomRatio * currentOffset.y,
+  };
+
+  if (panDelta) {
+    nextOffset = clamped(nextZoom, addPoints(nextOffset, panDelta));
+  } else if (nextZoom < currentZoom) {
+    if (fixedCropArea) {
+      nextOffset = clamped(nextZoom, nextOffset);
+    } else {
+      // zag's own clamp here rather than `clampOffset`: the same bounds, read
+      // off the unrotated picture.
+      const scaled = scaleSize(viewportRect, nextZoom);
+      if (scaled.width <= viewportWidth) nextOffset.x = 0;
+      else {
+        const minX = viewportWidth - centerX - scaled.width / 2;
+        const maxX = scaled.width / 2 - centerX;
+        nextOffset.x = max(minX, min(maxX, nextOffset.x));
       }
-    } else if (isRightHandle(handlePosition)) {
-      nextCrop.width = min(viewportRect.width - nextCrop.x, min(maxWidth, nextCrop.width + step));
-      if (isCorner && isTopHandle(handlePosition)) {
-        const expanded = expandTop(crop, step, maxHeight);
-        nextCrop.y = expanded.y;
-        nextCrop.height = expanded.height;
-      } else if (isCorner && isBottomHandle(handlePosition)) {
-        nextCrop.height = min(viewportRect.height - nextCrop.y, min(maxHeight, nextCrop.height + step));
+      if (scaled.height <= viewportHeight) nextOffset.y = 0;
+      else {
+        const minY = viewportHeight - centerY - scaled.height / 2;
+        const maxY = scaled.height / 2 - centerY;
+        nextOffset.y = max(minY, min(maxY, nextOffset.y));
       }
     }
   }
 
-  if (key === "ArrowUp") {
-    if (isTopHandle(handlePosition)) {
-      const expanded = expandTop(crop, step, maxHeight);
-      nextCrop.y = expanded.y;
-      nextCrop.height = expanded.height;
-      if (isCorner && isLeftHandle(handlePosition)) {
-        const expandedX = expandLeft(crop, step, maxWidth);
-        nextCrop.x = expandedX.x;
-        nextCrop.width = expandedX.width;
-      } else if (isCorner && isRightHandle(handlePosition)) {
-        nextCrop.width = min(viewportRect.width - nextCrop.x, min(maxWidth, nextCrop.width + step));
-      }
-    } else if (isBottomHandle(handlePosition)) {
-      nextCrop.height = max(minHeight, nextCrop.height - step);
-      if (isCorner && isLeftHandle(handlePosition)) {
-        const shrunk = shrinkFromLeft(crop, step, minWidth);
-        nextCrop.x = shrunk.x;
-        nextCrop.width = shrunk.width;
-      } else if (isCorner && isRightHandle(handlePosition)) {
-        nextCrop.width = max(minWidth, nextCrop.width - step);
-      }
-    }
-  } else if (key === "ArrowDown") {
-    if (isTopHandle(handlePosition)) {
-      const shrunk = shrinkFromTop(crop, step, minHeight);
-      nextCrop.y = shrunk.y;
-      nextCrop.height = shrunk.height;
-      if (isCorner && isLeftHandle(handlePosition)) {
-        const shrunkX = shrinkFromLeft(crop, step, minWidth);
-        nextCrop.x = shrunkX.x;
-        nextCrop.width = shrunkX.width;
-      } else if (isCorner && isRightHandle(handlePosition)) {
-        nextCrop.width = max(minWidth, nextCrop.width - step);
-      }
-    } else if (isBottomHandle(handlePosition)) {
-      nextCrop.height = min(viewportRect.height - nextCrop.y, min(maxHeight, nextCrop.height + step));
-      if (isCorner && isLeftHandle(handlePosition)) {
-        const expanded = expandLeft(crop, step, maxWidth);
-        nextCrop.x = expanded.x;
-        nextCrop.width = expanded.width;
-      } else if (isCorner && isRightHandle(handlePosition)) {
-        nextCrop.width = min(viewportRect.width - nextCrop.x, min(maxWidth, nextCrop.width + step));
-      }
-    }
-  }
+  return { zoom: nextZoom, offset: nextOffset };
+}
 
-  return nextCrop;
+/**
+ * The crop after its viewport changed size: zag's `resizeViewport`.
+ *
+ * Scaled with the viewport, each axis by its own factor, then fitted to the
+ * size bounds and the ratio in the new viewport and moved back inside it. The
+ * viewport keeps the picture's shape, so the two factors agree to within the
+ * layout's rounding, and a crop narrowed and widened again comes back to its
+ * size (#316). The
+ * picture's offset is left as it was, as zag leaves it.
+ */
+export function computeViewportResize(options: {
+  crop: Rect;
+  previous: Size;
+  next: Size;
+  aspectRatio?: number;
+  cropShape: "rectangle" | "circle";
+  minSize: Size;
+  maxSize: Size;
+}): Rect {
+  const { crop, previous, next, cropShape, minSize, maxSize } = options;
+  const scale = { x: next.width / previous.width, y: next.height / previous.height };
+  const constrained = computeResizeCrop({
+    cropStart: scaleRect(crop, scale),
+    handlePosition: "se",
+    delta: ZERO_POINT,
+    viewportRect: next,
+    minSize,
+    maxSize,
+    aspectRatio: resolveCropAspectRatio(cropShape, options.aspectRatio),
+  });
+  const { x, y } = clampPoint(constrained, ZERO_POINT, getMaxBounds(constrained, next));
+  return { x, y, width: constrained.width, height: constrained.height };
+}
+
+// ── The picture's own pixels ────────────────────────────────────────────────
+
+/**
+ * What maps the viewport back to the picture, as zag's `getCropExportParams`
+ * gathers it. `imageRect` is the image element's box inside the viewport, read
+ * from its offsets as zag reads it (whole pixels), and `naturalSize` the
+ * picture's own size.
+ */
+export interface CropExportParams {
+  crop: Rect;
+  zoom: number;
+  offset: Point;
+  rotation: number;
+  flip: { horizontal: boolean; vertical: boolean };
+  imageRect: Rect;
+  naturalSize: Size;
+}
+
+/** A 2D affine matrix, in canvas order: `a b c d e f`. */
+export interface Matrix {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  e: number;
+  f: number;
+}
+
+/** zag's `getImageTransform`: the image's zoom, rotation, flip and offset. */
+export function getImageTransform(params: CropExportParams): Matrix {
+  const { zoom, offset, rotation, flip } = params;
+  const theta = ((rotation % 360) * PI) / 180;
+  const safeZoom = zoom > 0 ? zoom : 1;
+  const scaleX = safeZoom * (flip.horizontal ? -1 : 1);
+  const scaleY = safeZoom * (flip.vertical ? -1 : 1);
+  return {
+    a: cos(theta) * scaleX,
+    b: sin(theta) * scaleX,
+    c: -sin(theta) * scaleY,
+    d: cos(theta) * scaleY,
+    e: offset.x,
+    f: offset.y,
+  };
+}
+
+/** zag's `getNaturalToViewportMatrix`: from the picture's pixels to the viewport's. */
+export function getNaturalToViewportMatrix(params: CropExportParams): Matrix {
+  const { imageRect, naturalSize } = params;
+  const transform = getImageTransform(params);
+  const imageWidth = imageRect.width > 0 ? imageRect.width : naturalSize.width || 1;
+  const imageHeight = imageRect.height > 0 ? imageRect.height : naturalSize.height || 1;
+  const naturalWidth = naturalSize.width || imageWidth;
+  const naturalHeight = naturalSize.height || imageHeight;
+  const scaleX = imageWidth / naturalWidth;
+  const scaleY = imageHeight / naturalHeight;
+  const a = transform.a * scaleX;
+  const b = transform.b * scaleX;
+  const c = transform.c * scaleY;
+  const d = transform.d * scaleY;
+  const centerX = imageRect.x + imageWidth / 2;
+  const centerY = imageRect.y + imageHeight / 2;
+  const naturalCenterX = naturalWidth / 2;
+  const naturalCenterY = naturalHeight / 2;
+  return {
+    a,
+    b,
+    c,
+    d,
+    e: centerX + transform.e - a * naturalCenterX - c * naturalCenterY,
+    f: centerY + transform.f - b * naturalCenterX - d * naturalCenterY,
+  };
+}
+
+const transformPoint = (matrix: Matrix, point: Point): Point => ({
+  x: matrix.a * point.x + matrix.c * point.y + matrix.e,
+  y: matrix.b * point.x + matrix.d * point.y + matrix.f,
+});
+
+function invertMatrix(matrix: Matrix): Matrix {
+  const determinant = matrix.a * matrix.d - matrix.b * matrix.c;
+  return {
+    a: matrix.d / determinant,
+    b: -matrix.b / determinant,
+    c: -matrix.c / determinant,
+    d: matrix.a / determinant,
+    e: (matrix.c * matrix.f - matrix.d * matrix.e) / determinant,
+    f: (matrix.b * matrix.e - matrix.a * matrix.f) / determinant,
+  };
+}
+
+/** zag's `getCropSourceRect`: the crop's corners mapped back to the picture, and the box around them. */
+export function getCropSourceRect(params: CropExportParams): Rect {
+  const { crop } = params;
+  const inverse = invertMatrix(getNaturalToViewportMatrix(params));
+  const points = [
+    { x: crop.x, y: crop.y },
+    { x: crop.x + crop.width, y: crop.y },
+    { x: crop.x + crop.width, y: crop.y + crop.height },
+    { x: crop.x, y: crop.y + crop.height },
+  ].map((point) => transformPoint(inverse, point));
+  let minX = points[0]!.x;
+  let maxX = points[0]!.x;
+  let minY = points[0]!.y;
+  let maxY = points[0]!.y;
+  for (const point of points) {
+    minX = min(minX, point.x);
+    maxX = max(maxX, point.x);
+    minY = min(minY, point.y);
+    maxY = max(maxY, point.y);
+  }
+  return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+}
+
+/** The area as zag's `getCropData()` gives it: the source rectangle, rounded to whole pixels. */
+export function computeCropArea(params: CropExportParams): Rect {
+  const rect = getCropSourceRect(params);
+  return {
+    x: round(rect.x),
+    y: round(rect.y),
+    width: round(rect.width),
+    height: round(rect.height),
+  };
+}
+
+/** zag's `getNaturalCropSize`: how big the crop is in the picture's pixels, at least 1 by 1. */
+export function getNaturalCropSize(params: CropExportParams): Size {
+  const { crop, zoom, imageRect, naturalSize } = params;
+  const safeZoom = zoom > 0 ? zoom : 1;
+  const imageWidth = imageRect.width > 0 ? imageRect.width : naturalSize.width || 1;
+  const imageHeight = imageRect.height > 0 ? imageRect.height : naturalSize.height || 1;
+  const scaleX = (naturalSize.width || imageWidth) / imageWidth / safeZoom;
+  const scaleY = (naturalSize.height || imageHeight) / imageHeight / safeZoom;
+  return {
+    width: max(1, round(crop.width * scaleX)),
+    height: max(1, round(crop.height * scaleY)),
+  };
+}
+
+/** zag's `getCropOutputSize`: the natural size, scaled down to fit `maxSize` if one is given. */
+export function getCropOutputSize(params: CropExportParams, maxSize?: Size): Size {
+  const size = getNaturalCropSize(params);
+  if (!maxSize) return size;
+  const scale = min(1, max(1, maxSize.width) / size.width, max(1, maxSize.height) / size.height);
+  return {
+    width: max(1, round(size.width * scale)),
+    height: max(1, round(size.height * scale)),
+  };
+}
+
+/**
+ * zag's `applyCropExportTransform`: sets a canvas of `outputSize` up so that
+ * drawing the picture at its origin draws the crop's part of it into the canvas.
+ */
+export function applyCropExportTransform(
+  ctx: { setTransform(a: number, b: number, c: number, d: number, e: number, f: number): void },
+  params: CropExportParams,
+  outputSize: Size,
+): void {
+  const { crop } = params;
+  const matrix = getNaturalToViewportMatrix(params);
+  const scaleX = outputSize.width / crop.width;
+  const scaleY = outputSize.height / crop.height;
+  ctx.setTransform(
+    matrix.a * scaleX,
+    matrix.b * scaleY,
+    matrix.c * scaleX,
+    matrix.d * scaleY,
+    (matrix.e - crop.x) * scaleX,
+    (matrix.f - crop.y) * scaleY,
+  );
 }

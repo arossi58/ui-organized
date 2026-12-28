@@ -465,6 +465,21 @@ localStorage state persistence. Everything else the table does is listed under
 [`@ui-organized/table-core`'s scope](../table-core#scope) — the behaviour lives
 in the engine, so it is identical across all four adapters.
 
+## Server Components (Next.js)
+
+Every JavaScript file in this package starts with `"use client"`, so a React
+Server Component, such as a page in the Next.js App Router, can render
+`<DataTable>` and the parts directly. Props have to be serializable there:
+`label`, `data` and columns made of `accessorKey`, `header` and `meta` work, but
+`getRowId`, `cell`, `accessorFn`, `onEdit`, bulk actions and `detail.render` are
+functions, so a table that needs them goes in a Client Component. In a Server
+Component the hooks and `serializeRows`, `exportRowsToCsv` and
+`copyRowsToClipboard` throw when called, and the constants (`DEFAULT_PAGE_SIZE`,
+`PAGE_SIZE_OPTIONS`, `ACTIONS_COLUMN_ID`, `SELECTION_COLUMN_ID`,
+`CARD_BREAKPOINT`) are client references, not their values. See
+[Server Components in `@ui-organized/react`](../react#server-components-nextjs)
+for the rest.
+
 ## Token contract
 
 `token-contract.json` ships with this package, at

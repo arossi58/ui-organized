@@ -419,6 +419,10 @@ export {
   type ImageCropperSize,
   type CropShape,
   type CropRect,
+  type ImageCropperArea,
+  type ImageCropperAreaChange,
+  type CroppedImageOptions,
+  type GetCroppedImage,
 } from "./lib/image-cropper/image-cropper.js";
 export {
   CROP_HANDLES,

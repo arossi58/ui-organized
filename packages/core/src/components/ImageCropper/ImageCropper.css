@@ -1,44 +1,97 @@
 /* ─── ImageCropper ────────────────────────────────────────────────────────────
-   A crop box over an image. zag owns every position and size here — the crop
-   rect, the image transform and each handle's placement are written inline —
-   so this file only supplies color, the viewport's height and the handles'
-   hit areas.
+   A crop box over an image. zag owns every position and size inside the
+   viewport — the crop rect, the image transform and each handle's placement
+   are written inline — so this file supplies color, the viewport's size and
+   the handles' hit areas.
 
    `--cropper-viewport` is local geometry in the same category as
-   `--calendar-cell`: the viewport's height is aspect-driven, not a themeable
-   dimension. It is still sourced from the token scale. */
+   `--calendar-cell`: the viewport's greatest height is aspect-driven, not a
+   themeable dimension. It is still sourced from the token scale. */
 
-.image-cropper--sm .image-cropper__viewport {
+.image-cropper--sm {
   --cropper-viewport: var(--dimension-05, 200px);
 }
 
-.image-cropper--md .image-cropper__viewport {
+.image-cropper--md {
   --cropper-viewport: var(--dimension-07, 280px);
 }
 
-.image-cropper--lg .image-cropper__viewport {
+.image-cropper--lg {
   --cropper-viewport: var(--dimension-09, 360px);
 }
 
+/* ─── Viewport ────────────────────────────────────────────────────────────────
+   The viewport takes the picture's shape, so the picture is shown whole
+   (#310): as tall as the size allows, or as wide as the field, whichever runs
+   out first, and centred in the width it leaves.
+
+   It has to. zag assumes the image exactly fills the viewport at zoom 1 — its
+   pan and zoom bounds, the crop's bounds and the export to natural pixels are
+   all read off the viewport's box — so the box has the picture's ratio and the
+   image fills it. A picture smaller than the box is scaled up to it: the crop
+   needs room for its handles and its 40px minimum, and the export still reads
+   the picture's own pixels.
+
+   `--image-cropper-ratio` is the picture's width over its height, written by
+   the libraries the moment it loads, before zag measures (`trackImageCropperFit`
+   in core says why it cannot wait for a render). The width is a length capped
+   by `max-width` rather than a `min()` with a percentage, so a cropper in a
+   shrink-to-fit box still asks for the picture's width. */
+
 .image-cropper__viewport {
   position: relative;
-  width: 100%;
-  height: var(--cropper-viewport);
+  width: calc(var(--cropper-viewport) * var(--image-cropper-ratio));
+  max-width: 100%;
+  aspect-ratio: var(--image-cropper-ratio);
+  margin-inline: auto;
   overflow: hidden;
   border-radius: var(--radius-interactive);
   /* The curtain behind the image is what makes the crop box read as a cutout
-     rather than a border. */
+     rather than a border, and what shows past the picture zoomed out below 1. */
   background-color: var(--color-surface-curtain);
   touch-action: none;
   user-select: none;
 }
 
+/* Out of flow, so only the ratio sizes the viewport. */
 .image-cropper__image {
+  position: absolute;
+  inset: 0;
   display: block;
+  width: 100%;
+  height: 100%;
   max-width: none;
   /* Dragging the browser's own image ghost would fight the crop interaction. */
   -webkit-user-drag: none;
   user-select: none;
+}
+
+/* ─── Before the picture loads ────────────────────────────────────────────────
+   Until zag has the picture (`data-ready` on the image) there is no shape to
+   give the viewport, so it is left out of the layout, where zag finds a box of
+   no size and declines to measure it. That is the point: a box it measured
+   before the picture arrived would have the wrong shape, and zag rescales the
+   crop by each axis separately when its viewport changes shape, which is how a
+   crop shrank for good (#316). The crop is laid out once, against the box the
+   picture keeps.
+
+   This placeholder holds the place meanwhile, the full width at the size's
+   height, so a picture that is still loading, or never does, leaves the field
+   its size. It is the root's first box, so the label is moved ahead of it. */
+
+.image-cropper:not(:has(.image-cropper__image[data-ready])) .image-cropper__viewport {
+  display: none;
+}
+
+.image-cropper:not(:has(.image-cropper__image[data-ready]))::before {
+  content: "";
+  height: var(--cropper-viewport);
+  border-radius: var(--radius-interactive);
+  background-color: var(--color-surface-curtain);
+}
+
+.image-cropper > .field__label {
+  order: -1;
 }
 
 /* ─── Selection ───────────────────────────────────────────────────────────────

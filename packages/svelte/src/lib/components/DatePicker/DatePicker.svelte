@@ -6,14 +6,22 @@
   about `@internationalized/date`.
 -->
 <script lang="ts">
-  import { DatePicker as ArkDatePicker, Portal, parseDate } from "@ark-ui/svelte";
+  import {
+    DatePicker as ArkDatePicker,
+    Portal,
+    parseDate,
+    type useDatePickerContext,
+  } from "@ark-ui/svelte";
   import { clsx } from "clsx";
   import { CONTROL_ICON_SIZE, dateFormValues, datePickerStyles } from "@ui-organized/core";
   import Icon from "../Icon/Icon.svelte";
   import FieldError from "../FieldError/FieldError.svelte";
+  import DatePickerField from "./DatePickerField.svelte";
   import type { DatePickerProps } from "./DatePicker.types.js";
   // The shared field chrome, ahead of this component's own sheet, which may override it.
   import "@ui-organized/core/components/Field/Field.css";
+  // Multiple mode's dates are tags, ahead of the sheet that sizes them in the field.
+  import "@ui-organized/core/components/Tag/Tag.css";
   import "@ui-organized/core/components/DatePicker/DatePicker.css";
   import { glyph } from "../../icons/glyph.js";
   import { untrack } from "svelte";
@@ -66,6 +74,20 @@
     },
   );
 
+  const multiple = $derived(selectionMode === "multiple");
+  // Passed to the machine so the parts' ids, zag's own pattern, can be named
+  // here: multiple mode's field is labelled by the label and its dates.
+  const machineId = $props.id();
+  const triggerId = `datepicker:${machineId}:trigger`;
+
+  type DatePickerApi = ReturnType<ReturnType<typeof useDatePickerContext>>;
+  /**
+   * The months on show, first to last: what each day table draws. `getOffset`
+   * of none is the visible range itself, so the first month needs no case.
+   */
+  const visibleMonths = (api: DatePickerApi) =>
+    Array.from({ length: api.numOfMonths }, (_, months) => api.getOffset({ months }));
+
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
   const iconSize = $derived(CONTROL_ICON_SIZE[size]);
@@ -79,6 +101,7 @@
 
 <ArkDatePicker.Root
   bind:ref={resetRoot}
+  id={machineId}
   class={clsx(datePickerStyles({ size, variant }), className)}
   value={parsedValue}
   defaultValue={parsedDefault}
@@ -103,21 +126,36 @@
   positioning={{ placement: "bottom-start", gutter: 4 }}
 >
   {#if label}
-    <ArkDatePicker.Label class="field__label">
+    <!-- In multiple mode there is no input to point at: the field is the trigger. -->
+    <ArkDatePicker.Label class="field__label" {...multiple ? { for: triggerId } : {}}>
       {label}
       {#if required}<span class="field__required" aria-hidden="true"></span>{/if}
     </ArkDatePicker.Label>
   {/if}
 
-  <ArkDatePicker.Control class="date-picker__control">
-    <ArkDatePicker.Input class="date-picker__input" index={0} />
-    {#if selectionMode === "range"}
-      <ArkDatePicker.Input class="date-picker__input" index={1} />
-    {/if}
-    <ArkDatePicker.Trigger class="date-picker__trigger">
-      <Icon name={glyph("calendar")} size={iconSize} />
-    </ArkDatePicker.Trigger>
-  </ArkDatePicker.Control>
+  {#if multiple}
+    <ArkDatePicker.Control class="date-picker__control date-picker__box">
+      <DatePickerField
+        {machineId}
+        hasLabel={!!label}
+        {iconSize}
+        interactive={!disabled && !readOnly}
+        name={formValue === "data" ? undefined : name}
+        {required}
+        {disabled}
+      />
+    </ArkDatePicker.Control>
+  {:else}
+    <ArkDatePicker.Control class="date-picker__control">
+      <ArkDatePicker.Input class="date-picker__input" index={0} />
+      {#if selectionMode === "range"}
+        <ArkDatePicker.Input class="date-picker__input" index={1} />
+      {/if}
+      <ArkDatePicker.Trigger class="date-picker__trigger">
+        <Icon name={glyph("calendar")} size={iconSize} />
+      </ArkDatePicker.Trigger>
+    </ArkDatePicker.Control>
+  {/if}
 
   <!-- The inputs keep `required`; the ISO dates go in entries of their own. -->
   {#if formValue === "data" && name}
@@ -153,69 +191,80 @@
                 </ArkDatePicker.NextTrigger>
               </ArkDatePicker.ViewControl>
 
-              <ArkDatePicker.Table class="date-picker__table">
-                <ArkDatePicker.TableHead>
-                  <ArkDatePicker.TableRow>
-                    {#each api().weekDays as day (day.long)}
-                      <ArkDatePicker.TableHeader
-                        class="date-picker__weekday"
-                        aria-label={day.long}
-                      >
-                        {day.narrow}
-                      </ArkDatePicker.TableHeader>
-                    {/each}
-                  </ArkDatePicker.TableRow>
-                </ArkDatePicker.TableHead>
-                <ArkDatePicker.TableBody>
-                  {#each api().weeks as week, weekIndex (weekIndex)}
-                    <ArkDatePicker.TableRow>
-                      {#each week as day, dayIndex (dayIndex)}
-                        <!--
-                          The cell props are spread here rather than left to
-                          `TableCell`, which drops them in @ark-ui/svelte 5.24.0.
-                          Its `date-picker-table-cell.svelte` builds them with
-                          `$derived(() => …)` where every sibling wrapper uses
-                          `$derived.by(() => …)`, so what reaches `mergeProps` is
-                          the thunk rather than the object — and a function has
-                          no own enumerable keys, so the merge contributes
-                          nothing. The `<td>` came out with a class and literally
-                          nothing else: no `role="gridcell"`, no `aria-selected`,
-                          no `data-value`, so the grid was not a grid to a screen
-                          reader. Ark React and Ark Vue both call the same
-                          `getDayTableCellProps`, so this restores what they emit
-                          rather than inventing anything; when Ark Svelte fixes
-                          it, `mergeProps` will merge two identical objects and
-                          this spread can go.
-                        -->
-                        <ArkDatePicker.TableCell
-                          value={day}
-                          class="date-picker__cell"
-                          {...api().getDayTableCellProps({ value: day })}
-                        >
-                          <!--
-                            And a `<div>`, because @ark-ui/svelte's
-                            `TableCellTrigger` renders `<Ark as="button">` where
-                            Ark React and Ark Vue render `ark.div`. zag puts
-                            `role="button"` on it either way, so the semantics
-                            are the wrapper's choice — but the shared
-                            `.date-picker__day` rule sets no border, background,
-                            padding or appearance, having been written for a
-                            div. On a real `<button>` the UA styles win: every
-                            day cell rendered with a 2px outset border on
-                            #efefef. Same markup as the other two libraries is
-                            also the only way one stylesheet can style all three.
-                          -->
-                          <ArkDatePicker.TableCellTrigger>
-                            {#snippet asChild(props)}
-                              <div {...props({ class: "date-picker__day" })}>{day.day}</div>
-                            {/snippet}
-                          </ArkDatePicker.TableCellTrigger>
-                        </ArkDatePicker.TableCell>
+              <!--
+                One table per month on show (numOfMonths). Each is the
+                machine's own getOffset from the first, with that month's range
+                for its cells, and named after its month: zag names every table
+                after the whole range.
+              -->
+              <div class="date-picker__months">
+                {#each visibleMonths(api()) as month, monthIndex (monthIndex)}
+                  <ArkDatePicker.Table class="date-picker__table" aria-label={month.visibleRangeText.start}>
+                    <ArkDatePicker.TableHead>
+                      <ArkDatePicker.TableRow>
+                        {#each api().weekDays as day (day.long)}
+                          <ArkDatePicker.TableHeader
+                            class="date-picker__weekday"
+                            aria-label={day.long}
+                          >
+                            {day.narrow}
+                          </ArkDatePicker.TableHeader>
+                        {/each}
+                      </ArkDatePicker.TableRow>
+                    </ArkDatePicker.TableHead>
+                    <ArkDatePicker.TableBody>
+                      {#each month.weeks as week, weekIndex (weekIndex)}
+                        <ArkDatePicker.TableRow>
+                          {#each week as day, dayIndex (dayIndex)}
+                            <!--
+                              The cell props are spread here rather than left to
+                              `TableCell`, which drops them in @ark-ui/svelte 5.24.0.
+                              Its `date-picker-table-cell.svelte` builds them with
+                              `$derived(() => …)` where every sibling wrapper uses
+                              `$derived.by(() => …)`, so what reaches `mergeProps` is
+                              the thunk rather than the object — and a function has
+                              no own enumerable keys, so the merge contributes
+                              nothing. The `<td>` came out with a class and literally
+                              nothing else: no `role="gridcell"`, no `aria-selected`,
+                              no `data-value`, so the grid was not a grid to a screen
+                              reader. Ark React and Ark Vue both call the same
+                              `getDayTableCellProps`, so this restores what they emit
+                              rather than inventing anything; when Ark Svelte fixes
+                              it, `mergeProps` will merge two identical objects and
+                              this spread can go.
+                            -->
+                            <ArkDatePicker.TableCell
+                              value={day}
+                              visibleRange={month.visibleRange}
+                              class="date-picker__cell"
+                              {...api().getDayTableCellProps({ value: day, visibleRange: month.visibleRange })}
+                            >
+                              <!--
+                                And a `<div>`, because @ark-ui/svelte's
+                                `TableCellTrigger` renders `<Ark as="button">` where
+                                Ark React and Ark Vue render `ark.div`. zag puts
+                                `role="button"` on it either way, so the semantics
+                                are the wrapper's choice — but the shared
+                                `.date-picker__day` rule sets no border, background,
+                                padding or appearance, having been written for a
+                                div. On a real `<button>` the UA styles win: every
+                                day cell rendered with a 2px outset border on
+                                #efefef. Same markup as the other two libraries is
+                                also the only way one stylesheet can style all three.
+                              -->
+                              <ArkDatePicker.TableCellTrigger>
+                                {#snippet asChild(props)}
+                                  <div {...props({ class: "date-picker__day" })}>{day.day}</div>
+                                {/snippet}
+                              </ArkDatePicker.TableCellTrigger>
+                            </ArkDatePicker.TableCell>
+                          {/each}
+                        </ArkDatePicker.TableRow>
                       {/each}
-                    </ArkDatePicker.TableRow>
-                  {/each}
-                </ArkDatePicker.TableBody>
-              </ArkDatePicker.Table>
+                    </ArkDatePicker.TableBody>
+                  </ArkDatePicker.Table>
+                {/each}
+              </div>
             {/snippet}
           </ArkDatePicker.Context>
         </ArkDatePicker.View>

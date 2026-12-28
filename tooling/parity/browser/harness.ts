@@ -20,7 +20,29 @@ export function caseFromUrl(): HarnessCase {
   if (!component) throw new Error("parity harness: ?component= is required");
   const raw = params.get("props");
   const dir = params.get("dir") === "rtl" ? "rtl" : "ltr";
-  return { component, props: raw ? JSON.parse(raw) : {}, dir };
+  return { component, props: withRecorders(raw ? JSON.parse(raw) : {}), dir };
+}
+
+/**
+ * Props arrive as JSON, which has no functions, so a callback is asked for by
+ * marker: each top-level `RECORD` (scenarios/scenario.ts) becomes a function
+ * that appends what it was called with to `window.__parityCalls[name]`. For a
+ * spec that has to know what a component *reported*, which the DOM does not
+ * show: ImageCropper's zoom reaches the page only through `onZoomChange`.
+ *
+ * A scenario that records must not also `copyProps`: a function cannot be
+ * cloned.
+ */
+function withRecorders(props: Record<string, unknown>): Record<string, unknown> {
+  const parity = window as ParityWindow;
+  for (const [name, value] of Object.entries(props)) {
+    if (!value || typeof value !== "object" || !("$record" in value)) continue;
+    props[name] = (...args: unknown[]) => {
+      const calls = (parity.__parityCalls ??= {});
+      (calls[name] ??= []).push(args.length === 1 ? args[0] : args);
+    };
+  }
+  return props;
 }
 
 /**
@@ -70,7 +92,9 @@ export function registerSettle(settle: () => Promise<unknown>): void {
 
 /**
  * How a page hands its mounted fixture the props again, as deep copies,
- * without remounting it: a `copyProps` step (see scenario.ts).
+ * without remounting it: a `copyProps` step (see scenario.ts). And how a spec
+ * changes some of them, through the same path: `__paritySetProps(patch)`, for
+ * what a page does to a mounted component, like ImageCropper given a new `src`.
  *
  * A refetch, or a parent rebuilding its arrays, gives a component equal data
  * in new objects. Each library updates what it already rendered in its own
@@ -88,13 +112,21 @@ export function registerCopyProps(
     current = structuredClone(current);
     await resupply(current);
   };
+  (window as ParityWindow).__paritySetProps = async (patch) => {
+    current = { ...current, ...patch };
+    await resupply(current);
+  };
 }
 
 export interface ParityWindow extends Window {
   __paritySettle?: () => Promise<unknown>;
   __parityCopyProps?: () => Promise<void>;
+  /** Render the fixture again with these props changed; see `registerCopyProps`. */
+  __paritySetProps?: (patch: Record<string, unknown>) => Promise<void>;
   /** How many times the form wrapper's submit went through; see `wrapInForm`. */
   __paritySubmits?: number;
+  /** What each recorded callback prop was called with; see `RECORD`. */
+  __parityCalls?: Record<string, unknown[]>;
 }
 
 export function mountPoint(): HTMLElement {

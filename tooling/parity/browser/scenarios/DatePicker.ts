@@ -13,6 +13,20 @@ import { part, type BrowserScenario, type FormScenario } from "./scenario.js";
  */
 
 const p = (name: string) => part("date-picker", name);
+/** A day in its own month's table, not the copy filling a neighbour's week. */
+const own = (iso: string) =>
+  `${p("table-cell-trigger")}[data-value="${iso}"]:not([data-outside-range])`;
+
+/** The example in #312: a range in March, bounds that end in April. */
+const TWO_MONTHS = {
+  label: "Stay",
+  selectionMode: "range",
+  numOfMonths: 2,
+  defaultValue: ["2026-03-10", "2026-03-13"],
+  min: "2026-03-05",
+  max: "2026-04-20",
+};
+const SEVERAL = ["2026-03-14", "2026-03-20"];
 
 /**
  * Everything inside the popup except the `view` wrapper's own attributes.
@@ -33,9 +47,13 @@ const p = (name: string) => part("date-picker", name);
  * The view trigger was left out too while the libraries ran different zag
  * minors (1.41 asked `translations.viewTrigger(view)`, 1.43 added the next
  * view). They all run one machine now, so it is compared like the rest.
+ *
+ * The tables are compared by the wrapper that holds them, one per month on
+ * show (`numOfMonths`, #312): a region is its selector's first match, so
+ * `table` alone would compare the first month and never the second.
  */
 const POPUP = [
-  p("table"),
+  ".date-picker__months",
   p("range-text"),
   p("view-trigger"),
   p("prev-trigger"),
@@ -167,6 +185,140 @@ const scenarios: BrowserScenario[] = [
     regions: [...POPUP, "#mount"],
     stylesheets: ["DatePicker/DatePicker.css"],
   },
+  /**
+   * Two months, side by side (#312). Ark counted the second as on show while
+   * the component drew one table, so a range could never reach April's days.
+   * The issue's own example: with `min` and `max` in the two months, both nav
+   * buttons are disabled, and each table is named after its own month.
+   */
+  {
+    component: "DatePicker",
+    name: "two months: range open",
+    props: TWO_MONTHS,
+    steps: [
+      { do: "click", target: p("trigger") },
+      { do: "wait", target: `${p("content")}[data-state="open"]` },
+    ],
+    regions: [...POPUP, "#mount"],
+    stylesheets: ["DatePicker/DatePicker.css"],
+  },
+  /**
+   * The issue's complaint itself: a range begun in March, ended on 2 April,
+   * and reopened to show the range across both tables. Each day is clicked in
+   * its own month's table: 2 April also fills March's last week, outside its
+   * range and so never pickable there.
+   */
+  {
+    component: "DatePicker",
+    name: "two months: a range to 2 April picked, then reopened",
+    props: TWO_MONTHS,
+    steps: [
+      { do: "click", target: p("trigger") },
+      { do: "wait", target: `${p("content")}[data-state="open"]` },
+      { do: "wait", target: `${p("range-text")}:text-is("March 2026 - April 2026")` },
+      { do: "click", target: own("2026-03-20") },
+      { do: "wait", target: `${own("2026-03-20")}[data-selected]` },
+      { do: "click", target: own("2026-04-02") },
+      { do: "wait", target: `${p("trigger")}[data-state="closed"]` },
+      { do: "click", target: p("trigger") },
+      { do: "wait", target: `${own("2026-04-02")}[data-in-range]` },
+    ],
+    regions: [...POPUP, "#mount"],
+    stylesheets: ["DatePicker/DatePicker.css"],
+  },
+  /**
+   * The arrows cross from one month's table into the next, and back, without
+   * paging: only April's own 1 April takes focus, not the copy in March's
+   * last week. Then End and Home go to the last and first day on show, and
+   * PageDown moves a month, which pages, since May is not on show.
+   */
+  {
+    component: "DatePicker",
+    name: "two months: focus crosses between them",
+    props: { label: "Date", numOfMonths: 2, defaultValue: ["2026-03-31"] },
+    steps: [
+      { do: "click", target: p("trigger") },
+      { do: "awaitFocus", target: own("2026-03-31") },
+      { do: "press", key: "ArrowRight" },
+      { do: "awaitFocus", target: own("2026-04-01") },
+      { do: "press", key: "ArrowUp" },
+      { do: "awaitFocus", target: own("2026-03-25") },
+      { do: "press", key: "End" },
+      { do: "awaitFocus", target: own("2026-04-30") },
+      { do: "press", key: "PageDown" },
+      { do: "wait", target: `${p("range-text")}:text-is("May 2026 - June 2026")` },
+    ],
+    regions: POPUP,
+  },
+  /**
+   * Multiple mode's field (#313): each date a tag, where the field had shown
+   * the first alone. The trigger is the field, under the tags, and holds the
+   * dates as text for its accessible name.
+   */
+  {
+    component: "DatePicker",
+    name: "multiple: dates as tags",
+    props: { label: "Dates", selectionMode: "multiple", defaultValue: SEVERAL },
+    steps: [],
+    regions: ["#mount"],
+    stylesheets: ["DatePicker/DatePicker.css"],
+  },
+  {
+    component: "DatePicker",
+    name: "multiple: no dates",
+    props: { label: "Dates", selectionMode: "multiple" },
+    steps: [],
+    regions: ["#mount"],
+  },
+  {
+    component: "DatePicker",
+    name: "multiple: read-only, no remove buttons",
+    props: { label: "Dates", selectionMode: "multiple", defaultValue: SEVERAL, readOnly: true },
+    steps: [],
+    regions: ["#mount"],
+  },
+  /**
+   * The box's error border reads the control's `data-invalid`, which zag puts
+   * on the label too. Angular marked neither until this scenario compared them.
+   */
+  {
+    component: "DatePicker",
+    name: "multiple: invalid",
+    props: {
+      label: "Dates",
+      selectionMode: "multiple",
+      defaultValue: SEVERAL,
+      error: "Pick fewer dates",
+    },
+    steps: [],
+    regions: ["#mount"],
+  },
+  {
+    component: "DatePicker",
+    name: "multiple: a tag removed",
+    props: { label: "Dates", selectionMode: "multiple", defaultValue: SEVERAL },
+    steps: [
+      { do: "click", target: '[aria-label="Remove 03/14/2026"]' },
+      { do: "wait", target: `.date-picker__value:text-is("03/20/2026")` },
+    ],
+    regions: ["#mount"],
+  },
+  /**
+   * Picked from the calendar, the field gains a tag. Opened from the field
+   * itself, which is the trigger.
+   */
+  {
+    component: "DatePicker",
+    name: "multiple: a day picked from the field",
+    props: { label: "Dates", selectionMode: "multiple", defaultValue: SEVERAL },
+    steps: [
+      { do: "click", target: ".date-picker__field" },
+      { do: "wait", target: `${p("content")}[data-state="open"]` },
+      { do: "click", target: own("2026-03-27") },
+      { do: "wait", target: `${own("2026-03-27")}[data-selected]` },
+    ],
+    regions: [...POPUP, "#mount"],
+  },
 ];
 
 export default scenarios;
@@ -235,6 +387,68 @@ export const forms: FormScenario[] = [
       entries: [
         ["when", "2026-03-14"],
         ["when", "2026-03-20"],
+      ],
+    },
+  },
+  // Multiple mode's field (#313) sends what it shows, every date in one entry,
+  // as a TagsInput joins its tags; a required, empty one is reported, and the
+  // browser's focus passes on to the field.
+  {
+    component: "DatePicker",
+    name: "several dates, as text",
+    props: {
+      name: "when",
+      label: "Dates",
+      locale: "en-US",
+      selectionMode: "multiple",
+      defaultValue: ["2026-03-14", "2026-03-20"],
+    },
+    steps: [],
+    expect: {
+      entries: [["when", "03/14/2026, 03/20/2026"]],
+      shows: [
+        { selector: ".date-picker__tags > [data-tag]", count: 2 },
+        { selector: ".date-picker__tags > [data-tag]", text: "03/14/2026" },
+        { selector: ".date-picker__value", text: "03/14/2026, 03/20/2026" },
+      ],
+    },
+  },
+  {
+    component: "DatePicker",
+    name: "multiple, required and empty, submitted",
+    props: {
+      name: "when",
+      label: "Dates",
+      locale: "en-US",
+      selectionMode: "multiple",
+      required: true,
+    },
+    steps: [{ do: "submit" }],
+    expect: {
+      entries: [["when", ""]],
+      valid: false,
+      submitted: 0,
+      reportable: true,
+      focus: "button[data-part=trigger]",
+    },
+  },
+  {
+    component: "DatePicker",
+    name: "multiple: a tag removed, then reset",
+    props: {
+      name: "when",
+      label: "Dates",
+      locale: "en-US",
+      selectionMode: "multiple",
+      defaultValue: ["2026-03-14", "2026-03-20"],
+    },
+    steps: [{ do: "click", target: '[aria-label="Remove 03/14/2026"]' }, { do: "reset" }],
+    expect: {
+      entries: [["when", "03/14/2026, 03/20/2026"]],
+      shows: [
+        { selector: ".date-picker__tags > [data-tag]", count: 2 },
+        { selector: ".date-picker__tags > [data-tag]", text: "03/14/2026" },
+        { selector: ".date-picker__value", text: "03/14/2026, 03/20/2026" },
       ],
     },
   },

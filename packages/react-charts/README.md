@@ -79,6 +79,16 @@ const data = [
 The docs site has a page per chart. CHARTS.md in the repository explains how
 they are built.
 
+## Server Components (Next.js)
+
+Every JavaScript file in this package starts with `"use client"`, so a React
+Server Component, such as a page in the Next.js App Router, can render the
+charts directly. The props have to be serializable there: `data`, `series` and
+Intl options for `valueFormat` and `indexFormat` are fine, but a function, such
+as a formatter or `onViewChange`, can only be passed from a Client Component.
+See [Server Components in `@ui-organized/react`](../react#server-components-nextjs)
+for the rest.
+
 ## Token contract
 
 `token-contract.json` ships with this package, at

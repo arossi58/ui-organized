@@ -1,4 +1,5 @@
-import { ImageCropper } from "@ui-organized/react";
+import { useEffect, useRef, useState } from "react";
+import { ImageCropper, type GetCroppedImage, type ImageCropperArea } from "@ui-organized/react";
 import type { UsageExampleSet } from "./types";
 
 /* An inline SVG rather than a network image, so both halves render instantly
@@ -20,6 +21,47 @@ const SAMPLE =
   );
 
 const frame = { width: "100%" };
+
+/** The cropper and what it will save: the area, and the image drawn from it. */
+function CropperWithResult() {
+  const [area, setArea] = useState<ImageCropperArea | null>(null);
+  const [result, setResult] = useState<string | null>(null);
+  // Only the latest drawing lands, however quickly the reader changes the crop.
+  const latest = useRef(0);
+  const onAreaChange = (next: ImageCropperArea, getCroppedImage: GetCroppedImage) => {
+    setArea(next);
+    const id = ++latest.current;
+    void getCroppedImage({ output: "dataUrl" }).then((url) => {
+      if (id === latest.current) setResult(typeof url === "string" ? url : null);
+    });
+  };
+  useEffect(() => () => void ++latest.current, []);
+  return (
+    <div style={{ ...frame, display: "grid", gap: 12 }}>
+      <ImageCropper
+        src={SAMPLE}
+        alt="Abstract gradient"
+        label="Cover image"
+        size="sm"
+        aspectRatio={16 / 9}
+        onAreaChange={onAreaChange}
+      />
+      <div style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 54 }}>
+        {result && <img src={result} alt="The cropped cover" style={{ width: 96, height: 54 }} />}
+        {area && (
+          <span
+            style={{
+              color: "var(--color-content-secondary)",
+              fontSize: "var(--type-size-body-small)",
+            }}
+          >
+            {area.width} by {area.height} pixels, from {area.x}, {area.y}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export const imageCropperExamples: UsageExampleSet = {
   "match-shape": {
@@ -61,6 +103,23 @@ export const imageCropperExamples: UsageExampleSet = {
     Dont: () => (
       <div style={frame}>
         <ImageCropper src={SAMPLE} alt="Abstract gradient" label="Cover image" size="sm" />
+      </div>
+    ),
+  },
+
+  "show-result": {
+    layout: "padded",
+    Do: () => <CropperWithResult />,
+    // The reader frames the image but never sees what the saved crop will be.
+    Dont: () => (
+      <div style={frame}>
+        <ImageCropper
+          src={SAMPLE}
+          alt="Abstract gradient"
+          label="Cover image"
+          size="sm"
+          aspectRatio={16 / 9}
+        />
       </div>
     ),
   },

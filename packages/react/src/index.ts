@@ -485,6 +485,9 @@ export { ImageCropper } from "./components/ImageCropper/index.js";
 export type {
   ImageCropperProps,
   CropRect,
+  ImageCropperArea,
+  CroppedImageOptions,
+  GetCroppedImage,
   ImageCropperVariants,
 } from "./components/ImageCropper/index.js";
 
