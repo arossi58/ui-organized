@@ -20,7 +20,7 @@ import { defineConfig } from "tsup";
  * - `form-reset`: the form components' return to their starting value when
  *   their form is reset.
  * - `image-cropper`: the ImageCropper's viewport taking its picture's shape,
- *   and the zoom it reports.
+ *   the zoom it reports, and when it reports its area.
  *
  * `styles` exists only for its side effects: it imports every component
  * stylesheet in cascade order, so esbuild emits `dist/styles.css` as one

@@ -9,7 +9,11 @@ import { clsx } from "clsx";
 import { imageCropperStyles } from "@ui-organized/core";
 import { createZoomRounder, roundZoom } from "@ui-organized/core/image-cropper";
 import { definedOnly } from "../../props.js";
-import type { ImageCropperProps } from "./ImageCropper.types.js";
+import type {
+  GetCroppedImage,
+  ImageCropperArea,
+  ImageCropperProps,
+} from "./ImageCropper.types.js";
 import ImageCropperMachine from "./ImageCropperMachine.vue";
 // The shared field chrome, ahead of this component's own sheet, which may override it.
 import "@ui-organized/core/components/Field/Field.css";
@@ -31,6 +35,16 @@ const props = withDefaults(defineProps<ImageCropperProps>(), {
 });
 const emit = defineEmits<{
   cropChange: [crop: { x: number; y: number; width: number; height: number }];
+  /**
+   * The part of the picture the crop box holds, in the picture's own pixels,
+   * and `getCroppedImage` to draw it. Emitted once the picture has loaded and
+   * the box is laid out on it (again for a new `src`), then at the end of each
+   * change: when a drag, resize, pan or pinch ends, after each key press that
+   * moves, resizes, zooms or pans, once the wheel rests after zooming, and
+   * after a new `zoom` from the page. Only when the area changed; `cropChange`
+   * is the one that follows a drag as it moves.
+   */
+  areaChange: [area: ImageCropperArea, getCroppedImage: GetCroppedImage];
   "update:zoom": [zoom: number];
   zoomChange: [zoom: number];
 }>();
@@ -42,6 +56,9 @@ const roundZoomChange = createZoomRounder(props.zoom ?? props.defaultZoom ?? 1);
 // Where the zoom is, so the next picture's machine starts there. Not reactive:
 // it is read when a new machine renders, and a change re-renders nothing.
 const zoomNow = { current: props.zoom ?? props.defaultZoom ?? 1 };
+// The zoom last reported, so a controlled `zoom` handed back is told apart from
+// one the page chose (see ImageCropperMachine.vue).
+const echo: { current: number | undefined } = { current: undefined };
 
 const rootClass = computed(() =>
   clsx(
@@ -85,6 +102,9 @@ const machineProps = computed(() => ({
     zoomNow.current = roundZoom(details.zoom);
     const zoom = roundZoomChange(details.zoom);
     if (zoom === undefined) return;
+    // Only a zoom the page has not got yet can come back as an echo: the
+    // machine also reports a zoom the page set, once it has followed it.
+    if (zoom !== props.zoom) echo.current = zoom;
     emit("update:zoom", zoom);
     emit("zoomChange", zoom);
   },
@@ -98,6 +118,8 @@ const machineProps = computed(() => ({
     :options="machineProps"
     :start-zoom="zoomNow.current"
     :root-class="rootClass"
+    :echo="echo"
+    @area="(area, getCroppedImage) => emit('areaChange', area, getCroppedImage)"
   >
     <span v-if="label" class="field__label">{{ label }}</span>
 

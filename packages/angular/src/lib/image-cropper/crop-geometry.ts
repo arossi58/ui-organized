@@ -32,6 +32,10 @@
  * `computeViewportResize` are zag's rules for that, and the parity gate holds
  * them to React's numbers as it holds the crop.
  *
+ * And the way back: `computeCropArea` maps the crop to the picture's own
+ * pixels, as zag's `getCropData()` does, and `applyCropExportTransform` sets a
+ * canvas up to draw that part of the picture, as its `getCroppedImage()` does.
+ *
  * ── What is deliberately left out ───────────────────────────────────────────
  *
  * Rotation and flipping. The library's public `ImageCropper` exposes neither
@@ -890,4 +894,176 @@ export function computeViewportResize(options: {
   });
   const { x, y } = clampPoint(constrained, ZERO_POINT, getMaxBounds(constrained, next));
   return { x, y, width: constrained.width, height: constrained.height };
+}
+
+// ── The picture's own pixels ────────────────────────────────────────────────
+
+/**
+ * What maps the viewport back to the picture, as zag's `getCropExportParams`
+ * gathers it. `imageRect` is the image element's box inside the viewport, read
+ * from its offsets as zag reads it (whole pixels), and `naturalSize` the
+ * picture's own size.
+ */
+export interface CropExportParams {
+  crop: Rect;
+  zoom: number;
+  offset: Point;
+  rotation: number;
+  flip: { horizontal: boolean; vertical: boolean };
+  imageRect: Rect;
+  naturalSize: Size;
+}
+
+/** A 2D affine matrix, in canvas order: `a b c d e f`. */
+export interface Matrix {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  e: number;
+  f: number;
+}
+
+/** zag's `getImageTransform`: the image's zoom, rotation, flip and offset. */
+export function getImageTransform(params: CropExportParams): Matrix {
+  const { zoom, offset, rotation, flip } = params;
+  const theta = ((rotation % 360) * PI) / 180;
+  const safeZoom = zoom > 0 ? zoom : 1;
+  const scaleX = safeZoom * (flip.horizontal ? -1 : 1);
+  const scaleY = safeZoom * (flip.vertical ? -1 : 1);
+  return {
+    a: cos(theta) * scaleX,
+    b: sin(theta) * scaleX,
+    c: -sin(theta) * scaleY,
+    d: cos(theta) * scaleY,
+    e: offset.x,
+    f: offset.y,
+  };
+}
+
+/** zag's `getNaturalToViewportMatrix`: from the picture's pixels to the viewport's. */
+export function getNaturalToViewportMatrix(params: CropExportParams): Matrix {
+  const { imageRect, naturalSize } = params;
+  const transform = getImageTransform(params);
+  const imageWidth = imageRect.width > 0 ? imageRect.width : naturalSize.width || 1;
+  const imageHeight = imageRect.height > 0 ? imageRect.height : naturalSize.height || 1;
+  const naturalWidth = naturalSize.width || imageWidth;
+  const naturalHeight = naturalSize.height || imageHeight;
+  const scaleX = imageWidth / naturalWidth;
+  const scaleY = imageHeight / naturalHeight;
+  const a = transform.a * scaleX;
+  const b = transform.b * scaleX;
+  const c = transform.c * scaleY;
+  const d = transform.d * scaleY;
+  const centerX = imageRect.x + imageWidth / 2;
+  const centerY = imageRect.y + imageHeight / 2;
+  const naturalCenterX = naturalWidth / 2;
+  const naturalCenterY = naturalHeight / 2;
+  return {
+    a,
+    b,
+    c,
+    d,
+    e: centerX + transform.e - a * naturalCenterX - c * naturalCenterY,
+    f: centerY + transform.f - b * naturalCenterX - d * naturalCenterY,
+  };
+}
+
+const transformPoint = (matrix: Matrix, point: Point): Point => ({
+  x: matrix.a * point.x + matrix.c * point.y + matrix.e,
+  y: matrix.b * point.x + matrix.d * point.y + matrix.f,
+});
+
+function invertMatrix(matrix: Matrix): Matrix {
+  const determinant = matrix.a * matrix.d - matrix.b * matrix.c;
+  return {
+    a: matrix.d / determinant,
+    b: -matrix.b / determinant,
+    c: -matrix.c / determinant,
+    d: matrix.a / determinant,
+    e: (matrix.c * matrix.f - matrix.d * matrix.e) / determinant,
+    f: (matrix.b * matrix.e - matrix.a * matrix.f) / determinant,
+  };
+}
+
+/** zag's `getCropSourceRect`: the crop's corners mapped back to the picture, and the box around them. */
+export function getCropSourceRect(params: CropExportParams): Rect {
+  const { crop } = params;
+  const inverse = invertMatrix(getNaturalToViewportMatrix(params));
+  const points = [
+    { x: crop.x, y: crop.y },
+    { x: crop.x + crop.width, y: crop.y },
+    { x: crop.x + crop.width, y: crop.y + crop.height },
+    { x: crop.x, y: crop.y + crop.height },
+  ].map((point) => transformPoint(inverse, point));
+  let minX = points[0]!.x;
+  let maxX = points[0]!.x;
+  let minY = points[0]!.y;
+  let maxY = points[0]!.y;
+  for (const point of points) {
+    minX = min(minX, point.x);
+    maxX = max(maxX, point.x);
+    minY = min(minY, point.y);
+    maxY = max(maxY, point.y);
+  }
+  return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+}
+
+/** The area as zag's `getCropData()` gives it: the source rectangle, rounded to whole pixels. */
+export function computeCropArea(params: CropExportParams): Rect {
+  const rect = getCropSourceRect(params);
+  return {
+    x: round(rect.x),
+    y: round(rect.y),
+    width: round(rect.width),
+    height: round(rect.height),
+  };
+}
+
+/** zag's `getNaturalCropSize`: how big the crop is in the picture's pixels, at least 1 by 1. */
+export function getNaturalCropSize(params: CropExportParams): Size {
+  const { crop, zoom, imageRect, naturalSize } = params;
+  const safeZoom = zoom > 0 ? zoom : 1;
+  const imageWidth = imageRect.width > 0 ? imageRect.width : naturalSize.width || 1;
+  const imageHeight = imageRect.height > 0 ? imageRect.height : naturalSize.height || 1;
+  const scaleX = (naturalSize.width || imageWidth) / imageWidth / safeZoom;
+  const scaleY = (naturalSize.height || imageHeight) / imageHeight / safeZoom;
+  return {
+    width: max(1, round(crop.width * scaleX)),
+    height: max(1, round(crop.height * scaleY)),
+  };
+}
+
+/** zag's `getCropOutputSize`: the natural size, scaled down to fit `maxSize` if one is given. */
+export function getCropOutputSize(params: CropExportParams, maxSize?: Size): Size {
+  const size = getNaturalCropSize(params);
+  if (!maxSize) return size;
+  const scale = min(1, max(1, maxSize.width) / size.width, max(1, maxSize.height) / size.height);
+  return {
+    width: max(1, round(size.width * scale)),
+    height: max(1, round(size.height * scale)),
+  };
+}
+
+/**
+ * zag's `applyCropExportTransform`: sets a canvas of `outputSize` up so that
+ * drawing the picture at its origin draws the crop's part of it into the canvas.
+ */
+export function applyCropExportTransform(
+  ctx: { setTransform(a: number, b: number, c: number, d: number, e: number, f: number): void },
+  params: CropExportParams,
+  outputSize: Size,
+): void {
+  const { crop } = params;
+  const matrix = getNaturalToViewportMatrix(params);
+  const scaleX = outputSize.width / crop.width;
+  const scaleY = outputSize.height / crop.height;
+  ctx.setTransform(
+    matrix.a * scaleX,
+    matrix.b * scaleY,
+    matrix.c * scaleX,
+    matrix.d * scaleY,
+    (matrix.e - crop.x) * scaleX,
+    (matrix.f - crop.y) * scaleY,
+  );
 }

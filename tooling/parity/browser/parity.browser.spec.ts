@@ -1718,6 +1718,288 @@ if (inFilter("ImageCropper")) {
     }
     expectAsReact(seen);
   });
+
+  /**
+   * #311: `onAreaChange(area, getCroppedImage)`, the part of the picture the
+   * crop holds in the picture's own pixels, at the end of each change. Every
+   * library follows core's `trackImageCropperArea` for when, and React, Svelte
+   * and Vue read the area from zag's `getCropData()` where Angular works it out
+   * from its own state, so these hold the calls themselves to React's, call for
+   * call. The numbers written out are React's, over the 600 by 400 picture in
+   * its 420 by 280 box (a scale of 600 / 420).
+   */
+  const reportedAreas = (page: Page) =>
+    page.evaluate(() =>
+      ((window as ParityWindow).__parityCalls?.["onAreaChange"] ?? []).map(
+        (call) => (call as unknown[])[0],
+      ),
+    );
+
+  /** Each library's calls, and React's, the same. */
+  const expectAreasAsReact = (seen: Map<Framework, unknown[]>) => {
+    for (const [framework, areas] of seen) {
+      expect.soft(areas, `${framework}: the areas reported, as React's`).toEqual(seen.get("react"));
+    }
+  };
+
+  const area = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
+
+  test("ImageCropper reports the picture's area at the end of each change, in every library", async ({
+    page,
+  }) => {
+    const scenario = cropper("area reported", {
+      src: "/media/photo.svg",
+      onAreaChange: RECORD,
+    });
+    const seen = new Map<Framework, unknown[]>();
+    for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
+      await mountScenario(page, framework, scenario);
+      const reported = (n: number, what: string) =>
+        expect
+          .poll(async () => (await reportedAreas(page)).length, {
+            message: `${framework}: reported, ${what}`,
+          })
+          .toBe(n);
+      // Laid out on the loaded picture: the default crop, 80% of the box.
+      await reported(1, "loaded");
+
+      // Each key press, as its own area.
+      const selection = page.locator(part("image-cropper", "selection"));
+      await selection.focus();
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("ArrowRight");
+      await reported(3, "two key presses");
+
+      // A drag, once, when it ends.
+      const box = (await selection.boundingBox())!;
+      await page.mouse.move(box.x + 50, box.y + 50);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 80, box.y + 60, { steps: 4 });
+      await page.evaluate(() => new Promise((r) => setTimeout(r, 50)));
+      expect.soft((await reportedAreas(page)).length, `${framework}: reported mid-drag`).toBe(3);
+      await page.mouse.up();
+      await reported(4, "a drag");
+
+      // A resize from the west edge.
+      const handle = (await page
+        .locator(`${part("image-cropper", "handle")}[data-position="w"]`)
+        .boundingBox())!;
+      const grip = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
+      await page.mouse.move(grip.x, grip.y);
+      await page.mouse.down();
+      await page.mouse.move(grip.x + 40, grip.y, { steps: 4 });
+      await page.mouse.up();
+      await reported(5, "a resize");
+
+      // Two notches of the wheel, reported once it rests.
+      const viewport = (await page.locator(part("image-cropper", "viewport")).boundingBox())!;
+      await page.mouse.move(viewport.x + 30, viewport.y + 30);
+      await page.mouse.wheel(0, -100);
+      await page.mouse.wheel(0, -100);
+      await reported(6, "a wheel zoom");
+
+      // A pan, from a corner the crop leaves uncovered.
+      await page.mouse.move(viewport.x + 5, viewport.y + 5);
+      await page.mouse.down();
+      await page.mouse.move(viewport.x + 25, viewport.y + 15, { steps: 4 });
+      await page.mouse.up();
+      await reported(7, "a pan");
+
+      // A new picture, laid out afresh at the zoom the last one ended at.
+      await page.evaluate(
+        (src) => (window as ParityWindow).__paritySetProps?.({ src }),
+        picture(900, 300),
+      );
+      await reported(8, "a new picture");
+      seen.set(framework, await reportedAreas(page));
+    }
+    expect
+      .soft(seen.get("react"), "React's areas")
+      .toEqual([
+        area(60, 40, 480, 320),
+        area(61, 40, 480, 320),
+        area(63, 40, 480, 320),
+        area(106, 54, 480, 320),
+        area(163, 54, 423, 320),
+        area(143, 52, 352, 267),
+        area(136, 45, 352, 267),
+        area(150, 50, 600, 200),
+      ]);
+    expectAreasAsReact(seen);
+  });
+
+  test("ImageCropper reports a zoom the page set, and the picture moved under a fixed crop, in every library", async ({
+    page,
+  }) => {
+    const zoomed = cropper("area, zoom set by the page", {
+      src: "/media/photo.svg",
+      zoom: 1,
+      onAreaChange: RECORD,
+    });
+    const fixed = cropper("area, fixed crop", {
+      src: "/media/photo.svg",
+      fixedCropArea: true,
+      onAreaChange: RECORD,
+    });
+    const seen = new Map<Framework, unknown[]>();
+    for (const framework of ["react", ...comparedIn(zoomed)] as Framework[]) {
+      await mountScenario(page, framework, zoomed);
+      const count = async () => (await reportedAreas(page)).length;
+      await expect.poll(count).toBe(1);
+      await page.evaluate(() => (window as ParityWindow).__paritySetProps?.({ zoom: 2 }));
+      await expect.poll(count, { message: `${framework}: reported, zoom set` }).toBe(2);
+      // The same zoom again changes nothing, and reports nothing.
+      await page.evaluate(() => (window as ParityWindow).__paritySetProps?.({ zoom: 2 }));
+      await page.evaluate(() => new Promise((r) => setTimeout(r, 100)));
+      const areas = await reportedAreas(page);
+
+      await mountScenario(page, framework, fixed);
+      await expect.poll(count).toBe(1);
+      const selection = page.locator(part("image-cropper", "selection"));
+      await selection.focus();
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("Shift+ArrowLeft");
+      await expect.poll(count, { message: `${framework}: reported, arrows` }).toBe(3);
+      const box = (await selection.boundingBox())!;
+      await page.mouse.move(box.x + 50, box.y + 50);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 20, box.y + 50, { steps: 4 });
+      await page.mouse.up();
+      await expect.poll(count, { message: `${framework}: reported, dragged` }).toBe(4);
+      seen.set(framework, [...areas, ...(await reportedAreas(page))]);
+    }
+    expect.soft(seen.get("react"), "React's areas").toEqual([
+      area(60, 40, 480, 320),
+      // Zoom 2 about the crop's centre: half as much picture.
+      area(180, 120, 240, 160),
+      // The fixed crop is the box's full height, centred; the arrows and the
+      // drag move the picture under it.
+      area(100, 0, 400, 400),
+      area(99, 0, 400, 400),
+      area(113, 0, 400, 400),
+      area(156, 0, 400, 400),
+    ]);
+    expectAreasAsReact(seen);
+  });
+
+  test("ImageCropper reports a pinch when its fingers lift, in every library", async ({ page }) => {
+    const scenario = cropper("area, pinched", { src: "/media/photo.svg", onAreaChange: RECORD });
+    const touch = (type: string, points: [number, number][]) =>
+      page.evaluate(
+        ({ type, points }) => {
+          const viewport = document.querySelector(
+            '#mount [data-scope="image-cropper"][data-part="viewport"]',
+          )!;
+          const { left, top } = viewport.getBoundingClientRect();
+          const touches = points.map(
+            ([x, y], i) =>
+              new Touch({
+                identifier: i + 1,
+                target: viewport,
+                clientX: left + x,
+                clientY: top + y,
+              }),
+          );
+          viewport.dispatchEvent(
+            new TouchEvent(type, {
+              touches,
+              targetTouches: touches,
+              changedTouches: touches,
+              bubbles: true,
+              cancelable: true,
+            }),
+          );
+        },
+        { type, points },
+      );
+    const seen = new Map<Framework, unknown[]>();
+    for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
+      await mountScenario(page, framework, scenario);
+      const count = async () => (await reportedAreas(page)).length;
+      await expect.poll(count).toBe(1);
+      await touch("touchstart", [
+        [80, 100],
+        [120, 100],
+      ]);
+      await touch("touchmove", [
+        [70, 100],
+        [130, 100],
+      ]);
+      await touch("touchmove", [
+        [60, 90],
+        [120, 90],
+      ]);
+      await page.evaluate(() => new Promise((r) => setTimeout(r, 50)));
+      expect.soft(await count(), `${framework}: reported mid-pinch`).toBe(1);
+      await touch("touchend", []);
+      await expect.poll(count, { message: `${framework}: reported, lifted` }).toBe(2);
+      seen.set(framework, await reportedAreas(page));
+    }
+    expect
+      .soft(seen.get("react"), "React's areas")
+      .toEqual([area(60, 40, 480, 320), area(112, 103, 213, 142)]);
+    expectAreasAsReact(seen);
+  });
+
+  test("ImageCropper's getCroppedImage draws the area at its size, as React's does, in every library", async ({
+    page,
+  }) => {
+    const scenario = cropper("area, drawn", { src: "/media/photo.svg", onAreaChange: RECORD });
+    const drawn = new Map<Framework, string>();
+    for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
+      await mountScenario(page, framework, scenario);
+      // Zoomed and panned, so the drawing has the whole transform to undo.
+      const viewport = (await page.locator(part("image-cropper", "viewport")).boundingBox())!;
+      await page.mouse.move(viewport.x + 30, viewport.y + 30);
+      await page.mouse.wheel(0, -100);
+      await page.mouse.wheel(0, -100);
+      await expect.poll(async () => (await reportedAreas(page)).length).toBe(2);
+      await page.mouse.move(viewport.x + 5, viewport.y + 5);
+      await page.mouse.down();
+      await page.mouse.move(viewport.x + 25, viewport.y + 15, { steps: 4 });
+      await page.mouse.up();
+      await expect.poll(async () => (await reportedAreas(page)).length).toBe(3);
+      const result = await page.evaluate(async () => {
+        const calls = (window as ParityWindow).__parityCalls?.["onAreaChange"] ?? [];
+        const [area, getCroppedImage] = calls.at(-1) as [
+          { width: number; height: number },
+          (options?: Record<string, unknown>) => Promise<Blob | string | null>,
+        ];
+        const size = async (image: Blob | string | null) => {
+          if (image === null) return null;
+          if (typeof image === "string") {
+            const element = new Image();
+            element.src = image;
+            await element.decode();
+            return [element.naturalWidth, element.naturalHeight];
+          }
+          const bitmap = await createImageBitmap(image);
+          return [bitmap.width, bitmap.height, image.type];
+        };
+        const png = (await getCroppedImage({ output: "dataUrl" })) as string;
+        return {
+          area: [area.width, area.height],
+          blob: await size(await getCroppedImage()),
+          jpeg: await size(await getCroppedImage({ output: "dataUrl", type: "image/jpeg" })),
+          small: await size(await getCroppedImage({ maxSize: { width: 100, height: 100 } })),
+          png,
+        };
+      });
+      const [width, height] = result.area as [number, number];
+      expect
+        .soft(result.blob, `${framework}: the blob's size`)
+        .toEqual([width, height, "image/png"]);
+      expect.soft(result.jpeg, `${framework}: the JPEG's size`).toEqual([width, height]);
+      // Scaled down into 100 by 100, keeping its shape.
+      expect
+        .soft(result.small?.slice(0, 2), `${framework}: the image under maxSize`)
+        .toEqual([100, Math.round((100 * height) / width)]);
+      drawn.set(framework, result.png);
+    }
+    for (const [framework, png] of drawn) {
+      expect.soft(png === drawn.get("react"), `${framework}: the pixels, as React's`).toBe(true);
+    }
+  });
 }
 
 const rtl = (scenarios: BrowserScenario[], name: string): BrowserScenario => {

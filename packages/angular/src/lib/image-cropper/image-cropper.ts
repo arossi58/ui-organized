@@ -16,7 +16,12 @@ import {
   untracked,
 } from "@angular/core";
 import { imageCropperStyles, type ControlSize, type ImageCropperVariants } from "@ui-organized/core";
-import { IMAGE_CROPPER_RATIO, roundZoom } from "@ui-organized/core/image-cropper";
+import {
+  IMAGE_CROPPER_RATIO,
+  roundZoom,
+  trackImageCropperArea,
+  type ImageCropperAreaTracker,
+} from "@ui-organized/core/image-cropper";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { flushNow } from "../overlay/flush.js";
@@ -25,13 +30,16 @@ import {
   ZERO_POINT,
   addPoints,
   adjustCropAspectRatio,
+  applyCropExportTransform,
   clampOffset,
+  computeCropArea,
   computeInitialCrop,
   computeKeyboardCrop,
   computeMoveCrop,
   computeResizeCrop,
   computeViewportResize,
   computeZoom,
+  getCropOutputSize,
   getKeyboardMoveDelta,
   getMidpoint,
   getTouchDistance,
@@ -40,6 +48,7 @@ import {
   resolveCropAspectRatio,
   roundRect,
   subtractPoints,
+  type CropExportParams,
   type HandlePosition,
   type Point,
   type Rect,
@@ -50,6 +59,41 @@ import {
 export type ImageCropperSize = ControlSize;
 export type CropShape = NonNullable<ImageCropperVariants["cropShape"]>;
 export type CropRect = Rect;
+
+/**
+ * The part of the picture inside the crop box, in the picture's own pixels:
+ * `x` and `y` from its top-left corner, however it is zoomed or panned, rounded
+ * to whole pixels. What a server needs to crop the original file.
+ */
+export type ImageCropperArea = Rect;
+
+/** What `getCroppedImage` takes. Every option has a default. */
+export interface CroppedImageOptions {
+  /** The image's format, such as `"image/jpeg"`. Defaults to `"image/png"`. */
+  type?: string;
+  /** From 0 to 1, for a lossy `type` such as `"image/jpeg"`. Defaults to 1. */
+  quality?: number;
+  /**
+   * The largest the image may be. A bigger area is scaled down to fit, keeping
+   * its shape. Without it, the image is the area's own size.
+   */
+  maxSize?: Size;
+  /** `"blob"` for a `Blob`, or `"dataUrl"` for a data URL. Defaults to `"blob"`. */
+  output?: "blob" | "dataUrl";
+}
+
+/**
+ * Draws the part of the picture inside the crop box, as the box is when it is
+ * called. Resolves to `null` when the picture cannot be drawn: before it has
+ * loaded, or from another origin that does not allow it (CORS).
+ */
+export type GetCroppedImage = (options?: CroppedImageOptions) => Promise<Blob | string | null>;
+
+/** What `areaChange` hands back. */
+export interface ImageCropperAreaChange {
+  area: ImageCropperArea;
+  getCroppedImage: GetCroppedImage;
+}
 
 /** zag's crop bounds, none of which the library exposes as props. */
 const MIN_SIZE: Size = { width: 40, height: 40 };
@@ -143,6 +187,15 @@ const HANDLE_STYLES: Record<HandlePosition, string> = {
  * When the viewport changes size, a window narrowed say, the crop is scaled
  * with it and kept inside it (`computeViewportResize`). The pan is left as it
  * was, as zag leaves it.
+ *
+ * ── What the page is told ───────────────────────────────────────────────────
+ *
+ * `cropChange` follows the box on screen. `areaChange` says which part of the
+ * picture it holds, in the picture's own pixels, at the end of each change, by
+ * the rules in core's `trackImageCropperArea`, which the other three follow
+ * too. The area is zag's `getCropData()` worked out from this state
+ * (`computeCropArea`), and `getCroppedImage` draws it as zag's does, so the
+ * numbers and the image match React's.
  *
  * ── `fixedCropArea` disables, it does not remove ────────────────────────────
  *
@@ -291,6 +344,16 @@ export class UioImageCropper extends UioPart {
   readonly aspectRatio = input<number | undefined>(undefined);
   readonly cropShape = input<CropShape>("rectangle");
   readonly cropChange = output<CropRect>();
+  /**
+   * The part of the picture the crop box holds, in the picture's own pixels,
+   * and `getCroppedImage` to draw it. Emitted once the picture has loaded and
+   * the box is laid out on it (again for a new `src`), then at the end of each
+   * change: when a drag, resize, pan or pinch ends, after each key press that
+   * moves, resizes, zooms or pans, once the wheel rests after zooming, and
+   * after a new `zoom` from the page. Only when the area changed; `cropChange`
+   * is the one that follows a drag as it moves.
+   */
+  readonly areaChange = output<ImageCropperAreaChange>();
   /** Uncontrolled until something binds it — see `UioSwitch`. */
   readonly zoom = model(1);
   readonly zoomChange = output<number>();
@@ -452,6 +515,7 @@ export class UioImageCropper extends UioPart {
   private resize: ResizeObserver | null = null;
   private observed: Element | null = null;
   private destroyed = false;
+  private areaTracker: ImageCropperAreaTracker | null = null;
 
   constructor() {
     super();
@@ -482,6 +546,22 @@ export class UioImageCropper extends UioPart {
     // Added by hand rather than bound in the template, so they are not passive:
     // the wheel and a two-finger touch are the cropper's, not the page's.
     const destroyRef = inject(DestroyRef);
+    // And the area, reported by core's rules, as the other three report it.
+    // The state here is current as soon as it is set, so the default wait, a
+    // new task, is enough.
+    afterNextRender(() => {
+      if (this.destroyed) return;
+      const tracker = trackImageCropperArea(this.host.nativeElement, {
+        read: () => this.area(),
+        report: (area) =>
+          this.areaChange.emit({
+            area,
+            getCroppedImage: (options) => this.getCroppedImage(options),
+          }),
+      });
+      this.areaTracker = tracker;
+      destroyRef.onDestroy(() => tracker.stop());
+    });
     afterNextRender(() => {
       const viewport = this.viewportEl();
       if (!viewport) return;
@@ -600,6 +680,7 @@ export class UioImageCropper extends UioPart {
     }
     this.crop.set(crop);
     this.cropChange.emit(crop);
+    this.areaTracker?.cropMoved();
     flushNow(this.appRef);
   }
 
@@ -911,6 +992,87 @@ export class UioImageCropper extends UioPart {
     if (from === undefined || from === zoom) return;
     const next = computeZoom(this.zoomOptions({ zoom }, from));
     if (next) this.offset.set(next.offset);
+    this.areaTracker?.changed();
+  }
+
+  /** The image element's box inside the viewport, from its offsets, as zag's `getImageRect` reads it. */
+  private imageRect(): Rect | null {
+    const viewport = this.viewportEl();
+    const image = viewport?.querySelector<HTMLImageElement>('[data-part="image"]');
+    if (!viewport || !image) return null;
+    let x = 0;
+    let y = 0;
+    let current: Element | null = image;
+    while (current instanceof HTMLElement && current !== viewport) {
+      x += current.offsetLeft;
+      y += current.offsetTop;
+      current = current.offsetParent;
+    }
+    if (current !== viewport) return null;
+    return { x, y, width: image.offsetWidth, height: image.offsetHeight };
+  }
+
+  /** zag's `getCropExportParams`, for this cropper as it stands. */
+  private exportParams(): CropExportParams {
+    const viewportRect = this.viewportRect();
+    const naturalSize = this.naturalSize();
+    const measured = this.imageRect();
+    const imageRect =
+      measured && isVisibleRect(measured)
+        ? measured
+        : {
+            x: 0,
+            y: 0,
+            width: viewportRect.width || naturalSize.width || 1,
+            height: viewportRect.height || naturalSize.height || 1,
+          };
+    return {
+      crop: this.crop(),
+      zoom: this.resolvedZoom(),
+      offset: this.offset(),
+      rotation: 0,
+      flip: { horizontal: false, vertical: false },
+      imageRect,
+      naturalSize,
+    };
+  }
+
+  /** zag's `getCropData()`, once there is a picture and a crop on it. */
+  private area(): ImageCropperArea | null {
+    if (!isVisibleRect(this.naturalSize()) || !isVisibleRect(this.crop())) return null;
+    return computeCropArea(this.exportParams());
+  }
+
+  /**
+   * Draw the part of the picture inside the crop box, as zag's
+   * `getCroppedImage()` does: at the area's own size, or scaled down into
+   * `maxSize`. Resolves to `null` before the picture has loaded, or when the
+   * browser will not draw it (a picture from another origin without CORS).
+   */
+  async getCroppedImage(options: CroppedImageOptions = {}): Promise<Blob | string | null> {
+    const { type = "image/png", quality = 1, output = "blob" } = options;
+    if (!isVisibleRect(this.naturalSize())) return null;
+    const image = this.viewportEl()?.querySelector<HTMLImageElement>('[data-part="image"]');
+    if (!image?.complete) return null;
+    const params = this.exportParams();
+    const size = getCropOutputSize(params, options.maxSize);
+    try {
+      const canvas = image.ownerDocument.createElement("canvas");
+      canvas.width = size.width;
+      canvas.height = size.height;
+      if (canvas.width !== size.width || canvas.height !== size.height) return null;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+      applyCropExportTransform(ctx, params, size);
+      ctx.drawImage(image, 0, 0);
+      if (output === "dataUrl") {
+        const url = canvas.toDataURL(type, quality);
+        return url === "data:," ? null : url;
+      }
+      return await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
+    } catch {
+      return null;
+    }
   }
 
   private zoomOptions(request: ZoomRequest, zoom: number) {

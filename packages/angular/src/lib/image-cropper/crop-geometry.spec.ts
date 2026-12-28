@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
 import {
   adjustCropAspectRatio,
+  applyCropExportTransform,
   clampOffset,
+  computeCropArea,
   computeDefaultCropDimensions,
   computeInitialCrop,
   computeKeyboardCrop,
@@ -9,12 +11,15 @@ import {
   computeResizeCrop,
   computeViewportResize,
   computeZoom,
+  getCropOutputSize,
   getKeyboardMoveDelta,
   getMidpoint,
+  getNaturalCropSize,
   getTouchDistance,
   resolveCropAspectRatio,
   resolveSizeLimits,
   roundRect,
+  type CropExportParams,
   type Point,
   type Rect,
   type Size,
@@ -656,5 +661,88 @@ describe("adjustCropAspectRatio", () => {
         maxSize: MAX_SIZE,
       }),
     ).toBe(crop);
+  });
+});
+
+/**
+ * #311: the area in the picture's own pixels, and the drawing of it. The
+ * numbers are React's, read from zag's `getCropData()` over the parity
+ * fixture: a 600 by 400 picture in its 420 by 280 box, a scale of 600 / 420.
+ */
+describe("the crop in the picture's own pixels", () => {
+  const params = (over: Partial<CropExportParams> = {}): CropExportParams => ({
+    crop: { x: 42, y: 28, width: 336, height: 224 },
+    zoom: 1,
+    offset: { x: 0, y: 0 },
+    rotation: 0,
+    flip: { horizontal: false, vertical: false },
+    imageRect: { x: 0, y: 0, width: 420, height: 280 },
+    naturalSize: { width: 600, height: 400 },
+    ...over,
+  });
+
+  it("scales the default crop up to the picture", () => {
+    expect(computeCropArea(params())).toEqual({ x: 60, y: 40, width: 480, height: 320 });
+  });
+
+  it("rounds to whole pixels, as zag does", () => {
+    // One arrow press: a pixel of the box is 600 / 420 of the picture's.
+    expect(computeCropArea(params({ crop: { x: 43, y: 28, width: 336, height: 224 } }))).toEqual({
+      x: 61,
+      y: 40,
+      width: 480,
+      height: 320,
+    });
+  });
+
+  it("undoes the zoom about the box's centre and the pan", () => {
+    // Zoom 2 about the centre: half as much picture, about its middle.
+    expect(computeCropArea(params({ zoom: 2, offset: { x: 0, y: 0 } }))).toEqual({
+      x: 180,
+      y: 120,
+      width: 240,
+      height: 160,
+    });
+    // The picture moved 42 box pixels left under the same crop.
+    expect(computeCropArea(params({ zoom: 2, offset: { x: -42, y: 0 } }))).toEqual({
+      x: 210,
+      y: 120,
+      width: 240,
+      height: 160,
+    });
+  });
+
+  it("measures the output at the picture's pixels, at least one", () => {
+    expect(getNaturalCropSize(params())).toEqual({ width: 480, height: 320 });
+    expect(getNaturalCropSize(params({ crop: { x: 0, y: 0, width: 0.1, height: 0.1 } }))).toEqual({
+      width: 1,
+      height: 1,
+    });
+  });
+
+  it("scales the output down into maxSize, keeping its shape, and never up", () => {
+    expect(getCropOutputSize(params(), { width: 100, height: 100 })).toEqual({
+      width: 100,
+      height: 67,
+    });
+    expect(getCropOutputSize(params(), { width: 1000, height: 1000 })).toEqual({
+      width: 480,
+      height: 320,
+    });
+    expect(getCropOutputSize(params())).toEqual({ width: 480, height: 320 });
+  });
+
+  it("maps the crop's corner to the canvas's origin when it draws", () => {
+    const calls: number[][] = [];
+    const ctx = { setTransform: (...m: number[]) => calls.push(m) };
+    const zoomed = params({ zoom: 2, offset: { x: -42, y: 0 } });
+    applyCropExportTransform(ctx, zoomed, getCropOutputSize(zoomed));
+    expect(calls).toHaveLength(1);
+    const [a, b, c, d, e, f] = calls[0]!;
+    // The picture's (210, 120) lands on the canvas's (0, 0), at one to one.
+    expect(a! * 210 + c! * 120 + e!).toBeCloseTo(0);
+    expect(b! * 210 + d! * 120 + f!).toBeCloseTo(0);
+    expect(a).toBeCloseTo(1);
+    expect(d).toBeCloseTo(1);
   });
 });

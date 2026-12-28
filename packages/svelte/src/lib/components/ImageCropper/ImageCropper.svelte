@@ -9,6 +9,7 @@
   import "@ui-organized/core/components/Field/Field.css";
   import "@ui-organized/core/components/ImageCropper/ImageCropper.css";
   import { keptValue } from "../../internal/kept.svelte.js";
+  import ImageCropperAreaReporter from "./ImageCropperAreaReporter.svelte";
 
   /** Every corner and edge, in the order zag names them. */
   const HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
@@ -22,6 +23,7 @@
     aspectRatio,
     cropShape = "rectangle",
     onCropChange,
+    onAreaChange,
     zoom = $bindable(),
     defaultZoom,
     onZoomChange,
@@ -38,6 +40,11 @@
 
   // Every change goes through it, reported or not, so it knows the last zoom.
   const roundZoomChange = createZoomRounder(untrack(() => zoom ?? defaultZoom ?? 1));
+  // The zoom last reported, so the zoom handed back is told apart from one the
+  // page chose (see ImageCropperAreaReporter.svelte).
+  const echo: { current: number | undefined } = { current: undefined };
+  // The machine's crop changes, for the area's tracker (core's `cropMoved`).
+  const cropMoved = { current: () => {} };
 
   // The viewport takes the picture's shape, written as the picture loads and
   // before zag measures it (see core's trackImageCropperFit). Effects run
@@ -60,12 +67,17 @@
     {initialCrop}
     {aspectRatio}
     {cropShape}
-    onCropChange={onCropChange && ((details) => onCropChange(details.crop))}
+    onCropChange={(details) => {
+      cropMoved.current();
+      onCropChange?.(details.crop);
+    }}
     zoom={kept.current}
     {defaultZoom}
     onZoomChange={(details) => {
       const next = roundZoomChange(details.zoom);
       if (next === undefined) return;
+      // Only a zoom the page has not got yet can come back as an echo.
+      if (next !== kept.current) echo.current = next;
       kept.current = next;
       onZoomChange?.(next);
     }}
@@ -96,5 +108,12 @@
     </ArkImageCropper.Viewport>
 
     {#if helperText}<span class="field__description">{helperText}</span>{/if}
+    <ImageCropperAreaReporter
+      root={() => root}
+      zoom={() => kept.current}
+      {echo}
+      {cropMoved}
+      {onAreaChange}
+    />
   </ArkImageCropper.Root>
 {/key}

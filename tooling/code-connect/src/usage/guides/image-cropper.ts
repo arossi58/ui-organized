@@ -38,6 +38,11 @@ export const imageCropperUsage: UsageGuide = {
       do: "Say in `helperText` where the crop will be shown and at what shape.",
       dont: "Leave the reader guessing how the framed area will be used.",
     },
+    {
+      do: "Show the result beside the cropper, drawn from `onAreaChange`, so the reader sees what will be saved.",
+      dont: "Save the framed area without ever showing the image it produces.",
+      example: "show-result",
+    },
   ],
   accessibility: [
     "The crop box is one tab stop and moves with the arrow keys, so keyboard users can frame an image too.",
