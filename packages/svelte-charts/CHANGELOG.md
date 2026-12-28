@@ -1,5 +1,24 @@
 # @ui-organized/svelte-charts
 
+## 6.5.0
+
+### Minor Changes
+
+- 6d87231: Every package that renders against a token contract now ships it, as `@ui-organized/react` already did: `@ui-organized/<library>/token-contract.json` for the components, and `@ui-organized/<library>-charts`, `-blocks` and `-table` for the charts, blocks and data table. Each is the list of CSS custom properties a theme must define, generated from the stylesheets, so an app's own theme audit can check against the version it installed.
+
+  The charts' contract also lists, under `optional`, the 16 scale steps a theme may define (`--color-chart-seq-1…7`, `--color-chart-div-1…9`), each with the chart colour a chart mixes in its place.
+
+  A chart that mounts under a theme with no chart colours, such as one exported before the charts existed, now warns once: without `--color-chart-*` every series draws black, or not at all.
+
+  `@ui-organized/core/contract` exports `LIBRARIES` and `mirrorPaths`, which its generators use to write each copy.
+
+### Patch Changes
+
+- Updated dependencies [a773771]
+- Updated dependencies [8a19766]
+- Updated dependencies [6d87231]
+  - @ui-organized/charts-core@6.5.0
+
 ## 6.4.0
 
 ### Minor Changes

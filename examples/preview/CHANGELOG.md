@@ -1,5 +1,69 @@
 # @ui-organized/example-preview
 
+## 0.0.7
+
+### Patch Changes
+
+- Updated dependencies [1e509ba]
+- Updated dependencies [82e0756]
+- Updated dependencies [8fca685]
+- Updated dependencies [052122c]
+- Updated dependencies [9a55bd0]
+- Updated dependencies [0c66add]
+- Updated dependencies [0c8cadd]
+- Updated dependencies [8b20880]
+- Updated dependencies [8b20880]
+- Updated dependencies [ed91b27]
+- Updated dependencies [624db8c]
+- Updated dependencies [feb3e8c]
+- Updated dependencies [5146e0f]
+- Updated dependencies [d63d1c3]
+- Updated dependencies [147528c]
+- Updated dependencies [5146e0f]
+- Updated dependencies [5a38078]
+- Updated dependencies [1c4dcba]
+- Updated dependencies [99bc341]
+- Updated dependencies [99bc341]
+- Updated dependencies [99bc341]
+- Updated dependencies [99bc341]
+- Updated dependencies [a2e945d]
+- Updated dependencies [4d09f5b]
+- Updated dependencies [a2e945d]
+- Updated dependencies [b645660]
+- Updated dependencies [22fc7e1]
+- Updated dependencies [ce39f03]
+- Updated dependencies [ce39f03]
+- Updated dependencies [79f5c12]
+- Updated dependencies [1f6103c]
+- Updated dependencies [7526398]
+- Updated dependencies [5146e0f]
+- Updated dependencies [5146e0f]
+- Updated dependencies [5c86ca3]
+- Updated dependencies [2e4f1a9]
+- Updated dependencies [6c002f5]
+- Updated dependencies [1c2bf3b]
+- Updated dependencies [5146e0f]
+- Updated dependencies [8940775]
+- Updated dependencies [8b20880]
+- Updated dependencies [7bb6477]
+- Updated dependencies [4a9d21f]
+- Updated dependencies [1adc78f]
+- Updated dependencies [ea94742]
+- Updated dependencies [6d87231]
+- Updated dependencies [545c6e7]
+- Updated dependencies [0da9301]
+- Updated dependencies [35ebf83]
+- Updated dependencies [8b20880]
+- Updated dependencies [bcc8aab]
+- Updated dependencies [f075728]
+- Updated dependencies [5146e0f]
+  - @ui-organized/angular@6.5.0
+  - @ui-organized/svelte@6.5.0
+  - @ui-organized/react@6.5.0
+  - @ui-organized/vue@6.5.0
+  - @ui-organized/tokens@3.7.1
+  - @ui-organized/parity@0.0.6
+
 ## 0.0.6
 
 ### Patch Changes
