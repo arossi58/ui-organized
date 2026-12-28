@@ -47,6 +47,10 @@
       "types": "./dist/icons/entry-heroicons.d.ts",
       "import": "./dist/icons/entry-heroicons.js"
     },
+    "./nuxt": {
+      "types": "./dist/nuxt.d.ts",
+      "import": "./dist/nuxt.js"
+    },
     "./styles": "./dist/styles.css",
     "./styles.css": "./dist/styles.css",
     "./token-contract.json": "./token-contract.json",
