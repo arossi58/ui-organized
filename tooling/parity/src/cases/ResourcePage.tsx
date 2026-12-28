@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from "react";
+import { useRef, useState, type ComponentType } from "react";
 import { ResourcePage as RResourcePage } from "@ui-organized/react-blocks";
 import ResourcePageFixture from "../fixtures/ResourcePageFixture.svelte";
 import VueResourcePageFixture from "../fixtures/vue/ResourcePageFixture.vue";
@@ -16,10 +16,14 @@ const nothing = () => {};
 /**
  * React's half of blockResourcePage.ts: the `editContent` slot goes in as
  * `edit.content`, the two callbacks do nothing, and a case with `opener`
- * holds `panel` here and passes the button that opens it as `actions`.
+ * holds `panel` here and passes the button that opens it as `actions`. A
+ * case with `rows` holds `panel` and the rows, passes the rows as `table`,
+ * and takes the row a confirmed delete was opened from out.
  */
-function ResourcePageCase({ slots, opener, edit, remove, ...p }: ResourcePageCaseProps) {
+function ResourcePageCase({ slots, opener, rows, edit, remove, ...p }: ResourcePageCaseProps) {
   const [panel, setPanel] = useState<"none" | "edit" | "delete">("none");
+  const [shown, setShown] = useState(rows ?? []);
+  const pending = useRef<string | null>(null);
   const { editContent, ...rest } = slots;
   const held = opener
     ? {
@@ -31,7 +35,31 @@ function ResourcePageCase({ slots, opener, edit, remove, ...p }: ResourcePageCas
           </button>
         ),
       }
-    : {};
+    : rows
+      ? {
+          panel,
+          onPanelChange: setPanel,
+          table: (
+            <div className="parity-rows">
+              {shown.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="parity-row"
+                  name={`delete-${id}`}
+                  onClick={() => {
+                    pending.current = id;
+                    setPanel("delete");
+                  }}
+                >
+                  Delete {id}
+                </button>
+              ))}
+            </div>
+          ),
+        }
+      : {};
+  const deleted = () => setShown((now) => now.filter((id) => id !== pending.current));
   return (
     <RResourcePage
       {...(p as any)}
@@ -44,7 +72,7 @@ function ResourcePageCase({ slots, opener, edit, remove, ...p }: ResourcePageCas
           onSubmit: nothing,
         }
       }
-      remove={remove && { ...remove, onConfirm: nothing }}
+      remove={remove && { ...remove, onConfirm: rows ? deleted : nothing }}
     />
   );
 }

@@ -19,12 +19,14 @@ import {
   blockCommentThreadStyles,
   canSubmitComment,
   commentComposerOutcome,
+  commentFocusFallback,
   commentNameLabel,
   commentSubmission,
   formatRemaining,
   nextCommentFocus,
   type BlockCommentSubmission,
 } from "@ui-organized/blocks-core";
+import { useFocusFallback } from "../../internal/focus.js";
 import { hostAttrs, namedByCaller } from "../../internal/host.js";
 import { BlockHost } from "../../internal/BlockHost.js";
 import CommentThreadComposer from "./CommentThreadComposer.vue";
@@ -59,6 +61,9 @@ const titleId = useId();
 
 const header = ref<HTMLElement | null>(null);
 const root = () => header.value?.parentElement ?? null;
+// A send clears the thread's composer, and its Post then disables itself with
+// focus still on it: focus goes to the composer's field.
+useFocusFallback(commentFocusFallback);
 const replyComposerWords = computed(() => props.replyComposer ?? props.composer);
 
 const canWrite = computed(() => !slots["signed-out"]);

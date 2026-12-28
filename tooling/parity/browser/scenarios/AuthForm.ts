@@ -1,4 +1,11 @@
-import { CLICKED, part, staticScenarios, type BrowserScenario, type Step } from "./scenario.js";
+import {
+  CLICKED,
+  part,
+  staticScenarios,
+  type BrowserScenario,
+  type FormScenario,
+  type Step,
+} from "./scenario.js";
 import { AUTH_FORM_CASES, AUTH_FORM_SENDS } from "../fixtures/blockAuthForm.js";
 import { propsOf } from "../fixtures/blockMarketing.js";
 
@@ -255,3 +262,46 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+const RESEND = ".block-auth-form__resend button";
+const SEND_AGAIN = { label: "Send a new code" };
+
+/**
+ * Where focus goes when the form takes a control away from under it (#238).
+ * The request and the wait are the caller's, so each scenario plays the
+ * caller with `setProps`: `resend.disabled` while a new code is on its way,
+ * and `status` through `submitting` to `error` for a sign-in that failed.
+ * Every field is disabled while `submitting`, which drops focus on the page;
+ * the field it was sent from gets it back once the answer is in. Run in the
+ * form wrapper for the forms spec's per-library check of where focus ends up
+ * (`expect.focus`).
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "AuthForm",
+    name: "Send a new code disabled under focus: focus on the code's first box",
+    props: { ...propsOf(AUTH_FORM_CASES, "mode/verify"), resend: SEND_AGAIN },
+    steps: [
+      { do: "focus", target: RESEND },
+      { do: "awaitFocus", target: RESEND },
+      { do: "press", key: "Enter" },
+      { do: "setProps", props: { resend: { ...SEND_AGAIN, disabled: true } } },
+      { do: "wait", target: `${RESEND}:disabled` },
+    ],
+    expect: { focus: "input[type=tel][data-part=input]" },
+  },
+  {
+    component: "AuthForm",
+    name: "sign-in failed: focus back in the field it was sent from",
+    props: { ...AUTH_FORM_SENDS.submitting, respond: undefined, status: "idle" },
+    steps: [
+      ...type("password", "hunter2"),
+      { do: "press", key: "Enter" },
+      { do: "setProps", props: { status: "submitting" } },
+      { do: "wait", target: `${control("password")}:disabled` },
+      { do: "setProps", props: { status: "error" } },
+      { do: "wait", target: `${control("password")}:not(:disabled)` },
+    ],
+    expect: { focus: "input[type=password][name=password][data-part=input]" },
+  },
+];

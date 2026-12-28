@@ -1,9 +1,10 @@
-import { createElement, forwardRef, useId, type FormEvent, type ReactNode } from "react";
+import { createElement, forwardRef, useId, useRef, type FormEvent, type ReactNode } from "react";
 import { Button, Card } from "@ui-organized/react";
 import {
   blockSettingsSectionStyles,
   cx,
   settingsCanSave,
+  settingsFocusFallback,
   settingsHasSave,
   settingsInCard,
   settingsResetDisabled,
@@ -11,7 +12,8 @@ import {
   settingsSaving,
   settingsStatusLines,
 } from "@ui-organized/blocks-core";
-import { renderHost } from "../../internal/host.js";
+import { useFocusFallback } from "../../internal/focus.js";
+import { renderHost, useHostRef } from "../../internal/host.js";
 import type { SettingsSectionProps } from "./SettingsSection.types.js";
 
 /**
@@ -53,6 +55,11 @@ export const SettingsSection = forwardRef<HTMLElement, SettingsSectionProps>(
     const named = props["aria-label"] != null || props["aria-labelledby"] != null;
     const saves = settingsHasSave(variant, saveLabel != null);
     const lines = settingsStatusLines(status, statusMessages);
+    const root = useRef<HTMLElement | null>(null);
+    const setRoot = useHostRef(root, ref);
+    // Reset disables itself once the caller has put the values back (`idle`),
+    // with focus still on it: focus goes to the section's first control.
+    useFocusFallback(root, settingsFocusFallback);
 
     const save = () => {
       if (settingsCanSave(status)) onSettingsSave?.();
@@ -153,7 +160,7 @@ export const SettingsSection = forwardRef<HTMLElement, SettingsSectionProps>(
         "aria-labelledby": named ? undefined : titleId,
         ...props,
         className: cx(blockSettingsSectionStyles({ variant, layout }), className),
-        ref: ref as never,
+        ref: setRoot as never,
       },
       settingsInCard(variant) ? (
         <Card padding="none" className="block-settings-section__layout">

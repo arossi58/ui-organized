@@ -17,6 +17,7 @@ import { Button, Card } from "@ui-organized/vue";
 import {
   blockSettingsSectionStyles,
   settingsCanSave,
+  settingsFocusFallback,
   settingsHasSave,
   settingsInCard,
   settingsResetDisabled,
@@ -24,6 +25,7 @@ import {
   settingsSaving,
   settingsStatusLines,
 } from "@ui-organized/blocks-core";
+import { useFocusFallback } from "../../internal/focus.js";
 import { hostAttrs, namedByCaller } from "../../internal/host.js";
 import { BlockHost } from "../../internal/BlockHost.js";
 import type { SettingsSectionProps } from "../../types.js";
@@ -50,6 +52,9 @@ const titleId = useId();
 
 const saves = computed(() => settingsHasSave(props.variant, props.saveLabel != null));
 const lines = computed(() => settingsStatusLines(props.status, props.statusMessages));
+// Reset disables itself once the caller has put the values back (`idle`), with
+// focus still on it: focus goes to the section's first control.
+useFocusFallback(settingsFocusFallback);
 
 function save() {
   if (settingsCanSave(props.status)) emit("settingsSave");

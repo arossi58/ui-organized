@@ -22,6 +22,7 @@ import {
   blockCommentThreadStyles,
   canSubmitComment,
   commentComposerOutcome,
+  commentFocusFallback,
   commentNameLabel,
   commentSubmission,
   formatRemaining,
@@ -29,6 +30,7 @@ import {
   nextCommentFocus,
 } from "@ui-organized/blocks-core";
 import { BlockPersonAvatar } from "./block-collab";
+import { blockFocusFallbackOnHost } from "./block-focus";
 import { blockLabelledBy } from "./block-section";
 import type {
   BlockHeadingLevel,
@@ -411,6 +413,10 @@ export class UioCommentThread {
   private pending: { removed: string; next: string | null; parent: string | null } | null = null;
 
   constructor() {
+    // A send clears the thread's composer, and its Post then disables itself
+    // with focus still on it: focus goes to the composer's field.
+    blockFocusFallbackOnHost(commentFocusFallback);
+
     // A send is done when `status` comes back to `idle`, and failed on `error`.
     effect(() => {
       const status = this.status();

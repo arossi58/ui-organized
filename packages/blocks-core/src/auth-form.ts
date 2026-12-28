@@ -23,6 +23,7 @@ import type {
   BlockPasswordStrengthData,
 } from "./app.js";
 import { CONTACT_MESSAGES, isContactEmail } from "./contact.js";
+import { blockFirstFocusable, type BlockFocusElement } from "./focus.js";
 import type { BlockMediaPosition } from "./layout.js";
 import { blockCountLabel } from "./shared.js";
 
@@ -334,4 +335,16 @@ export function authStrengthLabel(
   template: string = AUTH_LABELS.strength,
 ): string {
   return template.split("{label}").join(strength.label);
+}
+
+/**
+ * Where focus goes when the code's resend button is disabled under it
+ * (`blockFocusFallback`): the code's first box. The caller disables the
+ * button while its wait runs, with focus still on it, and the boxes are where
+ * the new code goes. `null` for any other control: a field disabled while the
+ * form submits gets focus back once it is done (the adapters hold which).
+ */
+export function authFocusFallback(lost: BlockFocusElement): BlockFocusElement | null {
+  if (lost.closest(".block-auth-form__resend") == null) return null;
+  return blockFirstFocusable(lost.closest(".block-auth-form__field") as BlockFocusElement | null);
 }

@@ -28,6 +28,7 @@ import {
 import {
   AUTH_LABELS,
   authFields,
+  authFocusFallback,
   authInitialValues,
   authLinkedField,
   authShownValues,
@@ -35,6 +36,8 @@ import {
   authStrengthTone,
   authSubmission,
   blockAuthFormStyles,
+  blockFocusedIn,
+  blockRestoreFocus,
   cx,
   firstInvalidAuthField,
   isAuthSecret,
@@ -49,6 +52,7 @@ import {
   type BlockWidth,
 } from "@ui-organized/blocks-core";
 import { BlockField, fieldErrors } from "./block-field";
+import { blockFocusFallbackOnHost } from "./block-focus";
 import { BlockHeading } from "./block-heading";
 import { UioBlockLink, UioBlockLinkButton, blockLinkSlot } from "./block-link";
 import { TitledBlockSection } from "./block-section";
@@ -497,14 +501,25 @@ export class UioAuthForm extends TitledBlockSection {
    */
   private readonly touched = new Set<string>();
   private lastStatus: BlockAuthStatus | null = null;
+  /**
+   * The field that had focus when the form was handed over. Every field is
+   * disabled while the caller's request runs, which drops focus on the page,
+   * so it gets focus back once the request is done (see the constructor).
+   */
+  private sentFrom: HTMLElement | null = null;
 
   constructor() {
     super();
     afterNextRender(() => this.mounted.set(true));
+    // The caller disables "Send a new code" while its wait runs, with focus
+    // still on it: focus goes to the code's first box.
+    blockFocusFallbackOnHost(authFocusFallback);
 
     // When the caller says it worked: the form's own passwords and codes
     // forgotten, and focus on the message that says so. An error keeps what
-    // was typed. A form that mounts already signed in does neither.
+    // was typed, and once the request is done any other way, focus the
+    // disabled fields dropped on the page goes back to the field the form was
+    // sent from. A form that mounts already signed in does neither.
     afterRenderEffect(() => {
       const status = this.status();
       const result = this.result()?.nativeElement;
@@ -512,7 +527,13 @@ export class UioAuthForm extends TitledBlockSection {
         const last = this.lastStatus;
         if (last === status) return;
         this.lastStatus = status;
-        if (last === null || status !== "success") return;
+        const from = this.sentFrom;
+        if (status !== "submitting") this.sentFrom = null;
+        if (last === null) return;
+        if (status !== "success") {
+          if (last === "submitting") blockRestoreFocus(from);
+          return;
+        }
         this.forget();
         result?.focus();
       });
@@ -574,6 +595,7 @@ export class UioAuthForm extends TitledBlockSection {
       this.focusField(first);
       return;
     }
+    this.sentFrom = blockFocusedIn(this.formElement()?.nativeElement) as HTMLElement | null;
     this.authSubmit.emit(
       authSubmission(this.mode(), fields, now, this.hasRemember() ? this.remembered() : undefined),
     );

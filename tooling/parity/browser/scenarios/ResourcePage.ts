@@ -1,4 +1,10 @@
-import { part, staticScenarios, type BrowserScenario, type Step } from "./scenario.js";
+import {
+  part,
+  staticScenarios,
+  type BrowserScenario,
+  type FormScenario,
+  type Step,
+} from "./scenario.js";
 import { RESOURCE_PAGE_BROWSER_CASES, RESOURCE_PAGE_CASES } from "../fixtures/blockResourcePage.js";
 import { propsOf } from "../fixtures/blockMarketing.js";
 
@@ -14,7 +20,7 @@ import { propsOf } from "../fixtures/blockMarketing.js";
  * portalled to the body. The block has no button that opens either: the
  * fixture's own does (`.parity-opener`, see "The opener" in
  * blockResourcePage.ts), and closing puts focus back on it. The block does
- * that itself (blocks-core's `returnGalleryFocus`), since neither panel has a
+ * that itself (blocks-core's `returnBlockFocus`), since neither panel has a
  * trigger of its own, so every closing scenario ends on the opener.
  *
  * Saving does not close the sheet: the page closes it once its save has
@@ -233,3 +239,59 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+const CLEAR_SELECTION = ".block-resource-page__clear";
+const row = (id: string) => `#mount button[name="delete-${id}"]`;
+
+/**
+ * Where focus goes when what had it in the page goes away (#238): the bulk
+ * bar's buttons once nothing is selected, and the button of a row the page
+ * has just deleted. Either way it goes to the table, at what a Tab into it
+ * reaches (here the first row's button), rather than to the page. The rows
+ * are the fixture's (`rows`, see blockResourcePage.ts), and the selection
+ * the case's, which a step clears as a page does once its clear button is
+ * pressed. Run in the form wrapper for the forms spec's per-library check of
+ * where focus ends up (`expect.focus`).
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "ResourcePage",
+    name: "selection cleared from its bar: focus on the table",
+    props: {
+      title: "Projects",
+      selectedCount: 2,
+      clearSelectionLabel: "Clear selection",
+      rows: ["a", "b"],
+      slots: { bulkActions: "Archive" },
+    },
+    steps: [
+      { do: "focus", target: CLEAR_SELECTION },
+      { do: "awaitFocus", target: CLEAR_SELECTION },
+      { do: "press", key: "Enter" },
+      { do: "setProps", props: { selectedCount: 0 } },
+      { do: "awaitHidden", target: CLEAR_SELECTION },
+    ],
+    expect: { focus: "button[name=delete-a]" },
+  },
+  {
+    component: "ResourcePage",
+    name: "delete confirmed: the row goes, focus on the table",
+    props: {
+      title: "Projects",
+      remove: propsOf(RESOURCE_PAGE_BROWSER_CASES, "delete: opener").remove,
+      rows: ["a", "b"],
+      slots: {},
+    },
+    steps: [
+      { do: "click", target: row("a") },
+      // As `opened`, but the form wrapper, not the mount, is what the dialog
+      // hides behind it.
+      { do: "wait", target: `${confirm}[data-state="open"]` },
+      { do: "awaitFocus", target: confirm },
+      { do: "click", target: footer(confirm, 2) },
+      { do: "awaitHidden", target: confirm },
+      { do: "awaitHidden", target: row("a") },
+    ],
+    expect: { focus: "button[name=delete-b]" },
+  },
+];

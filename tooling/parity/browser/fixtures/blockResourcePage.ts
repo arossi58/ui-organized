@@ -48,8 +48,24 @@
  *    in its `slots`.
  *
  * Closing puts focus back on that button, and the block does it (blocks-core's
- * `returnGalleryFocus`), not the Sheet or the AlertDialog: neither has a
+ * `returnBlockFocus`), not the Sheet or the AlertDialog: neither has a
  * trigger of its own here.
+ *
+ * ── The rows ────────────────────────────────────────────────────────────────
+ *
+ * `rows` is a list of row ids, the fixture's to read like `opener`, for the
+ * cases where what had focus goes away. With it the fixture:
+ *
+ *  - holds `panel` as `opener` does, and keeps the rows in state, starting
+ *    from `rows`;
+ *  - passes, as the block's `table` (in place of `slots.table`), exactly
+ *    `<div class="parity-rows">` holding, for each row in order,
+ *    `<button type="button" class="parity-row" name="delete-<id>">Delete <id></button>`,
+ *    whose click remembers the row and sets `panel` to "delete";
+ *  - answers the delete's confirm by taking the remembered row out, as a
+ *    page that has deleted it does.
+ *
+ * `selectedCount` stays the case's, for a scenario to change (`setProps`).
  *
  * ── What every port has to match ───────────────────────────────────────────
  *
@@ -121,6 +137,8 @@ export type ResourcePageCaseProps = {
   tone?: BlockTone;
   /** The fixture's to read. See "The opener" above. */
   opener?: "edit" | "delete";
+  /** The fixture's to read. See "The rows" above. */
+  rows?: string[];
   slots: ParitySlots;
 };
 
