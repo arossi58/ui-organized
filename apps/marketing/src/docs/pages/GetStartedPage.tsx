@@ -69,6 +69,29 @@ const degitCommand = (framework: string) =>
   `npx degit arossi58/ui-organized/${framework}#starters my-app`;
 const starterZip = (framework: string) => `/starters/ui-organized-${framework}-starter.zip`;
 
+const NUXT_CONFIG = `// nuxt.config.ts
+export default defineNuxtConfig({
+  modules: ['@ui-organized/vue/nuxt'],
+  css: [
+    '@ui-organized/tokens/variables.css',  // 1. token baseline
+    '@ui-organized/vue/styles.css',        // 2. component styles
+    '~/assets/theme.css',                  // 3. your theme, last so it wins
+  ],
+})`;
+
+const NUXT_ICONS = `// app/plugins/ui-organized.ts
+import { registerIcons } from '@ui-organized/vue/icons/lucide'
+import { ChevronDown, RefreshCw, Trash } from '@lucide/vue'
+
+registerIcons({ ChevronDown, RefreshCw, Trash })
+
+export default defineNuxtPlugin(() => {})`;
+
+const NUXT_BEFORE_MODULE = `// nuxt.config.ts, on 6.4 and earlier
+export default defineNuxtConfig({
+  build: { transpile: ['@ui-organized/vue', '@ark-ui/vue'] },
+})`;
+
 export function GetStartedPage() {
   const { framework } = useDocsFramework();
   const setup = SETUP[framework];
@@ -424,6 +447,36 @@ export function GetStartedPage() {
               constructor injection fails because esbuild emits no parameter types. Use{" "}
               <code>inject()</code> instead. If either matters to your app, use the Angular CLI.
             </p>
+          </DocsSection>
+        )}
+
+        {framework === "vue" && (
+          <DocsSection title="Nuxt">
+            <p>
+              Add the module to <code>nuxt.config.ts</code>. Each component imports its own
+              stylesheet, and Nuxt's server leaves dependencies to Node, which can't load a{" "}
+              <code>.css</code> file, so without it every page answers 500 with{" "}
+              <code>Unknown file extension ".css"</code>.
+            </p>
+            <CodeBlock code={NUXT_CONFIG} language="ts" />
+            <p>
+              The module adds <code>@ui-organized/vue</code> and <code>@ark-ui/vue</code> to{" "}
+              <code>build.transpile</code>, so Nuxt bundles them, and that covers the data table,
+              charts and blocks too. It does nothing else: the stylesheets go in <code>css</code>,
+              in the order from <a href="#wire-up-the-stylesheets">Wire up the stylesheets</a>.
+            </p>
+            <p>
+              Register icons in a plugin, which runs on the server and in the browser, and put{" "}
+              <code>IconProvider</code> in <code>app.vue</code>, around{" "}
+              <code>{"<NuxtPage />"}</code>:
+            </p>
+            <CodeBlock code={NUXT_ICONS} language="ts" />
+            <p className={styles.propNote}>
+              Versions 6.4 and earlier have no module. List the two packages yourself. Both are
+              needed: with only the first, <code>nuxt dev</code> works, but the production server
+              can fail with <code>ERR_MODULE_NOT_FOUND</code> for an <code>@ark-ui/vue</code> file.
+            </p>
+            <CodeBlock code={NUXT_BEFORE_MODULE} language="ts" />
           </DocsSection>
         )}
 

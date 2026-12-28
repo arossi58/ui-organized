@@ -124,6 +124,54 @@ and the controllable ones support `v-model`: `<Select v-model="value" />`.
 A multiple Select or Combobox takes its starting values as `defaultValue`, an array, as
 React's does, or as `defaultValues`.
 
+## Nuxt
+
+Add the module. Each component imports its own stylesheet, and Nuxt's server
+leaves dependencies to Node, which can't load a `.css` file, so without it
+every page answers 500 with `Unknown file extension ".css"`.
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  modules: ["@ui-organized/vue/nuxt"],
+  css: [
+    "@ui-organized/tokens/variables.css", // 1. token baseline
+    "@ui-organized/vue/styles.css", // 2. component styles
+    "~/assets/theme.css", // 3. your theme, last so it wins
+  ],
+});
+```
+
+The module adds `@ui-organized/vue` and `@ark-ui/vue` to `build.transpile`, so
+Nuxt bundles them, and that covers `@ui-organized/vue-table`, `vue-charts` and
+`vue-blocks` too. It does nothing else: the stylesheets go in `css`, in the
+order above.
+
+Register icons in a plugin, which runs on the server and in the browser, and
+put `IconProvider` in `app.vue`, around `<NuxtPage />`:
+
+```ts
+// app/plugins/ui-organized.ts
+import { registerIcons } from "@ui-organized/vue/icons/lucide";
+import { ChevronDown, Search, X } from "@lucide/vue";
+
+registerIcons({ ChevronDown, Search, X });
+
+export default defineNuxtPlugin(() => {});
+```
+
+Versions 6.4 and earlier have no module. List the two packages yourself:
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  build: { transpile: ["@ui-organized/vue", "@ark-ui/vue"] },
+});
+```
+
+Both are needed. With only the first, `nuxt dev` works, but the production
+server can fail with `ERR_MODULE_NOT_FOUND` for a file in `@ark-ui/vue`.
+
 ## Theming
 
 Components reference semantic _roles_ — `--color-surface-primary`,
