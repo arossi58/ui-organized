@@ -15,6 +15,7 @@ import { Button, FeaturedIcon, Icon, internalGlyph as glyph } from "@ui-organize
 import {
   blockBannerStyles,
   blockContainerStyles,
+  blockFocusBeside,
   blockToneAttributes,
   cx,
 } from "@ui-organized/blocks-core";
@@ -41,7 +42,11 @@ const emit = defineEmits<{ dismiss: []; countdownComplete: [] }>();
 const attrs = useAttrs();
 
 const dismissed = ref(false);
-function dismiss() {
+function dismiss(event: MouseEvent) {
+  // The banner is about to go, with focus on this button: it goes to the
+  // nearest thing left instead of the page.
+  const banner = (event.currentTarget as HTMLElement | null)?.closest<HTMLElement>(".block-banner");
+  if (banner != null) blockFocusBeside(banner);
   dismissed.value = true;
   emit("dismiss");
 }

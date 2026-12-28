@@ -1,4 +1,4 @@
-import { forwardRef, useId, useState, type CSSProperties, type FormEvent } from "react";
+import { forwardRef, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import {
   Button,
   Carousel,
@@ -17,9 +17,12 @@ import {
   defaultProductSelection,
   productImageKey,
   productImageLabel,
+  productHeaderFocusFallback,
   productOptionType,
   productOptionValueLabel,
 } from "@ui-organized/blocks-core";
+import { useFocusFallback } from "../../internal/focus.js";
+import { useHostRef } from "../../internal/host.js";
 import { ProductPrice, ProductRating } from "../../internal/product.js";
 import { Section } from "../Section/Section.js";
 import type {
@@ -198,6 +201,11 @@ export const ProductHeader = forwardRef<HTMLElement, ProductHeaderProps>(functio
 ) {
   const titleId = useId();
   const named = props["aria-label"] != null || props["aria-labelledby"] != null;
+  const root = useRef<HTMLElement | null>(null);
+  const setRoot = useHostRef(root, ref);
+  // Next disables itself on the last picture and Previous on the first, each
+  // with focus still on it: focus goes to the other one.
+  useFocusFallback(root, productHeaderFocusFallback);
 
   // The gallery's page: the carousel's, and the thumbnail marked as shown.
   const [page, setPage] = useState(0);
@@ -240,7 +248,7 @@ export const ProductHeader = forwardRef<HTMLElement, ProductHeaderProps>(functio
 
   return (
     <Section
-      ref={ref}
+      ref={setRoot}
       aria-labelledby={named ? undefined : titleId}
       {...props}
       className={cx(blockProductHeaderStyles({ mediaPosition }), className)}

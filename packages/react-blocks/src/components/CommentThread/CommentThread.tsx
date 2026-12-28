@@ -17,6 +17,7 @@ import {
   blockCommentThreadStyles,
   canSubmitComment,
   commentComposerOutcome,
+  commentFocusFallback,
   commentNameLabel,
   commentSubmission,
   cx,
@@ -27,6 +28,7 @@ import {
   type BlockPersonData,
 } from "@ui-organized/blocks-core";
 import { PersonAvatar } from "../../internal/collab.js";
+import { useFocusFallback } from "../../internal/focus.js";
 import { renderHost, useHostRef } from "../../internal/host.js";
 import type {
   CommentComposer,
@@ -83,6 +85,9 @@ export const CommentThread = forwardRef<HTMLElement, CommentThreadProps>(functio
   const named = props["aria-label"] != null || props["aria-labelledby"] != null;
   const root = useRef<HTMLElement | null>(null);
   const setRoot = useHostRef(root, ref);
+  // A send clears the thread's composer, and its Post then disables itself
+  // with focus still on it: focus goes to the composer's field.
+  useFocusFallback(root, commentFocusFallback);
 
   const canWrite = signedOut == null;
   const replies = allowReplies && canWrite && replyLabel != null;

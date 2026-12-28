@@ -1,4 +1,4 @@
-import { staticScenarios, type BrowserScenario } from "./scenario.js";
+import { staticScenarios, type BrowserScenario, type FormScenario } from "./scenario.js";
 import {
   SETTINGS_SECTION_CASES,
   SETTINGS_SECTION_SENDS,
@@ -113,3 +113,25 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+/**
+ * Where focus goes once a reset is done (#238). The fixture answers a reset
+ * with `idle`, which disables Reset while it has focus; focus goes to the
+ * section's first control rather than to the page. Run in the form wrapper
+ * for the forms spec's per-library check of where focus ends up
+ * (`expect.focus`).
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "SettingsSection",
+    name: "reset from the keyboard: focus on the first control",
+    props: SETTINGS_SECTION_SENDS.saved,
+    steps: [
+      { do: "focus", target: RESET },
+      { do: "awaitFocus", target: RESET },
+      { do: "press", key: "Enter" },
+      { do: "wait", target: `${RESET}:disabled` },
+    ],
+    expect: { focus: "input[type=text]" },
+  },
+];

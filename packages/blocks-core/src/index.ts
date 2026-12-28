@@ -165,6 +165,9 @@ export type {
 // What several blocks' logic shares: the heading level under a title, a label with a count.
 export * from "./shared.js";
 
+// Where focus goes when the control that has it is disabled or taken away.
+export * from "./focus.js";
+
 // The category filter Integrations, Portfolio, Careers and CollectionHeader share.
 export * from "./filter.js";
 

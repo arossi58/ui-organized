@@ -13,9 +13,11 @@
 <script lang="ts">
   import { Button, Card } from "@ui-organized/svelte";
   import {
+    blockFocusFallback,
     blockSettingsSectionStyles,
     cx,
     settingsCanSave,
+    settingsFocusFallback,
     settingsHasSave,
     settingsInCard,
     settingsResetDisabled,
@@ -47,6 +49,12 @@
   }: SettingsSectionProps = $props();
 
   const titleId = $props.id();
+  // Reset disables itself once the caller has put the values back (`idle`),
+  // with focus still on it: focus goes to the section's first control.
+  let root: HTMLElement | undefined = $state();
+  $effect(() => {
+    if (root) return blockFocusFallback(root, settingsFocusFallback);
+  });
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
   const saves = $derived(settingsHasSave(variant, saveLabel != null));
   const lines = $derived(settingsStatusLines(status, statusMessages));
@@ -135,6 +143,7 @@
 
 <svelte:element
   this={as}
+  bind:this={root}
   aria-labelledby={named ? undefined : titleId}
   {...rest}
   class={cx(blockSettingsSectionStyles({ variant, layout }), className)}

@@ -19,18 +19,21 @@ import {
   RESOURCE_PAGE_LABELS,
   blockResourceBulkStyles,
   blockResourcePageStyles,
+  blockRestoreFocus,
   cx,
   resolveResourcePanel,
   resolveResourceView,
   resourceBulkActive,
+  resourceFocusFallback,
   resourcePageBody,
   resourceSelectedLabel,
   resourceTableLabel,
   resourceViewTabId,
   resourceViewTabValue,
-  returnGalleryFocus,
+  returnBlockFocus,
   type BlockResourcePanel,
 } from "@ui-organized/blocks-core";
+import { useHostRef } from "../../internal/host.js";
 import { Section } from "../Section/Section.js";
 import type { ResourcePageProps } from "./ResourcePage.types.js";
 
@@ -94,6 +97,8 @@ export const ResourcePage = forwardRef<HTMLElement, ResourcePageProps>(function 
   },
   ref,
 ) {
+  const root = useRef<HTMLElement | null>(null);
+  const setRoot = useHostRef(root, ref);
   const [ownView, setOwnView] = useState(defaultView);
   const [ownQuery, setOwnQuery] = useState(defaultQuery);
   const [ownPanel, setOwnPanel] = useState<BlockResourcePanel>(defaultPanel);
@@ -121,10 +126,15 @@ export const ResourcePage = forwardRef<HTMLElement, ResourcePageProps>(function 
   }
 
   // Closed: focus goes back to the opener, once the dialog has let go of it.
+  // An opener the page has taken away meanwhile (the delete button of the row
+  // it has just deleted) hands it to the table instead.
   const cancelFocus = useRef<(() => void) | undefined>(undefined);
   useEffect(() => {
-    if (open !== "none" || opener == null || !opener.isConnected) return;
-    cancelFocus.current = returnGalleryFocus(opener, [opener]);
+    if (open !== "none" || opener == null) return;
+    cancelFocus.current = returnBlockFocus(
+      () => (opener.isConnected ? opener : resourceFocusFallback(root.current)),
+      [opener],
+    );
   }, [open, opener]);
   useEffect(() => () => cancelFocus.current?.(), []);
 
@@ -147,6 +157,15 @@ export const ResourcePage = forwardRef<HTMLElement, ResourcePageProps>(function 
   const close = () => changePanel("none");
 
   const active = resourceBulkActive(selectedCount);
+  // The bulk bar's buttons go once nothing is selected, the page's own and the
+  // clear button, and focus with them when one had it: it goes to the table.
+  const barFocus = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (active) return;
+    const last = barFocus.current;
+    barFocus.current = null;
+    if (last != null && !last.isConnected) blockRestoreFocus(resourceFocusFallback(root.current));
+  }, [active]);
   const body = resourcePageBody(state, {
     loading: loading != null,
     empty: empty != null,
@@ -156,7 +175,7 @@ export const ResourcePage = forwardRef<HTMLElement, ResourcePageProps>(function 
 
   return (
     <Section
-      ref={ref}
+      ref={setRoot}
       {...props}
       padding={padding}
       width={width}
@@ -210,7 +229,14 @@ export const ResourcePage = forwardRef<HTMLElement, ResourcePageProps>(function 
           aria-busy={state === "loading" ? true : undefined}
         >
           {selectedCount !== undefined && (
-            <div className={blockResourceBulkStyles({ active })}>
+            // Not a control: it hears which of the buttons inside it has focus.
+            // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+            <div
+              className={blockResourceBulkStyles({ active })}
+              onFocus={(event) => {
+                barFocus.current = event.target;
+              }}
+            >
               <p className="block-resource-page__count text-emphasis-body-medium" role="status">
                 {active ? resourceSelectedLabel(selectedLabel, selectedCount) : ""}
               </p>

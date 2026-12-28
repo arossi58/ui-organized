@@ -106,6 +106,14 @@ export type Step =
    */
   | { do: "copyProps" }
   /**
+   * Hand the component `props` changed, without remounting it, then wait two
+   * frames: what the page does to a mounted block, like a caller's `status`
+   * moving on once its request is answered. Only a key the scenario's `props`
+   * already holds is followed by every page (Svelte's live props are the
+   * mount's keys), so give each one there first.
+   */
+  | { do: "setProps"; props: Record<string, unknown> }
+  /**
    * Set `target`'s `scrollTop` to `top`, then wait two frames.
    *
    * For a virtualized list, whose window of rendered rows moves with the scroll

@@ -161,6 +161,18 @@ export async function mountScenario(
     let broke: string | null = null;
     try {
       if (step.do === "copyProps") broke = await copyProps(page);
+      else if (step.do === "setProps")
+        await page.evaluate(
+          async (patch) => {
+            const parity = window as ParityWindow;
+            if (!parity.__paritySetProps)
+              throw new Error("the page has no way to hand its fixture props");
+            await parity.__paritySetProps(patch);
+            await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+            await parity.__paritySettle?.();
+          },
+          inDialect(step.props, framework),
+        );
       else if (step.do === "click")
         await page.locator(step.target).first().click({ timeout: 5_000, force: step.force });
       else if (step.do === "focus")

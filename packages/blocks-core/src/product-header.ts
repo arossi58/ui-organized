@@ -13,6 +13,7 @@
  */
 import { cva, type VariantProps } from "class-variance-authority";
 import type { BlockImageData } from "./content.js";
+import type { BlockFocusElement } from "./focus.js";
 import type {
   BlockProductHeaderMediaPosition,
   BlockProductOptionData,
@@ -122,4 +123,21 @@ export function productImageLabel(template: string, index: number, count: number
     .join(String(index + 1))
     .split("{count}")
     .join(String(count));
+}
+
+/**
+ * Where focus goes when one of the gallery's arrows is disabled under it
+ * (`blockFocusFallback`): the other arrow. Next disables itself on the last
+ * picture and Previous on the first, each while it has focus, and the other
+ * is then the one that does something. `null` for any other control.
+ */
+export function productHeaderFocusFallback(lost: BlockFocusElement): BlockFocusElement | null {
+  const other = lost.matches('[data-part="next-trigger"]')
+    ? "prev-trigger"
+    : lost.matches('[data-part="prev-trigger"]')
+      ? "next-trigger"
+      : null;
+  const carousel = lost.closest(".block-product-header__carousel") as BlockFocusElement | null;
+  if (other == null || carousel == null) return null;
+  return (carousel.querySelectorAll(`[data-part="${other}"]`)[0] as BlockFocusElement) ?? null;
 }

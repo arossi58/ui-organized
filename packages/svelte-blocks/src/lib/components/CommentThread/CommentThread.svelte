@@ -17,8 +17,10 @@
     COMMENT_COMPOSER_ROWS,
     COMMENT_THREAD_LABELS,
     blockCommentThreadStyles,
+    blockFocusFallback,
     canSubmitComment,
     commentComposerOutcome,
+    commentFocusFallback,
     commentNameLabel,
     commentSubmission,
     cx,
@@ -69,6 +71,11 @@
   const titleId = $props.id();
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
   let root: HTMLElement | undefined = $state();
+  // A send clears the thread's composer, and its Post then disables itself
+  // with focus still on it: focus goes to the composer's field.
+  $effect(() => {
+    if (root) return blockFocusFallback(root, commentFocusFallback);
+  });
 
   const canWrite = $derived(signedOut == null);
   const replies = $derived(allowReplies && canWrite && replyLabel != null);

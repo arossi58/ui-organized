@@ -8,6 +8,12 @@
  */
 import { cva, type VariantProps } from "class-variance-authority";
 import type { BlockResourcePageState, BlockResourcePanel, BlockResourceViewData } from "./app.js";
+import {
+  blockCanFocus,
+  blockFirstFocusable,
+  blockFocusableBeside,
+  type BlockFocusElement,
+} from "./focus.js";
 import { blockCountLabel } from "./shared.js";
 
 /** A ResourcePage's root, on top of the section classes: what its table region shows. */
@@ -137,4 +143,43 @@ export function resolveResourcePanel(
   if (panel === "edit" && has.edit) return "edit";
   if (panel === "delete" && has.remove) return "delete";
   return "none";
+}
+
+/**
+ * Where focus goes when what had it in a ResourcePage goes away: the bulk
+ * bar's buttons once nothing is selected (its clear button, or the page's
+ * own action after which it empties the selection), or the row button that
+ * opened the delete dialog once the page has deleted its row.
+ *
+ * The page's table, at the element a Tab into it lands on. The table is the
+ * page's own, so this reads what it draws. A grid (`role="grid"`, as the
+ * library DataTable is when its cells take the keyboard) is one tab stop,
+ * kept by a roving `tabindex="0"` on the cell its arrows start from, with
+ * every control inside it at `-1`; that cell is the one. Anything else, the
+ * first element Tab reaches in it, which for the DataTable that doesn't take
+ * the keyboard is its scrolling region (`tabindex="0"`) and for a plain table
+ * its first link or button. With nothing to reach in the table (an empty
+ * state, say), the first thing in the region around it, else the nearest
+ * thing beside the region.
+ *
+ * `page` is the ResourcePage's root, or any element its region is inside.
+ */
+export function resourceFocusFallback(
+  page: BlockFocusElement | null | undefined,
+): BlockFocusElement | null {
+  const region = page?.querySelectorAll(".block-resource-page__region")[0] as
+    | BlockFocusElement
+    | undefined;
+  if (region == null) return null;
+  const table = region.querySelectorAll(".block-resource-page__table")[0] as
+    | BlockFocusElement
+    | undefined;
+  if (table != null) {
+    const cells = Array.from(
+      table.querySelectorAll('[role="grid"] [tabindex="0"]'),
+    ) as BlockFocusElement[];
+    const target = cells.find(blockCanFocus) ?? blockFirstFocusable(table);
+    if (target != null) return target;
+  }
+  return blockFirstFocusable(region) ?? blockFocusableBeside(region);
 }

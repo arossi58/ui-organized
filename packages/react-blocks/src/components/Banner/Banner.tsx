@@ -3,6 +3,7 @@ import { Button, FeaturedIcon, Icon, internalGlyph as glyph } from "@ui-organize
 import {
   blockBannerStyles,
   blockContainerStyles,
+  blockFocusBeside,
   blockToneAttributes,
   cx,
 } from "@ui-organized/blocks-core";
@@ -122,7 +123,11 @@ export const Banner = forwardRef<HTMLElement, BannerProps>(function Banner(
           icon={glyph("close")}
           aria-label={dismissLabel}
           className="block-banner__dismiss"
-          onClick={() => {
+          onClick={(event) => {
+            // The banner is about to go, with focus on this button: it goes
+            // to the nearest thing left instead of the page.
+            const banner = event.currentTarget.closest<HTMLElement>(".block-banner");
+            if (banner != null) blockFocusBeside(banner);
             setDismissed(true);
             onDismiss?.();
           }}

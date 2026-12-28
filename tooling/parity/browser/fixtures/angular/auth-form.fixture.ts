@@ -96,10 +96,16 @@ export class AuthFormFixture {
   protected readonly s = slotsOf(this.p);
   protected readonly labels = AUTH_LABELS;
 
-  protected readonly status = signal<BlockAuthStatus>(this.p["status"] ?? "idle");
+  /** The status `respond` answered a submit with, which wins over the case's from then on. */
+  private readonly answered = signal<BlockAuthStatus | undefined>(undefined);
+
+  /** Read at every render, so a case's `status` handed over later is followed, as in React. */
+  protected status(): BlockAuthStatus {
+    return this.answered() ?? this.p["status"] ?? "idle";
+  }
 
   protected respond(): void {
     const answer = this.p["respond"];
-    if (answer) this.status.set(answer);
+    if (answer) this.answered.set(answer);
   }
 }

@@ -96,6 +96,25 @@ storyTest(
 
 storyTest(
   "components-blocks-productheader--default",
+  "Next disables itself on the last picture and hands focus to Previous",
+  async (page) => {
+    const gallery = page.getByRole("region", { name: "Product images" });
+    const prev = gallery.locator('[data-part="prev-trigger"]');
+    const next = gallery.locator('[data-part="next-trigger"]');
+    await page.getByRole("button", { name: "Show image 3 of 4" }).click();
+    await expect(slide(page, 2)).toHaveAttribute("data-inview", "");
+    // Safari doesn't focus what it clicks, so the key starts from a focus given by hand.
+    await next.focus();
+    await page.keyboard.press("Enter");
+    await expect(slide(page, 3)).toHaveAttribute("data-inview", "");
+    await expect(next).toBeDisabled();
+    // Not left on the disabled button, nor dropped to the page.
+    await expect(prev).toBeFocused();
+  },
+);
+
+storyTest(
+  "components-blocks-productheader--default",
   "the size buttons are a radio group; an unavailable size can't be chosen",
   async (page) => {
     const sizes = page.getByRole("radiogroup", { name: "Size" });

@@ -7,6 +7,7 @@
  */
 import { cva, type VariantProps } from "class-variance-authority";
 import type { BlockCommentSubmission, BlockCommentThreadStatus } from "./collab.js";
+import type { BlockFocusElement } from "./focus.js";
 import { blockCountLabel, blockLabel, blockNextFocus } from "./shared.js";
 
 /** A CommentThread's root. Not a section band, so it carries no section classes. */
@@ -139,4 +140,17 @@ export function commentComposerOutcome(
 ): "clear" | "keep" | "wait" {
   if (status === "submitting") return "wait";
   return status === "error" ? "keep" : "clear";
+}
+
+/**
+ * Where focus goes when a composer's submit is disabled under it
+ * (`blockFocusFallback`): its own text field. The thread's Post disables
+ * itself once its send is done and its text cleared, with focus still on it,
+ * and the field is where the next comment is written. `null` for any other
+ * control.
+ */
+export function commentFocusFallback(lost: BlockFocusElement): BlockFocusElement | null {
+  if (!lost.matches(".block-comment-thread__submit")) return null;
+  const composer = lost.closest(".block-comment-thread__composer") as BlockFocusElement | null;
+  return (composer?.querySelectorAll("textarea")[0] as BlockFocusElement | undefined) ?? null;
 }

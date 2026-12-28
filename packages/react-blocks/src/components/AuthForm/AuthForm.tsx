@@ -3,6 +3,7 @@ import { Alert, Button, Card, Checkbox, Divider, Meter, SectionHeader } from "@u
 import {
   AUTH_LABELS,
   authFields,
+  authFocusFallback,
   authInitialValues,
   authLinkedField,
   authShownValues,
@@ -10,6 +11,8 @@ import {
   authStrengthTone,
   authSubmission,
   blockAuthFormStyles,
+  blockFocusedIn,
+  blockRestoreFocus,
   cx,
   firstInvalidAuthField,
   isAuthSecret,
@@ -17,6 +20,8 @@ import {
 } from "@ui-organized/blocks-core";
 import { useFieldErrors } from "../../internal/errors.js";
 import { blockField } from "../../internal/field.js";
+import { useFocusFallback } from "../../internal/focus.js";
+import { useHostRef } from "../../internal/host.js";
 import { blockLink } from "../../internal/link.js";
 import { Section } from "../Section/Section.js";
 import type { AuthField, AuthFormProps } from "./AuthForm.types.js";
@@ -77,6 +82,11 @@ export const AuthForm = forwardRef<HTMLElement, AuthFormProps>(function AuthForm
   const titleId = useId();
   const named = props["aria-label"] != null || props["aria-labelledby"] != null;
   const busy = status === "submitting";
+  const root = useRef<HTMLElement | null>(null);
+  const setRoot = useHostRef(root, ref);
+  // The caller disables "Send a new code" while its wait runs, with focus
+  // still on it: focus goes to the code's first box.
+  useFocusFallback(root, authFocusFallback);
   const split = layout === "split";
 
   const fields = authFields(mode, fieldsProp, labels) as AuthField[];
@@ -120,6 +130,11 @@ export const AuthForm = forwardRef<HTMLElement, AuthFormProps>(function AuthForm
     cell?.querySelector<HTMLElement>(".field__control, .pin-input__cell")?.focus();
   };
 
+  // The field that had focus when the form was handed over. Every field is
+  // disabled while the caller's request runs, which drops focus on the page,
+  // so it gets focus back once the request is done (see below).
+  const sentFrom = useRef<HTMLElement | null>(null);
+
   /** Validate `now`, and hand it over if nothing is wrong. */
   const send = (now: Record<string, string>) => {
     if (busy) return;
@@ -130,6 +145,7 @@ export const AuthForm = forwardRef<HTMLElement, AuthFormProps>(function AuthForm
       focusField(first);
       return;
     }
+    sentFrom.current = blockFocusedIn(form.current) as HTMLElement | null;
     onAuthSubmit?.(authSubmission(mode, fields, now, hasRemember ? remembered : undefined));
   };
 
@@ -139,7 +155,9 @@ export const AuthForm = forwardRef<HTMLElement, AuthFormProps>(function AuthForm
   };
 
   // When the caller says it worked: focus on the message that says so, and the
-  // form's own passwords and codes forgotten. An error keeps what was typed.
+  // form's own passwords and codes forgotten. An error keeps what was typed,
+  // and once the request is done any other way focus goes back to the field
+  // the form was sent from, if it is still on the page.
   const result = useRef<HTMLDivElement>(null);
   const forget = useRef(() => {});
   forget.current = () => {
@@ -152,11 +170,18 @@ export const AuthForm = forwardRef<HTMLElement, AuthFormProps>(function AuthForm
   };
   const lastStatus = useRef(status);
   useEffect(() => {
-    if (lastStatus.current === status) return;
+    const was = lastStatus.current;
+    if (was === status) return;
     lastStatus.current = status;
-    if (status !== "success") return;
-    forget.current();
-    result.current?.focus();
+    if (status === "success") {
+      sentFrom.current = null;
+      forget.current();
+      result.current?.focus();
+      return;
+    }
+    if (was !== "submitting") return;
+    blockRestoreFocus(sentFrom.current);
+    sentFrom.current = null;
   }, [status]);
 
   const succeeded = status === "success" && successMessage != null;
@@ -305,7 +330,7 @@ export const AuthForm = forwardRef<HTMLElement, AuthFormProps>(function AuthForm
 
   return (
     <Section
-      ref={ref}
+      ref={setRoot}
       aria-labelledby={named ? undefined : titleId}
       padding={padding}
       width={width}

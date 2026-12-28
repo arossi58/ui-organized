@@ -22,7 +22,9 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
  * `empty`, `error`, `editContent`): see block-slots.ts. `opener` is the
  * fixture's (blockResourcePage.ts): with it the fixture holds `panel`, writes
  * back what `(panelChange)` sends, and passes as the actions the button that
- * opens the panel. `view`, `query` and `panel` are otherwise bound one way
+ * opens the panel. `rows` is the fixture's too: it holds `panel` the same
+ * way, passes the rows as the table, and takes the row a confirmed delete was
+ * opened from out. `view`, `query` and `panel` are otherwise bound one way
  * where a case sets them.
  */
 @Component({
@@ -58,14 +60,15 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [selectedLabel]="p['selectedLabel'] ?? labels.selected"
       [clearSelectionLabel]="p['clearSelectionLabel']"
       [state]="p['state'] ?? 'ready'"
-      [panel]="opener ? panel() : p['panel']"
+      [panel]="holds ? panel() : p['panel']"
       [defaultPanel]="p['defaultPanel'] ?? 'none'"
       [edit]="p['edit']"
       [remove]="p['remove']"
       [padding]="p['padding'] ?? 'none'"
       [width]="p['width'] ?? 'full'"
       [tone]="p['tone'] ?? 'default'"
-      (panelChange)="opener && panel.set($event)"
+      (panelChange)="holds && panel.set($event)"
+      (removeConfirm)="deleted()"
     >
       @if (opener) {
         <button
@@ -86,7 +89,20 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
           {{ s["toolbar"] }}
         </div>
       }
-      @if (s["table"] != null) {
+      @if (rows) {
+        <div uioResourcePageTable class="parity-rows">
+          @for (id of shown(); track id) {
+            <button
+              type="button"
+              class="parity-row"
+              [attr.name]="'delete-' + id"
+              (click)="openDelete(id)"
+            >
+              Delete {{ id }}
+            </button>
+          }
+        </div>
+      } @else if (s["table"] != null) {
         <div uioResourcePageTable class="parity-slot" data-slot="table">{{ s["table"] }}</div>
       }
       @if (s["footer"] != null) {
@@ -121,5 +137,19 @@ export class ResourcePageFixture {
   protected readonly s = slotsOf(this.p);
   protected readonly labels = RESOURCE_PAGE_LABELS;
   protected readonly opener = this.p["opener"] as "edit" | "delete" | undefined;
+  protected readonly rows = this.p["rows"] as string[] | undefined;
+  protected readonly holds = this.opener != null || this.rows != null;
   protected readonly panel = signal<BlockResourcePanel>("none");
+  /** With `rows`, the rows the page still has, and the one a delete was opened from. */
+  protected readonly shown = signal<string[]>(this.rows ?? []);
+  private pending: string | null = null;
+
+  protected openDelete(id: string): void {
+    this.pending = id;
+    this.panel.set("delete");
+  }
+
+  protected deleted(): void {
+    if (this.rows) this.shown.update((now) => now.filter((id) => id !== this.pending));
+  }
 }

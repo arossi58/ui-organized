@@ -21,11 +21,13 @@
   import {
     PRODUCT_LABELS,
     PRODUCT_MAX_QUANTITY,
+    blockFocusFallback,
     blockProductHeaderStyles,
     clampQuantity,
     cx,
     defaultProductSelection,
     productImageKey,
+    productHeaderFocusFallback,
     productImageLabel,
     productOptionType,
     productOptionValueLabel,
@@ -89,6 +91,12 @@
 
   // One id for the title, and one from it for each swatch option's label.
   const titleId = $props.id();
+  // Next disables itself on the last picture and Previous on the first, each
+  // with focus still on it: focus goes to the other one.
+  let layout: HTMLElement | undefined = $state();
+  $effect(() => {
+    if (layout) return blockFocusFallback(layout, productHeaderFocusFallback);
+  });
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
 
   // The gallery's page: the carousel's, and the thumbnail marked as shown.
@@ -255,7 +263,7 @@
   {...rest}
   class={cx(blockProductHeaderStyles({ mediaPosition }), className)}
 >
-  <div class="block-product-header__layout">
+  <div bind:this={layout} class="block-product-header__layout">
     {#if images.length > 0}
       <div class="block-product-header__media">
         {#if images.length > 1}
