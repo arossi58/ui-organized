@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-28T02:50:00.273Z",
+  "syncedAt": "2026-12-28T14:43:01.009Z",
   "projectUrl": "https://github.com/users/arossi58/projects/2",
   "doneOverflowUrl": "https://github.com/users/arossi58/projects/2/views/1?filterQuery=status%3ADone",
   "columns": [
@@ -11,69 +11,7 @@
     {
       "id": "in-progress",
       "title": "In progress",
-      "items": [
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTi3y4",
-          "title": "Nuxt: every page 500s because @ui-organized/vue imports CSS from JS; workaround needs @ark-ui/vue transpiled too",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/245",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTi30c",
-          "title": "Angular SSR: hydration fails on 39 components (overlays, inputs, Cart…) and leaves them broken",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/246",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTi32A",
-          "title": "Angular SSR: block sections lose their accessible name after hydration (id counter differs)",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/247",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTi34s",
-          "title": "Angular SSR: icons are not rendered on the server",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/248",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTi350",
-          "title": "Vue/Svelte: Tooltip with defaultOpen causes a hydration mismatch",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/249",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTi3_Y",
-          "title": "Checkbox indeterminate and Wizard disabled steps are missing from server-rendered HTML",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/252",
-          "labels": [
-            "bug"
-          ]
-        },
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTsGrM",
-          "title": "Mirrored icons and RTL styles follow lang, not dir, after a Vite build (React, Vue, Svelte)",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/287",
-          "labels": []
-        }
-      ]
+      "items": []
     },
     {
       "id": "done",
