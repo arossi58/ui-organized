@@ -58,6 +58,41 @@ const TOGGLE = `document.documentElement.setAttribute('data-theme', 'dark')`;
 
 const CLI_APPLY = `npx @ui-organized/cli theme ~/Downloads/my-theme.zip`;
 
+const NEXT_PROVIDERS = `// app/providers.tsx
+'use client'
+
+import type { ReactNode } from 'react'
+import { IconProvider } from '@ui-organized/react'
+import { registerIcons } from '@ui-organized/react/icons/lucide'
+import { ChevronDown, RefreshCw, Trash2 } from 'lucide-react'
+
+import { iconConfig } from './icons'
+
+registerIcons({ ChevronDown, RefreshCw, Trash2 })
+
+export function Providers({ children }: { children: ReactNode }) {
+  return <IconProvider {...iconConfig}>{children}</IconProvider>
+}`;
+
+const NEXT_LAYOUT = `// app/layout.tsx, a Server Component
+import type { ReactNode } from 'react'
+import '@ui-organized/tokens/variables.css'
+import '@ui-organized/react/styles'
+import './styles/theme.css'
+import './globals.css'
+
+import { Providers } from './providers'
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" data-theme="light">
+      <body>
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+  )
+}`;
+
 /**
  * The starters (templates/ in the repo). The zips are built with the site
  * (scripts/build-starters.mjs) and the degit copies are pushed to the
@@ -404,6 +439,43 @@ export function GetStartedPage() {
             <code>MutationObserver</code> on <code>data-theme</code>.
           </p>
         </DocsSection>
+
+        {framework === "react" && (
+          <DocsSection title="Next.js and Server Components">
+            <p>
+              Every file in the React packages starts with <code>"use client"</code>, so a Server
+              Component, such as a page in the Next.js App Router, can import and render the
+              components directly. In a Server Component, only render them:
+            </p>
+            <ul>
+              <li>
+                Props have to be serializable: strings, numbers, plain objects and arrays, and JSX.
+                Event handlers, a table's <code>getRowId</code> or <code>cell</code>, and a chart's
+                formatter functions can only be passed from a Client Component.
+              </li>
+              <li>
+                Every other export is a client reference there, not the real value. Calling{" "}
+                <code>registerIcons</code> or a hook throws, and a constant such as{" "}
+                <code>DEFAULT_PAGE_SIZE</code> isn't its value. Use them in a file that starts with{" "}
+                <code>"use client"</code>.
+              </li>
+            </ul>
+            <p>
+              Register icons in a Client Component that the root layout renders around your app. An
+              icon-set import in <code>app/layout.tsx</code> itself never runs where the components
+              render, so <code>Icon</code> would render nothing. And keep it in the root layout: the
+              server shares one icon registry across requests, so icons registered under one route
+              reach other routes' server HTML, and those pages fail to hydrate.
+            </p>
+            <CodeBlock code={NEXT_PROVIDERS} language="tsx" />
+            <CodeBlock code={NEXT_LAYOUT} language="tsx" />
+            <p className={styles.propNote}>
+              Versions 6.4 and earlier don't have the directive. With those, re-export the
+              components you use from a file of your own that starts with <code>"use client"</code>,
+              and import them from there.
+            </p>
+          </DocsSection>
+        )}
 
         {isAngular && (
           <DocsSection
