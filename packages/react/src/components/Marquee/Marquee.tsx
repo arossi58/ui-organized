@@ -1,7 +1,16 @@
-import { useState, version, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  version,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { Marquee as ArkMarquee, mergeProps, useMarqueeContext } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { MARQUEE_PAUSE_LABEL, MARQUEE_PLAY_LABEL, marqueeStyles } from "@ui-organized/core";
+import { UNMEASURED_MARQUEE_COPIES, createMarqueeFill } from "@ui-organized/core/marquee-fill";
 import { Button } from "../Button/index.js";
 import { glyph } from "../../icons/glyph.js";
 import type { MarqueeProps } from "./Marquee.types.js";
@@ -47,6 +56,8 @@ const ITEM_STYLE: Record<"horizontal" | "vertical", CSSProperties> = {
  */
 const INERT = (Number.parseInt(version, 10) >= 19 ? { inert: true } : { inert: "" }) as object;
 
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 /**
  * Every copy of the content, rendered here rather than by Ark's `Content`.
  *
@@ -55,10 +66,13 @@ const INERT = (Number.parseInt(version, 10) >= 19 ? { inert: true } : { inert: "
  * out of the accessibility tree but not out of the tab order: a link inside one
  * would still take focus, unnamed, once for every copy. `inert` takes them out
  * of both. The props are the machine's own, merged the way Ark merges them.
+ *
+ * `count` is core's, for a horizontal marquee that fills its track; without it
+ * the machine's own count is drawn. See `Marquee` below.
  */
-function MarqueeCopies({ children }: { children: ReactNode }) {
+function MarqueeCopies({ count, children }: { count?: number; children: ReactNode }) {
   const marquee = useMarqueeContext();
-  return Array.from({ length: marquee.contentCount }, (_, index) => (
+  return Array.from({ length: count ?? marquee.contentCount }, (_, index) => (
     <div
       key={index}
       {...mergeProps(marquee.getContentProps({ index }), { className: "marquee__content" })}
@@ -106,8 +120,30 @@ export function Marquee({
     }
   };
 
+  /* How many copies fill a horizontal track: core's `createMarqueeFill`
+     measures and recounts whenever the root or the content changes width, and
+     this renders its count. The machine's own count comes from a measurement it
+     keeps in a ref that never re-renders, so it was whatever the last render
+     read, and a window that widened after mount left a gap. A vertical marquee
+     is as tall as its copies, so a recount would grow it without end: it keeps
+     the machine's single measurement, as does a marquee without `autoFill`. */
+  const fills = orientation === "horizontal" && autoFill;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [copies, setCopies] = useState(UNMEASURED_MARQUEE_COPIES);
+
+  // Before paint, so a marquee is drawn full the first time.
+  useIsomorphicLayoutEffect(() => {
+    const root = rootRef.current;
+    const track = viewportRef.current;
+    if (!fills || !root || !track) return;
+    const fill = createMarqueeFill({ root, track, onChange: setCopies });
+    return () => fill.destroy();
+  }, [fills]);
+
   return (
     <ArkMarquee.Root
+      ref={rootRef}
       className={clsx(marqueeStyles({ orientation }), className)}
       style={ROOT_STYLE}
       speed={speed}
@@ -138,8 +174,8 @@ export function Marquee({
         className="marquee__control"
         onClick={toggle}
       />
-      <ArkMarquee.Viewport className="marquee__viewport">
-        <MarqueeCopies>
+      <ArkMarquee.Viewport ref={viewportRef} className="marquee__viewport">
+        <MarqueeCopies count={fills ? copies : undefined}>
           {items.map((item) => (
             <ArkMarquee.Item
               key={item.id}

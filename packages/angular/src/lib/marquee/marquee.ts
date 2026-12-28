@@ -16,6 +16,11 @@ import {
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { MARQUEE_PAUSE_LABEL, MARQUEE_PLAY_LABEL, marqueeStyles } from "@ui-organized/core";
+import {
+  UNMEASURED_MARQUEE_COPIES,
+  createMarqueeFill,
+  marqueeMultiplier,
+} from "@ui-organized/core/marquee-fill";
 import { injectDirection } from "../direction.js";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
@@ -46,34 +51,24 @@ const UNMEASURED_TRAVEL = 2000;
 const MIN_SPEED = 0.001;
 
 /**
- * How many copies of the content fill the track.
+ * How many copies of the content cover the track: zag's `multiplier`, which the
+ * count is one more than. It lives in `@ui-organized/core/marquee-fill` now,
+ * beside the recount all four libraries share, and is still exported from here.
  *
  * ── This is measured in every library, and has to be ────────────────────────
  *
  * `autoFill` promises there is never a gap, which means enough copies of the
  * content to cover the viewport — and how many that is depends on how wide the
  * content turned out to be, which depends on the caller's items, the font, and
- * the `spacing` gap they chose. zag measures `root.clientWidth` and
- * `content[0].clientWidth` with a `ResizeObserver` and divides. There is no
- * arithmetic that gets there from the props.
+ * the `spacing` gap they chose. There is no arithmetic that gets there from the
+ * props.
  *
  * It is not a detail the gate can miss, either: each copy is a `content` part
  * carrying `data-index`, `data-clone`, `role="presentation"` and
- * `aria-hidden="true"`, so a library that guessed the count wrong renders a
- * different number of elements from React and fails on the first case.
- *
- * @param rootSize    The viewport's extent along the scroll axis.
- * @param contentSize The first copy's extent along the same axis.
+ * `aria-hidden="true"`, so a library that counted wrong renders a different
+ * number of elements from React and fails on the first case.
  */
-export function marqueeMultiplier(
-  rootSize: number,
-  contentSize: number,
-  autoFill: boolean,
-): number {
-  if (!autoFill) return 1;
-  if (contentSize === 0) return 1;
-  return contentSize < rootSize ? Math.ceil(rootSize / contentSize) : 1;
-}
+export { marqueeMultiplier };
 
 /**
  * Seconds for one pass, from the measured geometry and the caller's `speed`.
@@ -324,9 +319,10 @@ export class UioMarquee extends UioPart {
   );
 
   /**
-   * The last measurement — a plain field, and that is the whole point.
+   * The last measurement, which a vertical marquee is counted from — a plain
+   * field, and that is the whole point.
    *
-   * ── Why the count does not chase itself ─────────────────────────────────
+   * ── Why a vertical count does not chase itself ──────────────────────────
    *
    * zag keeps this in a *ref*, which does not notify: the `ResizeObserver`
    * writes to it and nothing re-renders. The multiplier is a `computed` that
@@ -342,8 +338,40 @@ export class UioMarquee extends UioPart {
    * → multiplier 3 → four copies, and `--marquee-duration: 8.04s` computed from
    * the same numbers). This field, and the methods below that read it without
    * subscribing to it, are what reproduce that.
+   *
+   * ── A horizontal count does ──────────────────────────────────────────────
+   *
+   * A **horizontal** marquee is counted by core's `createMarqueeFill` instead,
+   * as in the other three libraries: its root is usually as wide as its
+   * container, which the copies do not change, so every reading recounts and a
+   * new count renders (`filled`). zag's ref left that count at whatever the last
+   * render read, which in WebKit put a different number of copies in each
+   * library, and left a gap when the window widened after mount. A root that
+   * takes its width from its copies (an inline-block, a flex item with an auto
+   * width) would grow the way a vertical one does; the fill spots it and stops
+   * the count growing. See `@ui-organized/core/marquee-fill`.
    */
   private dimensionsRef: { rootSize: number; contentSize: number } | null = null;
+
+  /**
+   * The measurement the duration is worked out from: the first, and then the
+   * latest one whenever `speed`, `spacing` or the side changes.
+   *
+   * Those are the only times zag works its `duration` out. Each copy travels
+   * its own width, so a later count changes how much of the track is covered,
+   * not how fast it moves. Worked out from the latest measurement at every
+   * render, Angular's duration would change at each horizontal recount, and the
+   * marquee would jump and change speed while the window was resized, where the
+   * other three keep going. A `computed` reading the plain field is re-derived
+   * only when one of the signals it reads changes, which is what this needs.
+   */
+  private readonly timedBy = computed(() => {
+    this.measured();
+    this.speed();
+    this.spacing();
+    this.side();
+    return this.dimensionsRef;
+  });
 
   /**
    * Bumped exactly once, when the first measurement lands.
@@ -355,6 +383,18 @@ export class UioMarquee extends UioPart {
    */
   private readonly measured = signal(0);
 
+  /**
+   * Whether core's fill counts the copies: a horizontal marquee with
+   * `autoFill`. Without `autoFill` the count is two whatever the measurement.
+   */
+  private readonly fills = computed(() => !this.vertical() && this.autoFill());
+
+  /**
+   * A horizontal marquee's count, from core's fill. A signal, because unlike
+   * the vertical count every change is meant to render. See `dimensionsRef`.
+   */
+  private readonly filled = signal(UNMEASURED_MARQUEE_COPIES);
+
   private multiplier(): number {
     this.measured();
     const dimensions = this.dimensionsRef;
@@ -365,18 +405,18 @@ export class UioMarquee extends UioPart {
   /**
    * One entry per rendered copy — the original, then the clones.
    *
-   * A method rather than a `computed`, so that it is re-evaluated with every
-   * change-detection pass over this view, exactly as zag's `computed` is
-   * re-derived with every React render. A `computed` would memoise on a field
-   * that never notifies and freeze the count at one copy.
+   * A method rather than a `computed`, so that a vertical count is re-evaluated
+   * with every change-detection pass over this view, exactly as zag's
+   * `computed` is re-derived with every React render. A `computed` would
+   * memoise on a field that never notifies and freeze the count at one copy.
    */
   protected copies(): number[] {
-    return Array.from({ length: this.multiplier() + 1 }, (_, index) => index);
+    const count = this.fills() ? this.filled() : this.multiplier() + 1;
+    return Array.from({ length: count }, (_, index) => index);
   }
 
   private duration(): number {
-    this.measured();
-    const dimensions = this.dimensionsRef;
+    const dimensions = this.timedBy();
     // Before anything has a width the machine animates at `2000 / speed`, and
     // replaces it the moment the observer fires. Reproduced rather than left at
     // zero, so the first frame is a slow pass rather than an instant one.
@@ -385,7 +425,7 @@ export class UioMarquee extends UioPart {
       rootSize: dimensions.rootSize,
       contentSize: dimensions.contentSize,
       speed: this.speed(),
-      multiplier: this.multiplier(),
+      multiplier: marqueeMultiplier(dimensions.rootSize, dimensions.contentSize, this.autoFill()),
       autoFill: this.autoFill(),
     });
   }
@@ -464,6 +504,29 @@ export class UioMarquee extends UioPart {
       untracked(() => this.measure());
     });
 
+    // A horizontal count: core's fill, made once the copies are on the page,
+    // and made again when the axis or `autoFill` changes. It watches the root
+    // and the first copy itself, so a resize or a new item needs nothing here.
+    afterRenderEffect((onCleanup) => {
+      const fills = this.fills();
+      untracked(() => {
+        const root = this.host.nativeElement;
+        const track = root.querySelector<HTMLElement>(
+          '[data-scope="marquee"][data-part="viewport"]',
+        );
+        if (!fills || !track) return;
+        const fill = createMarqueeFill({
+          root,
+          track,
+          onChange: (count) => {
+            this.filled.set(count);
+            flushNow(this.appRef);
+          },
+        });
+        onCleanup(() => fill.destroy());
+      });
+    });
+
     inject(DestroyRef).onDestroy(() => this.resize?.disconnect());
   }
 
@@ -475,8 +538,9 @@ export class UioMarquee extends UioPart {
    * Measure the track, and keep measuring it.
    *
    * zag observes the root and the first copy with a `ResizeObserver`, and so
-   * does this: the count has to survive a window resize and a webfont landing
-   * after the first paint, neither of which re-renders anything.
+   * does this: the first measurement can land after the first paint, and a
+   * vertical count has to come from the latest one, whenever the next render
+   * is. A horizontal count is the fill's, which watches for itself.
    */
   private measure(): void {
     const root = this.host.nativeElement;

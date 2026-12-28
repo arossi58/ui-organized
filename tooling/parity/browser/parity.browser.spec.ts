@@ -12,6 +12,7 @@ import popoverScenarios from "./scenarios/Popover.js";
 import accordionScenarios from "./scenarios/Accordion.js";
 import calendarScenarios from "./scenarios/Calendar.js";
 import floatingPanelScenarios from "./scenarios/FloatingPanel.js";
+import marqueeScenarios from "./scenarios/Marquee.js";
 import selectScenarios from "./scenarios/Select.js";
 import pinInputScenarios from "./scenarios/PinInput.js";
 import selectInDialogScenarios from "./scenarios/SelectInDialog.js";
@@ -1004,6 +1005,226 @@ for (const [component, scenarios, reference] of [
     }
     for (const [framework, by] of overhang) {
       expect.soft(by, `${framework}: the list's width less the field's`).toBe(overhang.get("react"));
+    }
+  });
+}
+
+/**
+ * A Marquee's copies after mount, which the comparisons above never see: they
+ * settle on one count and compare it, and the count can go on to be wrong in
+ * all four libraries alike (#237).
+ *
+ * `autoFill` promises there is never a gap: enough copies to cover the root,
+ * plus one. zag kept its measurement in a ref that never re-renders, so the
+ * count stayed whatever the last render had read. A marquee drawn at 1280px
+ * and widened to 1920 kept its ten copies and opened a gap, and in WebKit Vue
+ * and Svelte read before the layout settled and drew more than React. Every
+ * library now recounts a horizontal marquee from the latest measurement, so:
+ *
+ * - widened, narrowed, or with wider content, the count is zag's own sum for
+ *   what the page now measures, the same in every library;
+ * - a root whose width comes from its copies, in a box that shrinks to fit
+ *   them, does not grow itself a copy at a time, which a recount alone would;
+ * - a vertical marquee, which is always as tall as its copies, keeps zag's
+ *   single measurement however its copies change.
+ *
+ * Gated on the filter by hand, as they name Marquee themselves.
+ */
+interface MarqueeTrack {
+  /** The root's `clientWidth`, and the first copy's: what zag divides. */
+  root: number;
+  content: number;
+  /** The viewport's `clientWidth`. */
+  viewport: number;
+  copies: number;
+  /** How far into its pass each copy is, in whole milliseconds, without repeats. */
+  phases: number[];
+}
+
+const marqueeTrack = (page: Page): Promise<MarqueeTrack> =>
+  page.evaluate(() => {
+    const root = document.querySelector<HTMLElement>(
+      '#mount [data-scope="marquee"][data-part="root"]',
+    )!;
+    const viewport = root.querySelector<HTMLElement>(
+      '[data-scope="marquee"][data-part="viewport"]',
+    )!;
+    const copies = viewport.querySelectorAll<HTMLElement>(
+      '[data-scope="marquee"][data-part="content"]',
+    );
+    const phases = [...copies].map((copy) => {
+      const time = copy.getAnimations().find((a) => "animationName" in a)?.currentTime;
+      return Math.round(Number(time ?? -1));
+    });
+    return {
+      root: root.clientWidth,
+      content: copies[0]!.clientWidth,
+      viewport: viewport.clientWidth,
+      copies: copies.length,
+      phases: [...new Set(phases)],
+    };
+  });
+
+/** zag's count: copies enough to cover the root, and one more. */
+const marqueeFilled = ({ root, content }: MarqueeTrack) =>
+  (content > 0 && content < root ? Math.ceil(root / content) : 1) + 1;
+
+/** Long enough for a count that feeds on itself to show it: a copy a frame. */
+const marqueeFrames = (page: Page, frames: number) =>
+  page.evaluate(
+    (frames) =>
+      new Promise<void>((done) => {
+        const next = (left: number) =>
+          left === 0 ? done() : requestAnimationFrame(() => next(left - 1));
+        next(frames);
+      }),
+    frames,
+  );
+
+const marqueeNamed = (name: string): BrowserScenario => {
+  const scenario = marqueeScenarios.find((s) => s.name === name);
+  if (!scenario) throw new Error(`no Marquee scenario named "${name}"`);
+  return scenario;
+};
+
+/** Wider copies: every item 2rem wider on each side. */
+const MARQUEE_WIDER_ITEMS = ".marquee__item { padding-inline: 2rem; }";
+
+if (inFilter("Marquee")) {
+  test("Marquee recounts its copies when the window or its content changes width, in every library", async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const scenario = marqueeNamed("default");
+    const changes: { name: string; change: () => Promise<unknown> }[] = [
+      {
+        name: "widened to 1920px",
+        change: () => page.setViewportSize({ width: 1920, height: 800 }),
+      },
+      {
+        name: "narrowed to 640px",
+        change: () => page.setViewportSize({ width: 640, height: 800 }),
+      },
+      {
+        name: "with wider items",
+        change: () => page.addStyleTag({ content: MARQUEE_WIDER_ITEMS }),
+      },
+    ];
+    const counts = new Map<Framework, number[]>();
+    for (const framework of renderedIn(scenario)) {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await run(page, framework, scenario);
+      const mounted = await marqueeTrack(page);
+      expect.soft(mounted.copies, `${framework}: copies at mount`).toBe(marqueeFilled(mounted));
+      const seen = [mounted.copies];
+      for (const { name, change } of changes) {
+        const before = await marqueeTrack(page);
+        await change();
+        // The page has to have moved first, or the count is being checked
+        // against the measurement it already had.
+        await expect
+          .poll(
+            async () => {
+              const now = await marqueeTrack(page);
+              return now.root !== before.root || now.content !== before.content;
+            },
+            { message: `${framework}: the marquee ${name}` },
+          )
+          .toBe(true);
+        await expect
+          .poll(
+            async () => {
+              const now = await marqueeTrack(page);
+              return `${now.copies} copies of ${now.content}px in ${now.root}px, ${marqueeFilled(now)} needed`;
+            },
+            { message: `${framework}: the copies, ${name}` },
+          )
+          .toMatch(/^(\d+) copies .* \1 needed$/);
+        const after = await marqueeTrack(page);
+        // A copy added now starts its pass from the beginning unless it is put
+        // in step with the first, and the track opens a gap where it lags.
+        expect.soft(after.phases, `${framework}: the copies move in step, ${name}`).toHaveLength(1);
+        seen.push(after.copies);
+      }
+      // A recount renders inside no ResizeObserver callback, so none loops.
+      expect.soft(await windowErrors(page), `${framework} raised an error on window`).toEqual([]);
+      counts.set(framework, seen);
+    }
+    for (const [framework, seen] of counts) {
+      expect
+        .soft(seen, `${framework}: copies at mount, then after each change`)
+        .toEqual(counts.get("react"));
+    }
+  });
+
+  for (const [box, css] of [
+    ["an inline-block", "#mount { display: inline-block; }"],
+    ["a flex item with an auto width", "#mount { display: flex; }"],
+    ["a grid item with an auto width", "#mount { display: grid; justify-content: start; }"],
+    ["a max-content box", "#mount { width: max-content; }"],
+  ] as const) {
+    test(`Marquee in ${box} is as wide as its copies, and does not grow itself more, in every library`, async ({
+      page,
+    }) => {
+      test.setTimeout(60_000);
+      const scenario = marqueeNamed("default");
+      await page.addInitScript((css) => {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(css);
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+      }, css);
+      const counts = new Map<Framework, number>();
+      for (const framework of renderedIn(scenario)) {
+        await run(page, framework, scenario);
+        await marqueeFrames(page, 30);
+        const settled = await marqueeTrack(page);
+        // The box really is shrinking to fit: the viewport is as wide as its
+        // copies, give or take a pixel of rounding for each.
+        expect
+          .soft(
+            Math.abs(settled.viewport - settled.copies * settled.content),
+            `${framework}: the viewport is as wide as its ${settled.copies} copies`,
+          )
+          .toBeLessThanOrEqual(settled.copies);
+        // At most what a root two copies wide asks for, with a pixel over.
+        expect.soft(settled.copies, `${framework}: copies in ${box}`).toBeLessThanOrEqual(4);
+        // And it has stopped there.
+        await marqueeFrames(page, 30);
+        expect
+          .soft((await marqueeTrack(page)).copies, `${framework}: copies thirty frames later`)
+          .toBe(settled.copies);
+        expect.soft(await windowErrors(page), `${framework} raised an error on window`).toEqual([]);
+        counts.set(framework, settled.copies);
+      }
+      for (const [framework, copies] of counts) {
+        expect.soft(copies, `${framework}: copies in ${box}`).toBe(counts.get("react"));
+      }
+    });
+  }
+
+  test("Marquee, vertical, keeps the copies of its first measurement when the window or its content changes, in every library", async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    const scenario = marqueeNamed("orientation/vertical");
+    const counts = new Map<Framework, number>();
+    for (const framework of renderedIn(scenario)) {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await run(page, framework, scenario);
+      const mounted = await marqueeTrack(page);
+      await page.setViewportSize({ width: 640, height: 800 });
+      // Taller copies, which the observers report. The root is as tall as its
+      // copies, so a count from this measurement would ask for one more, and
+      // then another.
+      await page.addStyleTag({ content: ".marquee__item { padding-block: 2rem; }" });
+      await marqueeFrames(page, 30);
+      expect
+        .soft((await marqueeTrack(page)).copies, `${framework}: copies, after the change`)
+        .toBe(mounted.copies);
+      counts.set(framework, mounted.copies);
+    }
+    for (const [framework, copies] of counts) {
+      expect.soft(copies, `${framework}: copies`).toBe(counts.get("react"));
     }
   });
 }

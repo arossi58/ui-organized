@@ -23,6 +23,13 @@ import { part, type BrowserScenario, type Step } from "./scenario.js";
  * ordinary reactive state instead renders hundreds of copies here and passes
  * every horizontal case.
  *
+ * A horizontal count is the other way round: every library recounts it from
+ * the latest measurement, with `@ui-organized/core/marquee-fill`, because its
+ * root is as wide as its container and the copies do not change that. What it
+ * does after mount, as the window and the content change width, and in a box
+ * that shrinks to fit it, is checked in `parity.browser.spec.ts`, as no case
+ * here moves anything once the track is measured.
+ *
  * Everything the animation reads — duration, delay, loop count, translate — is a
  * custom property in `style`, which is not part of the contract, so `speed`,
  * `delay` and `loopCount` are left to the SSR gate.

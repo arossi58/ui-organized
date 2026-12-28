@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, useAttrs } from "vue";
+import { computed, ref, useAttrs, watch } from "vue";
 import { Marquee as ArkMarquee } from "@ark-ui/vue";
 import { clsx } from "clsx";
 import { MARQUEE_PAUSE_LABEL, MARQUEE_PLAY_LABEL, marqueeStyles } from "@ui-organized/core";
+import { UNMEASURED_MARQUEE_COPIES, createMarqueeFill } from "@ui-organized/core/marquee-fill";
 import { definedOnly } from "../../props.js";
 import Button from "../Button/Button.vue";
 import { glyph } from "../../icons/glyph.js";
@@ -101,6 +102,38 @@ function toggle() {
   }
 }
 
+/*
+ * How many copies fill a horizontal track: core's `createMarqueeFill` measures
+ * and recounts whenever the root or the content changes width, and the template
+ * renders its count. The machine's own count comes from a measurement it keeps
+ * in a ref that never re-renders, so it was whatever the last render read: in
+ * WebKit this component read before the layout settled and drew more copies
+ * than React, and a window that widened after mount left a gap. A vertical
+ * marquee is as tall as its copies, so a recount would grow it without end: it
+ * keeps the machine's single measurement, as does a marquee without `autoFill`.
+ *
+ * Ark exposes each part's rendered element as `$el` rather than forwarding the
+ * DOM node.
+ */
+const fills = computed(() => props.orientation === "horizontal" && props.autoFill);
+const rootPart = ref<{ $el?: HTMLElement } | null>(null);
+const viewportPart = ref<{ $el?: HTMLElement } | null>(null);
+const copies = ref(UNMEASURED_MARQUEE_COPIES);
+
+// After mount (when the template refs arrive) and before paint, so a marquee is
+// drawn full the first time.
+watch(
+  [rootPart, viewportPart, fills],
+  ([rootInstance, viewportInstance, fill], _previous, onCleanup) => {
+    const root = rootInstance?.$el;
+    const track = viewportInstance?.$el;
+    if (!fill || !root || !track) return;
+    const created = createMarqueeFill({ root, track, onChange: (count) => (copies.value = count) });
+    onCleanup(() => created.destroy());
+  },
+  { flush: "post" },
+);
+
 const isString = (v: unknown) => typeof v === "string";
 
 /**
@@ -133,6 +166,7 @@ const isString = (v: unknown) => typeof v === "string";
 -->
 <template>
   <ArkMarquee.Root
+    ref="rootPart"
     :class="rootClass"
     :style="ROOT_STYLE"
     v-bind="rootProps"
@@ -159,18 +193,19 @@ const isString = (v: unknown) => typeof v === "string";
       class="marquee__control"
       @click="toggle"
     />
-    <ArkMarquee.Viewport class="marquee__viewport">
+    <ArkMarquee.Viewport ref="viewportPart" class="marquee__viewport">
       <!--
         Every copy of the content, rendered here rather than by Ark's Content.
         Ark's renders itself `contentCount` times with the same props on each,
         so it has no way to mark the clones alone. They are `aria-hidden`, which
         keeps them out of the accessibility tree but not out of the tab order: a
         link inside one would still take focus, unnamed, once for every copy.
-        `inert` takes them out of both. The props are the machine's own.
+        `inert` takes them out of both. The props are the machine's own, and so
+        is the count, unless core's fill is counting (see the script).
       -->
       <ArkMarquee.Context v-slot="marquee">
         <div
-          v-for="index in marquee.contentCount"
+          v-for="index in fills ? copies : marquee.contentCount"
           :key="index - 1"
           v-bind="marquee.getContentProps({ index: index - 1 })"
           class="marquee__content"
