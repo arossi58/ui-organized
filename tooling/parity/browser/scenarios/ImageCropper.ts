@@ -129,6 +129,44 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: ["#mount"],
   },
+  {
+    component: "ImageCropper",
+    // Alt resizes from the east edge, and a locked ratio holds: the square
+    // gives a pixel a press on both axes, about its middle on the other one.
+    // Angular's keyboard path ignored the ratio and left the box 221 by 224
+    // (#314), which `aria-valuetext` reads out.
+    name: "square aspect ratio, resized with the keyboard",
+    props: { src, aspectRatio: 1 },
+    steps: [
+      ...settled,
+      { do: "click", target: part("image-cropper", "selection") },
+      { do: "awaitFocus", target: part("image-cropper", "selection") },
+      { do: "press", key: "Alt+ArrowLeft" },
+      { do: "press", key: "Alt+ArrowLeft" },
+      { do: "press", key: "Alt+ArrowLeft" },
+      {
+        do: "wait",
+        target: `${part("image-cropper", "selection")}[aria-valuetext="Position X 98px, Y 30px. Size 221px by 221px."]`,
+      },
+    ],
+    regions: ["#mount"],
+  },
+  {
+    component: "ImageCropper",
+    // Under a fixed crop the arrows move the picture, not the box, so the box
+    // reads as it did; the move itself is in parity.browser.spec.ts, which
+    // reads the offset. Focused rather than clicked: a press on a fixed crop
+    // pans, and the machine prevents the press's default.
+    name: "fixed crop area, panned with the keyboard",
+    props: { src, fixedCropArea: true },
+    steps: [
+      ...settled,
+      { do: "focus", target: part("image-cropper", "selection") },
+      { do: "press", key: "ArrowRight" },
+      { do: "press", key: "Shift+ArrowLeft" },
+    ],
+    regions: ["#mount"],
+  },
 ];
 
 export default scenarios;

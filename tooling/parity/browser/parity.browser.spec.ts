@@ -1138,6 +1138,7 @@ if (inFilter("ImageCropper")) {
       test.setTimeout(60_000);
       // Wide enough that the box is 840px at 1280 and has to shrink at 560.
       const scenario = cropper(name, { src: picture(1800, 600), ...props });
+      const narrowed = new Map<Framework, CropperGeometry["crop"]>();
       for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
         await page.setViewportSize({ width: 1280, height: 800 });
         await mountScenario(page, framework, scenario);
@@ -1150,17 +1151,17 @@ if (inFilter("ImageCropper")) {
           () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
         );
         const narrow = (await cropperGeometry(page)).crop;
+        narrowed.set(framework, narrow);
         // Its shape kept, not squeezed on one axis.
         expect
           .soft(narrow.width / narrow.height, `${framework}: the crop's shape, narrowed`)
           .toBeCloseTo(before.width / before.height, 2);
-        // Angular does not follow the viewport yet (#314): its crop keeps its size.
-        if (framework !== "angular") {
-          for (const side of ["left", "top", "right", "bottom"] as const) {
-            expect
-              .soft(narrow[side], `${framework}: inside the box, narrowed (${side})`)
-              .toBeGreaterThan(-0.5);
-          }
+        // Scaled with the box, so still inside it: Angular's stayed where it
+        // was, partly out of view, until it ported zag's resize (#314).
+        for (const side of ["left", "top", "right", "bottom"] as const) {
+          expect
+            .soft(narrow[side], `${framework}: inside the box, narrowed (${side})`)
+            .toBeGreaterThan(-0.5);
         }
         await page.setViewportSize({ width: 1280, height: 800 });
         await expect
@@ -1180,6 +1181,16 @@ if (inFilter("ImageCropper")) {
           .toBeLessThanOrEqual(1);
       }
       await page.setViewportSize({ width: 1280, height: 800 });
+      for (const [framework, narrow] of narrowed) {
+        for (const side of ["left", "top", "width", "height"] as const) {
+          expect
+            .soft(
+              Math.abs(narrow[side] - narrowed.get("react")![side]),
+              `${framework}: the crop narrowed, as React's (${side})`,
+            )
+            .toBeLessThan(0.5);
+        }
+      }
     });
   }
 
@@ -1338,6 +1349,374 @@ if (inFilter("ImageCropper")) {
       );
       expect.soft(calls, `${framework}: the zooms reported`).toEqual([1.1, 1.2, 1.3, 1.4, 1.5]);
     }
+  });
+
+  /**
+   * #314: the picture moves as well as the crop. Angular could not pan, the
+   * wheel scrolled the page instead of zooming, and a fixed crop could choose
+   * nothing. What a page can read of it is the root's `--image-zoom` and
+   * `--image-offset-x`/`-y` and where the image is drawn, none of which is in
+   * the DOM contract. These read all three and hold every library to React's
+   * numbers, which are written out too, from a running React cropper over the
+   * 420 by 280 picture, so a change to the shared rules shows as well as a
+   * library drifting from them.
+   */
+  interface CropperMotion {
+    zoom: number;
+    offset: { x: number; y: number };
+    viewport: { width: number; height: number };
+    /** The image's box, from the viewport's corner. */
+    image: { left: number; top: number; width: number; height: number };
+  }
+
+  const cropperMotion = (page: Page) =>
+    page.evaluate((): CropperMotion => {
+      const q = (name: string) => {
+        const el = document.querySelector(
+          `#mount [data-scope="image-cropper"][data-part="${name}"]`,
+        );
+        if (!el) throw new Error(`no image-cropper ${name}`);
+        return el;
+      };
+      const style = q("root").getAttribute("style") ?? "";
+      const read = (name: string) => Number(new RegExp(`${name}:\\s*([-0-9.e]+)`).exec(style)?.[1]);
+      const viewport = q("viewport").getBoundingClientRect();
+      const image = q("image").getBoundingClientRect();
+      return {
+        zoom: read("--image-zoom"),
+        offset: { x: read("--image-offset-x"), y: read("--image-offset-y") },
+        viewport: { width: viewport.width, height: viewport.height },
+        image: {
+          left: image.left - viewport.left,
+          top: image.top - viewport.top,
+          width: image.width,
+          height: image.height,
+        },
+      };
+    });
+
+  /** A reading against what it should be, and the image drawn where it says. */
+  const expectMotion = (
+    at: string,
+    actual: CropperMotion,
+    expected: { zoom: number; offset: { x: number; y: number } },
+  ) => {
+    expect.soft(actual.zoom, `${at}: the zoom`).toBeCloseTo(expected.zoom, 6);
+    expect.soft(actual.offset.x, `${at}: the offset (x)`).toBeCloseTo(expected.offset.x, 6);
+    expect.soft(actual.offset.y, `${at}: the offset (y)`).toBeCloseTo(expected.offset.y, 6);
+    // Scaled about the viewport's centre, then moved by the offset.
+    const { width, height } = actual.viewport;
+    const drawn = {
+      left: (width * (1 - actual.zoom)) / 2 + actual.offset.x,
+      top: (height * (1 - actual.zoom)) / 2 + actual.offset.y,
+      width: width * actual.zoom,
+      height: height * actual.zoom,
+    };
+    for (const side of ["left", "top", "width", "height"] as const) {
+      expect
+        .soft(Math.abs(actual.image[side] - drawn[side]), `${at}: the image drawn (${side})`)
+        .toBeLessThan(0.5);
+    }
+  };
+
+  /** Every library's readings, each as React's, to a millionth. */
+  const expectAsReact = (seen: Map<Framework, CropperMotion[]>) => {
+    const reference = seen.get("react")!;
+    for (const [framework, readings] of seen) {
+      expect.soft(readings.length, `${framework}: readings`).toBe(reference.length);
+      readings.forEach((reading, i) => {
+        const react = reference[i]!;
+        for (const [name, a, b] of [
+          ["zoom", reading.zoom, react.zoom],
+          ["offset x", reading.offset.x, react.offset.x],
+          ["offset y", reading.offset.y, react.offset.y],
+        ] as const) {
+          expect.soft(a, `${framework}: reading ${i + 1}, ${name}, as React's`).toBeCloseTo(b, 6);
+        }
+      });
+    }
+  };
+
+  const panningParts = (page: Page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('#mount [data-scope="image-cropper"][data-panning]')].map(
+        (el) => el.getAttribute("data-part"),
+      ),
+    );
+
+  test("ImageCropper pans a zoomed picture by dragging it, as far as its edges, in every library", async ({
+    page,
+  }) => {
+    const scenario = cropper("zoomed, then panned", { src: "/media/photo.svg", zoom: 2 });
+    const seen = new Map<Framework, CropperMotion[]>();
+    for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
+      await mountScenario(page, framework, scenario);
+      const viewport = (await page.locator(part("image-cropper", "viewport")).boundingBox())!;
+      // From a corner the crop box leaves uncovered.
+      const from = { x: viewport.x + viewport.width - 10, y: viewport.y + viewport.height - 10 };
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(from.x - 110, from.y - 70, { steps: 5 });
+      expect
+        .soft(await panningParts(page), `${framework}: what says it is panning, mid-drag`)
+        .toEqual(["root", "selection", "grid", "grid"]);
+      await page.mouse.up();
+      expect.soft(await panningParts(page), `${framework}: panning, let go`).toEqual([]);
+      const moved = await cropperMotion(page);
+      expectMotion(`${framework}, dragged`, moved, { zoom: 2, offset: { x: -110, y: -70 } });
+      // Much further than the picture can go: it stops with its corner on the
+      // viewport's.
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(from.x - 1000, from.y - 1000, { steps: 5 });
+      await page.mouse.up();
+      const far = await cropperMotion(page);
+      expectMotion(`${framework}, dragged far`, far, { zoom: 2, offset: { x: -210, y: -140 } });
+      seen.set(framework, [moved, far]);
+    }
+    expectAsReact(seen);
+  });
+
+  test("ImageCropper zooms with the wheel about the pointer, and the page stays put, in every library", async ({
+    page,
+  }) => {
+    const scenario = cropper("wheeled", {
+      src: "/media/photo.svg",
+      maxZoom: 1.3,
+      onZoomChange: RECORD,
+    });
+    const seen = new Map<Framework, CropperMotion[]>();
+    const scrollY = () => page.evaluate(() => window.scrollY);
+    for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
+      await mountScenario(page, framework, scenario);
+      // A page scrolled partway, so a wheel that reached it would move it
+      // either way.
+      await page.evaluate(() => {
+        document.body.insertAdjacentHTML("afterbegin", '<div style="height: 400px"></div>');
+        document.body.insertAdjacentHTML("beforeend", '<div style="height: 3000px"></div>');
+        window.scrollTo(0, 200);
+      });
+      await expect.poll(scrollY).toBe(200);
+      const viewport = (await page.locator(part("image-cropper", "viewport")).boundingBox())!;
+      await page.mouse.move(viewport.x + 60, viewport.y + 50);
+      // Three notches in, to the 1.3 maximum, each waited for so that none is
+      // folded into the next; and one at it, which changes nothing and still is
+      // not the page's.
+      for (const zoom of [1.1, 1.2, 1.3]) {
+        await page.mouse.wheel(0, -100);
+        await expect.poll(async () => (await cropperMotion(page)).zoom).toBeCloseTo(zoom, 6);
+      }
+      await page.mouse.wheel(0, -100);
+      const zoomedIn = await cropperMotion(page);
+      expectMotion(`${framework}, wheeled in`, zoomedIn, { zoom: 1.3, offset: { x: 45, y: 27 } });
+      // One out, about the far corner, which would uncover the near one: the
+      // offset is clamped so the picture still covers the viewport.
+      await page.mouse.move(viewport.x + 400, viewport.y + 260);
+      await page.mouse.wheel(0, 100);
+      await expect.poll(async () => (await cropperMotion(page)).zoom).toBeCloseTo(1.2, 6);
+      const zoomedOut = await cropperMotion(page);
+      expectMotion(`${framework}, wheeled out`, zoomedOut, { zoom: 1.2, offset: { x: 42, y: 28 } });
+      seen.set(framework, [zoomedIn, zoomedOut]);
+      // Long enough for a scroll the wheel started to have moved the page.
+      await page.waitForTimeout(300);
+      expect.soft(await scrollY(), `${framework}: the page under the wheel`).toBe(200);
+      const calls = await page.evaluate(
+        () => (window as ParityWindow).__parityCalls?.["onZoomChange"] ?? [],
+      );
+      expect.soft(calls, `${framework}: the zooms reported`).toEqual([1.1, 1.2, 1.3, 1.2]);
+      // The same wheel below the cropper is the page's: the check above could
+      // not pass on a page that cannot scroll.
+      await page.mouse.move(viewport.x + 10, viewport.y + viewport.height + 100);
+      await page.mouse.wheel(0, 200);
+      await expect
+        .poll(scrollY, { message: `${framework}: the page scrolls beside the cropper` })
+        .toBeGreaterThan(200);
+    }
+    expectAsReact(seen);
+  });
+
+  test("ImageCropper keeps a square crop square when Alt+Arrow resizes it, in every library", async ({
+    page,
+  }) => {
+    const scenario = cropper("square, resized by keyboard", {
+      src: "/media/photo.svg",
+      aspectRatio: 1,
+    });
+    const crops = new Map<Framework, CropperGeometry["crop"]>();
+    for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
+      await mountScenario(page, framework, scenario);
+      await page.locator(part("image-cropper", "selection")).focus();
+      for (let i = 0; i < 3; i++) await page.keyboard.press("Alt+ArrowLeft");
+      await page.keyboard.press("Shift+Alt+ArrowDown");
+      const { crop } = await cropperGeometry(page);
+      crops.set(framework, crop);
+      expect.soft(crop.width, `${framework}: the crop's width`).toBeCloseTo(231, 2);
+      expect.soft(crop.height, `${framework}: the crop's height`).toBeCloseTo(231, 2);
+    }
+    for (const [framework, crop] of crops) {
+      expect.soft(crop, `${framework}: the crop, as React's`).toEqual(crops.get("react"));
+    }
+  });
+
+  test("ImageCropper moves the picture under a fixed crop, by pointer and by keyboard, in every library", async ({
+    page,
+  }) => {
+    const scenario = cropper("fixed, panned", { src: "/media/photo.svg", fixedCropArea: true });
+    const seen = new Map<Framework, CropperMotion[]>();
+    for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
+      await mountScenario(page, framework, scenario);
+      const before = (await cropperGeometry(page)).crop;
+      const selection = page.locator(part("image-cropper", "selection"));
+      const box = (await selection.boundingBox())!;
+      // On the crop box itself, which under a fixed crop moves the picture.
+      const from = { x: box.x + 100, y: box.y + 100 };
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(from.x - 50, from.y + 20, { steps: 5 });
+      expect
+        .soft(await panningParts(page), `${framework}: what says it is panning, mid-drag`)
+        .toEqual(["root", "selection", "grid", "grid"]);
+      const dragging = await cropperMotion(page);
+      // At zoom 1 the picture can travel until its edge meets the crop's, and
+      // only sideways: the crop is the picture's full height.
+      await page.mouse.move(from.x - 300, from.y + 20, { steps: 5 });
+      await page.mouse.up();
+      const far = await cropperMotion(page);
+      // A handle is no grip for the picture.
+      const handle = (await page
+        .locator(`${part("image-cropper", "handle")}[data-position="e"]`)
+        .boundingBox())!;
+      await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(handle.x + 60, handle.y + 60, { steps: 3 });
+      await page.mouse.up();
+      const handled = await cropperMotion(page);
+      // The arrows move the picture, Shift ten at a time.
+      await selection.focus();
+      for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("Shift+ArrowRight");
+      const keyed = await cropperMotion(page);
+      expectMotion(`${framework}, dragging`, dragging, { zoom: 1, offset: { x: -50, y: 0 } });
+      expectMotion(`${framework}, dragged far`, far, { zoom: 1, offset: { x: -70, y: 0 } });
+      expectMotion(`${framework}, a handle dragged`, handled, {
+        zoom: 1,
+        offset: { x: -70, y: 0 },
+      });
+      expectMotion(`${framework}, arrows`, keyed, { zoom: 1, offset: { x: -55, y: 0 } });
+      expect
+        .soft((await cropperGeometry(page)).crop, `${framework}: the crop box stayed put`)
+        .toEqual(before);
+      seen.set(framework, [dragging, far, handled, keyed]);
+    }
+    expectAsReact(seen);
+  });
+
+  test("ImageCropper zooms a pinch about its midpoint and pans with it, in every library", async ({
+    page,
+  }) => {
+    const scenario = cropper("pinched", { src: "/media/photo.svg", onZoomChange: RECORD });
+    const seen = new Map<Framework, CropperMotion[]>();
+    /** Touches on the viewport, at points from its corner, as a finger sends them. */
+    const touch = (type: string, points: [number, number][]) =>
+      page.evaluate(
+        ({ type, points }) => {
+          const viewport = document.querySelector(
+            '#mount [data-scope="image-cropper"][data-part="viewport"]',
+          )!;
+          const { left, top } = viewport.getBoundingClientRect();
+          const touches = points.map(
+            ([x, y], i) =>
+              new Touch({
+                identifier: i + 1,
+                target: viewport,
+                clientX: left + x,
+                clientY: top + y,
+              }),
+          );
+          viewport.dispatchEvent(
+            new TouchEvent(type, {
+              touches,
+              targetTouches: touches,
+              changedTouches: touches,
+              bubbles: true,
+              cancelable: true,
+            }),
+          );
+        },
+        { type, points },
+      );
+    const pinching = () =>
+      page.evaluate(() =>
+        document
+          .querySelector('#mount [data-scope="image-cropper"][data-part="root"]')!
+          .hasAttribute("data-pinch"),
+      );
+    for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
+      await mountScenario(page, framework, scenario);
+      await touch("touchstart", [
+        [80, 100],
+        [120, 100],
+      ]);
+      expect.soft(await pinching(), `${framework}: data-pinch, two fingers down`).toBe(true);
+      // Spread from 40px apart to 60: the zoom by the square of 1.5.
+      await touch("touchmove", [
+        [70, 100],
+        [130, 100],
+      ]);
+      const spread = await cropperMotion(page);
+      // Both fingers moved together: a pan alone.
+      await touch("touchmove", [
+        [60, 90],
+        [120, 90],
+      ]);
+      const panned = await cropperMotion(page);
+      // Closed to 20: the scale is held at 0.5, and the zoom lands on 1.
+      await touch("touchmove", [
+        [80, 90],
+        [100, 90],
+      ]);
+      const closed = await cropperMotion(page);
+      await touch("touchend", []);
+      expect.soft(await pinching(), `${framework}: data-pinch, fingers up`).toBe(false);
+      expectMotion(`${framework}, spread`, spread, { zoom: 2.25, offset: { x: 137.5, y: 50 } });
+      expectMotion(`${framework}, panned`, panned, { zoom: 2.25, offset: { x: 127.5, y: 40 } });
+      expectMotion(`${framework}, closed`, closed, { zoom: 1, offset: { x: 0, y: 0 } });
+      const calls = await page.evaluate(
+        () => (window as ParityWindow).__parityCalls?.["onZoomChange"] ?? [],
+      );
+      expect.soft(calls, `${framework}: the zooms reported`).toEqual([2.25, 1]);
+      seen.set(framework, [spread, panned, closed]);
+    }
+    expectAsReact(seen);
+  });
+
+  test("ImageCropper zooms about the crop's centre when the page sets the zoom, in every library", async ({
+    page,
+  }) => {
+    const scenario = cropper("zoom set by the page", { src: "/media/photo.svg", zoom: 2 });
+    const seen = new Map<Framework, CropperMotion[]>();
+    for (const framework of ["react", ...comparedIn(scenario)] as Framework[]) {
+      await mountScenario(page, framework, scenario);
+      const viewport = (await page.locator(part("image-cropper", "viewport")).boundingBox())!;
+      const from = { x: viewport.x + viewport.width - 10, y: viewport.y + viewport.height - 10 };
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(from.x - 110, from.y - 70, { steps: 5 });
+      await page.mouse.up();
+      // In, about the crop's centre, which is the viewport's: the offset grows
+      // with the zoom.
+      await page.evaluate(() => (window as ParityWindow).__paritySetProps?.({ zoom: 3 }));
+      await expect.poll(async () => (await cropperMotion(page)).zoom).toBe(3);
+      const zoomedIn = await cropperMotion(page);
+      // All the way out, clamped back to centred.
+      await page.evaluate(() => (window as ParityWindow).__paritySetProps?.({ zoom: 1 }));
+      await expect.poll(async () => (await cropperMotion(page)).zoom).toBe(1);
+      const zoomedOut = await cropperMotion(page);
+      expectMotion(`${framework}, set to 3`, zoomedIn, { zoom: 3, offset: { x: -165, y: -105 } });
+      expectMotion(`${framework}, set to 1`, zoomedOut, { zoom: 1, offset: { x: 0, y: 0 } });
+      seen.set(framework, [zoomedIn, zoomedOut]);
+    }
+    expectAsReact(seen);
   });
 }
 

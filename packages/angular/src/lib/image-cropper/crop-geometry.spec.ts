@@ -1,17 +1,24 @@
 import { describe, it, expect } from "vitest";
 import {
   adjustCropAspectRatio,
+  clampOffset,
   computeDefaultCropDimensions,
   computeInitialCrop,
   computeKeyboardCrop,
   computeMoveCrop,
   computeResizeCrop,
+  computeViewportResize,
+  computeZoom,
   getKeyboardMoveDelta,
+  getMidpoint,
+  getTouchDistance,
   resolveCropAspectRatio,
   resolveSizeLimits,
   roundRect,
+  type Point,
   type Rect,
   type Size,
+  type ZoomRequest,
 } from "./crop-geometry.js";
 
 /**
@@ -350,13 +357,6 @@ describe("computeKeyboardCrop", () => {
     ).toBe(90);
   });
 
-  /**
-   * zag resolves the size limits here *without* an aspect ratio, so a keyboard
-   * resize breaks the lock. Reproduced rather than corrected: a version that
-   * respected the ratio in Angular alone would drift from the other three
-   * libraries by a few pixels per keypress and read differently in
-   * `aria-valuetext`.
-   */
   it("stops at the viewport edge rather than running past it", () => {
     const wide = computeKeyboardCrop(
       "ArrowRight",
@@ -368,6 +368,247 @@ describe("computeKeyboardCrop", () => {
       MAX_SIZE,
     );
     expect(wide.x + wide.width).toBe(VIEWPORT.width);
+  });
+
+  /**
+   * #314: Alt+Left three times left Angular's square crop 3px narrower than it
+   * was tall. zag 1.49 resizes by keyboard as a pointer does, so the ratio
+   * holds, and the other axis gives or takes about its middle. The rectangles
+   * are a running React cropper's, a square crop over a 420 by 280 picture.
+   */
+  it("keeps a locked ratio, as a running zag machine does", () => {
+    const viewport: Size = { width: 420, height: 280 };
+    let square: Rect = { x: 98, y: 28, width: 224, height: 224 };
+    for (let i = 0; i < 3; i++) {
+      square = computeKeyboardCrop("ArrowLeft", "e", 1, square, viewport, MIN_SIZE, MAX_SIZE, 1);
+    }
+    expect(square).toEqual({ x: 98, y: 29.5, width: 221, height: 221 });
+    // Shift's ten, from the bottom edge: the width follows, about the centre.
+    square = computeKeyboardCrop("ArrowDown", "s", 10, square, viewport, MIN_SIZE, MAX_SIZE, 1);
+    expect(square).toEqual({ x: 93, y: 29.5, width: 231, height: 231 });
+  });
+});
+
+/**
+ * The picture's offset, zoom and the viewport resize, against a running
+ * `@ark-ui/react` ImageCropper, read off the DOM as the crop rows above are
+ * (`--image-zoom`, `--image-offset-x`/`-y`, `--crop-*`). The 420 by 280
+ * viewport is the parity harness's 3:2 picture at `md`; the 840 by 280 one is
+ * a 3:1 picture's at a 1280px window, narrowed to 560px.
+ */
+const PICTURE: Size = { width: 420, height: 280 };
+const CENTRED: Rect = { x: 42, y: 28, width: 336, height: 224 };
+const FIXED: Rect = { x: 70, y: 0, width: 280, height: 280 };
+
+const zoomed = (
+  request: ZoomRequest,
+  zoom: number,
+  offset: Point,
+  options: { crop?: Rect; fixedCropArea?: boolean; minZoom?: number; maxZoom?: number } = {},
+) =>
+  computeZoom({
+    request,
+    zoom,
+    offset,
+    crop: options.crop ?? CENTRED,
+    rotation: 0,
+    viewportRect: PICTURE,
+    fixedCropArea: options.fixedCropArea ?? false,
+    minZoom: options.minZoom ?? 1,
+    maxZoom: options.maxZoom ?? 5,
+    zoomStep: 0.1,
+    zoomSensitivity: 2,
+  });
+
+describe("clampOffset", () => {
+  it("lets a zoomed picture travel until its edge meets the viewport's", () => {
+    const at = (offset: Point, zoom: number) =>
+      clampOffset({ zoom, rotation: 0, viewportSize: PICTURE, offset, fixedCropArea: false });
+    expect(at({ x: -1000, y: -1000 }, 2)).toEqual({ x: -210, y: -140 });
+    expect(at({ x: -110, y: -70 }, 2)).toEqual({ x: -110, y: -70 });
+    // At zoom 1 the picture fills the viewport, so there is nowhere to go.
+    expect(at({ x: 50, y: 50 }, 1)).toEqual({ x: 0, y: 0 });
+    // A quarter turn swaps the axes, which no prop can ask for yet.
+    expect(
+      clampOffset({
+        zoom: 2,
+        rotation: 90,
+        viewportSize: PICTURE,
+        offset: { x: 1000, y: 1000 },
+        fixedCropArea: false,
+      }),
+    ).toEqual({ x: expect.closeTo(70, 9), y: expect.closeTo(280, 9) });
+  });
+
+  it("under a fixed crop, lets the picture travel until its edge meets the crop's", () => {
+    const at = (offset: Point, zoom: number) =>
+      clampOffset({
+        zoom,
+        rotation: 0,
+        viewportSize: PICTURE,
+        offset,
+        fixedCropArea: true,
+        crop: FIXED,
+      });
+    // Which is what makes a fixed crop usable at zoom 1.
+    expect(at({ x: -1000, y: 50 }, 1)).toEqual({ x: -70, y: 0 });
+    expect(at({ x: 1000, y: 0 }, 1)).toEqual({ x: 70, y: 0 });
+    expect(at({ x: 1000, y: 1000 }, 2)).toEqual({ x: 280, y: 140 });
+  });
+});
+
+describe("computeZoom", () => {
+  it("keeps the point under the wheel still, and clamps only on the way out", () => {
+    let state = { zoom: 1, offset: { x: 0, y: 0 } };
+    for (let i = 0; i < 3; i++) {
+      state = zoomed(
+        { trigger: "wheel", delta: -100, point: { x: 60, y: 50 } },
+        state.zoom,
+        state.offset,
+      )!;
+    }
+    expect(state.zoom).toBeCloseTo(1.3, 9);
+    expect(state.offset.x).toBeCloseTo(45, 9);
+    expect(state.offset.y).toBeCloseTo(27, 9);
+    // Out, about the far corner, which would uncover the near one: clamped.
+    state = zoomed(
+      { trigger: "wheel", delta: 100, point: { x: 400, y: 260 } },
+      state.zoom,
+      state.offset,
+    )!;
+    expect(state.zoom).toBeCloseTo(1.2, 9);
+    expect(state.offset.x).toBeCloseTo(42, 9);
+    expect(state.offset.y).toBeCloseTo(28, 9);
+    // A key zooms about the crop's centre.
+    state = zoomed({ trigger: "keyboard", delta: 1 }, state.zoom, state.offset)!;
+    expect(state.zoom).toBeCloseTo(1.1, 9);
+    expect(state.offset.x).toBeCloseTo(21, 9);
+    expect(state.offset.y).toBeCloseTo(14, 9);
+  });
+
+  it("does nothing at a limit, and steps by the sign of the delta alone", () => {
+    const still = { x: 0, y: 0 };
+    expect(zoomed({ trigger: "wheel", delta: -1, point: still }, 5, still)).toBe(null);
+    expect(zoomed({ trigger: "wheel", delta: 3, point: still }, 1, still)).toBe(null);
+    expect(zoomed({ trigger: "wheel", delta: -0.01 }, 1, still)!.zoom).toBeCloseTo(1.1, 9);
+    expect(zoomed({ zoom: 9 }, 2, still)!.zoom).toBe(5);
+  });
+
+  it("under a fixed crop, clamps to the crop on the way out", () => {
+    let state = { zoom: 1, offset: { x: -55, y: 0 } };
+    const point = { x: 90, y: 30 };
+    for (let i = 0; i < 2; i++) {
+      state = zoomed({ trigger: "wheel", delta: -100, point }, state.zoom, state.offset, {
+        crop: FIXED,
+        fixedCropArea: true,
+      })!;
+    }
+    expect(state.zoom).toBeCloseTo(1.2, 9);
+    expect(state.offset.x).toBeCloseTo(-42, 9);
+    expect(state.offset.y).toBeCloseTo(22, 9);
+    state = zoomed({ trigger: "wheel", delta: 100, point }, state.zoom, state.offset, {
+      crop: FIXED,
+      fixedCropArea: true,
+    })!;
+    expect(state.zoom).toBeCloseTo(1.1, 9);
+    expect(state.offset.x).toBeCloseTo(-48.5, 9);
+    expect(state.offset.y).toBeCloseTo(11, 9);
+  });
+
+  /**
+   * Two fingers 40px apart spread to 60, then move together, then close to 20:
+   * zoom by the square of the scale about their midpoint, a pan alone, and a
+   * scale held at 0.5 that lands on the minimum.
+   */
+  it("zooms a pinch about its midpoint and pans it by the midpoint's move", () => {
+    const pinch = (a: Point, b: Point) => ({
+      distance: getTouchDistance(a, b),
+      midpoint: getMidpoint(a, b),
+    });
+    const moves = [
+      pinch({ x: 80, y: 100 }, { x: 120, y: 100 }),
+      pinch({ x: 70, y: 100 }, { x: 130, y: 100 }),
+      pinch({ x: 60, y: 90 }, { x: 120, y: 90 }),
+      pinch({ x: 80, y: 90 }, { x: 100, y: 90 }),
+    ];
+    const seen: { zoom: number; offset: Point }[] = [];
+    let state = { zoom: 1, offset: { x: 0, y: 0 } };
+    for (let i = 1; i < moves.length; i++) {
+      const [last, now] = [moves[i - 1]!, moves[i]!];
+      const delta = last.distance - now.distance;
+      state = zoomed(
+        {
+          trigger: "touch",
+          delta,
+          scale: Math.abs(delta) > 1 ? now.distance / last.distance : 1,
+          point: now.midpoint,
+          panDelta: { x: now.midpoint.x - last.midpoint.x, y: now.midpoint.y - last.midpoint.y },
+        },
+        state.zoom,
+        state.offset,
+      )!;
+      // Plus zero, because the clamp at the minimum lands on -0, which reads 0.
+      seen.push({ zoom: state.zoom, offset: { x: state.offset.x + 0, y: state.offset.y + 0 } });
+    }
+    expect(seen).toEqual([
+      { zoom: 2.25, offset: { x: 137.5, y: 50 } },
+      { zoom: 2.25, offset: { x: 127.5, y: 40 } },
+      { zoom: 1, offset: { x: 0, y: 0 } },
+    ]);
+  });
+});
+
+describe("computeViewportResize", () => {
+  const WIDE: Size = { width: 840, height: 280 };
+  const NARROW: Size = { width: 544, height: 181.328125 };
+  const resized = (crop: Rect, previous: Size, next: Size, aspectRatio?: number) =>
+    computeViewportResize({
+      crop,
+      previous,
+      next,
+      aspectRatio,
+      cropShape: "rectangle",
+      minSize: MIN_SIZE,
+      maxSize: MAX_SIZE,
+    });
+  const close = (rect: Rect) => ({
+    x: expect.closeTo(rect.x, 9),
+    y: expect.closeTo(rect.y, 9),
+    width: expect.closeTo(rect.width, 9),
+    height: expect.closeTo(rect.height, 9),
+  });
+
+  it("scales the crop with the viewport, each axis by its own factor", () => {
+    const narrow = resized({ x: 168, y: 28, width: 672, height: 224 }, WIDE, NARROW);
+    expect(narrow).toEqual(close({ x: 108.8, y: 18.1328125, width: 435.2, height: 145.0625 }));
+    expect(resized(narrow, NARROW, WIDE)).toEqual(
+      close({ x: 168, y: 28, width: 672, height: 224 }),
+    );
+  });
+
+  it("re-fits a locked ratio, which the layout's rounding would otherwise bend", () => {
+    const narrow = resized({ x: 616, y: 28, width: 224, height: 224 }, WIDE, NARROW, 1);
+    expect(narrow).toEqual(
+      close({ x: 398.93333333333334, y: 18.1328125, width: 145.0625, height: 145.0625 }),
+    );
+    // Back within a hundredth of a pixel of where it was: the factors agree only
+    // to the layout's sixty-fourth.
+    expect(resized(narrow, NARROW, WIDE, 1)).toEqual(
+      close({ x: 616, y: 28, width: 223.99356617647072, height: 223.99356617647072 }),
+    );
+  });
+
+  it("keeps a crop placed at the edge inside the narrowed viewport", () => {
+    const narrow = resized({ x: 720, y: 20, width: 120, height: 90 }, WIDE, NARROW);
+    expect(narrow).toEqual(
+      close({
+        x: 466.28571428571433,
+        y: 12.952008928571427,
+        width: 77.71428571428567,
+        height: 58.284040178571416,
+      }),
+    );
+    expect(narrow.x + narrow.width).toBeLessThanOrEqual(NARROW.width);
   });
 });
 
