@@ -1,5 +1,49 @@
 # @ui-organized/example-vue-table-smoke
 
+## 0.0.7
+
+### Patch Changes
+
+- Updated dependencies [d63d1c3]
+- Updated dependencies [147528c]
+- Updated dependencies [5146e0f]
+- Updated dependencies [5a38078]
+- Updated dependencies [1c4dcba]
+- Updated dependencies [99bc341]
+- Updated dependencies [a2e945d]
+- Updated dependencies [4d09f5b]
+- Updated dependencies [a2e945d]
+- Updated dependencies [b645660]
+- Updated dependencies [22fc7e1]
+- Updated dependencies [ce39f03]
+- Updated dependencies [ce39f03]
+- Updated dependencies [79f5c12]
+- Updated dependencies [1f6103c]
+- Updated dependencies [7526398]
+- Updated dependencies [5146e0f]
+- Updated dependencies [5146e0f]
+- Updated dependencies [6c002f5]
+- Updated dependencies [3c04037]
+- Updated dependencies [1c2bf3b]
+- Updated dependencies [5146e0f]
+- Updated dependencies [8940775]
+- Updated dependencies [8b20880]
+- Updated dependencies [c697298]
+- Updated dependencies [4ca7f5f]
+- Updated dependencies [1adc78f]
+- Updated dependencies [ea94742]
+- Updated dependencies [6d87231]
+- Updated dependencies [545c6e7]
+- Updated dependencies [0da9301]
+- Updated dependencies [35ebf83]
+- Updated dependencies [8b20880]
+- Updated dependencies [bcc8aab]
+- Updated dependencies [f075728]
+- Updated dependencies [5146e0f]
+  - @ui-organized/vue@6.5.0
+  - @ui-organized/tokens@3.7.1
+  - @ui-organized/vue-table@6.5.0
+
 ## 0.0.6
 
 ### Patch Changes

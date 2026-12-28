@@ -1,5 +1,24 @@
 # @ui-organized/charts-core
 
+## 6.5.0
+
+### Minor Changes
+
+- 6d87231: Every package that renders against a token contract now ships it, as `@ui-organized/react` already did: `@ui-organized/<library>/token-contract.json` for the components, and `@ui-organized/<library>-charts`, `-blocks` and `-table` for the charts, blocks and data table. Each is the list of CSS custom properties a theme must define, generated from the stylesheets, so an app's own theme audit can check against the version it installed.
+
+  The charts' contract also lists, under `optional`, the 16 scale steps a theme may define (`--color-chart-seq-1…7`, `--color-chart-div-1…9`), each with the chart colour a chart mixes in its place.
+
+  A chart that mounts under a theme with no chart colours, such as one exported before the charts existed, now warns once: without `--color-chart-*` every series draws black, or not at all.
+
+  `@ui-organized/core/contract` exports `LIBRARIES` and `mirrorPaths`, which its generators use to write each copy.
+
+### Patch Changes
+
+- a773771: Charts with thousands of categories draw in a fraction of the time. Every category was handed to Unovis as an axis tick, and its search for the labels that fit grows with the square of the tick count: a line chart of 5,000 text categories spent over a second fitting its labels, in all four libraries. A category axis is now given at most 200 ticks, an even set from the first, which Unovis thins further to the labels that fit. This applies to line, bar, area, composed, waterfall, funnel, dot, heatmap, Gantt and distribution charts. Charts with 200 categories or fewer are unchanged, as are stacked row names that all have room. Past 200 categories, a dot plot's row guides follow the thinned ticks.
+- 8a19766: Charts keep their labels inside the plot on a right-to-left page. The plot inherited the page's direction, which swaps the sides an SVG label anchors to, so a reference line's label ran some 55px off the right edge, axis numbers ran into the plot and treemap labels left their tiles, in all four libraries. The plot is now laid out left to right in every direction, as its axes already were; text in a right-to-left script still reads right to left inside its label.
+- Updated dependencies [1c4dcba]
+  - @ui-organized/tokens@3.7.1
+
 ## 6.4.0
 
 ### Minor Changes
