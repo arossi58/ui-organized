@@ -35,6 +35,8 @@ private and not published.
   the stylesheets.
 - `npx @ui-organized/cli theme <bundle.zip>` — apply a Theme Builder export, and
   find out at apply time if it's incomplete.
+- `npx @ui-organized/cli theme soft` — apply a pre-made theme: `default`, `soft`,
+  `sharp`, `brutalist`, `compact` or `ink`.
 - [Theming](https://uiorganized.com/docs/theming) — the three ways to re-skin the
   system, and what a complete theme has to define.
 - `npx @ui-organized/cli init` — give your coding agent the real components and

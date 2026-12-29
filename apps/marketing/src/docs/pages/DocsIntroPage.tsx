@@ -102,15 +102,18 @@ export function DocsIntroPage() {
           <ul>
             <li>
               <strong>Figma plugin.</strong> Pushes the same config into Figma as variables
-              and modes, so design and code stay in step.
+              and modes, so design and code stay in step. It has the pre-made themes built in.
             </li>
             <li>
               <strong>Theme builder.</strong> <Link to="/tools">A web tool</Link> to pick a
-              brand and neutral, preview the whole system live, then export the tokens.
+              brand and neutral or a pre-made theme, preview the whole system live, then export
+              the tokens.
             </li>
             <li>
               <strong>CLI.</strong> <code>npx @ui-organized/cli theme &lt;bundle.zip&gt;</code>{" "}
-              applies an export. Before it writes, it checks that the theme covers every token
+              applies an export, and{" "}
+              <code>theme soft</code> a <Link to="/docs/theming#pre-made-themes">pre-made theme</Link>.
+              Before it writes, it checks that the theme covers every token
               the components read, that its typefaces load, and that your own CSS doesn't
               override it. See <Link to="/docs/theming">Theming</Link>.
             </li>

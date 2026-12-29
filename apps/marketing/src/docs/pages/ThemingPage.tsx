@@ -15,6 +15,7 @@ import { getAuthoredFamily, getCoreFamily, relativeLuminance } from "@ui-organiz
 import { CodeBlock, DocsPageHeader, DocsProse, DocsSection } from "../components";
 import { FrameworkSwitcher, useDocsFramework } from "../frameworks";
 import { LINKS } from "../../lib/links";
+import { THEME_PRESETS } from "../../tools/theme-builder/state/presets";
 import { SETUP } from "./getStartedSnippets";
 import tokenContract from "../../../../../packages/react/token-contract.json";
 import styles from "../components/content.module.css";
@@ -105,6 +106,13 @@ const UNCLASSIFIED = contractTokens.filter((name) => !CLASSIFIED.has(name));
 // ─── Snippets ────────────────────────────────────────────────────────────────
 
 const CLI_APPLY = `npx @ui-organized/cli theme ~/Downloads/my-theme.zip`;
+
+/** The two ways to take a pre-made theme on the command line. */
+const cliPreset = (framework: DocFramework) => `# in a project you have
+npx @ui-organized/cli theme soft
+
+# or as a new app's first theme
+npm create @ui-organized@latest my-app -- --framework ${framework} --theme soft`;
 
 const cliCheck = (framework: DocFramework) => `npx @ui-organized/cli theme ~/Downloads/my-theme.zip --dry-run
 
@@ -268,12 +276,62 @@ export function ThemingPage() {
               <code>--radius-interactive</code>, <code>--control-height-md</code>,{" "}
               <code>--Button-Large-horizontal</code>.
             </li>
+            <li>
+              <strong>Shape tokens</strong> are optional and set the character of a theme:{" "}
+              <code>--border-width</code> for every hairline, <code>--radius-popup</code> for
+              panels, and <code>--shadow-x</code>, <code>--shadow-y</code>,{" "}
+              <code>--shadow-blur</code> and <code>--color-shadow</code> for the one shadow
+              everything raised casts. A theme without them keeps the default look.
+            </li>
           </ul>
           <p>
             Because components reference roles rather than hexes, swapping the brand or neutral
             family re-flows every surface, border and control at once. See{" "}
             <Link to="/docs/foundations/color">Foundations → Color</Link> for the full palette
             and the role table.
+          </p>
+        </DocsSection>
+
+        <DocsSection title="Pre-made themes">
+          <p>
+            Six themes come ready to use, in all four libraries. Each covers every component, the
+            data table, the charts and the blocks, in light and dark.
+          </p>
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">Theme</th>
+                  <th scope="col">Look</th>
+                  <th scope="col">On the command line</th>
+                </tr>
+              </thead>
+              <tbody>
+                {THEME_PRESETS.map(({ id, name, description }) => (
+                  <tr key={id}>
+                    <td>{name}</td>
+                    <td>{description}</td>
+                    <td>
+                      <span className={styles.propName}>{id}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>Name one to the CLI, and there is nothing to export or download first:</p>
+          <CodeBlock code={cliPreset(framework)} language="sh" />
+          <p>
+            Leave <code>--framework</code> and <code>--theme</code> off and{" "}
+            <code>npm create</code> asks which you want. Naming a theme works like applying an
+            export: the same checks, files and steps, and naming another one later replaces it.{" "}
+            <code>uiorg theme list</code> prints them all.
+          </p>
+          <p>
+            To change one first, pick its card in the Color section of the{" "}
+            <Link to="/tools/theme-builder">Theme Builder</Link>. Each is a set of the
+            builder&rsquo;s own settings, so everything in it stays editable. The{" "}
+            <a href="#design-code">Figma plugin</a> offers the same six.
           </p>
         </DocsSection>
 
@@ -284,6 +342,13 @@ export function ThemingPage() {
             writing anything:
           </p>
           <CodeBlock code={CLI_APPLY} language="sh" />
+          <p>
+            Start from a <a href="#pre-made-themes">pre-made theme</a> or from your brand color.{" "}
+            <strong>Advanced colors</strong> in the Color
+            section re-points any surface, border, text or status color, per color mode, and
+            says when a choice falls short on contrast. <strong>Advanced sizing</strong> in the
+            Size section sets the control shape and size, popup radius, border width and shadow.
+          </p>
           <p>
             There is no install step: <code>npx</code> fetches it, and it has no dependencies
             of its own. Add <code>--dry-run</code> to see the plan and the findings without
@@ -821,7 +886,8 @@ export function ThemingPage() {
             </a>{" "}
             builds Primitives, Semantic (a Figma mode per color mode, aliased to primitives),
             Scale and Typography collections from it, plus Icons when dynamic stroke scaling is
-            on.
+            on. It carries the <a href="#pre-made-themes">pre-made themes</a> too, so a Figma file can
+            start from one without a <code>theme.json</code>.
           </p>
           <p>
             A theme with more modes gets a Figma mode for every combination a collection varies
@@ -834,11 +900,12 @@ export function ThemingPage() {
           <p>
             Exporting from the plugin and loading the file into the builder restores the
             builder's inputs: brand, neutral and tint, primary shade, type scale, line heights,
-            fonts and weights, radius and spacing bases, icons, and the mode groups with what
-            each mode changes. The builder re-derives
-            everything else from those inputs, so edits to individual color, spacing, radius or
-            component variables made in Figma are not carried back. The builder lists the values
-            it replaced when you load the file. Make those changes in the builder, or keep the
+            fonts and weights, radius and spacing bases, icons, the advanced settings, and the
+            mode groups with what each mode changes. For a Light/Dark theme it also keeps
+            semantic colors you re-pointed in Figma, as advanced colors. The builder re-derives
+            everything else from those inputs, so edits to chart colors, primitives, spacing or
+            radius made in Figma are not carried back, nor are color edits in a theme with more
+            modes. The builder lists the values it replaced when you load the file. Make those changes in the builder, or keep the
             Figma-exported <code>theme.json</code> as your source and build it with{" "}
             <a href="#option-c-build-from-theme-json">Option C</a>, which reads its token values
             as they are.
