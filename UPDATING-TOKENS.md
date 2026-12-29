@@ -57,7 +57,12 @@ All under `packages/tokens/src/`:
 | Spacing               | `semantic/spacing.json`                             | |
 | Border radius         | `semantic/border-radius.json`                       | |
 | Component tokens      | `component/{radius,button,control}.json`            | reference spacing/radius/leading                   |
+| Border width, shadow  | `component/{border,shadow}.json`, `{semantic,themes/light}/color-shadow.json` | optional in a theme: `packages/core/src/base.css` holds the same defaults, so change both |
 | Dimension scale       | `semantic/dimension.json`                           | |
+
+The pre-made themes are derived from these too. After changing a token, run
+`pnpm generate:theme-presets` to export them again for the CLI (`packages/cli/themes/`) and
+the Figma plugin; a marketing test fails until you do.
 
 > There is **no `themes/dark/` folder**. Dark values are the base `semantic/`
 > files; light values are the `themes/light/` overrides. When you change a color,

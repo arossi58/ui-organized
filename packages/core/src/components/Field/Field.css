@@ -45,7 +45,7 @@
 .field__control {
   width: 100%;
   background-color: var(--color-interactive-ui-default);
-  border: 1px solid var(--color-border-data-entry);
+  border: var(--border-width) solid var(--color-border-data-entry);
   border-radius: var(--radius-interactive);
   font-family: var(--type-font-body);
   font-size: var(--type-size-body-large);
@@ -184,7 +184,7 @@
   width: 100%;
   height: var(--control-height-md);
   background-color: var(--color-interactive-ui-default);
-  border: 1px solid var(--color-border-data-entry);
+  border: var(--border-width) solid var(--color-border-data-entry);
   border-radius: var(--radius-interactive);
   overflow: hidden;
   transition:
@@ -277,11 +277,11 @@
 }
 
 .field__addon--start {
-  border-inline-end: 1px solid var(--color-border-data-entry);
+  border-inline-end: var(--border-width) solid var(--color-border-data-entry);
 }
 
 .field__addon--end {
-  border-inline-start: 1px solid var(--color-border-data-entry);
+  border-inline-start: var(--border-width) solid var(--color-border-data-entry);
 }
 
 /* A slot add-on holds a control of its own and gives it the full height. */

@@ -62,10 +62,9 @@
   flex-direction: column;
   gap: var(--spacing-space-02);
   background-color: var(--color-surface-primary);
-  /* 1px hairline — there is no border-width token family. */
-  border: 1px solid var(--color-border-primary);
-  border-radius: var(--radius-interactive);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+  border: var(--border-width) solid var(--color-border-primary);
+  border-radius: var(--radius-popup, var(--radius-interactive));
+  box-shadow: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--color-shadow);
 }
 
 /* A step with no target (zag's `dialog` type) is centred over the window.
@@ -118,8 +117,8 @@
 }
 
 .tour__arrow-tip {
-  border-top: 1px solid var(--color-border-primary);
-  border-inline-start: 1px solid var(--color-border-primary);
+  border-top: var(--border-width) solid var(--color-border-primary);
+  border-inline-start: var(--border-width) solid var(--color-border-primary);
 }
 
 /* ─── Header ──────────────────────────────────────────────────────────────── */

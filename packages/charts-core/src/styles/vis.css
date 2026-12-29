@@ -81,8 +81,8 @@
   --vis-tooltip-text-color: var(--color-content-primary);
   --vis-dark-tooltip-text-color: var(--color-content-primary);
   --vis-tooltip-padding: var(--spacing-space-02) var(--spacing-space-03);
-  --vis-tooltip-border-radius: var(--radius-interactive);
-  --vis-tooltip-box-shadow: 0 6px 10px 0 rgba(0, 0, 0, 0.25);
+  --vis-tooltip-border-radius: var(--radius-popup, var(--radius-interactive));
+  --vis-tooltip-box-shadow: var(--shadow-x, 0px) var(--shadow-y, 6px) var(--shadow-blur, 10px) var(--color-shadow, rgba(0, 0, 0, 0.25));
 
   /* The crosshair: a hairline in the axis colour, and markers ringed in the
      surface colour so they stay legible where lines cross. */

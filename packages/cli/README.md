@@ -7,7 +7,8 @@ check it actually works.
 npx @ui-organized/cli theme ~/Downloads/my-theme.zip
 ```
 
-No install step, and no dependencies to download first.
+No install step, and no dependencies to download first. To start from a pre-made
+theme, name it instead of a zip: `npx @ui-organized/cli theme soft`.
 
 ## What it's for
 
@@ -51,6 +52,8 @@ apps can't compile. Either is rewritten with the same settings.
 
 ```sh
 uiorg theme <bundle>          # a .zip, or a folder you already unzipped
+uiorg theme <name>            # a pre-made theme, see below
+uiorg theme list              # what each pre-made theme looks like
 uiorg theme <bundle> --check  # report only, write nothing
 uiorg theme merge <a> <b> --group brand   # see "Themes with modes"
 ```
@@ -69,6 +72,31 @@ uiorg theme merge <a> <b> --group brand   # see "Themes with modes"
 Exit code is non-zero when a check blocks, so it works in CI. A finding marked
 `✓` is a check that ran and passed; `!` is a warning, including a check that
 couldn't run; `·` is context.
+
+## Pre-made themes
+
+Six themes ship with the CLI, so they need no export and no download. They work
+in all four libraries:
+
+| Name | |
+| --- | --- |
+| `default` | The look the library ships with |
+| `soft` | Pill controls and diffuse shadows |
+| `sharp` | Square corners and tight shadows |
+| `brutalist` | Heavy borders and hard offset shadows |
+| `compact` | Shorter controls for dense screens |
+| `ink` | Black and white with serif headings |
+
+```sh
+uiorg theme brutalist                    # in a project you have
+uiorg create my-app --theme brutalist    # as a new app's first theme
+```
+
+A name stands for that theme's Theme Builder export, so everything here applies
+to it: the checks, the options, and the steps printed at the end. Naming another
+one later replaces it. A zip or an unzipped theme with the same name in the
+current folder wins; for a theme you want to change, pick its card in the
+[Theme Builder](https://uiorganized.com/tools/theme-builder) and export it.
 
 ## Themes with modes
 
@@ -178,17 +206,17 @@ is registered, and the provider reads `icons.ts`. The page's head carries the
 `uiorg:head` markers, and `dev` and `build` run `uiorg theme sync` first. The
 Theme Builder's default export sits whole in `src/theme/`, and nothing outside
 that folder depends on which theme it is. To change the theme, replace the
-folder with another export, or run `uiorg theme <zip>`, which reports every step
-as already set up.
+folder with another export, or run `uiorg theme <zip>` or `uiorg theme <name>`,
+which reports every step as already set up.
 
-On a terminal it asks for the folder, the library and the extras. Anywhere
-else, pass `--framework`.
+On a terminal it asks for the folder, the library, the theme and the extras.
+Anywhere else, pass `--framework`; the theme is `default` unless `--theme` says.
 
 | Option | |
 | --- | --- |
 | `--framework <f>` | `react`, `svelte`, `vue` or `angular` |
 | `--with <list>` | Extras: `table` (the data table), `charts`, `blocks` (page sections). Each brings its package, its stylesheet and a demo file in `src/extras/` |
-| `--theme <bundle>` | Apply a Theme Builder export to the new app, with `uiorg theme` |
+| `--theme <theme>` | The theme to start with: a [pre-made one](#pre-made-themes) by name, or a Theme Builder export. Applied with `uiorg theme` |
 | `--agents` | Set up AI agents in it, with `uiorg init` |
 | `--no-install` | Write the files only. Otherwise it installs with the package manager that ran it |
 | `-y`, `--yes` | Ask nothing |

@@ -11,7 +11,7 @@ export function BorderRadiusPanel() {
         label="Radius"
         size="sm"
         value={radiusBase}
-        min={1}
+        min={0}
         max={16}
         step={1}
         formatValue={(v) => `${v}px`}

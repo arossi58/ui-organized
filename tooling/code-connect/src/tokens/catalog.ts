@@ -51,6 +51,15 @@ export const TOKEN_GROUPS: readonly TokenGroup[] = [
     keywords: ["divider", "outline", "stroke", "separator", "hairline", "line"],
   },
   {
+    id: "shape",
+    title: "Border width and shadow",
+    prefix: /^--(?:border-width|shadow-[a-z]+|color-shadow)$/,
+    useFor:
+      "The line and shadow every component shares. Draw a border with `--border-width`, and a raised panel with " +
+      "`box-shadow: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--color-shadow)`.",
+    keywords: ["elevation", "shadow", "raised", "stroke", "outline", "hairline", "drop shadow"],
+  },
+  {
     id: "status",
     title: "Status",
     prefix: /^--color-status-/,

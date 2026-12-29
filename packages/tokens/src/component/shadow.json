@@ -1,0 +1,16 @@
+{
+  "shadow": {
+    "x": {
+      "$type": "dimension",
+      "$value": "0px"
+    },
+    "y": {
+      "$type": "dimension",
+      "$value": "6px"
+    },
+    "blur": {
+      "$type": "dimension",
+      "$value": "10px"
+    }
+  }
+}

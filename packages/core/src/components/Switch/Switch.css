@@ -60,7 +60,7 @@
   inset-inline-start: 3px;
   width: 18px;
   height: 18px;
-  border-radius: var(--border-radius-full);
+  border-radius: var(--radius-status);
   background-color: var(--color-interactive-contents);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
   transition: inset-inline-start 200ms ease;

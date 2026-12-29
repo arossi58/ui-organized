@@ -8,7 +8,7 @@
 
 .divider--horizontal {
   width: 100%;
-  height: 1px;
+  height: var(--border-width);
 }
 
 /* A vertical rule stretches to the height of its flex row via `align-self`
@@ -16,7 +16,7 @@
    has no definite height (e.g. a content-sized Toolbar). `min-height` keeps it
    visible when used outside a flex row. */
 .divider--vertical {
-  width: 1px;
+  width: var(--border-width);
   min-height: 1em;
   align-self: stretch;
 }
@@ -55,7 +55,7 @@
 .divider--labelled::after {
   content: "";
   flex: 1 1 0;
-  height: 1px;
+  height: var(--border-width);
   background-color: var(--color-surface-overlay-tertiary);
 }
 

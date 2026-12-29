@@ -61,19 +61,25 @@ export {
   type ReadThemeOptions,
 } from "./read.js";
 export {
+  ADVANCED_DEFAULTS,
+  ADVANCED_INPUT_KEYS,
   BUILDER_INPUT_KEYS,
   INPUT_CATEGORIES,
+  advancedExtension,
   diffInputs,
   effectiveInputs,
   isBuilderInputKey,
+  readAdvancedInputs,
   readBaseInputs,
   rebaseModes,
   restrictingGroups,
   staticDeps,
   withRestrictingGroups,
   writeBaseInputs,
+  type AdvancedInputKey,
   type BuilderInputKey,
   type BuilderInputs,
+  type ColorOverrides,
 } from "./inputs.js";
 export { nestByDeps, nestingPath, subtreeAt } from "./tree.js";
 export {

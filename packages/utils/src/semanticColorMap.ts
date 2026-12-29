@@ -143,6 +143,7 @@ export const semanticColorMap: { dark: SemanticRefMap; light: SemanticRefMap } =
     "--color-surface-overlay-secondary": "grey.100",
     "--color-surface-overlay-tertiary": "grey.100",
     "--color-surface-curtain": "rgba(0, 0, 0, 0.8)",
+    "--color-shadow": "rgba(0, 0, 0, 0.25)",
   },
   light: {
     "--color-border-primary": "grey.800",
@@ -263,5 +264,6 @@ export const semanticColorMap: { dark: SemanticRefMap; light: SemanticRefMap } =
     "--color-surface-overlay-secondary": "#020202",
     "--color-surface-overlay-tertiary": "#020202",
     "--color-surface-curtain": "rgba(0, 0, 0, 0.8)",
+    "--color-shadow": "rgba(0, 0, 0, 0.25)",
   },
 };

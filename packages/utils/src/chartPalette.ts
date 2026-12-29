@@ -779,6 +779,10 @@ const SEQ_SPREAD_CAP = 9;
  * shows on the surface and is a tint, not a grey; the strongest reaches 3:1
  * and still reads as the hue. Of the scales that pass, the most evenly spread
  * wins, then the most saturated strongest step.
+ *
+ * A surface picked by hand can sit mid-ramp and leave fewer than seven steps
+ * past it. No scale fits there, so it is picked against the mode's white or
+ * black instead: a scale that isn't at its best beats a theme that won't build.
  */
 export function pickBrandSequential(
   ramp: ColorRamp,
@@ -790,6 +794,8 @@ export function pickBrandSequential(
       const steps = sequentialAt(ramp, surface, mode, BRAND_SEQ_TIERS[tier]!);
       if (steps) return { steps, tier };
     }
+    const end = mode === "light" ? "#ffffff" : "#000000";
+    if (surface !== end) return pickBrandSequential(ramp, end, mode);
     throw new Error(`pickBrandSequential: fewer than ${CHART_SEQ_STEPS} steps past the surface`);
   });
 }

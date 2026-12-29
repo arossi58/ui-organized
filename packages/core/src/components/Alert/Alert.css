@@ -4,7 +4,7 @@
   display: flex;
   gap: var(--spacing-space-03);
   padding: var(--spacing-space-03) var(--spacing-space-04);
-  border-radius: var(--radius-interactive);
+  border-radius: var(--radius-popup, var(--radius-interactive));
   overflow: clip;
 }
 

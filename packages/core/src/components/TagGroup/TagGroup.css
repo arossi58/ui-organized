@@ -14,7 +14,7 @@
   border-radius: var(--radius-status);
   background-color: var(--tag-group-tint);
   color: var(--tag-group-ink);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent);
+  box-shadow: inset 0 0 0 var(--border-width) color-mix(in srgb, currentColor 24%, transparent);
   font-family: var(--type-font-body);
   font-weight: var(--type-weight-body-emphasis);
   text-decoration: none;

@@ -228,7 +228,7 @@
 
 .block-comparison__feature,
 .block-comparison__value {
-  border-block-start: 1px solid var(--color-border-primary);
+  border-block-start: var(--border-width, 1px) solid var(--color-border-primary);
 }
 
 .block-comparison__feature-label,

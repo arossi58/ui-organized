@@ -192,7 +192,7 @@
 
 .steps__separator {
   flex: 1;
-  height: 1px;
+  height: var(--border-width);
   min-width: var(--spacing-space-04);
   background-color: var(--color-border-secondary);
   transition: background-color 150ms ease;
@@ -204,7 +204,7 @@
 
 .steps--vertical .steps__separator {
   flex: none;
-  width: 1px;
+  width: var(--border-width);
   min-width: 0;
   height: var(--spacing-space-05);
   /* Line the rule up with the centre of the indicator above it. */

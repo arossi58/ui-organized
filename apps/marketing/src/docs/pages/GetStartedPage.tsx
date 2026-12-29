@@ -57,6 +57,7 @@ const FONT_LINKS = `<!-- index.html: in <head>, before your stylesheets -->
 const TOGGLE = `document.documentElement.setAttribute('data-theme', 'dark')`;
 
 const CLI_APPLY = `npx @ui-organized/cli theme ~/Downloads/my-theme.zip`;
+const CLI_PRESET = `npx @ui-organized/cli theme soft`;
 
 const NEXT_PROVIDERS = `// app/providers.tsx
 'use client'
@@ -159,8 +160,10 @@ export function GetStartedPage() {
           <CodeBlock title="Create an app" code={createCommand(framework)} language="sh" />
           <p>
             Add <code>--with table,charts,blocks</code> for the data table, charts and page
-            sections, or leave the options off to be asked. <code>--theme</code> applies a Theme
-            Builder export as it creates the app, and <code>--agents</code> sets up AI coding
+            sections, or leave the options off to be asked. <code>--theme</code> picks the theme
+            it starts with: a <Link to="/docs/theming#pre-made-themes">pre-made one</Link> by
+            name, such as <code>--theme soft</code>, or a Theme Builder export.{" "}
+            <code>--agents</code> sets up AI coding
             agents too (see <Link to="/docs/use-with-ai">Use with AI</Link>). It installs the
             packages for you. You can also{" "}
             <a href={starterZip(framework)} download>
@@ -173,7 +176,7 @@ export function GetStartedPage() {
             A download or a degit copy needs <code>npm install</code> first. Then run{" "}
             <code>{isAngular ? "npm start" : "npm run dev"}</code>. To change the theme, replace{" "}
             <code>src/theme/</code> with a <Link to="/tools/theme-builder">Theme Builder</Link>{" "}
-            export, or run <code>{CLI_APPLY}</code>. The rest of this page is what the template
+            export, or run <code>{CLI_APPLY}</code> or <code>{CLI_PRESET}</code>. The rest of this page is what the template
             already did, for adding UI Organized to an app you have.
           </p>
         </DocsSection>
@@ -239,7 +242,10 @@ export function GetStartedPage() {
         </DocsSection>
 
         <DocsSection title="Add your theme">
-          <CodeBlock code={CLI_APPLY} language="sh" />
+          <CodeBlock
+            code={`${CLI_APPLY}\n# or a pre-made theme, by name\n${CLI_PRESET}`}
+            language="sh"
+          />
           <p>
             The CLI writes <code>theme.css</code>, <code>theme.json</code>, <code>fonts.ts</code>{" "}
             and <code>icons.ts</code> where your project keeps them, after checking the theme

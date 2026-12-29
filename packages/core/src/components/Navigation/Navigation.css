@@ -8,7 +8,7 @@
 
 /* divider beneath an expanded section, separating it from following items */
 .nav-item--expanded {
-  box-shadow: inset 0 -1px 0 0 var(--color-border-primary);
+  box-shadow: inset 0 calc(-1 * var(--border-width)) 0 0 var(--color-border-primary);
 }
 
 /* A row is a <button>, or an <a> when it is given an `href`. What a button
@@ -260,7 +260,7 @@
   height: 100%;
   padding: var(--spacing-space-04);
   background: var(--color-surface-primary);
-  border-inline-end: 1px solid var(--color-border-primary);
+  border-inline-end: var(--border-width) solid var(--color-border-primary);
   overflow: hidden;
   transition: width 200ms ease;
 }
@@ -372,7 +372,7 @@
   gap: var(--spacing-space-02);
   flex-shrink: 0;
   padding-top: var(--spacing-space-04);
-  border-top: 1px solid var(--color-border-primary);
+  border-top: var(--border-width) solid var(--color-border-primary);
 }
 
 /* Auto expand/collapse toggle */

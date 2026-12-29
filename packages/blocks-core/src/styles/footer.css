@@ -122,7 +122,7 @@
 /* Ruled off from the brand and links when there are any above it. */
 .block-footer__top + .block-footer__bottom {
   padding-block-start: var(--spacing-space-08);
-  border-block-start: 1px solid var(--color-border-primary);
+  border-block-start: var(--border-width, 1px) solid var(--color-border-primary);
 }
 
 .block-footer__legal {

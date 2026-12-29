@@ -16,6 +16,7 @@
  */
 
 import { oppositeMode, INVERSE_TONE, type ColorMode } from "@ui-organized/tokens";
+import type { ColorOverrides } from "@ui-organized/tokens/theme-document";
 import type { ColorRamp } from "@ui-organized/utils";
 import { computeColorVars } from "../utils/semanticMapping";
 
@@ -26,12 +27,22 @@ export interface PreviewInverseParams {
   brandRamp: ColorRamp;
   neutralRamp: ColorRamp;
   brandShade: string;
+  /** Colours picked by hand, for each mode. */
+  colorOverrides?: ColorOverrides;
   /** The preview's own mode: inverse sections take the other one. */
   mode: ColorMode;
 }
 
 function rule(selector: string, mode: ColorMode, params: PreviewInverseParams): string {
-  const vars = computeColorVars(params.brandRamp, params.neutralRamp, params.brandShade, mode);
+  const vars = computeColorVars(
+    params.brandRamp,
+    params.neutralRamp,
+    params.brandShade,
+    mode,
+    undefined,
+    undefined,
+    params.colorOverrides?.[mode],
+  );
   const body = [`color-scheme: ${mode};`, ...Object.entries(vars).map(([k, v]) => `${k}: ${v};`)]
     .map((d) => `  ${d}`)
     .join("\n");

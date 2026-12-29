@@ -1,9 +1,18 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { declaredTokens, loadBundle } from "../src/bundle.js";
 import { run } from "../src/index.js";
+import { findPreset, pickPreset, themePresets } from "../src/presets.js";
 import { LIBRARIES, type Framework } from "../src/project.js";
 import { readZip } from "../src/zip.js";
 
@@ -94,6 +103,93 @@ function expectNeutralIcons(): void {
   expect(written).toContain('library: "lucide",');
   expect(written).toContain("export const iconConfig: ThemeIconConfig = {");
 }
+
+describe("the pre-made themes", () => {
+  const PACKAGES = join(import.meta.dirname, "..", "..");
+  /** What the library's own components, table, charts and blocks read, from this checkout. */
+  const contractOf = (framework: Framework): string[] => [
+    ...new Set(
+      ["", "-table", "-charts", "-blocks"].flatMap(
+        (part) =>
+          (
+            JSON.parse(
+              readFileSync(join(PACKAGES, `${framework}${part}`, "token-contract.json"), "utf8"),
+            ) as { tokens: string[] }
+          ).tokens,
+      ),
+    ),
+  ];
+  const named = (...args: string[]) => run(["theme", ...args, "--cwd", root, "--offline"]);
+
+  for (const framework of ["react", "svelte", "vue", "angular"] as const) {
+    it(`cover every token ${framework}'s components, table, charts and blocks read`, async () => {
+      app(framework, { contract: contractOf(framework) });
+      for (const { id, name } of themePresets()) {
+        out = [];
+        expect(await named(id), id).toBe(0);
+        const text = stdout();
+        expect(text).toContain(`applying the ${name} theme`);
+        expect(text).toMatch(
+          new RegExp(`✓ Theme covers all \\d+ tokens @ui-organized/${framework}'s components read`),
+        );
+        expect(text, id).not.toMatch(/^\s*[✗]/m);
+        expect(readFileSync(join(root, "src", "styles", "theme.css"), "utf8")).toBe(
+          readFileSync(join(PACKAGES, "cli", "themes", id, "theme.css"), "utf8"),
+        );
+      }
+    });
+  }
+
+  it("are listed with what each looks like", async () => {
+    expect(await run(["theme", "list"])).toBe(0);
+    for (const { id, description } of themePresets()) {
+      expect(stdout()).toMatch(new RegExp(`^  ${id} +${description}$`, "m"));
+    }
+  });
+
+  it("give way to a bundle of the same name, but not to any folder", () => {
+    const here = mkdtempSync(join(tmpdir(), "uiorg-clash-"));
+    const previous = process.cwd();
+    process.chdir(here);
+    try {
+      mkdirSync(join(here, "soft"));
+      expect(findPreset("soft")?.name).toBe("Soft");
+      expect(findPreset("Soft")?.name).toBe("Soft");
+      writeFileSync(join(here, "soft", "theme.css"), ":root {}");
+      expect(findPreset("soft")).toBeUndefined();
+      expect(findPreset("./my-theme")).toBeUndefined();
+    } finally {
+      process.chdir(previous);
+      rmSync(here, { recursive: true, force: true });
+    }
+  });
+
+  it("are named when a word matches none of them", async () => {
+    app("react");
+    expect(await named("brutal")).toBe(1);
+    expect(err.join("")).toContain("The pre-made themes are default, soft, sharp");
+  });
+
+  it("answer create's question by number, by name, or with Enter", () => {
+    expect(pickPreset("")?.id).toBe("default");
+    expect(pickPreset("2")?.id).toBe("soft");
+    expect(pickPreset(" Brutalist ")?.id).toBe("brutalist");
+    expect(pickPreset("7")).toBeUndefined();
+    expect(pickPreset("0")).toBeUndefined();
+  });
+
+  it("replace the README an export came with, and no other", async () => {
+    app("react");
+    const readme = join(root, "src", "styles", "README.md");
+    mkdirSync(join(root, "src", "styles"), { recursive: true });
+    writeFileSync(readme, "# Our styles\n");
+    expect(await named("soft")).toBe(0);
+    expect(readFileSync(readme, "utf8")).toBe("# Our styles\n");
+    cpSync(join(PACKAGES, "cli", "themes", "soft", "README.md"), readme);
+    expect(await named("ink")).toBe(0);
+    expect(readFileSync(readme, "utf8")).toMatch(/^# Ink\n/);
+  });
+});
 
 describe("uiorg theme, per library", () => {
   it("React: its stylesheets, icons.ts and the IconProvider that uses it", async () => {

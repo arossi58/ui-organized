@@ -36,6 +36,7 @@
     "test": "turbo test",
     "audit:contrast": "node scripts/audit-contrast.mjs",
     "typecheck": "turbo typecheck",
+    "generate:theme-presets": "REGENERATE_THEME_PRESETS=1 pnpm --filter @ui-organized/marketing exec vitest run scripts/theme-presets.test.ts",
     "generate:starter-theme": "REGENERATE_STARTER_THEME=1 pnpm --filter @ui-organized/marketing exec vitest run scripts/starter-theme.test.ts",
     "typecheck:packages": "turbo typecheck --filter=./packages/* --filter=./tooling/* --filter=./examples/* --filter=./templates/*",
     "version-packages": "changeset version && node scripts/sync-release-dates.mjs --unreleased"

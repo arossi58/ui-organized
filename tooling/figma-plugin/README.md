@@ -3,7 +3,7 @@
 A two-way bridge between a `theme.json` (from the
 [Theme Builder](../../apps/marketing/src/tools/theme-builder)) and Figma **Variables**:
 
-- **Import** — turn a `theme.json` into variable collections.
+- **Import** — turn a pre-made theme, or your own `theme.json`, into variable collections.
 - **Export** — read your (possibly edited) variables back into a `theme.json` to load
   into the theme builder or use in code.
 
@@ -28,9 +28,29 @@ size→stroke pairs using the same algorithm the `<Icon>` component uses.
 
 ² For a Light/Dark theme. A theme with more modes gets more; see below.
 
+Each variable is scoped to where it belongs: `component/border/width` shows up for strokes,
+`component/shadow/*` and the semantic `shadow` color for effects, radii for corners.
+
 Because semantic colors alias primitives, re-skinning the brand/neutral primitives
 re-flows the whole theme — and switching the Semantic collection between **Light**
 and **Dark** swaps every color at once.
+
+## Pre-made themes
+
+The Import tab opens on the Theme Builder's six pre-made themes: Default, Soft,
+Sharp, Brutalist, Compact and Ink. Pick one to review what it would change, then
+apply it. No file and no network needed: the plugin carries each theme as the
+`theme.json` the builder exports for it, so a file started from Soft exports, and
+loads into the builder, as the builder's Soft.
+
+A theme replaces the values in the file's collections, as importing any
+`theme.json` does. Picking another one later updates the same variables. Color
+steps only the last theme used stay in Primitives; deleting them is up to you.
+
+`src/presets.json` is generated. The themes are defined in
+`apps/marketing/src/tools/theme-builder/state/presets.ts`; after changing one, or
+anything a theme is derived from, run `pnpm generate:theme-presets` at the root.
+A marketing unit test fails while the two differ.
 
 ## Themes with modes
 
@@ -93,9 +113,11 @@ as they are.
 Load the result back with **Import theme** in the theme builder's Color panel, or
 build it straight into code with `@ui-organized/react-vite`. The builder keeps its
 inputs, not individual variables: it restores brand, neutral and tint, primary shade,
-type scale, line heights, fonts and weights, radius and spacing bases, and icons, then
-re-derives everything else from them. Edits to individual color, spacing, radius or
-component variables are replaced, and the builder lists which ones. The Vite plugin
+type scale, line heights, fonts and weights, radius and spacing bases, icons and the
+advanced settings (border width, popup radius, shadow, re-pointed colors), then
+re-derives everything else from them. For a Light/Dark theme it keeps semantic colors
+edited in Figma as advanced colors. Edits to chart colors, primitives, spacing or radius,
+and color edits in a theme with more modes, are replaced, and the builder lists which ones. The Vite plugin
 reads the token values as they are, so keep the exported `theme.json` as your source,
 built that way, if those edits need to survive.
 

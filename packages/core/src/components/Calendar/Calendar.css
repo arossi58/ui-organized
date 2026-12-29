@@ -206,7 +206,7 @@
 
 .calendar-panel--card {
   background-color: var(--color-surface-primary);
-  border: 1px solid var(--color-border-primary);
+  border: var(--border-width) solid var(--color-border-primary);
   border-radius: var(--border-radius-05);
 }
 
@@ -217,7 +217,7 @@
   box-sizing: border-box;
   min-width: 144px;
   padding: var(--spacing-space-03);
-  border-inline-end: 1px solid var(--color-border-primary);
+  border-inline-end: var(--border-width) solid var(--color-border-primary);
 }
 
 .calendar-panel__preset {
@@ -268,7 +268,7 @@
   justify-content: flex-end;
   gap: var(--spacing-space-02);
   padding: var(--spacing-space-03);
-  border-top: 1px solid var(--color-border-primary);
+  border-top: var(--border-width) solid var(--color-border-primary);
 }
 
 /* Narrow: the presets become a scrolling row above the grid. */
@@ -282,6 +282,6 @@
     overflow-x: auto;
     min-width: 0;
     border-inline-end: 0;
-    border-bottom: 1px solid var(--color-border-primary);
+    border-bottom: var(--border-width) solid var(--color-border-primary);
   }
 }

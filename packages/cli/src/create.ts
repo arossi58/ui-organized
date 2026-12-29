@@ -3,8 +3,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, relative, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
-import { BundleError, loadBundle } from "./bundle.js";
+import { BundleError, loadBundle, type Bundle } from "./bundle.js";
 import { bold, dim, green } from "./output.js";
+import { pickPreset, presetLines } from "./presets.js";
 import { readManifest, renderTemplate, TemplateError } from "./template.js";
 
 /**
@@ -143,6 +144,14 @@ async function complete(options: CreateOptions, root: string): Promise<void> {
       const picked = STARTERS[Number(answer) - 1] ?? STARTERS.find((fw) => fw === answer);
       if (picked) options.framework = picked;
     }
+    if (!options.theme) {
+      const list = presetLines(({ name }, i) => `${i + 1}) ${name}`);
+      process.stdout.write(`Which theme?\n${list.map((line) => `  ${line}\n`).join("")}`);
+      while (!options.theme) {
+        const picked = pickPreset(await rl.question(`Number or name ${dim("(1)")} `));
+        if (picked) options.theme = picked.id;
+      }
+    }
     if (!options.with) {
       options.with = [];
       const manifest = readManifest(resolve(root, options.framework));
@@ -173,9 +182,10 @@ export async function runCreate(
   const versions = readVersions(root);
 
   // A theme that won't load fails now, before there's a half-made app to clean up.
+  let theme: Bundle | undefined;
   if (options.theme) {
     try {
-      loadBundle(options.theme);
+      theme = loadBundle(options.theme);
     } catch (error) {
       if (!(error instanceof BundleError)) throw error;
       process.stderr.write(`✗ ${error.message}\n  Nothing was written.\n`);
@@ -227,10 +237,13 @@ export async function runCreate(
 
   // After the install, so the token coverage check can read the library's
   // contract. Before it, every new app with --theme said coverage wasn't checked.
-  if (options.theme) {
+  // The default is the theme a starter already has.
+  if (options.theme && theme?.preset?.id !== "default") {
     // A new folder has nothing of the user's to overwrite, so --force only
     // waives the clean-tree rule, which a folder inside a repo would trip.
-    process.stdout.write(`\nApplying ${options.theme}…\n`);
+    process.stdout.write(
+      `\nApplying ${theme?.preset ? `the ${theme.preset.name} theme` : options.theme}…\n`,
+    );
     const themeArgs = ["theme", options.theme, "--cwd", dest, "--force"];
     if (options.offline) themeArgs.push("--offline");
     status = (await run(themeArgs)) || status;
@@ -248,7 +261,8 @@ export async function runCreate(
   process.stdout.write(
     `\n${bold("Next")}\n${steps.map((step) => `  ${step}`).join("\n")}\n\n` +
       `To change the theme, replace src/theme/ with a Theme Builder export, or run\n` +
-      `  npx uiorg theme ~/Downloads/my-theme.zip\n\n`,
+      `  npx uiorg theme ~/Downloads/my-theme.zip\n` +
+      `or name a pre-made one, such as npx uiorg theme soft. uiorg theme list has them all.\n\n`,
   );
   return status;
 }

@@ -151,14 +151,14 @@
 /* ─── list ─────────────────────────────────────────────────────────────── */
 
 .block-awards--list .block-awards__list {
-  border-block-start: 1px solid var(--color-border-primary);
+  border-block-start: var(--border-width, 1px) solid var(--color-border-primary);
 }
 
 .block-awards--list .block-awards__item {
   align-items: center;
   gap: var(--spacing-space-04);
   padding-block: var(--spacing-space-05);
-  border-block-end: 1px solid var(--color-border-primary);
+  border-block-end: var(--border-width, 1px) solid var(--color-border-primary);
 }
 
 /* The logos share one column, each at its start, so the titles beside them

@@ -211,6 +211,13 @@ document.documentElement.setAttribute("data-theme", "dark");
 Pin the default in your HTML (`<html data-theme="light">`) so the first frame
 paints correctly, before any JavaScript runs.
 
+Six pre-made themes work out of the box. This writes one into your project, and
+`uiorg theme list` shows them all:
+
+```bash
+npx @ui-organized/cli theme soft
+```
+
 Full guide, including the three ways to produce a theme:
 <https://uiorganized.com/docs/theming>.
 

@@ -17,10 +17,9 @@
   gap: var(--spacing-space-04);
 }
 
-/* 1px hairline — there is no border-width token family. */
 .page-header--divided {
   padding-block-end: var(--spacing-space-05);
-  border-block-end: 1px solid var(--color-border-primary);
+  border-block-end: var(--border-width) solid var(--color-border-primary);
 }
 
 /* With tabs the tab list's own rule is the header's lower edge, so the header
@@ -97,7 +96,7 @@
 
 .section-header--divided {
   padding-block-end: var(--spacing-space-03);
-  border-block-end: 1px solid var(--color-border-secondary);
+  border-block-end: var(--border-width) solid var(--color-border-secondary);
 }
 
 /* The marketing size: a display title that balances its lines, and a wider
@@ -227,7 +226,7 @@
 
 .section-footer--divided {
   padding-block-start: var(--spacing-space-03);
-  border-block-start: 1px solid var(--color-border-secondary);
+  border-block-start: var(--border-width) solid var(--color-border-secondary);
 }
 
 .section-footer__content {

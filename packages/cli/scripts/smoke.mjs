@@ -195,6 +195,14 @@ try {
       `exit ${made.code}${made.stderr ? `: ${made.stderr.trim()}` : ""}${wrong.length ? `; ${wrong.join(", ")}` : ""}`,
     );
   }
+
+  // The pre-made themes ship in the tarball beside dist/, and are found from it.
+  const listed = attempt(bin, ["theme", "list"]);
+  check("`uiorg theme list` lists the pre-made themes", listed.code === 0 && /^ {2}brutalist /m.test(listed.stdout), `exit ${listed.code}`);
+  const soft = join(work, "made-soft");
+  const themed = attempt(bin, ["create", soft, "--framework", "vue", "--theme", "soft", "--no-install", "--offline", "--yes"]);
+  const softCss = existsSync(join(soft, "src/theme/theme.css")) ? readFileSync(join(soft, "src/theme/theme.css"), "utf8") : "";
+  check("`uiorg create --theme soft` starts on that theme", themed.code === 0 && softCss.includes("Nunito"), `exit ${themed.code}${themed.stderr ? `: ${themed.stderr.trim()}` : ""}`);
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

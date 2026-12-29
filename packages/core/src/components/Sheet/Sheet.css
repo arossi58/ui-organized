@@ -54,35 +54,35 @@
 .sheet__popup--end {
   inset-block: 0;
   inset-inline: auto 0;
-  border-inline-start: 1px solid var(--color-border-primary);
+  border-inline-start: var(--border-width) solid var(--color-border-primary);
 }
 
 .sheet__popup--start {
   inset-block: 0;
   inset-inline: 0 auto;
-  border-inline-end: 1px solid var(--color-border-primary);
+  border-inline-end: var(--border-width) solid var(--color-border-primary);
 }
 
 /* stylelint-disable property-disallowed-list -- `side="left|right"` asks for a physical edge */
 .sheet__popup--right {
   inset: 0 0 0 auto;
-  border-left: 1px solid var(--color-border-primary);
+  border-left: var(--border-width) solid var(--color-border-primary);
 }
 
 .sheet__popup--left {
   inset: 0 auto 0 0;
-  border-right: 1px solid var(--color-border-primary);
+  border-right: var(--border-width) solid var(--color-border-primary);
 }
 /* stylelint-enable property-disallowed-list */
 
 .sheet__popup--top {
   inset: 0 0 auto 0;
-  border-bottom: 1px solid var(--color-border-primary);
+  border-bottom: var(--border-width) solid var(--color-border-primary);
 }
 
 .sheet__popup--bottom {
   inset: auto 0 0 0;
-  border-top: 1px solid var(--color-border-primary);
+  border-top: var(--border-width) solid var(--color-border-primary);
 }
 
 /* ─── Sizes (width for the side edges, height for top/bottom) ────────────── */

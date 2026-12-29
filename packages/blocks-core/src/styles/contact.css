@@ -117,7 +117,7 @@
   inline-size: 100%;
   max-inline-size: 36rem;
   padding-block-start: var(--spacing-space-08);
-  border-block-start: 1px solid var(--color-border-primary);
+  border-block-start: var(--border-width, 1px) solid var(--color-border-primary);
 }
 
 .block-contact--stacked.block-contact--align-center .block-contact__methods {

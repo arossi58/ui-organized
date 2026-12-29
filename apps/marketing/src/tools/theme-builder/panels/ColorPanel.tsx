@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type CSSProperties, type ChangeEvent } from "react";
 import { Button, Card, ColorPicker, Range, SegmentedControl, Select, Tag } from "@ui-organized/react";
+import { COLOR_GROUP_ID } from "@ui-organized/tokens/theme-document";
 import { useBuilderStore } from "../state/themeState";
 import {
   BRAND_FAMILY_NAMES,
@@ -14,6 +15,8 @@ import {
 } from "@ui-organized/utils";
 import { getAccessibleShades, primaryLabelFor, readContrast } from "../utils/accessibleShades";
 import { describeReplaced, type ReplacedValue } from "../utils/themeDiff";
+import { AdvancedColors } from "./AdvancedColors";
+import { PresetGallery } from "./PresetGallery";
 import styles from "./ColorPanel.module.css";
 
 /** The ramp generator takes 3- or 6-digit hex; anything else is mid-edit. */
@@ -283,9 +286,9 @@ function SurfacePreview({ ramp }: { ramp: ColorRamp }) {
 }
 
 /**
- * What a load replaced. The builder keeps its inputs and re-derives every color,
- * spacing step, radius and component size, so a variable edited in Figma comes
- * back as the derived value. Saying so, with the list, beats a "✓ loaded" that
+ * What a load replaced. The builder keeps its inputs and re-derives every
+ * primitive, spacing step, radius and component size, so one of those edited in
+ * Figma comes back as the derived value (semantic colors load as overrides). Saying so, with the list, beats a "✓ loaded" that
  * lets someone find out a week later. An export from an older builder lands here
  * too, legitimately: the derivation has moved on since it was written.
  */
@@ -336,7 +339,9 @@ export function ColorPanel() {
     loadFromThemeJson,
     importAsMode,
     setPreviewSelection,
+    switchTheme,
     modeGroups,
+    editScope,
   } = useBuilderStore();
 
   const [importStatus, setImportStatus] = useState<"idle" | "success" | "error">("idle");
@@ -394,6 +399,27 @@ export function ColorPanel() {
 
   return (
     <div className={styles.panel}>
+      {/* A pre-made theme replaces the default theme's settings. While the panel
+          edits a brand or a density, the button goes back to the default theme,
+          where the cards are. The colour mode shown stays. */}
+      {editScope ? (
+        <Button
+          size="sm"
+          intent="secondary"
+          onClick={() =>
+            switchTheme(
+              Object.fromEntries(
+                modeGroups.filter((g) => g.id !== COLOR_GROUP_ID).map((g) => [g.id, g.default]),
+              ),
+            )
+          }
+        >
+          Start from a pre-made theme
+        </Button>
+      ) : (
+        <PresetGallery />
+      )}
+
       {/* ── Brand Color ─────────────────────────────────────────────────── */}
       <section className={styles.section}>
         <h3 className={styles.sectionTitle}>Brand color</h3>
@@ -468,14 +494,16 @@ export function ColorPanel() {
         )}
       </section>
 
+      <AdvancedColors />
+
       {/* ── Import Theme ────────────────────────────────────────────────── */}
       <section className={styles.section}>
         <h3 className={styles.sectionTitle}>Import theme</h3>
         <p className={styles.hint}>
           Load a <code>theme.json</code> back into the builder: a previous export, or one
           round-tripped from Figma via the <strong>UI Organized - Theme Import</strong> plugin.
-          The builder restores its settings and derives the rest from them, so edits to
-          individual variables don't carry back.
+          Colors, type, border width and shadow edited in Figma come back with it. Other
+          variables, such as spacing steps, are derived again.
         </p>
         <input
           ref={fileRef}

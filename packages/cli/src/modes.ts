@@ -337,7 +337,7 @@ export function prepareTheme(bundle: Bundle, request: ModeRequest): PreparedThem
     });
 
   return {
-    bundle: { source: bundle.source, files },
+    bundle: { ...bundle, files },
     model: next,
     exact: true,
     findings: [

@@ -17,6 +17,7 @@ import {
   typeWeightTokens,
 } from "@ui-organized/tokens";
 import {
+  ADVANCED_DEFAULTS,
   BUILDER_INPUT_KEYS,
   COLOR_GROUP_ID,
   TOKEN_CATEGORIES,
@@ -28,6 +29,8 @@ import {
   findMode,
   implicitV1Groups,
   nestingPath,
+  readAdvancedInputs,
+  readBaseInputs,
   readBuilderInputs,
   readDocumentModes,
   readThemeDocument,
@@ -37,14 +40,17 @@ import {
   withColorDefault,
   type BuilderInputKey,
   type BuilderInputs,
+  type ColorOverrides,
   type Mode,
   type ModeGroup,
   type ModeGroupKind,
   type Selection,
 } from "@ui-organized/tokens/theme-document";
 import { pickAccessibleShade } from "../utils/accessibleShades";
-import { buildThemeTokens } from "../utils/buildConfig";
-import { diffThemeTokens, type ReplacedValue } from "../utils/themeDiff";
+import { buildThemeTokens, isLightDark } from "../utils/buildConfig";
+import { diffThemeTokens, editedColors, type ReplacedValue } from "../utils/themeDiff";
+import type { ShapeInputs } from "../utils/semanticMapping";
+import type { ThemePreset } from "./presets";
 import { editScopeFor } from "./themes";
 import {
   brandColorModes,
@@ -252,6 +258,17 @@ export interface BuilderState {
   spacingBaseUnit: number;
   spacingScale: Record<string, number>;
 
+  // Advanced
+  /** Semantic colors picked by hand, per color scheme. */
+  colorOverrides: ColorOverrides;
+  controlShape: ShapeInputs["controlShape"];
+  controlSize: ShapeInputs["controlSize"];
+  popupRadius: ShapeInputs["popupRadius"];
+  borderWidth: number;
+  shadowX: number;
+  shadowY: number;
+  shadowBlur: number;
+
   // Icons
   icons: IconsConfig;
 
@@ -268,6 +285,8 @@ export interface BuilderState {
   // UI state
   activePanel: ActivePanel;
   themeName: string;
+  /** The pre-made theme last started from, whose name the theme may still carry. */
+  presetName: string | null;
   previewMode: "light" | "dark";
   /** The example app's current page. */
   activeExample: ExampleId;
@@ -298,6 +317,20 @@ export interface BuilderState {
   resetLineHeight: () => void;
   setRadiusBase: (base: number) => void;
   setSpacingBase: (base: number) => void;
+  /**
+   * Set a semantic color by hand for one scheme, as a "family.step" reference
+   * or a CSS color, or hand it back to the resolver with `null`.
+   */
+  setColorOverride: (scheme: "light" | "dark", token: string, value: string | null) => void;
+  /** Hand every color back to the resolver. */
+  resetColorOverrides: () => void;
+  /** Change the control shape and size, popup radius, border width or shadow. */
+  setShape: (patch: Partial<ShapeInputs>) => void;
+  /**
+   * Start from a pre-made theme: its settings replace the theme's own, and any
+   * brands and densities stay on top. Returns a way back to the theme as it was.
+   */
+  applyPreset: (preset: ThemePreset) => () => void;
   setIcons: (config: Partial<IconsConfig>) => void;
   setActivePanel: (panel: ActivePanel) => void;
   setThemeName: (name: string) => void;
@@ -308,10 +341,10 @@ export interface BuilderState {
   showStyleGuide: (section: StyleGuideSection) => void;
   /**
    * Reconstruct the full editor state from an exported theme.json (round-trip
-   * import). Returns the file's color, spacing, radius, component and dimension
-   * values the builder re-derived differently, which is every per-variable edit
-   * made outside it (see `utils/themeDiff.ts`). Empty for the builder's own
-   * unmodified export.
+   * import). Semantic colors edited outside the builder load as color
+   * overrides. Returns the file's other color, spacing, radius, component and
+   * dimension values the builder re-derived differently (see
+   * `utils/themeDiff.ts`). Empty for the builder's own unmodified export.
    */
   loadFromThemeJson: (theme: unknown) => ReplacedValue[];
 
@@ -619,7 +652,16 @@ function defaultCombination(doc: Record<string, unknown>, groups: ModeGroup[], t
   return out;
 }
 
-const INITIAL_INPUTS: ThemeInputs = {
+/** Limits on the advanced sizes, held by the controls and by a theme that's loaded. */
+export const SHAPE_LIMITS = {
+  // At least a pixel: a field with no border has nothing to show where it is.
+  borderWidth: [1, 4],
+  shadowX: [-24, 24],
+  shadowY: [-24, 24],
+  shadowBlur: [0, 60],
+} as const;
+
+export const INITIAL_INPUTS: ThemeInputs = {
   brandMode: "family",
   brandFamily: DEFAULT_BRAND_FAMILY,
   brandHex: DEFAULT_BRAND_HEX,
@@ -648,7 +690,39 @@ const INITIAL_INPUTS: ThemeInputs = {
   spacingBaseUnit: DEFAULT_SPACING_BASE,
   typeScaleSteps: { ...typeSizeTokens },
   leadingSteps: { ...typeLeadingTokens },
+  ...ADVANCED_DEFAULTS,
 };
+
+/** The builder's own block of a theme.json, empty when it has none. */
+const builderExtension = (theme: unknown): Record<string, unknown> => {
+  const ext = (theme as { $extensions?: Record<string, unknown> } | null)?.$extensions?.[
+    "com.ui-organized.theme-builder"
+  ];
+  return ext && typeof ext === "object" ? (ext as Record<string, unknown>) : {};
+};
+
+/**
+ * The primary button's colors, which the brand and primary shade controls set.
+ * Moving one of those hands them back, or the control would do nothing.
+ */
+const isPrimaryColor = (token: string): boolean =>
+  token.startsWith("--color-interactive-primary-") || token === "--color-interactive-contents";
+
+function withoutPrimaryColors(state: BuilderState): Pick<ThemeInputs, "colorOverrides"> | object {
+  const { light, dark } = state.colorOverrides;
+  const names = [...Object.keys(light ?? {}), ...Object.keys(dark ?? {})];
+  if (!names.some(isPrimaryColor)) return {};
+  const kept = (group: Record<string, string> = {}) =>
+    Object.fromEntries(Object.entries(group).filter(([token]) => !isPrimaryColor(token)));
+  return { colorOverrides: compactOverrides({ light: kept(light), dark: kept(dark) }) };
+}
+
+/** `overrides` without a scheme that has none, so "none" is always `{}`. */
+function compactOverrides(overrides: ColorOverrides): ColorOverrides {
+  return Object.fromEntries(
+    Object.entries(overrides).filter(([, group]) => group && Object.keys(group).length),
+  );
+}
 
 /**
  * Floor the tint for a selection that is meant to show one.
@@ -690,6 +764,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
   // UI state
   activePanel: "color",
   themeName: "My Theme",
+  presetName: null,
   activeExample: "overview" as ExampleId,
   styleGuideFocus: null,
 
@@ -699,6 +774,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       const ramp = getCoreFamily(name);
       return commitInputs(state, {
         brandMode: "family",
+        ...withoutPrimaryColors(state),
         brandFamily: name,
         brandRamp: ramp,
         brandHex: ramp["1400"]?.hex ?? DEFAULT_BRAND_HEX,
@@ -716,6 +792,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
     set((state) => {
       const ramp = generateColorRamp(hex);
       return commitInputs(state, {
+        ...withoutPrimaryColors(state),
         brandMode: "custom",
         brandHex: hex,
         brandRamp: ramp,
@@ -730,7 +807,8 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       });
     }),
 
-  setBrandShade: (shade: string) => set((state) => commitInputs(state, { brandShade: shade })),
+  setBrandShade: (shade: string) =>
+    set((state) => commitInputs(state, { ...withoutPrimaryColors(state), brandShade: shade })),
 
   // The picker only offers shades that pass the active standard, so the
   // selection has to be one of them. APCA rejects some mid-tones WCAG accepts
@@ -890,6 +968,35 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
 
   setSpacingBase: (base) =>
     set((state) => commitInputs(state, { spacingBaseUnit: Math.max(MIN_SPACING_BASE, base) })),
+
+  setColorOverride: (scheme, token, value) =>
+    set((state) => {
+      const { [token]: _, ...rest } = state.colorOverrides[scheme] ?? {};
+      return commitInputs(state, {
+        colorOverrides: compactOverrides({
+          ...state.colorOverrides,
+          [scheme]: value === null ? rest : { ...rest, [token]: value },
+        }),
+      });
+    }),
+
+  resetColorOverrides: () => set((state) => commitInputs(state, { colorOverrides: {} })),
+
+  setShape: (patch) => set((state) => commitInputs(state, patch)),
+
+  applyPreset: (preset) => {
+    const { base, themeName } = get();
+    const inputs = { ...INITIAL_INPUTS, ...preset.inputs };
+    set((state) => ({
+      ...withModeFields(state, { base: { ...inputs, ...typeSteps(inputs) } }),
+      // A name of the reader's own stays; a preset's goes with the preset.
+      ...(state.themeName === "My Theme" || state.themeName === state.presetName
+        ? { themeName: preset.id === "default" ? "My Theme" : preset.name }
+        : {}),
+      presetName: preset.name,
+    }));
+    return () => set((state) => ({ ...withModeFields(state, { base }), themeName }));
+  },
 
   setIcons: (config) => set((state) => ({ icons: { ...state.icons, ...config } })),
 
@@ -1240,7 +1347,32 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
         ),
       };
     });
-    return diffThemeTokens(theme, buildThemeTokens(get()));
+    const replaced = diffThemeTokens(theme, buildThemeTokens(get()));
+    // Semantic colors edited outside the builder, in Figma say, are kept as
+    // overrides. A theme with mode groups nests its colors by every group that
+    // moves them, so an edit there has no one place to go and is reported.
+    const state = get();
+    if (!isLightDark(state)) return replaced;
+    const shade = readBaseInputs(builderExtension(theme), undefined).brandShade;
+    const edited = editedColors(
+      theme,
+      // A primary shade the file asked for and the loader moved, because no
+      // label reads on it, stays moved.
+      shade && shade !== state.brandShade
+        ? replaced.filter((c) => !isPrimaryColor(`--${c.path.replace(/^color\.\w+\./, "color-").replace(/\./g, "-")}`))
+        : replaced,
+      state,
+    );
+    if (!edited) return replaced;
+    const colorOverrides = compactOverrides({
+      light: { ...state.colorOverrides.light, ...edited.light },
+      dark: { ...state.colorOverrides.dark, ...edited.dark },
+    });
+    set((s) => withModeFields(s, { base: { ...s.base, colorOverrides } }));
+    // What the kept colors move in turn (the chart scale, for a surface) isn't
+    // something the file's author changed.
+    const reported = new Set(replaced.map((c) => c.path));
+    return diffThemeTokens(theme, buildThemeTokens(get())).filter((c) => reported.has(c.path));
   },
 }));
 
@@ -1407,6 +1539,25 @@ function buildStateFromTheme(theme: unknown, state: BuilderState): Partial<Build
     ext.spacing?.baseUnit ?? pxToNum(t.spacing?.["space-01"]?.$value, state.spacingBaseUnit),
   );
 
+  // Advanced settings. A theme that records none uses the defaults, whatever is
+  // loaded now. Border width and shadow are each one variable, so an edit made
+  // to it in Figma is read from the token tree.
+  const recorded = readAdvancedInputs(ext);
+  const limited = (key: keyof typeof SHAPE_LIMITS, token: any): number => {
+    const [min, max] = SHAPE_LIMITS[key];
+    const px = pxToNum(token?.$value, recorded[key] ?? ADVANCED_DEFAULTS[key]);
+    return Math.min(max, Math.max(min, Math.round(px * 100) / 100));
+  };
+  const { border, shadow } = t.component ?? {};
+  const advanced = {
+    ...ADVANCED_DEFAULTS,
+    ...recorded,
+    borderWidth: limited("borderWidth", border?.width),
+    shadowX: limited("shadowX", shadow?.x),
+    shadowY: limited("shadowY", shadow?.y),
+    shadowBlur: limited("shadowBlur", shadow?.blur),
+  };
+
   // Icons (drop the export-only `package` field).
   const ic = ext.icons ?? {};
   const icons: IconsConfig = {
@@ -1457,6 +1608,7 @@ function buildStateFromTheme(theme: unknown, state: BuilderState): Partial<Build
     borderRadius: generateRadiusScale(radiusBase),
     spacingBaseUnit,
     spacingScale: generateSpacingScale(spacingBaseUnit),
+    ...advanced,
     icons,
     themeName,
     exportDefaultMode,

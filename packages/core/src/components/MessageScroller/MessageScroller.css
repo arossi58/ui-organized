@@ -88,7 +88,7 @@
 
 .message-scroller__jump[data-active="true"] > * {
   pointer-events: auto;
-  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.25);
+  box-shadow: calc(var(--shadow-x) * 2 / 3) calc(var(--shadow-y) * 2 / 3) calc(var(--shadow-blur) * 0.8) var(--color-shadow);
 }
 
 @media (prefers-reduced-motion: reduce) {

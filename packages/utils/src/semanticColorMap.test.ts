@@ -33,6 +33,7 @@ const FILES = [
   "color-chart.json",
   "color-content.json",
   "color-interactive.json",
+  "color-shadow.json",
   "color-status.json",
   "color-surface.json",
 ];

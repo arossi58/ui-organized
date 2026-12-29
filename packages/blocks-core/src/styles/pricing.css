@@ -78,7 +78,7 @@
    neighbours', which have a 1px border, and gives it an outline in forced
    colours, where shadows are dropped. */
 .block-pricing__tier--highlighted > .block-pricing__card {
-  border: 1px solid var(--color-interactive-primary-default);
+  border: var(--border-width, 1px) solid var(--color-interactive-primary-default);
 }
 
 .block-pricing__header,

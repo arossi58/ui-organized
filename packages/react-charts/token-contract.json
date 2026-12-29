@@ -63,6 +63,7 @@
     "--type-weight-heading-strong"
   ],
   "optional": {
+    "--radius-popup": "--radius-interactive",
     "--color-chart-seq-1": "--color-chart-1",
     "--color-chart-seq-2": "--color-chart-1",
     "--color-chart-seq-3": "--color-chart-1",

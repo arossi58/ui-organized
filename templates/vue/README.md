@@ -21,6 +21,8 @@ Everything the theme decides lives in `src/theme/`: colours, type, spacing, radi
 npx uiorg theme ~/Downloads/my-theme.zip
 ```
 
+It also takes a pre-made theme by name, with nothing to export: `npx uiorg theme soft`. `npx uiorg theme list` shows all six.
+
 Both work because `npm run dev` and `npm run build` run `uiorg theme sync` first. It checks `src/theme/`, then writes the theme's font links and default mode into `index.html`, between the `uiorg:head` comments. Leave those comments where they are. A theme that is missing tokens stops the build and says which ones, instead of rendering half-styled.
 
 A theme that uses a different icon library (Tabler, say) is the one change that needs more than `src/theme/`: install that library and swap the icon imports in `src/main.ts`. `npx uiorg theme` prints the exact lines.

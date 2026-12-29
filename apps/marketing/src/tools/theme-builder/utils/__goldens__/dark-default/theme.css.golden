@@ -125,6 +125,7 @@
   --color-surface-overlay-secondary: rgba(252, 252, 252, 0.1);
   --color-surface-overlay-tertiary: rgba(252, 252, 252, 0.14);
   --color-surface-curtain: rgba(0, 0, 0, 0.8);
+  --color-shadow: rgba(0, 0, 0, 0.25);
   --brand: #bc4900;
   --type-font-heading: 'Inter', sans-serif;
   --type-font-body: 'Inter', sans-serif;
@@ -187,6 +188,7 @@
   --border-radius-12: 48px;
   --border-radius-full: 9999px;
   --radius-interactive: 8px;
+  --radius-popup: 8px;
   --radius-checkbox: 4px;
   --radius-status: 9999px;
   --Button-Small-horizontal: 8px;
@@ -199,6 +201,10 @@
   --control-height-sm: 28px;
   --control-height-md: 32px;
   --control-height-lg: 40px;
+  --border-width: 1px;
+  --shadow-x: 0px;
+  --shadow-y: 6px;
+  --shadow-blur: 10px;
   --dimension-01: 40px;
   --dimension-02: 80px;
   --dimension-03: 120px;
@@ -337,6 +343,7 @@
   --color-surface-overlay-secondary: rgba(2, 2, 2, 0.1);
   --color-surface-overlay-tertiary: rgba(2, 2, 2, 0.14);
   --color-surface-curtain: rgba(0, 0, 0, 0.8);
+  --color-shadow: rgba(0, 0, 0, 0.25);
   --brand: #bc4900;
 }
 
@@ -460,6 +467,7 @@
   --color-surface-overlay-secondary: rgba(252, 252, 252, 0.1);
   --color-surface-overlay-tertiary: rgba(252, 252, 252, 0.14);
   --color-surface-curtain: rgba(0, 0, 0, 0.8);
+  --color-shadow: rgba(0, 0, 0, 0.25);
   --brand: #bc4900;
 }
 
@@ -583,6 +591,7 @@
   --color-surface-overlay-secondary: rgba(2, 2, 2, 0.1);
   --color-surface-overlay-tertiary: rgba(2, 2, 2, 0.14);
   --color-surface-curtain: rgba(0, 0, 0, 0.8);
+  --color-shadow: rgba(0, 0, 0, 0.25);
   --brand: #bc4900;
 }
 
@@ -706,5 +715,6 @@
   --color-surface-overlay-secondary: rgba(252, 252, 252, 0.1);
   --color-surface-overlay-tertiary: rgba(252, 252, 252, 0.14);
   --color-surface-curtain: rgba(0, 0, 0, 0.8);
+  --color-shadow: rgba(0, 0, 0, 0.25);
   --brand: #bc4900;
 }

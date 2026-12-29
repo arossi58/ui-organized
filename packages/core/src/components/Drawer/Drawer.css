@@ -71,8 +71,7 @@
   padding: var(--spacing-space-06);
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* 1px hairline — there is no border-width token family. */
-  border-top: 1px solid var(--color-border-primary);
+  border-top: var(--border-width) solid var(--color-border-primary);
   border-start-start-radius: var(--border-radius-06);
   border-start-end-radius: var(--border-radius-06);
   background-color: var(--color-surface-primary);

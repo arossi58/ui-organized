@@ -41,7 +41,8 @@ Import* → Publish…), Figma assigns the official numeric id and writes it bac
 - **Cover art** — 1920 × 960 px (no essential text near edges).
 - **Name**: UI Organized - Theme Import
 - **Tagline** (≤ a sentence): e.g. "Import your design tokens into Figma Variables."
-- **Description**: what it does (creates/updates Primitives, Semantic [Light/Dark,
+- **Description**: start from one of six pre-made themes or bring your own; what it
+  does (creates/updates Primitives, Semantic [Light/Dark,
   aliased], Scale, Typography, and — when stroke scaling is on — Icons), and how to
   get a `theme.json` (export from the UI Organized theme builder).
 - **Tags / category**: Design systems, Tokens, Variables.
@@ -50,7 +51,8 @@ Import* → Publish…), Figma assigns the official numeric id and writes it bac
 ## 5. Data & privacy 🖐
 
 In the publish form, declare that the plugin **does not collect or transmit any
-data**. It reads a `theme.json` the user pastes/uploads and writes local Variables;
+data**. It reads a pre-made theme bundled with it, or a `theme.json` the user
+pastes/uploads, and writes local Variables;
 nothing leaves the document (`networkAccess: none`).
 
 ## 6. Pre-submit QA (run in a real Figma file)
@@ -61,6 +63,9 @@ nothing leaves the document (`networkAccess: none`).
 - A theme with **stroke adjustment on (outline)** → an **Icons** collection with
   `<size>px/size` + `<size>px/stroke` pairs. With it off, or solid icons → no Icons
   collection.
+- **Pre-made themes**: pick each of the six on the Import tab → its review opens with
+  its name; apply → no warnings. Pick another → the same variables update, and
+  anything bound to them changes with it.
 - **Re-import** the same file → variables update in place (banner counts as
   "Import complete"), no duplicates.
 - **Export tab** → "Export from Figma" produces a `theme.json`; Copy and Download
@@ -87,5 +92,6 @@ nothing leaves the document (`networkAccess: none`).
 
 ## 7. Submit 🖐
 
-Publish from Figma desktop. Optionally add a reviewer note: "Test data: export a
-`theme.json` from the UI Organized theme builder, then paste/upload it here."
+Publish from Figma desktop. Optionally add a reviewer note: "Test data: pick a
+theme on the Import tab, or export a `theme.json` from the UI Organized theme builder
+and paste/upload it there."

@@ -215,6 +215,29 @@ describe("uiorg create", () => {
     expect(out.join("")).toContain("but not installed yet");
   });
 
+  for (const framework of ["react", "svelte", "vue", "angular"]) {
+    it(`starts a ${framework} app on a pre-made theme`, async () => {
+      const dir = join(root, `${framework}-soft`);
+      expect(await create(dir, "--framework", framework, "--theme", "soft", "--offline")).toBe(0);
+      const themes = join(import.meta.dirname, "..", "themes", "soft");
+      for (const file of ["theme.css", "theme.json", "fonts.ts", "icons.ts", "README.md"]) {
+        expect(read(dir, `src/theme/${file}`), file).toBe(read(themes, file));
+      }
+      const page = framework === "angular" ? "src/index.html" : "index.html";
+      expect(read(dir, page)).toContain("family=Nunito");
+      expect(out.join("")).toContain("Applying the Soft theme");
+    });
+  }
+
+  it("leaves the starter's own theme for --theme default", async () => {
+    const dir = join(root, "plain");
+    expect(await create(dir, "--framework", "react", "--theme", "default")).toBe(0);
+    expect(read(dir, "src/theme/theme.css")).toBe(
+      read(join(REPO_TEMPLATES, "react"), "src/theme/theme.css"),
+    );
+    expect(out.join("")).not.toContain("Applying");
+  });
+
   it("warns when --theme has no chart colours and the app has charts", async () => {
     const dir = join(root, "charts");
     expect(

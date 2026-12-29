@@ -15,6 +15,12 @@ export const MODE_SETTINGS: ReadonlyArray<readonly [string, readonly BuilderInpu
   ["line height", ["lineHeightMode", "headingLineHeight", "bodyLineHeight"]],
   ["radius", ["radiusBase"]],
   ["spacing", ["spacingBaseUnit"]],
+  ["custom colors", ["colorOverrides"]],
+  ["control shape", ["controlShape"]],
+  ["control size", ["controlSize"]],
+  ["popup radius", ["popupRadius"]],
+  ["border width", ["borderWidth"]],
+  ["shadow", ["shadowX", "shadowY", "shadowBlur"]],
 ];
 
 /** The settings a mode sets for itself, in panel order. */

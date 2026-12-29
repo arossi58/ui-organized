@@ -32,6 +32,7 @@ import {
 } from "@ui-organized/utils";
 import {
   COLOR_GROUP_ID,
+  advancedExtension,
   canonicalGroups,
   colorGroup,
   comboKey,
@@ -204,18 +205,21 @@ function dimensionTokensFromMap(map: CSSVarMap, stripPrefix: string): DtcgGroup 
 }
 
 /**
- * Component-level aliases → `radius.*` / `button.*` / `control-height.*`.
+ * Component-level aliases → `radius.*` / `button.*` / `control-height.*` /
+ * `border.*` / `shadow.*`.
  * `control-height` keeps the word "height" so the Figma importer scopes the
  * variable to WIDTH_HEIGHT.
  */
 function componentTokens(state: DerivedTheme): DtcgGroup {
   const vars = {
-    ...computeComponentTokenVars(state.borderRadius, state.spacingScale),
-    ...computeControlHeightVars(state.leadingSteps, state.spacingScale),
+    ...computeComponentTokenVars(state.borderRadius, state.spacingScale, state),
+    ...computeControlHeightVars(state.leadingSteps, state.spacingScale, state.controlSize),
   };
   const radius: DtcgGroup = {};
   const button: DtcgGroup = {};
   const controlHeight: DtcgGroup = {};
+  const border: DtcgGroup = {};
+  const shadow: DtcgGroup = {};
   for (const [cssVar, value] of Object.entries(vars)) {
     const name = cssVar.replace(/^--/, "");
     const token: DtcgToken = { $type: "dimension", $value: value };
@@ -225,9 +229,13 @@ function componentTokens(state: DerivedTheme): DtcgGroup {
       radius[name.slice("radius-".length)] = token;
     } else if (name.startsWith("Button-")) {
       button[name.slice("Button-".length).toLowerCase()] = token;
+    } else if (name.startsWith("border-")) {
+      border[name.slice("border-".length)] = token;
+    } else if (name.startsWith("shadow-")) {
+      shadow[name.slice("shadow-".length)] = token;
     }
   }
-  return { radius, button, "control-height": controlHeight };
+  return { radius, button, "control-height": controlHeight, border, shadow };
 }
 
 // ─── Theme JSON (DTCG document) ─────────────────────────────────────────────────
@@ -253,6 +261,7 @@ export function buildThemeTokens(state: BuilderState): Record<string, unknown> {
 }
 
 function lightDarkTokens(state: BuilderState): Record<string, unknown> {
+  const advanced = advancedExtension(state);
   const colorOpts = {
     brandRamp: state.brandRamp,
     neutralRamp: state.neutralRamp,
@@ -262,8 +271,14 @@ function lightDarkTokens(state: BuilderState): Record<string, unknown> {
 
   // Reference-preserving semantic colors per mode — `alias` tokens keep their
   // link to a primitive step; `raw` tokens are literals with no primitive.
-  const light = resolveSemanticRefs("light", colorOpts);
-  const dark = resolveSemanticRefs("dark", colorOpts);
+  const light = resolveSemanticRefs("light", {
+    ...colorOpts,
+    overrides: state.colorOverrides.light,
+  });
+  const dark = resolveSemanticRefs("dark", {
+    ...colorOpts,
+    overrides: state.colorOverrides.dark,
+  });
 
   // Full ramp per primitive group: brand/neutral track the chosen ramps; every
   // other (functional) group resolves to its fixed core family, as authored.
@@ -317,6 +332,9 @@ function lightDarkTokens(state: BuilderState): Record<string, unknown> {
         },
         radius: { base: state.radiusBase },
         spacing: { baseUnit: state.spacingBaseUnit },
+        // The advanced settings that aren't the default. Written only when the
+        // theme uses one, so a theme that doesn't reads as it always did.
+        ...(advanced ? { advanced } : {}),
         // Icons are runtime React config (IconProvider), not a CSS/Figma variable
         // type — captured here and emitted as icons.ts for code consumers.
         icons: { ...state.icons, package: ICON_PACKAGES[state.icons.library] },
@@ -486,6 +504,7 @@ function modeTokens(state: BuilderState): Record<string, unknown> {
       brandShade: theme.brandShade,
       contrast: mode.contrast ?? "standard",
       contrastStandard: theme.contrastStandard,
+      overrides: theme.colorOverrides[mode.scheme ?? "light"],
     });
     const out = Object.fromEntries(
       Object.entries(resolved).map(([cssVar, ref]) => [

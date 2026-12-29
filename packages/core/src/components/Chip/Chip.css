@@ -26,7 +26,7 @@
   box-sizing: border-box;
   max-width: 100%;
   background-color: var(--color-interactive-ui-default);
-  border: 1px solid var(--color-border-data-entry);
+  border: var(--border-width) solid var(--color-border-data-entry);
   border-radius: var(--border-radius-full);
   color: var(--color-content-primary);
   font-family: var(--type-font-body);
@@ -79,7 +79,7 @@
 
 .chip__segment + .chip__segment,
 .chip__remove {
-  border-inline-start: 1px solid var(--chip-divider);
+  border-inline-start: var(--border-width) solid var(--chip-divider);
 }
 
 /* Grammar between two nouns, so it is quieter than either. */

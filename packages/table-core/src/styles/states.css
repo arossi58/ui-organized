@@ -8,7 +8,7 @@
 .data-table__state-cell {
   padding: var(--spacing-space-08) var(--spacing-space-04);
   background-color: var(--data-table-cell-bg);
-  border-bottom: 1px solid var(--color-border-secondary);
+  border-bottom: var(--border-width, 1px) solid var(--color-border-secondary);
   text-align: center;
   white-space: normal;
 }
@@ -47,7 +47,7 @@
   height: var(--data-table-row-height);
   padding: var(--data-table-cell-padding-y) var(--data-table-cell-padding-x);
   background-color: var(--data-table-cell-bg);
-  border-bottom: 1px solid var(--color-border-secondary);
+  border-bottom: var(--border-width, 1px) solid var(--color-border-secondary);
 }
 
 /* An unloaded row in an infinite-scroll table: the scrollbar already accounts

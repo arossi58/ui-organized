@@ -42,8 +42,7 @@
 .trace-step:not(:last-child) > .trace-step__marker::after {
   content: "";
   flex: 1 1 auto;
-  /* 1px hairline: there is no border-width token family. */
-  inline-size: 1px;
+  inline-size: var(--border-width);
   min-block-size: var(--spacing-space-02);
   margin-block-start: var(--spacing-space-01);
   background-color: var(--color-border-secondary);
@@ -54,7 +53,7 @@
   box-sizing: border-box;
   inline-size: var(--spacing-space-02);
   block-size: var(--spacing-space-02);
-  border: 1px solid currentColor;
+  border: var(--border-width) solid currentColor;
   border-radius: var(--border-radius-full);
 }
 

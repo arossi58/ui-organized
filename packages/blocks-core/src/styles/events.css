@@ -84,7 +84,7 @@
   inline-size: calc(var(--spacing-space-08) * 2);
   block-size: calc(var(--spacing-space-08) * 2);
   background-color: var(--color-surface-secondary);
-  border: 1px solid var(--color-border-primary);
+  border: var(--border-width, 1px) solid var(--color-border-primary);
   border-radius: var(--border-radius-05);
   color: var(--color-content-primary);
   text-align: center;
@@ -205,11 +205,11 @@
 /* ─── list ─────────────────────────────────────────────────────────────── */
 
 .block-events--list .block-events__list {
-  border-block-start: 1px solid var(--color-border-primary);
+  border-block-start: var(--border-width, 1px) solid var(--color-border-primary);
 }
 
 .block-events--list .block-events__item {
-  border-block-end: 1px solid var(--color-border-primary);
+  border-block-end: var(--border-width, 1px) solid var(--color-border-primary);
 }
 
 /* The date block beside the details, and the action under them: it wraps to

@@ -24,8 +24,7 @@
   height: var(--control-height-md);
   padding: var(--Button-Medium-vertical) var(--Button-Medium-horizontal);
   background-color: var(--color-interactive-ui-default);
-  /* 1px hairline — there is no border-width token family. */
-  border: 1px solid var(--color-border-data-entry);
+  border: var(--border-width) solid var(--color-border-data-entry);
   border-radius: var(--radius-interactive);
   cursor: pointer;
   outline: none;
@@ -185,12 +184,11 @@
   width: var(--dimension-06, 240px);
   padding: var(--spacing-space-03);
   background-color: var(--color-surface-primary);
-  /* 1px hairline — there is no border-width token family. */
-  border: 1px solid var(--color-border-primary);
-  border-radius: var(--radius-interactive);
+  border: var(--border-width) solid var(--color-border-primary);
+  border-radius: var(--radius-popup, var(--radius-interactive));
   /* `shadow-medium` in the design file. There is no shadow token family yet, so
      the effect's own numbers are written out. */
-  box-shadow: 0 4px 8px rgb(0 0 0 / 0.25);
+  box-shadow: calc(var(--shadow-x) * 2 / 3) calc(var(--shadow-y) * 2 / 3) calc(var(--shadow-blur) * 0.8) var(--color-shadow);
 }
 
 /* Ark keeps a closed popup mounted and hides it with the `hidden` attribute,
@@ -209,7 +207,7 @@
 .color-picker__area {
   position: relative;
   height: var(--dimension-03, 120px);
-  border-radius: var(--radius-interactive);
+  border-radius: var(--radius-popup, var(--radius-interactive));
   overflow: hidden;
 }
 
@@ -440,7 +438,7 @@
   height: var(--spacing-space-05);
   border-radius: var(--radius-checkbox);
   /* 1px hairline keeps a white swatch visible against a white popup. */
-  border: 1px solid var(--color-border-secondary);
+  border: var(--border-width) solid var(--color-border-secondary);
 }
 
 /* ─── Forced colors ───────────────────────────────────────────────────────────

@@ -164,6 +164,7 @@
     "--color-status-error-solid": "--color-status-error",
     "--color-status-info-secondary-solid": "--color-status-info-secondary",
     "--color-status-info-solid": "--color-status-info",
-    "--color-status-success-solid": "--color-status-success"
+    "--color-status-success-solid": "--color-status-success",
+    "--radius-popup": "--radius-interactive"
   }
 }

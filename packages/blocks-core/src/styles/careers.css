@@ -70,7 +70,7 @@
   overflow-x: auto;
   overflow-y: hidden;
   border-block-end: none;
-  box-shadow: inset 0 -1px 0 var(--color-border-primary);
+  box-shadow: inset 0 calc(-1 * var(--border-width, 1px)) 0 var(--color-border-primary);
   scrollbar-width: thin;
 }
 
@@ -174,7 +174,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-start: 1px solid var(--color-border-primary);
+  border-block-start: var(--border-width, 1px) solid var(--color-border-primary);
 }
 
 .block-careers__job {
@@ -183,7 +183,7 @@
   gap: var(--spacing-space-03);
   min-inline-size: 0;
   padding-block: var(--spacing-space-05);
-  border-block-end: 1px solid var(--color-border-primary);
+  border-block-end: var(--border-width, 1px) solid var(--color-border-primary);
 }
 
 .block-careers__main {

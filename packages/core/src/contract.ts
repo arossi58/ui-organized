@@ -129,6 +129,25 @@ export const BASE_PROVIDED = new Set([
   "--direction-sign",
 ]);
 
+/**
+ * Tokens a theme may set and base.css defaults, so none has to. They ship in
+ * variables.css and the Theme Builder exports them, but a theme written before
+ * they existed defines none, and every tool that checks a theme against the
+ * contract treats a missing token as a broken theme and stops.
+ *
+ * `optional` does the same for a token whose default is another token. These
+ * default to a plain value. A package other than core reads them with that
+ * value as the fallback, since it can be installed beside an older core whose
+ * base.css lacks them.
+ */
+export const BASE_DEFAULTED = new Set([
+  "--border-width",
+  "--shadow-x",
+  "--shadow-y",
+  "--shadow-blur",
+  "--color-shadow",
+]);
+
 // ─── Reading ─────────────────────────────────────────────────────────────────
 
 /** Every `.css` file under a directory, recursively, in stable order. */
@@ -259,7 +278,11 @@ export function deriveContract(
   const declared = declarations(css);
   const consumed = [...used.keys()]
     .filter(
-      (name) => !declared.has(name) && !RUNTIME_PROVIDED.has(name) && !BASE_PROVIDED.has(name),
+      (name) =>
+        !declared.has(name) &&
+        !RUNTIME_PROVIDED.has(name) &&
+        !BASE_PROVIDED.has(name) &&
+        !BASE_DEFAULTED.has(name),
     )
     .sort();
   const isHook = (name: string) => !!hookPattern?.test(name) && used.get(name)!.bare === 0;

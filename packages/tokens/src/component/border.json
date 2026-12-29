@@ -1,0 +1,8 @@
+{
+  "border": {
+    "width": {
+      "$type": "dimension",
+      "$value": "1px"
+    }
+  }
+}
