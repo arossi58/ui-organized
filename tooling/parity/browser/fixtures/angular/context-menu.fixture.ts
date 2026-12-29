@@ -12,8 +12,8 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
  *
  * Opened through `[open]` rather than by right-clicking, exactly as the
  * scenario's `defaultOpen` does for the other three — see `ContextMenu.ts` for
- * why the step vocabulary has no right-click in it, and why a menu opened this
- * way carries no placement in any library.
+ * why the step vocabulary has no right-click in it, and where a menu opened
+ * this way hangs from.
  */
 @Component({
   selector: ANGULAR_ROOT,

@@ -1,8 +1,9 @@
 <!-- Teleported surface, positioned at the cursor, holding the menu items. -->
 <script setup lang="ts">
 import ClientTeleport from "../../ClientTeleport.vue";
-import { watchEffect } from "vue";
-import { Menu as ArkMenu } from "@ark-ui/vue";
+import { computed, useTemplateRef, watch, watchEffect } from "vue";
+import { Menu as ArkMenu, useMenuContext } from "@ark-ui/vue";
+import { contextMenuOrigin } from "@ui-organized/core/context-menu";
 import { useAnchoredPositioning } from "../Popover/positioning.js";
 import type { ContextMenuContentProps } from "./ContextMenu.types.js";
 
@@ -18,11 +19,41 @@ watchEffect(() => {
     offset: props.alignOffset != null ? { crossAxis: props.alignOffset } : undefined,
   };
 });
+
+// A menu the page opened, through `open` or `defaultOpen`, has no pointer to
+// hang from, and zag leaves it above the window: it is placed at the start
+// corner of its trigger area instead (#363). React's ContextMenu.tsx has the
+// whole story, `arrowPadding: 0` included.
+const menu = useMenuContext();
+// Whether a right-click or a long press placed it: zag names the content after
+// the context trigger once it has the pointer's position, and only then.
+const byPointer = computed(
+  () => menu.value.getContentProps()["aria-labelledby"] === menu.value.getContextTriggerProps().id,
+);
+// The positioner renders a tick after this component (ClientTeleport), and zag
+// finds it by id, so nothing is placed until it is there.
+const positionerRef = useTemplateRef<{ $el?: Node }>("positioner");
+const positioner = computed(() => positionerRef.value?.$el ?? null);
+
+watch(
+  [() => menu.value.open, byPointer, positioner],
+  ([open, pointer, el]) => {
+    if (!open || pointer || !el) return;
+    const root = el.getRootNode() as Document | ShadowRoot;
+    const area = root.getElementById(menu.value.getContextTriggerProps().id ?? "");
+    if (!area) return;
+    menu.value.reposition({
+      getAnchorRect: () => ({ ...contextMenuOrigin(area), width: 0, height: 0 }),
+      arrowPadding: 0,
+    });
+  },
+  { immediate: true, flush: "post" },
+);
 </script>
 
 <template>
   <ClientTeleport :to="container ?? 'body'">
-    <ArkMenu.Positioner class="context-menu__positioner">
+    <ArkMenu.Positioner ref="positioner" class="context-menu__positioner">
       <ArkMenu.Content class="context-menu__popup" v-bind="$attrs"><slot /></ArkMenu.Content>
     </ArkMenu.Positioner>
   </ClientTeleport>

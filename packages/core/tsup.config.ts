@@ -23,6 +23,8 @@ import { defineConfig } from "tsup";
  *   the zoom it reports, and when it reports its area.
  * - `marquee-fill`: how many copies of a horizontal Marquee's content fill its
  *   track, recounted as the track or the content changes width.
+ * - `context-menu`: where a ContextMenu opened without a pointer hangs from,
+ *   the start corner of its trigger area.
  *
  * `styles` exists only for its side effects: it imports every component
  * stylesheet in cascade order, so esbuild emits `dist/styles.css` as one
@@ -47,6 +49,7 @@ export default defineConfig((options) => ({
     "form-reset": "src/formReset.ts",
     "image-cropper": "src/imageCropper.ts",
     "marquee-fill": "src/marqueeFill.ts",
+    "context-menu": "src/contextMenu.ts",
     styles: "src/styles.ts",
   },
   format: ["esm", "cjs"],
@@ -62,6 +65,7 @@ export default defineConfig((options) => ({
       "form-reset": "src/formReset.ts",
       "image-cropper": "src/imageCropper.ts",
       "marquee-fill": "src/marqueeFill.ts",
+      "context-menu": "src/contextMenu.ts",
     },
   },
   splitting: false,

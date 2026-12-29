@@ -15,8 +15,10 @@ const press = (key: string, times = 1): Step[] =>
  * A `Step` is a click, a hover, a keypress or a wait — there is no right-click,
  * and adding one would mean editing the shared step vocabulary for a single
  * component. `defaultOpen` reaches the same machine state through the same
- * public prop in both libraries, which is what this gate is comparing; the
- * cursor anchoring it skips is a zag behaviour neither port implements.
+ * public prop in every library, which is what this gate is comparing. With no
+ * pointer to hang from, such a menu opens from the start corner of its trigger
+ * area (#363); `parity.browser.spec.ts` checks where, and that a right-click
+ * still places it at the pointer.
  */
 const scenarios: BrowserScenario[] = [
   // Closed, and never right-clicked: the trigger area carries its identity and
