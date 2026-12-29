@@ -222,6 +222,9 @@ root, where your agent starts. It also installs a
 up) for building from a Figma link with Figma's own MCP server. A project with more than one
 UI Organized library installed chooses with `--framework react|svelte|vue|angular`.
 
+For an agent that designs, reviews and fixes UI as well, add
+[`@ui-organized/agent`](https://github.com/arossi58/ui-organized/tree/main/packages/agent).
+
 ## What it won't assume
 
 - **Where your files go.** `src/styles/theme.css` is one project's convention,
