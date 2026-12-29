@@ -77,6 +77,11 @@
       "import": "./dist/marquee-fill.mjs",
       "require": "./dist/marquee-fill.js"
     },
+    "./context-menu": {
+      "types": "./dist/context-menu.d.ts",
+      "import": "./dist/context-menu.mjs",
+      "require": "./dist/context-menu.js"
+    },
     "./components/*": "./dist/components/*",
     "./typography.css": "./dist/typography.css",
     "./base.css": "./dist/base.css",

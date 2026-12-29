@@ -928,6 +928,124 @@ test("a context menu opened by the right edge keeps 8px from it in every library
 });
 
 /**
+ * Where a context menu opened without a pointer hangs (#363): from the start
+ * corner of its trigger area, as if the area had been right-clicked there. The
+ * top-left corner, or the top-right one under `dir="rtl"`, with the menu's
+ * `sideOffset` (4px) below it. Ark left such a menu above the window and the
+ * CDK put it in the page's top-left corner, and no attribute shows either: a
+ * geometry check.
+ *
+ * The page's own margin is widened so the area's corners sit well inside the
+ * window. At the harness's 8px they coincide with the 8px every library keeps
+ * from the window's edge, which would put a menu pushed in from the top-left
+ * corner of the page exactly where this one belongs.
+ *
+ * A right-click still places the menu at the pointer, opened or not: a
+ * library that mistook it for a menu without one would move it to the corner
+ * a frame later. The Ark libraries land 4px along from the pointer and Angular
+ * on it, a difference recorded in Angular's `PointerSurface`.
+ */
+const CONTEXT_MENU_INSET = "#mount { margin: 120px 200px; }";
+const CONTEXT_MENU_GAP = 4;
+
+interface MenuGeometry {
+  area: { left: number; right: number; top: number };
+  menu: { left: number; right: number; top: number; bottom: number };
+  placement: string | null;
+  window: number;
+}
+
+/** The area's box and the open menu's, once zag has placed it and a few frames have passed. */
+async function menuGeometry(page: Page, framework: Framework): Promise<MenuGeometry> {
+  const placed = '[data-scope="menu"][data-part="content"][data-state="open"][data-placement]';
+  await page.waitForSelector(placed, { timeout: 5_000 }).catch((cause) => {
+    throw new Error(`${framework}: the context menu was never placed`, { cause });
+  });
+  return page.evaluate(async (placed) => {
+    // Long enough for a placement that should not happen (the corner, after a
+    // right-click) to have happened: zag defers each one to the next frame.
+    for (let i = 0; i < 4; i++) await new Promise((done) => requestAnimationFrame(done));
+    const area = document.querySelector('[data-scope="menu"][data-part="context-trigger"]')!;
+    const content = document.querySelector(placed)!;
+    const a = area.getBoundingClientRect();
+    const c = content.getBoundingClientRect();
+    return {
+      area: { left: a.left, right: a.right, top: a.top },
+      menu: { left: c.left, right: c.right, top: c.top, bottom: c.bottom },
+      placement: content.getAttribute("data-placement"),
+      window: window.innerWidth,
+    };
+  }, placed);
+}
+
+for (const dir of [undefined, "rtl"] as const) {
+  test(`${dir ? "rtl: " : ""}a context menu opened without a pointer hangs from its area's start corner in every library`, async ({
+    page,
+  }) => {
+    await page.addInitScript((css) => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(css);
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    }, CONTEXT_MENU_INSET);
+    const named = (name: string) => {
+      const scenario = contextMenuScenarios.find((s) => s.name === name)!;
+      return dir ? { ...scenario, dir } : scenario;
+    };
+    const rtl = dir === "rtl";
+    const start = (box: { left: number; right: number }) => (rtl ? box.right : box.left);
+
+    /** The menu hangs from the pointer: the gap below it, and its start edge 0 to 4px back. */
+    const atPointer = (what: string, { menu }: MenuGeometry, x: number, y: number) => {
+      const back = (x - start(menu)) * (rtl ? -1 : 1);
+      expect.soft(menu.top, `${what}: the menu's top`).toBe(y + CONTEXT_MENU_GAP);
+      expect.soft(back >= 0 && back <= 4, `${what}: its start edge is ${back}px back`).toBe(true);
+    };
+
+    const cornered = new Map<Framework, MenuGeometry>();
+    for (const framework of renderedIn(named("open"))) {
+      await run(page, framework, named("open"));
+      const geometry = await menuGeometry(page, framework);
+      cornered.set(framework, geometry);
+
+      const { area } = geometry;
+      const x = rtl ? area.right - 300 : area.left + 300;
+      const y = area.top + 6;
+      await page.mouse.click(x, y, { button: "right" });
+      await page
+        .waitForFunction(
+          (top) => {
+            const content = document.querySelector('[data-scope="menu"][data-part="content"]');
+            return !!content && Math.abs(content.getBoundingClientRect().top - top) <= 0.5;
+          },
+          y + CONTEXT_MENU_GAP,
+          { timeout: 5_000 },
+        )
+        .catch(() => {
+          throw new Error(`${framework}: a right-click on the open menu's area did not move it`);
+        });
+      atPointer(`${framework}, right-clicked open`, await menuGeometry(page, framework), x, y);
+
+      await run(page, framework, named("closed"));
+      await page.mouse.click(x, y, { button: "right" });
+      atPointer(`${framework}, right-clicked closed`, await menuGeometry(page, framework), x, y);
+    }
+
+    // React, the reference, against the corner itself.
+    const react = cornered.get("react")!;
+    const clear = rtl ? react.window - react.area.right : react.area.left;
+    expect(clear, "the area's start edge is well clear of the window's").toBeGreaterThan(EDGE * 4);
+    expect(start(react.menu), "React: the menu's start edge").toBe(start(react.area));
+    expect(react.menu.top, "React: the menu's top").toBe(react.area.top + CONTEXT_MENU_GAP);
+    expect(react.placement).toBe("bottom-start");
+    // The others, against React: the same box, and the same name for it.
+    for (const [framework, geometry] of cornered) {
+      expect.soft(geometry.menu, `${framework}: the menu's box`).toEqual(react.menu);
+      expect.soft(geometry.placement, `${framework}: data-placement`).toBe(react.placement);
+    }
+  });
+}
+
+/**
  * What a ColorPicker's slider thumbs are filled with (#289): the hue thumb with
  * the pure hue, so it matches its track, and the alpha thumb with the colour at
  * its transparency. Inline styles are not part of the contract, so the computed
