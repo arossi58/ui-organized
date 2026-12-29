@@ -459,7 +459,7 @@ jobs:
           retention-days: 7
 
   # The release smoke, against bugs that only exist in the published/production
-  # artifact, which unit tests cannot reach. `pnpm smoke` runs twenty-nine suites
+  # artifact, which unit tests cannot reach. `pnpm smoke` runs thirty suites
   # of seven kinds; the CLI and icon ones have each already caught a shipped
   # regression. `pnpm release` runs them too, so a manual publish is gated the
   # same way.

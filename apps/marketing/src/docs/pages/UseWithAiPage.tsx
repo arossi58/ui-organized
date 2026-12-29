@@ -18,6 +18,12 @@ import { FrameworkSwitcher, useDocsFramework } from "../frameworks";
 import { SITE_ORIGIN } from "../../lib/links";
 
 const INIT = `npx @ui-organized/cli init`;
+const AGENT = `npm install -D @ui-organized/agent
+npx @ui-organized/agent install`;
+const AGENT_PROMPTS = `@ui-designer review the settings page
+@ui-designer fix the contrast problems in src/features/checkout
+@ui-designer make a theme from our brand green, #1f6b4a
+@ui-designer what keeps going wrong in our UI code?`;
 
 /**
  * The MCP entry `uiorg init` writes: pinned, since the server releases with the
@@ -136,6 +142,37 @@ Use only the components and tokens it lists: <what you want>`;
               from what it suggests instead. It is checking against {label}&apos;s actual source.
             </li>
           </ul>
+        </DocsSection>
+
+        <DocsSection title="Add the design agent">
+          <p>
+            The design agent is optional. It builds, reviews and fixes screens in code and in Figma,
+            in whatever theme your app uses.
+          </p>
+          <CodeBlock code={AGENT} language="sh" />
+          <p>
+            This sets up Claude Code, and runs the command above for you. For another
+            assistant, name it: <code>--target cursor</code>. Restart your agent, then ask for what
+            you need:
+          </p>
+          <CodeBlock code={AGENT_PROMPTS} language="text" />
+          <p>
+            It checks its work in the browser you already have, at phone and desktop width, light
+            and dark, and with reduced motion on. From a brand colour, it can also make a theme you apply with{" "}
+            <code>uiorg theme</code>.
+          </p>
+          <p>
+            It knows how apps are laid out: frames and side panels, lists with details, dashboards,
+            phone screens, and how each one changes from a phone to a wide window.
+          </p>
+          <p>
+            For iPhone, iPad and Android apps it follows Apple&apos;s Human Interface Guidelines and
+            Material Design 3, and opens the current page before it decides.
+          </p>
+          <p>
+            When the same mistake keeps coming back, it suggests a rule for your project and writes
+            it if you agree.
+          </p>
         </DocsSection>
 
         <DocsSection title="Build from a Figma design">

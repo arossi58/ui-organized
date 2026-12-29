@@ -108,6 +108,7 @@ const PACKAGES = [
   // What the MCP server and `uiorg init` are built from, and the CLI itself.
   verdictOnly("@ui-organized/code-connect"),
   verdictOnly("@ui-organized/cli"),
+  verdictOnly("@ui-organized/agent"),
   verdictOnly("@ui-organized/storybook-inspector"),
   // The token pipeline, and the packages and plugin built on it.
   verdictOnly("@ui-organized/tokens"),
