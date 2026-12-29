@@ -1,0 +1,30 @@
+/* Your own layout. Imported after your theme, so anything here wins. */
+
+body {
+  margin: 0;
+  background: var(--color-surface-base);
+  color: var(--color-content-primary);
+  font-family: var(--type-font-body);
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-space-03) var(--spacing-space-06);
+  border-bottom: 1px solid var(--color-border-primary);
+}
+
+.site-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-06);
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: var(--spacing-space-08) var(--spacing-space-06);
+}
+
+.site-main h1,
+.site-main p {
+  margin: 0;
+}

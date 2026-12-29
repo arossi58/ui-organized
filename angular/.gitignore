@@ -1,0 +1,5 @@
+node_modules
+dist
+/.angular/cache
+/out-tsc
+.DS_Store

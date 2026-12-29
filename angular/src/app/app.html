@@ -1,0 +1,23 @@
+<header class="site-header">
+  <span class="text-strong-body-large">My app</span>
+  <button
+    uioButton
+    intent="ghost"
+    [icon]="mode() === 'dark' ? 'sun' : 'moon'"
+    [attr.aria-label]="mode() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+    (click)="toggleMode()"
+  ></button>
+</header>
+
+<main class="site-main">
+  <h1 class="text-strong-heading-large">Welcome</h1>
+  <p class="text-default-body-medium">
+    Edit src/app/app.html to build your app. To restyle all of it, replace src/theme/ with a
+    Theme Builder export.
+  </p>
+
+  <div uioCard>
+    <div uioInput label="Email" placeholder="you@example.com"></div>
+    <button uioButton intent="primary">Save</button>
+  </div>
+</main>
