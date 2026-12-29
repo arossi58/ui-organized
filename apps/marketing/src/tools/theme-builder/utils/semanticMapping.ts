@@ -17,10 +17,20 @@ import {
   type ContrastStandard,
 } from "@ui-organized/utils";
 import { globalConstantVars } from "@ui-organized/tokens";
+import {
+  ADVANCED_DEFAULTS,
+  type AdvancedInputKey,
+  type BuilderInputs,
+} from "@ui-organized/tokens/theme-document";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export type CSSVarMap = Record<string, string>;
+
+/** The advanced settings the component tokens come from: everything but the colours. */
+export type ShapeInputs = Required<
+  Pick<BuilderInputs, Exclude<AdvancedInputKey, "colorOverrides">>
+>;
 
 // ─── Color vars ───────────────────────────────────────────────────────────────
 
@@ -29,6 +39,7 @@ export type CSSVarMap = Record<string, string>;
  * families and mode. `brandShade` re-anchors the primary interactive color;
  * `contrast: "high"` resolves a high-contrast colour mode, and
  * `contrastStandard` decides what the contrast-derived roles are held to.
+ * `overrides` are the mode's hand-picked colours.
  */
 export function computeColorVars(
   brandRamp: ColorRamp,
@@ -37,6 +48,7 @@ export function computeColorVars(
   mode: "light" | "dark",
   contrast: "standard" | "high" = "standard",
   contrastStandard: ContrastStandard = "wcag",
+  overrides?: Record<string, string>,
 ): CSSVarMap {
   return resolveSemanticColors(mode, {
     brandRamp,
@@ -44,6 +56,7 @@ export function computeColorVars(
     brandShade,
     contrast,
     contrastStandard,
+    overrides,
   });
 }
 
@@ -107,6 +120,45 @@ export function computeRadiusVars(borderRadius: Record<string, number>): CSSVarM
 
 // ─── Component token aliases ──────────────────────────────────────────────────
 
+/** The spacing steps a control's padding takes, `[vertical, horizontal]`, by size setting. */
+const CONTROL_PADDING: Record<
+  ShapeInputs["controlSize"],
+  Record<"Small" | "Medium" | "Large", readonly [string | null, string]>
+> = {
+  // Small has no vertical padding here, so it is its line height: 24px, the
+  // least a target may be (WCAG 2.5.8).
+  compact: {
+    Small: [null, "space-015"],
+    Medium: ["space-005", "space-02"],
+    Large: ["space-01", "space-03"],
+  },
+  default: {
+    Small: ["space-005", "space-02"],
+    Medium: ["space-01", "space-03"],
+    Large: ["space-02", "space-04"],
+  },
+  comfortable: {
+    Small: ["space-01", "space-03"],
+    Medium: ["space-015", "space-04"],
+    Large: ["space-025", "space-05"],
+  },
+};
+
+const radiusPx = (px: number | undefined): string =>
+  px === undefined ? "0px" : px >= 9999 ? "9999px" : `${px}px`;
+
+/**
+ * The popup radius `auto` stands for: the corners controls have, except that a
+ * menu can't be a pill, so pill controls get a rounder box instead.
+ */
+export function autoPopupRadius(
+  shape: ShapeInputs["controlShape"],
+  borderRadius: Record<string, number>,
+): number {
+  if (shape === "square") return 0;
+  return borderRadius[shape === "pill" ? "radius-05" : "radius-04"] ?? 0;
+}
+
 /**
  * Compute component-level token aliases that reference spacing and radius values.
  * These match the component-tokens definitions and what component CSS files
@@ -115,30 +167,37 @@ export function computeRadiusVars(borderRadius: Record<string, number>): CSSVarM
 export function computeComponentTokenVars(
   borderRadius: Record<string, number>,
   spacingScale: Record<string, number>,
+  shape: ShapeInputs = ADVANCED_DEFAULTS,
 ): CSSVarMap {
   const vars: CSSVarMap = {};
+  const { controlShape, controlSize, popupRadius } = shape;
+  const square = controlShape === "square";
 
-  // Radius aliases
-  const r = (key: string): string => {
-    const px = borderRadius[key];
-    return px !== undefined ? (px >= 9999 ? "9999px" : `${px}px`) : "0px";
-  };
-  vars["--radius-interactive"] = r("radius-04");
-  vars["--radius-checkbox"]    = r("radius-02");
-  vars["--radius-status"]      = "9999px";
+  // Radius aliases. A checkbox stays a rounded square under pill controls: a
+  // round one would read as a radio button.
+  vars["--radius-interactive"] =
+    controlShape === "pill" ? "9999px" : square ? "0px" : radiusPx(borderRadius["radius-04"]);
+  vars["--radius-popup"] = radiusPx(
+    popupRadius === "auto" ? autoPopupRadius(controlShape, borderRadius) : popupRadius,
+  );
+  vars["--radius-checkbox"] = square ? "0px" : radiusPx(borderRadius["radius-02"]);
+  vars["--radius-status"] = square ? "0px" : "9999px";
 
   // Button spacing aliases (Desktop values)
   const sp = (key: string): string => {
     const px = spacingScale[key];
     return px !== undefined ? `${px}px` : "0px";
   };
-  vars["--Button-Small-horizontal"]  = sp("space-02");
-  vars["--Button-Small-vertical"]    = sp("space-005");
-  vars["--Button-Medium-horizontal"] = sp("space-03");
-  vars["--Button-Medium-vertical"]   = sp("space-01");
-  vars["--Button-Large-horizontal"]  = sp("space-04");
-  vars["--Button-Large-vertical"]    = sp("space-02");
-  vars["--Button-Large-square"]      = sp("space-025");
+  for (const [size, [vertical, horizontal]] of Object.entries(CONTROL_PADDING[controlSize])) {
+    vars[`--Button-${size}-horizontal`] = sp(horizontal);
+    vars[`--Button-${size}-vertical`] = vertical ? sp(vertical) : "0px";
+  }
+  vars["--Button-Large-square"] = sp("space-025");
+
+  vars["--border-width"] = `${shape.borderWidth}px`;
+  vars["--shadow-x"] = `${shape.shadowX}px`;
+  vars["--shadow-y"] = `${shape.shadowY}px`;
+  vars["--shadow-blur"] = `${shape.shadowBlur}px`;
 
   return vars;
 }
@@ -157,15 +216,18 @@ export function computeComponentTokenVars(
 export function computeControlHeightVars(
   leadingSteps: Record<string, number>,
   spacingScale: Record<string, number>,
+  controlSize: ShapeInputs["controlSize"] = "default",
 ): CSSVarMap {
   const leading = leadingSteps["body-large"] ?? 24;
-  const sp = (key: string): number => spacingScale[key] ?? 0;
-  const h = (verticalKey: string): string =>
-    `${Math.round((leading + 2 * sp(verticalKey)) * 100) / 100}px`;
+  const padding = CONTROL_PADDING[controlSize];
+  const h = (size: keyof typeof padding): string => {
+    const vertical = padding[size][0];
+    return `${Math.round((leading + 2 * (vertical ? (spacingScale[vertical] ?? 0) : 0)) * 100) / 100}px`;
+  };
   return {
-    "--control-height-sm": h("space-005"),
-    "--control-height-md": h("space-01"),
-    "--control-height-lg": h("space-02"),
+    "--control-height-sm": h("Small"),
+    "--control-height-md": h("Medium"),
+    "--control-height-lg": h("Large"),
   };
 }
 
@@ -202,6 +264,8 @@ export function computeAllPreviewVars(params: {
   leadingSteps: Record<string, number>;
   spacingScale: Record<string, number>;
   borderRadius: Record<string, number>;
+  shape?: ShapeInputs;
+  colorOverrides?: Record<string, string>;
   mode: "light" | "dark";
   contrast?: "standard" | "high";
 }): CSSVarMap {
@@ -213,6 +277,7 @@ export function computeAllPreviewVars(params: {
       params.mode,
       params.contrast,
       params.contrastStandard,
+      params.colorOverrides,
     ),
     ...computeTypographyVars(
       params.headingFamily,
@@ -224,8 +289,12 @@ export function computeAllPreviewVars(params: {
     ),
     ...computeSpacingVars(params.spacingScale),
     ...computeRadiusVars(params.borderRadius),
-    ...computeComponentTokenVars(params.borderRadius, params.spacingScale),
-    ...computeControlHeightVars(params.leadingSteps, params.spacingScale),
+    ...computeComponentTokenVars(params.borderRadius, params.spacingScale, params.shape),
+    ...computeControlHeightVars(
+      params.leadingSteps,
+      params.spacingScale,
+      params.shape?.controlSize,
+    ),
     ...computeGlobalConstantVars(),
   };
 }

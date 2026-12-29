@@ -3,17 +3,19 @@
  *
  * The builder stores its inputs (brand, neutral and tint, primary shade, type
  * scale, line heights, fonts, radius and spacing bases, icons) and derives every
- * color, spacing step, radius step and component size from them. It has no layer
- * for per-token overrides. So a file whose variables were edited, typically in
- * Figma through the Theme Import plugin, loads with those edits silently swapped
- * for derived values. Typography is the exception: sizes, leadings, fonts and
- * weights are read from the token tree and survive.
+ * color, spacing step, radius step and component size from them. Semantic colors
+ * have an input of their own for an edit made elsewhere (`editedColors`), and
+ * sizes, leadings, fonts, weights, the border width and the shadow are read from
+ * the token tree. Any other variable edited outside, typically in Figma through
+ * the Theme Import plugin, loads with that edit swapped for the derived value.
  *
  * This compares the loaded file with what the builder re-exports and names each
  * value that came out different, so the import can say so instead of the docs
  * promising a lossless round trip.
  */
 
+import { CORE_FAMILY_NAMES, getAuthoredFamily, type ColorRamp } from "@ui-organized/utils";
+import type { ColorOverrides } from "@ui-organized/tokens/theme-document";
 import { listPhrase } from "../hooks/useGoogleFonts";
 
 /** The token groups the builder re-derives rather than reads. */
@@ -141,6 +143,53 @@ export function diffThemeTokens(file: unknown, derived: unknown): ReplacedValue[
     }
   }
   return out;
+}
+
+/**
+ * The semantic colors among `changes`, as the overrides that reproduce them: a
+ * step of the builder's own ramps where the file aliases one, so the color
+ * still follows the brand and neutral, else the color itself. Null when there
+ * are none.
+ *
+ * Chart colors are left out: they are chosen as a set against the brand, and a
+ * file from an older builder differs in most of them without anyone having
+ * edited one. So is the bare `brand`, which mirrors the primary button.
+ */
+export function editedColors(
+  file: unknown,
+  changes: readonly ReplacedValue[],
+  ramps: { brandRamp: ColorRamp; neutralRamp: ColorRamp },
+): ColorOverrides | null {
+  if (!isRecord(file)) return null;
+  const out: { light: Record<string, string>; dark: Record<string, string> } = {
+    light: {},
+    dark: {},
+  };
+  for (const { path, file: value } of changes) {
+    const m = /^color\.(light|dark)\.(.+)$/.exec(path);
+    if (!m || m[2] === "brand" || m[2]!.startsWith("chart.")) continue;
+    let node: unknown = file;
+    for (const key of path.split(".")) node = isRecord(node) ? node[key] : undefined;
+    const alias = /^\{primitive\.color\.([a-z]+)\.(\d+)\}$/.exec(
+      String(isRecord(node) ? node.$value : ""),
+    );
+    let ref: string | undefined;
+    if (alias) {
+      const [, group, step] = alias as unknown as [string, string, string];
+      const ramp =
+        group === "brand"
+          ? ramps.brandRamp
+          : group === "neutral"
+            ? ramps.neutralRamp
+            : CORE_FAMILY_NAMES.includes(group)
+              ? getAuthoredFamily(group)
+              : undefined;
+      const hex = ramp?.[step]?.hex;
+      if (hex && sameValue(hex, value)) ref = `${group === "neutral" ? "grey" : group}.${step}`;
+    }
+    out[m[1] as "light" | "dark"][`--color-${m[2]!.replace(/\./g, "-")}`] = ref ?? value;
+  }
+  return Object.keys(out.light).length || Object.keys(out.dark).length ? out : null;
 }
 
 const NOUNS: Record<DerivedSection, [string, string]> = {

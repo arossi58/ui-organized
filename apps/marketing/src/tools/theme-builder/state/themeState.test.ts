@@ -263,18 +263,12 @@ describe("loadFromThemeJson reports the values it replaced", () => {
   // radius and component size, so a variable edited in Figma comes back as the
   // derived value. The import has to say which, not promise a lossless trip.
   const exported = () => JSON.parse(JSON.stringify(buildThemeTokens(s()))) as Record<string, any>;
-  /** The `$value` a `{a.b.c}` reference points at inside `doc`. */
-  const valueAt = (doc: Record<string, any>, ref: string): unknown =>
-    ref
-      .slice(1, -1)
-      .split(".")
-      .reduce<any>((node, key) => node?.[key], doc)?.$value;
-
   beforeEach(() => {
     s().setNeutralFamily("grey");
     s().setNeutralTint(DEFAULT_NEUTRAL_TINT);
     s().setRadiusBase(4);
     s().setSpacingBase(4);
+    s().resetColorOverrides();
   });
 
   it("reports nothing for the builder's own unmodified export", () => {
@@ -293,22 +287,43 @@ describe("loadFromThemeJson reports the values it replaced", () => {
     s().resetTypeScale();
   });
 
-  it("reports a re-pointed semantic color", () => {
+  it("keeps a re-pointed semantic color, still on the theme's own ramp", () => {
     const theme = exported();
-    const original = theme.color.dark.surface.primary.$value as string;
     theme.color.dark.surface.primary.$value = "{primitive.color.neutral.1000}";
 
-    expect(s().loadFromThemeJson(theme)).toEqual([
-      {
-        path: "color.dark.surface.primary",
-        section: "color",
-        file: valueAt(theme, "{primitive.color.neutral.1000}"),
-        builder: valueAt(theme, original),
-      },
-    ]);
+    expect(s().loadFromThemeJson(theme)).toEqual([]);
+    expect(s().colorOverrides).toEqual({ dark: { "--color-surface-primary": "grey.1000" } });
+    // And it goes back out as the file had it.
+    expect(exported().color.dark.surface.primary.$value).toBe("{primitive.color.neutral.1000}");
   });
 
-  it("reports an edited primitive hex, and each semantic color that resolved through it", () => {
+  it("keeps a semantic color given a value of its own", () => {
+    const theme = exported();
+    theme.color.light.border.primary.$value = "#123456";
+    expect(s().loadFromThemeJson(theme)).toEqual([]);
+    expect(s().colorOverrides).toEqual({ light: { "--color-border-primary": "#123456" } });
+  });
+
+  it("doesn't take an older builder's chart palette for hand-picked colors", () => {
+    const theme = exported();
+    theme.color.light.chart["3"].$value = "#123456";
+    expect(s().loadFromThemeJson(theme).map((r) => r.path)).toEqual(["color.light.chart.3"]);
+    expect(s().colorOverrides).toEqual({});
+  });
+
+  it("reads an edited border width and shadow, within what the controls allow", () => {
+    const theme = exported();
+    theme.component.border.width.$value = "2px";
+    theme.component.shadow.x.$value = "3.0000000001px";
+    expect(s().loadFromThemeJson(theme)).toEqual([]);
+    expect([s().borderWidth, s().shadowX]).toEqual([2, 3]);
+
+    theme.component.border.width.$value = "0px";
+    expect(s().loadFromThemeJson(theme).map((r) => r.path)).toEqual(["component.border.width"]);
+    expect(s().borderWidth).toBe(1);
+  });
+
+  it("reports an edited primitive hex, and keeps each semantic color that resolved through it", () => {
     const theme = exported();
     theme.primitive.color.brand["1400"].$value = "#123456";
 
@@ -319,7 +334,12 @@ describe("loadFromThemeJson reports the values it replaced", () => {
       .filter(([, token]) => (token as any).$value === "{primitive.color.brand.1400}")
       .map(([name]) => `color.light.${name}`);
     expect(aliased.length).toBeGreaterThan(0);
-    for (const path of aliased) expect(replaced).toContain(path);
+    expect(replaced.filter((path) => !/^primitive|chart|brand$/.test(path))).toEqual([]);
+    expect(s().colorOverrides.light?.["--color-interactive-primary-default"]).toBe("#123456");
+    // Until the brand moves, which the primary button follows again.
+    s().setBrandFamily("lapis");
+    expect(s().colorOverrides.light?.["--color-interactive-primary-default"]).toBeUndefined();
+    s().setBrandFamily("mars");
   });
 
   it("reports an edited spacing step, and counts it by section", () => {
