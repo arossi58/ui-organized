@@ -152,6 +152,13 @@ it("honours design-ignore for the rule it names, on the line or the one above", 
   expect(found.filter((f) => f.startsWith("magic-z-index"))).toEqual(["magic-z-index src/a.css:3"]);
 });
 
+it("doesn't let design-ignore after one line of code hide the next line", () => {
+  const found = findings(css(".a { z-index: 999; } /* design-ignore magic-z-index: chat widget */\n.b { z-index: 999; }"));
+  expect(found.filter((f) => f.startsWith("magic-z-index"))).toEqual(["magic-z-index src/a.css:2"]);
+  const jsx = findings({ "package.json": {}, "src/a.tsx": `export const A = () => (\n  <div>\n    {/* design-ignore magic-z-index: chat widget */}\n    <p style={{ zIndex: 9999 }}>x</p>\n  </div>\n);` });
+  expect(jsx.filter((f) => f.startsWith("magic-z-index"))).toEqual([]);
+});
+
 it("skips tests, stories, generated and minified files", () => {
   const bad = `export const A = () => <img src="a" />;`;
   expect(findings({ "package.json": {}, "src/a.test.tsx": bad, "src/a.stories.tsx": bad, "dist/a.tsx": bad, "node_modules/x/a.tsx": bad, "src/b.min.css": ".a{z-index:999}" })).toEqual([]);

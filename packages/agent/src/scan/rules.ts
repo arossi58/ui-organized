@@ -169,7 +169,7 @@ export function buildContext(profile: Profile): Context {
   };
 }
 
-/** Every finding in one file. `// design-ignore <rule>` on the line, or the one before, silences it. */
+/** Every finding in one file. `// design-ignore <rule>` on the line, or alone on the one before, silences it. */
 export function checkFile(file: SourceFile, ctx: Context): Finding[] {
   const found: Finding[] = [];
   const add = (rule: string, offset: number, detail: string, value?: string): void => {
@@ -183,8 +183,10 @@ export function checkFile(file: SourceFile, ctx: Context): Finding[] {
   }
   if (!found.length) return found;
   const lines = file.raw.split("\n");
+  // A comment after code is about that code, so it says nothing of the line below.
+  const above = (l?: string): string | undefined => (l && /^\s*(?:\{?\s*\/\*|\/\/|\*|<!--)/.test(l) ? l : undefined);
   const ignored = (f: Finding): boolean =>
-    [lines[f.line - 1], lines[f.line - 2]].some((l) => {
+    [lines[f.line - 1], above(lines[f.line - 2])].some((l) => {
       const m = l && /design-ignore(?:[ \t]+([a-z-]+(?:,\s*[a-z-]+)*))?/.exec(l);
       return m ? !m[1] || m[1].split(/,\s*/).includes(f.rule) : false;
     });

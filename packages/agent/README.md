@@ -116,7 +116,7 @@ npx @ui-organized/agent learn                         # what keeps going wrong
 
 `audit` reads source, and `look` reads the running page. Neither can tell you whether a design is good, which is
 what the agent's own review is for. `look` needs Chrome, Edge or Chromium, and can't get past a sign-in. To accept
-an audit finding, put `design-ignore <rule>: reason` in a comment on that line or the one above.
+an audit finding, put `design-ignore <rule>: reason` in a comment on that line, or on its own line above.
 
 ## What it installs, and where
 
