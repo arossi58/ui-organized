@@ -1,4 +1,4 @@
-import { staticScenarios, type BrowserScenario, type Step } from "./scenario.js";
+import { staticScenarios, type BrowserScenario, type FormScenario, type Step } from "./scenario.js";
 import { COMMENT_THREAD_CASES } from "../fixtures/blockCommentThread.js";
 import { propsOf } from "../fixtures/blockMarketing.js";
 
@@ -19,8 +19,9 @@ const MAX = propsOf(COMMENT_THREAD_CASES, "maxLength");
 const reply = (id: string) =>
   `[data-comment-id="${id}"] > .block-comment-thread__item .block-comment-thread__reply`;
 const replyField = ".block-comment-thread__composer--reply textarea";
-const rootField =
-  ".block-comment-thread__composer:not(.block-comment-thread__composer--reply) textarea";
+const rootComposer = ".block-comment-thread__composer:not(.block-comment-thread__composer--reply)";
+const rootField = `${rootComposer} textarea`;
+const rootSubmit = `${rootComposer} .block-comment-thread__submit`;
 
 /** Reply on comment `id`, and focus in the composer it opens. */
 const open = (id: string): Step[] => [
@@ -134,3 +135,29 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
+
+/**
+ * Where focus goes once a send is done (#238). With `status` left at `idle` a
+ * send is done at once: the composer empties and its Post, with nothing left
+ * to send, disables itself while it has focus. Focus goes back to the field
+ * rather than to the page. Run in the form wrapper for the forms spec's
+ * per-library check of where focus ends up (`expect.focus`).
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "CommentThread",
+    name: "Post from the keyboard: the composer empties, focus back in its field",
+    props: ACTIONS,
+    steps: [
+      { do: "focus", target: rootField },
+      { do: "awaitFocus", target: rootField },
+      ...type("Hi"),
+      { do: "wait", target: `${rootSubmit}:not([disabled])` },
+      { do: "focus", target: rootSubmit },
+      { do: "awaitFocus", target: rootSubmit },
+      { do: "press", key: "Enter" },
+      { do: "wait", target: `${rootSubmit}[disabled]` },
+    ],
+    expect: { focus: "textarea[data-part=textarea]" },
+  },
+];

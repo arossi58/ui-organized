@@ -4,6 +4,7 @@ import {
   Directive,
   ElementRef,
   afterNextRender,
+  afterRenderEffect,
   computed,
   contentChild,
   effect,
@@ -35,14 +36,16 @@ import {
   RESOURCE_PAGE_LABELS,
   blockResourceBulkStyles,
   blockResourcePageStyles,
+  blockRestoreFocus,
   resolveResourcePanel,
   resolveResourceView,
   resourceBulkActive,
+  resourceFocusFallback,
   resourcePageBody,
   resourceSelectedLabel,
   resourceViewTabId,
   resourceViewTabValue,
-  returnGalleryFocus,
+  returnBlockFocus,
   type BlockPadding,
   type BlockResourcePageState,
   type BlockResourcePanel,
@@ -212,7 +215,7 @@ export class UioResourcePageEditContent {}
           [attr.aria-busy]="state() === 'loading' ? 'true' : null"
         >
           @if (selectedCount() !== undefined) {
-            <div [class]="bulkClass()">
+            <div [class]="bulkClass()" (focusin)="noteBarFocus($event)">
               <p
                 class="block-resource-page__count text-emphasis-body-medium"
                 role="status"
@@ -468,6 +471,8 @@ export class UioResourcePage extends BlockSection {
   /** What had focus as a panel opened: the page's own button. */
   private opener: HTMLElement | null = null;
   private cancelFocus: (() => void) | undefined;
+  /** What last had focus in the bulk bar. */
+  private barFocus: HTMLElement | null = null;
 
   constructor() {
     super();
@@ -476,7 +481,9 @@ export class UioResourcePage extends BlockSection {
 
     // The block has no trigger of its own, so it keeps what had focus as a
     // panel opened, before the panel takes it, and hands focus back once the
-    // panel has closed and let go of it.
+    // panel has closed and let go of it. An opener the page has taken away
+    // meanwhile (the delete button of the row it has just deleted) hands it
+    // to the table instead.
     effect(() => {
       const open = this.open();
       untracked(() => {
@@ -488,12 +495,33 @@ export class UioResourcePage extends BlockSection {
         }
         if (open !== "none") return;
         const opener = this.opener;
-        if (opener == null || !opener.isConnected) return;
+        if (opener == null) return;
         this.cancelFocus?.();
-        this.cancelFocus = returnGalleryFocus(opener, [opener]);
+        this.cancelFocus = returnBlockFocus(
+          () => (opener.isConnected ? opener : resourceFocusFallback(this.hostElement)),
+          [opener],
+        );
       });
     });
     inject(DestroyRef).onDestroy(() => this.cancelFocus?.());
+
+    // The bulk bar's buttons go once nothing is selected, the page's own and
+    // the clear button, and focus with them when one had it: it goes to the
+    // table.
+    afterRenderEffect(() => {
+      if (this.active()) return;
+      untracked(() => {
+        const last = this.barFocus;
+        this.barFocus = null;
+        if (last != null && !last.isConnected) {
+          blockRestoreFocus(resourceFocusFallback(this.hostElement));
+        }
+      });
+    });
+  }
+
+  protected noteBarFocus(event: FocusEvent): void {
+    this.barFocus = event.target as HTMLElement;
   }
 
   protected chooseView(value: string | number): void {

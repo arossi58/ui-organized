@@ -31,6 +31,7 @@ import {
   blockProductRatingStyles,
   clampQuantity,
   defaultProductSelection,
+  productHeaderFocusFallback,
   productImageKey,
   productImageLabel,
   productOptionType,
@@ -40,6 +41,7 @@ import {
   type BlockProductHeaderMediaPosition,
   type BlockProductRatingData,
 } from "@ui-organized/blocks-core";
+import { blockFocusFallbackOnHost } from "./block-focus";
 import { BlockHeading } from "./block-heading";
 import { BlockItemView, itemViews } from "./block-item-view";
 import { UioBlockLink, UioBlockLinkButton, blockLinkList } from "./block-link";
@@ -443,6 +445,13 @@ export class UioProductHeader extends TitledBlockSection {
 
   private readonly injector = inject(Injector);
   private readonly machine = nextMachineId();
+
+  constructor() {
+    super();
+    // Next disables itself on the last picture and Previous on the first,
+    // each with focus still on it: focus goes to the other one.
+    blockFocusFallbackOnHost(productHeaderFocusFallback);
+  }
 
   // ── The gallery ───────────────────────────────────────────────────────────
 

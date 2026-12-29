@@ -1,5 +1,56 @@
 # @ui-organized/blocks-core
 
+## 6.5.0
+
+### Minor Changes
+
+- eca40e7: Every stylesheet the library ships now sits in one cascade layer, `ui-organized`, so your own CSS always beats it (#225). That covers the components, the table, charts and blocks, and `@ui-organized/tokens/variables.css`. CSS outside any layer outranks every layer, so your theme and your own rules win over the library's whatever their specificity and wherever they load. This includes a component stylesheet that Vue or Svelte loads later in a lazy route's CSS chunk, which used to override your styles. A theme now also beats `variables.css` if it's imported before it. Inside the layer the library's own rules cascade as before, so nothing renders differently.
+
+  **Check your page-wide resets.** A reset outside any layer now beats the components' own styles too: `a { color: inherit }` would take the colour off every link-styled component, and Tailwind 3's preflight would take off their borders and button styles. Put the reset in a layer ordered before the library's, and declare that order before any stylesheet loads:
+
+  ```css
+  @layer reset, ui-organized;
+
+  @layer reset {
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+  }
+  ```
+
+  With Tailwind 4, declare `@layer theme, base, ui-organized, components, utilities;` first, so its preflight sits below the library and its utilities above it.
+
+  Two internal `box-sizing: content-box` rules are now `!important`, because a layered `!important` still outranks an unlayered rule. The first is blocks' Container, whose column keeps its gutter outside its width. The second is Switch's track in forced-colors mode. A bare `* { box-sizing: border-box }` therefore changes nothing even outside a layer. Three chart rules are `!important` for the same reason, because Unovis injects its own CSS outside any layer: the Sankey's stepped-back and picked-out flows, and the outline of a series set back from its legend. Angular's `overlay.css` stays outside the layer, because its rule has to beat the CDK's own; keep it after `overlay-prebuilt.css`.
+
+### Patch Changes
+
+- 85b7d59: Banner's and DetailHeader's countdowns keep time in all four libraries. They run on a clock of their own in blocks-core, `startCountdown`, instead of the library Timer, and look the same: the Timer's markup and classes, without zag's ids. The clock reads the date on every tick, so a countdown is right again the moment a computer wakes from sleep, where it used to stay behind by the time asleep (#274). It shows whole seconds rounded up and reaches zero at `to` itself: `onCountdownComplete` fires then, not a second later, without a zero showing for the last second (#273), and the countdown is gone, as one already over when the page loads always was, rather than left at zero. Given a later end after it has ended, a Vue or Svelte countdown counts one second a second, where it ran two or three times as fast (#272). The standalone Timer is unchanged.
+- 85b7d59: Blocks no longer drop focus on the page when the control that has it is disabled or taken away (#238). Four buttons disable themselves while focused, and focus now moves to the control next to them: CommentThread's Post, once a sent comment clears the composer, hands it to the composer's field; ProductHeader's gallery arrows hand it to each other at the first and last picture; SettingsSection's Reset, once the caller sets `status` back to `idle`, hands it to the section's first control; AuthForm's "Send a new code", once the caller disables it, hands it to the code's first box. AuthForm also puts focus back in the field the form was sent from once a request that failed is done, since every field is disabled while `submitting`. Three things go away while focus is inside them, and focus moves to the nearest thing left: a dismissed Banner hands it to the next control after it (or the one before), and ResourcePage hands it to its table, at what a Tab into the table reaches, when its selection bar empties under focus and when the page deletes the row whose button opened the delete dialog. The buttons stay natively disabled, and focus only moves when it would otherwise be lost. blocks-core has the helpers behind this (`blockFocusFallback`, `blockRestoreFocus`, `blockFocusBeside`, `returnBlockFocus`, and each block's own rule, such as `resourceFocusFallback`).
+- 85b7d59: Components no longer depend on your app resetting `box-sizing`. In a page without a global `*, *::before, *::after { box-sizing: border-box }`, a part with a width and a border or padding came out larger than that width: the bordered Accordion, SignaturePad and Calendar's card were 2px wider than their container, a FloatingPanel was 2px wider and taller than the size it drags and resizes by, and a fullscreen Dialog ran 50px past the window. Every such part now sets `box-sizing: border-box` itself, so it renders the same with or without a reset.
+
+  Pages with a reset, the docs site included, see no change. In a page without one, some parts get smaller to match what a page with one already showed: Checkbox and Radio controls are 18px rather than 22px, Select and Combobox popups are as wide as their trigger rather than 10px wider, Dialog sizes are their stated width (512px rather than 562px for `md`), Menu and ContextMenu popups start at 180px, ScrollArea's scrollbar is 10px rather than 14px, SignaturePad is its size's height, and Calendar's presets column is 144px. Among the blocks, ComparisonTable's feature column is 240px rather than 288px, BillingOverview's payment icon is 48×32px, ProductHeader's swatches are 32px, and ChatPanel's details column is 16rem.
+
+- 85b7d59: In dark mode, error text and the red label of a destructive Menu or ContextMenu item, ghost destructive Button and Chip now reach 4.5:1 on every surface. Both tokens, `--color-status-error-message` and `--color-interactive-destructive-default-ghost`, move to `crimson.900` (#ff5e54) in dark mode. Before, Attachment's error text stood at 2.63:1 on the page and a Menu's Delete item at 4.32:1. Light mode is unchanged. The contrast test now holds both pairs at AA for every brand and neutral, not only in high contrast.
+
+  The token stylesheet and every Theme Builder export now set `color-scheme` with each mode (`dark` on the default `:root`, `light` or `dark` on each `[data-theme]` block and inverse section). Scrollbars, form controls, autofill and native date pickers follow the theme, where before they stayed light on a dark page. The starters' `src/theme/` files carry both changes.
+
+  LinkPage's link details are no longer faded to 80%. Faded, they fell under 4.5:1 on any brand whose button label stands below about 5.9:1 on its fill.
+
+  Light-mode Tags with emphasis still fall short of 4.5:1. That gap is in the palette and is not changed here.
+
+- 85b7d59: Bars, dots, thumbs and swatches stay visible in Windows high contrast mode, in all four libraries. High contrast repaints every background in the page's own background color, so anything drawn by a background alone disappeared: a Progress or Meter bar, a Range's rail and fill, an AngleSlider's ring, a Switch entirely, a checked Radio's dot, an indeterminate Checkbox's dash, the Carousel's dots, the SegmentedControl's chosen segment, Steps' circles and lines, a ScrollArea's thumb, a Splitter's handle, a Drawer's grabber, a field's required dot, the DataTable's column resize handles and the ColorPicker's swatches. They are now drawn in the high contrast theme's own colors: a track takes an outline, a fill or a chosen item takes the theme's highlight color, and a disabled one its disabled color. The ImageCropper's handles are filled, so they read over any photograph, and a ColorPicker swatch keeps its real color, since that color is what it offers. ServiceStatus's history ticks and legend show again too, but in one color, or the disabled color for no data: high contrast has no colors for the five states, so a tick's state stays in its label and tooltip, and the service's in its Tag. Nothing changes outside high contrast mode.
+- 85b7d59: Right-to-left styles follow the page's `dir` after a Vite 8 build (#287). The stylesheets used `:dir(rtl)`, which Lightning CSS, Vite 8's CSS minifier, rewrites for older browsers into a list of `:lang()`s. In an app built that way, mirrored chevrons, Sheet slides, Calendar range bands, DataTable's pinned-column shadows and the other rules followed the page's language: a page with `dir="rtl"` and no right-to-left `lang` stayed unmirrored, and one with `dir="ltr" lang="ar"` mirrored. Angular's own build kept `:dir()` and was unaffected.
+
+  The 22 rules now multiply by `--direction-sign`, which core's `base.css` sets to `1` or `-1` from the nearest `dir` attribute, and which every build leaves alone. It follows `dir` as `:dir()` did, a `dir="ltr"` island inside a right-to-left page included. The one difference: under `dir="auto"` these rules take the parent's direction instead of one read from the text. An app can multiply by `var(--direction-sign, 1)` in its own CSS for the same effect. Stylelint now bans `:dir()` in the library's stylesheets.
+
+  On 6.4 or earlier, set Vite's `build.cssTarget` to `["chrome120", "safari16.4", "firefox121"]` to keep `:dir()` as written.
+
+- Updated dependencies [eca40e7]
+- Updated dependencies [85b7d59]
+  - @ui-organized/tokens@3.8.0
+
 ## 6.4.0
 
 ### Minor Changes

@@ -14,6 +14,7 @@ import { UioButton, UioCard, nextMachineId } from "@ui-organized/angular";
 import {
   blockSettingsSectionStyles,
   settingsCanSave,
+  settingsFocusFallback,
   settingsHasSave,
   settingsInCard,
   settingsResetDisabled,
@@ -25,6 +26,7 @@ import {
   type BlockSettingsStatusMessagesData,
   type BlockSettingsVariant,
 } from "@ui-organized/blocks-core";
+import { blockFocusFallbackOnHost } from "./block-focus";
 import { blockLabelledBy } from "./block-section";
 import type { BlockHeadingLevel } from "./types";
 
@@ -266,6 +268,12 @@ export class UioSettingsSection {
   protected readonly hostClass = computed(() =>
     blockSettingsSectionStyles({ variant: this.variant(), layout: this.layout() }),
   );
+
+  constructor() {
+    // Reset disables itself once the caller has put the values back (`idle`),
+    // with focus still on it: focus goes to the section's first control.
+    blockFocusFallbackOnHost(settingsFocusFallback);
+  }
 
   protected labelledBy(): string | null {
     return blockLabelledBy(this.hostElement, this.titleId);

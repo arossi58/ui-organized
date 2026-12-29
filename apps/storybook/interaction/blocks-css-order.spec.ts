@@ -92,7 +92,17 @@ function orderDifferences(page: Page): Promise<string[]> {
       } catch {
         continue;
       }
-      for (const rule of rules) (isBlocks(rule) ? blocks : rest).push(rule.cssText);
+      for (const rule of rules) {
+        // The library's stylesheets are each one `@layer ui-organized` block
+        // (#225), so a layer is split into its rules, each kept in its layer.
+        if (rule instanceof CSSLayerBlockRule) {
+          for (const inner of rule.cssRules) {
+            (isBlocks(inner) ? blocks : rest).push(`@layer ${rule.name} { ${inner.cssText} }`);
+          }
+        } else {
+          (isBlocks(rule) ? blocks : rest).push(rule.cssText);
+        }
+      }
       node.remove();
     }
     const sheet = document.createElement("style");

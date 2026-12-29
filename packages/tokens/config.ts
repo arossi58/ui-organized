@@ -18,6 +18,7 @@ import { fileURLToPath } from "url";
 import { dirname, resolve } from "path";
 import { readFileSync, appendFileSync } from "fs";
 import { inverseToneBlock } from "./src/tone.js";
+import { layerFile } from "../../scripts/css-layer.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -184,4 +185,9 @@ export async function buildTokens(): Promise<void> {
     rootScheme + darkBlock + lightBlock + inverseBlocks + brandBlock,
     "utf-8",
   );
+
+  // The whole file goes in the `ui-organized` cascade layer, as every library
+  // stylesheet does (#225, scripts/css-layer.mjs). A theme outside any layer
+  // then beats this baseline wherever it is imported, before it or after.
+  await layerFile(outFile);
 }

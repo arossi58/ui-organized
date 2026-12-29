@@ -1,5 +1,47 @@
 # @ui-organized/template-react
 
+## 0.0.2
+
+### Patch Changes
+
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [80b4d35]
+- Updated dependencies [eca40e7]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+  - @ui-organized/react-blocks@6.5.0
+  - @ui-organized/react@6.5.0
+  - @ui-organized/tokens@3.8.0
+  - @ui-organized/react-charts@6.5.0
+  - @ui-organized/react-table@6.5.0
+
 ## 0.0.1
 
 ### Patch Changes

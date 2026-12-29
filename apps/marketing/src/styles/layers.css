@@ -1,0 +1,10 @@
+/**
+ * The site's cascade layers, in order, declared before any other stylesheet
+ * names one. The design system's CSS is all in `ui-organized` (#225), and CSS
+ * outside any layer beats every layer, so the site's own rules win over the
+ * library's whatever their weight. The exception is the page-wide resets in
+ * `reset` (layout.css): they must not win, or `a { color: inherit }` would
+ * strip every link-styled component of its colour. Imported first in main.tsx,
+ * because a layer's place is fixed where its name first appears.
+ */
+@layer reset, ui-organized;

@@ -16,7 +16,7 @@ import { FRAMEWORK_INFO } from "@ui-organized/code-connect/browser";
 import { CodeBlock, DocsPageHeader, DocsProse, DocsSection } from "../components";
 import { FrameworkSwitcher, useDocsFramework } from "../frameworks";
 import styles from "../components/content.module.css";
-import { ANGULAR_VITE_CONFIG, ANGULAR_VITE_ENTRY, OWN_WHY, SETUP } from "./getStartedSnippets";
+import { ANGULAR_VITE_CONFIG, ANGULAR_VITE_ENTRY, OWN_WHY, RESET_LAYER_CSS, SETUP } from "./getStartedSnippets";
 import { pageCss } from "./pageCss";
 
 const PEERS = {
@@ -327,6 +327,30 @@ export function GetStartedPage() {
               every component's styles up front, in the order above.
             </p>
           )}
+          <h3 className={styles.sectionSub}>Your CSS wins</h3>
+          <p>
+            Every stylesheet the library ships, the token baseline included, sits in one cascade
+            layer, <code>ui-organized</code>. CSS outside any layer outranks every layer, so your
+            theme and your own rules beat the library's, whatever their specificity and wherever
+            they load.
+          </p>
+          <p>
+            That goes for page-wide resets too. Outside a layer, <code>a {"{ color: inherit }"}</code>{" "}
+            or Tailwind 3's preflight would beat the components' own styles. Put a reset in a layer
+            ordered before the library's, and declare that order before any stylesheet loads:
+          </p>
+          <CodeBlock code={RESET_LAYER_CSS} language="css" />
+          <p>
+            With Tailwind 4, declare <code>@layer theme, base, ui-organized, components, utilities;</code>{" "}
+            first instead, so its preflight sits below the library and its utilities above it.
+            {isAngular && (
+              <>
+                {" "}
+                <code>overlay.css</code> is the one stylesheet outside the layer, because its rule
+                has to beat the CDK's own, so keep it after <code>overlay-prebuilt.css</code>.
+              </>
+            )}
+          </p>
           {isAngular && (
             <p className={styles.propNote}>
               Expect <code>ng build</code> to go over budget. A new app warns at 500&nbsp;kB and

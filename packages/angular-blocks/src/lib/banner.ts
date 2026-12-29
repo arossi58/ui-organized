@@ -20,6 +20,7 @@ import {
 import {
   blockBannerStyles,
   blockContainerStyles,
+  blockFocusBeside,
   blockToneAttributes,
   cx,
   type BlockBannerVariant,
@@ -277,6 +278,9 @@ export class UioBanner {
    * own components do when they render nothing (`HostPresence`).
    */
   protected onDismiss(): void {
+    // The banner is about to go, with focus on its button: it goes to the
+    // nearest thing left instead of the page.
+    blockFocusBeside(this.hostElement);
     this.dismissed.set(true);
     this.presence.hide();
     this.dismiss.emit();

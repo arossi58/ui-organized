@@ -670,13 +670,17 @@ circle.chart__distribution-median {
 }
 
 /* The flow a step or a pin picked out keeps its tint, a step stronger, and
-   the others step back. */
+   the others step back. `!important` because Unovis sets a flow's
+   fill-opacity itself, in CSS it injects outside any layer, which outranks
+   every rule in the ui-organized layer that is not important (#225). */
 .chart__plot:has(.chart__mark--active) .chart__sankey-link:not(.chart__mark--active) path {
-  fill-opacity: 0.12;
+  /* stylelint-disable-next-line declaration-no-important */
+  fill-opacity: 0.12 !important;
 }
 
 .chart__plot .chart__sankey-link.chart__mark--active path {
-  fill-opacity: 0.6;
+  /* stylelint-disable-next-line declaration-no-important */
+  fill-opacity: 0.6 !important;
 }
 
 /* A held readout's anchor: a point at the middle of a flow, never drawn. */

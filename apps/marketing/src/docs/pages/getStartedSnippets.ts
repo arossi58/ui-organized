@@ -485,3 +485,20 @@ export default {
     },
   },
 }`;
+
+/**
+ * A page-wide reset in a layer of its own, ordered below the library's
+ * (#225): CSS outside any layer beats every layer, the library's included.
+ */
+export const RESET_LAYER_CSS = `/* First, before any other stylesheet names a layer. */
+@layer reset, ui-organized;
+
+@layer reset {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  a {
+    color: inherit;
+  }
+}`;

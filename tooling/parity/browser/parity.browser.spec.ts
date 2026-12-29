@@ -1,4 +1,5 @@
 import { test, expect, type ConsoleMessage, type Page } from "@playwright/test";
+import { IMAGE_CROPPER_WHEEL_REST_MS } from "@ui-organized/core/image-cropper";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -12,6 +13,7 @@ import popoverScenarios from "./scenarios/Popover.js";
 import accordionScenarios from "./scenarios/Accordion.js";
 import calendarScenarios from "./scenarios/Calendar.js";
 import floatingPanelScenarios from "./scenarios/FloatingPanel.js";
+import marqueeScenarios from "./scenarios/Marquee.js";
 import selectScenarios from "./scenarios/Select.js";
 import pinInputScenarios from "./scenarios/PinInput.js";
 import selectInDialogScenarios from "./scenarios/SelectInDialog.js";
@@ -926,6 +928,124 @@ test("a context menu opened by the right edge keeps 8px from it in every library
 });
 
 /**
+ * Where a context menu opened without a pointer hangs (#363): from the start
+ * corner of its trigger area, as if the area had been right-clicked there. The
+ * top-left corner, or the top-right one under `dir="rtl"`, with the menu's
+ * `sideOffset` (4px) below it. Ark left such a menu above the window and the
+ * CDK put it in the page's top-left corner, and no attribute shows either: a
+ * geometry check.
+ *
+ * The page's own margin is widened so the area's corners sit well inside the
+ * window. At the harness's 8px they coincide with the 8px every library keeps
+ * from the window's edge, which would put a menu pushed in from the top-left
+ * corner of the page exactly where this one belongs.
+ *
+ * A right-click still places the menu at the pointer, opened or not: a
+ * library that mistook it for a menu without one would move it to the corner
+ * a frame later. The Ark libraries land 4px along from the pointer and Angular
+ * on it, a difference recorded in Angular's `PointerSurface`.
+ */
+const CONTEXT_MENU_INSET = "#mount { margin: 120px 200px; }";
+const CONTEXT_MENU_GAP = 4;
+
+interface MenuGeometry {
+  area: { left: number; right: number; top: number };
+  menu: { left: number; right: number; top: number; bottom: number };
+  placement: string | null;
+  window: number;
+}
+
+/** The area's box and the open menu's, once zag has placed it and a few frames have passed. */
+async function menuGeometry(page: Page, framework: Framework): Promise<MenuGeometry> {
+  const placed = '[data-scope="menu"][data-part="content"][data-state="open"][data-placement]';
+  await page.waitForSelector(placed, { timeout: 5_000 }).catch((cause) => {
+    throw new Error(`${framework}: the context menu was never placed`, { cause });
+  });
+  return page.evaluate(async (placed) => {
+    // Long enough for a placement that should not happen (the corner, after a
+    // right-click) to have happened: zag defers each one to the next frame.
+    for (let i = 0; i < 4; i++) await new Promise((done) => requestAnimationFrame(done));
+    const area = document.querySelector('[data-scope="menu"][data-part="context-trigger"]')!;
+    const content = document.querySelector(placed)!;
+    const a = area.getBoundingClientRect();
+    const c = content.getBoundingClientRect();
+    return {
+      area: { left: a.left, right: a.right, top: a.top },
+      menu: { left: c.left, right: c.right, top: c.top, bottom: c.bottom },
+      placement: content.getAttribute("data-placement"),
+      window: window.innerWidth,
+    };
+  }, placed);
+}
+
+for (const dir of [undefined, "rtl"] as const) {
+  test(`${dir ? "rtl: " : ""}a context menu opened without a pointer hangs from its area's start corner in every library`, async ({
+    page,
+  }) => {
+    await page.addInitScript((css) => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(css);
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    }, CONTEXT_MENU_INSET);
+    const named = (name: string) => {
+      const scenario = contextMenuScenarios.find((s) => s.name === name)!;
+      return dir ? { ...scenario, dir } : scenario;
+    };
+    const rtl = dir === "rtl";
+    const start = (box: { left: number; right: number }) => (rtl ? box.right : box.left);
+
+    /** The menu hangs from the pointer: the gap below it, and its start edge 0 to 4px back. */
+    const atPointer = (what: string, { menu }: MenuGeometry, x: number, y: number) => {
+      const back = (x - start(menu)) * (rtl ? -1 : 1);
+      expect.soft(menu.top, `${what}: the menu's top`).toBe(y + CONTEXT_MENU_GAP);
+      expect.soft(back >= 0 && back <= 4, `${what}: its start edge is ${back}px back`).toBe(true);
+    };
+
+    const cornered = new Map<Framework, MenuGeometry>();
+    for (const framework of renderedIn(named("open"))) {
+      await run(page, framework, named("open"));
+      const geometry = await menuGeometry(page, framework);
+      cornered.set(framework, geometry);
+
+      const { area } = geometry;
+      const x = rtl ? area.right - 300 : area.left + 300;
+      const y = area.top + 6;
+      await page.mouse.click(x, y, { button: "right" });
+      await page
+        .waitForFunction(
+          (top) => {
+            const content = document.querySelector('[data-scope="menu"][data-part="content"]');
+            return !!content && Math.abs(content.getBoundingClientRect().top - top) <= 0.5;
+          },
+          y + CONTEXT_MENU_GAP,
+          { timeout: 5_000 },
+        )
+        .catch(() => {
+          throw new Error(`${framework}: a right-click on the open menu's area did not move it`);
+        });
+      atPointer(`${framework}, right-clicked open`, await menuGeometry(page, framework), x, y);
+
+      await run(page, framework, named("closed"));
+      await page.mouse.click(x, y, { button: "right" });
+      atPointer(`${framework}, right-clicked closed`, await menuGeometry(page, framework), x, y);
+    }
+
+    // React, the reference, against the corner itself.
+    const react = cornered.get("react")!;
+    const clear = rtl ? react.window - react.area.right : react.area.left;
+    expect(clear, "the area's start edge is well clear of the window's").toBeGreaterThan(EDGE * 4);
+    expect(start(react.menu), "React: the menu's start edge").toBe(start(react.area));
+    expect(react.menu.top, "React: the menu's top").toBe(react.area.top + CONTEXT_MENU_GAP);
+    expect(react.placement).toBe("bottom-start");
+    // The others, against React: the same box, and the same name for it.
+    for (const [framework, geometry] of cornered) {
+      expect.soft(geometry.menu, `${framework}: the menu's box`).toEqual(react.menu);
+      expect.soft(geometry.placement, `${framework}: data-placement`).toBe(react.placement);
+    }
+  });
+}
+
+/**
  * What a ColorPicker's slider thumbs are filled with (#289): the hue thumb with
  * the pure hue, so it matches its track, and the alpha thumb with the colour at
  * its transparency. Inline styles are not part of the contract, so the computed
@@ -1004,6 +1124,226 @@ for (const [component, scenarios, reference] of [
     }
     for (const [framework, by] of overhang) {
       expect.soft(by, `${framework}: the list's width less the field's`).toBe(overhang.get("react"));
+    }
+  });
+}
+
+/**
+ * A Marquee's copies after mount, which the comparisons above never see: they
+ * settle on one count and compare it, and the count can go on to be wrong in
+ * all four libraries alike (#237).
+ *
+ * `autoFill` promises there is never a gap: enough copies to cover the root,
+ * plus one. zag kept its measurement in a ref that never re-renders, so the
+ * count stayed whatever the last render had read. A marquee drawn at 1280px
+ * and widened to 1920 kept its ten copies and opened a gap, and in WebKit Vue
+ * and Svelte read before the layout settled and drew more than React. Every
+ * library now recounts a horizontal marquee from the latest measurement, so:
+ *
+ * - widened, narrowed, or with wider content, the count is zag's own sum for
+ *   what the page now measures, the same in every library;
+ * - a root whose width comes from its copies, in a box that shrinks to fit
+ *   them, does not grow itself a copy at a time, which a recount alone would;
+ * - a vertical marquee, which is always as tall as its copies, keeps zag's
+ *   single measurement however its copies change.
+ *
+ * Gated on the filter by hand, as they name Marquee themselves.
+ */
+interface MarqueeTrack {
+  /** The root's `clientWidth`, and the first copy's: what zag divides. */
+  root: number;
+  content: number;
+  /** The viewport's `clientWidth`. */
+  viewport: number;
+  copies: number;
+  /** How far into its pass each copy is, in whole milliseconds, without repeats. */
+  phases: number[];
+}
+
+const marqueeTrack = (page: Page): Promise<MarqueeTrack> =>
+  page.evaluate(() => {
+    const root = document.querySelector<HTMLElement>(
+      '#mount [data-scope="marquee"][data-part="root"]',
+    )!;
+    const viewport = root.querySelector<HTMLElement>(
+      '[data-scope="marquee"][data-part="viewport"]',
+    )!;
+    const copies = viewport.querySelectorAll<HTMLElement>(
+      '[data-scope="marquee"][data-part="content"]',
+    );
+    const phases = [...copies].map((copy) => {
+      const time = copy.getAnimations().find((a) => "animationName" in a)?.currentTime;
+      return Math.round(Number(time ?? -1));
+    });
+    return {
+      root: root.clientWidth,
+      content: copies[0]!.clientWidth,
+      viewport: viewport.clientWidth,
+      copies: copies.length,
+      phases: [...new Set(phases)],
+    };
+  });
+
+/** zag's count: copies enough to cover the root, and one more. */
+const marqueeFilled = ({ root, content }: MarqueeTrack) =>
+  (content > 0 && content < root ? Math.ceil(root / content) : 1) + 1;
+
+/** Long enough for a count that feeds on itself to show it: a copy a frame. */
+const marqueeFrames = (page: Page, frames: number) =>
+  page.evaluate(
+    (frames) =>
+      new Promise<void>((done) => {
+        const next = (left: number) =>
+          left === 0 ? done() : requestAnimationFrame(() => next(left - 1));
+        next(frames);
+      }),
+    frames,
+  );
+
+const marqueeNamed = (name: string): BrowserScenario => {
+  const scenario = marqueeScenarios.find((s) => s.name === name);
+  if (!scenario) throw new Error(`no Marquee scenario named "${name}"`);
+  return scenario;
+};
+
+/** Wider copies: every item 2rem wider on each side. */
+const MARQUEE_WIDER_ITEMS = ".marquee__item { padding-inline: 2rem; }";
+
+if (inFilter("Marquee")) {
+  test("Marquee recounts its copies when the window or its content changes width, in every library", async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const scenario = marqueeNamed("default");
+    const changes: { name: string; change: () => Promise<unknown> }[] = [
+      {
+        name: "widened to 1920px",
+        change: () => page.setViewportSize({ width: 1920, height: 800 }),
+      },
+      {
+        name: "narrowed to 640px",
+        change: () => page.setViewportSize({ width: 640, height: 800 }),
+      },
+      {
+        name: "with wider items",
+        change: () => page.addStyleTag({ content: MARQUEE_WIDER_ITEMS }),
+      },
+    ];
+    const counts = new Map<Framework, number[]>();
+    for (const framework of renderedIn(scenario)) {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await run(page, framework, scenario);
+      const mounted = await marqueeTrack(page);
+      expect.soft(mounted.copies, `${framework}: copies at mount`).toBe(marqueeFilled(mounted));
+      const seen = [mounted.copies];
+      for (const { name, change } of changes) {
+        const before = await marqueeTrack(page);
+        await change();
+        // The page has to have moved first, or the count is being checked
+        // against the measurement it already had.
+        await expect
+          .poll(
+            async () => {
+              const now = await marqueeTrack(page);
+              return now.root !== before.root || now.content !== before.content;
+            },
+            { message: `${framework}: the marquee ${name}` },
+          )
+          .toBe(true);
+        await expect
+          .poll(
+            async () => {
+              const now = await marqueeTrack(page);
+              return `${now.copies} copies of ${now.content}px in ${now.root}px, ${marqueeFilled(now)} needed`;
+            },
+            { message: `${framework}: the copies, ${name}` },
+          )
+          .toMatch(/^(\d+) copies .* \1 needed$/);
+        const after = await marqueeTrack(page);
+        // A copy added now starts its pass from the beginning unless it is put
+        // in step with the first, and the track opens a gap where it lags.
+        expect.soft(after.phases, `${framework}: the copies move in step, ${name}`).toHaveLength(1);
+        seen.push(after.copies);
+      }
+      // A recount renders inside no ResizeObserver callback, so none loops.
+      expect.soft(await windowErrors(page), `${framework} raised an error on window`).toEqual([]);
+      counts.set(framework, seen);
+    }
+    for (const [framework, seen] of counts) {
+      expect
+        .soft(seen, `${framework}: copies at mount, then after each change`)
+        .toEqual(counts.get("react"));
+    }
+  });
+
+  for (const [box, css] of [
+    ["an inline-block", "#mount { display: inline-block; }"],
+    ["a flex item with an auto width", "#mount { display: flex; }"],
+    ["a grid item with an auto width", "#mount { display: grid; justify-content: start; }"],
+    ["a max-content box", "#mount { width: max-content; }"],
+  ] as const) {
+    test(`Marquee in ${box} is as wide as its copies, and does not grow itself more, in every library`, async ({
+      page,
+    }) => {
+      test.setTimeout(60_000);
+      const scenario = marqueeNamed("default");
+      await page.addInitScript((css) => {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(css);
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+      }, css);
+      const counts = new Map<Framework, number>();
+      for (const framework of renderedIn(scenario)) {
+        await run(page, framework, scenario);
+        await marqueeFrames(page, 30);
+        const settled = await marqueeTrack(page);
+        // The box really is shrinking to fit: the viewport is as wide as its
+        // copies, give or take a pixel of rounding for each.
+        expect
+          .soft(
+            Math.abs(settled.viewport - settled.copies * settled.content),
+            `${framework}: the viewport is as wide as its ${settled.copies} copies`,
+          )
+          .toBeLessThanOrEqual(settled.copies);
+        // At most what a root two copies wide asks for, with a pixel over.
+        expect.soft(settled.copies, `${framework}: copies in ${box}`).toBeLessThanOrEqual(4);
+        // And it has stopped there.
+        await marqueeFrames(page, 30);
+        expect
+          .soft((await marqueeTrack(page)).copies, `${framework}: copies thirty frames later`)
+          .toBe(settled.copies);
+        expect.soft(await windowErrors(page), `${framework} raised an error on window`).toEqual([]);
+        counts.set(framework, settled.copies);
+      }
+      for (const [framework, copies] of counts) {
+        expect.soft(copies, `${framework}: copies in ${box}`).toBe(counts.get("react"));
+      }
+    });
+  }
+
+  test("Marquee, vertical, keeps the copies of its first measurement when the window or its content changes, in every library", async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    const scenario = marqueeNamed("orientation/vertical");
+    const counts = new Map<Framework, number>();
+    for (const framework of renderedIn(scenario)) {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await run(page, framework, scenario);
+      const mounted = await marqueeTrack(page);
+      await page.setViewportSize({ width: 640, height: 800 });
+      // Taller copies, which the observers report. The root is as tall as its
+      // copies, so a count from this measurement would ask for one more, and
+      // then another.
+      await page.addStyleTag({ content: ".marquee__item { padding-block: 2rem; }" });
+      await marqueeFrames(page, 30);
+      expect
+        .soft((await marqueeTrack(page)).copies, `${framework}: copies, after the change`)
+        .toBe(mounted.copies);
+      counts.set(framework, mounted.copies);
+    }
+    for (const [framework, copies] of counts) {
+      expect.soft(copies, `${framework}: copies`).toBe(counts.get("react"));
     }
   });
 }
@@ -1744,6 +2084,52 @@ if (inFilter("ImageCropper")) {
 
   const area = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
 
+  /**
+   * Two notches of the wheel in, at the pointer, sent from inside the page so
+   * that they are one wheel zoom, reported once. Sent as two `page.mouse.wheel`
+   * calls, each was a round trip to the browser, and on a slow runner they
+   * landed further apart than the wheel's rest (`IMAGE_CROPPER_WHEEL_REST_MS`):
+   * two zooms, so two areas, and every later one a place out. One wheel of -200
+   * is not the same either: a notch steps the zoom by its delta's sign alone.
+   * The second notch waits for the first to show in the root's `--image-zoom`,
+   * since React's machine zooms from the zoom it last rendered, and goes while
+   * the first is still resting.
+   */
+  const wheelInTwice = (page: Page, pointer: { x: number; y: number }) =>
+    page.evaluate(
+      async ({ x, y, rest }) => {
+        const root = document.querySelector<HTMLElement>(
+          '#mount [data-scope="image-cropper"][data-part="root"]',
+        )!;
+        const zoom = () => root.style.getPropertyValue("--image-zoom");
+        // At the element under the pointer, as the browser's own wheel is.
+        const notch = () =>
+          document.elementFromPoint(x, y)!.dispatchEvent(
+            new WheelEvent("wheel", {
+              bubbles: true,
+              cancelable: true,
+              composed: true,
+              view: window,
+              clientX: x,
+              clientY: y,
+              deltaY: -100,
+              deltaMode: WheelEvent.DOM_DELTA_PIXEL,
+            }),
+          );
+        const before = zoom();
+        const sent = performance.now();
+        notch();
+        while (zoom() === before && performance.now() - sent < rest) {
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
+        if (performance.now() - sent >= rest) {
+          throw new Error(`the first notch took ${rest} ms or more to show, so the wheel rested`);
+        }
+        notch();
+      },
+      { ...pointer, rest: IMAGE_CROPPER_WHEEL_REST_MS },
+    );
+
   test("ImageCropper reports the picture's area at the end of each change, in every library", async ({
     page,
   }) => {
@@ -1793,9 +2179,9 @@ if (inFilter("ImageCropper")) {
 
       // Two notches of the wheel, reported once it rests.
       const viewport = (await page.locator(part("image-cropper", "viewport")).boundingBox())!;
-      await page.mouse.move(viewport.x + 30, viewport.y + 30);
-      await page.mouse.wheel(0, -100);
-      await page.mouse.wheel(0, -100);
+      const pointer = { x: viewport.x + 30, y: viewport.y + 30 };
+      await page.mouse.move(pointer.x, pointer.y);
+      await wheelInTwice(page, pointer);
       await reported(6, "a wheel zoom");
 
       // A pan, from a corner the crop leaves uncovered.
@@ -1950,9 +2336,9 @@ if (inFilter("ImageCropper")) {
       await mountScenario(page, framework, scenario);
       // Zoomed and panned, so the drawing has the whole transform to undo.
       const viewport = (await page.locator(part("image-cropper", "viewport")).boundingBox())!;
-      await page.mouse.move(viewport.x + 30, viewport.y + 30);
-      await page.mouse.wheel(0, -100);
-      await page.mouse.wheel(0, -100);
+      const pointer = { x: viewport.x + 30, y: viewport.y + 30 };
+      await page.mouse.move(pointer.x, pointer.y);
+      await wheelInTwice(page, pointer);
       await expect.poll(async () => (await reportedAreas(page)).length).toBe(2);
       await page.mouse.move(viewport.x + 5, viewport.y + 5);
       await page.mouse.down();

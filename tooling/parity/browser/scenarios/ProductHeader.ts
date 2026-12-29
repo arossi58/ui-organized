@@ -1,4 +1,11 @@
-import { CLICKED, part, staticScenarios, type BrowserScenario, type Step } from "./scenario.js";
+import {
+  CLICKED,
+  part,
+  staticScenarios,
+  type BrowserScenario,
+  type FormScenario,
+  type Step,
+} from "./scenario.js";
 import { propsOf } from "../fixtures/blockMarketing.js";
 import { PRODUCT_HEADER_CASES } from "../fixtures/blockProductHeader.js";
 
@@ -172,3 +179,48 @@ const compared: BrowserScenario[] = [
 const scenarios: BrowserScenario[] = compared;
 
 export default scenarios;
+
+const PREV = `${CAROUSEL} ${part("carousel", "prev-trigger")}`;
+const NEXT = `${CAROUSEL} ${part("carousel", "next-trigger")}`;
+const TWO = { ...DEFAULT, images: (DEFAULT.images as unknown[]).slice(0, 2) };
+
+/**
+ * Where focus goes when one of the gallery's arrows runs out (#238). Next
+ * disables itself on the last picture, and Previous on the first, while it has
+ * focus; focus goes to the other arrow rather than to the page. Run in the
+ * form wrapper for the forms spec's per-library check of where focus ends up
+ * (`expect.focus`).
+ */
+export const forms: FormScenario[] = [
+  {
+    component: "ProductHeader",
+    name: "Next to the last picture from the keyboard: focus on Previous",
+    props: TWO,
+    steps: [
+      ...settled,
+      { do: "focus", target: NEXT },
+      { do: "awaitFocus", target: NEXT },
+      { do: "press", key: "Enter" },
+      { do: "wait", target: slideInView(1) },
+      { do: "wait", target: `${NEXT}:disabled` },
+    ],
+    expect: { focus: "button[data-part=prev-trigger]" },
+  },
+  {
+    component: "ProductHeader",
+    name: "Previous to the first picture from the keyboard: focus on Next",
+    props: TWO,
+    steps: [
+      ...settled,
+      { do: "click", target: thumb(1) },
+      { do: "wait", target: slideInView(1) },
+      { do: "wait", target: `${PREV}:not(:disabled)` },
+      { do: "focus", target: PREV },
+      { do: "awaitFocus", target: PREV },
+      { do: "press", key: "Enter" },
+      { do: "wait", target: slideInView(0) },
+      { do: "wait", target: `${PREV}:disabled` },
+    ],
+    expect: { focus: "button[data-part=next-trigger]" },
+  },
+];

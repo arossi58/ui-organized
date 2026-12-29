@@ -18,6 +18,7 @@ import type {
   BlockSettingsStatusMessagesData,
   BlockSettingsVariant,
 } from "./app.js";
+import { blockFirstFocusable, blockFocusableBeside, type BlockFocusElement } from "./focus.js";
 
 /** The statuses a SettingsSection's footer has a line for. `idle` and `saving` say nothing. */
 export type BlockSettingsMessageKey = keyof BlockSettingsStatusMessagesData;
@@ -103,4 +104,21 @@ export function settingsStatusLines(
     polite: now === "dirty" || now === "saved" ? (messages?.[now] ?? "") : "",
     assertive: now === "error" ? (messages?.error ?? "") : "",
   };
+}
+
+/**
+ * Where focus goes when one of the footer's buttons is disabled under it
+ * (`blockFocusFallback`): the section's first control, else the nearest
+ * thing Tab can reach. Reset disables itself once the caller has put the
+ * values back and set `status` to `idle`, with focus still on it, and the
+ * controls are what the reader came to change. `null` for anything outside
+ * the footer's buttons.
+ */
+export function settingsFocusFallback(lost: BlockFocusElement): BlockFocusElement | null {
+  if (lost.closest(".block-settings-section__buttons") == null) return null;
+  const section = lost.closest(".block-settings-section") as BlockFocusElement | null;
+  const controls = section?.querySelectorAll(".block-settings-section__controls")[0] as
+    | BlockFocusElement
+    | undefined;
+  return blockFirstFocusable(controls) ?? blockFocusableBeside(lost);
 }

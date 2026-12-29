@@ -34,15 +34,17 @@ import {
   RESOURCE_PAGE_LABELS,
   blockResourceBulkStyles,
   blockResourcePageStyles,
+  blockRestoreFocus,
   resolveResourcePanel,
   resolveResourceView,
   resourceBulkActive,
+  resourceFocusFallback,
   resourcePageBody,
   resourceSelectedLabel,
   resourceTableLabel,
   resourceViewTabId,
   resourceViewTabValue,
-  returnGalleryFocus,
+  returnBlockFocus,
   type BlockResourcePanel,
 } from "@ui-organized/blocks-core";
 import { hostAttrs } from "../../internal/host.js";
@@ -121,7 +123,10 @@ onMounted(() => {
 
 // What had focus as a panel opened: the page's own button, since the block
 // has no trigger of its own. Read as the panel changes, before the dialog
-// takes focus. Closed, focus goes back to it, once the dialog has let go.
+// takes focus. Closed, focus goes back to it, once the dialog has let go; an
+// opener the page has taken away meanwhile (the delete button of the row it
+// has just deleted) hands it to the table instead.
+const layout = ref<HTMLElement | null>(null);
 let opener: HTMLElement | null = null;
 let cancelFocus: (() => void) | undefined;
 onBeforeUnmount(() => cancelFocus?.());
@@ -137,8 +142,12 @@ watch(
 watch(
   open,
   (now) => {
-    if (now !== "none" || opener == null || !opener.isConnected) return;
-    cancelFocus = returnGalleryFocus(opener, [opener]);
+    const back = opener;
+    if (now !== "none" || back == null) return;
+    cancelFocus = returnBlockFocus(
+      () => (back.isConnected ? back : resourceFocusFallback(layout.value)),
+      [back],
+    );
   },
   { flush: "post" },
 );
@@ -183,6 +192,22 @@ const tabs = computed(() =>
 );
 
 const active = computed(() => resourceBulkActive(props.selectedCount));
+// The bulk bar's buttons go once nothing is selected, the page's own and the
+// clear button, and focus with them when one had it: it goes to the table.
+let barFocus: HTMLElement | null = null;
+const noteBarFocus = (event: FocusEvent) => {
+  barFocus = event.target as HTMLElement;
+};
+watch(
+  active,
+  (now) => {
+    if (now) return;
+    const last = barFocus;
+    barFocus = null;
+    if (last != null && !last.isConnected) blockRestoreFocus(resourceFocusFallback(layout.value));
+  },
+  { flush: "post" },
+);
 // Whether a slot is given isn't reactive, so this is read at render.
 const body = () =>
   resourcePageBody(props.state, {
@@ -196,7 +221,7 @@ const host = computed(() => hostAttrs(attrs, blockResourcePageStyles({ state: pr
 
 <template>
   <Section :as="as" :tone="tone" :padding="padding" :width="width" v-bind="host">
-    <div class="block-resource-page__layout">
+    <div ref="layout" class="block-resource-page__layout">
       <div class="block-resource-page__header">
         <PageHeader :title="title" :description="description" :heading-level="headingLevel">
           <template v-if="slots.actions" #actions><slot name="actions" /></template>
@@ -227,7 +252,11 @@ const host = computed(() => hostAttrs(attrs, blockResourcePageStyles({ state: pr
         :aria-label="resourceTableLabel(tableLabel, undefined, title)"
         :aria-busy="state === 'loading' ? true : undefined"
       >
-        <div v-if="selectedCount !== undefined" :class="blockResourceBulkStyles({ active })">
+        <div
+          v-if="selectedCount !== undefined"
+          :class="blockResourceBulkStyles({ active })"
+          @focusin="noteBarFocus"
+        >
           <p class="block-resource-page__count text-emphasis-body-medium" role="status">
             {{ active ? resourceSelectedLabel(selectedLabel, selectedCount) : "" }}
           </p>

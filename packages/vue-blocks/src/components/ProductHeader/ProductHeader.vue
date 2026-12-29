@@ -18,9 +18,11 @@ import {
   blockProductHeaderStyles,
   clampQuantity,
   defaultProductSelection,
+  productHeaderFocusFallback,
   productImageKey,
   productImageLabel,
 } from "@ui-organized/blocks-core";
+import { useFocusFallback } from "../../internal/focus.js";
 import { hostAttrs, namedByCaller } from "../../internal/host.js";
 import { keyedParts } from "../../internal/keyed.js";
 import BlockHeader from "../../internal/BlockHeader.vue";
@@ -69,6 +71,9 @@ const slots = defineSlots<{
 useBlockSlots(["actions", "details", "default"]);
 const attrs = useAttrs();
 const titleId = useId();
+// Next disables itself on the last picture and Previous on the first, each
+// with focus still on it: focus goes to the other one.
+useFocusFallback(productHeaderFocusFallback);
 
 // The gallery's page: the carousel's, and the thumbnail marked as shown.
 const page = ref(0);

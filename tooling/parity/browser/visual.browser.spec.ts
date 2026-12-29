@@ -97,6 +97,13 @@ const MAX_DIFF_RATIO = 0.0025;
  * screenshot taken mid-transition captures a frame the design never specifies,
  * and two libraries whose animations start a millisecond apart would differ
  * every run for no reason at all.
+ *
+ * Scrolling is the one motion that CSS can't stop. A carousel moves its track
+ * with `scrollTo({ behavior: "smooth" })`, and the scenarios wait on
+ * `data-inview`, which zag sets as soon as a slide is partly visible: before the
+ * scroll has finished. So the shutter also waits until no scroll position on the
+ * page has changed for five frames in a row (two seconds at most), or the
+ * library that is one frame behind is photographed mid-scroll.
  */
 async function settle(page: Page): Promise<void> {
   await page.addStyleTag({
@@ -109,7 +116,27 @@ async function settle(page: Page): Promise<void> {
     }`,
   });
   await page.evaluate(
-    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    () =>
+      new Promise<void>((resolve) => {
+        const positions = () => {
+          let all = `${window.scrollX},${window.scrollY}`;
+          for (const el of document.querySelectorAll<HTMLElement>("*")) {
+            if (el.scrollLeft || el.scrollTop) all += `|${el.scrollLeft},${el.scrollTop}`;
+          }
+          return all;
+        };
+        let last = positions();
+        let still = 0;
+        let frames = 0;
+        const tick = () => {
+          const now = positions();
+          still = now === last ? still + 1 : 0;
+          last = now;
+          if (still >= 5 || ++frames >= 120) resolve();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
   );
 }
 

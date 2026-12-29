@@ -17,6 +17,7 @@
   import {
     AUTH_LABELS,
     authFields,
+    authFocusFallback,
     authInitialValues,
     authLinkedField,
     authShownValues,
@@ -24,6 +25,9 @@
     authStrengthTone,
     authSubmission,
     blockAuthFormStyles,
+    blockFocusFallback,
+    blockFocusedIn,
+    blockRestoreFocus,
     cx,
     firstInvalidAuthField,
     isAuthSecret,
@@ -78,6 +82,12 @@
   }: AuthFormProps = $props();
 
   const titleId = $props.id();
+  // The caller disables "Send a new code" while its wait runs, with focus
+  // still on it: focus goes to the code's first box.
+  let layoutElement: HTMLElement | undefined = $state();
+  $effect(() => {
+    if (layoutElement) return blockFocusFallback(layoutElement, authFocusFallback);
+  });
   const named = $derived(rest["aria-label"] != null || rest["aria-labelledby"] != null);
   const busy = $derived(status === "submitting");
   const split = $derived(layout === "split");
@@ -137,6 +147,11 @@
     cell?.querySelector<HTMLElement>(".field__control, .pin-input__cell")?.focus();
   }
 
+  // The field that had focus when the form was handed over. Every field is
+  // disabled while the caller's request runs, which drops focus on the page,
+  // so it gets focus back once the request is done (see below).
+  let sentFrom: HTMLElement | null = null;
+
   /** Validate `now`, and hand it over if nothing is wrong. */
   function send(now: Record<string, string>) {
     if (busy) return;
@@ -147,6 +162,7 @@
       focusField(first);
       return;
     }
+    sentFrom = blockFocusedIn(form) as HTMLElement | null;
     onAuthSubmit?.(authSubmission(mode, fields, now, hasRemember ? remembered : undefined));
   }
 
@@ -168,7 +184,9 @@
   }
 
   // When the caller says it worked: focus on the message that says so, and the
-  // form's own passwords and codes forgotten. An error keeps what was typed.
+  // form's own passwords and codes forgotten. An error keeps what was typed,
+  // and once the request is done any other way, focus the disabled fields
+  // dropped on the page goes back to the field the form was sent from.
   let result: HTMLDivElement | undefined = $state();
   function forget() {
     const held = kept.current;
@@ -184,10 +202,17 @@
   let lastStatus = status;
   $effect(() => {
     const now = status;
-    if (lastStatus === now) return;
+    const was = lastStatus;
+    if (was === now) return;
     lastStatus = now;
     announce = now === "success";
-    if (now === "success") untrack(forget);
+    if (now === "success") {
+      sentFrom = null;
+      untrack(forget);
+    } else if (was === "submitting") {
+      blockRestoreFocus(sentFrom);
+      sentFrom = null;
+    }
   });
   // The message takes focus once it is drawn, whichever of the two lands
   // first: the change to `success` or the element bound to `result`.
@@ -334,7 +359,7 @@
   {...rest}
   class={cx(blockAuthFormStyles({ layout, mode, mediaPosition, fill }), className)}
 >
-  <div class="block-auth-form__layout">
+  <div bind:this={layoutElement} class="block-auth-form__layout">
     <div class="block-auth-form__main">
       {#if split}
         <div class="block-auth-form__panel">{@render body()}</div>

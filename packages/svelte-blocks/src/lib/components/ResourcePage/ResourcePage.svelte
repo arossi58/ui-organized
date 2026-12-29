@@ -32,16 +32,18 @@
     RESOURCE_PAGE_LABELS,
     blockResourceBulkStyles,
     blockResourcePageStyles,
+    blockRestoreFocus,
     cx,
     resolveResourcePanel,
     resolveResourceView,
     resourceBulkActive,
+    resourceFocusFallback,
     resourcePageBody,
     resourceSelectedLabel,
     resourceTableLabel,
     resourceViewTabId,
     resourceViewTabValue,
-    returnGalleryFocus,
+    returnBlockFocus,
     type BlockResourcePanel,
   } from "@ui-organized/blocks-core";
   import { heldValue, keptValue } from "../../internal/held.svelte.js";
@@ -142,10 +144,17 @@
   });
 
   // Closed: focus goes back to the opener, once the dialog has let go of it.
+  // An opener the page has taken away meanwhile (the delete button of the row
+  // it has just deleted) hands it to the table instead.
+  let layout: HTMLElement | undefined = $state();
   let cancelFocus: (() => void) | undefined;
   $effect(() => {
-    if (open !== "none" || opener == null || !opener.isConnected) return;
-    cancelFocus = returnGalleryFocus(opener, [opener]);
+    const back = opener;
+    if (open !== "none" || back == null) return;
+    cancelFocus = returnBlockFocus(
+      () => (back.isConnected ? back : resourceFocusFallback(layout)),
+      [back],
+    );
   });
   $effect(() => () => cancelFocus?.());
 
@@ -181,6 +190,15 @@
   );
 
   const active = $derived(resourceBulkActive(selectedCount));
+  // The bulk bar's buttons go once nothing is selected, the page's own and the
+  // clear button, and focus with them when one had it: it goes to the table.
+  let barFocus: HTMLElement | null = null;
+  $effect(() => {
+    if (active) return;
+    const last = barFocus;
+    barFocus = null;
+    if (last != null && !last.isConnected) blockRestoreFocus(resourceFocusFallback(layout));
+  });
   const body = $derived(
     resourcePageBody(shown, {
       loading: loading != null,
@@ -208,7 +226,7 @@
 {/snippet}
 
 <Section {...rest} {padding} {width} class={cx(blockResourcePageStyles({ state: shown }), className)}>
-  <div class="block-resource-page__layout">
+  <div bind:this={layout} class="block-resource-page__layout">
     <div class="block-resource-page__header">
       <PageHeader
         {title}
@@ -240,7 +258,10 @@
       aria-busy={shown === "loading" ? "true" : undefined}
     >
       {#if selectedCount !== undefined}
-        <div class={blockResourceBulkStyles({ active })}>
+        <div
+          class={blockResourceBulkStyles({ active })}
+          onfocusin={(event) => (barFocus = event.target as HTMLElement)}
+        >
           <p class="block-resource-page__count text-emphasis-body-medium" role="status">{active
               ? resourceSelectedLabel(selectedLabel, selectedCount)
               : ""}</p>

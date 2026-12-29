@@ -2,6 +2,7 @@
   import { Marquee as ArkMarquee } from "@ark-ui/svelte";
   import { clsx } from "clsx";
   import { MARQUEE_PAUSE_LABEL, MARQUEE_PLAY_LABEL, marqueeStyles } from "@ui-organized/core";
+  import { UNMEASURED_MARQUEE_COPIES, createMarqueeFill } from "@ui-organized/core/marquee-fill";
   import Button from "../Button/Button.svelte";
   import { glyph } from "../../icons/glyph.js";
   import type { MarqueeProps } from "./Marquee.types.js";
@@ -85,6 +86,32 @@
     }
   }
 
+  /* How many copies fill a horizontal track: core's `createMarqueeFill`
+     measures and recounts whenever the root or the content changes width, and
+     this renders its count. The machine's own count comes from a measurement
+     it keeps in a ref that never re-renders, so it was whatever the last render
+     read: in WebKit this component read before the layout settled and drew
+     more copies than React, and a window that widened after mount left a gap.
+     A vertical marquee is as tall as its copies, so a recount would grow it
+     without end: it keeps the machine's single measurement, as does a marquee
+     without `autoFill`. */
+  const fills = $derived(orientation === "horizontal" && autoFill);
+  let rootEl = $state<HTMLElement | null>(null);
+  let viewportEl = $state<HTMLElement | null>(null);
+  let copies = $state(UNMEASURED_MARQUEE_COPIES);
+
+  // Made once the root and the viewport are bound, and again if the axis or
+  // `autoFill` changes. The fill watches for resizes and new items itself.
+  $effect(() => {
+    if (!fills || !rootEl || !viewportEl) return;
+    const created = createMarqueeFill({
+      root: rootEl,
+      track: viewportEl,
+      onChange: (count) => (copies = count),
+    });
+    return () => created.destroy();
+  });
+
   /* Reduced motion is handled entirely in Marquee.css, which drops the
      animation under `prefers-reduced-motion: reduce` — continuous motion with
      no way to stop it is a WCAG 2.2.2 failure — and the control with it.
@@ -94,6 +121,7 @@
 </script>
 
 <ArkMarquee.Root
+  bind:ref={rootEl}
   class={clsx(marqueeStyles({ orientation }), className)}
   style={ROOT_STYLE}
   {speed}
@@ -121,18 +149,19 @@
     class="marquee__control"
     onclick={toggle}
   />
-  <ArkMarquee.Viewport class="marquee__viewport">
+  <ArkMarquee.Viewport bind:ref={viewportEl} class="marquee__viewport">
     <!--
       Every copy of the content, rendered here rather than by Ark's Content.
       Ark's renders itself `contentCount` times with the same props on each, so
       it has no way to mark the clones alone. They are `aria-hidden`, which keeps
       them out of the accessibility tree but not out of the tab order: a link
       inside one would still take focus, unnamed, once for every copy. `inert`
-      takes them out of both. The props are the machine's own.
+      takes them out of both. The props are the machine's own, and so is the
+      count, unless core's fill is counting (see the script).
     -->
     <ArkMarquee.Context>
       {#snippet render(marquee)}
-        {#each Array.from({ length: marquee().contentCount }) as _, index (index)}
+        {#each Array.from({ length: fills ? copies : marquee().contentCount }) as _, index (index)}
           <div {...marquee().getContentProps({ index })} class="marquee__content" inert={index > 0}>
             {#each items as item (item.id)}
               <ArkMarquee.Item class="marquee__item" style={ITEM_STYLE[orientation]}>

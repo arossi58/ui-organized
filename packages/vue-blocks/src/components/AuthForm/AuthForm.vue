@@ -18,6 +18,7 @@ import { Alert, Button, Card, Checkbox, Divider, Meter } from "@ui-organized/vue
 import {
   AUTH_LABELS,
   authFields,
+  authFocusFallback,
   authInitialValues,
   authLinkedField,
   authShownValues,
@@ -25,6 +26,8 @@ import {
   authStrengthTone,
   authSubmission,
   blockAuthFormStyles,
+  blockFocusedIn,
+  blockRestoreFocus,
   cx,
   firstInvalidAuthField,
   isAuthSecret,
@@ -32,6 +35,7 @@ import {
   type BlockAuthSubmission,
 } from "@ui-organized/blocks-core";
 import { useFieldErrors } from "../../internal/errors.js";
+import { useFocusFallback } from "../../internal/focus.js";
 import { hostAttrs, namedByCaller } from "../../internal/host.js";
 import { BlockHost } from "../../internal/BlockHost.js";
 import BlockField from "../../internal/BlockField.vue";
@@ -123,6 +127,15 @@ function focusField(name: string) {
   cell?.querySelector<HTMLElement>(".field__control, .pin-input__cell")?.focus();
 }
 
+// The caller disables "Send a new code" while its wait runs, with focus still
+// on it: focus goes to the code's first box.
+useFocusFallback(authFocusFallback);
+
+// The field that had focus when the form was handed over. Every field is
+// disabled while the caller's request runs, which drops focus on the page, so
+// it gets focus back once the request is done (see below).
+let sentFrom: HTMLElement | null = null;
+
 /** Validate `now`, and hand it over if nothing is wrong. */
 function send(now: Record<string, string>) {
   if (busy.value) return;
@@ -133,6 +146,7 @@ function send(now: Record<string, string>) {
     focusField(first);
     return;
   }
+  sentFrom = blockFocusedIn(form.value) as HTMLElement | null;
   emit(
     "authSubmit",
     authSubmission(props.mode, fields.value, now, hasRemember.value ? remembered.value : undefined),
@@ -146,13 +160,21 @@ function complete(name: string, value: string) {
 }
 
 // When the caller says it worked: focus on the message that says so, and the
-// form's own passwords and codes forgotten. An error keeps what was typed. A
+// form's own passwords and codes forgotten. An error keeps what was typed,
+// and once the request is done any other way, focus the disabled fields
+// dropped on the page goes back to the field the form was sent from. A
 // change, never the first render, and after the message is in the document.
 const result = ref<HTMLDivElement | null>(null);
 watch(
   () => props.status,
-  (status) => {
-    if (status !== "success") return;
+  (status, was) => {
+    if (status === "submitting") return;
+    const from = sentFrom;
+    sentFrom = null;
+    if (status !== "success") {
+      if (was === "submitting") blockRestoreFocus(from);
+      return;
+    }
     const next = { ...ownValues.value };
     for (const field of fields.value) if (isAuthSecret(field)) next[field.name] = "";
     ownValues.value = next;

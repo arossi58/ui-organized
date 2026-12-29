@@ -32,6 +32,7 @@ import {
   isTypingAhead,
   typeahead,
 } from "@ui-organized/core";
+import { contextMenuOrigin } from "@ui-organized/core/context-menu";
 import { UioPart } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { HostPresence } from "../host-presence.js";
@@ -80,19 +81,20 @@ interface ContextMenuItemHandle {
  * Ark has no context-menu primitive: it is the Menu machine with a
  * `ContextTrigger`, so the scope stays `menu` and every part below carries the
  * ids and roles `UioMenu`'s do. What differs is the anchor. A `UioMenu` hangs
- * off a button; this hangs off wherever the pointer was, and that has a
- * consequence in the rendered DOM which is easy to get wrong in the other
- * direction: **a context menu that has never been right-clicked reports no
- * placement at all.** Opened declaratively it is `data-state="open"` with no
- * `data-placement` and no `data-side`, because zag never measured it. See
- * `PointerSurface`.
+ * off a button; this hangs off wherever the pointer was. Opened declaratively
+ * (`[open]="true"`), with no pointer, it hangs from the start corner of its
+ * trigger area instead, as if the area had been right-clicked there: the
+ * top-left corner, or the top-right one under `dir="rtl"` (#363). The four
+ * libraries work that corner out with the same `contextMenuOrigin`, from
+ * `@ui-organized/core/context-menu`. See `PointerSurface`.
  *
- * The same fork governs the content's accessible name. Zag names it after the
- * *context* trigger once a point exists, and after the plain trigger — an
- * element this component never renders — before then. That dangling reference
- * is Ark's, reproduced rather than tidied, because the two libraries have to
- * render the same thing and a difference here would be a difference in what a
- * screen reader announces.
+ * Whether a pointer placed it governs the content's accessible name. Zag names
+ * it after the *context* trigger once a right-click has given it a point, and
+ * after the plain trigger — an element this component never renders — before
+ * then, and again after it closes. That dangling reference is Ark's,
+ * reproduced rather than tidied, because the two libraries have to render the
+ * same thing and a difference here would be a difference in what a screen
+ * reader announces.
  *
  * Focus, dismissal and the highlight are `UioMenu`'s story, written up there:
  * DOM focus stays on the `role="menu"` element and the highlighted item is
@@ -249,8 +251,8 @@ export class UioContextMenu implements OnInit, OnDestroy {
   /**
    * The trigger the content is named after — the *context* trigger once a
    * right-click has placed the menu, and the id of a plain trigger this
-   * component never renders before that. Both halves are Ark's; see the class
-   * note.
+   * component never renders before that, or once it has closed. Both halves are
+   * Ark's; see the class note.
    */
   protected labelledBy(): string {
     return this.pointer.anchored ? this.partId("ctx-trigger") : this.partId("trigger");
@@ -275,6 +277,9 @@ export class UioContextMenu implements OnInit, OnDestroy {
 
   rememberTrigger(element: HTMLElement | null): void {
     this.trigger = element;
+    // A menu already open when its area arrives (one rendered later, say) had
+    // no corner to hang from.
+    if (this.applied && !this.pending) this.place();
   }
 
   register(item: ContextMenuItemHandle): void {
@@ -322,12 +327,19 @@ export class UioContextMenu implements OnInit, OnDestroy {
     else this.applyClose();
   }
 
+  /**
+   * At the pointer, or at the start corner of the trigger area when the menu
+   * was opened without one (#363), which is where Ark puts it.
+   */
   private place(): void {
-    if (!this.pending) return;
+    const point = this.pending;
+    if (!point && !this.trigger) return;
     // Refreshed first: while closed the popup is `hidden` and has no size, and
     // the CDK chooses a candidate by asking which one fits.
     this.surfaceView?.detectChanges();
-    this.pointer.placeAt(this.pending);
+    if (point) this.pointer.placeAt(point);
+    else if (this.trigger)
+      this.pointer.placeAt(contextMenuOrigin(this.trigger), { byPointer: false });
   }
 
   private applyOpen(): void {
@@ -347,6 +359,10 @@ export class UioContextMenu implements OnInit, OnDestroy {
   private applyClose(): void {
     this.applied = false;
     removeLayer(this.layer);
+    // zag clears its anchor point on close, so the next open without a pointer
+    // hangs from the corner again and is named after the plain trigger.
+    this.pending = null;
+    this.pointer.release();
     this.highlighted.set(null);
     this.surfaceView?.detectChanges();
     const ref = this.pointer.overlayRef;

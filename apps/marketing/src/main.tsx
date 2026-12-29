@@ -4,6 +4,8 @@ import ReactDOM from "react-dom/client";
 // the families are registered before any styles reference them. Replaces the
 // former Google Fonts CDN link — see styles/fonts.ts.
 import "./styles/fonts";
+// First of the stylesheets: it fixes the order of the cascade layers.
+import "./styles/layers.css";
 // Design system: token CSS variables, then component styles. Order matters —
 // components reference the token variables defined here.
 import "@ui-organized/tokens/variables.css";

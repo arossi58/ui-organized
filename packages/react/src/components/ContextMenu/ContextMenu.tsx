@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Menu as ArkMenu, Portal } from "@ark-ui/react";
+import { Menu as ArkMenu, Portal, useMenuContext, type UseMenuContext } from "@ark-ui/react";
+import { contextMenuOrigin } from "@ui-organized/core/context-menu";
 import { clsx } from "clsx";
 import { Icon } from "../Icon/index.js";
 import { Divider } from "../Divider/index.js";
@@ -59,6 +60,58 @@ export function ContextMenuTrigger({ children, ...props }: ContextMenuTriggerPro
   );
 }
 
+/**
+ * Whether a right-click or a long press placed the menu.
+ *
+ * zag keeps the pointer's position as its `anchorPoint`, and its API shows it
+ * in one place: the content is named after the context trigger once there is
+ * one, and after the plain trigger, an element this component never renders,
+ * before then. Cleared when the menu closes, so a menu the page reopens after a
+ * right-click is a menu without a pointer again.
+ */
+function placedByPointer(api: UseMenuContext): boolean {
+  return api.getContentProps()["aria-labelledby"] === api.getContextTriggerProps().id;
+}
+
+/**
+ * Place a menu the page opened, through `open` or `defaultOpen`, at the start
+ * corner of its trigger area (#363).
+ *
+ * zag places a context menu only at a pointer: its `trackPositioning` returns
+ * early for a menu with a context trigger, and `reposition` anchors to the
+ * right-click's point or to nothing. With no point the positioner kept its
+ * initial `translate(0, -100vh)`, and the menu opened focused and out of sight.
+ * So when it opens with no point, it is repositioned against the corner, as a
+ * zero-size anchor, the same shape a right-click's point takes.
+ *
+ * `arrowPadding: 0`, for this placement only. zag runs floating-ui's `arrow()`
+ * whether or not an arrow is drawn, and against a zero-size anchor its padding
+ * moves the menu 4px along the cross axis: a right-click's menu lands 4px to
+ * the left of the pointer (to the right, right to left). From a corner that
+ * would hang the menu 4px outside its area, and 4px from where Angular puts it.
+ *
+ * Run once the positioner is mounted, because zag measures it by id. A
+ * right-click is left to zag, before or after: it sets the point, and zag
+ * places the menu at it.
+ */
+function usePlaceWithoutPointer(positioner: HTMLElement | null): void {
+  const api = useMenuContext();
+  const latest = React.useRef(api);
+  latest.current = api;
+  const { open } = api;
+  const byPointer = placedByPointer(api);
+  React.useEffect(() => {
+    if (!open || byPointer || !positioner) return;
+    const root = positioner.getRootNode() as Document | ShadowRoot;
+    const area = root.getElementById(latest.current.getContextTriggerProps().id ?? "");
+    if (!area) return;
+    latest.current.reposition({
+      getAnchorRect: () => ({ ...contextMenuOrigin(area), width: 0, height: 0 }),
+      arrowPadding: 0,
+    });
+  }, [open, byPointer, positioner]);
+}
+
 /** Portalled surface, positioned at the cursor, holding the menu items. */
 export function ContextMenuContent({
   sideOffset = 4,
@@ -77,10 +130,13 @@ export function ContextMenuContent({
     });
   }, [setPositioning, sideOffset, alignOffset]);
 
+  const [positioner, setPositioner] = React.useState<HTMLDivElement | null>(null);
+  usePlaceWithoutPointer(positioner);
+
   const portal = useOverlayPortal(container);
   return (
     <Portal {...portal}>
-      <ArkMenu.Positioner className="context-menu__positioner">
+      <ArkMenu.Positioner ref={setPositioner} className="context-menu__positioner">
         <ArkMenu.Content className={clsx("context-menu__popup", className)} {...contentProps}>
           {children}
         </ArkMenu.Content>

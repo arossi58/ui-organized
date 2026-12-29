@@ -5,21 +5,31 @@
   // The search's icons are names, resolved through the stub icon set.
   import "./svelteIcons.js";
   import { slotProps } from "./svelteBlockSlots.js";
-  // `slots` and `opener` are the fixture's to read, never the block's: see
-  // blockMarketing.ts and blockResourcePage.ts.
+  // `slots`, `opener` and `rows` are the fixture's to read, never the block's:
+  // see blockMarketing.ts and blockResourcePage.ts.
   let {
     slots,
     opener,
+    rows,
     ...props
-  }: { slots?: ParitySlots; opener?: "edit" | "delete" } & Record<string, any> = $props();
+  }: { slots?: ParitySlots; opener?: "edit" | "delete"; rows?: string[] } & Record<string, any> =
+    $props();
 
   // What the block holds for itself when the case holds none of them. With
-  // an `opener` the fixture holds `panel`, starting closed, and writes back
-  // whatever the block's panel change sends.
+  // an `opener` or `rows` the fixture holds `panel`, starting closed, and
+  // writes back whatever the block's panel change sends.
   let view = $state<string | undefined>();
   let query = $state<string | undefined>();
   // svelte-ignore state_referenced_locally
-  let panel = $state<BlockResourcePanel | undefined>(opener ? "none" : undefined);
+  let panel = $state<BlockResourcePanel | undefined>(opener || rows ? "none" : undefined);
+
+  // With `rows`, the rows the page still has, and the one a delete was opened from.
+  // svelte-ignore state_referenced_locally
+  let shown = $state(rows ?? []);
+  let pending: string | null = null;
+  const deleted = () => {
+    shown = shown.filter((id) => id !== pending);
+  };
 
   // The two callbacks do nothing.
   const nothing = () => {};
@@ -28,6 +38,23 @@
 <!-- The button that opens a panel: the page's own, never the block's. -->
 {#snippet open()}
   <button type="button" class="parity-opener" onclick={() => (panel = opener)}>Open</button>
+{/snippet}
+
+<!-- The rows, as the table: each one's button opens the delete. -->
+{#snippet table()}
+  <div class="parity-rows">
+    {#each shown as id (id)}
+      <button
+        type="button"
+        class="parity-row"
+        name={`delete-${id}`}
+        onclick={() => {
+          pending = id;
+          panel = "delete";
+        }}>Delete {id}</button
+      >
+    {/each}
+  </div>
 {/snippet}
 
 <!--
@@ -40,8 +67,9 @@
   {...props as any}
   {...slotProps(slots)}
   {...opener ? { actions: open } : {}}
+  {...rows ? { table } : {}}
   onEditSubmit={nothing}
-  onRemoveConfirm={nothing}
+  onRemoveConfirm={rows ? deleted : nothing}
   bind:view={
     () => ("view" in props ? props.view : view),
     (next) => {

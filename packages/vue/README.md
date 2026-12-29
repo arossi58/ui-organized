@@ -97,9 +97,28 @@ import "@ui-organized/vue/styles.css"; // 2. component styles
 import "./styles/theme.css"; // 3. your theme — last, so it wins
 ```
 
-Order is load-bearing. A theme and the baseline both declare on `:root`, and
-`:root` vs `:root` is a specificity tie — decided by source order. Import the
-theme earlier and the baseline silently wins.
+Every stylesheet the library ships, the token baseline included, sits in one
+cascade layer, `ui-organized`. CSS outside any layer outranks every layer, so
+your theme and your own rules beat the library's, whatever their specificity
+and wherever they load. The order above is the natural one; nothing depends on
+it.
+
+That goes for page-wide resets too. Outside a layer, `a { color: inherit }` or
+Tailwind 3's preflight would beat the components' own styles. Put a reset in a
+layer ordered before the library's, and declare that order before any
+stylesheet loads:
+
+```css
+@layer reset, ui-organized;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+}
+```
+
+With Tailwind 4, declare `@layer theme, base, ui-organized, components, utilities;`
+first instead, so its preflight sits below the library and its utilities above
+it.
 
 `@ui-organized/vue/styles` is exported as an alias of `/styles.css`, so either
 spelling resolves.

@@ -6,7 +6,10 @@ import type { AnchoredPosition, OverlayPlacement } from "../overlay/anchor.js";
 import { forDirection, sideOf, withEvenMargin } from "../overlay/anchor.js";
 import { createSurface } from "../overlay/surface.js";
 
-/** Where a right-click landed, in viewport coordinates. */
+/**
+ * Where a right-click landed, or the corner a menu opened without one hangs
+ * from, in viewport coordinates.
+ */
 export interface AnchorPoint {
   x: number;
   y: number;
@@ -26,13 +29,15 @@ export interface AnchorPoint {
  * a trigger it can point at. A context menu has no such element: the trigger is
  * an area, and the menu appears where the pointer was.
  *
- * More importantly, a context menu that has never been right-clicked has **no
- * placement at all**. Zag positions this surface against a virtual element at
- * `anchorPoint`, so a menu opened declaratively (`[open]="true"`, no pointer)
- * is never measured and reports neither `data-placement` nor `data-side` — the
- * parity gate's own `defaultOpen` case shows React emitting neither. The CDK
- * would happily position against *something* and report a side the menu never
- * used, so placement here is published only once a point has been given.
+ * More importantly, the point is not always a pointer's. A menu opened
+ * declaratively (`[open]="true"`, no right-click) hangs from the start corner
+ * of its trigger area (#363), which the menu works out and hands in with
+ * `byPointer: false`. The two differ in one thing a DOM diff sees: zag names
+ * the content after the context trigger only once a pointer has given it an
+ * `anchorPoint`, so `anchored` reports a pointer's placement alone, and is
+ * forgotten on close, when zag clears its point. Placement is published either
+ * way, once a point has been given: until then the CDK would report a side the
+ * menu never used.
  *
  * Everything else — the candidate list, how a resolved placement is recovered
  * from the object the CDK chose rather than guessed from geometry — is the same
@@ -40,8 +45,8 @@ export interface AnchorPoint {
  *
  * ── One difference, measured and deliberately not reproduced ────────────────
  *
- * Ark's context menu lands **4px to the left** of the pointer; this one lands on
- * it. The 4px is `@zag-js/popper`'s `arrowPadding`, and it applies even though
+ * Ark's context menu lands **4px to the left** of a right-click; this one lands
+ * on it. The 4px is `@zag-js/popper`'s `arrowPadding`, and it applies even though
  * no arrow is rendered: `getArrowMiddleware` installs floating-ui's `arrow()`
  * unconditionally, handing it a throwaway `<div>` when there is none, and
  * against a zero-size anchor that padding pushes the surface a whole
@@ -49,10 +54,12 @@ export interface AnchorPoint {
  * `sideOffset` is — and it is an artefact of a middleware that is otherwise
  * doing nothing. The CDK has no arrow middleware to reproduce it with, and the
  * DOM contract compares attributes rather than geometry, so the two differ by
- * four pixels here and agree on everything the gate reads.
+ * four pixels here and agree on everything the gate reads. A menu opened
+ * without a pointer agrees to the pixel: the Ark libraries place that one with
+ * `arrowPadding: 0`, so it sits exactly at its trigger area's corner.
  */
 export class PointerSurface {
-  /** `null` until a pointer has actually placed the surface. */
+  /** `null` until the surface has actually been placed, by a pointer or at its area's corner. */
   readonly placement: WritableSignal<OverlayPlacement | null> = signal(null);
 
   private ref?: OverlayRef;
@@ -61,6 +68,7 @@ export class PointerSurface {
   private changes?: Subscription;
   private latest: OverlayPlacement | null = null;
   private point: AnchorPoint | null = null;
+  private byPointer = false;
 
   /** The component's direction, as in `AnchoredSurface`. */
   constructor(
@@ -72,9 +80,12 @@ export class PointerSurface {
     return this.ref;
   }
 
-  /** Whether a right-click has ever placed this surface. */
+  /**
+   * Whether a right-click (or a long press) placed this surface since it was
+   * last released: zag's `anchorPoint`, which it clears when the menu closes.
+   */
   get anchored(): boolean {
-    return this.point !== null;
+    return this.byPointer;
   }
 
   /**
@@ -138,19 +149,28 @@ export class PointerSurface {
   }
 
   /**
-   * Put the surface where the pointer was, and start reporting a placement.
+   * Put the surface at `point`, and start reporting a placement.
+   *
+   * `byPointer: false` for a menu opened without a right-click, which hangs
+   * from its trigger area's corner instead and is not `anchored`.
    *
    * Called after the popup has been refreshed for the open state, never before:
    * a `hidden` popup has no height, and the CDK picks a candidate by asking
    * which one fits.
    */
-  placeAt(point: AnchorPoint): void {
+  placeAt(point: AnchorPoint, { byPointer = true }: { byPointer?: boolean } = {}): void {
     this.point = point;
+    if (byPointer) this.byPointer = true;
     this.strategy?.setOrigin({ ...point, width: 0, height: 0 });
     this.ref?.updatePosition();
     // Published even when `updatePosition` had nothing to say: the CDK only
     // emits when the chosen position *changes*.
     this.placement.set(this.latest);
+  }
+
+  /** Forget the pointer, as zag does on close: the next open without one is not `anchored`. */
+  release(): void {
+    this.byPointer = false;
   }
 
   dispose(): void {

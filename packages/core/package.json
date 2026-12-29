@@ -1,6 +1,6 @@
 {
   "name": "@ui-organized/core",
-  "version": "6.4.0",
+  "version": "6.5.0",
   "description": "Framework-neutral foundation for the ui-organized design system: component stylesheets, variant recipes, and pure helpers shared by the React, Svelte, Vue and Angular libraries.",
   "keywords": [
     "design-system",
@@ -71,6 +71,16 @@
       "types": "./dist/image-cropper.d.ts",
       "import": "./dist/image-cropper.mjs",
       "require": "./dist/image-cropper.js"
+    },
+    "./marquee-fill": {
+      "types": "./dist/marquee-fill.d.ts",
+      "import": "./dist/marquee-fill.mjs",
+      "require": "./dist/marquee-fill.js"
+    },
+    "./context-menu": {
+      "types": "./dist/context-menu.d.ts",
+      "import": "./dist/context-menu.mjs",
+      "require": "./dist/context-menu.js"
     },
     "./components/*": "./dist/components/*",
     "./typography.css": "./dist/typography.css",

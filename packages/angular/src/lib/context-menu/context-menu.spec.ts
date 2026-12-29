@@ -10,14 +10,15 @@ import {
 
 /**
  * Where a context menu goes, and what it is named after — the two things that
- * depend on a right-click having happened and are therefore unreachable from a
- * scenario whose step vocabulary has no right-click in it.
+ * depend on whether a right-click happened, and the right-click half of which
+ * is unreachable from a scenario whose step vocabulary has no right-click in it.
  *
  * Coordinates cannot be asserted here: jsdom measures every element as zero, so
  * the CDK has nothing to position against and any assertion about the pane's
  * left and top would be asserting zeroes. What *is* assertable is the input to
  * that positioning — the point the surface was told to sit at — which is
- * precisely what a wrong pointer handler gets wrong.
+ * precisely what a wrong pointer handler gets wrong. The trigger area is given
+ * a box where that point is read from it. The parity gate checks the pixels.
  *
  * And the keys, which are the menu machine's: arrows that stop at the ends and
  * type-ahead, the same as `UioMenu`'s (whose spec covers them in full).
@@ -76,21 +77,67 @@ describe("UioContextMenu", () => {
     fixture.destroy();
   });
 
-  it("reports no placement until a pointer has placed it", () => {
-    // Ark's own `defaultOpen` case reports neither `data-placement` nor
-    // `data-side`: zag positions this surface against a virtual element at the
-    // anchor point, and with no pointer there is nothing to measure. The CDK
-    // would happily position against something and report a side the menu never
-    // used, so the attribute is held back rather than being allowed to appear.
-    const { fixture, content, rightClick } = render();
-    fixture.componentInstance.menu.show();
+  /** The box jsdom cannot lay out: 400 by 30 at (200, 100). */
+  const AREA = { x: 200, y: 100, width: 400, height: 30 };
+  const placeArea = (area: HTMLElement) => {
+    const { x, y, width, height } = AREA;
+    area.getBoundingClientRect = () =>
+      ({ ...AREA, left: x, top: y, right: x + width, bottom: y + height }) as DOMRect;
+  };
+
+  it("opens without a pointer at the start corner of its trigger area", () => {
+    // Opened by the page (`[open]`, `show()`), it has no point to hang from.
+    // It hangs from the area's top-left corner instead, as if right-clicked
+    // there, which is where the Ark libraries put it (#363), and reports the
+    // placement that resolved, as they do once they have positioned it.
+    const { fixture, area, content, rightClick } = render();
+    placeArea(area);
+    const { menu } = fixture.componentInstance;
+    menu.show();
     fixture.detectChanges();
     expect(content().getAttribute("data-state")).toBe("open");
-    expect(content().hasAttribute("data-placement")).toBe(false);
-
-    rightClick(10, 10);
+    expect(menu.pointer.anchorPoint).toEqual({ x: 200, y: 100 });
+    expect(menu.pointer.anchored).toBe(false);
     expect(content().getAttribute("data-placement")).toBe("bottom-start");
     expect(content().getAttribute("data-side")).toBe("bottom");
+
+    // A right-click on the area while it is open moves it to the pointer.
+    rightClick(320, 110);
+    expect(menu.pointer.anchorPoint).toEqual({ x: 320, y: 110 });
+    expect(menu.pointer.anchored).toBe(true);
+    fixture.destroy();
+  });
+
+  it("opens without a pointer at the top-right corner under the nearest dir=rtl", () => {
+    // The start corner follows the nearest `dir` attribute, as the stylesheets
+    // do: here a container's, not the page's.
+    const { fixture, area } = render();
+    placeArea(area);
+    (fixture.nativeElement as HTMLElement).setAttribute("dir", "rtl");
+    const { menu } = fixture.componentInstance;
+    menu.show();
+    fixture.detectChanges();
+    expect(menu.pointer.anchorPoint).toEqual({ x: 600, y: 100 });
+    fixture.destroy();
+  });
+
+  it("forgets the pointer when it closes, as zag does", () => {
+    // zag clears its anchor point on close. Reopened by the page, the menu
+    // hangs from the corner again rather than from the last right-click, and is
+    // named after the plain trigger again.
+    const { fixture, area, content, rightClick } = render();
+    placeArea(area);
+    const { menu } = fixture.componentInstance;
+    rightClick(320, 110);
+    expect(menu.pointer.anchorPoint).toEqual({ x: 320, y: 110 });
+    expect(content().getAttribute("aria-labelledby")).toBe(area.id);
+
+    menu.hide();
+    fixture.detectChanges();
+    menu.show();
+    fixture.detectChanges();
+    expect(menu.pointer.anchorPoint).toEqual({ x: 200, y: 100 });
+    expect(content().getAttribute("aria-labelledby")).toMatch(/:trigger$/);
     fixture.destroy();
   });
 
