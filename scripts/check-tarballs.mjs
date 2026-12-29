@@ -33,7 +33,7 @@
  *     (#225, scripts/css-layer.mjs), so an app's own CSS outside a layer always
  *     beats it. Two exceptions, on purpose: Angular's `overlay.css`, whose one
  *     rule has to beat the CDK's unlayered stylesheet, and the CLI's starter
- *     templates, whose CSS is the app's own.
+ *     templates and pre-made themes, whose CSS becomes the app's own.
  *
  * `pnpm pack` builds nothing, so run this after `pnpm build`.
  */
@@ -126,7 +126,7 @@ const TEST_FILE = /\.(test|spec|fixture)\./;
 
 /** A stylesheet that ships outside the `ui-organized` layer on purpose. */
 const unlayeredOnPurpose = (pkg, file) =>
-  (pkg === "angular" && (file === "overlay.css" || file === "dist/overlay.css")) || (pkg === "cli" && file.startsWith("dist/templates/"));
+  (pkg === "angular" && (file === "overlay.css" || file === "dist/overlay.css")) || (pkg === "cli" && /^(dist\/templates|themes)\//.test(file));
 
 let failures = 0;
 const outDir = mkdtempSync(join(tmpdir(), "uio-pack-"));
