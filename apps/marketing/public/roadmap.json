@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-29T03:09:47.776Z",
+  "syncedAt": "2026-12-29T05:00:57.727Z",
   "projectUrl": "https://github.com/users/arossi58/projects/2",
   "doneOverflowUrl": "https://github.com/users/arossi58/projects/2/views/1?filterQuery=status%3ADone",
   "columns": [
@@ -11,17 +11,7 @@
     {
       "id": "in-progress",
       "title": "In progress",
-      "items": [
-        {
-          "id": "PVTI_lAHOAd2RT84BaZqpzhTH9Pk",
-          "title": "vue: per-component CSS duplicates styles.css and overrides app CSS",
-          "type": "development",
-          "url": "https://github.com/arossi58/ui-organized/issues/225",
-          "labels": [
-            "bug"
-          ]
-        }
-      ]
+      "items": []
     },
     {
       "id": "done",
