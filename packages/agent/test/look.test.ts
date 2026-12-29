@@ -112,6 +112,15 @@ describe.runIf(findBrowser())("look", { timeout: 60_000 }, () => {
     const result = await look({ url: toUrl("p.html", cwd), widths: [1280], shots: join(cwd, "s"), wait: "50" });
     expect([result.stops, result.findings]).toEqual([3, []]);
   });
+  it("starts Tab at the top, or at the top of an open dialog, wherever focus was", async () => {
+    const ring = "button:focus-visible{outline:2px solid #1448c8;outline-offset:2px}";
+    const cwd = project({
+      "auto.html": page(ring, "<main><h1>T</h1><button>One</button> <button>Two</button> <button autofocus>Three</button></main>"),
+      "dialog.html": page(ring, '<main><h1>T</h1><button>Behind</button></main><dialog aria-label="Move"><button>One</button> <button autofocus>Two</button></dialog><script>document.querySelector("dialog").showModal()</script>'),
+    });
+    const [auto, dialog] = await Promise.all(["auto", "dialog"].map((n) => look({ url: toUrl(`${n}.html`, cwd), widths: [1280], shots: join(cwd, n), wait: "50" })));
+    expect([auto!.stops, dialog!.stops]).toEqual([3, 2]);
+  });
   it("finds what a short window can't reach, what's covered, and what traps the scroll", async () => {
     const rows = (n: number): string => Array.from({ length: n }, (_, i) => `<p>Row ${i + 1}</p>`).join("");
     const cwd = project({

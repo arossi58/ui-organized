@@ -6,7 +6,7 @@
  * Export tab would download for the same settings, contrast fixes included, and it
  * can't fall behind.
  */
-import { buildFontsModule, buildIconsModule, buildReadme, buildThemeCss, buildThemeJson, useBuilderStore } from "theme-builder";
+import { buildFontsModule, buildIconsModule, buildReadme, buildThemeCss, buildThemeJson, useBuilderStore } from "#theme-builder";
 
 export interface UioThemeInput {
   name: string;

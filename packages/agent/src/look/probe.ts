@@ -516,6 +516,21 @@ export interface Stop {
   covered: string | null;
 }
 
+/**
+ * Makes the next Tab start from the top of the page, or of the dialog that's open.
+ * Otherwise it carries on from an autofocused field, or in some Chromium versions
+ * from whatever was last scrolled into view, and everything before that is missed.
+ */
+export function fromTop(): void {
+  const top = document.querySelector<HTMLElement>("dialog:modal") ?? document.body;
+  const had = top.getAttribute("tabindex");
+  top.tabIndex = -1;
+  top.focus({ preventScroll: true });
+  if (had === null) top.removeAttribute("tabindex");
+  else top.setAttribute("tabindex", had);
+  scrollTo(0, 0);
+}
+
 /** Where Tab has landed. */
 export function focused(): Stop | null {
   let el = document.activeElement as HTMLElement | null;

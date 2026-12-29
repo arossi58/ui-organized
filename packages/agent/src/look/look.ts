@@ -384,7 +384,7 @@ const STOPS = 40;
 
 /** Presses Tab for real, and compares each control with and without focus. */
 async function tab(page: Page, lab: Page, at: string, add: (f: probe.Found, at: string) => void): Promise<number> {
-  await page.run(() => scrollTo(0, 0));
+  await page.run(probe.fromTop);
   const seen = new Set<number>();
   for (let i = 0; i < STOPS; i++) {
     for (const type of ["rawKeyDown", "keyUp"]) await page.send("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });

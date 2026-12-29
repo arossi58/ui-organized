@@ -16,6 +16,6 @@ export default defineConfig({
   external: ["@ui-organized/cli", "./theme.mjs"],
   noExternal: [/^@ui-organized\/(tokens|utils)/, "zustand"],
   esbuildOptions(options) {
-    options.alias = { "theme-builder": "./src/theme/builder.ts", react: "./src/theme/no-react.ts" };
+    options.alias = { "#theme-builder": "./src/theme/builder.ts", react: "./src/theme/no-react.ts" };
   },
 });

@@ -1,4 +1,4 @@
-declare module "theme-builder" {
+declare module "#theme-builder" {
   interface Store {
     setThemeName(name: string): void;
     setBrandColor(hex: string): void;
