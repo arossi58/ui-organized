@@ -14,6 +14,7 @@ import {
 } from "@ui-organized/code-connect/browser";
 import mcpPkg from "../../../../../packages/mcp/package.json";
 import { CodeBlock, DocsPageHeader, DocsProse, DocsSection } from "../components";
+import styles from "../components/content.module.css";
 import { FrameworkSwitcher, useDocsFramework } from "../frameworks";
 import { SITE_ORIGIN } from "../../lib/links";
 
@@ -21,9 +22,31 @@ const INIT = `npx @ui-organized/cli init`;
 const AGENT = `npm install -D @ui-organized/agent
 npx @ui-organized/agent install`;
 const AGENT_PROMPTS = `@ui-designer review the settings page
-@ui-designer fix the contrast problems in src/features/checkout
-@ui-designer make a theme from our brand green, #1f6b4a
-@ui-designer what keeps going wrong in our UI code?`;
+@ui-designer build this screen: https://www.figma.com/design/…?node-id=12-345`;
+
+/** What to ask the design agent for, and what it does with it. */
+const AGENT_JOBS: [ask: string, does: string][] = [
+  [
+    "Review the settings page",
+    "Lists what's wrong, worst first, with the file, the line and a fix for each. Say \"fix it\" and it makes the changes.",
+  ],
+  [
+    "Build a page for managing team members",
+    "Picks a layout that suits phones and wide windows, and builds it from your components and tokens.",
+  ],
+  ["Build this screen: <Figma link>", "Reads the frame through Figma's MCP server, and compares the result with it."],
+  ["Make a theme from our green, #1f6b4a", "Works out light and dark, and checks the contrast of every text, border and focus colour. You apply it with uiorg theme."],
+  ["Make it feel like this site: <link>", "Works out why that design feels the way it does, and applies it to your content instead of copying it."],
+  ["Animate this section as it scrolls", "Keeps everything readable with reduced motion on, and cleans up after itself."],
+  ["Design the iPhone and Android versions", "Follows Apple's Human Interface Guidelines and Material Design 3, and opens the current page before it decides."],
+  ["What keeps going wrong in our UI code?", "Finds mistakes that repeat, and suggests a rule for each. It writes one only if you agree."],
+];
+
+const AGENT_COMMANDS = `npx @ui-organized/agent audit src                        # problems in your code, worst first
+npx @ui-organized/agent audit --changed --fail-on high   # only what changed, for CI
+npx @ui-organized/agent look http://localhost:3000       # the running page, in your browser
+npx @ui-organized/agent theme --brand "#1f6b4a"          # a light and dark theme
+npx @ui-organized/agent learn                            # what keeps going wrong`;
 
 /**
  * The MCP entry `uiorg init` writes: pinned, since the server releases with the
@@ -146,32 +169,83 @@ Use only the components and tokens it lists: <what you want>`;
 
         <DocsSection title="Add the design agent">
           <p>
-            The design agent is optional. It builds, reviews and fixes screens in code and in Figma,
-            in whatever theme your app uses.
+            The design agent is optional. It designs, builds, reviews and fixes screens in code and
+            in Figma. It works with any theme, and in projects that use another design system.
           </p>
           <CodeBlock code={AGENT} language="sh" />
           <p>
-            This sets up Claude Code, and runs the command above for you. For another
-            assistant, name it: <code>--target cursor</code>. Restart your agent, then ask for what
-            you need:
+            This adds the agent and its fourteen skills to <code>.claude</code>, and runs{" "}
+            <code>init</code> from the first step for you. Restart your assistant afterwards, and
+            commit the files so your team gets the same agent.
           </p>
+          <p>Options you might need:</p>
+          <ul>
+            <li>
+              <code>--target codex</code> sets up another assistant. It also takes{" "}
+              <code>cursor</code>, <code>copilot</code>, <code>gemini</code> and others, or a list
+              such as <code>cursor,claude</code>. We test it in Claude Code.
+            </li>
+            <li>
+              <code>--global</code> installs it for every project on your machine.
+            </li>
+            <li>
+              <code>--check</code> shows what would change without writing anything.
+            </li>
+            <li>
+              <code>--no-mcp</code> leaves out the <code>init</code> step.
+            </li>
+          </ul>
+          <p>
+            To update it, install the latest version of the package and run <code>install</code>{" "}
+            again. To remove it, run <code>npx @ui-organized/agent uninstall</code>. Both leave
+            files you&apos;ve edited alone.
+          </p>
+        </DocsSection>
+
+        <DocsSection title="Use the design agent">
+          <p>In Claude Code, start your message with its name:</p>
           <CodeBlock code={AGENT_PROMPTS} language="text" />
           <p>
-            It checks its work in the browser you already have, at phone and desktop width, light
-            and dark, and with reduced motion on. From a brand colour, it can also make a theme you apply with{" "}
-            <code>uiorg theme</code>.
+            For a whole session with it, start Claude Code with{" "}
+            <code>claude --agent ui-designer</code>. In other assistants, ask it to use the{" "}
+            <code>ui-designer</code> skill.
+          </p>
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">Ask for</th>
+                  <th scope="col">What it does</th>
+                </tr>
+              </thead>
+              <tbody>
+                {AGENT_JOBS.map(([ask, does]) => (
+                  <tr key={ask}>
+                    <td>{ask}</td>
+                    <td>{does}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            It loads only the skills a job needs. You can also run one yourself, such as{" "}
+            <code>/ui-review src/features/checkout</code>.
           </p>
           <p>
-            It knows how apps are laid out: frames and side panels, lists with details, dashboards,
-            phone screens, and how each one changes from a phone to a wide window.
+            Before it finishes, it opens the page in the Chrome or Edge you already have, at phone
+            and desktop width, in light and dark, and with reduced motion on. It can&apos;t get past
+            a sign-in, and it tells you what it couldn&apos;t check.
           </p>
+        </DocsSection>
+
+        <DocsSection title="Run the design agent's checks yourself">
+          <p>The same checks work without an assistant, on your machine or in CI:</p>
+          <CodeBlock code={AGENT_COMMANDS} language="sh" />
           <p>
-            For iPhone, iPad and Android apps it follows Apple&apos;s Human Interface Guidelines and
-            Material Design 3, and opens the current page before it decides.
-          </p>
-          <p>
-            When the same mistake keeps coming back, it suggests a rule for your project and writes
-            it if you agree.
+            Add <code>--help</code> to <code>audit</code> for the rest. To accept a finding, put a
+            comment on that line with the rule and your reason, such as{" "}
+            <code>design-ignore raw-color: partner&apos;s logo</code>.
           </p>
         </DocsSection>
 
@@ -205,10 +279,9 @@ Use only the components and tokens it lists: <what you want>`;
             <li>bind colours, spacing and radius to the library&apos;s variables.</li>
           </ul>
           <p>
-            This server also has a <code>get_figma_frame</code> tool, which reads a frame itself
-            with a Figma token. It can&apos;t match components or variables yet, because the
-            library&apos;s Figma file hasn&apos;t been linked to the code, so for now it tells
-            your agent to use Figma&apos;s server instead.
+            This server can also read a frame itself, with its <code>get_figma_frame</code> tool.
+            For that, set a Figma personal access token as <code>FIGMA_TOKEN</code> in the shell you
+            start your agent from.
           </p>
         </DocsSection>
 
