@@ -192,8 +192,12 @@
   fill-opacity: 0.35;
 }
 
+/* `!important` because Unovis sets an area's, a line's and a point's
+   stroke-opacity itself, in CSS it injects outside any layer, which outranks
+   every rule in the ui-organized layer that is not important (#225). */
 .chart__plot g.chart__mark--muted path {
-  stroke-opacity: 0.35;
+  /* stylelint-disable-next-line declaration-no-important */
+  stroke-opacity: 0.35 !important;
 }
 
 /* A scatter's points: the one a step or the pointer picked out keeps its

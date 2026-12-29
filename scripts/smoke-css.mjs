@@ -57,6 +57,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
+import { isLayered, unlayer } from "./css-layer.mjs";
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -158,6 +159,9 @@ check("a stylesheet is emitted", cssFiles.length > 0, `${cssFiles.length} file(s
 const hasRule = (className) => new RegExp(`\\.${className}\\s*[{,]`).test(css);
 
 check("the Button's own rules are in it", hasRule("btn") && hasRule("btn--primary"));
+// The app has no CSS of its own, so everything it emitted is the library's,
+// and all of it belongs in the one layer (#225).
+check("all of it in the ui-organized cascade layer", isLayered(css));
 check(
   "so are the typography rules its label is set in",
   hasRule(BUTTON_TEXT_CLASS),
@@ -201,8 +205,10 @@ const requireFromPackage = createRequire(join(process.cwd(), "package.json"));
 const { JSDOM } = await import(pathToFileURL(requireFromPackage.resolve("jsdom")).href);
 // The emitted CSS goes in as a <style> so jsdom's cascade can apply it to what
 // the bundle renders. Only rules from that file can style the Button here.
+// Opened out of its layer first: jsdom drops every rule inside `@layer`, and
+// the check above has already seen the layer.
 const dom = new JSDOM(
-  `<!doctype html><html data-theme="light"><head><style>${css}</style></head><body><div id="root"></div></body></html>`,
+  `<!doctype html><html data-theme="light"><head><style>${unlayer(css)}</style></head><body><div id="root"></div></body></html>`,
   { url: "http://localhost/", pretendToBeVisual: true },
 );
 

@@ -96,3 +96,40 @@ export async function layerFile(path) {
   const css = await readFile(path, "utf8");
   await writeFile(path, wrapInLayer(css, path));
 }
+
+/**
+ * `css` with each top-level `@layer ui-organized { … }` block opened out into
+ * its rules. For jsdom, which drops every rule inside `@layer` instead of
+ * cascading it: `scripts/smoke-css.mjs` reads computed styles there, and checks
+ * that the layer is present before it takes it away.
+ */
+export function unlayer(css) {
+  const open = new RegExp(`^@layer\\s+${CSS_LAYER}\\s*\\{`);
+  const opened = [];
+  let out = "";
+  for (let i = 0; i < css.length; ) {
+    if (css.startsWith("/*", i)) {
+      const end = css.indexOf("*/", i + 2);
+      const stop = end < 0 ? css.length : end + 2;
+      out += css.slice(i, stop);
+      i = stop;
+    } else if (css[i] === '"' || css[i] === "'") {
+      let j = i + 1;
+      while (j < css.length && css[j] !== css[i]) j += css[j] === "\\" ? 2 : 1;
+      out += css.slice(i, j + 1);
+      i = j + 1;
+    } else if (opened.length === 0 && css[i] === "@" && open.test(css.slice(i, i + 64))) {
+      i += open.exec(css.slice(i, i + 64))[0].length;
+      opened.push(true);
+    } else if (css[i] === "{") {
+      opened.push(false);
+      out += css[i++];
+    } else if (css[i] === "}") {
+      if (!opened.pop()) out += "}";
+      i++;
+    } else {
+      out += css[i++];
+    }
+  }
+  return out;
+}
