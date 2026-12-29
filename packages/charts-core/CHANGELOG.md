@@ -1,5 +1,45 @@
 # @ui-organized/charts-core
 
+## 6.5.0
+
+### Minor Changes
+
+- eca40e7: Every stylesheet the library ships now sits in one cascade layer, `ui-organized`, so your own CSS always beats it (#225). That covers the components, the table, charts and blocks, and `@ui-organized/tokens/variables.css`. CSS outside any layer outranks every layer, so your theme and your own rules win over the library's whatever their specificity and wherever they load. This includes a component stylesheet that Vue or Svelte loads later in a lazy route's CSS chunk, which used to override your styles. A theme now also beats `variables.css` if it's imported before it. Inside the layer the library's own rules cascade as before, so nothing renders differently.
+
+  **Check your page-wide resets.** A reset outside any layer now beats the components' own styles too: `a { color: inherit }` would take the colour off every link-styled component, and Tailwind 3's preflight would take off their borders and button styles. Put the reset in a layer ordered before the library's, and declare that order before any stylesheet loads:
+
+  ```css
+  @layer reset, ui-organized;
+
+  @layer reset {
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+  }
+  ```
+
+  With Tailwind 4, declare `@layer theme, base, ui-organized, components, utilities;` first, so its preflight sits below the library and its utilities above it.
+
+  Two internal `box-sizing: content-box` rules are now `!important`, because a layered `!important` still outranks an unlayered rule. The first is blocks' Container, whose column keeps its gutter outside its width. The second is Switch's track in forced-colors mode. A bare `* { box-sizing: border-box }` therefore changes nothing even outside a layer. Three chart rules are `!important` for the same reason, because Unovis injects its own CSS outside any layer: the Sankey's stepped-back and picked-out flows, and the outline of a series set back from its legend. Angular's `overlay.css` stays outside the layer, because its rule has to beat the CDK's own; keep it after `overlay-prebuilt.css`.
+
+- 85b7d59: Every package that renders against a token contract now ships it, as `@ui-organized/react` already did: `@ui-organized/<library>/token-contract.json` for the components, and `@ui-organized/<library>-charts`, `-blocks` and `-table` for the charts, blocks and data table. Each is the list of CSS custom properties a theme must define, generated from the stylesheets, so an app's own theme audit can check against the version it installed.
+
+  The charts' contract also lists, under `optional`, the 16 scale steps a theme may define (`--color-chart-seq-1…7`, `--color-chart-div-1…9`), each with the chart colour a chart mixes in its place.
+
+  A chart that mounts under a theme with no chart colours, such as one exported before the charts existed, now warns once: without `--color-chart-*` every series draws black, or not at all.
+
+  `@ui-organized/core/contract` exports `LIBRARIES` and `mirrorPaths`, which its generators use to write each copy.
+
+### Patch Changes
+
+- 85b7d59: Charts with thousands of categories draw in a fraction of the time. Every category was handed to Unovis as an axis tick, and its search for the labels that fit grows with the square of the tick count: a line chart of 5,000 text categories spent over a second fitting its labels, in all four libraries. A category axis is now given at most 200 ticks, an even set from the first, which Unovis thins further to the labels that fit. This applies to line, bar, area, composed, waterfall, funnel, dot, heatmap, Gantt and distribution charts. Charts with 200 categories or fewer are unchanged, as are stacked row names that all have room. Past 200 categories, a dot plot's row guides follow the thinned ticks.
+- 85b7d59: Charts keep their labels inside the plot on a right-to-left page. The plot inherited the page's direction, which swaps the sides an SVG label anchors to, so a reference line's label ran some 55px off the right edge, axis numbers ran into the plot and treemap labels left their tiles, in all four libraries. The plot is now laid out left to right in every direction, as its axes already were; text in a right-to-left script still reads right to left inside its label.
+- Updated dependencies [eca40e7]
+- Updated dependencies [85b7d59]
+  - @ui-organized/tokens@3.8.0
+
 ## 6.4.0
 
 ### Minor Changes

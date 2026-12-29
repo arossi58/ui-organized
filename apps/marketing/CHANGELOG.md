@@ -1,5 +1,52 @@
 # @ui-organized/marketing
 
+## 0.0.15
+
+### Patch Changes
+
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [80b4d35]
+- Updated dependencies [eca40e7]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+  - @ui-organized/react-blocks@6.5.0
+  - @ui-organized/charts-core@6.5.0
+  - @ui-organized/react@6.5.0
+  - @ui-organized/tokens@3.8.0
+  - @ui-organized/utils@4.2.1
+  - @ui-organized/react-charts@6.5.0
+  - @ui-organized/react-table@6.5.0
+  - @ui-organized/storybook-inspector@0.0.11
+
 ## 0.0.14
 
 ### Patch Changes

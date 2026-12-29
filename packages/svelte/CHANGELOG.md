@@ -1,5 +1,197 @@
 # @ui-organized/svelte
 
+## 6.5.0
+
+### Minor Changes
+
+- 85b7d59: Clipboard, and CodeBlock's copy button, say "Copied" only when the copy worked (#271). When the browser refused clipboard access, such as a page without permission or an iframe without `clipboard-write`, the button still changed to "Copied" over an empty clipboard, in all four libraries, and React, Svelte and Vue left the rejected write unhandled. A refused copy now keeps the button's label, icon and accessible name on the copy state, and nothing is left unhandled.
+
+  To tell the reader, listen for the new error, which receives the browser's reason:
+  - React and Svelte: `onCopyError` on `Clipboard` and `CodeBlock`.
+  - Vue: the `copyError` event (`@copy-error`) on `Clipboard` and `CodeBlock`.
+  - Angular: the `copyError` output on `uioClipboard` and `uioCodeBlock`.
+
+  A successful copy behaves as before: the same `timeout` (3000 ms by default), and `onStatusChange` / `statusChange` is still called with `true` once per copy, now after the text is on the clipboard rather than at the press. The markup is unchanged. React, Svelte and Vue no longer use Ark's Clipboard machine for this. On a page without the async clipboard, the `execCommand("copy")` fallback now counts as failed when the browser says it did not copy.
+
+  `@ui-organized/core` adds a `@ui-organized/core/clipboard` entry (`copyText`, `createCopyStatus`) that the four libraries share.
+
+- 85b7d59: Combobox draws at most 100 matches at once, in every library, and ends a longer list with a row saying "Keep typing to see more results." Typing narrows the rest. Opening one with 5,000 options took up to 6 seconds in Svelte, 2.5 in Vue, 0.8 in React and 0.4 in Angular, and each arrow key up to 0.9 seconds in Vue. It now takes under 50ms in all four (#283). A chosen option past the first 100 is still drawn, after them, so the box shows its label.
+
+  Two new props: `limit` sets how many matches are drawn (`Infinity` draws every one, as before), and `moreMessage` words the row. Core exports `limitMatches`, which all four use, with `COMBOBOX_LIMIT` and `COMBOBOX_MORE_MESSAGE`, and styles the row as `.combobox-popup__more`.
+
+  A Combobox with more than 100 options now opens showing only its first 100. To keep showing every option, set `limit={Infinity}` (Vue `:limit="Infinity"`, Angular `limit="Infinity"`). Past a few thousand options, fetch the matches from a server as the reader types.
+
+- eca40e7: Every stylesheet the library ships now sits in one cascade layer, `ui-organized`, so your own CSS always beats it (#225). That covers the components, the table, charts and blocks, and `@ui-organized/tokens/variables.css`. CSS outside any layer outranks every layer, so your theme and your own rules win over the library's whatever their specificity and wherever they load. This includes a component stylesheet that Vue or Svelte loads later in a lazy route's CSS chunk, which used to override your styles. A theme now also beats `variables.css` if it's imported before it. Inside the layer the library's own rules cascade as before, so nothing renders differently.
+
+  **Check your page-wide resets.** A reset outside any layer now beats the components' own styles too: `a { color: inherit }` would take the colour off every link-styled component, and Tailwind 3's preflight would take off their borders and button styles. Put the reset in a layer ordered before the library's, and declare that order before any stylesheet loads:
+
+  ```css
+  @layer reset, ui-organized;
+
+  @layer reset {
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+  }
+  ```
+
+  With Tailwind 4, declare `@layer theme, base, ui-organized, components, utilities;` first, so its preflight sits below the library and its utilities above it.
+
+  Two internal `box-sizing: content-box` rules are now `!important`, because a layered `!important` still outranks an unlayered rule. The first is blocks' Container, whose column keeps its gutter outside its width. The second is Switch's track in forced-colors mode. A bare `* { box-sizing: border-box }` therefore changes nothing even outside a layer. Three chart rules are `!important` for the same reason, because Unovis injects its own CSS outside any layer: the Sankey's stepped-back and picked-out flows, and the outline of a series set back from its legend. Angular's `overlay.css` stays outside the layer, because its rule has to beat the CDK's own; keep it after `overlay-prebuilt.css`.
+
+- 85b7d59: A form's Reset button now puts every form component back to its starting value, in all four libraries (#320). Before, many kept the changed value, and some showed one value while sending another: Svelte's Select showed the starting option and sent the changed one, and Angular's sent an empty string or nothing at all. The starting value is the component's default, or for a controlled or bound one the value it mounted with. The reset reports that value through the component's change callback, even when the component is controlled, so the app's state, a `v-model`, a two-way binding or a form control follows it. FileUpload drops its files and SignaturePad clears its drawing, as a native file input empties. In Angular, a control that belongs to an `NgForm` or a `[formGroup]` is left to that directive's own reset, which has already run.
+
+  The work is done by `trackFormReset`, a new `@ui-organized/core/form-reset` entry. It finds an element's form, keeps the browser's own reset off the component's controls, and calls back a task after the reset, with a cleanup. A cancelled reset does nothing. Components whose zag machine already resets itself are left to it, so nothing is reported twice.
+
+- 85b7d59: NumberField, DatePicker, Combobox and TagsInput take a `formValue` prop, `"text" | "data"`, for what a form receives on submit. `"text"`, the default, is unchanged: the text the field shows. `"data"` sends the value itself:
+  - NumberField: the number, `1299.5` rather than `$1,299.50`, or an empty value for none.
+  - DatePicker: ISO dates, `2026-03-14` rather than `03/14/2026`. One entry for a single date, the start then the end for a range, and one per date in multiple mode.
+  - Combobox: the chosen option's value, `ca` rather than `Canada`, or an empty value for none. Multiple mode already sends one value per choice.
+  - TagsInput: one entry per tag, rather than one entry of `react, vue`.
+
+  `"data"` becomes the default in 7.0. The visible input keeps `required`, so an empty required field still blocks the submit.
+
+- 85b7d59: An icon name nobody registered now warns in production too, once a name, in one line that says how to register it. It renders nothing, as before, but used to say so only in development, so an app upgraded from 5.x, still using the design system's old names (`settings`, `alert-triangle`), shipped blank icons with an empty console. Development keeps the longer message that lists the names registered.
+
+  React's README now lists each of the 60 icon names from 5.x as Lucide, Tabler and Heroicons spell them, which is also the name to register each under. The Vue, Svelte and Angular READMEs link to it.
+
+- 85b7d59: ImageCropper now tells the page which part of the picture was chosen (#311). Before, it reported only the crop box, in the box's own pixels. A new callback receives the area, `{ x, y, width, height }` in the picture's own pixels from its top-left corner, rounded to whole pixels however the picture is zoomed or panned, and `getCroppedImage`, which draws that area:
+  - React and Svelte: `onAreaChange(area, getCroppedImage)` on `ImageCropper`.
+  - Vue: the `areaChange` event (`@area-change`), with the same two arguments.
+  - Angular: the `areaChange` output on `uioImageCropper`, carrying `{ area, getCroppedImage }`. The component's `getCroppedImage()` method draws it too.
+
+  `getCroppedImage({ type, quality, maxSize, output })` resolves to a PNG `Blob` by default, or to a data URL with `output: "dataUrl"`, at the area's own size, or scaled down into `maxSize`. It draws the crop as it is when called, and resolves to `null` before the picture loads or for a cross-origin picture served without CORS.
+
+  The area is reported once the crop is laid out on a picture, on load and again for each new `src`, and then at the end of each change: when a drag, resize, pan or pinch lets go, after each key press that moved, resized, zoomed or panned, 150 ms after the wheel stops, and after the page sets `zoom`. It is reported only when the area changed, never during a drag; `onCropChange` still follows a drag as it moves. The four libraries report the same areas at the same moments.
+
+  `@ui-organized/core/image-cropper` adds `trackImageCropperArea` and `readImageCropperArea`, which the four libraries share.
+
+- 85b7d59: A Steps item takes `disabled`: a step that can't be reached yet. Its trigger reads `aria-disabled="true"`, shows a not-allowed cursor and goes nowhere when pressed, but stays in the tab order and keeps announcing its state, which a `disabled` button would stop doing. Being markup, it is in a server render too.
+
+  A linear Wizard uses it for the steps ahead, so a server-rendered Wizard now marks them before any script runs (#252). It used to add `aria-disabled` to the indicator's triggers once mounted, so the server's HTML had none.
+
+- 85b7d59: Tabs that don't fit scroll sideways between two scroll buttons, instead of widening the page (#231). On a 320px screen a row of tabs used to run up to 97px past the edge.
+  - The buttons sit at the two ends of the list, 24px square, and appear only while the tabs are wider than the space they have. Each one fades out while there is nothing more to see that way, and keeps its room so the tabs don't jump.
+  - They are for a pointer only: out of the tab order and hidden from screen readers, who already move between tabs with the arrow keys. The tab that gets focus, and the selected tab when the page loads, is scrolled into view.
+  - Right to left, the start button is on the right.
+  - Tabs that fit look exactly as before, and vertical tabs are unchanged.
+  - The underline variant draws its rule across the whole row while it scrolls, and a focused tab's ring is drawn inside the tab, where the scrolling list can't cut it off.
+  - The tab list now sits in a `div.tabs__header`, which also holds the buttons (`button.tabs__scroll-button`). A stylesheet that targets `.tabs > .tabs__list` should target `.tabs__header > .tabs__list` instead.
+  - Blocks that scrolled their own tabs (FeatureTabs, Careers, Portfolio, CollectionHeader, ProfileHeader, ResourcePage) get the buttons too.
+  - New entry `@ui-organized/core/inline-scroll`: the measuring and scrolling the four libraries share.
+
+- 85b7d59: Every package that renders against a token contract now ships it, as `@ui-organized/react` already did: `@ui-organized/<library>/token-contract.json` for the components, and `@ui-organized/<library>-charts`, `-blocks` and `-table` for the charts, blocks and data table. Each is the list of CSS custom properties a theme must define, generated from the stylesheets, so an app's own theme audit can check against the version it installed.
+
+  The charts' contract also lists, under `optional`, the 16 scale steps a theme may define (`--color-chart-seq-1…7`, `--color-chart-div-1…9`), each with the chart colour a chart mixes in its place.
+
+  A chart that mounts under a theme with no chart colours, such as one exported before the charts existed, now warns once: without `--color-chart-*` every series draws black, or not at all.
+
+  `@ui-organized/core/contract` exports `LIBRARIES` and `mirrorPaths`, which its generators use to write each copy.
+
+### Patch Changes
+
+- 85b7d59: Clicking an indeterminate Checkbox leaves it indeterminate and unchecked until the page changes `indeterminate`, as React's and Vue's do (#308). The click is still reported to `checkedChange`, a bound `checked` and a form control. In Angular the dash stayed on screen while the input underneath was checked and sent; in Svelte the box became checked.
+- 85b7d59: ColorPicker's `format` takes `hex` and `oklch` in Vue, Svelte and Angular, as it did in React. The trigger's text, every value change and the form value use the notation named, and the fields open on it. Angular's template no longer fails to compile with either.
+
+  Every library now takes an OKLCH `value` or `defaultValue`, its own output included: a controlled React picker, a Vue `v-model` and every Svelte and Angular picker hand that string back in, and parsing it threw. A hex value, which has no alpha, no longer resets the alpha the picker holds when it comes back in.
+
+- 85b7d59: Combobox no longer sends text that isn't one of its options (#325). When focus leaves the box, it shows the chosen option's label again, or empties when nothing is chosen. zag did this only while the list was open, so text left after Escape was sent as if it were an option; Angular never did it. With `multiple`, leaving the box empties its query and keeps the values.
+
+  A multiple Combobox now honours `required` and `disabled` in a form. Its values are hidden inputs, which the browser never validates and which were never disabled. So while nothing is chosen, a `required` one makes its text box required, and a disabled one sends nothing. `aria-required` stays on the box throughout. The rule is `comboboxTextOnLeave` in core.
+
+- 80b4d35: A ContextMenu opened through `open` or `defaultOpen`, rather than by a right-click or a long press, now opens from the start corner of its trigger area, as if the area had been right-clicked there: the top-left corner, or the top-right one under `dir="rtl"` (#363). It used to open focused but out of sight above the window in React, Svelte and Vue, and in the page's top-left corner in Angular. A right-click still opens the menu at the pointer. The corner is shared, in the new `@ui-organized/core/context-menu` entry.
+- 85b7d59: DatePicker shows every month `numOfMonths` asks for. Ark counted them all as on show but only the first was drawn, so a range could not reach the second month's days, and paging skipped it. Each month now has its own table, named after its month. In multiple mode the field shows every picked date as a tag, with a "+N" for those that do not fit, where it showed the first alone; the field opens the calendar, and a tag's button removes its date. With `formValue="text"` a multiple DatePicker now sends every date in one entry, `03/14/2026, 03/20/2026`, where it sent the first.
+- 85b7d59: `required` now blocks the submit of an empty RatingGroup, SignaturePad, TagsInput or Editable, and the browser can say why.
+  - An unrated RatingGroup submits an empty value instead of `-1` (`0` in Angular), so a server no longer reads it as a rating and `required` blocks it.
+  - An empty required SignaturePad blocks the submit. Its input was read-only, which leaves it out of validation.
+  - The hidden input of a RatingGroup, SignaturePad or TagsInput, and Editable's input while the preview shows, is now visually hidden instead of `hidden`. A blocked submit used to show no message, because the browser cannot focus a `hidden` input. It now focuses the input and shows its message, and the focus moves on to the part a person uses: the checked star, the pad, the tag field, or Editable's input, which opens for typing. The input stays out of the tab order and the accessibility tree.
+
+- 85b7d59: ImageCropper now shows the whole picture, in all four libraries (#310). Before, the image kept its own pixel size inside a full-width box, so a large photo showed only its top-left corner and the crop could not reach the rest. The box now takes the picture's shape: as tall as `size` allows (200, 280 or 360px), or as wide as the field if that runs out first, and centred in the width it leaves. A picture smaller than the box is scaled up to fill it; the crop still reports the picture's own pixels. Until the picture loads, the field keeps a full-width placeholder at the size's height.
+
+  A crop now survives the window narrowing and widening again (#316). Because the box keeps the picture's shape, a resize scales the crop evenly, so a square crop stays square and comes back to its size, where before it shrank for good.
+
+  A new `src` now gets a crop laid out afresh against the new picture's box, as its first load would lay it out, `initialCrop` included. The zoom carries over to the new picture and the pan starts again, centred. In React, Svelte and Vue the cropper's internals are rebuilt for each picture, so a crop box that had focus loses it to the page.
+
+  The work is done by `trackImageCropperFit`, a new `@ui-organized/core/image-cropper` entry, which writes the picture's ratio onto the box as the picture loads.
+
+- 85b7d59: ImageCropper reports its zoom rounded to six decimal places, in all four libraries (#315). Zooming all the way out now lands on exactly 1 rather than 1.0000000000000009, and all the way in on exactly 5, and a step that does not change the rounded zoom reports nothing. The docs for `maxZoom` now give its real default, 5, where they said 3; the behaviour is unchanged.
+- 85b7d59: Buttons are now named by the words they show, so a voice-control user can say what they see (WCAG 2.5.3, label in name). In all four libraries:
+  - Clipboard's copy button is named by its `copyLabel`, then its `copiedLabel` once copied. It was always "Copy to clipboard", so a label such as "Copy URL" (or any translation) gave the button a name nobody could read off it. An empty label still gets "Copy to clipboard".
+  - Popover's close button is named by its own text: "Done" or "Got it" now answer to that word rather than to "close". A close with no text, an icon alone, is named "Close", and an `aria-label` you pass still wins. Angular's `uioPopoverClose` takes `aria-label` as an input for that.
+  - Editable's Save button is named "Save". It was named "submit".
+  - SignaturePad's clear button is named by its `clearLabel`. It was always "clear signature", which it still is when the label is empty.
+
+  `@ui-organized/core` adds the shared rules (`clipboardTriggerLabel`, `closeTriggerLabel`) and a `@ui-organized/core/content-name` entry that reads the name a control's content gives it.
+
+- 85b7d59: A horizontal Marquee with `autoFill` recounts its copies whenever its root or its content changes width, so the track stays full after the window widens and every library draws the same number of copies (#237). The count came from a measurement zag keeps without re-rendering, so it was whatever the last render had read: a marquee drawn at 1280px and widened to 1920 kept its ten copies and left a gap, and in WebKit Vue and Svelte drew more copies than React. A marquee in a box that shrinks to fit it (an inline-block, or a flex or grid item with an auto width) is as wide as its copies, and stops gaining them once the fill sees that. A vertical Marquee keeps its first measurement, as before, and the duration is still set once, from the first measurement. Copies added later move in step with the first. The counting is shared, in the new `@ui-organized/core/marquee-fill` entry.
+- 85b7d59: Seven components now fit a 320px phone screen (#231). Where they already fit, nothing changes.
+  - Calendar's day cells shrink to fit, down to 28px.
+  - CheckboxCardGroup and RadioCardGroup show fewer columns when the cards would be narrower than 8rem (6rem at the small size). `columns` is now the most they show.
+  - A NavigationMenu panel drops to one column when its columns don't fit. In a window too narrow for the whole panel, it now stops 16px from the edge, as intended. It used to be 18px wider than that.
+  - PinInput's cells shrink, down to 24px.
+  - Toolbar wraps onto a second row.
+  - Pagination switches to previous, "Page 3 of 9" and next when its page numbers don't fit. A new `compactLabel` prop sets that text for other languages.
+  - Horizontal Steps scroll sideways when they don't fit, and keep the current step in view.
+
+- 85b7d59: A NumberField with a currency or other `format` can be typed into (#306). zag gives the formatted value as the box's starting text. zag-vue and zag-svelte pass it on as `value`, which Vue and Svelte wrote again on every key, so "2" became "$2.00" while it was being typed and the next digits landed after the decimals. The value is still formatted when focus leaves, as before.
+- 85b7d59: Backspace in a PinInput works the same in all four libraries (#307). On a cell with a character, it blanks that cell and stays there. On an empty cell, it moves back and blanks the one before. Previously it removed the cell's character, shifted the rest of the code left and moved back a cell, so correcting the last digit of 418023 and typing 9 sent 41809. Angular documented that shift; it now blanks too. Delete is unchanged. The rule is `pinInputBackspace` in core.
+- 85b7d59: Chip and Tag take React's remove handler in every library. In Vue a `@remove` listener now shows the remove button by itself, as `onRemove` does in React; `removable` still shows one with nothing listening. In Svelte both take `onRemove`, the casing of every other Svelte callback; `onremove` still works and is deprecated. Angular's Chip now reads its boolean inputs as bare attributes (`<span uioChip removable>`), as its Tag already did; before, a bare `removable` rendered no button.
+- 85b7d59: Right-to-left styles follow the page's `dir` after a Vite 8 build (#287). The stylesheets used `:dir(rtl)`, which Lightning CSS, Vite 8's CSS minifier, rewrites for older browsers into a list of `:lang()`s. In an app built that way, mirrored chevrons, Sheet slides, Calendar range bands, DataTable's pinned-column shadows and the other rules followed the page's language: a page with `dir="rtl"` and no right-to-left `lang` stayed unmirrored, and one with `dir="ltr" lang="ar"` mirrored. Angular's own build kept `:dir()` and was unaffected.
+
+  The 22 rules now multiply by `--direction-sign`, which core's `base.css` sets to `1` or `-1` from the nearest `dir` attribute, and which every build leaves alone. It follows `dir` as `:dir()` did, a `dir="ltr"` island inside a right-to-left page included. The one difference: under `dir="auto"` these rules take the parent's direction instead of one read from the text. An app can multiply by `var(--direction-sign, 1)` in its own CSS for the same effect. Stylelint now bans `:dir()` in the library's stylesheets.
+
+  On 6.4 or earlier, set Vite's `build.cssTarget` to `["chrome120", "safari16.4", "firefox121"]` to keep `:dir()` as written.
+
+- 85b7d59: A disabled Range or AngleSlider is no longer sent with its form (#323). Its hidden input was never disabled, in any of the four libraries.
+- 85b7d59: Svelte Gallery: closing the lightbox puts focus back on the image it closed on, even after the `images` list has changed. A grid or masonry whose images have ids used to focus whichever image now sat at that one's old place.
+
+  Svelte Tour: opening on mount and following a new `stepId` no longer log Svelte's `flush_sync_ignored` warning in dev, and keep working in Svelte 6, which ignores a `flushSync` made while effects run.
+
+- 85b7d59: Svelte blocks and components keep their own state when a page passes their props as a spread (`<AuthForm {...props} />`). Any change to the spread used to throw away what the reader had done: AuthForm's fields emptied while the page was signing up, TodoList's filter went back to All when a task was added, and a FAQ question, Pricing period, Tabs, Select, Switch or Accordion went back to the first choice made. A typed Input, TextArea, SearchInput or PromptInput emptied, and an open Dialog, Popover or Collapsible closed. They now keep it, as React, Vue and Angular do, and a page that binds or passes the value still controls it. One change follows from this: a page that sets a value back to `undefined` now hands it back to the component, which keeps showing its last value, as React's do. To clear one, pass an empty value such as `""` or `[]`.
+- 85b7d59: Angular's toasts follow the same timing and focus rules as the other three libraries, which are Zag's:
+  - The pointer or focus anywhere on the toasts holds every countdown, including a toast added meanwhile, and a hidden page holds them too. They carry on from where they stopped. Focus leaving while the pointer is still on the toasts no longer lets them run out.
+  - A toast updated while hovered now closes once the pointer leaves. It used to stay up for good.
+  - Alt+T moves focus to the toasts. Closing the focused toast from the keyboard moves focus to the next one, then back where it came from, instead of dropping it on the page.
+  - `update()` restarts the countdown only when `type` or `duration` changes, so a new title keeps the time already running. Updating a toast that has gone raises it again, as in the other three. A `"loading"` toast never dismisses itself, and one that never counts down reports `data-paused`.
+
+  In React, Vue and Svelte, `update()` now applies `actionProps`, so an update can add an action such as Undo. An update that leaves `actionProps` out keeps the toast's action.
+
+- 85b7d59: Tooltip no longer nests a Button inside a second `<button>` in Vue: when the slot renders a single element or component, that element is the trigger, as React's Tooltip does with a single child. Plain text, or more than one element, still goes inside the tooltip's own button. `as-child` still decides it outright either way, and now also takes `false`.
+
+  Svelte keeps its own button around `children`, since a snippet can't be inspected before it renders. A development build now warns when that button holds a Button, a link or anything else interactive, and the docs show passing it through `asChild` instead.
+
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [80b4d35]
+- Updated dependencies [eca40e7]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+  - @ui-organized/core@6.5.0
+  - @ui-organized/utils@4.2.1
+
 ## 6.4.0
 
 ### Minor Changes

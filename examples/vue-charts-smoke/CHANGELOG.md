@@ -1,5 +1,52 @@
 # @ui-organized/example-vue-charts-smoke
 
+## 0.0.3
+
+### Patch Changes
+
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [80b4d35]
+- Updated dependencies [eca40e7]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+  - @ui-organized/charts-core@6.5.0
+  - @ui-organized/vue@6.5.0
+  - @ui-organized/tokens@3.8.0
+  - @ui-organized/vue-charts@6.5.0
+
 ## 0.0.2
 
 ### Patch Changes

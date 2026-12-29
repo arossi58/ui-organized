@@ -1,5 +1,53 @@
 # @ui-organized/table-core
 
+## 6.5.0
+
+### Minor Changes
+
+- eca40e7: Every stylesheet the library ships now sits in one cascade layer, `ui-organized`, so your own CSS always beats it (#225). That covers the components, the table, charts and blocks, and `@ui-organized/tokens/variables.css`. CSS outside any layer outranks every layer, so your theme and your own rules win over the library's whatever their specificity and wherever they load. This includes a component stylesheet that Vue or Svelte loads later in a lazy route's CSS chunk, which used to override your styles. A theme now also beats `variables.css` if it's imported before it. Inside the layer the library's own rules cascade as before, so nothing renders differently.
+
+  **Check your page-wide resets.** A reset outside any layer now beats the components' own styles too: `a { color: inherit }` would take the colour off every link-styled component, and Tailwind 3's preflight would take off their borders and button styles. Put the reset in a layer ordered before the library's, and declare that order before any stylesheet loads:
+
+  ```css
+  @layer reset, ui-organized;
+
+  @layer reset {
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+  }
+  ```
+
+  With Tailwind 4, declare `@layer theme, base, ui-organized, components, utilities;` first, so its preflight sits below the library and its utilities above it.
+
+  Two internal `box-sizing: content-box` rules are now `!important`, because a layered `!important` still outranks an unlayered rule. The first is blocks' Container, whose column keeps its gutter outside its width. The second is Switch's track in forced-colors mode. A bare `* { box-sizing: border-box }` therefore changes nothing even outside a layer. Three chart rules are `!important` for the same reason, because Unovis injects its own CSS outside any layer: the Sankey's stepped-back and picked-out flows, and the outline of a series set back from its legend. Angular's `overlay.css` stays outside the layer, because its rule has to beat the CDK's own; keep it after `overlay-prebuilt.css`.
+
+### Patch Changes
+
+- 85b7d59: Bars, dots, thumbs and swatches stay visible in Windows high contrast mode, in all four libraries. High contrast repaints every background in the page's own background color, so anything drawn by a background alone disappeared: a Progress or Meter bar, a Range's rail and fill, an AngleSlider's ring, a Switch entirely, a checked Radio's dot, an indeterminate Checkbox's dash, the Carousel's dots, the SegmentedControl's chosen segment, Steps' circles and lines, a ScrollArea's thumb, a Splitter's handle, a Drawer's grabber, a field's required dot, the DataTable's column resize handles and the ColorPicker's swatches. They are now drawn in the high contrast theme's own colors: a track takes an outline, a fill or a chosen item takes the theme's highlight color, and a disabled one its disabled color. The ImageCropper's handles are filled, so they read over any photograph, and a ColorPicker swatch keeps its real color, since that color is what it offers. ServiceStatus's history ticks and legend show again too, but in one color, or the disabled color for no data: high contrast has no colors for the five states, so a tick's state stays in its label and tooltip, and the service's in its Tag. Nothing changes outside high contrast mode.
+- 85b7d59: Safari no longer reports an uncaught "ResizeObserver loop completed with undelivered notifications" error from PromptInput and DataTable. PromptInput set its height inside its resize observer, and DataTable's state changes re-rendered Vue and Svelte tables there too. Both now wait for the next animation frame. PromptInput still fits its text as soon as it appears, and a DataTable reads its width, cells and scroll state at once when it mounts, so a narrow table paints as cards from its first frame in all four libraries, where it used to paint one frame as a table first. A change of width now reaches PromptInput's height, and the table's layout, one frame later. The table's horizontal scroll watcher, which each adapter had its own copy of, is now `watchHorizontalScroll` in table-core.
+- 85b7d59: Right-to-left styles follow the page's `dir` after a Vite 8 build (#287). The stylesheets used `:dir(rtl)`, which Lightning CSS, Vite 8's CSS minifier, rewrites for older browsers into a list of `:lang()`s. In an app built that way, mirrored chevrons, Sheet slides, Calendar range bands, DataTable's pinned-column shadows and the other rules followed the page's language: a page with `dir="rtl"` and no right-to-left `lang` stayed unmirrored, and one with `dir="ltr" lang="ar"` mirrored. Angular's own build kept `:dir()` and was unaffected.
+
+  The 22 rules now multiply by `--direction-sign`, which core's `base.css` sets to `1` or `-1` from the nearest `dir` attribute, and which every build leaves alone. It follows `dir` as `:dir()` did, a `dir="ltr"` island inside a right-to-left page included. The one difference: under `dir="auto"` these rules take the parent's direction instead of one read from the text. An app can multiply by `var(--direction-sign, 1)` in its own CSS for the same effect. Stylelint now bans `:dir()` in the library's stylesheets.
+
+  On 6.4 or earlier, set Vite's `build.cssTarget` to `["chrome120", "safari16.4", "firefox121"]` to keep `:dir()` as written.
+
+- 85b7d59: Clicking a row's own controls no longer opens the row (#281). In Svelte, Vue and Angular, a table with `detail` or `onRowClick` opened the row's details, or called `onRowClick`, for a click on the row's checkbox, its actions button or any other control in it, so the panel came up over whatever the control had just done. A click on a link, button, input, label or any element with a control role now belongs to that control alone, as it already did in React.
+
+  The rule now lives in table-core as `isRowActivationClick(event)`, which all four libraries use. Card mode was already right: there, only the card's title button opens it.
+
+- 85b7d59: DataTable virtualizes only when it has a height cap, and keeps the focused row rendered:
+  - Svelte's table no longer throws past 50 rows. It drives TanStack's `Virtualizer` from runes, so a changed row count or overscan reaches it (#279).
+  - Only a table with a `maxHeight`, the table's own or its viewport part's, virtualizes. An uncapped table renders every row plainly, with no virtualizer and no per-row measuring. Setting `virtual` on an uncapped table warns once in development (#282). A table whose height comes only from CSS no longer virtualizes: pass that height as `maxHeight` instead.
+  - The viewport part's `maxHeight` counts as a cap in all four. Angular's `uioTableViewport` takes the input too, and `uioDataTable`'s `virtual` is now unset by default instead of `true`.
+  - The row holding focus stays rendered while it is scrolled out of the window, so focus is not dropped on the page (#285).
+
+- Updated dependencies [eca40e7]
+- Updated dependencies [85b7d59]
+  - @ui-organized/tokens@3.8.0
+
 ## 6.4.0
 
 ### Patch Changes
