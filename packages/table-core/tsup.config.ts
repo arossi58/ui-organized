@@ -1,4 +1,5 @@
 import { defineConfig } from "tsup";
+import { layerFile } from "../../scripts/css-layer.mjs";
 
 /**
  * One entry, two outputs that matter: `dist/index.mjs` (the framework-free API)
@@ -20,4 +21,7 @@ export default defineConfig((options) => ({
   // a dependent whose first build lands in that gap fails and stays broken until
   // one of its own files changes. Watch builds overwrite in place instead.
   clean: !options.watch,
+  // The bundled stylesheet goes in the `ui-organized` cascade layer (#225,
+  // scripts/css-layer.mjs). Each framework's package copies or inlines this file.
+  onSuccess: () => layerFile("dist/index.css"),
 }));

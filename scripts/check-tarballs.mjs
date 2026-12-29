@@ -29,16 +29,22 @@
  *     their tests beside the source in `src/lib`, `svelte-package` copies
  *     everything there into `dist`, and for several releases they shipped
  *     dozens of test modules with their declarations and maps.
+ *   - every stylesheet it ships is inside the `ui-organized` cascade layer
+ *     (#225, scripts/css-layer.mjs), so an app's own CSS outside a layer always
+ *     beats it. Two exceptions, on purpose: Angular's `overlay.css`, whose one
+ *     rule has to beat the CDK's unlayered stylesheet, and the CLI's starter
+ *     templates, whose CSS is the app's own.
  *
  * `pnpm pack` builds nothing, so run this after `pnpm build`.
  */
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isLayered } from "./css-layer.mjs";
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -118,6 +124,10 @@ function satisfied(target, names) {
 /** A test module, spec or test fixture, compiled or not, with its maps and declarations. */
 const TEST_FILE = /\.(test|spec|fixture)\./;
 
+/** A stylesheet that ships outside the `ui-organized` layer on purpose. */
+const unlayeredOnPurpose = (pkg, file) =>
+  (pkg === "angular" && (file === "overlay.css" || file === "dist/overlay.css")) || (pkg === "cli" && file.startsWith("dist/templates/"));
+
 let failures = 0;
 const outDir = mkdtempSync(join(tmpdir(), "uio-pack-"));
 
@@ -177,6 +187,22 @@ try {
     if (tests.length) {
       const shown = tests.slice(0, 3).join(", ");
       problems.push(`ships ${tests.length} test file(s): ${shown}${tests.length > 3 ? ", …" : ""}`);
+    }
+
+    const sheets = [...names]
+      .filter((file) => file.endsWith(".css") && !TEST_FILE.test(file) && !unlayeredOnPurpose(name, file))
+      .sort();
+    if (sheets.length) {
+      const unpacked = join(outDir, `${tarball}.d`);
+      mkdirSync(unpacked);
+      execFileSync("tar", ["xzf", join(outDir, tarball), "-C", unpacked]);
+      const outside = sheets.filter((file) => !isLayered(readFileSync(join(unpacked, "package", file), "utf8")));
+      if (outside.length) {
+        const shown = outside.slice(0, 3).join(", ");
+        problems.push(
+          `${outside.length} stylesheet(s) outside the ui-organized layer: ${shown}${outside.length > 3 ? ", …" : ""}`,
+        );
+      }
     }
 
     const targets = exportTargets(manifest.exports);

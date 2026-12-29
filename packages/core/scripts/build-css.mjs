@@ -10,11 +10,17 @@
  * exist individually under `dist/`, mirroring `src/`, and no bundler will put
  * them there — hence this script.
  *
+ * Each copy is wrapped in the `ui-organized` cascade layer on the way (#225,
+ * scripts/css-layer.mjs), and so is `dist/styles.css`, the bundle tsup builds
+ * from the same sources. React's `index.css` and every other package's copy are
+ * assembled from these files, so this is the one place core's CSS is layered.
+ *
  * Runs after tsup, which owns `clean`, so this must not run before it.
  */
-import { cp, mkdir, readdir } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { layerFile, wrapInLayer } from "../../../scripts/css-layer.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const src = join(root, "src");
@@ -32,8 +38,11 @@ let copied = 0;
 for await (const file of cssFiles(src)) {
   const target = join(dist, relative(src, file));
   await mkdir(dirname(target), { recursive: true });
-  await cp(file, target);
+  await writeFile(target, wrapInLayer(await readFile(file, "utf8"), file));
   copied += 1;
 }
+await layerFile(join(dist, "styles.css"));
 
-console.log(`build-css: copied ${copied} stylesheet${copied === 1 ? "" : "s"} to dist/`);
+console.log(
+  `build-css: copied ${copied} stylesheet${copied === 1 ? "" : "s"} to dist/, in the ui-organized layer`,
+);

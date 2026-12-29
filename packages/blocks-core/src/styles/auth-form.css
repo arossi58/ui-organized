@@ -75,7 +75,10 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  box-sizing: border-box;
+  /* `!important` to meet the Container's own, which keeps a page-wide reset
+     off it (container.css); this selector's weight then wins. */
+  /* stylelint-disable-next-line declaration-no-important */
+  box-sizing: border-box !important;
   inline-size: 100%;
 }
 

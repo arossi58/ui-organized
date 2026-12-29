@@ -13,10 +13,19 @@
   --wrap-max: 1040px;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/* Page-wide resets go in the `reset` layer, below the design system's
+   (layers.css): outside a layer, `a { color: inherit }` would beat every
+   link-styled component's colour. */
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  a {
+    color: inherit;
+  }
 }
 
 html {
@@ -36,10 +45,6 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
-}
-
-a {
-  color: inherit;
 }
 
 /* Persistent app chrome (App.tsx → SiteChrome): the nav lives here once, above a

@@ -13,7 +13,14 @@
 
 .block-container {
   container: block-content / inline-size;
-  box-sizing: content-box;
+  /* The width is the column's, with the gutter outside it. `!important`
+     because the library's CSS is in a cascade layer (#225): a page-wide
+     border-box reset outside any layer would otherwise win and take the
+     gutter out of the column. A layered `!important` outranks it. A block
+     that wants its column border-box says so with `!important` too, and wins
+     on weight (auth-form.css). */
+  /* stylelint-disable-next-line declaration-no-important */
+  box-sizing: content-box !important;
   max-inline-size: var(--block-container-width, var(--block-width-lg, 72.5rem));
   margin-inline: auto;
   /* The gutter is 20px, and 32px once the box the Container sits in is 45rem

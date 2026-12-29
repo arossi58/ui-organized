@@ -409,10 +409,11 @@ export function ThemingPage() {
           <CodeBlock {...importsFor(framework)} />
 
           <p>
-            Order matters because <code>theme.css</code> and{" "}
-            <code>@ui-organized/tokens/variables.css</code> declare the same tokens on{" "}
-            <code>:root</code>, and that tie goes to whichever loads last. The component styles
-            declare none of them.
+            <code>theme.css</code> and <code>@ui-organized/tokens/variables.css</code> declare the
+            same tokens on <code>:root</code>, and the theme wins wherever it loads: every
+            stylesheet the library ships sits in the <code>ui-organized</code> cascade layer, and CSS
+            outside any layer outranks it. Before 6.5 the tie went to whichever loaded last, which
+            is why the theme comes last above. The component styles declare none of the tokens.
           </p>
           <p>
             <code>theme.css</code> resolves every semantic token to a literal at export time and
