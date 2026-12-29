@@ -306,7 +306,8 @@
      with the padding and the 1px hairline counted in, so the open animation
      can still grow it from zero. */
   --data-table-footer-height: calc(
-    var(--data-table-control-height, var(--control-height-md)) + 2 * var(--spacing-space-03) + 1px
+    var(--data-table-control-height, var(--control-height-md)) + 2 * var(--spacing-space-03) +
+      var(--border-width, 1px)
   );
   box-sizing: border-box;
   min-height: var(--data-table-footer-height);
@@ -315,7 +316,7 @@
      clipped the count and the button. */
   padding: var(--spacing-space-03);
   background-color: var(--color-surface-primary);
-  border-top: 1px solid var(--color-border-secondary);
+  border-top: var(--border-width, 1px) solid var(--color-border-secondary);
   /* Opens the way the filter row does — its height along with the fade —
      without the filter row's negative margin, which pays back a flex `gap`
      the viewport does not have. */

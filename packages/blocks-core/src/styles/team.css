@@ -154,13 +154,13 @@
 /* ─── list ─────────────────────────────────────────────────────────────── */
 
 .block-team--list .block-team__list {
-  border-block-start: 1px solid var(--color-border-primary);
+  border-block-start: var(--border-width, 1px) solid var(--color-border-primary);
 }
 
 .block-team--list .block-team__item {
   gap: var(--spacing-space-03);
   padding-block: var(--spacing-space-06);
-  border-block-end: 1px solid var(--color-border-primary);
+  border-block-end: var(--border-width, 1px) solid var(--color-border-primary);
 }
 
 /* Who they are is the row's title, so the name and role wrap rather than

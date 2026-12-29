@@ -371,7 +371,7 @@
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
-  border: 1px solid var(--color-border-primary);
+  border: var(--border-width, 1px) solid var(--color-border-primary);
   border-radius: var(--border-radius-05);
   background: var(--color-surface-primary);
   overflow: hidden;
@@ -379,7 +379,7 @@
 
 .block-event-calendar__weekday {
   padding: var(--spacing-space-02) var(--spacing-space-01);
-  border-block-end: 1px solid var(--color-border-secondary);
+  border-block-end: var(--border-width, 1px) solid var(--color-border-secondary);
   font-size: var(--type-size-caption);
   line-height: var(--type-leading-caption);
   font-weight: var(--type-weight-body-emphasis);
@@ -390,8 +390,8 @@
 .block-event-calendar__cell {
   block-size: calc(var(--spacing-space-16) + var(--spacing-space-04));
   padding: var(--spacing-space-01);
-  border-block-start: 1px solid var(--color-border-secondary);
-  border-inline-start: 1px solid var(--color-border-secondary);
+  border-block-start: var(--border-width, 1px) solid var(--color-border-secondary);
+  border-inline-start: var(--border-width, 1px) solid var(--color-border-secondary);
   vertical-align: top;
 }
 
@@ -459,7 +459,7 @@
 .block-event-calendar__scroller {
   position: relative;
   overflow-x: auto;
-  border: 1px solid var(--color-border-primary);
+  border: var(--border-width, 1px) solid var(--color-border-primary);
   border-radius: var(--border-radius-05);
   background: var(--color-surface-primary);
 }
@@ -487,7 +487,7 @@
 }
 
 .block-event-calendar__columns-head {
-  border-block-end: 1px solid var(--color-border-secondary);
+  border-block-end: var(--border-width, 1px) solid var(--color-border-secondary);
 }
 
 .block-event-calendar__column-head {
@@ -496,7 +496,7 @@
   align-items: center;
   gap: var(--spacing-space-005);
   padding: var(--spacing-space-02) var(--spacing-space-01);
-  border-inline-start: 1px solid var(--color-border-secondary);
+  border-inline-start: var(--border-width, 1px) solid var(--color-border-secondary);
 }
 
 .block-event-calendar__column-weekday {
@@ -525,7 +525,7 @@
 }
 
 .block-event-calendar__all-day {
-  border-block-end: 1px solid var(--color-border-secondary);
+  border-block-end: var(--border-width, 1px) solid var(--color-border-secondary);
 }
 
 .block-event-calendar__all-day-label {
@@ -539,7 +539,7 @@
 .block-event-calendar__all-day-day {
   min-inline-size: 0;
   padding: var(--spacing-space-01);
-  border-inline-start: 1px solid var(--color-border-secondary);
+  border-inline-start: var(--border-width, 1px) solid var(--color-border-secondary);
 }
 
 .block-event-calendar__hours-body {
@@ -581,12 +581,12 @@
 
 .block-event-calendar__day-column {
   min-inline-size: 0;
-  border-inline-start: 1px solid var(--color-border-secondary);
+  border-inline-start: var(--border-width, 1px) solid var(--color-border-secondary);
   background-image: repeating-linear-gradient(
     to bottom,
     var(--color-border-secondary) 0,
-    var(--color-border-secondary) 1px,
-    transparent 1px,
+    var(--color-border-secondary) var(--border-width, 1px),
+    transparent var(--border-width, 1px),
     transparent var(--block-calendar-hour)
   );
 }
@@ -704,7 +704,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--color-border-primary);
+  border: var(--border-width, 1px) solid var(--color-border-primary);
   border-radius: var(--border-radius-05);
   background: var(--color-surface-primary);
 }
@@ -717,7 +717,7 @@
 }
 
 .block-event-calendar__agenda-day + .block-event-calendar__agenda-day {
-  border-block-start: 1px solid var(--color-border-secondary);
+  border-block-start: var(--border-width, 1px) solid var(--color-border-secondary);
 }
 
 .block-event-calendar__agenda-date {
@@ -739,7 +739,7 @@
 .block-event-calendar__agenda-empty {
   margin: 0;
   padding: var(--spacing-space-06) var(--spacing-space-04);
-  border: 1px dashed var(--color-border-primary);
+  border: var(--border-width, 1px) dashed var(--color-border-primary);
   border-radius: var(--border-radius-05);
   color: var(--color-content-secondary);
   text-align: center;

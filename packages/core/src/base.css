@@ -60,3 +60,23 @@
 [dir="ltr"] {
   --direction-sign: 1;
 }
+
+/* ─── Shape defaults ──────────────────────────────────────────────────────────
+   The width of every hairline and the shadow of everything raised. A theme may
+   set them, and one exported before they existed doesn't, so the values the
+   components always drew are here. `:where(:root)` weighs nothing: any theme's
+   own `:root` outranks it whichever stylesheet loads first.
+
+   Two smaller shadows are fractions of this one, so a theme that offsets it or
+   removes its blur moves them too: a toast's is 2/3 of the offset and 4/5 of
+   the blur, a slider thumb's 1/3 and 1/5. `--radius-popup` needs no default
+   here, since every read falls back to `--radius-interactive`.
+
+   Kept in step with packages/tokens/src/component by `src/contract.test.ts`. */
+:where(:root) {
+  --border-width: 1px;
+  --shadow-x: 0px;
+  --shadow-y: 6px;
+  --shadow-blur: 10px;
+  --color-shadow: rgba(0, 0, 0, 0.25);
+}

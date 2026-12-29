@@ -28,6 +28,7 @@ This is the baseline. Import it *before* any theme of your own — both declare 
 | Primitive | `--grey-1400`, `--brand-1600` | The raw OKLCH ramps. Components never reference these. |
 | Semantic | `--color-surface-primary` | The roles components speak in. Assigned per mode. |
 | Component | `--radius-interactive`, `--control-height-md` | Shared decisions, aliased onto the scales. |
+| Shape | `--border-width`, `--radius-popup`, `--shadow-y`, `--color-shadow` | Optional: the hairline width, panel radius and shadow a theme can change. |
 | Constant | `--dimension-06`, `--z-index-popover` | Theme-independent layout values. |
 
 The constants are the ones worth knowing about: no theme has a reason to change

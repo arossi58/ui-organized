@@ -40,6 +40,11 @@ const CATEGORIES: Array<{ key: string; label: string; blurb: string }> = [
     blurb: "Control fills and foregrounds across action emphases and states.",
   },
   {
+    key: "shadow",
+    label: "Shadow",
+    blurb: "The shadow under every raised surface. Its offset and blur are `--shadow-x`, `-y` and `-blur`.",
+  },
+  {
     key: "status",
     label: "Status",
     blurb:
@@ -63,6 +68,7 @@ const GROUP_ROLES: Record<string, string> = {
   "surface-overlay":
     "Translucent washes and dividers laid over a surface — segmented-control wells, divider and slider tracks.",
   "surface-curtain": "Scrim behind modals and drawers.",
+  shadow: "Shadow under menus, dialogs and every raised surface.",
 
   "content-primary": "Primary body, heading, and icon foreground.",
   "content-secondary": "Secondary, lower-emphasis text and icons.",

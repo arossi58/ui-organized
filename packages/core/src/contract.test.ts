@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 import { SECTION_HEADER_HOOKS } from "./components/PageHeader/PageHeader.styles.js";
 import {
+  BASE_DEFAULTED,
   CONTRACT_PATH,
   CORE_HOOKS,
   SRC_DIR,
@@ -88,7 +89,7 @@ describe("token contract", () => {
     // CLI, at any version, refuse a theme that lacks one. Tag.css falls back to
     // each status colour, so a theme from before keeps the fills it had.
     const statuses = ["caution", "error", "info-secondary", "info", "success"];
-    expect(optional).toEqual(
+    expect(optional).toMatchObject(
       Object.fromEntries(
         statuses.map((s) => [`--color-status-${s}-solid`, `--color-status-${s}`]),
       ),
@@ -97,6 +98,16 @@ describe("token contract", () => {
       expect(required).toContain(`--color-status-${s}`);
       expect(required).not.toContain(`--color-status-${s}-solid`);
     }
+  });
+
+  it("asks no theme for the shape tokens, and defaults them to what ships", () => {
+    const base = tokenValues(readFileSync(join(SRC_DIR, "base.css"), "utf8"));
+    for (const name of BASE_DEFAULTED) {
+      expect(used.has(name), `${name} is read`).toBe(true);
+      expect(required).not.toContain(name);
+      expect(base.get(name), name).toBe(shipped.get(name));
+    }
+    expect(optional["--radius-popup"]).toBe("--radius-interactive");
   });
 
   it("reads exactly the hooks SECTION_HEADER_HOOKS documents, each with a fallback", () => {

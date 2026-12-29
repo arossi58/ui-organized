@@ -59,7 +59,7 @@
   height: var(--app-header-height, 64px);
   padding-inline: var(--spacing-space-04);
   background-color: var(--color-surface-primary);
-  border-bottom: 1px solid var(--color-border-primary);
+  border-bottom: var(--border-width) solid var(--color-border-primary);
 }
 
 /* Sticky only where the page scrolls. Its overflow stays visible, so a

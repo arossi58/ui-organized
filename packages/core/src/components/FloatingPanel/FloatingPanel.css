@@ -20,8 +20,7 @@
   flex-direction: column;
   overflow: hidden;
   background-color: var(--color-surface-primary);
-  /* 1px hairline — there is no border-width token family. */
-  border: 1px solid var(--color-border-primary);
+  border: var(--border-width) solid var(--color-border-primary);
   border-radius: var(--border-radius-05);
 }
 
@@ -48,7 +47,7 @@
   width: var(--dimension-12, 560px);
 }
 .floating-panel__content--elevated {
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+  box-shadow: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--color-shadow);
 }
 
 /* ─── Header ──────────────────────────────────────────────────────────────────
@@ -60,7 +59,7 @@
   align-items: center;
   flex-shrink: 0;
   background-color: var(--color-surface-secondary);
-  border-bottom: 1px solid var(--color-border-secondary);
+  border-bottom: var(--border-width) solid var(--color-border-secondary);
 }
 
 .floating-panel__drag {

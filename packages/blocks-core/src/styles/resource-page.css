@@ -106,11 +106,10 @@
   min-inline-size: 0;
 }
 
-/* 1px hairline — there is no border-width token family. */
 .block-resource-page__bulk--active {
   margin-block-end: var(--spacing-space-04);
   padding: var(--spacing-space-02) var(--spacing-space-04);
-  border: 1px solid var(--color-border-primary);
+  border: var(--border-width, 1px) solid var(--color-border-primary);
   border-radius: var(--border-radius-05);
   background-color: var(--color-surface-secondary);
 }

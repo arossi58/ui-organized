@@ -45,7 +45,7 @@
   aspect-ratio: var(--image-cropper-ratio);
   margin-inline: auto;
   overflow: hidden;
-  border-radius: var(--radius-interactive);
+  border-radius: var(--radius-popup, var(--radius-interactive));
   /* The curtain behind the image is what makes the crop box read as a cutout
      rather than a border, and what shows past the picture zoomed out below 1. */
   background-color: var(--color-surface-curtain);
@@ -86,7 +86,7 @@
 .image-cropper:not(:has(.image-cropper__image[data-ready]))::before {
   content: "";
   height: var(--cropper-viewport);
-  border-radius: var(--radius-interactive);
+  border-radius: var(--radius-popup, var(--radius-interactive));
   background-color: var(--color-surface-curtain);
 }
 

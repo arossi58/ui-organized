@@ -103,10 +103,10 @@
 /* ─── banner ───────────────────────────────────────────────────────────── */
 
 .block-cookie-consent--banner {
-  border: 1px solid var(--color-border-secondary);
+  border: var(--border-width, 1px) solid var(--color-border-secondary);
   border-radius: var(--border-radius-05);
   background-color: var(--color-surface-primary);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+  box-shadow: var(--shadow-x, 0px) var(--shadow-y, 6px) var(--shadow-blur, 10px) var(--color-shadow, rgba(0, 0, 0, 0.25));
 }
 
 .block-cookie-consent__panel {
@@ -159,7 +159,7 @@
 }
 
 .block-cookie-consent__category + .block-cookie-consent__category {
-  border-block-start: 1px solid var(--color-border-secondary);
+  border-block-start: var(--border-width, 1px) solid var(--color-border-secondary);
 }
 
 /* The name at the start and the switch at the end, the whole row its label. */

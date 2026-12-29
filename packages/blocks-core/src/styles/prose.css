@@ -223,7 +223,6 @@
 
 .block-prose > :where(blockquote) {
   padding-inline-start: var(--spacing-space-05);
-  /* There is no border-width token family. */
   border-inline-start: 3px solid var(--color-border-primary);
   color: var(--color-content-secondary);
 }
@@ -256,9 +255,8 @@
 
 .block-prose > :where(hr) {
   block-size: 0;
-  /* A 1px hairline: there is no border-width token family. */
   border: 0;
-  border-block-start: 1px solid var(--color-border-primary);
+  border-block-start: var(--border-width, 1px) solid var(--color-border-primary);
 }
 
 /* ─── tables and figures ───────────────────────────────────────────────── */
@@ -275,7 +273,7 @@
 /* The first and last columns line up with the text above and below. */
 .block-prose > :where(table) :where(th, td) {
   padding: var(--spacing-space-02) var(--spacing-space-03);
-  border-block-end: 1px solid var(--color-border-primary);
+  border-block-end: var(--border-width, 1px) solid var(--color-border-primary);
   text-align: start;
   vertical-align: top;
 }

@@ -20,8 +20,8 @@
   background-color: var(--color-interactive-ui-default);
   /* Dashed says "drop here" in a way a solid rule does not; 1px is the hairline
      the rest of the package uses. */
-  border: 1px dashed var(--color-border-data-entry);
-  border-radius: var(--radius-interactive);
+  border: var(--border-width) dashed var(--color-border-data-entry);
+  border-radius: var(--radius-popup, var(--radius-interactive));
   text-align: center;
   cursor: pointer;
   transition:
@@ -110,7 +110,7 @@
   gap: var(--spacing-space-02);
   padding: var(--spacing-space-02);
   background-color: var(--color-surface-secondary);
-  border-radius: var(--radius-interactive);
+  border-radius: var(--radius-popup, var(--radius-interactive));
 }
 
 .file-upload__item-preview {

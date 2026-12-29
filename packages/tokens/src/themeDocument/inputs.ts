@@ -25,6 +25,9 @@ import {
   type TokenCategory,
 } from "./model.js";
 
+/** Colours chosen by hand, per colour scheme: a token's CSS name → a "family.step" reference or a CSS colour. */
+export type ColorOverrides = Partial<Record<"light" | "dark", Record<string, string>>>;
+
 /** Every builder input a mode can override, flat, as the builder's store names them. */
 export interface BuilderInputs {
   brandMode?: "family" | "custom";
@@ -55,6 +58,22 @@ export interface BuilderInputs {
   lineHeightMode?: "system" | "custom";
   radiusBase?: number;
   spacingBaseUnit?: number;
+  // The advanced settings. Absent means the default in `ADVANCED_DEFAULTS`,
+  // which is what every theme written before they existed looks like.
+  /** Semantic colours picked by hand instead of derived. */
+  colorOverrides?: ColorOverrides;
+  /** How round buttons, fields, checkboxes and tags are. */
+  controlShape?: "square" | "rounded" | "pill";
+  /** How tall buttons and fields are, and how wide their padding is. */
+  controlSize?: "compact" | "default" | "comfortable";
+  /** The corners of menus, popovers and text areas, in px; `auto` goes with the control shape. */
+  popupRadius?: "auto" | number;
+  /** Every hairline border, in px. */
+  borderWidth?: number;
+  /** The shadow under raised surfaces, in px. Its colour is the `--color-shadow` override. */
+  shadowX?: number;
+  shadowY?: number;
+  shadowBlur?: number;
 }
 
 export type BuilderInputKey = keyof BuilderInputs;
@@ -88,7 +107,30 @@ export const INPUT_CATEGORIES: Record<BuilderInputKey, readonly TokenCategory[]>
   lineHeightMode: ["type", "component"],
   radiusBase: ["border-radius", "component"],
   spacingBaseUnit: ["spacing", "component"],
+  colorOverrides: ["color"],
+  controlShape: ["component"],
+  controlSize: ["component"],
+  popupRadius: ["component"],
+  borderWidth: ["component"],
+  shadowX: ["component"],
+  shadowY: ["component"],
+  shadowBlur: ["component"],
 };
+
+/** The advanced settings, as a theme that doesn't record them has them. */
+export const ADVANCED_DEFAULTS = {
+  colorOverrides: {} as ColorOverrides,
+  controlShape: "rounded",
+  controlSize: "default",
+  popupRadius: "auto",
+  borderWidth: 1,
+  shadowX: 0,
+  shadowY: 6,
+  shadowBlur: 10,
+} as const satisfies BuilderInputs;
+
+export type AdvancedInputKey = keyof typeof ADVANCED_DEFAULTS;
+export const ADVANCED_INPUT_KEYS = Object.keys(ADVANCED_DEFAULTS) as AdvancedInputKey[];
 
 export const BUILDER_INPUT_KEYS = Object.keys(INPUT_CATEGORIES) as BuilderInputKey[];
 
@@ -159,6 +201,49 @@ function stripUndefined<T extends object>(o: T): T {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
 }
 
+/** `{ light: { "--color-…": value } }`, as far as `v` is one; undefined when it holds nothing. */
+function readColorOverrides(v: unknown): ColorOverrides | undefined {
+  if (!isGroup(v)) return undefined;
+  const out: ColorOverrides = {};
+  for (const scheme of ["light", "dark"] as const) {
+    const group = v[scheme];
+    if (!isGroup(group)) continue;
+    const entries = Object.entries(group).filter(
+      (e): e is [string, string] => e[0].startsWith("--color-") && typeof e[1] === "string",
+    );
+    if (entries.length) out[scheme] = Object.fromEntries(entries);
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** The advanced settings a builder extension records. */
+export function readAdvancedInputs(ext: Group): Pick<BuilderInputs, AdvancedInputKey> {
+  const advanced = isGroup(ext.advanced) ? ext.advanced : {};
+  const oneOf = <T extends string>(v: unknown, options: readonly T[]): T | undefined =>
+    options.includes(v as T) ? (v as T) : undefined;
+  return stripUndefined({
+    colorOverrides: readColorOverrides(advanced.colorOverrides),
+    controlShape: oneOf(advanced.controlShape, ["square", "rounded", "pill"] as const),
+    controlSize: oneOf(advanced.controlSize, ["compact", "default", "comfortable"] as const),
+    popupRadius: num(advanced.popupRadius) ?? oneOf(advanced.popupRadius, ["auto"] as const),
+    borderWidth: num(advanced.borderWidth),
+    shadowX: num(advanced.shadowX),
+    shadowY: num(advanced.shadowY),
+    shadowBlur: num(advanced.shadowBlur),
+  });
+}
+
+/**
+ * The advanced settings that aren't the default, for a builder extension: a
+ * theme that uses none has no `advanced` key, so its file stays as it was.
+ */
+export function advancedExtension(inputs: BuilderInputs): Group | undefined {
+  const changed = ADVANCED_INPUT_KEYS.filter(
+    (k) => inputs[k] !== undefined && !same(inputs[k], ADVANCED_DEFAULTS[k]),
+  );
+  return changed.length ? Object.fromEntries(changed.map((k) => [k, inputs[k]])) : undefined;
+}
+
 const WEIGHT_ROLES = ["default", "emphasis", "strong", "heavy"] as const;
 
 /** `type.weight.<role>-*` → `{ default, emphasis, strong, heavy }`, as far as the tree has them. */
@@ -220,6 +305,7 @@ export function readBaseInputs(ext: Group, defaultType: unknown): BuilderInputs 
     lineHeightMode: oneOf(lineHeight.mode, ["system", "custom"] as const),
     radiusBase: isGroup(ext.radius) ? num(ext.radius.base) : undefined,
     spacingBaseUnit: isGroup(ext.spacing) ? num(ext.spacing.baseUnit) : undefined,
+    ...readAdvancedInputs(ext),
   });
 }
 
@@ -262,6 +348,9 @@ export function writeBaseInputs(ext: Group, inputs: BuilderInputs): Group {
   });
   out.radius = stripUndefined({ base: inputs.radiusBase });
   out.spacing = stripUndefined({ baseUnit: inputs.spacingBaseUnit });
+  const advanced = advancedExtension(inputs);
+  if (advanced) out.advanced = advanced;
+  else delete out.advanced;
   const fonts: Group = isGroup(ext.fonts) ? { ...ext.fonts } : { provider: "google" };
   const role = (r: "heading" | "body") => {
     const prev = isGroup(fonts[r]) ? (fonts[r] as Group) : {};
@@ -281,12 +370,17 @@ export function writeBaseInputs(ext: Group, inputs: BuilderInputs): Group {
 
 const normalize = (weights: number[]): number[] => [...new Set(weights)].sort((a, b) => a - b);
 
-/** The inputs of `next` that differ from `base`, by value. */
+/**
+ * The inputs of `next` that differ from `base`, by value. An advanced setting
+ * `next` leaves out is its default, so it differs from a base that changed it.
+ */
 export function diffInputs(next: BuilderInputs, base: BuilderInputs): BuilderInputs {
   const out: Record<string, unknown> = {};
+  const defaults: BuilderInputs = ADVANCED_DEFAULTS;
   for (const key of BUILDER_INPUT_KEYS) {
-    if (next[key] === undefined) continue;
-    if (JSON.stringify(next[key]) !== JSON.stringify(base[key])) out[key] = next[key];
+    const value = next[key] ?? defaults[key];
+    if (value === undefined) continue;
+    if (!same(value, base[key] ?? defaults[key])) out[key] = value;
   }
   return out as BuilderInputs;
 }
@@ -364,7 +458,10 @@ export function rebaseModes(
             overrides[key] = mine[key];
             continue;
           }
-          const value = key in mine ? mine[key] : previous[key];
+          const value =
+            key in mine
+              ? mine[key]
+              : (previous[key] ?? (ADVANCED_DEFAULTS as BuilderInputs)[key]);
           if (!same(value, next[key])) overrides[key] = value;
         }
         return withOverrides(mode, overrides);

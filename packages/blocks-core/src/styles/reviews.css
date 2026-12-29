@@ -176,12 +176,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-end: 1px solid var(--color-border-primary);
+  border-block-end: var(--border-width, 1px) solid var(--color-border-primary);
 }
 
 .block-review {
   padding-block: var(--spacing-space-06);
-  border-block-start: 1px solid var(--color-border-primary);
+  border-block-start: var(--border-width, 1px) solid var(--color-border-primary);
 }
 
 .block-review__article {

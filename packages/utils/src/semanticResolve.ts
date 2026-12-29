@@ -11,7 +11,7 @@
  */
 
 import { semanticColorMap } from "./semanticColorMap.js";
-import { getAuthoredFamily, BRAND_FAMILY_NAMES, CORE_STEPS } from "./coreColors.js";
+import { getAuthoredFamily, BRAND_FAMILY_NAMES, CORE_FAMILY_NAMES, CORE_STEPS } from "./coreColors.js";
 import { getCoreFamily } from "./families.js";
 import {
   CHART_BRAND_SHADES,
@@ -82,6 +82,12 @@ function withAlpha(value: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+/** Whether `cssVar` was given a colour of its own, rather than a ramp step. */
+function isLiteralOverride(cssVar: string, opts: ResolveOptions): boolean {
+  const value = opts.overrides?.[cssVar];
+  return value !== undefined && normalizeLiteral(value) !== undefined;
+}
+
 function offsetStep(step: string, delta: number): string {
   const i = CORE_STEPS.indexOf(step);
   if (i < 0) return step;
@@ -115,6 +121,15 @@ export interface ResolveOptions {
    * high-contrast pass stays on WCAG ratios.
    */
   contrastStandard?: ContrastStandard;
+  /**
+   * Colours chosen by hand, by token: a "family.step" reference (`brand` and
+   * `grey` follow the theme's own ramps) or a hex, `rgb()` or `rgba()` value.
+   * What the resolver derives by contrast is derived around them (the button
+   * label for a new primary fill), and never replaces one at standard contrast.
+   * High contrast may still walk a reference on to its floor. A token the map
+   * doesn't have, or a value that isn't a colour, is ignored.
+   */
+  overrides?: Readonly<Record<string, string>>;
 }
 
 /** The ramp a "family.step" reference walks: the chosen brand or neutral, else its core family. */
@@ -136,6 +151,53 @@ function resolveRef(ref: string, opts: ResolveOptions, cssVar: string): string {
   // Emitting the ref itself would write "grey.2400" into CSS as an invalid value.
   if (!hex) throw missingStep(ref, family!, ramp, cssVar);
   return hex;
+}
+
+/**
+ * A colour as this module writes one: `#rrggbb` when it is opaque, so every
+ * contrast sum here can read it, else `rgba()`. Undefined for anything that
+ * isn't a hex, `rgb()` or `rgba()` value.
+ */
+function normalizeLiteral(value: string): string | undefined {
+  const v = value.trim().toLowerCase();
+  let channels: number[] | undefined;
+  if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(v)) {
+    const h = v.length === 4 ? [...v.slice(1)].map((c) => c + c).join("") : v.slice(1);
+    channels = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+    channels.push(h.length === 8 ? Math.round((parseInt(h.slice(6), 16) / 255) * 1000) / 1000 : 1);
+  } else {
+    const parts = /^rgba?\(([\d\s.,/]+)\)$/.exec(v)?.[1]?.split(/[\s,/]+/).filter(Boolean).map(Number);
+    if (parts?.length === 3) channels = [...parts, 1];
+    else if (parts?.length === 4) channels = parts;
+  }
+  if (!channels || channels.some((c, i) => !(c >= 0 && c <= (i < 3 ? 255 : 1)))) return undefined;
+  const [r, g, b, a] = channels as [number, number, number, number];
+  if (a < 1) return `rgba(${[r, g, b].map(Math.round).join(", ")}, ${a})`;
+  return `#${[r, g, b].map((c) => Math.round(c).toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** The overrides that name a token of the map and hold a colour it can take. */
+function usableOverrides(
+  refs: Record<string, string>,
+  opts: ResolveOptions,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [cssVar, value] of Object.entries(opts.overrides ?? {})) {
+    if (!(cssVar in refs)) continue;
+    const m = FAMILY_REF.exec(value);
+    if (m) {
+      const [, family, step] = m;
+      const known =
+        family === "brand" || family === "grey" || CORE_FAMILY_NAMES.includes(family!);
+      if (known && rampFor(family!, opts)[step!]?.hex) out[cssVar] = value;
+      continue;
+    }
+    const literal = normalizeLiteral(value);
+    // Everything else is read against the surfaces, so those stay opaque.
+    const bed = (SURFACE_BEDS as readonly string[]).includes(cssVar);
+    if (literal && !(bed && literal.startsWith("rgba"))) out[cssVar] = literal;
+  }
+  return out;
 }
 
 function missingStep(ref: string, family: string, ramp: ColorRamp, cssVar: string): Error {
@@ -288,6 +350,11 @@ function effectiveRefs(mode: "light" | "dark", opts: ResolveOptions): Record<str
     set("--color-interactive-primary-active", offsetStep(s, -1));
   }
 
+  // Colours chosen by hand go in before anything is derived, so the roles below
+  // are chosen around them, and again at the end, so none of those replaces one.
+  const overrides = usableOverrides(refs, opts);
+  Object.assign(refs, overrides);
+
   // Filled-button label: whichever of near-white / near-black reads on the
   // resting fill (white preferred), then any other fill state that fails with
   // that label walks away from it — darker under a light label, lighter under
@@ -327,6 +394,15 @@ function effectiveRefs(mode: "light" | "dark", opts: ResolveOptions): Record<str
       refs[cssVar] = `brand.${next}`;
       used.add(next);
     }
+  } else if (!refs["--color-interactive-primary-default"]!.startsWith("rgba")) {
+    // A resting fill chosen off the brand ramp has no step to walk, but its
+    // label still has to read on it.
+    refs["--color-interactive-contents"] = pickPrimaryLabel(
+      hex("--color-interactive-primary-default"),
+      opts.neutralRamp,
+      standard,
+      target,
+    ).ref;
   }
 
   // Link text (the outline button's resting label and border) must read at
@@ -371,6 +447,7 @@ function effectiveRefs(mode: "light" | "dark", opts: ResolveOptions): Record<str
 
   applyChartColors(refs, mode, opts);
 
+  Object.assign(refs, overrides);
   if (high) raiseContrast(refs, mode, opts);
   return refs;
 }
@@ -575,8 +652,10 @@ export function resolveSemanticColors(
   // Bare brand token — the brand primary color (tracks the chosen primary shade).
   out["--brand"] = out["--color-interactive-primary-default"]!;
 
-  // Re-apply the alpha the map leaves out for translucent overlay tokens.
+  // Re-apply the alpha the map leaves out for translucent overlay tokens. A
+  // literal chosen by hand carries its own.
   for (const [cssVar, alpha] of Object.entries(TOKEN_ALPHA)) {
+    if (isLiteralOverride(cssVar, opts)) continue;
     const v = out[cssVar];
     if (v) out[cssVar] = withAlpha(v, alpha);
   }
@@ -642,7 +721,7 @@ export function resolveSemanticRefs(
   // emit the resolved color as a raw rgba() literal (matches resolveSemanticColors).
   for (const [cssVar, alpha] of Object.entries(TOKEN_ALPHA)) {
     const cur = out[cssVar];
-    if (!cur) continue;
+    if (!cur || isLiteralOverride(cssVar, opts)) continue;
     const base = cur.kind === "alias" ? cur.hex : cur.value;
     out[cssVar] = { kind: "raw", value: withAlpha(base, alpha) };
   }

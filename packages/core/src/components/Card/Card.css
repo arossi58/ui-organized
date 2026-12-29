@@ -16,14 +16,12 @@
 /* Figma card surface: primary surface behind a 1px `border-primary` hairline. */
 .card--default {
   background-color: var(--color-surface-primary);
-  border: 1px solid var(--color-border-primary);
+  border: var(--border-width) solid var(--color-border-primary);
 }
 
 .card--elevated {
   background-color: var(--color-surface-primary);
-  box-shadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.3),
-    0 2px 4px -2px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--color-shadow);
 }
 
 /* ─── Padding (Figma size axis: inset + gap scale together) ────────────────── */
@@ -54,10 +52,10 @@
 
 .card__header {
   padding-bottom: var(--spacing-space-03);
-  border-bottom: 1px solid var(--color-border-secondary);
+  border-bottom: var(--border-width) solid var(--color-border-secondary);
 }
 
 .card__footer {
   padding-top: var(--spacing-space-03);
-  border-top: 1px solid var(--color-border-secondary);
+  border-top: var(--border-width) solid var(--color-border-secondary);
 }

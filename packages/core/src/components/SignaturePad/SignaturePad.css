@@ -31,9 +31,8 @@
   width: 100%;
   height: var(--signature-pad-height);
   background-color: var(--color-surface-secondary);
-  /* 1px hairline — there is no border-width token family. */
-  border: 1px solid var(--color-border-data-entry);
-  border-radius: var(--radius-interactive);
+  border: var(--border-width) solid var(--color-border-data-entry);
+  border-radius: var(--radius-popup, var(--radius-interactive));
   overflow: hidden;
   touch-action: none;
   cursor: crosshair;
@@ -94,7 +93,7 @@
   /* The primary border color, not the secondary one a divider would use: this
      rule is an instruction about where to sign, so it has to be legible on the
      pad's own surface rather than receding into it. */
-  border-bottom: 1px solid var(--color-border-primary);
+  border-bottom: var(--border-width) solid var(--color-border-primary);
   pointer-events: none;
 }
 

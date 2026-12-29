@@ -30,9 +30,8 @@
   padding: var(--spacing-space-02);
 }
 
-/* 1px hairline — there is no border-width token family. */
 .item--outline {
-  border: 1px solid var(--color-border-primary);
+  border: var(--border-width) solid var(--color-border-primary);
 }
 
 .item--muted {
@@ -142,14 +141,14 @@
 }
 
 .item-group--divided > .item + .item {
-  border-block-start: 1px solid var(--color-border-secondary);
+  border-block-start: var(--border-width) solid var(--color-border-secondary);
 }
 
 /* The group is the frame, so its rows drop their own. The corners clip the
    first and last rows' hover. */
 .item-group--outline {
   overflow: hidden;
-  border: 1px solid var(--color-border-primary);
+  border: var(--border-width) solid var(--color-border-primary);
   border-radius: var(--border-radius-05);
 }
 

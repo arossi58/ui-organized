@@ -29,9 +29,8 @@
    flush in whatever surface hosts it. */
 .listbox--bordered .listbox__content {
   background-color: var(--color-surface-primary);
-  /* 1px hairline — there is no border-width token family. */
-  border: 1px solid var(--color-border-data-entry);
-  border-radius: var(--radius-interactive);
+  border: var(--border-width) solid var(--color-border-data-entry);
+  border-radius: var(--radius-popup, var(--radius-interactive));
   padding: var(--spacing-space-01);
 }
 

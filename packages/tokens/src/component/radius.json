@@ -1,6 +1,7 @@
 {
   "radius": {
     "interactive": { "$type": "dimension", "$value": "{border-radius.04}" },
+    "popup":       { "$type": "dimension", "$value": "{radius.interactive}" },
     "checkbox":    { "$type": "dimension", "$value": "{border-radius.02}" },
     "status":      { "$type": "dimension", "$value": "{border-radius.full}" }
   }

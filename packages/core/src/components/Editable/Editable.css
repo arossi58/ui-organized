@@ -20,8 +20,7 @@
   min-width: 0;
   height: var(--control-height-md);
   padding: var(--Button-Medium-vertical) var(--Button-Medium-horizontal);
-  /* 1px hairline — there is no border-width token family. */
-  border: 1px solid transparent;
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-interactive);
   font-family: var(--type-font-body);
   font-size: var(--type-size-body-large);

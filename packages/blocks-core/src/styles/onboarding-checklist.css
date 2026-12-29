@@ -165,7 +165,7 @@
 .block-onboarding-checklist__task {
   min-inline-size: 0;
   padding-block: var(--spacing-space-03);
-  border-block-start: 1px solid var(--color-border-secondary);
+  border-block-start: var(--border-width, 1px) solid var(--color-border-secondary);
 }
 
 .block-onboarding-checklist__task:last-child {
@@ -250,7 +250,7 @@
   align-items: center;
   gap: var(--spacing-space-02) var(--spacing-space-04);
   padding-block-start: var(--spacing-space-04);
-  border-block-start: 1px solid var(--color-border-secondary);
+  border-block-start: var(--border-width, 1px) solid var(--color-border-secondary);
   color: var(--color-content-secondary);
 }
 

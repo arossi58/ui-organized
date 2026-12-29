@@ -148,7 +148,7 @@
 
 .block-banner--bar.block-banner--tone-default,
 .block-banner--bar.block-banner--tone-none {
-  border-block-end: 1px solid var(--color-border-secondary);
+  border-block-end: var(--border-width, 1px) solid var(--color-border-secondary);
 }
 
 /* The gutter a Container has: 20px, and 32px once the strip is 45rem wide. */
@@ -164,12 +164,12 @@
 
 .block-banner--floating {
   border-radius: var(--border-radius-05);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+  box-shadow: var(--shadow-x, 0px) var(--shadow-y, 6px) var(--shadow-blur, 10px) var(--color-shadow, rgba(0, 0, 0, 0.25));
 }
 
 .block-banner--floating.block-banner--tone-default,
 .block-banner--floating.block-banner--tone-none {
-  border: 1px solid var(--color-border-secondary);
+  border: var(--border-width, 1px) solid var(--color-border-secondary);
 }
 
 .block-banner--floating > .block-banner__panel {
@@ -188,7 +188,7 @@
 
 .block-banner--card.block-banner--tone-default > .block-banner__panel,
 .block-banner--card.block-banner--tone-none > .block-banner__panel {
-  border: 1px solid var(--color-border-secondary);
+  border: var(--border-width, 1px) solid var(--color-border-secondary);
 }
 
 .block-banner--card .block-banner__content {

@@ -98,8 +98,7 @@
   margin: 0;
   padding: max(var(--spacing-space-02), calc(var(--bubble-radius) * 0.3))
     max(var(--spacing-space-03), calc(var(--bubble-radius) * 0.3));
-  /* 1px hairline — there is no border-width token family. */
-  border: 1px solid transparent;
+  border: var(--border-width) solid transparent;
   border-radius: var(--bubble-radius);
   overflow-wrap: anywhere;
 }

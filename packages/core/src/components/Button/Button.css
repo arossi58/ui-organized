@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--spacing-space-01);
-  border: 1px solid transparent;
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-interactive);
   cursor: pointer;
   text-decoration: none;

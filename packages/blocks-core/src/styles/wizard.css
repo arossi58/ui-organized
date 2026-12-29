@@ -152,7 +152,7 @@
   justify-content: space-between;
   gap: var(--spacing-space-04);
   padding-block-start: var(--spacing-space-06);
-  border-block-start: 1px solid var(--color-border-secondary);
+  border-block-start: var(--border-width, 1px) solid var(--color-border-secondary);
 }
 
 .block-wizard__extra {
@@ -219,7 +219,7 @@
 
   .block-wizard--sidebar .steps__separator {
     flex: none;
-    width: 1px;
+    width: var(--border-width, 1px);
     min-width: 0;
     height: var(--spacing-space-05);
     margin-inline-start: calc(var(--spacing-space-06) / 2 + var(--spacing-space-01));

@@ -222,7 +222,7 @@
   box-sizing: border-box;
   inline-size: calc(var(--spacing-space-06) * 2);
   block-size: var(--spacing-space-08);
-  border: 1px solid var(--color-border-primary);
+  border: var(--border-width, 1px) solid var(--color-border-primary);
   border-radius: var(--border-radius-02);
   background-color: var(--color-surface-secondary);
   color: var(--color-content-secondary);

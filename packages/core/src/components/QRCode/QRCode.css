@@ -39,9 +39,8 @@
 /* The framed variant puts the code on a card, for placing it over a photo or a
    colored band where the bare pattern would lose its quiet zone. */
 .qr-code--framed .qr-code__frame {
-  /* 1px hairline — there is no border-width token family. */
-  border: 1px solid var(--color-border-secondary);
-  border-radius: var(--radius-interactive);
+  border: var(--border-width) solid var(--color-border-secondary);
+  border-radius: var(--radius-popup, var(--radius-interactive));
   padding: var(--spacing-space-03);
 }
 

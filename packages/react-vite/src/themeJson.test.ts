@@ -122,7 +122,14 @@ describe("themeJsonToCss", () => {
     // optional, so a theme exported earlier keeps building, and the solid
     // caution Tag falls back to the caution colour it always drew.
     const t = theme();
-    for (const mode of ["light", "dark"]) delete t.color[mode].status["caution-solid"];
+    for (const mode of ["light", "dark"]) {
+      delete t.color[mode].status["caution-solid"];
+      delete t.color[mode].shadow;
+    }
+    // Nor the border width, popup radius and shadow, new in 6.5.0.
+    delete t.component.radius.popup;
+    delete t.component.border;
+    delete t.component.shadow;
     const declared = new Set(declarations(themeJsonToCss(t)).map(([k]) => k));
     expect(contract.tokens.filter((name) => !declared.has(name))).toEqual([]);
     expect(declared.has("--color-status-caution-solid")).toBe(false);

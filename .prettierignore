@@ -22,6 +22,8 @@ apps/storybook/a11y/known-violations.json
 apps/marketing/public/roadmap.json
 # A Theme Builder export kept as the builder writes it (JSON.stringify's shape).
 tooling/figma-plugin/test/fixtures/
+tooling/figma-plugin/src/presets.json
+packages/cli/themes/
 
 # Generated report, not source
 FIGMA-PARITY.html

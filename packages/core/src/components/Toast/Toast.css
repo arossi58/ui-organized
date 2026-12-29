@@ -23,9 +23,9 @@
   background-color: var(--color-surface-primary);
   /* Figma: 2px full border in the status color (see status accents below). */
   border: 2px solid var(--color-border-secondary);
-  border-radius: var(--radius-interactive);
+  border-radius: var(--radius-popup, var(--radius-interactive));
   /* Figma shadow-medium. */
-  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.25);
+  box-shadow: calc(var(--shadow-x) * 2 / 3) calc(var(--shadow-y) * 2 / 3) calc(var(--shadow-blur) * 0.8) var(--color-shadow);
   color: var(--color-content-primary);
   transition:
     opacity 200ms ease,
@@ -81,7 +81,7 @@
   align-self: flex-start;
   padding: var(--spacing-space-005) var(--spacing-space-02);
   background: none;
-  border: 1px solid var(--color-border-primary);
+  border: var(--border-width) solid var(--color-border-primary);
   border-radius: var(--radius-checkbox);
   color: var(--color-content-primary);
   cursor: pointer;

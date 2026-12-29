@@ -79,6 +79,7 @@
   --color-surface-overlay-secondary: rgba(2, 2, 2, 0.1);
   --color-surface-overlay-tertiary: rgba(2, 2, 2, 0.14);
   --color-surface-curtain: rgba(0, 0, 0, 0.8);
+  --color-shadow: rgba(0, 0, 0, 0.25);
   --brand: #00726b;
   --type-font-heading: 'Oswald', sans-serif;
   --type-font-body: 'Inter', sans-serif;
@@ -143,6 +144,7 @@
   --radius-interactive: 12px;
   --radius-checkbox: 6px;
   --radius-status: 9999px;
+  --radius-popup: 12px;
   --Button-Small-horizontal: 8px;
   --Button-Small-vertical: 2px;
   --Button-Medium-horizontal: 12px;
@@ -153,6 +155,10 @@
   --control-height-sm: 28px;
   --control-height-md: 32px;
   --control-height-lg: 40px;
+  --border-width: 1px;
+  --shadow-x: 0px;
+  --shadow-y: 6px;
+  --shadow-blur: 10px;
   --dimension-01: 40px;
   --dimension-02: 80px;
   --dimension-03: 120px;
@@ -247,6 +253,7 @@
     --color-surface-overlay-secondary: rgba(234, 248, 255, 0.1);
     --color-surface-overlay-tertiary: rgba(234, 248, 255, 0.14);
     --color-surface-curtain: rgba(0, 0, 0, 0.8);
+    --color-shadow: rgba(0, 0, 0, 0.25);
     --brand: #00726b;
   }
 }
@@ -326,6 +333,7 @@
   --color-surface-overlay-secondary: rgba(2, 2, 2, 0.1);
   --color-surface-overlay-tertiary: rgba(2, 2, 2, 0.14);
   --color-surface-curtain: rgba(0, 0, 0, 0.8);
+  --color-shadow: rgba(0, 0, 0, 0.25);
   --brand: #00726b;
 }
 
@@ -404,6 +412,7 @@
   --color-surface-overlay-secondary: rgba(234, 248, 255, 0.1);
   --color-surface-overlay-tertiary: rgba(234, 248, 255, 0.14);
   --color-surface-curtain: rgba(0, 0, 0, 0.8);
+  --color-shadow: rgba(0, 0, 0, 0.25);
   --brand: #00726b;
 }
 
@@ -482,6 +491,7 @@
   --color-surface-overlay-secondary: rgba(2, 2, 2, 0.1);
   --color-surface-overlay-tertiary: rgba(2, 2, 2, 0.14);
   --color-surface-curtain: rgba(0, 0, 0, 0.8);
+  --color-shadow: rgba(0, 0, 0, 0.25);
   --brand: #00726b;
 }
 
@@ -560,6 +570,7 @@
   --color-surface-overlay-secondary: rgba(234, 248, 255, 0.1);
   --color-surface-overlay-tertiary: rgba(234, 248, 255, 0.14);
   --color-surface-curtain: rgba(0, 0, 0, 0.8);
+  --color-shadow: rgba(0, 0, 0, 0.25);
   --brand: #00726b;
 }
 
@@ -639,6 +650,7 @@
     --color-surface-overlay-secondary: rgba(2, 2, 2, 0.1);
     --color-surface-overlay-tertiary: rgba(2, 2, 2, 0.14);
     --color-surface-curtain: rgba(0, 0, 0, 0.8);
+    --color-shadow: rgba(0, 0, 0, 0.25);
     --brand: #00726b;
   }
 }

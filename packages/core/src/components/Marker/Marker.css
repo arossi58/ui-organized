@@ -47,8 +47,7 @@
 
 .marker--border > .marker__content {
   padding: var(--spacing-space-01) var(--spacing-space-03);
-  /* 1px hairline — there is no border-width token family. */
-  border: 1px solid var(--color-border-primary);
+  border: var(--border-width) solid var(--color-border-primary);
   border-radius: var(--border-radius-full);
 }
 
@@ -56,7 +55,7 @@
 .marker--separator::after {
   content: "";
   flex: 1 1 0;
-  height: 1px;
+  height: var(--border-width);
   background-color: var(--color-surface-overlay-tertiary);
 }
 

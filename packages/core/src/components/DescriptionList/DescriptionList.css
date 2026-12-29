@@ -77,9 +77,8 @@
   padding-block: var(--spacing-space-02);
 }
 
-/* 1px hairline — there is no border-width token family. */
 .description-list--divided > .description-list__item + .description-list__item {
-  border-block-start: 1px solid var(--color-border-secondary);
+  border-block-start: var(--border-width) solid var(--color-border-secondary);
 }
 
 /* Stacked: one column, the details straight under their term. */

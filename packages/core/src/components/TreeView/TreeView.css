@@ -27,9 +27,8 @@
 
 .tree-view--bordered .tree-view__tree {
   background-color: var(--color-surface-primary);
-  /* 1px hairline — there is no border-width token family. */
-  border: 1px solid var(--color-border-data-entry);
-  border-radius: var(--radius-interactive);
+  border: var(--border-width) solid var(--color-border-data-entry);
+  border-radius: var(--radius-popup, var(--radius-interactive));
   padding: var(--spacing-space-01);
 }
 
@@ -151,6 +150,6 @@
   position: absolute;
   inset-block: 0;
   inset-inline-start: calc(var(--spacing-space-04) + var(--depth, 0) * var(--spacing-space-04));
-  width: 1px;
+  width: var(--border-width);
   background-color: var(--color-border-secondary);
 }

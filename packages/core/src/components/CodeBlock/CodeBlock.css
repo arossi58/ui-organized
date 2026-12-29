@@ -57,8 +57,7 @@
   box-sizing: border-box;
   min-width: 0;
   overflow: hidden;
-  /* 1px hairline — there is no border-width token family. */
-  border: 1px solid var(--code-border);
+  border: var(--border-width) solid var(--code-border);
   border-radius: var(--border-radius-05);
   background-color: var(--code-background);
   color: var(--code-foreground);
@@ -78,7 +77,7 @@
   gap: var(--spacing-space-03);
   min-width: 0;
   padding: var(--spacing-space-02) var(--spacing-space-02) var(--spacing-space-02) var(--spacing-space-04);
-  border-block-end: 1px solid var(--code-divider);
+  border-block-end: var(--border-width) solid var(--code-divider);
 }
 
 .code-block__title {

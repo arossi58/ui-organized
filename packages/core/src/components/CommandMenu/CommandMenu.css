@@ -47,8 +47,7 @@
   align-items: center;
   gap: var(--spacing-space-02);
   padding-inline: var(--spacing-space-04);
-  /* 1px hairline — there is no border-width token family. */
-  border-block-end: 1px solid var(--color-border-secondary);
+  border-block-end: var(--border-width) solid var(--color-border-secondary);
   color: var(--color-content-tertiary);
 }
 

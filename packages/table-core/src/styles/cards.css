@@ -22,7 +22,7 @@
   gap: var(--spacing-space-02);
   padding: var(--spacing-space-03);
   background-color: var(--color-surface-primary);
-  border: 1px solid var(--color-border-primary);
+  border: var(--border-width, 1px) solid var(--color-border-primary);
   border-radius: var(--border-radius-05);
 }
 
@@ -184,7 +184,7 @@
 
 .data-table__sheet-filter + .data-table__sheet-filter {
   padding-top: var(--spacing-space-04);
-  border-top: 1px solid var(--color-border-secondary);
+  border-top: var(--border-width, 1px) solid var(--color-border-secondary);
 }
 
 .data-table__sheet-filter-value {
