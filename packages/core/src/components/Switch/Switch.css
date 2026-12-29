@@ -84,11 +84,14 @@
    CanvasText thumb, on is a Highlight track around a HighlightText one, and
    disabled trades both for GrayText. The edge is a border, since the focus ring
    is the track's outline; content-box keeps the thumb's geometry inside it
-   even under a page-wide border-box reset. */
+   even under a page-wide border-box reset, which is why it is `!important`:
+   the library's CSS is in a cascade layer (#225), so a reset outside any layer
+   would otherwise win. A layered `!important` outranks it. */
 
 @media (forced-colors: active) {
   .switch__track {
-    box-sizing: content-box;
+    /* stylelint-disable-next-line declaration-no-important */
+    box-sizing: content-box !important;
     border: 1px solid CanvasText;
   }
 
