@@ -1,0 +1,7 @@
+---
+"@ui-organized/agent": minor
+---
+
+A UI design agent you can add to any project. `npx @ui-organized/agent install` adds `ui-designer` and fourteen skills to Claude Code, or to Codex, Cursor, GitHub Copilot, Gemini CLI and others with `--target`. `--global` installs it for every project. It builds, reviews and fixes interfaces in code and Figma, on any theme and any design system, and knows UI Organized best.
+
+It comes with a scanner that reads the project's own tokens and theme modes. It finds hardcoded values, tokens that don't exist, controls without names and colour pairs that fail contrast, and suggests the right token. `look` opens the running page in the browser you have, and checks what only shows there: contrast over images, where Tab goes, what a screen reader hears, what doesn't fit, what a short window can't reach, what never appears or keeps moving with reduced motion on, and phone or email links that don't match their text. It can also mark what changed since earlier pictures. It has layout patterns for app frames, web screens, phone screens and larger windows, and guidance for scroll effects, GSAP and Motion, share previews, and working from a reference. For iOS and Android the agent follows Apple's Human Interface Guidelines and Material Design 3, and `guide` opens the current official page. `theme` turns a brand colour into a light and dark theme with every pair checked, or into a real UI Organized theme. `learn` finds the mistakes that keep coming back, and writes the rules you approve so later sessions avoid them.

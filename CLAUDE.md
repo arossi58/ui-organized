@@ -58,6 +58,11 @@ regenerates `graph.json`, `GRAPH_REPORT.md` and `graph.html` from it.
   charts: `charts-core` + `react-charts` `svelte-charts` `vue-charts` `angular-charts` (Unovis; see CHARTS.md),
   and the marketing blocks: `blocks-core` + `react-blocks` `svelte-blocks` `vue-blocks` `angular-blocks`
   (the ports have Section, Container and Grid so far; see BLOCKS.md).
+- `packages/agent` — the optional design agent (`npx @ui-organized/agent install`). `agent/` and `skills/` are
+  its text, `src/scan/` the dependency-free scanner it runs, `src/look/` its browser check, `src/guide/` the reader for Apple's and Material's
+  guideline pages (`pnpm --filter @ui-organized/agent guide:live` checks that every topic still opens; the network keeps it out of CI), `src/theme/` the Theme Builder's
+  store and exporters bundled from `apps/marketing`, `scripts/build-payload.ts` what ships. `test/content.test.ts`
+  holds the text to its size budget and checks every link, skill and rule it names; a new rule needs a case in `test/rules.test.ts`.
 - `apps/` — `storybook` (component workbench; hosts every quality gate), `marketing`
   (Vite + React Router docs site, **not** Next.js), `builder`, `token-manager`, `figma-plugin`.
 - `tooling/` — `code-connect` (Figma↔code manifest + MCP server), `parity` (cross-framework
@@ -90,7 +95,7 @@ pnpm check:ark-current               # the lockfile's Ark UI is the newest npm h
 pnpm local-registry                  # build + check:tarballs, publish all to a Verdaccio on 127.0.0.1 (never npm: ~/.npmrc is never read), serve until Ctrl+C for a test app to install from
 pnpm smoke:registry                  # local-registry --exec: npm create @ui-organized for every starter ± extras, then install, build, render (release.yml runs it before publishing)
 pnpm generate:theme-presets          # rewrite the pre-made themes in packages/cli/themes/ and the Figma plugin from the Theme Builder's (state/presets.ts); a marketing test fails while they differ
-pnpm smoke                           # release smoke, 29 suites: cli + mcp (packed tarballs), each library's icons, Svelte's and Vue's per-component CSS, the four tables + Get Started's Angular CLI app, the four libraries' charts twice (core and every chart), the four libraries' blocks, and the four starters (production builds)
+pnpm smoke                           # release smoke, 30 suites: cli + mcp + agent (packed tarballs), each library's icons, Svelte's and Vue's per-component CSS, the four tables + Get Started's Angular CLI app, the four libraries' charts twice (core and every chart), the four libraries' blocks, and the four starters (production builds)
 ```
 
 Lint, unit, a11y and interaction block — including the `:frameworks` pair, which

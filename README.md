@@ -25,6 +25,7 @@ Storybook, a theme builder, and a marketing site.
 | [`@ui-organized/react-vite`](packages/react-vite) | Vite plugin that builds a Theme Builder `theme.json` into your app's CSS |
 | [`@ui-organized/cli`](packages/cli) | `uiorg` — applies a theme bundle and checks it actually works; sets up AI agents |
 | [`@ui-organized/mcp`](packages/mcp) | MCP server giving AI agents each library's real components and tokens |
+| [`@ui-organized/agent`](packages/agent) | Optional UI design agent: builds, reviews and fixes interfaces in code and Figma, on any theme or design system |
 
 The `apps/*` (marketing, builder, storybook) and `tooling/*` workspaces are
 private and not published.
@@ -42,6 +43,8 @@ private and not published.
 - `npx @ui-organized/cli init` — give your coding agent the real components and
   tokens of your library (React, Svelte, Vue or Angular) through rules, specs and
   an MCP server. See [Use with AI](https://uiorganized.com/docs/use-with-ai).
+- `npm install -D @ui-organized/agent && npx @ui-organized/agent install` — add a design
+  agent that builds, reviews and fixes UI. See [its README](packages/agent).
 
 ## Develop
 
