@@ -11,6 +11,7 @@ import {
   ICONS_TS,
   THEME_CSS,
   THEME_JSON,
+  README_MD,
   parseIconsModule,
   type Bundle,
 } from "./bundle.js";
@@ -85,6 +86,13 @@ export function planApply(bundle: Bundle, project: Project, options: PlanOptions
   const json = bundle.files.get(THEME_JSON);
   if (json) writes.push(planWrite(join(dirname(themeCssPath), THEME_JSON), json));
 
+  // The export's README describes the theme it came with: its brand, its fonts.
+  // A project that keeps the whole bundle, as the starters do, gets the new one;
+  // a README anywhere else, or of the project's own, is left alone.
+  const readme = bundle.files.get(README_MD);
+  const readmePath = join(dirname(themeCssPath), README_MD);
+  if (readme && isExportReadme(readmePath)) writes.push(planWrite(readmePath, readme));
+
   return iconsTsPath ? { writes, themeCssPath, iconsTsPath } : { writes, themeCssPath };
 }
 
@@ -103,6 +111,15 @@ export function codeDirFor(project: Project, existingThemeCss: string | undefine
     if (existsSync(join(dir, FONTS_TS)) || existsSync(join(dir, ICONS_TS))) return dir;
   }
   return project.entry ? dirname(project.entry) : join(project.root, "src");
+}
+
+/** Is the file at `path` a README the Theme Builder wrote? Its second paragraph says so. */
+function isExportReadme(path: string): boolean {
+  try {
+    return readFileSync(path, "utf8").includes("Exported from the UI Organized Theme Builder.");
+  } catch {
+    return false;
+  }
 }
 
 /** Is `path` inside `dir`? False for an undefined path or a non-directory source. */

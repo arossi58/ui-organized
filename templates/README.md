@@ -8,8 +8,8 @@ them).
 
 The promise each starter makes, and what the files here are arranged to keep:
 **changing the theme touches `src/theme/` and nothing else.** Pasting a Theme
-Builder export over that folder, or running `npx uiorg theme <zip>`, restyles
-the whole app.
+Builder export over that folder, or running `npx uiorg theme <zip>` or
+`npx uiorg theme <name>`, restyles the whole app.
 
 ## How a starter is laid out
 
@@ -55,7 +55,7 @@ declare.
 
 | | |
 |---|---|
-| `node scripts/smoke-starters.mjs <framework>` (in `pnpm smoke`) | Builds each starter twice, as the repo has it and rendered with no extras, then reads the output and runs it in jsdom: the page is in step with `src/theme/`, every stylesheet arrives with the theme after the baseline, the fonts and mode reach the page, the icons draw, the mode switch works, and the extras appear only where kept. |
+| `node scripts/smoke-starters.mjs <framework>` (in `pnpm smoke`) | Builds each starter three times (as the repo has it, rendered with no extras, and on a pre-made theme), then reads the output and runs it in jsdom: the page is in step with `src/theme/`, every stylesheet arrives with the theme after the baseline, the fonts and mode reach the page, the icons draw, the mode switch works, and the extras appear only where kept. |
 | `packages/cli/test/template.test.ts` | Renders every starter with every choice of extras, and fails if anything still names a package or file that was left out, or keeps a marker. |
 | `apps/marketing/scripts/starter-theme.test.ts` | Each `src/theme/` equals the builder's default export. `pnpm generate:starter-theme` rewrites them; run `uiorg theme sync` in each starter afterwards. |
 | `apps/marketing/src/docs/pages/getStartedSnippets.test.ts` | Each entry, and Angular's `app.config.ts` and `angular.json` styles, is Get Started's snippet with only the starter's differences. |

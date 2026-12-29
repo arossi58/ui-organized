@@ -1,10 +1,12 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { findPreset, presetDir, presetNames, type ThemePreset } from "./presets.js";
 import { readZip, UnsupportedZipError } from "./zip.js";
 
 /**
  * A Theme Builder export, however it reached us — a `.zip` straight from the
- * browser's Downloads folder, or a directory someone already unzipped.
+ * browser's Downloads folder, a directory someone already unzipped, or one of
+ * the pre-made themes this package carries, by name.
  */
 
 export interface Bundle {
@@ -12,6 +14,8 @@ export interface Bundle {
   source: string;
   /** File name → text content. Binary entries are not expected in a theme bundle. */
   files: Map<string, string>;
+  /** The pre-made theme it is, when it was asked for by name. */
+  preset?: ThemePreset;
 }
 
 /** The stylesheet, the only genuinely required file. */
@@ -19,12 +23,23 @@ export const THEME_CSS = "theme.css";
 export const FONTS_TS = "fonts.ts";
 export const ICONS_TS = "icons.ts";
 export const THEME_JSON = "theme.json";
+export const README_MD = "README.md";
 
 export class BundleError extends Error {}
 
 export function loadBundle(source: string): Bundle {
+  const preset = findPreset(source);
+  if (preset) {
+    const dir = presetDir(preset);
+    return { source: dir, files: readDirectory(dir), preset };
+  }
+
   const stats = statSync(source, { throwIfNoEntry: false });
-  if (!stats) throw new BundleError(`No such file or directory: ${source}`);
+  if (!stats) {
+    // A bare word reads as a name, so say which there are.
+    const named = /^[\w-]+$/.test(source) ? `\nThe pre-made themes are ${presetNames()}.` : "";
+    throw new BundleError(`No such file or directory: ${source}${named}`);
+  }
 
   const files = stats.isDirectory() ? readDirectory(source) : readArchive(source);
 

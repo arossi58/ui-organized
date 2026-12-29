@@ -1,0 +1,32 @@
+[
+  {
+    "id": "default",
+    "name": "Default",
+    "description": "The look the library ships with"
+  },
+  {
+    "id": "soft",
+    "name": "Soft",
+    "description": "Pill controls and diffuse shadows"
+  },
+  {
+    "id": "sharp",
+    "name": "Sharp",
+    "description": "Square corners and tight shadows"
+  },
+  {
+    "id": "brutalist",
+    "name": "Brutalist",
+    "description": "Heavy borders and hard offset shadows"
+  },
+  {
+    "id": "compact",
+    "name": "Compact",
+    "description": "Shorter controls for dense screens"
+  },
+  {
+    "id": "ink",
+    "name": "Ink",
+    "description": "Black and white with serif headings"
+  }
+]

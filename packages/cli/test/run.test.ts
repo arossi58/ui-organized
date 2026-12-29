@@ -75,6 +75,6 @@ describe("argument handling", () => {
   it("asks for a bundle when the command is given without one", async () => {
     const io = capture();
     expect(await run(["theme"])).not.toBe(0);
-    expect(io.stderr()).toContain("Which bundle");
+    expect(io.stderr()).toContain("Which theme");
   });
 });

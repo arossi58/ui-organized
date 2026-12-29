@@ -28,6 +28,7 @@ import { ModeArgError, prepareTheme, type PreparedTheme } from "./modes.js";
 import { nextSteps } from "./next-steps.js";
 import { bold, dim, green, report, yellow } from "./output.js";
 import { markedPage } from "./page.js";
+import { presetLines, presetNames } from "./presets.js";
 import { display, FRAMEWORKS, inspectProject, LABELS, LIBRARIES, type Framework } from "./project.js";
 import { pageForTheme, runSync, SyncUsageError } from "./sync.js";
 
@@ -52,11 +53,13 @@ export {
  * one of those failed silently before this existed.
  */
 
-const USAGE = `uiorg — UI Organized command line
+const usage = () => `uiorg — UI Organized command line
 
 Usage
   uiorg create [dir]            A new app from a starter, UI Organized set up
   uiorg theme <bundle>          Apply a theme bundle (.zip, or an unzipped folder)
+  uiorg theme <name>            Apply a pre-made theme: ${presetNames()}
+  uiorg theme list              What each pre-made theme looks like
   uiorg theme <bundle> --check  Report only; write nothing
   uiorg theme merge <a> <b> [<c> …] --group <id>
                                 Merge themes into one, each a mode of a new group
@@ -90,11 +93,12 @@ Create options
   --framework <f> react, svelte, vue or angular. Asked for on a terminal
   --with <list>   Extras to include: table, charts, blocks. Asked for on a
                   terminal; otherwise none
-  --theme <bundle>
-                  Apply this theme bundle to the new app
+  --theme <theme> The theme to start with: a pre-made one by name, or a theme
+                  bundle. Asked for on a terminal; otherwise default
   --agents        Set up AI agents too (uiorg init)
   --no-install    Write the files only
-  -y, --yes       Ask nothing: my-app, and no extras unless --with says
+  -y, --yes       Ask nothing: my-app, the default theme and no
+                  extras, unless --theme and --with say
 
 Merge options
   --group <id>    The new group's id, which names its attribute: brand gives
@@ -110,6 +114,7 @@ Examples
   npm create @ui-organized@latest
   npx @ui-organized/cli create my-app --framework vue --with table
   npx @ui-organized/cli theme ~/Downloads/my-theme.zip
+  npx @ui-organized/cli theme soft
   npx @ui-organized/cli theme ./my-theme --dry-run
   npx @ui-organized/cli theme ~/Downloads/my-theme.zip --out src/theme
   npx @ui-organized/cli theme merge acme-theme.zip globex-theme.zip --group brand
@@ -164,11 +169,11 @@ export async function run(argv: string[]): Promise<number> {
   // indistinguishable from one working correctly — exactly what made the
   // symlink bug read as caller error for as long as it did.
   if (argv.length === 0) {
-    process.stderr.write(`${USAGE}\n`);
+    process.stderr.write(`${usage()}\n`);
     return 2;
   }
   if (argv[0] === "-h" || argv[0] === "--help") {
-    process.stdout.write(USAGE);
+    process.stdout.write(usage());
     return 0;
   }
   if (argv[0] === "-v" || argv[0] === "--version") {
@@ -188,6 +193,20 @@ export async function run(argv: string[]): Promise<number> {
   }
   if (command !== "theme") {
     return usageError(`Unknown command "${command}".`);
+  }
+
+  // As with sync: a bundle folder called list is the likelier meaning.
+  if (rest[0] === "list" && !existsSync("list")) {
+    if (rest.length > 1) return usageError(`Unexpected "${rest[1]}" after theme list.`);
+    process.stdout.write(
+      `\n${bold("Pre-made themes")}\n` +
+        presetLines(({ id }) => id)
+          .map((line) => `  ${line}\n`)
+          .join("") +
+        `\nApply one with uiorg theme <name>, or change it first in the Theme Builder:\n` +
+        `  https://uiorganized.com/tools/theme-builder\n\n`,
+    );
+    return 0;
   }
 
   if (rest[0] === "sync") {
@@ -235,7 +254,7 @@ export async function run(argv: string[]): Promise<number> {
   }
 
   if (!options.bundle) {
-    return usageError("Which bundle? Pass the zip you exported.");
+    return usageError(`Which theme? Pass the zip you exported, or a pre-made theme: ${presetNames()}.`);
   }
 
   return applyTheme(options);
@@ -404,7 +423,7 @@ async function applyTheme(options: Options): Promise<number> {
     ...checkIconAdapter(framework, icons),
   ];
 
-  process.stdout.write(`\n${bold("UI Organized")} — applying ${display(project, options.bundle!)}\n\n`);
+  process.stdout.write(`\n${bold("UI Organized")} — applying ${bundle.preset ? `the ${bundle.preset.name} theme` : display(project, options.bundle!)}\n\n`);
   report(findings);
 
   const blocking = findings.filter((f) => f.severity === "error");

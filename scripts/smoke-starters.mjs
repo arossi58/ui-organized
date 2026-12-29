@@ -20,10 +20,13 @@
  * - The icon set is registered and the provider reads `src/theme/icons.ts`, or
  *   every icon renders empty.
  *
- * So, for each starter, twice: once as the repo has it, with every extra on
- * (the superset CI builds), and once rendered the way `uiorg create` renders
- * it with none (into `templates/<framework>/.variants/minimal`, gitignored,
- * where Node's resolution walks up to the template's own node_modules):
+ * So, for each starter, three times: once as the repo has it, with every extra
+ * on (the superset CI builds); once rendered the way `uiorg create` renders it
+ * with none (into `templates/<framework>/.variants/minimal`, gitignored, where
+ * Node's resolution walks up to the template's own node_modules); and once with
+ * every extra and a pre-made theme (`uiorg theme brutalist`, in
+ * `.variants/themed`), the one furthest from the default, since the first two
+ * never change the theme:
  *
  * 1. `uiorg theme sync --check`: the page is in step with `src/theme/`.
  * 2. The starter's own `build` script, which type-checks first.
@@ -91,6 +94,9 @@ const EXTRA_SHEETS = {
   charts: [/\.chart__plot\b/, "the charts' stylesheet"],
   blocks: [/\.block-hero--center\b/, "the blocks' stylesheet"],
 };
+
+/** The pre-made theme the starters are rebuilt with. */
+const THEMED = "brutalist";
 
 const EXPECTED_ROWS = 4;
 const EXPECTED_CHARTS = ["Signups and upgrades", "Visits by channel"];
@@ -172,18 +178,21 @@ if (!registry) {
   }
 }
 
-/** The theme as the starter ships it: what its build output must carry. */
-const themeDir = join(templateDir, "src", "theme");
-const themeCss = readFileSync(join(themeDir, "theme.css"), "utf8");
-const defaultMode = /Default mode: (light|dark|system)/.exec(themeCss)?.[1];
-const brandValue = /--color-interactive-primary-default:\s*([^;]+);/.exec(themeCss)?.[1]?.trim();
-const fonts = [
-  ...readFileSync(join(themeDir, "fonts.ts"), "utf8").matchAll(
-    /family:\s*"([^"]+)"[\s\S]*?href:\s*"([^"]+)"/g,
-  ),
-].map(([, family, href]) => ({ family, href }));
-if (!defaultMode || !brandValue || fonts.length === 0) {
-  fail(`templates/${framework}/src/theme/ isn't a Theme Builder export this gate can read.`);
+/** The theme an app has in `src/theme/`: what its build output must carry. */
+function readTheme(dir) {
+  const themeDir = join(dir, "src", "theme");
+  const themeCss = readFileSync(join(themeDir, "theme.css"), "utf8");
+  const defaultMode = /Default mode: (light|dark|system)/.exec(themeCss)?.[1];
+  const brandValue = /--color-interactive-primary-default:\s*([^;]+);/.exec(themeCss)?.[1]?.trim();
+  const fonts = [
+    ...readFileSync(join(themeDir, "fonts.ts"), "utf8").matchAll(
+      /family:\s*"([^"]+)"[\s\S]*?href:\s*"([^"]+)"/g,
+    ),
+  ].map(([, family, href]) => ({ family, href }));
+  if (!defaultMode || !brandValue || fonts.length === 0) {
+    fail(`${themeDir} isn't a Theme Builder export this gate can read.`);
+  }
+  return { defaultMode, brandValue, fonts };
 }
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -210,6 +219,7 @@ function distOf(dir) {
 }
 
 function verifyBuild(dir, label, extras) {
+  const { defaultMode, brandValue, fonts } = readTheme(dir);
   const distDir = distOf(dir);
   const htmlPath = join(distDir, "index.html");
   if (!existsSync(htmlPath)) {
@@ -289,6 +299,22 @@ function verifyBuild(dir, label, extras) {
   return distDir;
 }
 
+/** The script `npm run build` would run, with the template's binaries on PATH as npm puts them. */
+function buildVariant(dir, label, pkg) {
+  try {
+    const bin = join(templateDir, "node_modules", ".bin");
+    execFileSync("sh", ["-c", pkg.scripts.build], {
+      cwd: dir,
+      env: { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}` },
+      stdio: ["ignore", "pipe", "pipe"],
+      encoding: "utf8",
+    });
+    check(`${label}: builds, type-checking first`, true);
+  } catch (error) {
+    fail(`The ${label} ${framework} starter does not build.`, error);
+  }
+}
+
 function renderIn(distDir, label, extras) {
   process.stdout.write(`  ${label}, executed:\n`);
   const result = spawnSync(
@@ -339,22 +365,35 @@ check(
   leftDeps.length ? leftDeps.join(", ") : `${written.length} files`,
 );
 syncCheck(variantDir, "minimal");
-try {
-  // The script `npm run build` would run, with the template's binaries on PATH
-  // as npm puts a project's own on it.
-  const bin = join(templateDir, "node_modules", ".bin");
-  execFileSync("sh", ["-c", variantPkg.scripts.build], {
-    cwd: variantDir,
-    env: { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}` },
-    stdio: ["ignore", "pipe", "pipe"],
-    encoding: "utf8",
-  });
-  check("minimal: builds, type-checking first", true);
-} catch (error) {
-  fail(`The minimal ${framework} starter does not build.`, error);
-}
+buildVariant(variantDir, "minimal", variantPkg);
 const minimalDist = verifyBuild(variantDir, "minimal", []);
 if (minimalDist) renderIn(minimalDist, "minimal", []);
+
+// ── The starter on a pre-made theme ──
+process.stdout.write(`\nThe ${framework} starter after \`uiorg theme ${THEMED}\`:\n`);
+const themedDir = join(templateDir, ".variants", "themed");
+rmSync(themedDir, { recursive: true, force: true });
+renderTemplate(templateDir, themedDir, { with: allExtras });
+const starterTheme = readTheme(themedDir);
+// --force only waives the clean-tree rule, which the repo's own checkout trips.
+const applied = spawnSync(
+  process.execPath,
+  [cli, "theme", THEMED, "--cwd", themedDir, "--offline", "--force"],
+  { encoding: "utf8" },
+);
+check(
+  "themed: applies, covering every token the library, table, charts and blocks read",
+  applied.status === 0 && readTheme(themedDir).brandValue !== starterTheme.brandValue,
+  applied.status === 0 ? "" : (applied.stderr || applied.stdout).trim(),
+);
+syncCheck(themedDir, "themed");
+buildVariant(
+  themedDir,
+  "themed",
+  JSON.parse(readFileSync(join(themedDir, "package.json"), "utf8")),
+);
+const themedDist = verifyBuild(themedDir, "themed", allExtras);
+if (themedDist) renderIn(themedDist, "themed", allExtras);
 
 process.stdout.write(
   failures === 0

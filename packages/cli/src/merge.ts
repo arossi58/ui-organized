@@ -212,7 +212,7 @@ export async function runMerge(args: string[]): Promise<number> {
   const nameWidth = Math.max(...inputs.map((x) => x.name.length));
   const findings: Finding[] = inputs.map((input) => ({
     severity: "info",
-    title: `${input.modeId.padEnd(idWidth)}  ${input.name.padEnd(nameWidth)}  ${dim(shown(input.bundle.source))}`,
+    title: `${input.modeId.padEnd(idWidth)}  ${input.name.padEnd(nameWidth)}  ${dim(input.bundle.preset ? "pre-made" : shown(input.bundle.source))}`,
     detail: "",
   }));
   findings.push(...warnings.map((w): Finding => ({ severity: "warning", title: w, detail: "" })));
