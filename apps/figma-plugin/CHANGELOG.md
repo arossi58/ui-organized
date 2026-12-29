@@ -1,5 +1,12 @@
 # @ui-organized/figma-token-plugin
 
+## 0.1.9
+
+### Patch Changes
+
+- @ui-organized/resolver@0.1.9
+- @ui-organized/token-io@0.1.9
+
 ## 0.1.8
 
 ### Patch Changes

@@ -1,5 +1,40 @@
 # @ui-organized/vue-table
 
+## 6.5.0
+
+### Minor Changes
+
+- 85b7d59: Every package that renders against a token contract now ships it, as `@ui-organized/react` already did: `@ui-organized/<library>/token-contract.json` for the components, and `@ui-organized/<library>-charts`, `-blocks` and `-table` for the charts, blocks and data table. Each is the list of CSS custom properties a theme must define, generated from the stylesheets, so an app's own theme audit can check against the version it installed.
+
+  The charts' contract also lists, under `optional`, the 16 scale steps a theme may define (`--color-chart-seq-1…7`, `--color-chart-div-1…9`), each with the chart colour a chart mixes in its place.
+
+  A chart that mounts under a theme with no chart colours, such as one exported before the charts existed, now warns once: without `--color-chart-*` every series draws black, or not at all.
+
+  `@ui-organized/core/contract` exports `LIBRARIES` and `mirrorPaths`, which its generators use to write each copy.
+
+### Patch Changes
+
+- 85b7d59: Safari no longer reports an uncaught "ResizeObserver loop completed with undelivered notifications" error from PromptInput and DataTable. PromptInput set its height inside its resize observer, and DataTable's state changes re-rendered Vue and Svelte tables there too. Both now wait for the next animation frame. PromptInput still fits its text as soon as it appears, and a DataTable reads its width, cells and scroll state at once when it mounts, so a narrow table paints as cards from its first frame in all four libraries, where it used to paint one frame as a table first. A change of width now reaches PromptInput's height, and the table's layout, one frame later. The table's horizontal scroll watcher, which each adapter had its own copy of, is now `watchHorizontalScroll` in table-core.
+- 85b7d59: Clicking a row's own controls no longer opens the row (#281). In Svelte, Vue and Angular, a table with `detail` or `onRowClick` opened the row's details, or called `onRowClick`, for a click on the row's checkbox, its actions button or any other control in it, so the panel came up over whatever the control had just done. A click on a link, button, input, label or any element with a control role now belongs to that control alone, as it already did in React.
+
+  The rule now lives in table-core as `isRowActivationClick(event)`, which all four libraries use. Card mode was already right: there, only the card's title button opens it.
+
+- 85b7d59: DataTable virtualizes only when it has a height cap, and keeps the focused row rendered:
+  - Svelte's table no longer throws past 50 rows. It drives TanStack's `Virtualizer` from runes, so a changed row count or overscan reaches it (#279).
+  - Only a table with a `maxHeight`, the table's own or its viewport part's, virtualizes. An uncapped table renders every row plainly, with no virtualizer and no per-row measuring. Setting `virtual` on an uncapped table warns once in development (#282). A table whose height comes only from CSS no longer virtualizes: pass that height as `maxHeight` instead.
+  - The viewport part's `maxHeight` counts as a cap in all four. Angular's `uioTableViewport` takes the input too, and `uioDataTable`'s `virtual` is now unset by default instead of `true`.
+  - The row holding focus stays rendered while it is scrolled out of the window, so focus is not dropped on the page (#285).
+
+- Updated dependencies [eca40e7]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+- Updated dependencies [85b7d59]
+  - @ui-organized/table-core@6.5.0
+  - @ui-organized/utils@4.2.1
+
 ## 6.4.0
 
 ### Patch Changes

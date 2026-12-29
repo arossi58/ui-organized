@@ -1,5 +1,12 @@
 # @ui-organized/resolver
 
+## 0.1.9
+
+### Patch Changes
+
+- Updated dependencies [85b7d59]
+  - @ui-organized/utils@4.2.1
+
 ## 0.1.8
 
 ### Patch Changes
