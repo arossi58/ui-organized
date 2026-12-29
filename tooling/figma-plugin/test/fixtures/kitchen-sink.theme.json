@@ -2592,6 +2592,10 @@
           "$value": "rgba(0, 0, 0, 0.8)"
         }
       },
+      "shadow": {
+        "$type": "color",
+        "$value": "rgba(0, 0, 0, 0.25)"
+      },
       "brand": {
         "$type": "color",
         "$value": "{primitive.color.brand.1400}"
@@ -2954,6 +2958,10 @@
           "$value": "rgba(0, 0, 0, 0.8)"
         }
       },
+      "shadow": {
+        "$type": "color",
+        "$value": "rgba(0, 0, 0, 0.25)"
+      },
       "brand": {
         "$type": "color",
         "$value": "{primitive.color.brand.1400}"
@@ -3227,6 +3235,10 @@
       "status": {
         "$type": "dimension",
         "$value": "9999px"
+      },
+      "popup": {
+        "$type": "dimension",
+        "$value": "12px"
       }
     },
     "button": {
@@ -3271,6 +3283,26 @@
       "lg": {
         "$type": "dimension",
         "$value": "48.8px"
+      }
+    },
+    "border": {
+      "width": {
+        "$type": "dimension",
+        "$value": "1px"
+      }
+    },
+    "shadow": {
+      "x": {
+        "$type": "dimension",
+        "$value": "0px"
+      },
+      "y": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "blur": {
+        "$type": "dimension",
+        "$value": "10px"
       }
     }
   },

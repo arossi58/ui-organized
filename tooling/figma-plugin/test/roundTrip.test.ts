@@ -76,6 +76,28 @@ describe("a Light/Dark theme", () => {
     expect(figma.value("Scale", "dimension/01", "Value")).toBe(40);
   });
 
+  it("offers the border width to strokes and the shadow to effects", async () => {
+    await importTheme(KITCHEN_SINK);
+    const scopes = (collection: string, name: string) => {
+      const { id } = figma.collection(collection)!;
+      return figma.variables.find((v) => v.variableCollectionId === id && v.name === name)!.scopes;
+    };
+    expect(scopes("Scale", "component/border/width")).toEqual(["STROKE_FLOAT"]);
+    expect(scopes("Scale", "component/radius/popup")).toEqual(["CORNER_RADIUS"]);
+    for (const part of ["x", "y", "blur"]) {
+      expect(scopes("Scale", `component/shadow/${part}`)).toEqual(["EFFECT_FLOAT"]);
+    }
+    expect(scopes("Semantic", "shadow")).toEqual(["EFFECT_COLOR"]);
+  });
+
+  it("carries an offset shadow and a translucent color through Figma", async () => {
+    const doc = clone(KITCHEN_SINK);
+    doc.component.shadow.x.$value = "-4px";
+    doc.color.light.shadow.$value = "rgba(12, 34, 56, 0.35)";
+    await importTheme(doc);
+    expect((await exported()).doc).toEqual(doc);
+  });
+
   it("exports the theme it imported", async () => {
     await importTheme(KITCHEN_SINK);
     const { doc, warnings } = await exported();

@@ -59,6 +59,8 @@ function scopesFor(
       case "chart":
         // Series fills and lines, and the grid and axis strokes.
         return ["SHAPE_FILL", "STROKE_COLOR"];
+      case "shadow":
+        return ["EFFECT_COLOR"];
       case "interactive":
       case "status":
         // Buttons (fills), links (text) and focus rings (strokes) all draw here.
@@ -83,6 +85,9 @@ function scopesFor(
     if (group === "dimension") return ["WIDTH_HEIGHT"];
     if (group === "component") {
       const n = name.toLowerCase();
+      // Before the width check below: this one is a stroke's.
+      if (n.startsWith("component/border/")) return ["STROKE_FLOAT"];
+      if (n.startsWith("component/shadow/")) return ["EFFECT_FLOAT"];
       if (n.includes("radius")) return ["CORNER_RADIUS"];
       if (n.includes("height") || n.includes("width") || n.includes("size")) return ["WIDTH_HEIGHT"];
       if (n.includes("horizontal") || n.includes("vertical") || n.includes("gap") || n.includes("padding"))

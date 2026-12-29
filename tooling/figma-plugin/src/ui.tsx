@@ -1,11 +1,11 @@
 /**
  * Plugin UI (runs in the iframe), built with the design-system component
- * library so it looks like the rest of UI Organized. Reads a theme.json by
- * file-drop, file-picker or paste, hands the parsed object to the sandbox via
- * postMessage, and renders the import report it sends back.
+ * library so it looks like the rest of UI Organized. Takes a pre-made theme, or
+ * a theme.json by file-drop, file-picker or paste, hands the parsed object to
+ * the sandbox via postMessage, and renders the import report it sends back.
  */
 
-// Roboto — the design system's type family (var(--type-font-*)). The plugin is
+// Roboto, which ui.css points var(--type-font-*) at. The plugin is
 // offline (no Google Fonts), so the woff2 files are embedded into the bundle as
 // data URIs (see the .woff2 loader in build.mjs). Latin subset, the weights the
 // DS tokens use (regular/medium/semibold/bold).
@@ -47,6 +47,7 @@ import type {
   PlanCollection,
   PlanRow,
 } from "./plan";
+import { THEME_PRESETS, type ThemePreset } from "./presets";
 
 type Mode = "import" | "export" | "insert";
 
@@ -380,6 +381,62 @@ function ModePicker({
   );
 }
 
+/** The pre-made themes, each drawn in its own tokens. Picking one opens its review. */
+function PresetGallery({
+  scheme,
+  busy,
+  onPick,
+}: {
+  scheme: "light" | "dark";
+  busy: boolean;
+  onPick: (preset: ThemePreset) => void;
+}) {
+  return (
+    <section className="presets" aria-labelledby="presets-title">
+      <h2 className="presets__title" id="presets-title">
+        Start from a theme
+      </h2>
+      <ul className="presets__grid">
+        {THEME_PRESETS.map((preset) => (
+          <li key={preset.id}>
+            <button type="button" className="preset" disabled={busy} onClick={() => onPick(preset)}>
+              <span
+                className="preset__sample"
+                style={preset.sample[scheme] as CSSProperties}
+                aria-hidden="true"
+              >
+                <span className="preset__popup">
+                  <span className="preset__heading">Aa</span>
+                  <span className="preset__primary">Save</span>
+                  <span className="preset__outline">Edit</span>
+                </span>
+              </span>
+              <span className="preset__name">{preset.name}</span>
+              <span className="preset__description">{preset.description}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The color mode the UI is in, kept in step with Figma's (see `syncFigmaTheme`). */
+function useScheme(): "light" | "dark" {
+  const read = () =>
+    document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  const [scheme, setScheme] = useState<"light" | "dark">(read);
+  useEffect(() => {
+    const observer = new MutationObserver(() => setScheme(read()));
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
+  }, []);
+  return scheme;
+}
+
 /** What the import does to each collection's modes, when it does more than fill them in. */
 function ModeChanges({ collections }: { collections: PlanCollection[] }) {
   const lines = collections.flatMap((c) => {
@@ -451,6 +508,9 @@ function App() {
   // the diff the user saw and what gets written can't drift apart from a later edit.
   const pendingTheme = useRef<unknown>(null);
   const pendingFilter = useRef<ModeFilter>({});
+  // The pre-made theme under review, or null for a theme.json.
+  const [preset, setPreset] = useState<ThemePreset | null>(null);
+  const scheme = useScheme();
 
   const groups = useMemo(() => choosableGroups(json), [json]);
   const filter = useMemo(() => (groups ? filterFor(groups, excluded) : {}), [groups, excluded]);
@@ -556,15 +616,27 @@ function App() {
     }
   };
 
+  const preview = (theme: unknown, modes: ModeFilter) => {
+    pendingTheme.current = theme;
+    pendingFilter.current = modes;
+    setBusy(true);
+    parent.postMessage({ pluginMessage: { type: "preview", theme, filter: modes } }, "*");
+  };
+
   const onPreview = () => {
     setError(null);
     resetPreview();
     const theme = parseJson();
     if (theme === undefined) return;
-    pendingTheme.current = theme;
-    pendingFilter.current = filter;
-    setBusy(true);
-    parent.postMessage({ pluginMessage: { type: "preview", theme, filter } }, "*");
+    setPreset(null);
+    preview(theme, filter);
+  };
+
+  const onPickPreset = (picked: ThemePreset) => {
+    setError(null);
+    resetPreview();
+    setPreset(picked);
+    preview(picked.theme, {});
   };
 
   const onApply = () => {
@@ -650,7 +722,9 @@ function App() {
               <Button intent="ghost" size="sm" onClick={backToEdit} disabled={busy}>
                 ‹ Back
               </Button>
-              <strong className="preview-screen__title">Review changes</strong>
+              <strong className="preview-screen__title">
+                {preset ? `Review the ${preset.name} theme` : "Review changes"}
+              </strong>
               <span className="preview-screen__spacer" />
               {applied ? (
                 <span className="chip chip--add">Applied</span>
@@ -735,8 +809,8 @@ function App() {
             <h1>UI Organized - Theme Import</h1>
           </div>
           <p>
-            Import a <code>theme.json</code> into Figma Variables, or export your edited
-            variables back to a <code>theme.json</code>. Build one with the{" "}
+            Start from a theme below or import a <code>theme.json</code> into Figma Variables,
+            and export your edited variables back to one. Build your own with the{" "}
             <a
               href="https://uiorganized.com/tools/theme-builder"
               className="app__link"
@@ -786,6 +860,32 @@ function App() {
 
         {mode === "import" ? (
           <>
+            {applied && report && (
+              <Alert
+                variant={report.warnings.length > 0 ? "warning" : "success"}
+                title={report.warnings.length > 0 ? "Imported with warnings" : "Import complete"}
+              >
+                Imported {report.variableCount} variable
+                {report.variableCount === 1 ? "" : "s"}.
+                {report.warnings.length > 0 && (
+                  <details className="app__warnings">
+                    <summary>
+                      {report.warnings.length} warning
+                      {report.warnings.length === 1 ? "" : "s"}
+                    </summary>
+                    <ul>
+                      {report.warnings.map((w, i) => (
+                        <li key={i}>{w}</li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </Alert>
+            )}
+
+            <PresetGallery scheme={scheme} busy={busy} onPick={onPickPreset} />
+
+            <h2 className="presets__title">Or import your own</h2>
             <div
               className={over ? "drop drop--over" : "drop"}
               onDragOver={(e: DragEvent) => {
@@ -839,29 +939,6 @@ function App() {
                 </Button>
                 {filename && <span className="app__filename">{filename}</span>}
               </div>
-            )}
-
-            {applied && report && (
-              <Alert
-                variant={report.warnings.length > 0 ? "warning" : "success"}
-                title={report.warnings.length > 0 ? "Imported with warnings" : "Import complete"}
-              >
-                Imported {report.variableCount} variable
-                {report.variableCount === 1 ? "" : "s"}.
-                {report.warnings.length > 0 && (
-                  <details className="app__warnings">
-                    <summary>
-                      {report.warnings.length} warning
-                      {report.warnings.length === 1 ? "" : "s"}
-                    </summary>
-                    <ul>
-                      {report.warnings.map((w, i) => (
-                        <li key={i}>{w}</li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
-              </Alert>
             )}
           </>
         ) : mode === "export" ? (
