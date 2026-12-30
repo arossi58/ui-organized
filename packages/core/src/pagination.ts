@@ -8,6 +8,8 @@
  * gaps, a gap exactly one page wide, the window pinned at either end).
  */
 
+import type { ResizeObserverConstructor } from "./chat/stickToBottom.js";
+
 export type Ellipsis = { type: "ellipsis"; pages: number[] };
 export type PageItem = number | Ellipsis;
 
@@ -141,4 +143,60 @@ export function fitPagination(root: PaginationRootLike): void {
   } else {
     root.style.removeProperty(PAGINATION_FULL_WIDTH_PROPERTY);
   }
+}
+
+/** What `observePaginationFit` can be given instead of the browser's own, for tests. */
+export interface PaginationFitOptions {
+  /** Defaults to the global `ResizeObserver`; without one, a change of room isn't seen. */
+  ResizeObserver?: ResizeObserverConstructor;
+  /** Defaults to the global `requestAnimationFrame`; without one, the row is fitted at once. */
+  requestAnimationFrame?: (callback: () => void) => number;
+  cancelAnimationFrame?: (handle: number) => void;
+}
+
+/**
+ * Fit the row again whenever its room changes: `fitPagination` in the
+ * animation frame after the browser reports a resize, not in the observer's
+ * callback.
+ *
+ * Fitting can resize the very element the browser has just reported on (the
+ * compact row is a different size), and doing that while the browser is still
+ * delivering makes it give up with "ResizeObserver loop completed with
+ * undelivered notifications" (#382). Chromium and Firefox fire that at
+ * `window`, where Angular's error handler reports it; Safari raises it as an
+ * uncaught error in every library. However many resizes arrive before the
+ * frame, the row is fitted once, and fitting is idempotent, so a fit that
+ * resizes the row settles on the next one.
+ */
+export function observePaginationFit(
+  root: PaginationRootLike,
+  options: PaginationFitOptions = {},
+): { disconnect(): void } {
+  const g = globalThis as {
+    ResizeObserver?: ResizeObserverConstructor;
+    requestAnimationFrame?: (callback: () => void) => number;
+    cancelAnimationFrame?: (handle: number) => void;
+  };
+  const Observer = options.ResizeObserver ?? g.ResizeObserver;
+  if (!Observer) return { disconnect() {} };
+  const raf = options.requestAnimationFrame ?? g.requestAnimationFrame?.bind(globalThis);
+  const caf = options.cancelAnimationFrame ?? g.cancelAnimationFrame?.bind(globalThis);
+  let frame: number | null = null;
+  const fit = () => {
+    frame = null;
+    fitPagination(root);
+  };
+  const observer = new Observer(() => {
+    if (frame !== null) return;
+    if (raf) frame = raf(fit);
+    else fit();
+  });
+  observer.observe(root);
+  return {
+    disconnect() {
+      observer.disconnect();
+      if (frame !== null) caf?.(frame);
+      frame = null;
+    },
+  };
 }

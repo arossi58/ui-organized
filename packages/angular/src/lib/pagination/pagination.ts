@@ -14,6 +14,7 @@ import {
   defaultPaginationCompactLabel,
   fitPagination,
   getPageItems,
+  observePaginationFit,
   withEllipsisPages,
 } from "@ui-organized/core";
 import { UioButton } from "../button/button.js";
@@ -168,11 +169,8 @@ export class UioPagination {
     });
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
-      if (typeof ResizeObserver === "undefined") return;
-      const nav = this.host.nativeElement;
-      const observer = new ResizeObserver(() => fitPagination(nav));
-      observer.observe(nav);
-      destroyRef.onDestroy(() => observer.disconnect());
+      const fit = observePaginationFit(this.host.nativeElement);
+      destroyRef.onDestroy(() => fit.disconnect());
     });
   }
 
