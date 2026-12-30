@@ -58,7 +58,49 @@ function fakeOverflow({ header = 256, content = 600 } = {}) {
   };
 }
 
-async function mount(props: { orientation?: "horizontal" | "vertical" } = {}) {
+/**
+ * Boxes for the list and its tabs, 80px each side by side and moved by the
+ * list's `scrollLeft`, for a test that needs the scroller to find a tab out of
+ * view. Pair it with `fakeOverflow({ content: 9 * 80 })`.
+ */
+function fakeTabBoxes() {
+  const saved = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "getBoundingClientRect");
+  const box = (left: number, width: number) =>
+    ({
+      left,
+      right: left + width,
+      x: left,
+      width,
+      top: 0,
+      bottom: 40,
+      y: 0,
+      height: 40,
+    }) as DOMRect;
+  Object.defineProperty(HTMLElement.prototype, "getBoundingClientRect", {
+    configurable: true,
+    value(this: HTMLElement) {
+      if (this.classList.contains("tabs__list")) return box(24, this.clientWidth);
+      const list = this.parentElement;
+      if (this.classList.contains("tabs__tab") && list) {
+        const index = [...list.children].indexOf(this);
+        return box(24 + index * 80 - list.scrollLeft, 80);
+      }
+      return box(0, 0);
+    },
+  });
+  const restoreWidths = restoreLayout;
+  restoreLayout = () => {
+    restoreWidths?.();
+    if (saved) Object.defineProperty(HTMLElement.prototype, "getBoundingClientRect", saved);
+  };
+}
+
+/** Every microtask and effect run out: Svelte's flush, and the `tick` after it. */
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+async function mount(
+  props: { orientation?: "horizontal" | "vertical"; defaultValue?: string } = {},
+) {
   // No icon set is registered here, so the chevrons warn once.
   vi.spyOn(console, "warn").mockImplementation(() => {});
   const { container } = render(Tabs, { props: { tabs: TABS, ...props } });
@@ -125,5 +167,26 @@ describe("Tabs scroll buttons", () => {
     const press = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
     button("end").dispatchEvent(press);
     expect(press.defaultPrevented).toBe(true);
+  });
+
+  it("let the list scroll back to its first tab, past the selected one (#376)", async () => {
+    fakeOverflow({ content: 9 * 80 });
+    fakeTabBoxes();
+    const { header, button } = await mount({ defaultValue: "t8" });
+    await settle();
+    const list = header.querySelector<HTMLElement>(".tabs__list")!;
+    // The eighth tab, 560 to 640 along a 208px window, brought into view on mount.
+    expect(list.scrollLeft).toBe(640 - 208);
+    const scrollTo = async (left: number) => {
+      list.scrollLeft = left;
+      list.dispatchEvent(new Event("scroll"));
+      await settle();
+    };
+    // Reaching the start changes which buttons are enabled. That used to bring
+    // the selected tab back into view, so the list jumped away from the start.
+    await scrollTo(100);
+    await scrollTo(0);
+    expect(button("start").disabled).toBe(true);
+    expect(list.scrollLeft).toBe(0);
   });
 });

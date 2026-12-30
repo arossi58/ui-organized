@@ -71,8 +71,13 @@
   // makes the list a scroller is still to come when this runs. A tab reached by
   // keyboard or click is brought into view by the scroller itself, as it takes
   // focus.
+  //
+  // Through a `$derived`, so only `overflowing` turning on runs it. `scroll` is
+  // replaced whole whenever either end is reached, and reading it here made
+  // scrolling back to the first tab jump to the selected one (#376).
+  const overflowing = $derived(scroll.overflowing);
   $effect(() => {
-    if (!scroll.overflowing) return;
+    if (!overflowing) return;
     void tick().then(() =>
       scroller?.reveal(header?.querySelector('.tabs__tab[aria-selected="true"]')),
     );

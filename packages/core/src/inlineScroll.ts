@@ -199,7 +199,7 @@ export interface InlineScrollerOptions {
   ResizeObserver?: InlineResizeObserverConstructor;
   /** For tests. Defaults to the global `MutationObserver`. */
   MutationObserver?: InlineMutationObserverConstructor;
-  /** For tests. Defaults to the global `requestAnimationFrame`; without one, readings are immediate. */
+  /** For tests. Defaults to the global `requestAnimationFrame`; without one, readings and reveals on focus are immediate. */
   requestAnimationFrame?: (callback: () => void) => number;
   cancelAnimationFrame?: (handle: number) => void;
   /** For tests. Defaults to the global `getComputedStyle`. */
@@ -214,7 +214,8 @@ export interface InlineScroller {
   scrollBy(direction: -1 | 1): void;
   /**
    * Bring `item`, an element inside the row, into view if any of it is hidden.
-   * Only the row scrolls, never the page. Instant unless `smooth`.
+   * Only the row scrolls, never the page. Instant unless `smooth`. This and
+   * `scrollBy` both replace a reveal for focus that is still waiting for its frame.
    */
   reveal(item: unknown, options?: { smooth?: boolean }): void;
   destroy(): void;
@@ -306,16 +307,28 @@ export function createInlineScroller(options: InlineScrollerOptions): InlineScro
     });
   };
 
+  /** Whether a scroll asked to be smooth will be: the row can, and the reader has not asked for less motion. */
+  const scrollsSmoothly = () => typeof row.scrollTo === "function" && !prefersReducedMotion();
+
   const scrollTo = (start: number, smooth: boolean, s: StyleLike) => {
     const left = isRtl(s) ? -start : start;
-    if (smooth && typeof row.scrollTo === "function" && !prefersReducedMotion()) {
-      row.scrollTo({ left, behavior: "smooth" });
+    if (smooth && scrollsSmoothly()) {
+      row.scrollTo?.({ left, behavior: "smooth" });
     } else {
       row.scrollLeft = left;
     }
   };
 
-  const reveal = (item: unknown, { smooth = false } = {}) => {
+  // A reveal for an item that took focus, waiting for the next frame (see
+  // `onFocusIn`). Anything that scrolls the row before then replaces it, so
+  // the row never moves twice for one request.
+  let revealRequest: number | null = null;
+  const cancelReveal = () => {
+    if (revealRequest !== null) caf?.(revealRequest);
+    revealRequest = null;
+  };
+
+  const revealNow = (item: unknown, smooth: boolean) => {
     if (!state.overflowing || !item || item === row || !row.contains(item)) return;
     const box = (item as { getBoundingClientRect?: () => Rect }).getBoundingClientRect?.();
     if (!box) return;
@@ -337,11 +350,34 @@ export function createInlineScroller(options: InlineScrollerOptions): InlineScro
     if (target !== null) scrollTo(target, smooth, s);
   };
 
+  const reveal = (item: unknown, { smooth = false } = {}) => {
+    cancelReveal();
+    revealNow(item, smooth);
+  };
+
   const onScroll = () => update();
   // Focus arriving on an item, by arrow key or by a click on one half cut off
   // at an edge, brings it into view. A browser scrolls a focused element into
   // view itself only on some kinds of focus, and never smoothly.
-  const onFocusIn = (event: { target: unknown }) => reveal(event.target, { smooth: true });
+  //
+  // A smooth scroll waits for the next frame. WebKit drops one started inside
+  // the handler, most likely because it scrolls to the newly focused element
+  // itself once `focusin` has run: an arrow key onto a tab half past the end
+  // left it half past the end (#377). A frame later the browser's own scroll
+  // is done, so the item is measured where it really is. An instant scroll,
+  // under reduced motion, survives in WebKit and goes at once.
+  const onFocusIn = (event: { target: unknown }) => {
+    cancelReveal();
+    const item = event.target;
+    if (!raf || !scrollsSmoothly()) {
+      revealNow(item, true);
+      return;
+    }
+    revealRequest = raf(() => {
+      revealRequest = null;
+      if (!destroyed) revealNow(item, true);
+    });
+  };
   row.addEventListener("scroll", onScroll, { passive: true });
   row.addEventListener("focusin", onFocusIn);
 
@@ -373,6 +409,7 @@ export function createInlineScroller(options: InlineScrollerOptions): InlineScro
     },
     update,
     scrollBy(direction) {
+      cancelReveal();
       const s = style();
       scrollTo(inlineScrollTarget(metrics(s), direction), true, s);
     },
@@ -381,6 +418,7 @@ export function createInlineScroller(options: InlineScrollerOptions): InlineScro
       destroyed = true;
       if (frameRequest !== null) caf?.(frameRequest);
       frameRequest = null;
+      cancelReveal();
       resizer?.disconnect();
       mutations?.disconnect();
       row.removeEventListener("scroll", onScroll);
