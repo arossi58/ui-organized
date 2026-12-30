@@ -18,6 +18,7 @@ import { clsx } from "clsx";
 import {
   defaultPaginationCompactLabel,
   fitPagination,
+  observePaginationFit,
   getPageItems,
   withEllipsisPages,
 } from "@ui-organized/core";
@@ -96,15 +97,13 @@ const nav = ref<HTMLElement>();
 const fit = () => {
   if (nav.value) fitPagination(nav.value);
 };
-let observer: ResizeObserver | undefined;
+let fitter: { disconnect(): void } | undefined;
 onMounted(() => {
   fit();
-  if (!nav.value || typeof ResizeObserver === "undefined") return;
-  observer = new ResizeObserver(fit);
-  observer.observe(nav.value);
+  if (nav.value) fitter = observePaginationFit(nav.value);
 });
 onUpdated(fit);
-onBeforeUnmount(() => observer?.disconnect());
+onBeforeUnmount(() => fitter?.disconnect());
 </script>
 
 <template>

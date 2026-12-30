@@ -3,6 +3,7 @@ import { clsx } from "clsx";
 import {
   defaultPaginationCompactLabel,
   fitPagination,
+  observePaginationFit,
   getPageItems,
   withEllipsisPages,
   type PageItem,
@@ -47,10 +48,9 @@ export const Pagination = /* @__PURE__ */ forwardRefNamed<HTMLElement, Paginatio
     });
     useIsomorphicLayoutEffect(() => {
       const nav = navRef.current;
-      if (!nav || typeof ResizeObserver === "undefined") return;
-      const observer = new ResizeObserver(() => fitPagination(nav));
-      observer.observe(nav);
-      return () => observer.disconnect();
+      if (!nav) return;
+      const fit = observePaginationFit(nav);
+      return () => fit.disconnect();
     }, []);
 
     return (

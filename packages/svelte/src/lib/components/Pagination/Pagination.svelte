@@ -13,6 +13,7 @@
   import {
     defaultPaginationCompactLabel,
     fitPagination,
+    observePaginationFit,
     getPageItems,
     withEllipsisPages,
   } from "@ui-organized/core";
@@ -88,10 +89,9 @@
   });
   $effect(() => {
     const el = nav;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => fitPagination(el));
-    observer.observe(el);
-    return () => observer.disconnect();
+    if (!el) return;
+    const fit = observePaginationFit(el);
+    return () => fit.disconnect();
   });
 </script>
 

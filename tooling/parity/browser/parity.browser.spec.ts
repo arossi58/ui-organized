@@ -768,6 +768,16 @@ const NARROW: NarrowCase[] = [
     // Previous, "Page 5 of 10" and next, and every number back once the
     // window is wide enough for them, and gone again when it narrows.
     also: async (page, framework) => {
+      // Fitting the row inside the ResizeObserver's callback resized what the
+      // browser was still reporting on, which it reports as a loop at `window`
+      // (#382). Heard from here on, through every resize below.
+      await page.evaluate(() => {
+        const loops: string[] = [];
+        (window as unknown as { resizeLoops: string[] }).resizeLoops = loops;
+        window.addEventListener("error", (event) => {
+          if (/ResizeObserver loop/.test(event.message)) loops.push(event.message);
+        });
+      });
       const compact = ["Previous page", "Page 5 of 10", "Next page"];
       expect.soft(await page.evaluate(paginationShows), `${framework}: at 320px`).toEqual(compact);
       await page.setViewportSize({ width: 1280, height: NARROW_VIEWPORT.height });
@@ -787,6 +797,13 @@ const NARROW: NarrowCase[] = [
           "Go to page 10",
           "Next page",
         ]);
+      // The widths the issue went through, each given two frames to settle.
+      for (const width of [1024, 768, 320, 700, 1280, 360, 900]) {
+        await page.setViewportSize({ width, height: NARROW_VIEWPORT.height });
+        await page.evaluate(
+          () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+        );
+      }
       await page.setViewportSize(NARROW_VIEWPORT);
       await softly
         .poll(() => page.evaluate(paginationShows), {
@@ -794,6 +811,14 @@ const NARROW: NarrowCase[] = [
           timeout: 5_000,
         })
         .toEqual(compact);
+      expect
+        .soft(
+          await page.evaluate(
+            () => (window as unknown as { resizeLoops: string[] }).resizeLoops,
+          ),
+          `${framework}: no ResizeObserver loop while resizing`,
+        )
+        .toEqual([]);
     },
   },
   {
