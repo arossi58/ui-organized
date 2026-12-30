@@ -243,14 +243,26 @@ export class UioPopover implements OnInit, OnDestroy {
     flushNow(this.appRef);
   }
 
+  /**
+   * Whether `sync` has run before. zag moves focus into a popover as it opens,
+   * on the transition (`setInitialFocus`), so one open from the first render
+   * never takes it and focus stays on the page (#380). `UioFloatingPanel`'s
+   * `settled` has the whole story.
+   */
+  private settled = false;
+
   private sync(): void {
     const open = this.open();
+    // Before the early return, so a popover that starts closed opens on a
+    // transition the first time it is clicked.
+    const transition = this.settled;
+    this.settled = true;
     if (open === this.applied) return;
-    if (open) this.applyOpen();
+    if (open) this.applyOpen(transition);
     else this.applyClose();
   }
 
-  private applyOpen(): void {
+  private applyOpen(transition: boolean): void {
     this.applied = true;
     const ref = this.anchored.overlayRef;
     if (!ref) return;
@@ -267,7 +279,9 @@ export class UioPopover implements OnInit, OnDestroy {
       // popup rather than inside the subtree the parity gate compares.
       this.trap = this.focusTraps.create(content.parentElement);
     }
-    if (content) focusInside(content);
+    // A modal one takes focus however it opened: zag's focus trap is an effect
+    // of the open state, which a popover open from the start is in too.
+    if (content && (transition || this.modal())) focusInside(content);
     pushLayer(this.document, this.layer);
   }
 

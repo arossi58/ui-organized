@@ -1,5 +1,5 @@
 import "@angular/compiler";
-import { provideZonelessChangeDetection } from "@angular/core";
+import { ErrorHandler, provideZonelessChangeDetection } from "@angular/core";
 import { bootstrapApplication, provideClientHydration } from "@angular/platform-browser";
 import { provideServerRendering, renderApplication } from "@angular/platform-server";
 import { createElement } from "react";
@@ -66,10 +66,18 @@ export async function renderPage({
   return page(framework, { head, body, dir });
 }
 
+/**
+ * Angular renders on through an error thrown while it renders, and its
+ * `ErrorHandler` only logs it on the server, so the page is still a 200: a
+ * ContextMenu that measured its trigger there (#374) and a Combobox that built
+ * live regions there (#375) passed this gate while their server markup lost
+ * whatever came after the throw. Each is collected here and fails the render.
+ */
 async function renderAngular({ component, props, dir }: HydrationCase): Promise<string> {
   const fixture = angularFixtureFor(component);
   const document = page("angular", { body: "", dir, mountAttributes: " data-angular-root" });
-  return renderApplication(
+  const errors: unknown[] = [];
+  const html = await renderApplication(
     (context) =>
       bootstrapApplication(
         fixture,
@@ -79,12 +87,25 @@ async function renderAngular({ component, props, dir }: HydrationCase): Promise<
             provideZonelessChangeDetection(),
             provideClientHydration(),
             { provide: PARITY_PROPS, useValue: props },
+            {
+              provide: ErrorHandler,
+              useValue: { handleError: (error: unknown) => errors.push(error) },
+            },
           ],
         },
         context,
       ),
     { document, url: "http://127.0.0.1/", allowedHosts: ["127.0.0.1"] },
   );
+  if (errors.length) {
+    const told = errors.map((error) =>
+      error instanceof Error ? (error.stack ?? error.message) : String(error),
+    );
+    throw new Error(
+      `Angular reported an error rendering ${component} on the server:\n${told.join("\n")}`,
+    );
+  }
+  return html;
 }
 
 function page(

@@ -1041,14 +1041,26 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
     flushNow(this.appRef);
   }
 
+  /**
+   * Whether `sync` has run before. zag focuses the day as the calendar opens,
+   * on the transition (`focusFirstSelectedDate`, `focusActiveCell`), so a
+   * picker open from the first render leaves focus on the page (#380).
+   * `UioFloatingPanel`'s `settled` has the whole story.
+   */
+  private settled = false;
+
   private sync(): void {
     const open = this.open();
+    // Before the early return, so a picker that starts closed opens on a
+    // transition the first time it is clicked.
+    const transition = this.settled;
+    this.settled = true;
     if (open === this.applied) return;
-    if (open) this.applyOpen();
+    if (open) this.applyOpen(transition);
     else this.applyClose();
   }
 
-  private applyOpen(): void {
+  private applyOpen(transition: boolean): void {
     this.applied = true;
     const ref = this.anchored.overlayRef;
     if (!ref) return;
@@ -1065,7 +1077,7 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
     this.anchored.reposition();
     raiseSurface(ref);
     setSurfaceInteractive(ref, true);
-    this.focusedCell()?.focus({ preventScroll: true });
+    if (transition) this.focusedCell()?.focus({ preventScroll: true });
     pushLayer(this.document, this.layer);
   }
 

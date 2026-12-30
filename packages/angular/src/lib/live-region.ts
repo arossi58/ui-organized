@@ -44,7 +44,13 @@ const HIDDEN_STYLES: Partial<CSSStyleDeclaration> = {
   wordWrap: "normal",
 };
 
-/** Appends a region to `parent` now; it stays until `destroy`. */
+/**
+ * Appends a region to `parent` now; it stays until `destroy`.
+ *
+ * In the browser only: a server's elements have no `dataset` (#375), and a
+ * region in the server's markup would be an element the browser's render does
+ * not have.
+ */
 export function createLiveRegion(parent: HTMLElement, level: LiveRegionLevel): LiveRegion {
   const doc = parent.ownerDocument;
   const win = doc.defaultView ?? window;

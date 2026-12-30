@@ -3,7 +3,7 @@
 import ClientTeleport from "../../ClientTeleport.vue";
 import { computed, useTemplateRef, watch, watchEffect } from "vue";
 import { Menu as ArkMenu, useMenuContext } from "@ark-ui/vue";
-import { contextMenuOrigin } from "@ui-organized/core/context-menu";
+import { contextMenuOrigin, withContextMenuArea } from "@ui-organized/core/context-menu";
 import { useAnchoredPositioning } from "../Popover/positioning.js";
 import type { ContextMenuContentProps } from "./ContextMenu.types.js";
 
@@ -31,21 +31,24 @@ const byPointer = computed(
   () => menu.value.getContentProps()["aria-labelledby"] === menu.value.getContextTriggerProps().id,
 );
 // The positioner renders a tick after this component (ClientTeleport), and zag
-// finds it by id, so nothing is placed until it is there.
+// finds it by id, so nothing is placed until it is there, and in the document:
+// `withContextMenuArea` waits for that rather than searching a detached tree,
+// which threw in React (#374).
 const positionerRef = useTemplateRef<{ $el?: Node }>("positioner");
 const positioner = computed(() => positionerRef.value?.$el ?? null);
 
 watch(
   [() => menu.value.open, byPointer, positioner],
-  ([open, pointer, el]) => {
+  ([open, pointer, el], _, onCleanup) => {
     if (!open || pointer || !el) return;
-    const root = el.getRootNode() as Document | ShadowRoot;
-    const area = root.getElementById(menu.value.getContextTriggerProps().id ?? "");
-    if (!area) return;
-    menu.value.reposition({
-      getAnchorRect: () => ({ ...contextMenuOrigin(area), width: 0, height: 0 }),
-      arrowPadding: 0,
-    });
+    onCleanup(
+      withContextMenuArea(el, menu.value.getContextTriggerProps().id, (area) =>
+        menu.value.reposition({
+          getAnchorRect: () => ({ ...contextMenuOrigin(area), width: 0, height: 0 }),
+          arrowPadding: 0,
+        }),
+      ),
+    );
   },
   { immediate: true, flush: "post" },
 );

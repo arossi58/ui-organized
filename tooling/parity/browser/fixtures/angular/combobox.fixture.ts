@@ -5,7 +5,8 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
 /**
  * `defaultValue` in React is the uncontrolled initial value; a `model()` is
  * uncontrolled until something binds it, so `[value]` is both — the same fork
- * `UioSwitch` describes.
+ * `UioSwitch` describes. `open` / `defaultOpen` collapse into `[open]` the same
+ * way.
  */
 @Component({
   selector: ANGULAR_ROOT,
@@ -31,6 +32,7 @@ import { ANGULAR_ROOT, parityProps } from "./parity-props.js";
       [multiple]="!!p['multiple']"
       [values]="values"
       [clearLabel]="p['clearLabel'] ?? 'Clear all'"
+      [open]="p['open'] ?? p['defaultOpen'] ?? false"
     ></div>
   `,
 })

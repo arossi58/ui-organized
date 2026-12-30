@@ -1029,8 +1029,20 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy, Contro
     );
   }
 
+  /**
+   * Whether `sync` has run before. zag moves focus into the picker as it opens,
+   * on the transition (`setInitialFocus`), so one open from the first render
+   * leaves focus on the page (#380). `UioFloatingPanel`'s `settled` has the
+   * whole story.
+   */
+  private settled = false;
+
   private sync(): void {
     const open = this.open();
+    // Before the early return, so a picker that starts closed opens on a
+    // transition the first time it is clicked.
+    const transition = this.settled;
+    this.settled = true;
     if (open === this.applied) return;
     this.applied = open;
     const ref = this.anchored.overlayRef;
@@ -1043,7 +1055,7 @@ export class UioColorPicker extends UioPart implements OnInit, OnDestroy, Contro
       this.anchored.reposition();
       raiseSurface(ref);
       const content = this.contentElement();
-      if (content) focusInside(content);
+      if (content && transition) focusInside(content);
       pushLayer(this.document, this.layer);
       return;
     }
