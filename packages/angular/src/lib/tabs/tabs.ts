@@ -252,6 +252,8 @@ export class UioTabs extends UioPart {
    * libraries; this renders its state.
    */
   protected readonly scroll = signal<InlineScrollState>(NO_INLINE_SCROLL);
+  /** Just the flag, which stays put while the list scrolls from one end to the other. */
+  private readonly overflowing = computed(() => this.scroll().overflowing);
   private scroller: InlineScroller | null = null;
   protected readonly hostClass = computed(() =>
     tabsStyles({ orientation: this.orientation(), size: this.size(), variant: this.variant() }),
@@ -369,8 +371,12 @@ export class UioTabs extends UioPart {
     // scroller, which the state change above has only just asked for. A tab
     // reached by keyboard or click is brought into view by the scroller itself,
     // as it takes focus.
+    //
+    // Through a `computed`, so only `overflowing` turning on runs it. `scroll`
+    // is replaced whole whenever either end is reached, and reading it here made
+    // scrolling back to the first tab jump to the selected one (#376).
     afterRenderEffect(() => {
-      if (!this.scroll().overflowing) return;
+      if (!this.overflowing()) return;
       untracked(() =>
         afterNextRender(
           () =>

@@ -2901,9 +2901,10 @@ test("a tour follows its target down a long page in every library", async ({ pag
  * Here the list is wider than the header, so it scrolls, and what matters is
  * geometry no attribute records: the page itself does not scroll sideways, the
  * selected tab was scrolled into view on mount, the buttons are big enough to
- * press, and pressing the end one moves the list toward its end without taking
- * focus. Right to left as well, where the end is on the left and `scrollLeft`
- * counts down from 0.
+ * press, pressing the end one moves the list toward its end without taking
+ * focus, the start one brings it all the way back, and an arrow key onto a tab
+ * half out of view shows it whole. Right to left as well, where the end is on
+ * the left and `scrollLeft` counts down from 0.
  *
  * Taken from `SCENARIOS`, so it follows `QUALITY_COMPONENTS` like the loop
  * above: registered when Tabs is in the run, absent when it is not.
@@ -2963,6 +2964,31 @@ function tabsGeometry(): TabsGeometry {
       ? (active.getAttribute("data-value") ?? active.className)
       : "outside",
   };
+}
+
+/**
+ * Resolves once the list has held still for a few frames: a smooth scroll has
+ * landed, and anything that runs after the scroll's last event has had its go.
+ * Gives up after two seconds of motion, so the assertion after it reports where
+ * the list got to.
+ */
+function tabsListAtRest(): Promise<void> {
+  const list = document.querySelector<HTMLElement>("#mount .tabs__list");
+  if (!list) throw new Error("no .tabs__list in #mount");
+  return new Promise((resolve) => {
+    let last = list.scrollLeft;
+    let still = 0;
+    let frames = 0;
+    const check = () => {
+      if (list.scrollLeft !== last) {
+        last = list.scrollLeft;
+        still = 0;
+      } else if (++still >= 6) return resolve();
+      if (++frames >= 120) return resolve();
+      requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
+  });
 }
 
 if (TABS_MANY) {
@@ -3049,6 +3075,47 @@ if (TABS_MANY) {
         expect
           .soft(pressed.pageOverflow, `${framework}: the page scrolls sideways`)
           .toBeLessThanOrEqual(0);
+
+        // Back to the first tab (#376). The start button walks the list to its
+        // start, and it stays there with the selected tab out of view. Svelte
+        // and Angular brought the selected tab back into view each time the
+        // list reached either end, so it jumped away from the first tab.
+        const start = page.locator('#mount .tabs__scroll-button[data-direction="start"]');
+        for (let press = 0; press < 10 && (await start.isEnabled()); press++) {
+          await start.click();
+          await page.evaluate(tabsListAtRest);
+        }
+        await page.evaluate(tabsListAtRest);
+        const back = await page.evaluate(tabsGeometry);
+        expect
+          .soft(back.scrolled, `${framework}: the start button brings back the first tab`)
+          .toBeLessThanOrEqual(1);
+        await expect
+          .soft(start, `${framework}: at the start, the start button is disabled`)
+          .toBeDisabled();
+
+        // An arrow key onto a tab half past the end edge brings it whole into
+        // view (#377). WebKit dropped the smooth scroll that does it when it
+        // started inside `focusin`, so it waits a frame. This gate runs
+        // Chromium, which never dropped it; here it holds that the scroll a
+        // frame later still lands.
+        await page.evaluate(() => {
+          const list = document.querySelector<HTMLElement>("#mount .tabs__list")!;
+          const last = list.querySelector<HTMLElement>('[data-value="t9"]')!;
+          const to = list.scrollWidth - list.clientWidth - last.offsetWidth / 2;
+          list.scrollLeft = getComputedStyle(list).direction === "rtl" ? -to : to;
+        });
+        await page.evaluate(tabsListAtRest);
+        await page.keyboard.press(dir ? "ArrowLeft" : "ArrowRight");
+        await expect
+          .soft(page.locator('#mount .tabs__tab[data-value="t9"]'), `${framework}: the arrow key`)
+          .toHaveAttribute("aria-selected", "true");
+        await page.evaluate(tabsListAtRest);
+        const arrowed = await page.evaluate(tabsGeometry);
+        expect.soft(arrowed.focused, `${framework}: focus after the arrow key`).toBe("t9");
+        expect
+          .soft(arrowed.selectedShows, `${framework}: the last tab shows whole after the arrow key`)
+          .toBe(true);
       }
 
       // And the same markup in all four while it overflows.

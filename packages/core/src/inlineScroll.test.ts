@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   NO_INLINE_SCROLL,
   createInlineScroller,
@@ -181,6 +181,8 @@ class FakeRow extends FakeTarget {
   children: FakeItem[] = [];
   private left = 0;
   smoothTo: number | null = null;
+  /** Every smooth scroll asked for, in order. */
+  smoothCalls: number[] = [];
 
   get offsetWidth() {
     return this.clientWidth + this.borders;
@@ -202,8 +204,10 @@ class FakeRow extends FakeTarget {
     return this.dir === "rtl" ? -this.left : this.left;
   }
   scrollTo({ left, behavior }: { left: number; behavior?: string }) {
-    if (behavior === "smooth") this.smoothTo = left;
-    else this.scrollLeft = left;
+    if (behavior === "smooth") {
+      this.smoothTo = left;
+      this.smoothCalls.push(left);
+    } else this.scrollLeft = left;
   }
   getBoundingClientRect() {
     return { left: this.x, right: this.x + this.offsetWidth };
@@ -239,7 +243,9 @@ function setup(row: FakeRow, frameWidth = 300) {
   FakeObserver.instances = [];
   const frame = { clientWidth: frameWidth };
   const states: InlineScrollState[] = [];
+  // A frame's handle is its place in the queue, counted from 1, until the queue runs.
   const frames: (() => void)[] = [];
+  const cancelled = new Set<number>();
   const scroller = createInlineScroller({
     frame,
     row,
@@ -247,7 +253,7 @@ function setup(row: FakeRow, frameWidth = 300) {
     ResizeObserver: FakeObserver,
     MutationObserver: FakeObserver,
     requestAnimationFrame: (callback) => frames.push(callback),
-    cancelAnimationFrame: () => {},
+    cancelAnimationFrame: (handle) => cancelled.add(handle),
     getComputedStyle: (el) =>
       el === row
         ? {
@@ -258,7 +264,12 @@ function setup(row: FakeRow, frameWidth = 300) {
         : {},
   });
   const [resize, mutation] = FakeObserver.instances;
-  const nextFrame = () => frames.splice(0).forEach((callback) => callback());
+  const nextFrame = () => {
+    const due = frames.splice(0);
+    const skip = new Set(cancelled);
+    cancelled.clear();
+    due.forEach((callback, i) => skip.has(i + 1) || callback());
+  };
   return { frame, scroller, states, resize: resize!, mutation: mutation!, nextFrame, frames };
 }
 
@@ -382,18 +393,80 @@ describe("createInlineScroller", () => {
     expect(row.scrollLeft).toBe(564 - 248);
   });
 
-  it("brings an item that takes focus into view, smoothly", () => {
+  it("brings an item that takes focus into view, smoothly, a frame later", () => {
     const row = new FakeRow().fill(8);
-    setup(row);
+    const { nextFrame } = setup(row);
     row.dispatch("focusin", { target: row.children[5] });
-    expect(row.smoothTo).toBe(480 - 252);
+    // WebKit scrolls to the focused element itself after `focusin`, which stops
+    // a smooth scroll started inside it (#377). So nothing moves yet.
+    expect(row.smoothTo).toBeNull();
+    nextFrame();
+    expect(row.smoothCalls).toEqual([480 - 252]);
+  });
+
+  it("measures the focused item where it is by then, after the browser's own scroll", () => {
+    const row = new FakeRow().fill(8);
+    const { nextFrame } = setup(row);
+    // The browser brings the seventh tab whole into view as it takes focus.
+    row.dispatch("focusin", { target: row.children[6] });
+    row.scrollLeft = 560 - 252;
+    nextFrame();
+    expect(row.smoothCalls).toEqual([]);
+    // And the eighth only part way: 40px of it still past the end.
+    row.dispatch("focusin", { target: row.children[7] });
+    row.scrollLeft = 640 - 252 - 40;
+    nextFrame();
+    expect(row.smoothCalls).toEqual([640 - 252]);
+  });
+
+  it("follows only the last item to take focus before the frame", () => {
+    const row = new FakeRow().fill(8);
+    const { nextFrame } = setup(row);
+    row.dispatch("focusin", { target: row.children[5] });
+    row.dispatch("focusin", { target: row.children[6] });
+    nextFrame();
+    expect(row.smoothCalls).toEqual([560 - 252]);
+  });
+
+  it("lets a press of a button or a reveal replace a focus reveal still waiting", () => {
+    const row = new FakeRow().fill(8);
+    const { scroller, nextFrame } = setup(row);
+    row.dispatch("focusin", { target: row.children[7] });
+    scroller.scrollBy(1);
+    nextFrame();
+    expect(row.smoothCalls).toEqual([252 * 0.8]);
+
+    row.dispatch("focusin", { target: row.children[7] });
+    scroller.reveal(row.children[6]);
+    nextFrame();
+    expect(row.scrollLeft).toBe(560 - 252);
+    expect(row.smoothCalls).toEqual([252 * 0.8]);
+  });
+
+  describe("under reduced motion", () => {
+    const g = globalThis as { matchMedia?: unknown };
+    const saved = g.matchMedia;
+    afterEach(() => {
+      g.matchMedia = saved;
+    });
+
+    it("scrolls a focused item into view at once, and instantly", () => {
+      g.matchMedia = (query: string) => ({ matches: query === "(prefers-reduced-motion: reduce)" });
+      const row = new FakeRow().fill(8);
+      const { frames } = setup(row);
+      row.dispatch("focusin", { target: row.children[5] });
+      expect(row.scrollLeft).toBe(480 - 252);
+      expect(row.smoothTo).toBeNull();
+      expect(frames).toHaveLength(0);
+    });
   });
 
   it("leaves a row that fits alone, whatever is asked of it", () => {
     const row = new FakeRow().fill(3);
-    const { scroller } = setup(row);
+    const { scroller, nextFrame } = setup(row);
     scroller.reveal(row.children[2]);
     row.dispatch("focusin", { target: row.children[2] });
+    nextFrame();
     expect(row.scrollLeft).toBe(0);
     expect(row.smoothTo).toBeNull();
   });
@@ -402,11 +475,14 @@ describe("createInlineScroller", () => {
     const row = new FakeRow().fill(8);
     const { scroller, resize, mutation, states, frames } = setup(row);
     resize.fire();
+    row.dispatch("focusin", { target: row.children[7] });
     scroller.destroy();
     expect(row.listenerCount()).toBe(0);
     expect(resize.observed).toEqual([]);
     expect(mutation.observed).toEqual([]);
+    // Even a frame that was asked for before, and runs regardless, does nothing.
     frames.forEach((callback) => callback());
     expect(states).toHaveLength(1);
+    expect(row.smoothTo).toBeNull();
   });
 });
