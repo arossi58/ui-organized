@@ -328,18 +328,59 @@
 
 /* Windows high contrast repaints every background in Canvas, and a tick and
    a swatch are nothing but their background, so the rows of history and the
-   legend went blank. A system colour is left as written, so they take
-   CanvasText, and GrayText for no data. The palette has no word for the other
-   five states, so here they share one colour: a tick's state stays in its
-   name and its tooltip, and the service's own state in its Tag. */
+   legend went blank. A system colour is left as written, but the palette has
+   only CanvasText and GrayText to give, so in one colour an outage looked
+   just like a normal day (#381). Here a state is a shape instead: a bar that
+   drops as availability does. Operational fills the tick, degraded two
+   thirds of it from the bottom, a partial outage one third, and a major
+   outage is an empty outline; maintenance is a dashed one, and no data a
+   full bar in GrayText. The legend's swatches are drawn the same way, so it
+   still says which is which. The fill is drawn on `::before`, so the tick
+   keeps its full height to point at and focus. */
 @media (forced-colors: active) {
   .block-service-status__tick,
   .block-service-status__swatch {
-    background-color: CanvasText;
+    --block-service-status-fill: 100%;
+    position: relative;
+    box-sizing: border-box;
+    background-color: Canvas;
   }
 
-  .block-service-status__tick--no-data,
-  .block-service-status__swatch--no-data {
+  .block-service-status__tick::before,
+  .block-service-status__swatch::before {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    block-size: var(--block-service-status-fill);
+    border-radius: inherit;
+    background-color: CanvasText;
+    content: "";
+  }
+
+  .block-service-status__tick--degraded,
+  .block-service-status__swatch--degraded {
+    --block-service-status-fill: 66.667%;
+  }
+
+  .block-service-status__tick--partial-outage,
+  .block-service-status__swatch--partial-outage {
+    --block-service-status-fill: 33.333%;
+  }
+
+  .block-service-status__tick--major-outage,
+  .block-service-status__swatch--major-outage {
+    --block-service-status-fill: 0%;
+    border: 1px solid CanvasText;
+  }
+
+  .block-service-status__tick--maintenance,
+  .block-service-status__swatch--maintenance {
+    --block-service-status-fill: 0%;
+    border: 1px dashed CanvasText;
+  }
+
+  .block-service-status__tick--no-data::before,
+  .block-service-status__swatch--no-data::before {
     background-color: GrayText;
   }
 }

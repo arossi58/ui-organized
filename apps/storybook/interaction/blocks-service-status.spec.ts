@@ -231,6 +231,59 @@ storyTest(INCIDENT, "gives five states five tick colours, and no data a sixth", 
   expect(new Set(colours).size).toBe(6);
 });
 
+storyTest(INCIDENT, "gives every state its own shape in forced colours (#381)", async (page) => {
+  // High contrast has two colours to give, so a state is a bar that drops as
+  // availability does: its fill in thirds of the tick, from the bottom, and
+  // its outline. The legend draws each state as the ticks do.
+  await page.emulateMedia({ forcedColors: "active" });
+  const shapes = await page
+    .locator(".block-service-status")
+    .first()
+    .evaluate((root) => {
+      const shape = (el: Element, kind: "tick" | "swatch") => {
+        const prefix = `block-service-status__${kind}--`;
+        const state = [...el.classList]
+          .find((name) => name.startsWith(prefix))!
+          .slice(prefix.length);
+        const fill = getComputedStyle(el, "::before");
+        const box = getComputedStyle(el);
+        return {
+          state,
+          thirds: Math.round((parseFloat(fill.height) / el.getBoundingClientRect().height) * 3),
+          outline: box.borderTopWidth === "0px" ? "none" : box.borderTopStyle,
+          fill: fill.backgroundColor,
+        };
+      };
+      return {
+        legend: [...root.querySelectorAll(".block-service-status__swatch")].map((el) =>
+          shape(el, "swatch"),
+        ),
+        ticks: [...root.querySelectorAll(".block-service-status__tick")].map((el) =>
+          shape(el, "tick"),
+        ),
+      };
+    });
+  const byState = Object.fromEntries(
+    shapes.legend.map(({ state, thirds, outline }) => [state, { thirds, outline }]),
+  );
+  expect(byState).toEqual({
+    operational: { thirds: 3, outline: "none" },
+    degraded: { thirds: 2, outline: "none" },
+    "partial-outage": { thirds: 1, outline: "none" },
+    "major-outage": { thirds: 0, outline: "solid" },
+    maintenance: { thirds: 0, outline: "dashed" },
+    "no-data": { thirds: 3, outline: "none" },
+  });
+  // No data is the one full bar in another colour.
+  const fills = Object.fromEntries(shapes.legend.map(({ state, fill }) => [state, fill]));
+  expect(fills["no-data"]).not.toBe(fills.operational);
+  // Every tick is drawn as the legend draws its state.
+  expect(shapes.ticks.length).toBeGreaterThan(0);
+  for (const { state, thirds, outline } of shapes.ticks) {
+    expect({ state, thirds, outline }).toEqual({ state, ...byState[state] });
+  }
+});
+
 storyTest(
   "components-app-blocks-servicestatus--services-only",
   "draws no ticks and no legend for services without a history",
