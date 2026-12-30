@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Menu as ArkMenu, Portal, useMenuContext, type UseMenuContext } from "@ark-ui/react";
-import { contextMenuOrigin } from "@ui-organized/core/context-menu";
+import { contextMenuOrigin, withContextMenuArea } from "@ui-organized/core/context-menu";
 import { clsx } from "clsx";
 import { Icon } from "../Icon/index.js";
 import { Divider } from "../Divider/index.js";
@@ -90,9 +90,14 @@ function placedByPointer(api: UseMenuContext): boolean {
  * the left of the pointer (to the right, right to left). From a corner that
  * would hang the menu 4px outside its area, and 4px from where Angular puts it.
  *
- * Run once the positioner is mounted, because zag measures it by id. A
- * right-click is left to zag, before or after: it sets the point, and zag
- * places the menu at it.
+ * Run once the positioner is mounted, because zag measures it by id, and only
+ * once it is in the document (#374). Hydrating a menu that is open from the
+ * start, React hands this effect the positioner it rendered in place on the
+ * server, in the same commit that swaps it for the one Ark portals, so the
+ * element it gets may already be detached. `withContextMenuArea` waits for one
+ * that is in the document rather than searching a detached tree. A right-click
+ * is left to zag, before or after: it sets the point, and zag places the menu
+ * at it.
  */
 function usePlaceWithoutPointer(positioner: HTMLElement | null): void {
   const api = useMenuContext();
@@ -102,13 +107,12 @@ function usePlaceWithoutPointer(positioner: HTMLElement | null): void {
   const byPointer = placedByPointer(api);
   React.useEffect(() => {
     if (!open || byPointer || !positioner) return;
-    const root = positioner.getRootNode() as Document | ShadowRoot;
-    const area = root.getElementById(latest.current.getContextTriggerProps().id ?? "");
-    if (!area) return;
-    latest.current.reposition({
-      getAnchorRect: () => ({ ...contextMenuOrigin(area), width: 0, height: 0 }),
-      arrowPadding: 0,
-    });
+    return withContextMenuArea(positioner, latest.current.getContextTriggerProps().id, (area) =>
+      latest.current.reposition({
+        getAnchorRect: () => ({ ...contextMenuOrigin(area), width: 0, height: 0 }),
+        arrowPadding: 0,
+      }),
+    );
   }, [open, byPointer, positioner]);
 }
 

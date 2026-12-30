@@ -787,14 +787,26 @@ export class UioSelect
     flushNow(this.appRef);
   }
 
+  /**
+   * Whether `sync` has run before. zag moves focus into the list as it opens,
+   * on the transition (`setInitialFocus`), so a select open from the first
+   * render leaves focus on the page (#380). `UioFloatingPanel`'s `settled` has
+   * the whole story.
+   */
+  private settled = false;
+
   private sync(): void {
     const open = this.open();
+    // Before the early return, so a select that starts closed opens on a
+    // transition the first time it is clicked.
+    const transition = this.settled;
+    this.settled = true;
     if (open === this.applied) return;
-    if (open) this.applyOpen();
+    if (open) this.applyOpen(transition);
     else this.applyClose();
   }
 
-  private applyOpen(): void {
+  private applyOpen(transition: boolean): void {
     this.applied = true;
     const ref = this.anchored.overlayRef;
     if (!ref) return;
@@ -813,7 +825,7 @@ export class UioSelect
         ? (this.options().find((option) => this.values().includes(option.value))?.value ?? null)
         : (this.chosen()?.value ?? null),
     );
-    this.contentElement()?.focus({ preventScroll: true });
+    if (transition) this.contentElement()?.focus({ preventScroll: true });
     pushLayer(this.document, this.layer);
   }
 

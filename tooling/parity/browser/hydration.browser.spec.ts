@@ -15,11 +15,13 @@ import { hydrationUrl, type Framework } from "./hydrate/shared.js";
  *
  * Each page here is rendered by its framework's own server renderer and
  * hydrated by its own client (see hydrate/server.ts and the plugin in
- * vite.config.ts). What fails a test is anything the framework says about
- * hydration, any uncaught error while it hydrates, and a name hydration took
- * away: an `aria-labelledby` that pointed at an element in the server's markup
- * and points at nothing once hydrated, as every Angular block's did while its
- * ids were counted differently on the server and in the browser (#247).
+ * vite.config.ts). What fails a test is a server render that failed, Angular's
+ * included when it only logged an error and rendered on (#374, #375), anything
+ * the framework says about hydration, any uncaught error while it hydrates, and
+ * a name hydration took away: an `aria-labelledby` that pointed at an element
+ * in the server's markup and points at nothing once hydrated, as every Angular
+ * block's did while its ids were counted differently on the server and in the
+ * browser (#247).
  *
  * One test per component, from its first scenario, plus the states below that
  * only a server render can get wrong: about 770 page loads. One per scenario
@@ -50,6 +52,33 @@ const SERVER_STATES: BrowserScenario[] = [
     props: { content: "Copy link", defaultOpen: true },
     steps: [],
     // Never compared: a hydration test reads only what the frameworks report.
+    regions: ["#mount"],
+  },
+  // Placed from its trigger area's corner once it mounts (#363), which Next.js
+  // tried on a positioner hydration had already replaced, and Angular on the
+  // server, which has no layout to measure (#374).
+  {
+    component: "ContextMenu",
+    name: "open by default",
+    props: { defaultOpen: true },
+    steps: [],
+    regions: ["#mount"],
+  },
+  // Announces into live regions while open, which Angular built on the server,
+  // where its elements cannot take them (#375).
+  {
+    component: "Combobox",
+    name: "open by default",
+    props: {
+      options: [
+        { value: "a", label: "Apple" },
+        { value: "b", label: "Banana" },
+      ],
+      label: "Fruit",
+      defaultValue: "b",
+      defaultOpen: true,
+    },
+    steps: [],
     regions: ["#mount"],
   },
 ];

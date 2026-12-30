@@ -1,3 +1,4 @@
+import { isPlatformServer } from "@angular/common";
 import { Overlay } from "@angular/cdk/overlay";
 import { TemplatePortal } from "@angular/cdk/portal";
 import {
@@ -9,6 +10,7 @@ import {
   EmbeddedViewRef,
   OnDestroy,
   OnInit,
+  PLATFORM_ID,
   TemplateRef,
   ViewChild,
   ViewContainerRef,
@@ -560,6 +562,7 @@ export class UioCombobox
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly document = inject(DOCUMENT);
   private readonly appRef = inject(ApplicationRef);
+  private readonly server = isPlatformServer(inject(PLATFORM_ID));
 
   private surfaceView?: EmbeddedViewRef<unknown>;
   private applied = false;
@@ -567,6 +570,12 @@ export class UioCombobox
    * zag's two announcers, alive while the list is open: the highlighted option
    * (assertive, Apple platforms only) and the result count (polite). See
    * `live-region.ts`.
+   *
+   * Browser only, as zag's are, which it starts in an effect. On the server a
+   * combobox open from the start threw building them, since the server's
+   * elements have no `dataset`, and took the rest of the server's render with
+   * it, the field's accessible name included (#375). The browser renders the
+   * control afresh (it skips hydration) and opens them then.
    */
   private liveRegion?: LiveRegion;
   private resultsRegion?: LiveRegion;
@@ -943,7 +952,7 @@ export class UioCombobox
   private applyOpen(): void {
     this.applied = true;
     const root = this.host.nativeElement.querySelector<HTMLElement>('[data-part="root"]');
-    if (root) {
+    if (root && !this.server) {
       this.liveRegion = createLiveRegion(root, "assertive");
       this.resultsRegion = createLiveRegion(root, "polite");
     }

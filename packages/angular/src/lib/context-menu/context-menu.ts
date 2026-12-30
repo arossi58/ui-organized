@@ -1,3 +1,4 @@
+import { isPlatformServer } from "@angular/common";
 import { Overlay } from "@angular/cdk/overlay";
 import { TemplatePortal } from "@angular/cdk/portal";
 import {
@@ -11,6 +12,7 @@ import {
   Input,
   OnDestroy,
   OnInit,
+  PLATFORM_ID,
   TemplateRef,
   ViewChild,
   ViewContainerRef,
@@ -168,6 +170,7 @@ export class UioContextMenu implements OnInit, OnDestroy {
   private readonly document = inject(DOCUMENT);
   private readonly presence = inject(HostPresence);
   private readonly appRef = inject(ApplicationRef);
+  private readonly server = isPlatformServer(inject(PLATFORM_ID));
 
   private surfaceView?: EmbeddedViewRef<unknown>;
   private items: ContextMenuItemHandle[] = [];
@@ -330,8 +333,14 @@ export class UioContextMenu implements OnInit, OnDestroy {
   /**
    * At the pointer, or at the start corner of the trigger area when the menu
    * was opened without one (#363), which is where Ark puts it.
+   *
+   * In the browser only. The server's elements have no layout to measure, and
+   * a menu open from the start threw there trying (#374). Nothing is lost: the
+   * host skips hydration, so the browser renders the menu afresh and places it
+   * then.
    */
   private place(): void {
+    if (this.server) return;
     const point = this.pending;
     if (!point && !this.trigger) return;
     // Refreshed first: while closed the popup is `hidden` and has no size, and

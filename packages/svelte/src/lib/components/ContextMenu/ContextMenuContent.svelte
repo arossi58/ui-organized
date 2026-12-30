@@ -1,7 +1,7 @@
 <!-- Portalled surface, positioned at the cursor, holding the menu items. -->
 <script lang="ts">
   import { Menu as ArkMenu, Portal, useMenuContext } from "@ark-ui/svelte";
-  import { contextMenuOrigin } from "@ui-organized/core/context-menu";
+  import { contextMenuOrigin, withContextMenuArea } from "@ui-organized/core/context-menu";
   import { clsx } from "clsx";
   import { untrack } from "svelte";
   import { setAnchoredPositioning } from "../Popover/positioning.svelte.js";
@@ -36,20 +36,22 @@
   );
   const open = $derived(menu().open);
   // The positioner mounts a tick after this component (Ark's Portal), and zag
-  // finds it by id, so nothing is placed until it is there.
+  // finds it by id, so nothing is placed until it is there, and in the document:
+  // `withContextMenuArea` waits for that rather than searching a detached tree,
+  // which threw in React (#374).
   let positioner = $state<HTMLElement | null>(null);
 
   $effect(() => {
     if (!open || byPointer || !positioner) return;
-    const root = positioner.getRootNode() as Document | ShadowRoot;
-    untrack(() => {
-      const area = root.getElementById(menu().getContextTriggerProps().id ?? "");
-      if (!area) return;
-      menu().reposition({
-        getAnchorRect: () => ({ ...contextMenuOrigin(area), width: 0, height: 0 }),
-        arrowPadding: 0,
-      });
-    });
+    const element = positioner;
+    return untrack(() =>
+      withContextMenuArea(element, menu().getContextTriggerProps().id, (area) =>
+        menu().reposition({
+          getAnchorRect: () => ({ ...contextMenuOrigin(area), width: 0, height: 0 }),
+          arrowPadding: 0,
+        }),
+      ),
+    );
   });
 </script>
 
