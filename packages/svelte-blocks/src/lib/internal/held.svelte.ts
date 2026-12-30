@@ -1,4 +1,4 @@
-import { untrack } from "svelte";
+import { tick, untrack } from "svelte";
 
 /**
  * A value bound into one of the library's Tabs or Select, which the block
@@ -8,6 +8,14 @@ import { untrack } from "svelte";
  * chosen, because the caller holds the value, the block first agrees with the
  * copy and then, once it is written, answers again: a change the control
  * follows. FeatureTabs does the like for its Accordion.
+ *
+ * The block answers again only once Svelte has applied what the caller did
+ * with the choice, not as soon as it is made. A caller that takes the choice a
+ * moment later, as TodoList's does when it reports a tick in a microtask, has
+ * by then updated its value, so the control is never told the old one in
+ * between. A Checkbox told the old one for an instant kept its native box
+ * there while it showed the new one, so the next click went the wrong way
+ * (#373).
  *
  * `read` is the control's value as the block has it; `write` takes a choice.
  * Pass the pair to `bind:value={held.get, held.set}`.
@@ -19,8 +27,13 @@ export function heldValue<Value>(read: () => Value, write: (next: Value | undefi
     set: (next: Value | undefined) => {
       write(next);
       if (next === undefined || read() === next) return;
-      refused = { choice: next };
-      queueMicrotask(() => (refused = null));
+      const choice = { choice: next };
+      refused = choice;
+      // `tick` resolves after the microtasks queued so far, the caller's
+      // included, and after Svelte has flushed the state they changed.
+      void tick().then(() => {
+        if (refused === choice) refused = null;
+      });
     },
   };
 }

@@ -35,10 +35,18 @@
   // Whether this load's wait is over. It starts after mount only (an effect
   // never runs on the server), so the server's markup and the first render
   // agree, and starts again whenever the load or the delay changes.
+  //
+  // The effect reads the wait through a `$derived`, not the props themselves.
+  // Props passed as a spread (`<PageLoader {...props} />`) are all read
+  // through one object, so a change to any of them would run the effect
+  // again, and its cleanup would stop the timer: a page that updates more
+  // often than the delay never saw the loader (#379). A `$derived` that comes
+  // out the same tells nothing downstream.
+  const wait = $derived(loading && delay > 0 ? delay : 0);
   let waited = $state(false);
   $effect(() => {
-    if (!loading || !(delay > 0)) return;
-    const stop = startPageLoaderDelay(delay, () => (waited = true));
+    if (wait === 0) return;
+    const stop = startPageLoaderDelay(wait, () => (waited = true));
     return () => {
       stop();
       waited = false;
