@@ -31,6 +31,7 @@ import {
 import ContentBound from "./ContentBound.fixture.svelte";
 import ContentHeld from "./ContentHeld.fixture.svelte";
 import ContentLinkOverride from "./ContentLinkOverride.fixture.svelte";
+import PageLoaderSpread from "./PageLoaderSpread.fixture.svelte";
 import StubIcon from "./StubIcon.fixture.svelte";
 import type {
   BlockCategoryData,
@@ -1705,6 +1706,25 @@ describe("PageLoader", () => {
     const alone = render(PageLoader, { delay: 200 });
     expect(alone.className).toBe("block-page-loader block-page-loader--spinner");
     expect(alone.children).toHaveLength(0);
+  });
+
+  it("waits out its delay when given as a spread that keeps changing (#379)", () => {
+    // Every change to a spread reaches every prop, and the wait used to start
+    // again on each one, so a page that updated faster than the delay never
+    // showed the loader.
+    vi.useFakeTimers();
+    render(PageLoaderSpread, { delay: 400, every: 90 });
+    const root = () => target!.firstElementChild as HTMLElement;
+    for (let elapsed = 90; elapsed <= 360; elapsed += 90) {
+      vi.advanceTimersByTime(90);
+      flushSync();
+      expect(root().getAttribute("data-tick")).toBe(String(elapsed / 90));
+      expect(indicator(root())).toBeNull();
+    }
+    vi.advanceTimersByTime(90);
+    flushSync();
+    expect(indicator(root())).not.toBeNull();
+    expect(root().classList.contains("block-page-loader--active")).toBe(true);
   });
 
   it("never shows for a load that ends inside its delay, and waits again for the next", () => {

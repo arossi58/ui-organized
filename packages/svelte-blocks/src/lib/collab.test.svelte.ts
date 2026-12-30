@@ -27,6 +27,7 @@ import {
 } from "./index.js";
 import CollabBound from "./CollabBound.fixture.svelte";
 import CollabLinkOverride from "./CollabLinkOverride.fixture.svelte";
+import TodoTicks from "./TodoTicks.fixture.svelte";
 import type {
   ActivityFeedGroup,
   ActivityFeedItem,
@@ -883,6 +884,34 @@ describe("TodoList", () => {
     press(box);
     await settle();
     expect(onItemCheckedChange).toHaveBeenCalledWith("t1", true);
+  });
+
+  it("keeps each box on its task's state when the page takes every tick (#373)", async () => {
+    // The page updates its tasks only once TodoList has reported the tick, a
+    // microtask after the Checkbox's change. The box used to keep its native
+    // input on the old state while it showed the new one, so it ran a click
+    // behind: the second click reported the first one's answer again.
+    const ticks: [string, boolean][] = [];
+    render(TodoTicks, { todos: TODOS, onTick: (id, completed) => ticks.push([id, completed]) });
+    const row = () => target!.querySelector<HTMLElement>('[data-todo-id="t1"]')!;
+    const shown = () => ({
+      box: row().querySelector('[data-part="root"]')!.getAttribute("data-state"),
+      done: row().hasAttribute("data-completed"),
+      input: row().querySelector<HTMLInputElement>("input[type=checkbox]")!.checked,
+    });
+    const start = shown().done;
+    const expected = [!start, start, !start];
+    for (const completed of expected) {
+      row().querySelector<HTMLInputElement>("input[type=checkbox]")!.click();
+      await settle();
+      await settle();
+      expect(shown()).toEqual({
+        box: completed ? "checked" : "unchecked",
+        done: completed,
+        input: completed,
+      });
+    }
+    expect(ticks).toEqual(expected.map((completed) => ["t1", completed]));
   });
 
   it("removes a task by its named button and clears the completed ones", () => {
