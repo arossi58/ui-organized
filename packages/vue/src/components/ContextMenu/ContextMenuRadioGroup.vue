@@ -6,18 +6,23 @@ import type { ContextMenuRadioGroupProps } from "./ContextMenu.types.js";
 
 const props = defineProps<ContextMenuRadioGroupProps>();
 const emit = defineEmits<{ "update:modelValue": [value: string]; valueChange: [value: string] }>();
-const groupProps = computed(() => definedOnly({ value: props.modelValue }));
+/**
+ * `modelValue`, not `value`, as in `MenuRadioGroup`.
+ *
+ * Ark's Vue radio group is `v-model`-shaped: it reads `modelValue` and hands
+ * back a plain string on `update:modelValue`. Passing `value`, as this did,
+ * never reached Ark, so no item ever showed as chosen (#378).
+ */
+const groupProps = computed(() => definedOnly({ modelValue: props.modelValue }));
 
-// Written here rather than inline: a Vue template expression cannot carry an
-// object type annotation, and the handler's details argument needs one.
-function onValueChange(details: { value: string }) {
-  emit("update:modelValue", details.value);
-  emit("valueChange", details.value);
+function onValueChange(value: string) {
+  emit("update:modelValue", value);
+  emit("valueChange", value);
 }
 </script>
 
 <template>
-  <ArkMenu.RadioItemGroup v-bind="groupProps" @value-change="onValueChange">
+  <ArkMenu.RadioItemGroup v-bind="groupProps" @update:model-value="onValueChange">
     <slot />
   </ArkMenu.RadioItemGroup>
 </template>
