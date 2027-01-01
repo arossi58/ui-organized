@@ -26,6 +26,13 @@ export interface DateFieldProps {
   /** Latest selectable date, as an ISO string. */
   max?: string;
   /**
+   * BCP 47 locale for the calendar popover's month names, weekday headings
+   * and day names, such as `"de-DE"`. When unset, the calendar follows the
+   * nearest Ark `LocaleProvider`, else writes in `en-US`, so a server and a
+   * browser agree. The native field's own text follows the browser.
+   */
+  locale?: string;
+  /**
    * DOM element to teleport the calendar popover into. Defaults to `body`.
    * Set this to a themed container when theme variables are scoped to a subtree
    * (rather than `<html>`) so the popover inherits them instead of falling back

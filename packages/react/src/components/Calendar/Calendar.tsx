@@ -15,7 +15,18 @@ const iso = (d: YMD | null) => (d ? toISODate(d) : "");
  * ISO `YYYY-MM-DD` strings, as on DateInput and DateRangeInput.
  */
 export function Calendar(props: CalendarProps) {
-  const { min, max, numMonths = 1, weekStartsOn = 0, presets, presetsLabel, variant, footer, className } = props;
+  const {
+    min,
+    max,
+    numMonths = 1,
+    weekStartsOn = 0,
+    locale,
+    presets,
+    presetsLabel,
+    variant,
+    footer,
+    className,
+  } = props;
   const range = props.mode === "range";
   const [inner, setInner] = useState<string | DateRangeValue>(
     () => props.defaultValue ?? (range ? EMPTY_RANGE : ""),
@@ -46,6 +57,7 @@ export function Calendar(props: CalendarProps) {
       max={parseISODate(max)}
       numMonths={numMonths}
       weekStartsOn={weekStartsOn}
+      locale={locale}
       onRangeChange={(r) => {
         latest.current = { start: iso(r.start), end: iso(r.end) };
         commit(latest.current);
@@ -61,6 +73,7 @@ export function Calendar(props: CalendarProps) {
       max={parseISODate(max)}
       numMonths={numMonths}
       weekStartsOn={weekStartsOn}
+      locale={locale}
       onSelect={(d) => commit(toISODate(d))}
     />
   );

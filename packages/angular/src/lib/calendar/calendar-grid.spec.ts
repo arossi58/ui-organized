@@ -5,8 +5,8 @@ import {
   addDays,
   addMonths,
   clampYMD,
+  dayLabel,
   todayYMD,
-  ymdToDate,
   type YMD,
 } from "@ui-organized/core";
 import { calendarKeyTarget } from "./calendar-keys.js";
@@ -106,13 +106,8 @@ describe("UioCalendarGrid roving focus", () => {
      * label is the same whichever month it is rendered in.
      */
     const activeLabel = () => days()[activeIndex()]?.getAttribute("aria-label");
-    const labelFor = (day: YMD) =>
-      ymdToDate(day).toLocaleDateString(undefined, {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
+    // In en-US, the grid's locale when the app provides no LOCALE_ID.
+    const labelFor = (day: YMD) => dayLabel(day, "en-US");
     return { fixture, root, days, activeIndex, activeLabel, labelFor, press };
   };
 

@@ -303,6 +303,7 @@ const positioning = datePopoverPositioning(() => rowEl.value);
               }"
               :min="parseISODate(min)"
               :max="parseISODate(max)"
+              :locale="locale"
               :on-range-change="
                 (r) =>
                   update({
@@ -325,6 +326,7 @@ const positioning = datePopoverPositioning(() => rowEl.value);
           }"
           :min="parseISODate(min)"
           :max="parseISODate(max)"
+          :locale="locale"
           :on-range-change="
             (r) =>
               update({
