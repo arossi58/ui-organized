@@ -12,7 +12,12 @@ import {
   afterNextRender,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
-import { VISUALLY_HIDDEN_CSS, editableStyles, type ControlSize } from "@ui-organized/core";
+import {
+  VISUALLY_HIDDEN_CSS,
+  editableStyles,
+  isComposingKey,
+  type ControlSize,
+} from "@ui-organized/core";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
 import { UioButton } from "../button/button.js";
@@ -336,7 +341,7 @@ export class UioEditable extends UioPart implements ControlValueAccessor {
   });
 
   protected onPreviewKeydown(event: KeyboardEvent): void {
-    if (event.defaultPrevented || event.isComposing) return;
+    if (event.defaultPrevented || isComposingKey(event)) return;
     if (!this.interactive || !this.previewIsButton()) return;
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
@@ -379,6 +384,9 @@ export class UioEditable extends UioPart implements ControlValueAccessor {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
+    // Enter and Escape that accept or drop a word being composed (Japanese,
+    // Chinese, Korean) are the IME's, as zag leaves them.
+    if (isComposingKey(event)) return;
     if (event.key === "Escape") {
       event.preventDefault();
       this.cancel();

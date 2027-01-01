@@ -146,6 +146,37 @@ describe("UioTagsInput", () => {
     expect(labels()).toEqual(["one"]);
   });
 
+  // #393: Enter accepts a word and Escape drops one while typing Japanese,
+  // Chinese or Korean. Chromium and Firefox flag those keydowns `isComposing`;
+  // Safari gives only keyCode 229.
+  it.each([
+    ["isComposing", { isComposing: true }],
+    ["keyCode 229", { keyCode: 229 }],
+  ])("leaves Enter and Escape to the IME while a word is composed (%s)", (_, composing) => {
+    const { fixture, entry, itemInputs, labels, typeInto, press } = render({ value: ["one"] });
+    const compose = (element: HTMLElement, key: string) => {
+      element.dispatchEvent(
+        new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...composing }),
+      );
+      fixture.detectChanges();
+    };
+    typeInto(entry, "にほん");
+    compose(entry, "Enter");
+    expect(labels()).toEqual(["one"]);
+    expect(entry.value).toBe("にほん");
+
+    // In an edit too: the chip stays open, holding the word.
+    typeInto(entry, "");
+    press(entry, "Backspace");
+    press(entry, "Enter");
+    typeInto(itemInputs()[0]!, "いち");
+    compose(itemInputs()[0]!, "Enter");
+    compose(itemInputs()[0]!, "Escape");
+    expect(itemInputs()[0]!.hasAttribute("hidden")).toBe(false);
+    expect(itemInputs()[0]!.value).toBe("いち");
+    expect(labels()).toEqual(["one"]);
+  });
+
   it("deletes a chip emptied during an edit", () => {
     const { entry, itemInputs, labels, typeInto, press } = render({ value: ["one", "two"] });
     press(entry, "Backspace");

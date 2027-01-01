@@ -25,6 +25,7 @@ import {
   matchesHotkey,
   orderCommandItems,
   type KbdPlatform,
+  isComposingKey,
 } from "@ui-organized/core";
 import { injectDirection } from "../direction.js";
 import { HostPresence } from "../host-presence.js";
@@ -361,6 +362,9 @@ export class UioCommandMenu implements OnInit, OnDestroy {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
+    // An Enter that accepts a word being composed (Japanese, Chinese, Korean)
+    // is the IME's, as React's listbox leaves it.
+    if (isComposingKey(event)) return;
     const items = this.matches();
     switch (event.key) {
       case "ArrowDown":

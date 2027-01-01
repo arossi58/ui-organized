@@ -185,6 +185,21 @@ describe("the dismissible layer stack", () => {
     expect(dismissed).toEqual([]);
   });
 
+  // #393: Escape drops a word while typing Japanese, Chinese or Korean. Chromium
+  // and Firefox flag that keydown `isComposing`; Safari gives only keyCode 229.
+  it.each([
+    ["isComposing", { isComposing: true }],
+    ["keyCode 229", { keyCode: 229 }],
+  ])("leaves an Escape that drops an IME word to the IME (%s)", (_, composing) => {
+    const dismissed: string[] = [];
+    layerOn(document.createElement("div"), dismissed, "dialog");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", ...composing }));
+    expect(dismissed).toEqual([]);
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(dismissed).toEqual(["dialog"]);
+  });
+
   it("dismisses on a pointer outside the surface and not inside it", () => {
     const dismissed: string[] = [];
     const surface = document.createElement("div");

@@ -42,6 +42,7 @@ import {
   tagStyles,
   type ControlSize,
   type FormValue,
+  isComposingKey,
 } from "@ui-organized/core";
 import { UioPart, stateFlag } from "../part.js";
 import { nextMachineId } from "../part-ids.js";
@@ -839,6 +840,9 @@ export class UioCombobox
   }
 
   protected onInputKeydown(event: KeyboardEvent): void {
+    // Keys that accept or drop a word being composed (Japanese, Chinese,
+    // Korean) are the IME's, as zag leaves them.
+    if (isComposingKey(event)) return;
     const options = this.matches();
     const current = options.findIndex((option) => option.value === this.highlightedValue());
 

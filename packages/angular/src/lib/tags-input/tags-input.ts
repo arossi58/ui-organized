@@ -20,6 +20,7 @@ import {
   tagsInputStyles,
   type ControlSize,
   type FormValue,
+  isComposingKey,
 } from "@ui-organized/core";
 import { injectDirection } from "../direction.js";
 import { UioPart, stateFlag } from "../part.js";
@@ -364,6 +365,9 @@ export class UioTagsInput extends UioPart implements ControlValueAccessor {
 
   protected onKeydown(event: KeyboardEvent): void {
     if (!this.interactive) return;
+    // Keys that accept or drop a word being composed (Japanese, Chinese,
+    // Korean) are the IME's, as zag leaves them.
+    if (isComposingKey(event)) return;
     const element = event.target as HTMLInputElement;
     const atStart = element.selectionStart === 0 && element.selectionEnd === 0;
     // Under rtl the chips sit to the input's right, so ArrowRight steps into them.
@@ -501,6 +505,7 @@ export class UioTagsInput extends UioPart implements ControlValueAccessor {
   }
 
   protected onEditKeydown(event: KeyboardEvent): void {
+    if (isComposingKey(event)) return;
     if (event.key === "Enter") {
       event.preventDefault();
       this.commitEdit();
