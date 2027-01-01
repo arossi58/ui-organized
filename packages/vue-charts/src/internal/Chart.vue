@@ -1,6 +1,7 @@
 <!-- Every framed chart: the state it holds (hidden series, chart or table view), its model and its frame. React's internal Chart is the twin. -->
 <script setup lang="ts" generic="I, S">
 import { computed, ref } from "vue";
+import { useLocale } from "@ui-organized/vue";
 import {
   CHART_TEXT,
   chartKeyboardHint,
@@ -106,10 +107,15 @@ function setRange(next: ChartZoomRange | null) {
   emit("update:zoomRange", next);
 }
 
+// The chart's own `locale`, else the nearest LocaleProvider's (en-US with
+// none), so a server and its readers write the same text.
+const providerLocale = useLocale();
 // The palette is a frame prop, but a chart that folds its categories to the
 // palette's size (a donut, a waffle) reads it in its model too.
 const model = computed(() => {
-  let next: I = props.palette ? { ...props.input, palette: props.palette } : props.input;
+  const locale = (props.input as { locale?: string }).locale || providerLocale.value;
+  let next: I = { ...props.input, locale };
+  if (props.palette) next = { ...next, palette: props.palette };
   if (props.zoom) {
     next = {
       ...next,

@@ -1,6 +1,22 @@
 import type { ChartDatum, ChartIndexFormat, ChartIndexType, ChartValueFormat } from "./types.js";
 
 /**
+ * The locale a chart writes in when it is given none. Each adapter passes the
+ * nearest LocaleProvider's locale (Angular's `LOCALE_ID`) when the `locale`
+ * prop is unset, so this is what a chart with neither uses.
+ */
+export const CHART_LOCALE = "en-US";
+
+/**
+ * The locale to write in: the one given, else `CHART_LOCALE`. Never the
+ * environment's own, which differs between a server and its readers and so
+ * would make a server-rendered page fail to hydrate.
+ */
+export function chartLocale(locale?: string): string {
+  return locale || CHART_LOCALE;
+}
+
+/**
  * What the index holds, read from the data rather than declared: numbers and
  * dates get a continuous axis, anything else is a category placed by position.
  *
@@ -25,7 +41,7 @@ export function formatValue(
 ): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return "–";
   if (typeof format === "function") return format(value);
-  return new Intl.NumberFormat(locale, format).format(value);
+  return new Intl.NumberFormat(chartLocale(locale), format).format(value);
 }
 
 /** A span as text, "12–18", each end in `format`; "–" where either end is missing. */
@@ -50,12 +66,14 @@ export function formatIndex(
   if (typeof format === "function") return format(value);
   if (type === "date" && value instanceof Date) {
     return new Intl.DateTimeFormat(
-      locale,
+      chartLocale(locale),
       (format as Intl.DateTimeFormatOptions) ?? { dateStyle: "medium" },
     ).format(value);
   }
   if (type === "number" && typeof value === "number") {
-    return new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions).format(value);
+    return new Intl.NumberFormat(chartLocale(locale), format as Intl.NumberFormatOptions).format(
+      value,
+    );
   }
   return String(value);
 }
@@ -78,7 +96,7 @@ export function axisValueFormatter(
   const options: Intl.NumberFormatOptions = compact
     ? { notation: "compact", maximumFractionDigits: 1, ...format }
     : { maximumFractionDigits: 2, ...format };
-  const nf = new Intl.NumberFormat(locale, options);
+  const nf = new Intl.NumberFormat(chartLocale(locale), options);
   return (value) => nf.format(value);
 }
 

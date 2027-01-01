@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useLocale } from "@ui-organized/react";
 import {
   CHART_CLASS,
   SPARKLINE_HEIGHT,
@@ -29,6 +30,7 @@ export function Sparkline({
   style,
   ...rest
 }: SparklineProps) {
+  const providerLocale = useLocale();
   const input = useStable({
     label,
     data,
@@ -39,7 +41,7 @@ export function Sparkline({
     height,
     trendLabel,
     valueFormat,
-    locale,
+    locale: locale || providerLocale,
   });
   const model = React.useMemo(() => sparklineModel(input), [input]);
   const plotRef = usePlot(model.spec, sparklineRenderer);

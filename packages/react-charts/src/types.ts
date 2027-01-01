@@ -101,7 +101,7 @@ export interface ChartFrameProps extends Omit<
   empty?: React.ReactNode;
   /** How values are written: Intl number options, or a function. */
   valueFormat?: ChartValueFormat;
-  /** Locale for every number and date. Default: the browser's. */
+  /** Locale for every number and date. Default: the nearest LocaleProvider's, else en-US. */
   locale?: string;
   /** Hover readouts. They only ever repeat what the table holds. Default true. */
   tooltip?: boolean;

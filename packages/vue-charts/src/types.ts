@@ -113,6 +113,7 @@ export interface ChartFrameProps {
   exportPngLabel?: string;
   loading?: boolean;
   valueFormat?: ChartValueFormat;
+  /** Locale for every number and date. Default: the nearest LocaleProvider's, else en-US. */
   locale?: string;
   tooltip?: boolean;
   /**
@@ -941,6 +942,7 @@ export interface SparklineProps {
   height?: number;
   trendLabel?: string;
   valueFormat?: ChartValueFormat;
+  /** Locale for every number and date. Default: the nearest LocaleProvider's, else en-US. */
   locale?: string;
 }
 

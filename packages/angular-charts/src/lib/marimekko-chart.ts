@@ -68,7 +68,7 @@ export class UioMarimekkoChart extends UioSeriesChartBase {
         grid: this.grid(),
         legend: this.legend(),
         valueFormat: this.valueFormat(),
-        locale: this.locale(),
+        locale: this.resolvedLocale(),
         tooltip: this.tooltip(),
         height: this.height(),
       },

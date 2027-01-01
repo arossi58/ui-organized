@@ -88,7 +88,7 @@ export class UioWaterfallChart extends UioSeriesChartBase {
         references: this.references(),
         legend: this.legend(),
         valueFormat: this.valueFormat(),
-        locale: this.locale(),
+        locale: this.resolvedLocale(),
         tooltip: this.tooltip(),
         height: this.height(),
       },

@@ -15,7 +15,7 @@ export type { IconComponent, IconName, IconProps } from "./components/Icon/index
 
 export { IconProvider, useIconConfig } from "./context/IconContext.js";
 export type { IconConfig, IconProviderProps } from "./context/IconContext.js";
-export { DirectionProvider, useDirection } from "./context/DirectionContext.js";
+export { DirectionProvider, useDirection, useLocale } from "./context/DirectionContext.js";
 export type { DirectionProviderProps } from "./context/DirectionContext.js";
 // The registry, not the sets: this entry must not reach any icon library, or the
 // optional peers become mandatory again. See ./icons/registry.ts.

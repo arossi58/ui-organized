@@ -59,7 +59,7 @@ export class UioSunburstChart extends UioSeriesChartBase {
         labels: this.labels(),
         legend: this.legend(),
         valueFormat: this.valueFormat(),
-        locale: this.locale(),
+        locale: this.resolvedLocale(),
         tooltip: this.tooltip(),
         height: this.height(),
       },

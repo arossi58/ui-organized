@@ -30,7 +30,7 @@ import { XYContainer } from "@unovis/ts/containers/xy-container";
 import { Axis } from "@unovis/ts/components/axis";
 
 import { GanttBars, type GanttBar } from "../custom/gantt-bars.js";
-import { formatIndex, inferIndexType } from "../format.js";
+import { chartLocale, formatIndex, inferIndexType } from "../format.js";
 import { CHART_MARKS } from "../marks.js";
 import { readoutElement, readoutText, type ReadoutRow } from "../readout.js";
 import { isBand, type ChartFootnote, type PlacedReference } from "../references.js";
@@ -178,7 +178,7 @@ export function ganttLayout(spec: GanttFields): GanttLayout {
     typeof format === "function"
       ? undefined
       : new Intl.DateTimeFormat(
-          locale,
+          chartLocale(locale),
           format ?? (hours ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" }),
         );
   const date = (time: number | null) =>

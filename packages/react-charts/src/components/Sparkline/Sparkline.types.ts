@@ -30,5 +30,6 @@ export interface SparklineProps extends Omit<
   /** Replaces the described trend ("rising from 1,200 to 1,480 over 12 points") in the accessible name. */
   trendLabel?: string;
   valueFormat?: ChartValueFormat;
+  /** Locale for every number and date. Default: the nearest LocaleProvider's, else en-US. */
   locale?: string;
 }

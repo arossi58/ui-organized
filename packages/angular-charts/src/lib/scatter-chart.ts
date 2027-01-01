@@ -94,7 +94,7 @@ export class UioScatterChart extends UioSeriesChartBase {
         countLabel: this.countLabel(),
         legend: this.legend(),
         valueFormat: this.valueFormat(),
-        locale: this.locale(),
+        locale: this.resolvedLocale(),
         tooltip: this.tooltip(),
         height: this.height(),
       },

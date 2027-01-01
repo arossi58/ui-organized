@@ -1,4 +1,13 @@
-import { Component, ElementRef, computed, input, numberAttribute, viewChild } from "@angular/core";
+import {
+  Component,
+  ElementRef,
+  LOCALE_ID,
+  computed,
+  inject,
+  input,
+  numberAttribute,
+  viewChild,
+} from "@angular/core";
 import {
   SPARKLINE_HEIGHT,
   sparklineModel,
@@ -43,7 +52,9 @@ export class UioSparkline {
   readonly height = input(SPARKLINE_HEIGHT, { transform: numberAttribute });
   readonly trendLabel = input<string | undefined>(undefined);
   readonly valueFormat = input<ChartValueFormat | undefined>(undefined);
+  /** Locale for every number and date. Default: the app's `LOCALE_ID`, which is en-US unless the app provides one. */
   readonly locale = input<string | undefined>(undefined);
+  private readonly appLocale = inject(LOCALE_ID);
 
   private readonly model = computed(() =>
     sparklineModel({
@@ -56,7 +67,7 @@ export class UioSparkline {
       height: this.height(),
       trendLabel: this.trendLabel(),
       valueFormat: this.valueFormat(),
-      locale: this.locale(),
+      locale: this.locale() || this.appLocale,
     }),
   );
   protected readonly name = computed(() => this.model().name);

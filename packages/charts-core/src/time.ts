@@ -7,6 +7,7 @@
  * reader's own time zone, never at a round number of ms, so a tick on a day
  * is that day's midnight and its label names it exactly.
  */
+import { chartLocale } from "./format.js";
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -164,7 +165,7 @@ export function timeTicks(
             ? { month: "short" }
             : { month: "short", year: "numeric" }
           : { year: "numeric" };
-  const text = new Intl.DateTimeFormat(locale, options);
+  const text = new Intl.DateTimeFormat(chartLocale(locale), options);
   return { values, format: (time) => text.format(new Date(time)) };
 }
 
@@ -177,7 +178,7 @@ export function formatDuration(from: number, to: number, locale?: string): strin
   const ms = to - from;
   if (!Number.isFinite(ms) || ms < 0) return "–";
   const unit = (name: "day" | "hour" | "minute", value: number) =>
-    new Intl.NumberFormat(locale, {
+    new Intl.NumberFormat(chartLocale(locale), {
       style: "unit",
       unit: name,
       unitDisplay: "long",
