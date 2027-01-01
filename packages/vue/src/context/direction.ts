@@ -16,3 +16,19 @@ export function useDirection(): ComputedRef<Direction> {
   const locale = useLocaleContext(DEFAULT_LOCALE);
   return computed(() => locale.value.dir);
 }
+
+/**
+ * The locale the components here format in: the nearest Ark
+ * `LocaleProvider`'s, `en-US` without one. Under a `DirectionProvider` with
+ * no locale of its own it is the one that provider passes on (`en-Arab-US`),
+ * which formats as `en-US` does. Call it in `setup`, like any `inject`.
+ *
+ * Outside `setup` there is nothing to inject from, and that reads as
+ * `en-US`, the same as a page with no provider.
+ */
+export function useLocale(): ComputedRef<string> {
+  if (!hasInjectionContext()) return computed(() => DEFAULT_LOCALE.value.locale);
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- a Vue inject, not a React hook
+  const locale = useLocaleContext(DEFAULT_LOCALE);
+  return computed(() => locale.value.locale);
+}

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useLocale } from "@ui-organized/react";
 import {
   chartKeyboardHint,
   zoomEnabled,
@@ -95,16 +96,21 @@ export function Chart<I extends object, S>({
     [],
   );
   const stableInput = useStable(input);
+  // The chart's own `locale`, else the nearest LocaleProvider's (en-US with
+  // none), so a server and its readers write the same text.
+  const providerLocale = useLocale();
+  const locale = (input as { locale?: string }).locale || providerLocale;
   // The palette is a frame prop, but a chart that folds its categories to the
   // palette's size (a donut, a waffle) reads it in its model too.
   const { palette } = frame;
   const model = React.useMemo(() => {
-    let next: I = palette ? { ...stableInput, palette } : stableInput;
+    let next: I = { ...stableInput, locale };
+    if (palette) next = { ...next, palette };
     if (zoom) {
       next = { ...next, zoom, zoomRange: range, onZoomRangeChange: askRange, loadZoom: LOAD_ZOOM };
     }
     return build(next, hidden);
-  }, [build, stableInput, hidden, palette, zoom, range, askRange]);
+  }, [build, stableInput, locale, hidden, palette, zoom, range, askRange]);
   const zoomable = zoomEnabled({
     zoom,
     orientation: (input as { orientation?: unknown }).orientation,

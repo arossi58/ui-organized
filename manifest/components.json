@@ -13404,7 +13404,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "trendLabel",

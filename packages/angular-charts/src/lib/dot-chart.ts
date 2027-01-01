@@ -72,7 +72,7 @@ export class UioDotChart extends UioSeriesChartBase {
         orientation: this.orientation(),
         legend: this.legend(),
         valueFormat: this.valueFormat(),
-        locale: this.locale(),
+        locale: this.resolvedLocale(),
         tooltip: this.tooltip(),
         height: this.height(),
       },

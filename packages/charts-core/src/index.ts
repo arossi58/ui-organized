@@ -68,6 +68,8 @@ export {
 } from "./series.js";
 export {
   axisValueFormatter,
+  CHART_LOCALE,
+  chartLocale,
   formatIndex,
   formatValue,
   inferIndexType,

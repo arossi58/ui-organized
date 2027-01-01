@@ -36,7 +36,7 @@ export { default as IconProvider } from "./context/IconProvider.svelte";
 export { getIconConfig, setIconConfig } from "./context/iconContext.svelte.js";
 export type { IconConfig, IconConfigAccessor } from "./context/iconContext.svelte.js";
 export { default as DirectionProvider } from "./context/DirectionProvider.svelte";
-export { useDirection } from "./context/direction.js";
+export { useDirection, useLocale } from "./context/direction.js";
 
 // The registry, not the sets: this entry must not reach any icon library, or the
 // optional peers become mandatory again. See ./icons/registry.ts.

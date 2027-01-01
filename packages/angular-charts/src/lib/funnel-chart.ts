@@ -68,7 +68,7 @@ export class UioFunnelChart extends UioChartBase {
         indexFormat: this.indexFormat(),
         legend: this.legend(),
         valueFormat: this.valueFormat(),
-        locale: this.locale(),
+        locale: this.resolvedLocale(),
         tooltip: this.tooltip(),
         height: this.height(),
       },

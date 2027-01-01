@@ -2,6 +2,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  LOCALE_ID,
   afterNextRender,
   booleanAttribute,
   computed,
@@ -249,8 +250,13 @@ export abstract class UioChartBase {
   readonly keyboardHint = input<string>(CHART_TEXT.keyboardHint);
   readonly loading = input(false, { transform: booleanAttribute });
   readonly valueFormat = input<ChartValueFormat | undefined>(undefined);
+  /** Locale for every number and date. Default: the app's `LOCALE_ID`, which is en-US unless the app provides one. */
   readonly locale = input<string | undefined>(undefined);
   readonly tooltip = input<boolean | undefined>(undefined);
+
+  private readonly appLocale = inject(LOCALE_ID);
+  /** The locale the chart writes in: `locale`, else the app's `LOCALE_ID`. */
+  protected readonly resolvedLocale = computed(() => this.locale() || this.appLocale);
 
   protected abstract readonly kind: ChartFrameKind;
   /** charts-core's model for this kind, built from the inputs and `hidden()`. */

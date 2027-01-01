@@ -116,7 +116,7 @@ export class UioMapChart extends UioChartBase {
         places: this.places(),
         legend: this.legend(),
         valueFormat: this.valueFormat(),
-        locale: this.locale(),
+        locale: this.resolvedLocale(),
         tooltip: this.tooltip(),
         height: this.height(),
       },

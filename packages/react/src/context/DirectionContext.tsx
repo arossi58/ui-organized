@@ -38,3 +38,13 @@ export function DirectionProvider({ dir, children }: DirectionProviderProps) {
 export function useDirection(): Direction {
   return useLocaleContext().dir;
 }
+
+/**
+ * The locale the components inside format in: the nearest Ark
+ * `LocaleProvider`'s, `en-US` without one. Under a `DirectionProvider` with no
+ * locale of its own it is the one that provider passes on (`en-Arab-US`),
+ * which formats as `en-US` does.
+ */
+export function useLocale(): string {
+  return useLocaleContext().locale;
+}

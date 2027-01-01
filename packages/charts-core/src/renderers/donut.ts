@@ -7,7 +7,7 @@ import { SingleContainer } from "@unovis/ts/containers/single-container";
 import { Donut } from "@unovis/ts/components/donut";
 import { DONUT_HALF_ANGLE_RANGE_TOP } from "@unovis/ts/components/donut/constants";
 
-import { formatValue } from "../format.js";
+import { chartLocale, formatValue } from "../format.js";
 import { CHART_MARKS } from "../marks.js";
 import { readChartTheme } from "../theme.js";
 import { readoutElement, readoutText, type ReadoutRow } from "../readout.js";
@@ -55,7 +55,10 @@ function buildDonut(element: HTMLElement, spec: DonutChartSpec) {
     paletteSlots(spec.palette),
   );
   const total = categories.filter((c) => !c.hidden).reduce((sum, c) => sum + c.value, 0);
-  const share = new Intl.NumberFormat(spec.locale, { style: "percent", maximumFractionDigits: 1 });
+  const share = new Intl.NumberFormat(chartLocale(spec.locale), {
+    style: "percent",
+    maximumFractionDigits: 1,
+  });
   const pie = spec.shape === "pie";
   const donut = {
     // A hidden slice is drawn at zero rather than dropped, so every other

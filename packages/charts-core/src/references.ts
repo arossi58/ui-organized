@@ -8,6 +8,7 @@
  */
 import { formatIndex, formatValue } from "./format.js";
 import { toNumber } from "./series.js";
+import { toTime } from "./time.js";
 import type {
   ChartDatum,
   ChartIndexFormat,
@@ -122,14 +123,17 @@ function onIndexAxis(
     const position = data.findIndex((row) => String(row[index]) === String(value));
     return position < 0 ? null : position;
   }
-  if (type === "date") {
-    const time = (asIndexValue(value, type) as Date).getTime();
-    return Number.isFinite(time) ? time : null;
-  }
+  if (type === "date") return toTime(value);
   return toNumber(value);
 }
 
-/** A reference's index value as the rows hold it: a date index's values are `Date`s. */
+/**
+ * A reference's index value as the rows hold it: a date index's values are
+ * `Date`s. A day alone (`"2026-03-10"`) is that day's local midnight, as
+ * `toTime` reads it. Text that is no date stays as it is.
+ */
 function asIndexValue(value: ChartReferenceValue, type: ChartIndexType): unknown {
-  return type === "date" && !(value instanceof Date) ? new Date(value) : value;
+  if (type !== "date" || value instanceof Date) return value;
+  const time = toTime(value);
+  return time === null ? value : new Date(time);
 }

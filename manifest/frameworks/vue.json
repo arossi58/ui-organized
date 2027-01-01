@@ -7176,7 +7176,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "palette",
@@ -7415,7 +7416,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "orientation",
@@ -7696,7 +7698,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "low",
@@ -7961,7 +7964,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "palette",
@@ -8190,7 +8194,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "palette",
@@ -8409,7 +8414,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "otherLabel",
@@ -8616,7 +8622,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "orientation",
@@ -8832,7 +8839,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "orientation",
@@ -9084,7 +9092,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "palette",
@@ -9291,7 +9300,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "max",
@@ -9489,7 +9499,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "palette",
@@ -9730,7 +9741,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "measureLabel",
@@ -9962,7 +9974,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "palette",
@@ -10236,7 +10249,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "lon",
@@ -10509,7 +10523,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "palette",
@@ -10745,7 +10760,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "palette",
@@ -10954,7 +10970,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "max",
@@ -11153,7 +11170,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "max",
@@ -11335,7 +11353,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "nodeOrder",
@@ -11590,7 +11609,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "palette",
@@ -11747,7 +11767,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "trendLabel",
@@ -11913,7 +11934,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "palette",
@@ -12123,7 +12145,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "orientation",
@@ -12339,7 +12362,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "nested",
@@ -12561,7 +12585,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "otherLabel",
@@ -12796,7 +12821,8 @@
         {
           "name": "locale",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Locale for every number and date."
         },
         {
           "name": "orientation",

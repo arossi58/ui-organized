@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { xyChartModel } from "./models/xy.js";
 import { placeReferences, referenceFootnotes, referenceValues } from "./references.js";
 
 const MONTHS = [{ month: "Jan" }, { month: "Feb" }, { month: "Mar" }];
@@ -97,5 +98,61 @@ describe("referenceFootnotes", () => {
 
   it("lists nothing without references", () => {
     expect(referenceFootnotes(undefined, { type: "category" })).toEqual([]);
+  });
+});
+
+// A day on its own is that day's local midnight, as `toTime` reads it, not
+// UTC's, which is the day before west of Greenwich (#394). CI runs in UTC,
+// where both read the same, so this pins a zone west of it.
+describe("a date reference given as a day, west of UTC", () => {
+  const zone = process.env.TZ;
+  beforeAll(() => {
+    process.env.TZ = "America/Los_Angeles";
+  });
+  afterAll(() => {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  });
+
+  // Made in each test, once the zone is set: a Date made before it would be
+  // another zone's midnight.
+  const days = () => [9, 10, 11].map((d) => ({ day: new Date(2026, 2, d), visits: d }));
+  const references = () => [
+    { label: "Text", axis: "index" as const, value: "2026-03-10" },
+    { label: "Date", axis: "index" as const, value: new Date(2026, 2, 10) },
+  ];
+
+  it("runs in the zone it asks for", () => {
+    expect(new Date(2026, 2, 10).getTimezoneOffset()).toBe(7 * 60);
+  });
+
+  it("places the day itself, where a Date for that day goes", () => {
+    const [text, date] = placeReferences(references(), days(), "day", "date");
+    expect(text).toMatchObject({ at: new Date(2026, 2, 10).getTime() });
+    expect(date).toMatchObject({ at: new Date(2026, 2, 10).getTime() });
+  });
+
+  it("lists the day itself in the table", () => {
+    const model = xyChartModel(
+      {
+        kind: "line",
+        data: days(),
+        index: "day",
+        series: [{ key: "visits", label: "Visits" }],
+        references: references(),
+        locale: "en-US",
+        height: 240,
+      },
+      [],
+    );
+    expect(model.table.footnotes?.map((f) => f.text)).toEqual(["Mar 10, 2026", "Mar 10, 2026"]);
+  });
+
+  it("writes text it can't read as a date as it is given", () => {
+    const [note] = referenceFootnotes([{ label: "Soon", axis: "index", value: "soon" }], {
+      type: "date",
+      locale: "en-US",
+    });
+    expect(note?.text).toBe("soon");
   });
 });

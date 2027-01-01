@@ -80,7 +80,7 @@ export class UioComposedChart extends UioZoomChartBase {
         secondaryAxisLabel: this.secondaryAxisLabel(),
         legend: this.legend(),
         valueFormat: this.valueFormat(),
-        locale: this.locale(),
+        locale: this.resolvedLocale(),
         tooltip: this.tooltip(),
         syncId: this.syncId(),
         height: this.height(),

@@ -59,7 +59,7 @@
     "test:smoke:all": "node ../../scripts/smoke-charts.mjs svelte all"
   },
   "peerDependencies": {
-    "@ui-organized/svelte": ">=6.0.0",
+    "@ui-organized/svelte": ">=6.6.0",
     "svelte": ">=5.20.0"
   },
   "dependencies": {

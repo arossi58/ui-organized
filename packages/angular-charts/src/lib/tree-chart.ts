@@ -61,7 +61,7 @@ export class UioTreeChart extends UioChartBase {
         orientation: this.orientation(),
         legend: this.legend(),
         valueFormat: this.valueFormat(),
-        locale: this.locale(),
+        locale: this.resolvedLocale(),
         tooltip: this.tooltip(),
         height: this.height(),
       },

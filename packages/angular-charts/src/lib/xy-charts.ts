@@ -89,7 +89,7 @@ export abstract class UioXYChart extends UioZoomChartBase {
         references: this.references(),
         legend: this.legend(),
         valueFormat: this.valueFormat(),
-        locale: this.locale(),
+        locale: this.resolvedLocale(),
         tooltip: this.tooltip(),
         syncId: this.syncId(),
         height: this.height(),

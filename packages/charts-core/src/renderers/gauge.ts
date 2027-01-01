@@ -12,7 +12,7 @@ import { SingleContainer } from "@unovis/ts/containers/single-container";
 import { RadialBar } from "@unovis/ts/components/radial-bar";
 
 import { GaugeRings, GAUGE_CLASS, type GaugeRing } from "../custom/gauge.js";
-import { formatValue } from "../format.js";
+import { chartLocale, formatValue } from "../format.js";
 import { readoutElement, readoutText, type ReadoutRow } from "../readout.js";
 import type { ChartInstance, ChartInteraction, ChartRenderer } from "../renderer.js";
 import { chartColorVar, CHART_SLOTS, toNumber } from "../series.js";
@@ -94,9 +94,10 @@ export function gaugeCategories(
 /** A share as the table and the readout write it. */
 export function shareText(share: number | null, locale?: string): string {
   if (share === null) return "–";
-  return new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format(
-    share,
-  );
+  return new Intl.NumberFormat(chartLocale(locale), {
+    style: "percent",
+    maximumFractionDigits: 1,
+  }).format(share);
 }
 
 /** Draws `gauge` specs. */

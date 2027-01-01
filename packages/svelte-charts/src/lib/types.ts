@@ -103,6 +103,7 @@ export interface ChartFrameProps extends Omit<HTMLAttributes<HTMLElement>, "titl
   /** Shown in the plot's place when `data` is empty. Default: a small "No data" empty state. */
   empty?: Snippet;
   valueFormat?: ChartValueFormat;
+  /** Locale for every number and date. Default: the nearest LocaleProvider's, else en-US. */
   locale?: string;
   /** Hover readouts. Default true. */
   tooltip?: boolean;
@@ -956,6 +957,7 @@ export interface SparklineProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   height?: number;
   trendLabel?: string;
   valueFormat?: ChartValueFormat;
+  /** Locale for every number and date. Default: the nearest LocaleProvider's, else en-US. */
   locale?: string;
   class?: string;
 }

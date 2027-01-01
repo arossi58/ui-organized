@@ -3,7 +3,7 @@
  * legend of them, and a table of each part's value and its share of the whole
  * the grid stands for.
  */
-import { formatValue } from "../format.js";
+import { chartLocale, formatValue } from "../format.js";
 import { legendItems, showLegend } from "../legend.js";
 import { waffleLayout, type WaffleChartSpec } from "../renderers/waffle.js";
 import { OTHER_LABEL } from "../series.js";
@@ -42,7 +42,10 @@ export function waffleChartModel(
   };
   const layout = waffleLayout(spec);
   const { categories, whole } = layout;
-  const share = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
+  const share = new Intl.NumberFormat(chartLocale(locale), {
+    style: "percent",
+    maximumFractionDigits: 1,
+  });
   const table: ChartTableModel = {
     indexLabel: input.indexLabel ?? index,
     columns: [

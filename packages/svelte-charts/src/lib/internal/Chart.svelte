@@ -1,6 +1,7 @@
 <!-- Every framed chart: the state it holds (hidden series, chart or table view), its model and its frame. React's internal Chart is the twin. -->
 <script lang="ts" generics="I, S">
   import { untrack } from "svelte";
+  import { useLocale } from "@ui-organized/svelte";
   import {
     chartKeyboardHint,
     zoomEnabled,
@@ -61,10 +62,15 @@
     onZoomRangeChange?.(next);
   }
 
+  // The chart's own `locale`, else the nearest LocaleProvider's (en-US with
+  // none), so a server and its readers write the same text.
+  const providerLocale = useLocale();
   // The palette is a frame prop, but a chart that folds its categories to the
   // palette's size (a donut, a waffle) reads it in its model too.
   const model = $derived.by(() => {
-    let next: I = frame.palette ? { ...input, palette: frame.palette } : input;
+    const locale = (input as { locale?: string }).locale || providerLocale();
+    let next: I = { ...input, locale };
+    if (frame.palette) next = { ...next, palette: frame.palette };
     if (zoom) {
       next = { ...next, zoom, zoomRange: range, onZoomRangeChange: setRange, loadZoom };
     }

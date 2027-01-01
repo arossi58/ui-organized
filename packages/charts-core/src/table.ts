@@ -1,4 +1,4 @@
-import { formatIndex, formatRange, formatValue, inferIndexType } from "./format.js";
+import { chartLocale, formatIndex, formatRange, formatValue, inferIndexType } from "./format.js";
 import { referenceFootnotes, type ChartFootnote } from "./references.js";
 import {
   bandsBySeries,
@@ -99,7 +99,7 @@ export function donutTable(
 ): ChartTableModel {
   const shown = categories.filter((c) => !c.hidden);
   const total = shown.reduce((sum, c) => sum + c.value, 0);
-  const share = new Intl.NumberFormat(options.locale, {
+  const share = new Intl.NumberFormat(chartLocale(options.locale), {
     style: "percent",
     maximumFractionDigits: 1,
   });

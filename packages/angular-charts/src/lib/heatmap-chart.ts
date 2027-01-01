@@ -64,7 +64,7 @@ export class UioHeatmapChart extends UioChartBase {
         yFormat: this.yFormat(),
         legend: this.legend(),
         valueFormat: this.valueFormat(),
-        locale: this.locale(),
+        locale: this.resolvedLocale(),
         tooltip: this.tooltip(),
         height: this.height(),
       },

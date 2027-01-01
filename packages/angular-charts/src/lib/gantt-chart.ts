@@ -84,7 +84,7 @@ export class UioGanttChart extends UioSeriesChartBase {
         grid: this.grid(),
         references: this.references(),
         legend: this.legend(),
-        locale: this.locale(),
+        locale: this.resolvedLocale(),
         tooltip: this.tooltip(),
         height: this.height(),
       },

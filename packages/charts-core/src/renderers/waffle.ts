@@ -24,7 +24,7 @@
 import { XYContainer } from "@unovis/ts/containers/xy-container";
 
 import { GridCells, type GridCell } from "../custom/cells.js";
-import { formatValue } from "../format.js";
+import { chartLocale, formatValue } from "../format.js";
 import { readoutElement, readoutText, type ReadoutRow } from "../readout.js";
 import type { ChartInstance, ChartInteraction, ChartRenderer } from "../renderer.js";
 import { donutCategories, paletteSlots, type DonutCategory } from "../series.js";
@@ -135,7 +135,10 @@ interface WaffleBuild {
 function buildWaffle(element: HTMLElement, spec: WaffleChartSpec): WaffleBuild {
   const theme = readChartTheme(element);
   const layout = waffleLayout(spec);
-  const share = new Intl.NumberFormat(spec.locale, { style: "percent", maximumFractionDigits: 1 });
+  const share = new Intl.NumberFormat(chartLocale(spec.locale), {
+    style: "percent",
+    maximumFractionDigits: 1,
+  });
 
   const cells: GridCell[] = [];
   const square = (colorVar?: string, group?: string) => {

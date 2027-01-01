@@ -67,7 +67,7 @@ export class UioNetworkChart extends UioSeriesChartBase {
         linkedToLabel: this.linkedToLabel(),
         legend: this.legend(),
         valueFormat: this.valueFormat(),
-        locale: this.locale(),
+        locale: this.resolvedLocale(),
         tooltip: this.tooltip(),
         height: this.height(),
       },
