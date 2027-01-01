@@ -3266,10 +3266,21 @@ const FORCED_COLORS: ForcedColorsCheck[] = [
     scenario: "default",
     painted: [".carousel__indicator::before", ".carousel__indicator[data-current]::before"],
   },
+  // A state is a shape (#381): a bar drawn by `::before` at its height, or an
+  // empty outline, solid for an outage and dashed for maintenance.
   {
     component: "ServiceStatus",
     scenario: "every state",
-    painted: [".block-service-status__tick", ".block-service-status__swatch"],
+    painted: [
+      ".block-service-status__tick:not(.block-service-status__tick--major-outage, .block-service-status__tick--maintenance)::before",
+      ".block-service-status__swatch:not(.block-service-status__swatch--major-outage, .block-service-status__swatch--maintenance)::before",
+      ".block-service-status__tick:is(.block-service-status__tick--major-outage, .block-service-status__tick--maintenance)",
+      ".block-service-status__swatch:is(.block-service-status__swatch--major-outage, .block-service-status__swatch--maintenance)",
+    ],
+    filled: [
+      ".block-service-status__tick:not(.block-service-status__tick--major-outage, .block-service-status__tick--maintenance)::before",
+      ".block-service-status__swatch:not(.block-service-status__swatch--major-outage, .block-service-status__swatch--maintenance)::before",
+    ],
   },
   {
     component: "AngleSlider",
