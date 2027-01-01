@@ -10,10 +10,21 @@
     DatePicker as ArkDatePicker,
     Portal,
     parseDate,
+    useLocaleContext,
+    type DateValue,
     type useDatePickerContext,
   } from "@ark-ui/svelte";
   import { clsx } from "clsx";
-  import { CONTROL_ICON_SIZE, dateFormValues, datePickerStyles } from "@ui-organized/core";
+  import {
+    CONTROL_ICON_SIZE,
+    dateFormValues,
+    datePickerStyles,
+    formatTypedDate,
+    pastedDateText,
+    readTypedDate,
+    toISODate,
+    typedDatePlaceholder,
+  } from "@ui-organized/core";
   import Icon from "../Icon/Icon.svelte";
   import FieldError from "../FieldError/FieldError.svelte";
   import DatePickerField from "./DatePickerField.svelte";
@@ -79,6 +90,31 @@
   // here: multiple mode's field is labelled by the label and its dates.
   const machineId = $props.id();
   const triggerId = `datepicker:${machineId}:trigger`;
+  // The machine's own locale: this prop, else the nearest LocaleProvider's.
+  const contextLocale = useLocaleContext();
+  const fieldLocale = $derived(locale ?? contextLocale().locale);
+
+  /** The field's text: Gregorian in the locale's own order and digits, as in Angular. */
+  const formatField = (date: DateValue, details: { locale: string }) =>
+    formatTypedDate({ year: date.year, month: date.month - 1, day: date.day }, details.locale);
+
+  /** Reads typed text back. zag's own parse knows Latin digits only. */
+  const parseField = (text: string, details: { locale: string }) => {
+    const day = readTypedDate(text, details.locale);
+    return day ? parseDate(toISODate(day)) : undefined;
+  };
+
+  /**
+   * zag lets only the locale's digits and separator into the field, so a
+   * pasted "2026-04-03" would reach it as "20260403". Text given all at once
+   * that reads as a date is put in the field's own form first.
+   */
+  const onInputCapture = (event: Event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) return;
+    const text = pastedDateText(input.value, event as InputEvent, fieldLocale);
+    if (text !== null) input.value = text;
+  };
 
   type DatePickerApi = ReturnType<ReturnType<typeof useDatePickerContext>>;
   /**
@@ -115,6 +151,9 @@
   max={parsedMax}
   {numOfMonths}
   {locale}
+  format={formatField}
+  parse={parseField}
+  placeholder={typedDatePlaceholder(fieldLocale)}
   bind:open
   {defaultOpen}
   onOpenChange={(details) => onOpenChange?.(details.open)}
@@ -146,7 +185,7 @@
       />
     </ArkDatePicker.Control>
   {:else}
-    <ArkDatePicker.Control class="date-picker__control">
+    <ArkDatePicker.Control class="date-picker__control" oninputcapture={onInputCapture}>
       <ArkDatePicker.Input class="date-picker__input" index={0} />
       {#if selectionMode === "range"}
         <ArkDatePicker.Input class="date-picker__input" index={1} />

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T18:04:00.695Z",
+  "generatedAt": "2027-01-01T18:15:40.014Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts::ActivityFeed": "sha256:4352ce3473bec7c4",
@@ -6310,7 +6310,7 @@
         "name": "locale",
         "type": "string",
         "required": false,
-        "description": "BCP-47 locale driving month names, weekday order and formatting."
+        "description": "BCP-47 locale driving month names, weekday order, formatting and how a typed date is read."
       },
       {
         "name": "max",

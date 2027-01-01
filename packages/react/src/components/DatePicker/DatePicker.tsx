@@ -1,9 +1,11 @@
-import { useId, useMemo, useRef } from "react";
+import { useId, useMemo, useRef, type FormEvent } from "react";
 import {
   DatePicker as ArkDatePicker,
   Portal,
   parseDate,
   useDatePickerContext,
+  useLocaleContext,
+  type DateValue,
 } from "@ark-ui/react";
 import { clsx } from "clsx";
 import { Icon } from "../Icon/index.js";
@@ -12,7 +14,12 @@ import {
   CONTROL_ICON_SIZE,
   dateFormValues,
   datePickerStyles,
+  formatTypedDate,
+  pastedDateText,
+  readTypedDate,
   tagStyles,
+  toISODate,
+  typedDatePlaceholder,
   type ControlSize,
 } from "@ui-organized/core";
 import type { DatePickerProps } from "./DatePicker.types.js";
@@ -30,6 +37,16 @@ const NAV_ICON_SIZE = 16;
  *  the public API is the string form everyone already stores. */
 const toDateValues = (dates: string[] | undefined) =>
   dates ? dates.map((d) => parseDate(d)) : undefined;
+
+/** The field's text: Gregorian in the locale's own order and digits, as in Angular. */
+const formatField = (date: DateValue, { locale }: { locale: string }) =>
+  formatTypedDate({ year: date.year, month: date.month - 1, day: date.day }, locale);
+
+/** Reads typed text back. zag's own parse knows Latin digits only. */
+const parseField = (text: string, { locale }: { locale: string }) => {
+  const day = readTypedDate(text, locale);
+  return day ? parseDate(toISODate(day)) : undefined;
+};
 
 /** @deprecated Use DateInput for a single date or DateRangeInput for a range. DatePicker is no longer documented and will be removed in the next major release. */
 export function DatePicker({
@@ -74,6 +91,21 @@ export function DatePicker({
   // here: multiple mode's field is labelled by the label and its dates.
   const machineId = useId();
   const triggerId = `datepicker:${machineId}:trigger`;
+  // The machine's own locale: this prop, else the nearest LocaleProvider's.
+  const contextLocale = useLocaleContext().locale;
+  const fieldLocale = locale ?? contextLocale;
+
+  /**
+   * zag lets only the locale's digits and separator into the field, so a
+   * pasted "2026-04-03" would reach it as "20260403". Text given all at once
+   * that reads as a date is put in the field's own form first.
+   */
+  const onInputCapture = (event: FormEvent<HTMLDivElement>) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) return;
+    const text = pastedDateText(input.value, event.nativeEvent as InputEvent, fieldLocale);
+    if (text !== null) input.value = text;
+  };
 
   return (
     <ArkDatePicker.Root
@@ -88,6 +120,9 @@ export function DatePicker({
       max={parsedMax}
       numOfMonths={numOfMonths}
       locale={locale}
+      format={formatField}
+      parse={parseField}
+      placeholder={typedDatePlaceholder(fieldLocale)}
       open={open}
       defaultOpen={defaultOpen}
       onOpenChange={(details) => onOpenChange?.(details.open)}
@@ -119,7 +154,7 @@ export function DatePicker({
           />
         </ArkDatePicker.Control>
       ) : (
-        <ArkDatePicker.Control className="date-picker__control">
+        <ArkDatePicker.Control className="date-picker__control" onInputCapture={onInputCapture}>
           <ArkDatePicker.Input className="date-picker__input" index={0} />
           {selectionMode === "range" && (
             <ArkDatePicker.Input className="date-picker__input" index={1} />

@@ -209,7 +209,8 @@ describe("Angular forms on every form control", () => {
       control.setValue(["2026-04-01"]);
       update();
       expect(component.value()).toEqual(["2026-04-01"]);
-      typeInto(input(host), "2026-05-02T00:00", "change");
+      // As the field shows it, in the app's LOCALE_ID, en-US here.
+      typeInto(input(host), "05/02/2026", "change");
       update();
       expect(control.value).toEqual(["2026-05-02"]);
     });

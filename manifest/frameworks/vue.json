@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-26T16:50:52.707Z",
+  "generatedAt": "2027-01-01T18:15:40.014Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -16608,7 +16608,7 @@
           "name": "locale",
           "type": "string",
           "required": false,
-          "description": "BCP-47 locale driving month names, weekday order and formatting."
+          "description": "BCP-47 locale driving month names, weekday order, formatting and how a typed date is read."
         },
         {
           "name": "max",
@@ -16689,7 +16689,7 @@
       ],
       "usageSnippet": "<DatePicker>…</DatePicker>",
       "propSignatureHash": "sha256:9686df6cb139665a",
-      "lastSyncedAt": "2026-12-26T05:44:25.772Z",
+      "lastSyncedAt": "2027-01-01T18:15:40.014Z",
       "status": "draft"
     },
     {

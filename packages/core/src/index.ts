@@ -120,6 +120,7 @@ export {
   ymdToDate,
 } from "./date/dateUtils.js";
 export type { YMD, YMDRange, DatePresetName, DatePresetValue } from "./date/dateUtils.js";
+export { firstDayOfWeek, formatTypedDate, isWeekendDay, pastedDateText, readTypedDate, typedDatePlaceholder } from "./date/typedDate.js";
 export { calendarPanelStyles } from "./components/Calendar/Calendar.styles.js";
 export type { CalendarPanelVariants } from "./components/Calendar/Calendar.styles.js";
 
