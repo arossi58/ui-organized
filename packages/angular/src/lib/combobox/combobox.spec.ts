@@ -315,6 +315,26 @@ describe("UioCombobox", () => {
     });
   });
 
+  // #393: Enter accepts a word and Escape drops one while typing Japanese,
+  // Chinese or Korean. Chromium and Firefox flag those keydowns `isComposing`;
+  // Safari gives only keyCode 229.
+  it.each([
+    ["isComposing", { isComposing: true }],
+    ["keyCode 229", { keyCode: 229 }],
+  ])("leaves Enter and Escape to the IME while a word is composed (%s)", (_, composing) => {
+    const { fixture, input, content, press, open } = render();
+    open();
+    press("ArrowDown");
+    for (const key of ["Enter", "Escape"]) {
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...composing }),
+      );
+      fixture.detectChanges();
+    }
+    expect(fixture.componentInstance.control.value).toBeNull();
+    expect(content().getAttribute("data-state")).toBe("open");
+  });
+
   it("closes on Escape without clearing what was chosen", () => {
     const { fixture, content, items, press, open } = render();
     open();

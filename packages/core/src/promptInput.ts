@@ -4,6 +4,7 @@
  */
 
 import type { PromptInputStatus } from "./components/PromptInput/PromptInput.styles.js";
+import { isComposingKey } from "./keys.js";
 
 /** The little of a keydown event the decision needs; core is built without the DOM lib. */
 export interface PromptKeyEventLike {
@@ -25,7 +26,7 @@ export interface PromptKeyEventLike {
  */
 export function isPromptSubmitKey(event: PromptKeyEventLike): boolean {
   if (event.key !== "Enter") return false;
-  if (event.isComposing || event.keyCode === 229) return false;
+  if (isComposingKey(event)) return false;
   return !event.shiftKey && !event.altKey;
 }
 

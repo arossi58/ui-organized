@@ -155,6 +155,33 @@ describe("UioEditable", () => {
     expect(committed).toEqual([]);
   });
 
+  // #393: Enter accepts a word and Escape drops one while typing Japanese,
+  // Chinese or Korean. Chromium and Firefox flag those keydowns `isComposing`;
+  // Safari gives only keyCode 229.
+  it.each([
+    ["isComposing", { isComposing: true }],
+    ["keyCode 229", { keyCode: 229 }],
+  ])("leaves Enter and Escape to the IME while a word is composed (%s)", (_, composing) => {
+    const committed: string[] = [];
+    const { fixture, component, preview, input, editing, typeInto, click } = render({
+      value: "Vinny",
+      activationMode: "click",
+    });
+    component.valueCommit.subscribe((value) => committed.push(value));
+
+    click(preview());
+    typeInto("トニー");
+    for (const key of ["Enter", "Escape"]) {
+      input().dispatchEvent(
+        new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...composing }),
+      );
+      fixture.detectChanges();
+    }
+    expect(editing()).toBe(true);
+    expect(input().value).toBe("トニー");
+    expect(committed).toEqual([]);
+  });
+
   it("commits on blur in blur mode and reverts in enter mode", () => {
     const kept = render({ value: "Vinny", activationMode: "click", submitMode: "blur" });
     kept.click(kept.preview());

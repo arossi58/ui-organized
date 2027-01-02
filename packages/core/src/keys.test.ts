@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { detectPlatform, formatKey, hotkeyKeys, matchesHotkey, parseHotkey } from "./keys.js";
+import {
+  detectPlatform,
+  formatKey,
+  hotkeyKeys,
+  isComposingKey,
+  matchesHotkey,
+  parseHotkey,
+} from "./keys.js";
 import { createContains } from "./contains.js";
 
 const press = (
@@ -113,6 +120,18 @@ describe("matchesHotkey", () => {
       true,
     );
     expect(matchesHotkey(press("/", {}, "Slash"), "/", "other")).toBe(true);
+  });
+});
+
+describe("isComposingKey", () => {
+  it("is true for a keydown flagged isComposing, or Safari's keyCode 229 (#393)", () => {
+    expect(isComposingKey({ isComposing: true })).toBe(true);
+    expect(isComposingKey({ isComposing: false, keyCode: 229 })).toBe(true);
+  });
+
+  it("is false for an ordinary keydown", () => {
+    expect(isComposingKey({ isComposing: false, keyCode: 13 })).toBe(false);
+    expect(isComposingKey({})).toBe(false);
   });
 });
 

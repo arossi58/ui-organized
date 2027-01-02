@@ -155,6 +155,23 @@ export function isTextEntry(target: unknown): boolean {
   return tag === "input" && !NOT_TEXT.has((el.type || "text").toLowerCase());
 }
 
+/** The little of a keydown event `isComposingKey` needs; core is built without the DOM lib. */
+export interface ComposingKeyEventLike {
+  isComposing?: boolean;
+  keyCode?: number;
+}
+
+/**
+ * Whether a keydown belongs to an IME composition, as when typing Japanese,
+ * Chinese or Korean: Enter then accepts a word and Escape drops one, so a
+ * component must leave the key alone. Most browsers flag it `isComposing`;
+ * Safari clears that flag before the keydown, and only its legacy `keyCode`
+ * of 229 gives it away.
+ */
+export function isComposingKey(event: ComposingKeyEventLike): boolean {
+  return !!event.isComposing || event.keyCode === 229;
+}
+
 /**
  * Whether an event is the shortcut, with exactly its modifiers held: `mod+k`
  * does not fire on ⌘⇧K. A letter or digit also matches by `code`, because

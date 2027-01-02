@@ -315,8 +315,23 @@ export { fitTagCount, measureTagRow, TAG_MORE_WIDTH } from "./tagOverflow.js";
 export type { TagRowLike } from "./tagOverflow.js";
 export { followCurrentStep, scrollCurrentStepIntoView, STEPS_FOCUS_ROOM } from "./stepsScroll.js";
 export type { StepsListLike, StepsRootLike } from "./stepsScroll.js";
-export { detectPlatform, formatKey, hotkeyKeys, parseHotkey, matchesHotkey, isTextEntry } from "./keys.js";
-export type { KeyPlatform, KeyLabel, Hotkey, KeyEventLike, NavigatorLike } from "./keys.js";
+export {
+  detectPlatform,
+  formatKey,
+  hotkeyKeys,
+  parseHotkey,
+  matchesHotkey,
+  isTextEntry,
+  isComposingKey,
+} from "./keys.js";
+export type {
+  KeyPlatform,
+  KeyLabel,
+  Hotkey,
+  KeyEventLike,
+  NavigatorLike,
+  ComposingKeyEventLike,
+} from "./keys.js";
 export {
   MIRRORED_GLYPHS,
   ICON_MIRROR_CLASS,
