@@ -7,6 +7,7 @@ import {
   DOCUMENT,
   ElementRef,
   EmbeddedViewRef,
+  LOCALE_ID,
   OnDestroy,
   OnInit,
   TemplateRef,
@@ -46,6 +47,11 @@ import {
   todayYMD,
   ymdToDate,
   dateFormValues,
+  firstDayOfWeek,
+  formatTypedDate,
+  isWeekendDay,
+  readTypedDate,
+  typedDatePlaceholder,
   type ControlSize,
   type DatePickerVariants,
   type FormValue,
@@ -127,23 +133,27 @@ interface MonthTable {
   weeks: DayCell[][];
 }
 
-/** 2024-01-07 is a Sunday — a stable anchor for deriving localised names. */
-function weekdayHeaders(locale: string | undefined, weekStartsOn: number): Weekday[] {
+/**
+ * 2024-01-07 is a Sunday, a stable anchor for deriving localised names.
+ * Gregorian, as every name here is: the grid is Gregorian whatever the locale.
+ */
+function weekdayHeaders(locale: string, weekStartsOn: number): Weekday[] {
   return Array.from({ length: 7 }, (_, index) => {
     const date = new Date(2024, 0, 7 + ((weekStartsOn + index) % 7));
     return {
-      long: date.toLocaleDateString(locale, { weekday: "long" }),
-      narrow: date.toLocaleDateString(locale, { weekday: "narrow" }),
+      long: date.toLocaleDateString(locale, { weekday: "long", calendar: "gregory" }),
+      narrow: date.toLocaleDateString(locale, { weekday: "narrow", calendar: "gregory" }),
     };
   });
 }
 
-function longDate(day: YMD, locale: string | undefined): string {
+function longDate(day: YMD, locale: string): string {
   return ymdToDate(day).toLocaleDateString(locale, {
     weekday: "long",
     year: "numeric",
     month: "long",
     day: "numeric",
+    calendar: "gregory",
   });
 }
 
@@ -270,7 +280,7 @@ function longDate(day: YMD, locale: string | undefined): string {
             autocomplete="off"
             autocorrect="off"
             spellcheck="false"
-            placeholder="mm/dd/yyyy"
+            [attr.placeholder]="placeholder()"
             [id]="inputId(index)"
             [attr.name]="formValue() === 'data' ? null : name()"
             [attr.data-index]="index"
@@ -282,6 +292,7 @@ function longDate(day: YMD, locale: string | undefined): string {
             [attr.data-invalid]="flag(isInvalid())"
             [disabled]="isDisabled()"
             [value]="displayValue(index)"
+            (input)="onInput($event)"
             (change)="onInputChange($event, index)"
             (blur)="onTouched()"
           />
@@ -523,7 +534,11 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
   readonly max = input<string | undefined>(undefined);
   /** Months shown side by side. Defaults to 1. */
   readonly numOfMonths = input(1);
-  /** BCP-47 locale driving month names, weekday order and formatting. */
+  /**
+   * BCP-47 locale driving month names, weekday order, formatting and how a
+   * typed date is read. Without one, the app's `LOCALE_ID`, which is en-US
+   * unless the app provides one.
+   */
   readonly locale = input<string | undefined>(undefined);
   readonly open = model(false);
   readonly size = input<DatePickerSize>("md");
@@ -570,6 +585,13 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
   protected readonly flag = stateFlag;
 
   private readonly today = todayYMD();
+
+  /** What Ark's LocaleProvider is to the other three libraries. */
+  private readonly appLocale = inject(LOCALE_ID);
+  protected readonly resolvedLocale = computed(() => this.locale() ?? this.appLocale);
+  /** The week's first day, 0 for Sunday, where zag's grid starts it. */
+  private readonly weekStart = computed(() => firstDayOfWeek(this.resolvedLocale()));
+  protected readonly placeholder = computed(() => typedDatePlaceholder(this.resolvedLocale()));
 
   /** Derived from `error`, and bound only where Ark puts it: on the input. */
   protected readonly isInvalid = computed(() => !!this.error());
@@ -619,12 +641,14 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
 
   /** Ark's `RangeText`: the first month on show and the last, when they differ. */
   protected readonly rangeText = computed(() => {
-    const locale = this.locale();
+    const locale = this.resolvedLocale();
     const first = monthLabel(this.start().year, this.start().month, locale);
     const last = monthLabel(this.end().year, this.end().month, locale);
     return first === last ? first : `${first} - ${last}`;
   });
-  protected readonly weekdays = computed(() => weekdayHeaders(this.locale(), 0));
+  protected readonly weekdays = computed(() =>
+    weekdayHeaders(this.resolvedLocale(), this.weekStart()),
+  );
   protected readonly inputIndexes = computed(() =>
     this.selectionMode() === "range" ? [0, 1] : [0],
   );
@@ -649,7 +673,7 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
 
   /** One table per month on show, each with its own month's days. */
   protected readonly months = computed((): MonthTable[] => {
-    const locale = this.locale();
+    const locale = this.resolvedLocale();
     return this.visibleMonths().map((month) => ({
       label: monthLabel(month.year, month.month, locale),
       weeks: this.monthCells(month),
@@ -662,11 +686,11 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
     const min = this.minDay();
     const max = this.maxDay();
     const focused = this.focused();
-    const locale = this.locale();
+    const locale = this.resolvedLocale();
     const disabled = this.isDisabled();
     const [start, end] = mode === "range" ? selected : [];
 
-    return datePickerWeeks(view).map((week) =>
+    return datePickerWeeks(view, this.weekStart()).map((week) =>
       week.map((day): DayCell => {
         // A day of the month before or after, shown to fill a week: never
         // pickable, and never the focused cell, which is the one in its own
@@ -684,7 +708,6 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
           compareYMD(day, start) >= 0 &&
           compareYMD(day, end) <= 0;
         const isFocused = isSameYMD(day, focused) && !outsideRange;
-        const weekday = ymdToDate(day).getDay();
 
         const text = longDate(day, locale);
         const ariaLabel = unavailable
@@ -713,7 +736,7 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
           selected: stateFlag(isSelected),
           unavailable: stateFlag(unavailable),
           outsideRange: stateFlag(outsideRange),
-          weekend: stateFlag(weekday === 0 || weekday === 6),
+          weekend: stateFlag(isWeekendDay(day, locale)),
           today: stateFlag(isSameYMD(day, this.today)),
           focus: stateFlag(isFocused),
           rangeStart: stateFlag(rangeStart),
@@ -842,18 +865,17 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
     this.setOpen(!this.open());
   }
 
-  /** The formatted text one input shows. Ark renders `mm/dd/yyyy` zero-padded. */
+  /**
+   * The formatted text one input shows: Ark's, two-digit day and month in the
+   * locale's order and digits, Gregorian (`formatTypedDate`).
+   */
   protected displayValue(index: number): string {
     const day = this.selectedDays()[index];
     return day ? this.formatDate(day) : "";
   }
 
   private formatDate(day: YMD): string {
-    return ymdToDate(day).toLocaleDateString(this.locale(), {
-      month: "2-digit",
-      day: "2-digit",
-      year: "numeric",
-    });
+    return formatTypedDate(day, this.resolvedLocale());
   }
 
   /** A tag's remove button: the date goes, and focus is on the first left, as zag's `setValue` does. */
@@ -869,20 +891,36 @@ export class UioDatePicker extends UioPart implements OnInit, OnDestroy, Control
     passFocus(event.currentTarget as Element, this.scope, '[data-part="trigger"]');
   }
 
+  /** zag's `focusParsedDate`: as a date is typed, the grid's focus follows it. */
+  protected onInput(event: Event): void {
+    const day = readTypedDate((event.target as HTMLInputElement).value, this.resolvedLocale());
+    if (day) this.setFocused(day);
+  }
+
+  /**
+   * zag's `selectParsedDate`, as the field is left. Text it cannot read stands
+   * for the focused day, which is the date the field had, or the last one
+   * typed that it could read. Either is held inside `min` and `max`, and a
+   * range typed back to front is put in order. Emptied, the field drops its
+   * date.
+   */
   protected onInputChange(event: Event, index: number): void {
-    const typed = (event.target as HTMLInputElement).value.trim();
-    const parsed = typed ? new Date(typed) : null;
+    const field = event.target as HTMLInputElement;
+    const typed = field.value.trim();
     const next = [...this.value()];
-    if (!parsed || Number.isNaN(parsed.getTime())) {
+    if (!typed) {
       next.splice(index, 1);
-    } else {
-      next[index] = toISODate({
-        year: parsed.getFullYear(),
-        month: parsed.getMonth(),
-        day: parsed.getDate(),
-      });
+      this.commit(next.filter(Boolean));
+      return;
     }
+    const day = readTypedDate(typed, this.resolvedLocale()) ?? this.focused();
+    next[index] = toISODate(clampYMD(day, this.minDay(), this.maxDay()));
+    const [start, end] = next;
+    if (this.selectionMode() === "range" && start && end && end < start) next.reverse();
     this.commit(next.filter(Boolean));
+    // The date may be the one it already had, and then no binding changes:
+    // zag writes the field's text back either way.
+    field.value = this.displayValue(index);
   }
 
   /** The previous and next buttons: zag pages by the whole visible range. */

@@ -8,9 +8,25 @@
 <script setup lang="ts">
 import ClientTeleport from "../../ClientTeleport.vue";
 import { computed, useAttrs, useId } from "vue";
-import { DatePicker as ArkDatePicker, parseDate, useDatePickerContext } from "@ark-ui/vue";
+import {
+  DatePicker as ArkDatePicker,
+  DEFAULT_LOCALE,
+  parseDate,
+  useDatePickerContext,
+  useLocaleContext,
+  type DateValue,
+} from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { CONTROL_ICON_SIZE, dateFormValues, datePickerStyles } from "@ui-organized/core";
+import {
+  CONTROL_ICON_SIZE,
+  dateFormValues,
+  datePickerStyles,
+  formatTypedDate,
+  pastedDateText,
+  readTypedDate,
+  toISODate,
+  typedDatePlaceholder,
+} from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
 import { MachineReset, machineReset } from "../../formReset.js";
 import Icon from "../Icon/Icon.vue";
@@ -57,6 +73,31 @@ const multiple = computed(() => props.selectionMode === "multiple");
 // here: multiple mode's field is labelled by the label and its dates.
 const machineId = useId();
 const triggerId = `datepicker:${machineId}:trigger`;
+// The machine's own locale: this prop, else the nearest LocaleProvider's.
+const contextLocale = useLocaleContext(DEFAULT_LOCALE);
+const fieldLocale = computed(() => props.locale ?? contextLocale.value.locale);
+
+/** The field's text: Gregorian in the locale's own order and digits, as in Angular. */
+const formatField = (date: DateValue, { locale }: { locale: string }) =>
+  formatTypedDate({ year: date.year, month: date.month - 1, day: date.day }, locale);
+
+/** Reads typed text back. zag's own parse knows Latin digits only. */
+const parseField = (text: string, { locale }: { locale: string }) => {
+  const day = readTypedDate(text, locale);
+  return day ? parseDate(toISODate(day)) : undefined;
+};
+
+/**
+ * zag lets only the locale's digits and separator into the field, so a pasted
+ * "2026-04-03" would reach it as "20260403". Text given all at once that reads
+ * as a date is put in the field's own form first.
+ */
+const onInputCapture = (event: Event) => {
+  const input = event.target;
+  if (!(input instanceof HTMLInputElement)) return;
+  const text = pastedDateText(input.value, event as InputEvent, fieldLocale.value);
+  if (text !== null) input.value = text;
+};
 
 /**
  * The months on show, first to last: what each day table draws. `getOffset`
@@ -81,6 +122,9 @@ const rootProps = computed(() =>
     id: machineId,
     numOfMonths: props.numOfMonths,
     locale: props.locale,
+    format: formatField,
+    parse: parseField,
+    placeholder: typedDatePlaceholder(fieldLocale.value),
     open: props.open,
     defaultOpen: props.defaultOpen,
     required: props.required,
@@ -142,7 +186,7 @@ const reset = machineReset(useDatePickerContext, (api) => {
         :disabled="disabled"
       />
     </ArkDatePicker.Control>
-    <ArkDatePicker.Control v-else class="date-picker__control">
+    <ArkDatePicker.Control v-else class="date-picker__control" @input.capture="onInputCapture">
       <ArkDatePicker.Input class="date-picker__input" :index="0" />
       <ArkDatePicker.Input
         v-if="selectionMode === 'range'"

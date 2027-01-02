@@ -319,7 +319,35 @@ const scenarios: BrowserScenario[] = [
     ],
     regions: [...POPUP, "#mount"],
   },
+  ...weekStarts(),
 ];
+
+/**
+ * The week starts on the locale's first day (#397): Angular's always started
+ * on Sunday. The cells' `data-weekend` is compared too, Friday and Saturday in
+ * Egypt, Friday in Iran.
+ *
+ * fa-IR compares the week alone: the month names around it are Calendar's
+ * (#399), not the week's.
+ */
+function weekStarts(): BrowserScenario[] {
+  const week = [p("table-head"), p("table-body"), "#mount"];
+  return [
+    ["de-DE", [...POPUP, "#mount"]],
+    ["en-GB", [...POPUP, "#mount"]],
+    ["ar-EG", [...POPUP, "#mount"]],
+    ["fa-IR", week],
+  ].map(([locale, regions]) => ({
+    component: "DatePicker",
+    name: `week start: ${locale as string}`,
+    props: { label: "Date", locale, defaultValue: ["2026-04-03"] },
+    steps: [
+      { do: "click", target: p("trigger") },
+      { do: "wait", target: `${p("content")}[data-state="open"]` },
+    ],
+    regions: regions as string[],
+  }));
+}
 
 export default scenarios;
 
@@ -473,4 +501,41 @@ export const forms: FormScenario[] = [
       shows: [{ selector: '[data-part="input"]', value: "03/15/2024" }],
     },
   },
+  ...typedDates(),
 ];
+
+/**
+ * A date typed, then Tab (#392, #398). Angular read the text with
+ * `new Date()`, month first and ISO as UTC; the other three saved 9999-01-01
+ * for ISO and written months, and read no Arabic or Persian digits. `fill`
+ * gives the field its text at once, as a paste does.
+ */
+function typedDates(): FormScenario[] {
+  const typed = (locale: string, text: string, saved: string, shown: string): FormScenario => ({
+    component: "DatePicker",
+    name: `typed in ${locale}: ${text}`,
+    props: { name: "when", label: "Date", locale, formValue: "data", defaultValue: ["2026-03-14"] },
+    steps: [
+      { do: "fill", target: '[data-part="input"]', text },
+      { do: "press", key: "Tab" },
+    ],
+    expect: {
+      entries: [["when", saved]],
+      shows: [{ selector: '[data-part="input"]', value: shown }],
+    },
+  });
+  return [
+    typed("en-US", "04/03/2026", "2026-04-03", "04/03/2026"),
+    typed("en-US", "2026-04-03", "2026-04-03", "04/03/2026"),
+    typed("en-US", "April 3, 2026", "2026-04-03", "04/03/2026"),
+    // No 45th day: the date it had stays.
+    typed("en-US", "13/45/2026", "2026-03-14", "03/14/2026"),
+    typed("en-GB", "03/04/2026", "2026-04-03", "03/04/2026"),
+    typed("en-GB", "21/05/2026", "2026-05-21", "21/05/2026"),
+    typed("fr-FR", "03/04/2026", "2026-04-03", "03/04/2026"),
+    typed("de-DE", "03.04.2026", "2026-04-03", "03.04.2026"),
+    typed("ar-EG", "٠٣\u200f/٠٤\u200f/٢٠٢٦", "2026-04-03", "٠٣\u200f/٠٤\u200f/٢٠٢٦"),
+    // Gregorian in Persian digits.
+    typed("fa-IR", "۲۰۲۶/۰۴/۰۳", "2026-04-03", "۲۰۲۶/۰۴/۰۳"),
+  ];
+}

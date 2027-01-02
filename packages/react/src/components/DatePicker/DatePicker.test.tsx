@@ -11,6 +11,7 @@
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { LocaleProvider } from "@ark-ui/react";
 import { DatePicker } from "./DatePicker.js";
 import { registerIconSet } from "../../icons/registry.js";
 
@@ -233,5 +234,115 @@ describe("DatePicker multiple", () => {
     expect(host.querySelector('[data-part="trigger"]')?.classList).toContain(
       "date-picker__trigger",
     );
+  });
+});
+
+/**
+ * Typed dates (#398). zag read them with its own `parseDateString`, which knows
+ * Latin digits only, and its field let nothing in but the locale's digits and
+ * separator: a pasted `2026-04-03` became `20260403`, `April 3, 2026` became
+ * `32026`, read as the year 32026 and saved as 9999-01-01. Typed a key at a
+ * time, each partial date moved focus, through years like 20260, to 9999.
+ */
+describe("DatePicker typed dates", () => {
+  const picker = (locale: string, defaultValue = ["2026-03-14"]) => (
+    <DatePicker
+      label="Date"
+      name="when"
+      formValue="data"
+      locale={locale}
+      defaultValue={defaultValue}
+    />
+  );
+  const field = (host: HTMLElement) => host.querySelector<HTMLInputElement>('[data-part="input"]')!;
+  const saved = (host: HTMLFormElement) => new FormData(host).getAll("when");
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  async function leave(input: HTMLInputElement) {
+    await act(async () => {
+      input.blur();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+  }
+  /** Gives the field `text` all at once, as a paste does, and leaves it. */
+  async function paste(input: HTMLInputElement, text: string) {
+    await act(async () => input.focus());
+    await act(async () => {
+      input.value = text;
+      input.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertFromPaste" }));
+      await tick();
+    });
+    await leave(input);
+  }
+  /**
+   * Types `text` over the field's text a key at a time, as after selecting it
+   * all, and leaves it. Each key goes after what the machine left.
+   */
+  async function typeKeys(input: HTMLInputElement, text: string) {
+    await act(async () => input.focus());
+    let first = true;
+    for (const key of text) {
+      await act(async () => {
+        input.value = first ? key : input.value + key;
+        first = false;
+        input.dispatchEvent(
+          new InputEvent("input", { bubbles: true, inputType: "insertText", data: key }),
+        );
+        await tick();
+      });
+    }
+    await leave(input);
+  }
+
+  it.each(["2026-04-03", "April 3, 2026"])(
+    "saves 3 April for %j pasted in en-US, not 9999-01-01",
+    async (text) => {
+      const host = mount(picker("en-US"));
+      await paste(field(host), text);
+      expect(saved(host)).toEqual(["2026-04-03"]);
+      expect(field(host).value).toBe("04/03/2026");
+    },
+  );
+
+  it("keeps its date, not 9999-01-01, for an ISO date typed a key at a time", async () => {
+    // The field takes no hyphens from the keyboard, so this is 20260403.
+    const host = mount(picker("en-US"));
+    await typeKeys(field(host), "2026-04-03");
+    expect(saved(host)).toEqual(["2026-03-14"]);
+    expect(field(host).value).toBe("03/14/2026");
+  });
+
+  it("keeps its date when the day typed does not exist", async () => {
+    const host = mount(picker("en-GB"));
+    await typeKeys(field(host), "31/02/2026");
+    expect(saved(host)).toEqual(["2026-03-14"]);
+  });
+
+  const shownIn = [
+    ["ar-EG", "٠٣\u200f/٠٤\u200f/٢٠٢٦"],
+    // Gregorian in Persian digits, not the Solar Hijri ۱۴۰۵/۰۱/۱۴.
+    ["fa-IR", "۲۰۲۶/۰۴/۰۳"],
+  ];
+
+  it.each(shownIn)("shows 3 April in %s as %j", async (locale, shown) => {
+    expect(field(mount(picker(locale, ["2026-04-03"]))).value).toBe(shown);
+  });
+
+  it.each(shownIn)("reads %s's %j back, typed a key at a time", async (locale, shown) => {
+    const host = mount(picker(locale));
+    await typeKeys(field(host), shown!);
+    expect(saved(host)).toEqual(["2026-04-03"]);
+  });
+
+  it("reads and shows dates in the LocaleProvider's locale when it has none", async () => {
+    const host = mount(
+      <LocaleProvider locale="de-DE">
+        <DatePicker label="Date" name="when" formValue="data" defaultValue={["2026-03-14"]} />
+      </LocaleProvider>,
+    );
+    expect(field(host).placeholder).toBe("dd.mm.yyyy");
+    await paste(field(host), "3. April 2026");
+    expect(saved(host)).toEqual(["2026-04-03"]);
+    expect(field(host).value).toBe("03.04.2026");
   });
 });

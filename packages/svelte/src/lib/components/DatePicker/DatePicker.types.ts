@@ -32,7 +32,11 @@ export interface DatePickerProps {
   max?: string;
   /** Months shown side by side. Defaults to 1. */
   numOfMonths?: number;
-  /** BCP-47 locale driving month names, weekday order and formatting. */
+  /**
+   * BCP-47 locale driving month names, weekday order, formatting and how a
+   * typed date is read. Without one, the nearest LocaleProvider's locale, else
+   * en-US.
+   */
   locale?: string;
   /** Open state of the calendar. Bindable: `bind:open`. */
   open?: boolean;

@@ -18518,7 +18518,7 @@
           "name": "locale",
           "type": "string",
           "required": false,
-          "description": "BCP-47 locale driving month names, weekday order and formatting."
+          "description": "BCP-47 locale driving month names, weekday order, formatting and how a typed date is read."
         },
         {
           "name": "max",
