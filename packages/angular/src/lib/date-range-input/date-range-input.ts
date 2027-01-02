@@ -165,6 +165,7 @@ const ADORNMENT =
             [rangeValue]="calendarRange()"
             [min]="calendarMin()"
             [max]="calendarMax()"
+            [locale]="locale()"
             (rangeChange)="onRangeChange($event)"
             (rangeComplete)="surface.hide()"
           ></div>
@@ -270,6 +271,13 @@ export class UioDateRangeInput implements AfterViewInit, ControlValueAccessor {
   readonly presets = input<readonly DatePreset[]>([]);
   /** The presets column's accessible name. Defaults to "Presets". */
   readonly presetsLabel = input<string | undefined>(undefined);
+  /**
+   * BCP 47 locale for the calendar popover's month names, weekday headings
+   * and day names, such as `"de-DE"`. When unset, the calendar follows the
+   * app's `LOCALE_ID` (`en-US` unless the app provides one), so a server and
+   * a browser agree. The native fields' own text follows the browser.
+   */
+  readonly locale = input<string | undefined>(undefined);
 
   readonly startName = input<string | undefined>(undefined);
   readonly endName = input<string | undefined>(undefined);

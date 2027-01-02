@@ -77,6 +77,7 @@
     "@ng-icons/tabler-icons": ">=33"
   },
   "dependencies": {
+    "@internationalized/number": "3.6.10",
     "@ui-organized/core": "workspace:*",
     "@ui-organized/utils": "workspace:*",
     "clsx": "^2.1.0",

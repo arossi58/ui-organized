@@ -7,11 +7,13 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
+import { DEFAULT_LOCALE, useLocaleContext } from "@ark-ui/vue";
 import {
   addDays,
   addMonths,
   clampYMD,
   compareYMD,
+  dayLabel,
   isSameMonth,
   isSameYMD,
   isWithin,
@@ -43,6 +45,10 @@ const props = withDefaults(defineProps<CalendarGridProps>(), {
 
 const today = todayYMD();
 const direction = useDirection();
+// The provider's locale, never the reader's: a server can't know the reader's,
+// and a calendar written in it would not hydrate.
+const provided = useLocaleContext(DEFAULT_LOCALE);
+const locale = computed(() => props.locale ?? provided.value.locale);
 const start = computed(() => props.rangeValue?.start ?? null);
 const end = computed(() => props.rangeValue?.end ?? null);
 
@@ -153,7 +159,7 @@ const band = computed<CalendarRange>(() => {
   return { start: lo, end: hi };
 });
 
-const weekdays = computed(() => weekdayLabels(props.weekStartsOn));
+const weekdays = computed(() => weekdayLabels(props.weekStartsOn, locale.value));
 const months = computed(() =>
   Array.from({ length: props.numMonths }, (_, i) => addMonths(viewMonth.value, i)),
 );
@@ -211,12 +217,7 @@ function dayCell(d: YMD, monthAnchor: YMD) {
   return {
     day: d,
     iso: toISODate(d),
-    label: ymdToDate(d).toLocaleDateString(undefined, {
-      weekday: "long",
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    }),
+    label: dayLabel(d, locale.value),
     selected: selected || undefined,
     focused: isSameYMD(d, focused.value),
     disabled: !isWithin(d, props.min, props.max),
@@ -232,7 +233,7 @@ function dayCell(d: YMD, monthAnchor: YMD) {
 const monthViews = computed(() =>
   months.value.map((monthAnchor) => ({
     key: `${monthAnchor.year}-${monthAnchor.month}`,
-    gridLabel: monthLabel(monthAnchor.year, monthAnchor.month),
+    gridLabel: monthLabel(monthAnchor.year, monthAnchor.month, locale.value),
     weeks: weeksOf(
       monthGrid(monthAnchor.year, monthAnchor.month, props.weekStartsOn),
     ).map((week) => ({ key: toISODate(week[0]!), days: week.map((d) => dayCell(d, monthAnchor)) })),
@@ -255,12 +256,12 @@ const monthViews = computed(() =>
       <div class="calendar__labels">
         <div v-for="(m, i) in months" :key="`${m.year}-${m.month}`" class="calendar__label">
           <span class="calendar__month-name text-emphasis-body-large">
-            {{ monthName(m.year, m.month) }}
+            {{ monthName(m.year, m.month, locale) }}
           </span>
           <Select
             variant="ghost"
             size="sm"
-            :label="`Year, ${monthName(m.year, m.month)}`"
+            :label="`Year, ${monthName(m.year, m.month, locale)}`"
             :options="yearOptions"
             :model-value="String(m.year)"
             :portal-container="rootEl"

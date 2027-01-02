@@ -1,7 +1,13 @@
 import * as React from "react";
-import { NumberInput, Field } from "@ark-ui/react";
+import { NumberInput, Field, useLocaleContext } from "@ark-ui/react";
 import { clsx } from "clsx";
-import { CONTROL_ICON_SIZE, numberFieldStyles, numberFormValue } from "@ui-organized/core";
+import {
+  CONTROL_ICON_SIZE,
+  createNumberFieldText,
+  numberFieldStyles,
+  numberFormValue,
+  numberText,
+} from "@ui-organized/core";
 import { Icon } from "../Icon/index.js";
 import { FieldError } from "../FieldError/index.js";
 import type { NumberFieldProps } from "./NumberField.types.js";
@@ -35,6 +41,10 @@ export function NumberField({
   const fieldId = id ?? reactId;
   const isInvalid = !!error;
   const errorMessage = typeof error === "string" ? error : undefined;
+  // Ark reads the value as text typed in the field's locale and format, the
+  // locale zag takes from the nearest LocaleProvider. So it is written that way.
+  const { locale } = useLocaleContext();
+  const [controlledText] = React.useState(createNumberFieldText);
 
   return (
     <Field.Root
@@ -50,14 +60,12 @@ export function NumberField({
       )}
       <NumberInput.Root
         ids={{ input: fieldId }}
-        value={value === undefined ? undefined : value === null ? "" : String(value)}
-        defaultValue={defaultValue != null ? String(defaultValue) : undefined}
-        onValueChange={
-          onValueChange
-            ? (details) =>
-                onValueChange(details.value === "" ? null : details.valueAsNumber)
-            : undefined
-        }
+        value={value === undefined ? undefined : controlledText.text(value, locale, format)}
+        defaultValue={defaultValue != null ? numberText(defaultValue, locale, format) : undefined}
+        onValueChange={(details) => {
+          controlledText.report(details.value, details.valueAsNumber, locale, format);
+          onValueChange?.(details.value === "" ? null : details.valueAsNumber);
+        }}
         min={min}
         max={max}
         step={step}

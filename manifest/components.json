@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2027-01-01T18:15:40.014Z",
+  "generatedAt": "2027-01-01T17:52:18.696Z",
   "components": [
     {
       "figmaComponentKey": "304b8c85089908426917afbd5488f1ac128ed1dd",
@@ -17084,6 +17084,12 @@
           "figmaVariantMapping": "footer"
         },
         {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "BCP 47 locale for the month names, weekday headings and day names, such as `\"de-DE\"`."
+        },
+        {
           "name": "max",
           "type": "string",
           "required": false,
@@ -17155,8 +17161,8 @@
         }
       ],
       "usageSnippet": "<Calendar />",
-      "propSignatureHash": "sha256:442a5b39c1f980ce",
-      "lastSyncedAt": "2026-11-25T23:35:27.095Z",
+      "propSignatureHash": "sha256:e9e2a33ecd8d120e",
+      "lastSyncedAt": "2027-01-01T17:52:18.696Z",
       "status": "active",
       "referencedTypes": {
         "DateRangeValue": "{ start: string; end: string }",
@@ -18619,6 +18625,12 @@
           "figmaVariantMapping": "label"
         },
         {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "BCP 47 locale for the calendar popover's month names, weekday headings and day names, such as `\"de-DE\"`."
+        },
+        {
           "name": "portalContainer",
           "type": "HTMLElement | null",
           "required": false,
@@ -18634,8 +18646,8 @@
         }
       ],
       "usageSnippet": "<DateInput />",
-      "propSignatureHash": "sha256:be543467ad5a668c",
-      "lastSyncedAt": "2026-08-26T18:21:11.562Z",
+      "propSignatureHash": "sha256:87b6328ac9c2777c",
+      "lastSyncedAt": "2027-01-01T17:52:18.696Z",
       "status": "active"
     },
     {
@@ -18792,7 +18804,7 @@
       ],
       "usageSnippet": "<DatePicker />",
       "propSignatureHash": "sha256:40f5850ba7a9a526",
-      "lastSyncedAt": "2027-01-01T18:15:40.014Z",
+      "lastSyncedAt": "2026-12-26T05:44:25.772Z",
       "status": "draft"
     },
     {
@@ -18859,6 +18871,12 @@
           "required": false,
           "description": "Accessible label rendered above the pair of controls.",
           "figmaVariantMapping": "label"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "BCP 47 locale for the calendar popover's month names, weekday headings and day names, such as `\"de-DE\"`."
         },
         {
           "name": "max",
@@ -18940,8 +18958,8 @@
         }
       ],
       "usageSnippet": "<DateRangeInput />",
-      "propSignatureHash": "sha256:1cb7da49ba7e06a9",
-      "lastSyncedAt": "2026-11-25T22:15:58.332Z",
+      "propSignatureHash": "sha256:7ba522c25c06aeff",
+      "lastSyncedAt": "2027-01-01T17:52:18.696Z",
       "status": "active",
       "referencedTypes": {
         "DateRangeValue": "{ start: string; end: string }",
@@ -18979,6 +18997,12 @@
           "figmaVariantMapping": "label"
         },
         {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "BCP 47 locale for the calendar popover's month names, weekday headings and day names, such as `\"de-DE\"`."
+        },
+        {
           "name": "portalContainer",
           "type": "HTMLElement | null",
           "required": false,
@@ -18994,8 +19018,8 @@
         }
       ],
       "usageSnippet": "<DateTimeInput />",
-      "propSignatureHash": "sha256:be543467ad5a668c",
-      "lastSyncedAt": "2026-08-26T18:21:11.562Z",
+      "propSignatureHash": "sha256:87b6328ac9c2777c",
+      "lastSyncedAt": "2027-01-01T17:52:18.696Z",
       "status": "active"
     },
     {

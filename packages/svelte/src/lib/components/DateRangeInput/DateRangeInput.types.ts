@@ -46,6 +46,13 @@ export interface DateRangeInputProps {
   presets?: DatePreset[];
   /** The presets column's accessible name. Defaults to "Presets". */
   presetsLabel?: string;
+  /**
+   * BCP 47 locale for the calendar popover's month names, weekday headings
+   * and day names, such as `"de-DE"`. When unset, the calendar follows the
+   * nearest Ark `LocaleProvider`, else writes in `en-US`, so a server and a
+   * browser agree. The native fields' own text follows the browser.
+   */
+  locale?: string;
 
   /** `name` for the start control (form submission). */
   startName?: string;

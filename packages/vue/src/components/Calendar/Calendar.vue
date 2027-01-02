@@ -84,6 +84,7 @@ function pick(r: YMDRange) {
         :max="parseISODate(max)"
         :num-months="numMonths"
         :week-starts-on="weekStartsOn"
+        :locale="locale"
         :on-range-change="onRangeChange"
         :on-range-complete="() => emit('rangeComplete', latest)"
       />
@@ -96,6 +97,7 @@ function pick(r: YMDRange) {
         :max="parseISODate(max)"
         :num-months="numMonths"
         :week-starts-on="weekStartsOn"
+        :locale="locale"
         :on-select="(d: YMD) => commit(toISODate(d))"
       />
       <div v-if="slots.footer" class="calendar-panel__footer"><slot name="footer" /></div>

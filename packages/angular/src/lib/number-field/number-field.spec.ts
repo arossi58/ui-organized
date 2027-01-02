@@ -1,4 +1,11 @@
-import { Component, ViewChild, provideZonelessChangeDetection, signal } from "@angular/core";
+import {
+  Component,
+  LOCALE_ID,
+  ViewChild,
+  provideZonelessChangeDetection,
+  signal,
+  type WritableSignal,
+} from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { UioNumberField, stepValue } from "./number-field.js";
@@ -225,4 +232,156 @@ describe("UioNumberField", () => {
     // regex describes.
     expect(input.hasAttribute("pattern")).toBe(false);
   });
+});
+
+/**
+ * #391: a formatted field could not read back the text it wrote.
+ *
+ * The text was written in the browser's language and read by dropping all but
+ * digits, ".", "-", "+" and "e", so a German, French, Arabic or percent number
+ * came back wrong, untouched, and worse after each blur. Now both directions
+ * use the app's LOCALE_ID, en-US unless the app provides one, and the text is
+ * read with the parser zag uses, as the other three libraries read it.
+ */
+describe("UioNumberField in the app's locale (#391)", () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  const EUR = { style: "currency", currency: "EUR" } as const;
+  const USD = { style: "currency", currency: "USD" } as const;
+  const PERCENT = { style: "percent", maximumFractionDigits: 1 } as const;
+  /** French groups with a narrow no-break space and spaces the symbol with a no-break one. */
+  const flat = (text: string) => text.replace(/\s/gu, " ");
+
+  const render = (options: {
+    locale?: string;
+    value: number | null;
+    format?: Intl.NumberFormatOptions;
+  }) => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        ...(options.locale ? [{ provide: LOCALE_ID, useValue: options.locale }] : []),
+      ],
+    });
+    const fixture = TestBed.createComponent(Host);
+    const field = fixture.componentInstance.field;
+    const instance = field as unknown as Record<string, unknown>;
+    const value = signal<number | null | undefined>(options.value);
+    instance["value"] = value;
+    instance["format"] = signal(options.format);
+    instance["name"] = signal("n");
+    instance["formValue"] = signal("data");
+    instance["readOnlyInput"] = signal(false);
+    instance["disabledInput"] = signal(false);
+    // A parent bound with [(value)]: every number the field reports is fed
+    // straight back.
+    const emitted: (number | null)[] = [];
+    field.valueChange.subscribe((next) => {
+      emitted.push(next);
+      (instance["value"] as WritableSignal<number | null | undefined>).set(next);
+    });
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const input = host.querySelector<HTMLInputElement>('[data-part="input"]')!;
+    const increment = host.querySelector<HTMLButtonElement>('[data-part="increment-trigger"]')!;
+    return {
+      input,
+      emitted,
+      value,
+      detectChanges: () => fixture.detectChanges(),
+      sent: () => host.querySelector<HTMLInputElement>('input[type="hidden"]')!.value,
+      now: () => input.getAttribute("aria-valuenow"),
+      type(text: string) {
+        input.value = text;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        fixture.detectChanges();
+      },
+      tabThrough() {
+        input.dispatchEvent(new FocusEvent("focus"));
+        input.dispatchEvent(new FocusEvent("blur"));
+        fixture.detectChanges();
+      },
+      press() {
+        increment.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0 }));
+        fixture.detectChanges();
+      },
+    };
+  };
+
+  it.each([
+    ["en-US", "€1,299.50", /^[^٠-٩۰-۹]*$/],
+    ["de-DE", "1.299,50 €", /^[^٠-٩۰-۹]*$/],
+    ["fr-FR", "1 299,50 €", /^[^٠-٩۰-۹]*$/],
+    ["ar-EG", new Intl.NumberFormat("ar-EG", EUR).format(1299.5), /[٠-٩]/],
+    ["fa-IR", new Intl.NumberFormat("fa-IR", EUR).format(1299.5), /[۰-۹]/],
+  ])("writes and reads euros in %s", (locale, shown, digits) => {
+    const field = render({ locale, value: 1299.5, format: EUR });
+    expect(flat(field.input.value)).toBe(flat(shown));
+    expect(field.input.value).toMatch(digits);
+    // Untouched, the form gets the number it was given.
+    expect(field.sent()).toBe("1299.5");
+    expect(field.now()).toBe("1299.5");
+    // Tabbing through reads the text back and writes it again, twice.
+    field.tabThrough();
+    field.tabThrough();
+    expect(flat(field.input.value)).toBe(flat(shown));
+    expect(field.sent()).toBe("1299.5");
+    expect(field.now()).toBe("1299.5");
+    expect(field.value()).toBe(1299.5);
+    expect(field.emitted).toEqual([]);
+  });
+
+  it("writes in en-US when the app provides no locale", () => {
+    const field = render({ value: 1299.5, format: EUR });
+    expect(field.input.value).toBe("€1,299.50");
+  });
+
+  it("steps from the number it reads, in German", () => {
+    const field = render({ locale: "de-DE", value: 1299.5, format: EUR });
+    field.press();
+    expect(field.value()).toBe(1300.5);
+    expect(flat(field.input.value)).toBe("1.300,50 €");
+    expect(field.sent()).toBe("1300.5");
+  });
+
+  it("reads a percent as a fraction, and steps by one percent as zag does", () => {
+    const field = render({ value: 0.25, format: PERCENT });
+    expect(field.input.value).toBe("25%");
+    expect(field.sent()).toBe("0.25");
+    expect(field.now()).toBe("0.25");
+    field.tabThrough();
+    expect(field.input.value).toBe("25%");
+    expect(field.value()).toBe(0.25);
+    field.press();
+    expect(field.value()).toBe(0.26);
+    expect(field.input.value).toBe("26%");
+  });
+
+  it.each([
+    ["en-US", USD, ["1", "1.", "1.2"], "$1.20", "$5.00"],
+    ["de-DE", EUR, ["1", "1,", "1,2"], "1,20 €", "5,00 €"],
+  ] as const)(
+    "leaves the typed text alone in %s when each number is fed back",
+    (locale, format, steps, blurred, five) => {
+      const field = render({ locale, value: null, format });
+      for (const text of steps) {
+        field.type(text);
+        expect(field.input.value).toBe(text);
+      }
+      expect(field.value()).toBe(1.2);
+      expect(field.emitted).toEqual([1, 1.2]);
+      expect(field.sent()).toBe("1.2");
+
+      field.tabThrough();
+      expect(flat(field.input.value)).toBe(blurred);
+      expect(field.sent()).toBe("1.2");
+
+      // A number the parent sets itself is written afresh.
+      field.value.set(5);
+      field.detectChanges();
+      expect(flat(field.input.value)).toBe(five);
+      expect(field.sent()).toBe("5");
+    },
+  );
 });

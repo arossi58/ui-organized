@@ -1,6 +1,8 @@
 import { part, staticScenarios, type BrowserScenario, type FormScenario } from "./scenario.js";
 
 const SIZES = ["sm", "md", "lg"] as const;
+const PRICE = { style: "currency", currency: "USD" };
+const PERCENT = { style: "percent", maximumFractionDigits: 1 };
 const INCREMENT = part("number-input", "increment-trigger");
 const INPUT = part("number-input", "input");
 
@@ -58,6 +60,14 @@ const scenarios: BrowserScenario[] = [
       name: "formatted",
       props: { defaultValue: 12, format: { style: "currency", currency: "USD" } },
     },
+    /**
+     * #390, #391: the number given is the number shown. A percent field given
+     * 0.25 reports `aria-valuenow="0.25"`; it read "0.25" as 0.25% in the Ark
+     * libraries and "25%" as 25 in Angular.
+     */
+    { name: "percent", props: { defaultValue: 0.25, format: PERCENT } },
+    { name: "controlled percent", props: { value: 0.25, format: PERCENT } },
+    { name: "controlled formatted", props: { value: 1299.5, format: PRICE } },
     { name: "named", props: { name: "qty", label: "Quantity" } },
   ]),
   {
@@ -80,8 +90,6 @@ const scenarios: BrowserScenario[] = [
 ];
 
 export default scenarios;
-
-const PRICE = { style: "currency", currency: "USD" };
 
 /** A formatted NumberField sends its display text by default, and the number with `formValue="data"`. */
 export const forms: FormScenario[] = [
@@ -147,6 +155,49 @@ export const forms: FormScenario[] = [
       entries: [["budget", "$2,000.00"]],
       shows: [{ selector: part("number-input", "input"), value: "$2,000.00" }],
     },
+  },
+  // #390, #391: a percent field given 0.25 shows 25% and sends 0.25, untouched,
+  // after a blur, and after a press, which steps by one percent as zag does.
+  {
+    component: "NumberField",
+    name: "percent, as text",
+    props: { name: "rate", label: "Rate", format: PERCENT, defaultValue: 0.25 },
+    steps: [],
+    expect: { entries: [["rate", "25%"]] },
+  },
+  {
+    component: "NumberField",
+    name: "percent, as data",
+    props: { name: "rate", label: "Rate", format: PERCENT, defaultValue: 0.25, formValue: "data" },
+    steps: [],
+    expect: { entries: [["rate", "0.25"]], shows: [{ selector: INPUT, value: "25%" }] },
+  },
+  {
+    component: "NumberField",
+    name: "percent, tabbed through, as data",
+    props: { name: "rate", label: "Rate", format: PERCENT, defaultValue: 0.25, formValue: "data" },
+    steps: [
+      { do: "focus", target: INPUT },
+      { do: "press", key: "Tab" },
+    ],
+    expect: { entries: [["rate", "0.25"]], shows: [{ selector: INPUT, value: "25%" }] },
+  },
+  {
+    component: "NumberField",
+    name: "percent, stepped up, as data",
+    props: { name: "rate", label: "Rate", format: PERCENT, defaultValue: 0.25, formValue: "data" },
+    steps: [{ do: "click", target: INCREMENT }],
+    expect: { entries: [["rate", "0.26"]], shows: [{ selector: INPUT, value: "26%" }] },
+  },
+  {
+    component: "NumberField",
+    name: "currency, controlled, tabbed through, as data",
+    props: { name: "price", label: "Price", format: PRICE, value: 1299.5, formValue: "data" },
+    steps: [
+      { do: "focus", target: INPUT },
+      { do: "press", key: "Tab" },
+    ],
+    expect: { entries: [["price", "1299.5"]], shows: [{ selector: INPUT, value: "$1,299.50" }] },
   },
   // Reset brings back the starting value and shows it (#320).
   {

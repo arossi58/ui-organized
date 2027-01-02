@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-26T05:44:25.772Z",
+  "generatedAt": "2027-01-01T17:51:15.621Z",
   "components": [
     {
       "figmaComponentKey": "",
@@ -17144,6 +17144,12 @@
       "reactName": "Calendar",
       "props": [
         {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "BCP 47 locale for the month names, weekday headings and day names, such as `\"de-DE\"`."
+        },
+        {
           "name": "max",
           "type": "string",
           "required": false
@@ -17210,8 +17216,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioCalendar] -->",
-      "propSignatureHash": "sha256:0bc1fc97ac1157bd",
-      "lastSyncedAt": "2026-11-25T22:15:58.332Z",
+      "propSignatureHash": "sha256:d31cce7c478494d5",
+      "lastSyncedAt": "2027-01-01T17:51:15.621Z",
       "status": "draft",
       "referencedTypes": {
         "DateRangeValue": "{ start: string; end: string }",
@@ -18416,6 +18422,12 @@
           "required": false
         },
         {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "BCP 47 locale for the calendar popover's month names, weekday headings and day names, such as `\"de-DE\"`."
+        },
+        {
           "name": "max",
           "type": "string",
           "required": false,
@@ -18459,8 +18471,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioDateInput] -->",
-      "propSignatureHash": "sha256:fa53f6b5515dd8cb",
-      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
+      "propSignatureHash": "sha256:51c0d99b22fd62df",
+      "lastSyncedAt": "2027-01-01T17:51:15.621Z",
       "status": "draft"
     },
     {
@@ -18625,6 +18637,12 @@
           "required": false
         },
         {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "BCP 47 locale for the calendar popover's month names, weekday headings and day names, such as `\"de-DE\"`."
+        },
+        {
           "name": "max",
           "type": "string",
           "required": false,
@@ -18688,8 +18706,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioDateRangeInput] -->",
-      "propSignatureHash": "sha256:ddb8093312a2a2a0",
-      "lastSyncedAt": "2026-11-25T22:15:58.332Z",
+      "propSignatureHash": "sha256:70f57e2359139eee",
+      "lastSyncedAt": "2027-01-01T17:51:15.621Z",
       "status": "draft",
       "referencedTypes": {
         "DateRangeValue": "{ start: string; end: string }",
@@ -18727,6 +18745,12 @@
           "name": "label",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "BCP 47 locale for the calendar popover's month names, weekday headings and day names, such as `\"de-DE\"`."
         },
         {
           "name": "max",
@@ -18772,8 +18796,8 @@
         }
       ],
       "usageSnippet": "<!-- div[uioDateTimeInput] -->",
-      "propSignatureHash": "sha256:fa53f6b5515dd8cb",
-      "lastSyncedAt": "2026-12-15T22:00:56.874Z",
+      "propSignatureHash": "sha256:51c0d99b22fd62df",
+      "lastSyncedAt": "2027-01-01T17:51:15.621Z",
       "status": "draft"
     },
     {
@@ -21617,7 +21641,7 @@
           "name": "format",
           "type": "NumberFormatOptions",
           "required": false,
-          "description": "`Intl.NumberFormat` options — a currency or percent field formats its value."
+          "description": "`Intl.NumberFormat` options, for a currency or percent field."
         },
         {
           "name": "formValue",

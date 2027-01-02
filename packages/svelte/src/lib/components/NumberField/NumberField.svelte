@@ -1,7 +1,13 @@
 <script lang="ts">
-  import { NumberInput, Field } from "@ark-ui/svelte";
+  import { NumberInput, Field, useLocaleContext } from "@ark-ui/svelte";
   import { clsx } from "clsx";
-  import { CONTROL_ICON_SIZE, numberFieldStyles, numberFormValue } from "@ui-organized/core";
+  import {
+    CONTROL_ICON_SIZE,
+    createNumberFieldText,
+    numberFieldStyles,
+    numberFormValue,
+    numberText,
+  } from "@ui-organized/core";
   import Icon from "../Icon/Icon.svelte";
   import FieldError from "../FieldError/FieldError.svelte";
   import NumberFieldInput from "./NumberFieldInput.svelte";
@@ -66,6 +72,12 @@
 
   const isInvalid = $derived(!!error);
   const errorMessage = $derived(typeof error === "string" ? error : undefined);
+
+  // Ark reads the value as text typed in the field's locale and format, the
+  // locale zag takes from the nearest LocaleProvider. So it is written that way.
+  const localeContext = useLocaleContext();
+  const locale = $derived(localeContext().locale);
+  const controlledText = createNumberFieldText();
 </script>
 
 <Field.Root
@@ -87,9 +99,10 @@
   <NumberInput.Root
     bind:ref={resetRoot}
     ids={{ input: fieldId }}
-    value={kept.current === undefined ? undefined : kept.current === null ? "" : String(kept.current)}
-    defaultValue={defaultValue != null ? String(defaultValue) : undefined}
+    value={kept.current === undefined ? undefined : controlledText.text(kept.current, locale, format)}
+    defaultValue={defaultValue != null ? numberText(defaultValue, locale, format) : undefined}
     onValueChange={(details) => {
+      controlledText.report(details.value, details.valueAsNumber, locale, format);
       const next = details.value === "" ? null : details.valueAsNumber;
       kept.current = next;
       onValueChange?.(next);

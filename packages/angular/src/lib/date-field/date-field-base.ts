@@ -94,6 +94,13 @@ export abstract class UioDateFieldBase
   readonly max = input<string | undefined>(undefined);
   /** Native `step`, which only datetime-local has a use for. */
   readonly step = input<string | number | undefined>(undefined);
+  /**
+   * BCP 47 locale for the calendar popover's month names, weekday headings
+   * and day names, such as `"de-DE"`. When unset, the calendar follows the
+   * app's `LOCALE_ID` (`en-US` unless the app provides one), so a server and
+   * a browser agree. The native field's own text follows the browser.
+   */
+  readonly locale = input<string | undefined>(undefined);
 
   /**
    * The field's value. Uncontrolled until something binds it, which is the same
@@ -332,6 +339,7 @@ export const DATE_FIELD_TEMPLATE = `
         [value]="calendarValue()"
         [min]="calendarMin()"
         [max]="calendarMax()"
+        [locale]="locale()"
         (daySelect)="onDaySelect($event)"
       ></div>
       @if (isDateTime) {

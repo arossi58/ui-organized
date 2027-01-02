@@ -169,3 +169,30 @@ for (const scenario of [
     });
   }
 }
+
+/**
+ * A reader whose language is not the server's (#396). A date written with no
+ * locale comes out in the server's language on the server and in the reader's
+ * in the browser, so the two renders stop matching: React threw the server's
+ * markup away and Vue reported a mismatch. These components write in the
+ * LocaleProvider's locale, en-US without one, which both sides agree on.
+ */
+const WRITES_DATES = new Set(["Calendar", "DateInput", "DateRangeInput"]);
+
+test.describe("in a German browser", () => {
+  test.use({ locale: "de-DE" });
+
+  for (const scenario of onePerComponent(SCENARIOS).filter((s) => WRITES_DATES.has(s.component))) {
+    for (const framework of renderedIn(scenario)) {
+      test(`hydration ${framework}: ${scenario.component} › ${scenario.name}, in a de-DE browser`, async ({
+        page,
+      }) => {
+        const problems = await hydrate(page, framework, scenario);
+        // Without it the case proves nothing: the page must really be German.
+        const language = await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().locale);
+        expect(language).toBe("de-DE");
+        expect(problems).toEqual([]);
+      });
+    }
+  }
+});

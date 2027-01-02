@@ -31,6 +31,11 @@ const spec: ParitySpec = {
     { name: "controlled null", props: { value: null } },
     { name: "controlled value", props: { value: 7 } },
     { name: "formatted", props: { defaultValue: 12, format: { style: "currency", currency: "USD" } } },
+    // #390: the server writes 0.25 as "25%", not as 0.25%.
+    {
+      name: "percent",
+      props: { defaultValue: 0.25, format: { style: "percent", maximumFractionDigits: 1 } },
+    },
     { name: "named", props: { name: "qty", label: "Quantity" } },
     { name: "explicit id", props: { id: "qty-field", label: "Quantity" } },
   ],

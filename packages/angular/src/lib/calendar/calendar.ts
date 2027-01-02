@@ -57,6 +57,7 @@ export class UioCalendarFooter {}
         [max]="maxDay()"
         [numMonths]="numMonths()"
         [weekStartsOn]="weekStartsOn()"
+        [locale]="locale()"
         (daySelect)="onDay($event)"
         (rangeChange)="onRange($event)"
         (rangeComplete)="rangeComplete.emit(range())"
@@ -79,6 +80,13 @@ export class UioCalendar {
   readonly numMonths = input(1);
   /** First day of the week: 0 = Sunday, 1 = Monday. */
   readonly weekStartsOn = input(0);
+  /**
+   * BCP 47 locale for the month names, weekday headings and day names, such
+   * as `"de-DE"`. When unset, Calendar follows the app's `LOCALE_ID`
+   * (`en-US` unless the app provides one), so a server and a browser agree.
+   * Months are always Gregorian.
+   */
+  readonly locale = input<string | undefined>(undefined);
   /** Shortcuts in a column before the grid. */
   readonly presets = input<readonly DatePreset[]>([]);
   /** The presets column's accessible name. Defaults to "Presets". */

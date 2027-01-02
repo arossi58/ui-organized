@@ -25,6 +25,13 @@ interface CalendarBaseProps {
   numMonths?: number;
   /** First day of the week: 0 = Sunday (the default), 1 = Monday. */
   weekStartsOn?: number;
+  /**
+   * BCP 47 locale for the month names, weekday headings and day names, such
+   * as `"de-DE"`. When unset, Calendar follows the nearest Ark
+   * `LocaleProvider`, else writes in `en-US`, so a server and a browser
+   * agree. Months are always Gregorian.
+   */
+  locale?: string;
   /** Shortcuts in a column before the grid. */
   presets?: DatePreset[];
   /** The presets column's accessible name. Defaults to "Presets". */

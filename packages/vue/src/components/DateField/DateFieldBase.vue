@@ -204,6 +204,7 @@ const positioning = datePopoverPositioning(() => fieldEl.value);
           :value="parseISODate(datePart)"
           :min="parseISODate(min)"
           :max="parseISODate(max)"
+          :locale="locale"
           :on-select="handleDaySelect"
           :on-active-day="(el: HTMLButtonElement | null) => (activeDayEl = el)"
         />

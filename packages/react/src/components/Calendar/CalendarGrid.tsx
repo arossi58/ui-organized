@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type * as React from "react";
+import { useLocaleContext } from "@ark-ui/react";
 import { Button } from "../Button/index.js";
 import { Select } from "../Select/index.js";
 import {
@@ -7,6 +8,7 @@ import {
   addMonths,
   clampYMD,
   compareYMD,
+  dayLabel,
   isSameMonth,
   isSameYMD,
   isWithin,
@@ -49,6 +51,12 @@ export interface CalendarGridProps {
   numMonths?: number;
   /** First day of the week: 0 = Sunday (default), 1 = Monday. */
   weekStartsOn?: number;
+  /**
+   * BCP 47 locale for the month names, weekday headings and day names.
+   * When unset, the grid follows the nearest Ark `LocaleProvider`, else
+   * writes in `en-US`.
+   */
+  locale?: string;
   /** Called with the chosen day in single mode. */
   onSelect?: (day: YMD) => void;
   /** Called with the updated range in range mode. */
@@ -78,6 +86,7 @@ export function CalendarGrid({
   max = null,
   numMonths = 1,
   weekStartsOn = 0,
+  locale: localeProp,
   onSelect,
   onRangeChange,
   onRangeComplete,
@@ -91,6 +100,10 @@ export function CalendarGrid({
   const [viewMonth, setViewMonth] = useState<YMD>(() => startOfMonth(initialAnchor));
   const [focused, setFocused] = useState<YMD>(() => initialAnchor);
   const dir = useDirection();
+  // The provider's locale, never the reader's: a server can't know the
+  // reader's, and a calendar written in it would not hydrate.
+  const providedLocale = useLocaleContext().locale;
+  const locale = localeProp ?? providedLocale;
   const [hover, setHover] = useState<YMD | null>(null);
   // Portal the year Select's popup into the calendar's own subtree so option
   // clicks aren't seen as an outside-interaction that dismisses the enclosing
@@ -187,7 +200,7 @@ export function CalendarGrid({
     if (other) [lo, hi] = orderedPair(start, other);
   }
 
-  const weekdays = weekdayLabels(weekStartsOn);
+  const weekdays = weekdayLabels(weekStartsOn, locale);
   const months = Array.from({ length: numMonths }, (_, i) => addMonths(viewMonth, i));
 
   // Can't page earlier than the month containing `min`, nor later than `max`.
@@ -230,7 +243,7 @@ export function CalendarGrid({
         <div
           className="calendar__grid"
           role="grid"
-          aria-label={monthLabel(monthAnchor.year, monthAnchor.month)}
+          aria-label={monthLabel(monthAnchor.year, monthAnchor.month, locale)}
           onKeyDown={onGridKeyDown}
         >
           {/* Weeks are real rows. A grid may only own rows, and a gridcell may
@@ -265,12 +278,7 @@ export function CalendarGrid({
                     role="gridcell"
                     tabIndex={isSameYMD(d, focused) ? 0 : -1}
                     disabled={disabled}
-                    aria-label={ymdToDate(d).toLocaleDateString(undefined, {
-                      weekday: "long",
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    })}
+                    aria-label={dayLabel(d, locale)}
                     aria-selected={selected || undefined}
                     aria-current={isSameYMD(d, today) ? "date" : undefined}
                     data-outside={outside || undefined}
@@ -315,12 +323,12 @@ export function CalendarGrid({
           {months.map((m, i) => (
             <div key={`${m.year}-${m.month}`} className="calendar__label">
               <span className="calendar__month-name text-emphasis-body-large">
-                {monthName(m.year, m.month)}
+                {monthName(m.year, m.month, locale)}
               </span>
               <Select
                 variant="ghost"
                 size="sm"
-                label={`Year, ${monthName(m.year, m.month)}`}
+                label={`Year, ${monthName(m.year, m.month, locale)}`}
                 options={years.map((y) => ({ value: String(y), label: String(y) }))}
                 value={String(m.year)}
                 onValueChange={(v) => handleYearChange(i, Number(v))}

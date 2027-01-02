@@ -12,7 +12,11 @@ export interface NumberFieldProps {
   max?: number;
   /** Increment/decrement step. Defaults to 1. */
   step?: number;
-  /** `Intl.NumberFormat` options for displaying the value (e.g. currency). */
+  /**
+   * `Intl.NumberFormat` options for displaying the value (e.g. currency). The
+   * value is written in the nearest Ark `LocaleProvider`'s locale, en-US
+   * without one.
+   */
   format?: Intl.NumberFormatOptions;
   /** Placeholder shown when empty. */
   placeholder?: string;

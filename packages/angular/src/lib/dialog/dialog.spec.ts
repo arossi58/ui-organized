@@ -77,6 +77,25 @@ describe("UioDialog", () => {
     fixture.destroy();
   });
 
+  // #393: Escape drops a word while typing Japanese, Chinese or Korean, so a
+  // composing Escape must not close the dialog the text is being typed in.
+  it("stays open for an Escape that drops an IME word", () => {
+    const { fixture, trigger, surface } = render();
+    trigger.click();
+    fixture.detectChanges();
+
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true, isComposing: true }),
+    );
+    fixture.detectChanges();
+    expect(surface().getAttribute("data-state")).toBe("open");
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    fixture.detectChanges();
+    expect(surface().getAttribute("data-state")).toBe("closed");
+    fixture.destroy();
+  });
+
   it("hides the rest of the page while it is open, and restores it", () => {
     const { fixture, trigger } = render();
     const host = fixture.nativeElement as HTMLElement;

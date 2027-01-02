@@ -18,6 +18,8 @@
  * click can reach. A select opened inside a dialog therefore closes itself and
  * leaves the dialog alone, and a second Escape closes the dialog.
  */
+import { isComposingKey } from "@ui-organized/core";
+
 export interface DismissibleLayer {
   /** The surface a pointer may land in without dismissing it. */
   surface(): HTMLElement | null;
@@ -51,8 +53,10 @@ function contains(element: HTMLElement | null, target: EventTarget | null): bool
 function onKeydown(event: KeyboardEvent): void {
   // Not `event.key === "Esc"`: that is IE's spelling and nothing this library
   // supports emits it. `defaultPrevented` lets a surface handle its own Escape
-  // first — a combobox clearing its query, say — without also closing.
-  if (event.key !== "Escape" || event.defaultPrevented) return;
+  // first — a combobox clearing its query, say — without also closing. An
+  // Escape that drops a word being composed (Japanese, Chinese, Korean) is the
+  // IME's, as zag's dismissable layer leaves it.
+  if (event.key !== "Escape" || event.defaultPrevented || isComposingKey(event)) return;
   const layer = top();
   if (!layer) return;
   event.preventDefault();
