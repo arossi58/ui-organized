@@ -46,6 +46,7 @@ export function DateRangeInput({
   max,
   presets,
   presetsLabel,
+  locale,
   startName,
   endName,
   startLabel = "Start date",
@@ -165,6 +166,7 @@ export function DateRangeInput({
       }}
       min={parseISODate(min)}
       max={parseISODate(max)}
+      locale={locale}
       onRangeChange={(r) =>
         update({
           start: r.start ? toISODate(r.start) : "",

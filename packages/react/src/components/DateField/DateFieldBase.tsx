@@ -60,6 +60,7 @@ export const DateFieldBase = /* @__PURE__ */ forwardRefNamed<HTMLInputElement, D
       min,
       max,
       portalContainer,
+      locale,
       ...inputProps
     },
     ref,
@@ -182,6 +183,7 @@ export const DateFieldBase = /* @__PURE__ */ forwardRefNamed<HTMLInputElement, D
                 value={parseISODate(datePart)}
                 min={parseISODate(minStr)}
                 max={parseISODate(maxStr)}
+                locale={locale}
                 onSelect={handleDaySelect}
                 activeDayRef={activeDayRef}
               />

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T18:04:00.695Z",
+  "generatedAt": "2027-01-01T17:52:18.696Z",
   "hashes": {
     "packages/react/src/components/Accordion/Accordion.types.ts::Accordion": "sha256:3e39fed573b6f1cf",
     "packages/react-blocks/src/components/ActivityFeed/ActivityFeed.types.ts::ActivityFeed": "sha256:4352ce3473bec7c4",
@@ -29,7 +29,7 @@
     "packages/react/src/components/Breadcrumb/Breadcrumb.types.ts::Breadcrumb": "sha256:9ec3fcb8186f9831",
     "packages/react/src/components/Message/Message.types.ts::Bubble": "sha256:df6f5269b4986c53",
     "packages/react/src/components/Button/Button.types.ts::Button": "sha256:f004b79877fd0a17",
-    "packages/react/src/components/Calendar/Calendar.types.ts::Calendar": "sha256:442a5b39c1f980ce",
+    "packages/react/src/components/Calendar/Calendar.types.ts::Calendar": "sha256:e9e2a33ecd8d120e",
     "packages/react-blocks/src/components/CallToAction/CallToAction.types.ts::CallToAction": "sha256:abe7f32c254d02b0",
     "packages/react-charts/src/components/CandlestickChart/CandlestickChart.types.ts::CandlestickChart": "sha256:436f1442ccf4d0c8",
     "packages/react/src/components/Card/Card.types.ts::Card": "sha256:520564c416c01667",
@@ -75,10 +75,10 @@
     "packages/react-blocks/src/components/CookieConsent/CookieConsent.types.ts::CookieConsent": "sha256:bdb5b522dda35642",
     "packages/react-blocks/src/components/DashboardPanel/DashboardPanel.types.ts::DashboardPanel": "sha256:090cb8d077ade5f4",
     "packages/react-table/src/DataTable/DataTable.types.ts::DataTable": "sha256:a769880d950878d9",
-    "packages/react/src/components/DateInput/DateInput.types.ts::DateInput": "sha256:be543467ad5a668c",
+    "packages/react/src/components/DateInput/DateInput.types.ts::DateInput": "sha256:87b6328ac9c2777c",
     "packages/react/src/components/DatePicker/DatePicker.types.ts::DatePicker": "sha256:40f5850ba7a9a526",
-    "packages/react/src/components/DateRangeInput/DateRangeInput.types.ts::DateRangeInput": "sha256:1cb7da49ba7e06a9",
-    "packages/react/src/components/DateTimeInput/DateTimeInput.types.ts::DateTimeInput": "sha256:be543467ad5a668c",
+    "packages/react/src/components/DateRangeInput/DateRangeInput.types.ts::DateRangeInput": "sha256:7ba522c25c06aeff",
+    "packages/react/src/components/DateTimeInput/DateTimeInput.types.ts::DateTimeInput": "sha256:87b6328ac9c2777c",
     "packages/react/src/components/DescriptionList/DescriptionList.types.ts::DescriptionList": "sha256:c8c205713828c286",
     "packages/react/src/components/DescriptionList/DescriptionList.types.ts::DescriptionListItem": "sha256:6a2407a7e9d4c123",
     "packages/react-blocks/src/components/DetailHeader/DetailHeader.types.ts::DetailHeader": "sha256:42a202606500c185",
@@ -2315,6 +2315,12 @@
         "type": "React.ReactNode",
         "required": false,
         "description": "A row under the grid, for actions such as Cancel and Apply."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "description": "BCP 47 locale for the month names, weekday headings and day names, such as `\"de-DE\"`."
       },
       {
         "name": "max",
@@ -6237,6 +6243,12 @@
         "description": "Accessible label text rendered above the control."
       },
       {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "description": "BCP 47 locale for the calendar popover's month names, weekday headings and day names, such as `\"de-DE\"`."
+      },
+      {
         "name": "portalContainer",
         "type": "HTMLElement | null",
         "required": false,
@@ -6452,6 +6464,12 @@
         "description": "Accessible label rendered above the pair of controls."
       },
       {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "description": "BCP 47 locale for the calendar popover's month names, weekday headings and day names, such as `\"de-DE\"`."
+      },
+      {
         "name": "max",
         "type": "string",
         "required": false,
@@ -6546,6 +6564,12 @@
         "type": "string",
         "required": false,
         "description": "Accessible label text rendered above the control."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "description": "BCP 47 locale for the calendar popover's month names, weekday headings and day names, such as `\"de-DE\"`."
       },
       {
         "name": "portalContainer",

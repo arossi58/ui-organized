@@ -61,6 +61,7 @@
     min,
     max,
     portalContainer,
+    locale,
     ...inputProps
   }: DateFieldBaseProps = $props();
 
@@ -203,6 +204,7 @@
           value={parseISODate(datePart)}
           min={parseISODate(minStr)}
           max={parseISODate(maxStr)}
+          {locale}
           onSelect={handleDaySelect}
           onActiveDay={(el) => (activeDayEl = el)}
         />

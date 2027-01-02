@@ -3,6 +3,7 @@ import {
   Component,
   DOCUMENT,
   ElementRef,
+  LOCALE_ID,
   OnDestroy,
   OnInit,
   computed,
@@ -14,6 +15,7 @@ import {
 import {
   clampYMD,
   compareYMD,
+  dayLabel,
   isSameMonth,
   isSameYMD,
   isWithin,
@@ -25,7 +27,6 @@ import {
   toISODate,
   todayYMD,
   weekdayLabels,
-  ymdToDate,
   selectFieldStyles,
   CONTROL_ICON_SIZE,
   type YMD,
@@ -415,6 +416,12 @@ export class UioCalendarGrid implements OnInit, OnDestroy {
   readonly numMonths = input(1);
   /** First day of the week: 0 = Sunday (default), 1 = Monday. */
   readonly weekStartsOn = input(0);
+  /**
+   * BCP 47 locale for the month names, weekday headings and day names.
+   * When unset, the grid follows the app's `LOCALE_ID`, which is `en-US`
+   * unless the app provides one.
+   */
+  readonly locale = input<string | undefined>(undefined);
 
   /** The chosen day, in single mode. */
   readonly daySelect = output<YMD>();
@@ -427,6 +434,12 @@ export class UioCalendarGrid implements OnInit, OnDestroy {
   private readonly document = inject(DOCUMENT);
   private readonly appRef = inject(ApplicationRef);
   private readonly direction = injectDirection();
+  private readonly appLocale = inject(LOCALE_ID);
+  /**
+   * The app's locale, never the reader's: a server can't know the reader's,
+   * and a calendar written in it would not match the server's markup.
+   */
+  private readonly resolvedLocale = computed(() => this.locale() ?? this.appLocale);
 
   private readonly today = todayYMD();
 
@@ -478,7 +491,9 @@ export class UioCalendarGrid implements OnInit, OnDestroy {
 
   private readonly lastVisible = computed(() => addMonths(this.viewMonth(), this.numMonths() - 1));
 
-  protected readonly weekdays = computed(() => weekdayLabels(this.weekStartsOn()));
+  protected readonly weekdays = computed(() =>
+    weekdayLabels(this.weekStartsOn(), this.resolvedLocale()),
+  );
 
   /** Can't page earlier than the month containing `min`, nor later than `max`. */
   protected readonly prevDisabled = computed(() => {
@@ -533,6 +548,7 @@ export class UioCalendarGrid implements OnInit, OnDestroy {
     const max = this.max();
     const focused = this.focused();
     const weekStartsOn = this.weekStartsOn();
+    const locale = this.resolvedLocale();
 
     return this.months().map((anchor, index) => {
       const cells = monthGrid(anchor.year, anchor.month, weekStartsOn).map((d): DayCell => {
@@ -546,12 +562,7 @@ export class UioCalendarGrid implements OnInit, OnDestroy {
           ymd: d,
           iso: toISODate(d),
           day: d.day,
-          ariaLabel: ymdToDate(d).toLocaleDateString(undefined, {
-            weekday: "long",
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-          }),
+          ariaLabel: dayLabel(d, locale),
           disabled: !isWithin(d, min, max),
           tabIndex: isSameYMD(d, focused) ? 0 : -1,
           outside: flagged(!isSameMonth(d, anchor)),
@@ -570,8 +581,8 @@ export class UioCalendarGrid implements OnInit, OnDestroy {
         key: `${anchor.year}-${anchor.month}`,
         index,
         anchor,
-        name: monthName(anchor.year, anchor.month),
-        label: monthLabel(anchor.year, anchor.month),
+        name: monthName(anchor.year, anchor.month, locale),
+        label: monthLabel(anchor.year, anchor.month, locale),
         year: String(anchor.year),
         weeks: weeksOf(cells),
         ids: this.yearIds(index),

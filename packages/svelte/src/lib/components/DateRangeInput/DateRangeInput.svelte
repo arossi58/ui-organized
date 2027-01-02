@@ -57,6 +57,7 @@
     max,
     presets,
     presetsLabel,
+    locale,
     startName,
     endName,
     startLabel = "Start date",
@@ -153,6 +154,7 @@
     }}
     min={parseISODate(min)}
     max={parseISODate(max)}
+    {locale}
     onRangeChange={(r) =>
       update({
         start: r.start ? toISODate(r.start) : "",

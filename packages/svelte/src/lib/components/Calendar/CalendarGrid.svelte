@@ -7,11 +7,13 @@
 -->
 <script lang="ts">
   import { tick } from "svelte";
+  import { useLocaleContext } from "@ark-ui/svelte";
   import {
     addDays,
     addMonths,
     clampYMD,
     compareYMD,
+    dayLabel,
     isSameMonth,
     isSameYMD,
     isWithin,
@@ -41,6 +43,7 @@
     max = null,
     numMonths = 1,
     weekStartsOn = 0,
+    locale: localeProp,
     onSelect,
     onRangeChange,
     onRangeComplete,
@@ -49,6 +52,10 @@
 
   const today = todayYMD();
   const direction = useDirection();
+  // The provider's locale, never the reader's: a server can't know the
+  // reader's, and a calendar written in it would not hydrate.
+  const provided = useLocaleContext();
+  const locale = $derived(localeProp ?? provided().locale);
   const start = $derived(rangeValue?.start ?? null);
   const end = $derived(rangeValue?.end ?? null);
 
@@ -179,7 +186,7 @@
     return { lo, hi };
   });
 
-  const weekdays = $derived(weekdayLabels(weekStartsOn));
+  const weekdays = $derived(weekdayLabels(weekStartsOn, locale));
   const months = $derived(
     Array.from({ length: numMonths }, (_, i) => addMonths(viewMonth, i)),
   );
@@ -233,7 +240,7 @@
     <div
       class="calendar__grid"
       role="grid"
-      aria-label={monthLabel(monthAnchor.year, monthAnchor.month)}
+      aria-label={monthLabel(monthAnchor.year, monthAnchor.month, locale)}
       onkeydown={onGridKeyDown}
     >
       {#each weeksOf(monthGrid(monthAnchor.year, monthAnchor.month, weekStartsOn)) as week (toISODate(week[0]!))}
@@ -253,12 +260,7 @@
               use:dayRef={{ iso, active: isSameYMD(d, focused) }}
               tabindex={isSameYMD(d, focused) ? 0 : -1}
               disabled={!isWithin(d, min, max)}
-              aria-label={ymdToDate(d).toLocaleDateString(undefined, {
-                weekday: "long",
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
+              aria-label={dayLabel(d, locale)}
               aria-selected={selected || undefined}
               aria-current={isSameYMD(d, today) ? "date" : undefined}
               data-outside={!isSameMonth(d, monthAnchor) || undefined}
@@ -305,12 +307,12 @@
       {#each months as m, i (`${m.year}-${m.month}`)}
         <div class="calendar__label">
           <span class="calendar__month-name text-emphasis-body-large">
-            {monthName(m.year, m.month)}
+            {monthName(m.year, m.month, locale)}
           </span>
           <Select
             variant="ghost"
             size="sm"
-            label={`Year, ${monthName(m.year, m.month)}`}
+            label={`Year, ${monthName(m.year, m.month, locale)}`}
             options={yearOptions}
             value={String(m.year)}
             onValueChange={(v) => handleYearChange(i, Number(v))}

@@ -99,26 +99,59 @@ export function clampYMD(d: YMD, min: YMD | null, max: YMD | null): YMD {
   return d;
 }
 
+// Calendar lays its days out on the Gregorian calendar, so everything it
+// writes names Gregorian months and years, even in a locale whose own default
+// is another calendar (Persian in fa-IR, Buddhist in th-TH). The language and
+// digits stay the locale's own: fa-IR March 2026 reads "مارس ۲۰۲۶".
+const GREGORIAN = { calendar: "gregory" } as const;
+
+/** The month and year, as "March 2026", in `locale` on the Gregorian calendar. */
 export function monthLabel(year: number, month: number, locale?: string): string {
   return new Date(year, month, 1).toLocaleDateString(locale, {
+    ...GREGORIAN,
     month: "long",
     year: "numeric",
   });
 }
 
+/** The month's name, as "March", in `locale` on the Gregorian calendar. */
 export function monthName(year: number, month: number, locale?: string): string {
-  return new Date(year, month, 1).toLocaleDateString(locale, { month: "long" });
+  return new Date(year, month, 1).toLocaleDateString(locale, { ...GREGORIAN, month: "long" });
 }
 
-/** Localized 2-letter weekday headers, ordered from `weekStartsOn`. */
+/**
+ * A day's full name, as "Saturday, March 14, 2026", in `locale` on the
+ * Gregorian calendar. Calendar gives it to each day as its accessible name.
+ */
+export function dayLabel(day: YMD, locale?: string): string {
+  return ymdToDate(day).toLocaleDateString(locale, {
+    ...GREGORIAN,
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+const allDistinct = (labels: string[]) => new Set(labels).size === labels.length;
+
+/**
+ * Localized weekday headers, ordered from `weekStartsOn`.
+ *
+ * Two letters of each short name, as "Su Mo Tu", wherever those come out
+ * seven different. Where they don't (every Arabic short name starts with
+ * "ال"), the narrow names if those differ, else the whole short names.
+ */
 export function weekdayLabels(weekStartsOn = 0, locale?: string): string[] {
   // 2024-01-07 is a Sunday — a stable anchor for deriving localized names.
-  const out: string[] = [];
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(2024, 0, 7 + ((weekStartsOn + i) % 7));
-    out.push(d.toLocaleDateString(locale, { weekday: "short" }).slice(0, 2));
-  }
-  return out;
+  const days = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 7 + ((weekStartsOn + i) % 7)));
+  const names = (weekday: "short" | "narrow") =>
+    days.map((d) => d.toLocaleDateString(locale, { ...GREGORIAN, weekday }));
+  const short = names("short");
+  const twoLetter = short.map((name) => name.slice(0, 2));
+  if (allDistinct(twoLetter)) return twoLetter;
+  const narrow = names("narrow");
+  return allDistinct(narrow) ? narrow : short;
 }
 
 // ─── Presets ─────────────────────────────────────────────────────────────────

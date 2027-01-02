@@ -32,6 +32,12 @@ export interface CalendarGridProps {
   numMonths?: number;
   /** First day of the week: 0 = Sunday (default), 1 = Monday. */
   weekStartsOn?: number;
+  /**
+   * BCP 47 locale for the month names, weekday headings and day names.
+   * When unset, the grid follows the nearest Ark `LocaleProvider`, else
+   * writes in `en-US`.
+   */
+  locale?: string;
   /** Called with the chosen day in single mode. */
   onSelect?: (day: YMD) => void;
   /** Called with the updated range in range mode. */
@@ -85,6 +91,13 @@ export interface CalendarProps {
   numMonths?: number;
   /** First day of the week: 0 = Sunday (the default), 1 = Monday. */
   weekStartsOn?: number;
+  /**
+   * BCP 47 locale for the month names, weekday headings and day names, such
+   * as `"de-DE"`. When unset, Calendar follows the nearest Ark
+   * `LocaleProvider`, else writes in `en-US`, so a server and a browser
+   * agree. Months are always Gregorian.
+   */
+  locale?: string;
   /** Shortcuts in a column before the grid. */
   presets?: DatePreset[];
   /** The presets column's accessible name. Defaults to "Presets". */

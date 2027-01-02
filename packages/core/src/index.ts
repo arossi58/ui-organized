@@ -105,6 +105,7 @@ export {
   clampYMD,
   compareYMD,
   dateToYMD,
+  dayLabel,
   endOfMonth,
   isSameMonth,
   isSameYMD,

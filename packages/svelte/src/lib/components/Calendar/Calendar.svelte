@@ -19,6 +19,7 @@
     max,
     numMonths = 1,
     weekStartsOn = 0,
+    locale,
     presets,
     presetsLabel,
     variant,
@@ -76,6 +77,7 @@
           max={parseISODate(max)}
           {numMonths}
           {weekStartsOn}
+          {locale}
           onRangeChange={(r) => {
             latest = { start: iso(r.start), end: iso(r.end) };
             commit(latest);
@@ -90,6 +92,7 @@
           max={parseISODate(max)}
           {numMonths}
           {weekStartsOn}
+          {locale}
           onSelect={(d) => commit(toISODate(d))}
         />
       {/if}
