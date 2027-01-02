@@ -95,6 +95,10 @@ export {
 } from "./formValue.js";
 export type { FormValue } from "./formValue.js";
 
+// The text a NumberField writes a number as, in its locale and format.
+export { createNumberFieldText, numberText } from "./numberText.js";
+export type { NumberFieldText } from "./numberText.js";
+
 export {
   addDays,
   addMonths,

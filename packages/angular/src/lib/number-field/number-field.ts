@@ -2,6 +2,7 @@ import {
   ApplicationRef,
   Component,
   ElementRef,
+  LOCALE_ID,
   booleanAttribute,
   computed,
   effect,
@@ -16,6 +17,7 @@ import {
   afterNextRender,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
+import { NumberParser } from "@internationalized/number";
 import {
   CONTROL_ICON_SIZE,
   numberFieldStyles,
@@ -248,7 +250,10 @@ export class UioNumberField extends UioPart implements ControlValueAccessor {
   readonly min = input<number | undefined>(undefined);
   readonly max = input<number | undefined>(undefined);
   readonly step = input<number | undefined>(undefined);
-  /** `Intl.NumberFormat` options — a currency or percent field formats its value. */
+  /**
+   * `Intl.NumberFormat` options, for a currency or percent field. The value is
+   * written and read in the app's `LOCALE_ID`, en-US unless the app provides one.
+   */
   readonly format = input<Intl.NumberFormatOptions | undefined>(undefined);
   readonly placeholder = input<string | undefined>(undefined);
   readonly name = input<string | undefined>(undefined);
@@ -296,7 +301,10 @@ export class UioNumberField extends UioPart implements ControlValueAccessor {
   protected readonly focused = signal(false);
   protected readonly minValue = computed(() => this.min() ?? MIN);
   protected readonly maxValue = computed(() => this.max() ?? MAX);
-  protected readonly stepAmount = computed(() => this.step() ?? 1);
+  /** Zag's default: 1, or one percent in a percent field, whose number is a fraction. */
+  protected readonly stepAmount = computed(
+    () => this.step() ?? (this.format()?.style === "percent" ? 0.01 : 1),
+  );
   protected readonly flag = stateFlag;
   /** Zag's default: digits, an optional sign, an optional decimal tail. */
   protected readonly PATTERN = "-?[0-9]*(.[0-9]+)?";
@@ -352,32 +360,40 @@ export class UioNumberField extends UioPart implements ControlValueAccessor {
 
   // ── The value, in both directions ─────────────────────────────────────────
 
-  private get formatter(): Intl.NumberFormat | null {
+  /**
+   * The locale the text is written and read in: the app's `LOCALE_ID`, which
+   * is en-US unless the app provides one. The other three libraries use the
+   * nearest Ark `LocaleProvider` the same way, en-US without one.
+   */
+  private readonly locale = inject(LOCALE_ID);
+
+  private readonly formatter = computed(() => {
     const options = this.format();
-    return options ? new Intl.NumberFormat(undefined, options) : null;
-  }
+    return options ? new Intl.NumberFormat(this.locale, options) : null;
+  });
+  private readonly parser = computed(() => {
+    const options = this.format();
+    return options ? new NumberParser(this.locale, options) : null;
+  });
 
   protected formatNumber(value: number): string {
     if (Number.isNaN(value)) return "";
-    return this.formatter?.format(value) ?? String(value);
+    return this.formatter()?.format(value) ?? String(value);
   }
 
   /**
-   * Text to number.
+   * Text to number, exactly as Zag reads it.
    *
-   * Without `format` this is `parseFloat`, exactly as Zag does. With it, Zag
-   * reaches for `@internationalized/number`'s locale-aware parser; this strips
-   * the characters a formatted number carries — currency symbols, group
-   * separators, whitespace — and parses what is left. That is the one place this
-   * component is a reimplementation rather than a reproduction: it handles the
-   * formats this library's own `Intl` output produces, and would not survive a
-   * locale whose decimal separator is a comma. Nothing renders differently; a
-   * caller formatting in `de-DE` would.
+   * Without `format` this is `parseFloat`. With it, it is
+   * `@internationalized/number`'s parser for the same locale and format, so
+   * "1.299,50 €" in German reads as 1299.5, "25%" as 0.25, and Arabic or
+   * Persian digits as the number they spell.
    */
   protected parse(text: string): number {
-    if (!this.format()) return Number.parseFloat(text);
+    const parser = this.parser();
+    if (!parser) return Number.parseFloat(text);
     if (text === "") return Number.NaN;
-    return Number.parseFloat(text.replace(/[^\d.\-eE+]/g, ""));
+    return parser.parse(text);
   }
 
   protected readonly valueAsNumber = computed(() => this.parse(this.text()));

@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import { computed, useAttrs, useId, onMounted } from "vue";
-import { NumberInput, Field } from "@ark-ui/vue";
+import { DEFAULT_LOCALE, NumberInput, Field, useLocaleContext } from "@ark-ui/vue";
 import { clsx } from "clsx";
-import { CONTROL_ICON_SIZE, numberFieldStyles, numberFormValue } from "@ui-organized/core";
+import {
+  CONTROL_ICON_SIZE,
+  createNumberFieldText,
+  numberFieldStyles,
+  numberFormValue,
+  numberText,
+} from "@ui-organized/core";
 import { definedOnly } from "../../props.js";
 import Icon from "../Icon/Icon.vue";
 import FieldError from "../FieldError/FieldError.vue";
@@ -52,6 +58,11 @@ const rootClass = computed(() =>
 );
 const rootProps = computed(() => definedOnly({ disabled: props.disabled }));
 
+// Ark reads the value as text typed in the field's locale and format, the
+// locale zag takes from the nearest LocaleProvider. So it is written that way.
+const locale = useLocaleContext(DEFAULT_LOCALE);
+const controlledText = createNumberFieldText();
+
 /**
  * Ark takes the value as a string and reports it as both, so the numeric facade
  * is translated at the boundary: an empty string is the empty value, which the
@@ -62,10 +73,11 @@ const numberInputProps = computed(() =>
     modelValue:
       props.modelValue === undefined
         ? undefined
-        : props.modelValue === null
-          ? ""
-          : String(props.modelValue),
-    defaultValue: props.defaultValue != null ? String(props.defaultValue) : undefined,
+        : controlledText.text(props.modelValue, locale.value.locale, props.format),
+    defaultValue:
+      props.defaultValue != null
+        ? numberText(props.defaultValue, locale.value.locale, props.format)
+        : undefined,
     min: props.min,
     max: props.max,
     step: props.step,
@@ -80,6 +92,7 @@ const numberInputProps = computed(() =>
 // Written here rather than inline: a Vue template expression cannot carry an
 // object type annotation, and the handler's details argument needs one.
 function onValueChange(details: { value: string; valueAsNumber: number }) {
+  controlledText.report(details.value, details.valueAsNumber, locale.value.locale, props.format);
   const next = details.value === "" ? null : details.valueAsNumber;
   emit("update:modelValue", next);
   emit("valueChange", next);

@@ -5,5 +5,11 @@
     "entryFile": "src/public-api.ts"
   },
   "assets": [],
-  "allowedNonPeerDependencies": ["@ui-organized/core", "@ui-organized/utils", "clsx", "tslib"]
+  "allowedNonPeerDependencies": [
+    "@internationalized/number",
+    "@ui-organized/core",
+    "@ui-organized/utils",
+    "clsx",
+    "tslib"
+  ]
 }

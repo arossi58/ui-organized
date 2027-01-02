@@ -21617,7 +21617,7 @@
           "name": "format",
           "type": "NumberFormatOptions",
           "required": false,
-          "description": "`Intl.NumberFormat` options — a currency or percent field formats its value."
+          "description": "`Intl.NumberFormat` options, for a currency or percent field."
         },
         {
           "name": "formValue",
